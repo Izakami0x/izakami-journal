@@ -3,8 +3,8 @@ from __future__ import annotations
 
 import os
 import sys
-from pathlib import Path
 from collections.abc import Generator
+from pathlib import Path
 
 from sqlalchemy import create_engine, event
 from sqlalchemy.orm import Session, sessionmaker
@@ -20,7 +20,8 @@ def get_data_directory() -> Path:
         path = Path(root) / "Izakami Journal"
     else:
         root = os.environ.get("XDG_DATA_HOME")
-        path = (Path(root).expanduser() if root else Path.home() / ".local" / "share") / "izakami-journal"
+        base = Path(root).expanduser() if root else Path.home() / ".local" / "share"
+        path = base / "izakami-journal"
     path.mkdir(parents=True, exist_ok=True)
     if os.name == "posix":
         path.chmod(0o700)
