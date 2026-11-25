@@ -542,3 +542,24 @@ CI run [45587377125](https://github.com/Izakami0x/izakami-journal/actions/runs/4
 This is a schema, seed, and read-only API milestone—not Phase 05 completion. Still pending: editable catalog APIs and validation, D-026 archive/restore behavior, production management UI, dynamic Trade references, and large-collection/API/persistence/browser regression tests. Do not mark D-025 unbounded-collection behavior complete until its remaining schema, UI, selection, analytics, import/export, and performance requirements are implemented and verified. Performance outputs remain assigned to Phase 07.
 
 Continue only on `sakai-rihito`. Before further implementation, inspect current branch/head and relevant files; do not assume the last known state is unchanged. Preserve the project source-of-truth hierarchy, avoid invented workbook values, update the relevant specification, roadmap, progress log, and test evidence for every meaningful change, and fetch back all changed files. Never merge, rebase, force-push, rewrite history, or modify `main`.
+
+
+## 34. Phase 05 Concept/Playbook management API milestone — 2026-11-25
+
+The next Phase 05 backend slice is implemented on `sakai-rihito`:
+
+- `POST /api/concepts` creates a Concept with a server-generated UUID and appended display order.
+- `PATCH /api/concepts/{concept_id}` edits the name and/or supported role without changing identity.
+- `POST /api/concepts/{concept_id}/archive` and `/restore` toggle archive state without deleting the Concept or changing its relationships.
+- `POST /api/playbooks` creates a Playbook with a server-generated UUID, authored fields, and selected Concept IDs.
+- `PATCH /api/playbooks/{playbook_id}` edits authored fields and, when explicitly supplied, its Concept selection list.
+- Matching Playbook archive/restore endpoints preserve the Playbook and its relationships.
+- Pydantic validation rejects empty names, unsupported Concept roles, unknown/duplicate Concept selections, null/empty update payloads, and attempts to newly select archived Concepts.
+- Existing selected archived Concepts may remain selected through an edit; an owner may explicitly remove the relationship. Archiving alone does not rewrite historical Playbook–Concept relationships.
+- IDs are generated server-side and immutable through the API. No hard-delete route exists. No product-level Concept/Playbook maximum was introduced.
+
+The complete request/response and selection semantics are in `docs/API_CONTRACTS.md`. D-025 and D-026 remain the authority. In particular, future Trade creation must exclude archived Concepts and Playbooks from new selections by default while retaining historical references. The current implementation does not yet include Trade APIs, Trade records, the production catalog UI, historical archived indicators, or analytics.
+
+CI run [45591878049](https://github.com/Izakami0x/izakami-journal/actions/runs/45591878049) passed all four jobs at tested commit `bb4c752c62a8fc4917f01756d6d6f9de6bd671f6`; Ubuntu backend pytest reported 33 passed and Ruff passed. The Windows Server 2022 backend/ACL job, Arch userspace-container backend job, and frontend lint/type/unit/build/audit/Playwright job also passed. The preceding run [45591809790](https://github.com/Izakami0x/izakami-journal/actions/runs/45591809790) exposed a test-fixture omission: the new API fixture had not seeded the baseline catalog. The fixture was corrected to initialize the baseline; the succeeding full run is green.
+
+Continue next with production Concept and Playbook management UI, driven by the API contract. Do not start Trade workflow implementation until its earlier Phase 05 catalog requirements and UI are stable. Before editing, inspect current branch/head and diffs; update relevant specifications, roadmap, dated progress, test evidence, and changelog when behavior changes; fetch back every changed file. Work only on `sakai-rihito`; never modify `main`, merge, rebase, force-push, or rewrite history.
