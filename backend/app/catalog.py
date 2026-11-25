@@ -222,7 +222,10 @@ def ensure_catalog_defaults(db: Session) -> None:
     db.commit()
 
 
-def read_concepts(db: Session) -> list[dict]:
+def read_concepts(db: Session, active_only: bool = False) -> list[dict]:
+    statement = select(Concept)
+    if active_only:
+        statement = statement.where(Concept.is_archived.is_(False))
     return [
         {
             "id": item.id,
@@ -231,12 +234,15 @@ def read_concepts(db: Session) -> list[dict]:
             "display_order": item.display_order,
             "is_archived": item.is_archived,
         }
-        for item in db.scalars(select(Concept).order_by(Concept.display_order, Concept.id))
+        for item in db.scalars(statement.order_by(Concept.display_order, Concept.id))
     ]
 
 
-def read_playbooks(db: Session) -> list[dict]:
-    playbooks = db.scalars(select(Playbook).order_by(Playbook.display_order, Playbook.id))
+def read_playbooks(db: Session, active_only: bool = False) -> list[dict]:
+    statement = select(Playbook)
+    if active_only:
+        statement = statement.where(Playbook.is_archived.is_(False))
+    playbooks = db.scalars(statement.order_by(Playbook.display_order, Playbook.id))
     result = []
     for item in playbooks:
         selected = db.scalars(
