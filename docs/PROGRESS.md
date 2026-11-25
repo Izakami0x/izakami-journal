@@ -1021,3 +1021,33 @@ Phase 05 remains in progress. This documentation synchronization does not add or
 - Large-collection usability/performance tests and full D-025 dynamic behavior across analytics, dashboard outputs, and import/export.
 
 Phase 05 remains in progress. This milestone closes only the initial catalog management API slice; it does not complete Phase 05 or the Trade journal.
+
+
+## 2026-11-25 — Phase 05 catalog ordering and management UI
+
+### Implemented
+- Added `PUT /api/concepts/order` and `PUT /api/playbooks/order`. Each accepts a complete, duplicate-free permutation of the existing IDs (including archived entities) and assigns consecutive display-order values.
+- Added backend validation and regression tests for incomplete/duplicate/unknown order lists and persisted reorder results.
+- Added `frontend/src/PlaybooksPage.tsx` with separate Concept Library and Playbook Library tabs.
+- Connected the workspace to the local API for list/load, search by name or ID, create/edit, reorder, and archive/restore actions.
+- Added Concept role descriptions and selected-Concept editing for Playbooks. Existing selected archived Concepts can be retained or explicitly removed; archived unselected Concepts cannot be newly selected.
+- Added archived indicators, responsive catalog layouts, and entity-specific accessible labels for edit/archive/restore actions.
+- Added Vitest component coverage and Playwright browser coverage for the source-faithful catalog and PB01/C10 selection state.
+- Documented the API contracts and current UI implementation boundary in `docs/API_CONTRACTS.md` and `docs/UI_PRODUCTION_SPECIFICATION.md`.
+
+### Verification
+- CI run [45593956456](https://github.com/Izakami0x/izakami-journal/actions/runs/45593956456) passed all four jobs at commit `2dcdc2f36ef08bb7f9579d1127f43b86ab377a5d`.
+- Ubuntu backend Ruff passed; pytest reported **35 passed**.
+- Frontend Vitest reported **11 passed** across 3 test files.
+- Playwright reported **3 passed**, including the new catalog browser test.
+- Windows Server 2022 backend/ACL job passed.
+- Arch Linux userspace-container backend job passed; this is not native Arch desktop verification.
+- Frontend lint, TypeScript, Vite production build, npm audit, and browser checks passed.
+
+### Remaining Phase 05 work
+- Review the running catalog UI at desktop and narrow widths, both themes, and with keyboard/screen-reader workflows; complete final visual/accessibility sign-off.
+- Add large-collection usability/performance tests; verify there are no fixed 16/10 assumptions in downstream forms, analytics, dashboard outputs, and import/export.
+- Implement Trade schema/workflows and active-only selection of Concepts/Playbooks while preserving archived historical references.
+- Implement dynamic Concept contribution and Playbook performance outputs when the Phase 07 calculation engine exists.
+
+Phase 05 remains in progress. The catalog UI is an initial implementation, not final sign-off. Dashboard, Journal, Reports, Trade entry, and calculation workflows remain outstanding.
