@@ -5,6 +5,8 @@ All notable user-visible changes will be recorded here. Documentation-only basel
 ## Unreleased
 
 ### Frontend
+- Kept both catalog tabpanel targets mounted and hid the inactive panel natively so each tab's `aria-controls` relationship remains valid.
+- Applied the dedicated focus-ring token to catalog form controls and added selector/tabpanel regression assertions (CI pending).
 - Improved light/dark theme text, accent, and keyboard-focus contrast; removed archived-row opacity reduction and added contrast-threshold regression coverage (CI pending).
 - Added arrow-key, Home, and End keyboard navigation with roving focus for the Concept and Playbook library tabs; CI passed (16 Vitest, 4 Playwright).
 - Added the initial Concept and Playbook management workspace with separate libraries, search, create/edit forms, reorder controls, archive/restore actions, and archived indicators.
