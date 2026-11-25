@@ -22,7 +22,7 @@ This document records the API behavior implemented in `backend/app/main.py` and 
 
 ### `GET /api/concepts`
 
-Returns all Concepts, including archived records. Each item contains:
+Returns all Concepts, including archived records. Each item contains. Add `?active_only=true` to return only non-archived Concepts; this is the intended source for new selection controls.
 
 - `id`, `name`, `role`, `display_order`, `is_archived`.
 
@@ -57,7 +57,7 @@ Set the archive flag to true or false. These actions do not delete the Concept o
 
 ### `GET /api/playbooks`
 
-Returns all Playbooks, including archived records. Each item contains the authored fields, `display_order`, `is_archived`, and `selected_concept_ids`. The selected IDs include existing selected relationships even when their Concept is archived; this is necessary to preserve historical configuration and permit an explicit removal through a later edit.
+Returns all Playbooks, including archived records. Each item contains the authored fields, `display_order`, `is_archived`, and `selected_concept_ids`. Add `?active_only=true` to return only non-archived Playbooks; this is the intended source for new Trade selections. The selected IDs include existing selected relationships even when their Concept is archived; this is necessary to preserve historical configuration and permit an explicit removal through a later edit.
 
 ### `POST /api/playbooks`
 
