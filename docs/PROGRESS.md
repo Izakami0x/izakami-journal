@@ -250,3 +250,20 @@ Every meaningful action must be recorded here. Entries describe observed work an
 ### Status
 - No formula or UI behavior changed. Owner approval is required before changing the wording.
 - No application tests were run; this was a read-only source formula audit.
+
+
+## 2026-11-25 — Excursion diagnostic wording approved (D-019)
+
+### Owner decision
+- Owner approved preserving the Dashboard's G23 and J23 numeric formulas exactly.
+- Approved neutral labels: “Losers with MFE ≥1R” and “Winners with MAE ≥0.5R”.
+- Remove unsupported temporal wording including “first” and “before reversing”; MAE/MFE extrema do not encode event order.
+
+### Documentation updated
+- Added approved decision D-019 and resolved Q-010 in `DECISIONS.md`.
+- Updated `WORKBOOK_DASHBOARD_AUDIT.md`, `CALCULATION_REFERENCE_VECTORS.md`, and `AI_CONTEXT.md` with the approved behavior.
+- Updated `ROADMAP.md` to close the wording decision.
+
+### Verification
+- Documentation-only change. Formula behavior remains unchanged; only application presentation wording is approved for implementation.
+- No application code or automated tests were run.
