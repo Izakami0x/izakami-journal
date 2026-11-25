@@ -927,3 +927,11 @@ Phase 04 remains in progress. Keep native development validation distinct from p
 - Deferred a genuine version-to-version migration regression until the next real schema revision; the current migration graph has only `0001_settings`. No no-op migration was created.
 - Kept Windows 10 packaged archive/launcher work in the separate release workstream. Windows 10 remains the primary platform; no Linux/Windows 11 desktop check is required to close Settings.
 - Started Phase 05 (Concepts and Playbooks). First task is to verify the exact baseline workbook definitions and settle first-run seeding of baseline configuration while preserving a zero-trade initial journal. Do not invent missing concept names or playbook fields from partial mapping notes.
+
+
+## 2026-11-25 — Phase 05 baseline seeding decision approved
+
+- Owner approved preloading the full workbook baseline configuration on fresh installs: 16 Concepts (C01–C16) and 10 Playbooks (PB01–PB10), including source-defined names, fields, roles, and relationships.
+- Fresh installs must create zero Trade records; no workbook sample/partial Trade Log rows are imported. This clarifies D-017: empty journal means no trade history, not no configuration.
+- Recorded as D-031; Q-006 is clarified/resolved in `docs/DECISIONS.md` and the first-run rule in `docs/DATABASE_SCHEMA.md`.
+- Source audit is blocked on the exact workbook content: current `WORKBOOK_MAPPING.md` omits all Concept names and complete PB01–PB10 fields/relationships, and the authoritative workbook was not available in the current Library search/current conversation attachments. Do not invent data or create seed code until source cells are verified.
