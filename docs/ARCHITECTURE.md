@@ -144,7 +144,7 @@ The import pipeline parses and validates the complete file before opening a writ
 - Cancel at any unresolved conflict: cancel the entire merge, with no partial writes. The owner explicitly approved this behavior.
 - Multiple entries with the same UUID inside one import: if all occurrences have canonically equivalent trade content, collapse them to one staged record and report the duplicate count; if any occurrence differs, reject the entire import before destination writes (D-021).
 - The approved field-by-field trade comparison and normalization rules are defined in `IMPORT_EXPORT_CANONICALIZATION.md` (D-021). Compare all persisted user-authored trade fields and stable references; exclude derived metrics, validation messages, export timestamps, and regenerated metadata; apply the documented Decimal/date/null/text/status/relationship normalization and deterministic ordering.
-- Configuration merge semantics remain subject to Q-013 and the proposal in `IMPORT_EXPORT_CONFIGURATION_MERGE.md`; do not implement configuration reconciliation until the owner approves it.
+- Configuration Merge semantics are approved by D-022 and specified in `IMPORT_EXPORT_CONFIGURATION_MERGE.md`. Resolve its remaining schema-level details before implementation; do not guess symbol normalization, editable/invariant attributes, or structured-list identity.
 - Full restore is replacement, not merge. Preview counts and destination impact; require deliberate confirmation; make a verified safety backup first.
 
 ### 9.7 Packaging and runtime recommendation
