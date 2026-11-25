@@ -32,7 +32,8 @@
 - [x] Record owner's preference for private local-first operation (no hosted account/cloud sync by default).
 - [x] Confirm application access is restricted to the main computer (loopback-only; no LAN access).
 - [x] Confirm manual export/import is required for owner-controlled transfer and restoration on other devices; no automatic synchronization.
-- [ ] Resolve implementation details: local database, encryption, portable file format, import conflict/replace behavior, packaging, and recovery safeguards.
+- [x] Confirm both full-restore (replace after confirmation) and merge (add without blind duplication) import modes are required.
+- [ ] Resolve implementation details: local database, encryption, portable file format, stable record identity and merge conflict rules, safety-backup behavior, packaging, and recovery safeguards.
 - [ ] Implement only after the earlier phase gates are satisfied.
 
 ## Gate policy
