@@ -65,8 +65,8 @@ The owner has additionally approved the technology stack and backup/security dir
 Model at minimum:
 - Settings and editable lists.
 - Instrument multiplier configuration.
-- Exactly 16 concept definitions and roles.
-- Ten playbook slots and selected concepts.
+- The workbook's 16 baseline concept definitions and 10 baseline playbook definitions, plus user-created additions without a fixed product-level maximum.
+- Concepts have stable identities and editable labels/assigned roles; playbooks have stable identities and editable authored fields/concept selections. All trade/playbook references and analytics operate over the complete dynamic collections.
 - Trade/setup records and concept presence.
 - Evidence hyperlink fields.
 - Validation findings (exclusion vs warning).
