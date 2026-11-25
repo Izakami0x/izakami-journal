@@ -281,4 +281,14 @@ The owner clarified that **Windows 10 is the primary development and release tar
 - [ ] Implement dynamic Trade selection/references and unbounded collection behavior across dependent views and import/export.
 - [ ] Add API, persistence, archive, large-collection, and browser regression tests.
 
+### Phase 05 owner UI check — 2026-11-25
 
+The owner ran the current Concept/Playbook management UI locally and confirmed that it works. Treat the basic owner-run functional smoke check as complete. This is not CI evidence and does not satisfy the broader visual/accessibility exit gate by itself.
+
+- [x] Owner ran the current catalog UI and confirmed basic functionality.
+- [ ] Complete targeted responsive review across desktop and narrow layouts and both themes.
+- [ ] Complete keyboard/accessibility review; do not claim a full screen-reader audit without performing one.
+- [ ] Profile representative larger catalog volumes; current 150/166/151-item regression tests are not performance benchmarks.
+- [ ] Implement and verify dynamic Trade references and downstream analytics/dashboard/import-export behavior.
+
+Phase 05 remains open. Do not begin treating the owner smoke confirmation as closure of the entire phase.
