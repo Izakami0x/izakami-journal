@@ -265,7 +265,8 @@ The owner clarified that **Windows 10 is the primary development and release tar
 
 - [x] Close Phase 04 Settings against its written exit criterion. Evidence is summarized in `docs/PHASE_04_EXIT_AUDIT.md` and the dated test entries in `docs/TEST_RESULTS.md`.
 - [x] Begin Phase 05 (Concepts and Playbooks) with a source-data and initialization audit before adding schema or seed data.
-- [ ] Resolve the baseline configuration initialization rule: confirm whether first-run setup should seed workbook baseline Concepts C01–C16 and the prefilled PB01 (and any other baseline Playbooks) while leaving the trade journal empty. D-017 prohibits sample trade rows; it does not yet unambiguously settle whether baseline configuration should be seeded.
-- [ ] Recover/verify exact baseline Concept names and complete PB01–PB10 fields from the source workbook; do not invent missing baseline values from the abbreviated mapping document.
+- [x] Resolve first-run initialization semantics (D-031): seed all 16 baseline Concepts and all 10 baseline Playbooks with source-defined content; create zero Trade records and import no sample/partial Trade Log rows.
+- [ ] Recover/verify exact baseline Concept names, complete PB01–PB10 fields, and all Playbook–Concept relationships from the authoritative source workbook; do not invent missing baseline values from the abbreviated mapping document. The workbook file must be available for this source audit before seed implementation.
 - [ ] Implement the next real Alembic revision for Concept/Playbook persistence only after the baseline source and initialization rule are verified. Include archive-only lifecycle behavior from D-026 and preserve Settings rows.
+
 
