@@ -210,6 +210,28 @@ Expected signed streak after each row: +1, -1, 0, +1, -1. BE resets the streak t
 - Zero gross profit and zero gross loss: workbook display state = en dash (`–`).
 - Positive gross profit and positive gross loss: numeric gross profit / absolute gross loss.
 
+### V-AG-05 — Recovery factor
+
+Use V-AG-01 and V-AG-02: net profit = +200 and maximum drawdown magnitude = 200.
+
+Expected recovery factor = net profit / maximum drawdown = 200 / 200 = 1.0. The denominator is the positive magnitude of maximum drawdown, not the signed negative drawdown value.
+
+### V-AG-06 — Daily win rate aggregates by day, not by trade
+
+Three distinct trading days have these included net P/L values:
+
+| Day | Trade net P/L values | Daily net P/L | Winning day? |
+|---|---:|---:|---|
+| Monday | +100, -20 | +80 | Yes |
+| Tuesday | +50, -50 | 0 | No |
+| Wednesday | -10 | -10 | No |
+
+Expected:
+- Days traded = 3.
+- Winning days = 1.
+- Daily win rate = 1 / 3 = 33.333333…%.
+- Tuesday is not a winning day even though one trade on that day was profitable.
+
 ## 5. Playbook adherence vectors
 
 ### V-PB-01 — Required + Any-of + Tag + Veto
@@ -289,6 +311,35 @@ Expected:
 
 Given a mixed log, only rows passing the full Dashboard filter contribute to cumulative filtered P/L and equity. Non-included rows do not add P/L; the streak helper carries its prior value across non-included rows. Preserve source log order.
 
+### V-FL-03 — Largest win/loss use the filtered included population
+
+Suppose `tl_inc` includes four trades with net P/L values +120, -45, +30, and -80. Two other otherwise valid trades have +900 and -500 but are excluded by the selected Dashboard filter.
+
+Expected:
+- Largest win (MAXIFS-equivalent) = +120.
+- Largest loss (MINIFS-equivalent) = -80.
+- The excluded +900 and -500 values must not affect either result.
+- The application computes these values directly over the same `tl_inc` population; it does not require an Excel formula engine.
+
+### V-FL-04 — Session thresholds use local entry hour and inclusive lower bounds
+
+Configured session start hours, in ascending order: Asia = 0, London = 7, New York = 13, After-hours = 21.
+
+Expected classification:
+
+| Local entry time | Hour used | Session |
+|---|---:|---|
+| 00:00 | 0 | Asia |
+| 06:59 | 6 | Asia |
+| 07:00 | 7 | London |
+| 12:59 | 12 | London |
+| 13:00 | 13 | New York |
+| 20:59 | 20 | New York |
+| 21:00 | 21 | After-hours |
+| 23:59 | 23 | After-hours |
+
+Classification uses the user's recorded local wall-clock time without UTC conversion. Missing entry time is omitted from session/hour analysis only.
+
 ## 7. Statistical vectors and D-018 display parity
 
 Use sample standard deviation (denominator n − 1) for t-statistics.
@@ -306,12 +357,13 @@ Expected:
 
 ### V-ST-02 — Below-threshold example
 
-R values = [1, 2, 3].
+R values = [0, 1, 2].
 
 Expected:
-- Mean = 2.
+- n = 3.
+- Mean = 1.
 - Sample standard deviation = 1.
-- t-stat = 2 / (1 / sqrt(3)) = 2sqrt(3) ≈ 3.464101615.
+- t-stat = 1 / (1 / sqrt(3)) = sqrt(3) ≈ 1.732050808, below the inclusive threshold of 2.
 
 ### V-ST-03 — Zero variance and small samples
 
