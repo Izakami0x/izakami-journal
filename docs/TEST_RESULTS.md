@@ -311,3 +311,17 @@ The backend skip is the POSIX-only filesystem-permission test; it is expected on
 ## 2026-11-25 — Platform priority clarification
 
 The owner clarified that Windows 10 is the primary development and release target. Windows 11 and Arch Linux remain secondary targets for now. This changes platform priority, not test outcomes: the reported native Windows 10 development checks remain valid, but no packaged Windows 10 archive/launcher test has been reported. Windows 10 reached end of support on 2025-10-14; compatibility must not be presented as a security endorsement. Native Windows 11 and Arch Linux verification are secondary release checks, not blockers for Settings-phase completion.
+
+
+## 2026-11-25 — Phase 04 Settings exit evidence
+
+**Exit criterion:** all workbook Settings inputs/lists are configurable, persisted, validated, and tested.
+
+- Backend domain/API: Settings profile, four fixed sessions, mistake tags, and instrument multipliers have workbook defaults, canonicalization, Pydantic/domain validation, and GET/PUT persistence tests. Evidence: `backend/tests/test_settings.py` and `docs/TEST_RESULTS.md` Phase 04 implementation entries.
+- Persistence: Settings are stored in SQLite through SQLAlchemy/Alembic; independent-process restart/reopen verifies saved values; reapplying current Alembic head does not reset populated Settings.
+- Migration safety: initial migration and Settings initialization preserve an unrelated pre-existing SQLite table and row.
+- UI: production Settings screen is connected to GET/PUT API; settings save, validation feedback, and reload persistence are covered by Vitest/Playwright.
+- CI: backend Ruff/pytest, frontend lint/type-check/unit/build/browser checks, dependency audit, and platform-path CI passed in the recorded runs [45564187897](https://github.com/Izakami0x/izakami-journal/actions/runs/45564187897) and [45566491471](https://github.com/Izakami0x/izakami-journal/actions/runs/45566491471). Native Windows 10 development validation is separately recorded above.
+- Limitations retained: no true version-to-version migration test exists because `0001_settings` is the only real revision. Add the upgrade regression with the next schema revision; do not fabricate a no-op migration. Windows 10 packaged archive/launcher testing is release work, not part of the Settings exit criterion.
+
+**Result: PASS — Phase 04 exit criterion met.** This result does not claim completion of the later Concepts/Playbooks, journal, calculation, backup/import/export, packaging, or release phases.
