@@ -769,3 +769,14 @@ Every meaningful action must be recorded here. Entries describe observed work an
 - The npm lockfile remains absent; the workflow still uses `npm install`. Reproducible clean-install verification remains open.
 - No application runtime behavior, database, schema, migrations, or product features were changed. No local checkout was available for local test execution.
 - No merge, rebase, force-push, history rewrite, or modification to `main`.
+
+
+## 2026-11-25 — Playwright heading locator correction
+
+- Inspected completed workflow run [45552224998](https://github.com/Izakami0x/izakami-journal/actions/runs/45552224998) at commit `d428dc41cd9f77e4e538fae9ed827c6d04bae067` and its frontend job logs.
+- Ubuntu 24.04 runner correction is verified: Playwright Chromium installation completed successfully.
+- Backend dependency installation, Ruff, and pytest passed. Frontend dependency installation, ESLint, TypeScript type-check, Vitest (3/3), and Vite production build passed.
+- Browser smoke test failed because the Dashboard heading locator matched both the page's `Dashboard` h1 and `Dashboard workspace` h2. Playwright raised a strict-mode violation; the journal-data text assertion was not reached.
+- Changed only the heading locator to require `exact: true`; retained the navigation and empty-journal assertions.
+- A new CI run must verify the corrected browser test. The npm lockfile / `npm ci` and FastAPI production static-serving integration remain open. Phase 03 remains In Progress.
+- No merge, rebase, force-push, history rewrite, or change to `main`.

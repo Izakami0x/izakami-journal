@@ -129,3 +129,10 @@ Latest verified workflow run before the runner correction: [45550531628](https:/
 | Reproducible npm clean install | NOT VERIFIED | `package-lock.json` is not committed; CI currently uses `npm install`. |
 
 The Node.js 20 deprecation messages emitted for the GitHub Actions actions are warnings, not the cause of this run's failure. The correction is to pin both jobs to `ubuntu-24.04`, a stable runner supported by the currently pinned Playwright 1.52.0. A subsequent workflow run must verify the correction; changing the runner configuration alone is not a test pass.
+
+
+## 2026-11-25 — Phase 03 Playwright locator correction
+
+Workflow run [45552224998](https://github.com/Izakami0x/izakami-journal/actions/runs/45552224998), commit `d428dc41cd9f77e4e538fae9ed827c6d04bae067`, ran on Ubuntu 24.04. Backend dependency installation, Ruff, and pytest passed. Frontend dependency installation, ESLint, TypeScript type-check, Vitest (3/3), Vite production build, and Playwright Chromium installation all passed. The browser smoke test then failed at the Dashboard heading assertion because the non-exact role locator matched both `<h1>Dashboard</h1>` and `<h2>Dashboard workspace</h2>` (Playwright strict-mode violation).
+
+The test now uses `getByRole("heading", { name: "Dashboard", exact: true })` and retains the subsequent `NO JOURNAL DATA HAS BEEN CREATED` assertion. The corrected browser test has not yet been rerun; do not mark the browser smoke test as passed until a new Actions run completes it. FastAPI production static-serving integration remains NOT RUN, and a committed npm lockfile / `npm ci` verification remains outstanding.

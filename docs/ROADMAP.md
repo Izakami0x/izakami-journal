@@ -121,6 +121,8 @@ Do not start a later phase while a dependency in an earlier phase is unresolved.
 
 - [x] Diagnose latest workflow run `45550531628`: backend checks and frontend lint/typecheck/unit/build passed; Playwright browser installation was blocked because `ubuntu-latest` resolved to unsupported Ubuntu 26.04 for Playwright 1.52.0.
 - [x] Pin both CI jobs to `ubuntu-24.04` to make the browser-test environment stable and compatible with the pinned Playwright version.
-- [ ] Verify the corrected workflow run completes Playwright browser installation and browser smoke test.
+- [x] Verify corrected workflow run `45552224998` installs Playwright Chromium successfully on Ubuntu 24.04.
+- [x] Diagnose browser smoke-test failure in run `45552224998`: ambiguous Dashboard heading locator caused a Playwright strict-mode violation before the empty-journal assertion.
+- [ ] Re-run CI after changing the Dashboard heading locator to exact matching; verify the full browser smoke test, including the empty-journal text assertion.
 - [ ] Generate and commit `frontend/package-lock.json`; switch CI to `npm ci` and verify a clean install.
 - [ ] Verify FastAPI serves the production frontend build, review the complete Phase 03 diff, and record fetched-back evidence before closing Phase 03.
