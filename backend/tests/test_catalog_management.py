@@ -7,6 +7,7 @@ from sqlalchemy import create_engine, select
 from sqlalchemy.orm import Session
 from sqlalchemy.pool import StaticPool
 
+from backend.app.catalog import ensure_catalog_defaults
 from backend.app.database import get_db
 from backend.app.main import app
 from backend.app.models import Base, Concept, Playbook, PlaybookConcept
@@ -20,6 +21,8 @@ def catalog_engine():
         poolclass=StaticPool,
     )
     Base.metadata.create_all(engine)
+    with Session(engine) as db:
+        ensure_catalog_defaults(db)
     yield engine
     engine.dispose()
 
