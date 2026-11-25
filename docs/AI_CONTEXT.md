@@ -257,7 +257,7 @@ The owner approved all 11 Q-014 recommendations as written. `BACKUP_CONTAINER_AN
 
 ## Unbounded Concepts and Playbooks — D-025
 
-The workbook's 16 concepts (C01–C16) and 10 playbooks (PB01–PB10) are baseline definitions, not application limits. The owner explicitly approved no fixed product-level maximum for either collection. Preserve baseline IDs where present; assign immutable UUIDs to newly created entities. Do not hard-code 16/10 in database constraints, validation, UI controls, selection lists, analytics, dashboard tables, or import/export. New concepts must be selectable in trades and playbooks; new playbooks must be selectable in trades. Dynamic performance and concept-contribution outputs must include all relevant entities. General resource/file-size safeguards are technical protections, not product caps.
+The workbook defines 16 baseline Concepts (C01–C16), reserves Playbook IDs PB01–PB10, and fully populates only PB01. PB02–PB10 are blank placeholders, not defined Playbook records. These baseline IDs are not application limits. The owner explicitly approved no fixed product-level maximum for either collection. Preserve baseline IDs where present; assign immutable UUIDs to newly created entities. Do not hard-code 16/10 in database constraints, validation, UI controls, selection lists, analytics, dashboard tables, or import/export. New concepts must be selectable in trades and playbooks; new playbooks must be selectable in trades. Dynamic performance and concept-contribution outputs must include all relevant entities. General resource/file-size safeguards are technical protections, not product caps.
 
 
 ## Physical data model and remaining lifecycle decision
