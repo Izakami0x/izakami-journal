@@ -524,7 +524,7 @@ Every meaningful action must be recorded here. Entries describe observed work an
 
 ### Verification and limitations
 - Documentation and source-inspection work only. No application code, Alembic migration, API, frontend, or production tests were created or run.
-- The proposed schema is not yet final because Q-016 remains open. Supported OS/packaging and final UI-draft approval also remain open; formula parity work is still required before Phase 02/03 gates can close.
+- At the time of this entry, the schema was not yet final because Q-016 remained open. D-026 subsequently resolved that lifecycle question. Supported OS/packaging and final UI-draft approval remain open; formula parity work is still required before Phase 02/03 gates can close.
 
 
 ### Additional source verification
@@ -548,7 +548,7 @@ Every meaningful action must be recorded here. Entries describe observed work an
 
 ### Verification and limitations
 - Documentation-only update. No application source, Alembic migration, API, frontend, or automated tests were created or run.
-- Repository fetch-back verification is required. Supported OS/packaging and Q-002 UI approval remain open; independent formula-parity work remains required before the earlier phase gates can close.
+- Repository fetch-back verification confirmed the updated decision and schema documents. Supported OS/packaging and Q-002 UI approval remain open; independent formula-parity work remains required before the earlier phase gates can close.
 
 
 ## 2026-11-25 — Calculation reference-vector QA and coverage extension
