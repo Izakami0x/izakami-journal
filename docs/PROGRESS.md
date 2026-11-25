@@ -675,3 +675,17 @@ Every meaningful action must be recorded here. Entries describe observed work an
 ### Verification and limitations
 - Documentation-only decision update. No archive, bundled runtime, launch script, updater, migration, application code, or automated test was created or run.
 - Repository fetch-back verification is required for the updated documents. No platform compatibility or release readiness is claimed.
+
+
+## 2026-11-25 — Proposed release packaging implementation plan drafted
+
+### Work completed
+- Inspected the current branch documentation and confirmed there is still no production source tree, packaging scripts, or automated application test harness.
+- Added `docs/RELEASE_PACKAGING_PLAN.md` as a proposed engineering plan under the already-approved D-028 through D-030 constraints.
+- Documented native per-OS builds, a one-folder PyInstaller evaluation candidate, proposed release-folder and repository layouts, launcher/process lifecycle requirements, user-data isolation, migration safety, manual updates, and a separate verification matrix for Arch Linux, Windows 11, and Windows 10.
+- Reconciled the architecture, test strategy, scope, product specification, roadmap, and AI context with the approved D-030 policy and the new plan.
+
+### Status and limitations
+- Documentation-only planning work. No source code, packaging scripts, runtime bundles, archives, migrations, or automated tests were created or run.
+- PyInstaller is an evaluation candidate only; Python version, port allocation, final resource layout, log policy, and migration-snapshot retention remain open implementation details.
+- Phase 00–02 exit gates remain in force. The plan does not authorize bypassing them or starting release packaging before the application foundation and required evidence exist.
