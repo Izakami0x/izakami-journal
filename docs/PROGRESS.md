@@ -898,3 +898,13 @@ The user ran the repository checks from PowerShell on a native Windows desktop c
 - No Playwright end-to-end run or packaged Windows archive/launcher test was reported. This does not close release packaging or prove packaged Windows 10 release readiness or Windows 11 compatibility.
 
 Phase 04 remains in progress. Keep native development validation distinct from packaged release verification.
+
+
+## 2026-11-25 — Native Windows 10 development validation recorded
+
+- Owner confirmed the local Windows machine is Windows 10.
+- Recorded the user-executed PowerShell evidence in `TEST_RESULTS.md`: backend Ruff and pytest (18 passed, 1 POSIX-only skip); frontend clean install, audit command, lint, type-check, Vitest (7 passed), and production build; `/` and `/api/health` both returned HTTP 200; the development server listened on `127.0.0.1:8000`.
+- No Playwright E2E, packaged archive, or launcher test was reported. Detailed npm audit output was not retained, so no zero-vulnerability claim is made for the local run.
+- This verifies the reported development workflow on the owner's Windows 10 machine only. It does not verify Windows 10 data-directory/ACL behavior, packaged release readiness, or Windows 11 compatibility.
+- Phase 04 remains in progress. Native Arch Linux and Windows 11 verification and Windows 10 data-directory/packaging checks remain open. A genuine version-to-version migration regression remains deferred until a second real schema revision exists; no no-op migration will be added.
+
