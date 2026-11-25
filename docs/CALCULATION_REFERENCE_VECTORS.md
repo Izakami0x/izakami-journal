@@ -358,3 +358,12 @@ The Dashboard's G23/J23 formulas measure excursion thresholds, not sequence:
 - Winning trades with recorded MAE: share whose MAE reached ≥0.5R.
 
 They do not establish whether the excursion happened before stop/exit or target. Recommended presentation preserves both numeric formulas and removes the unsupported word “first” and “before reversing.” This is awaiting owner disposition; do not change formula behavior or final labels until approved.
+
+
+## 11. Approved presentation for excursion diagnostics (D-019)
+
+Preserve the workbook's G23 and J23 numeric formulas exactly. In the application, use these labels:
+- **Losers with MFE ≥1R** — share of losing trades with recorded MFE whose MFE reached at least 1R.
+- **Winners with MAE ≥0.5R** — share of winning trades with recorded MAE whose MAE reached at least 0.5R.
+
+Do not use “first”, “before reversing”, or other temporal claims. MAE/MFE extrema do not encode the order of price events. This wording decision is approved in D-019.
