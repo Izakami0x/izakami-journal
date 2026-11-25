@@ -158,7 +158,12 @@ The owner has explicitly approved a main-computer-only application:
   1. **Full restore:** replace the destination journal with the imported backup only after a clear preview and explicit confirmation. Protect the pre-import destination state, preferably with an automatic safety backup.
   2. **Merge:** add imported records to the destination without blindly duplicating records. Validate before writing; detect duplicate and conflicting records; do not silently overwrite local edits.
 - Both modes must validate integrity and schema version, run transactionally, report what happened, and leave the destination unchanged if validation or import fails.
-- Exact stable identity, duplicate detection, and conflict-resolution rules for merge remain to be designed and documented before implementation. Do not invent silent overwrite behavior.
+- **Approved merge identity:** every journal record has a stable UUID. Preserve the UUID in every export/import; use it as the primary identity, not mutable trade fields.
+- **Approved duplicate behavior:** same UUID with equivalent record content is already present and must not create a duplicate. The exact field-level equivalence/canonicalization rules still need specification.
+- **Approved conflict behavior:** same UUID with different content requires asking the owner which version to keep. Never silently overwrite either version. The conflict-resolution UI and whether the owner may cancel the merge still need design; cancellation must not leave a partial import.
+- **Approved deletion behavior:** during merge, a record missing from the import file is retained on the destination. Absence is not a delete command; do not propagate deletions or infer tombstones. Records with different UUIDs remain distinct even if their trade details appear similar.
+- **Important distinction:** full restore is still an explicit replacement of the destination after preview/confirmation and safety protection. The merge keep-deletion rule does not prevent a confirmed full restore from replacing destination-only records.
+- The exact content-equivalence rules, conflict-resolution UI, and safety-backup/recovery mechanics remain to be designed. Do not invent silent overwrite behavior.
 - Do not claim local storage is automatically encrypted or immune to malware or other operating-system users.
 
 The exact database, encryption-at-rest approach, portable file format, schema-version migration, merge identity/conflict rules, and packaging remain architecture decisions. Manual portability and both import modes (full restore and merge) are approved; their implementation is not yet built.
