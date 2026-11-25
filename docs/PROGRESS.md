@@ -826,3 +826,16 @@ CI is currently green for the configured Ubuntu 24.04 workflow. Phase 03 remains
 - The first scheduled Dependabot run has not yet occurred/been verified. Configuration commit(s): `b90d84f786d0ca9cd133c419055169928f44963b` (initial file) and `c88104073578e75b2ea526becc0a3f3e27a0831e` (explicit target-branch correction).
 - Documentation and fetch-back verification are being completed; this is post-Phase-03 maintenance and does not reopen Phase 03.
 - `main` remains unchanged.
+
+
+## 2026-11-25 — Phase 04 Settings persistence foundation started
+
+- Working branch: `sakai-rihito`.
+- Implementation commit: `edabcff3d81fdc585f1b5985660091bcc1062371`; follow-up precision/default fixes and lint/test corrections culminated in verified commit `685bd71e2aa015869998bb3a34f37b39931f9f0e`.
+- Added SQLAlchemy 2 models and Alembic migration for `settings_profile`, `session`, `mistake_tag`, and `instrument_setting`.
+- SQLite database defaults to the current user's application-data location (XDG data directory on Linux; LOCALAPPDATA on Windows). POSIX data directory and database file permissions are restricted to the owner.
+- Startup applies Alembic migrations and initializes the workbook's Settings defaults once. D-017 remains respected: no workbook sample trades or journal rows are imported or created.
+- Added Settings GET/PUT endpoints and backend validation/canonicalization for decimal strings, P/L mode, session slots/hours, reserved mistake-tag sentinel, and instrument symbols/multipliers.
+- Added 9 Settings-focused tests plus the existing health test. CI run [45561998926](https://github.com/Izakami0x/izakami-journal/actions/runs/45561998926) passed both backend and frontend jobs; backend Ruff passed and pytest reported 10 passed.
+- Phase 04 is **in progress**, not complete. The production Settings UI, broader persistence/reopen coverage, upgrade-path tests, and cross-platform checks remain.
+- No changes to `main`; no merge, rebase, force-push, or history rewrite.

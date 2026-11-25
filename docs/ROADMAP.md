@@ -8,7 +8,7 @@
 | 01 | Product specification and documentation | Complete | Workbook formulas, filters, validations, design audit, and scope documented |
 | 02 | Architecture and data design | Complete | Stack, persistence, domain boundaries, deployment, security, and schema approved |
 | 03 | Application foundation | Complete | Reproducible setup, app shell, lint/type checks, test runner, CI/build baseline |
-| 04 | Settings | Not started | All workbook settings and lists configurable, persisted, validated, and tested |
+| 04 | Settings | In progress | All workbook settings and lists configurable, persisted, validated, and tested |
 | 05 | Playbooks and concepts | Not started | Unbounded Concepts and Playbooks; stable IDs, editable roles/fields, dynamic references, and complete performance outputs verified |
 | 06 | Trade journal and validation | Not started | Workbook input fields, concept marking, status semantics, exclusions, warnings, and evidence links verified |
 | 07 | Calculation engine | Not started | R-only and Currency P/L modes plus all derived metrics pass reference test vectors |
@@ -165,3 +165,17 @@ This is maintenance after Phase 03 closure. It does not reopen Phase 03 or imply
 - [ ] Review each update and its CI/security impact manually; never merge automatically.
 
 This is repository maintenance after Phase 03 closure. It does not reopen Phase 03 or add application functionality. Dependabot security updates are separate from the version-update configuration and were not enabled or modified here.
+
+
+### Phase 04 implementation start — 2026-11-25
+
+- [x] Add SQLAlchemy 2 and Alembic dependencies and a versioned initial SQLite migration for the Settings tables.
+- [x] Add the per-user local database location and POSIX directory/database permission handling.
+- [x] Implement workbook-default Settings initialization without importing or creating sample trade rows.
+- [x] Implement Settings profile, four fixed sessions, mistake tags, and instrument multipliers with GET/PUT API endpoints.
+- [x] Add backend tests for workbook defaults, idempotent initialization, Decimal-string round trips, symbol normalization, validation, API reads, and first-run Alembic migration.
+- [x] Verify the backend and existing frontend CI jobs on commit `685bd71e2aa015869998bb3a34f37b39931f9f0e`; run [45561998926](https://github.com/Izakami0x/izakami-journal/actions/runs/45561998926) passed.
+- [ ] Implement and test the production Settings UI against the API.
+- [ ] Expand validation, persistence/reopen, migration-upgrade, and cross-platform tests before closing Phase 04.
+
+Phase 04 remains in progress. This slice does not implement Concepts, Playbooks, trade records, calculations, import/export, backup/recovery, or release packaging.

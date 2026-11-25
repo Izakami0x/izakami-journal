@@ -412,3 +412,25 @@ This is proposal automation only. It does not merge PRs, approve changes, push c
 The `target-branch` setting scopes **version-update PRs** to `sakai-rihito`. Dependabot security-update PRs are a separate feature with separate repository settings and limits; this file does not enable or retarget that feature. Do not claim security-update behavior has been changed.
 
 The first scheduled Dependabot run has not yet been observed. Treat the configuration as committed but operational behavior as pending first-run verification.
+
+
+## 26. Phase 04 Settings persistence implementation — 2026-11-25
+
+Current branch head: `685bd71e2aa015869998bb3a34f37b39931f9f0e` on `sakai-rihito`. Main remains `e0636d2c04ce61af17ed19b74a7f5eef1d2cc8c1`.
+
+Phase 04 has started. The repository now contains:
+- SQLAlchemy 2 models and Alembic initial migration for the workbook Settings profile, four sessions, mistake tags, and instrument multipliers.
+- A per-user SQLite data path: XDG data directory on Linux and LOCALAPPDATA on Windows; POSIX directory/database permissions are restricted.
+- First-run initialization of workbook Settings defaults, without importing or creating workbook trade rows (D-017).
+- Settings GET/PUT endpoints, Decimal-string handling, and validation/canonicalization for P/L mode, thresholds, sessions, tags, and instrument multipliers.
+- Backend tests covering defaults, idempotent seeding, Settings round trips, normalization, invalid configuration, API read, and fresh Alembic startup migration.
+
+Verification:
+- CI run [45561998926](https://github.com/Izakami0x/izakami-journal/actions/runs/45561998926) passed both backend and frontend jobs on the exact tested commit.
+- Backend Ruff passed; pytest: 10 passed, no warnings.
+- Frontend ESLint, TypeScript, Vitest (3 passed), Vite build, npm audit (0 vulnerabilities), and Playwright smoke test passed.
+- This is Linux CI evidence only. Windows 11/10 and Arch Linux runtime behavior are not yet tested.
+
+Phase 04 remains in progress. Settings UI, dedicated database reopen/restart tests, upgrade-path tests, and wider platform verification remain. Concepts, Playbooks, trade records, calculation engine, import/export, backup/recovery, and release packaging are not implemented by this slice.
+
+Continue to work only on `sakai-rihito`. Never merge, rebase, force-push, rewrite history, or modify `main`.

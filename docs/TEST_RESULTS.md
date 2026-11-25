@@ -220,3 +220,30 @@ The current CI workflow is green. This confirms the configured CI checks on GitH
 - No application tests or CI workflow run were triggered by this documentation/configuration-only change.
 - Dependabot security updates are separate from version updates and were not enabled or changed by this file.
 - No merge, rebase, force-push, history rewrite, or modification to `main`.
+
+
+## 2026-11-25 — Phase 04 Settings persistence foundation
+
+**Tested commit:** `685bd71e2aa015869998bb3a34f37b39931f9f0e` on `sakai-rihito`.  
+**CI run:** [45561998926](https://github.com/Izakami0x/izakami-journal/actions/runs/45561998926).
+
+| Check | Result | Evidence / notes |
+|---|---|---|
+| Backend Ruff | PASS | GitHub Actions backend job: all checks passed. |
+| Backend pytest | PASS | 10 tests passed, including fresh Alembic migration/startup and Settings API defaults. |
+| SQLite migration | PASS | Fresh temporary database upgraded to Alembic head and workbook Settings defaults were initialized. |
+| Settings defaults | PASS | Starting balance, P/L mode, risk, analysis thresholds, four sessions, mistake tags, and seven instrument multipliers match the documented workbook defaults. |
+| Decimal Settings round trip | PASS | Decimal values are carried and persisted as strings; no binary float conversion is used in the Settings path. |
+| Settings validation | PASS | Fixed session IDs/order/hours, reserved `None` tag, positive instrument multipliers, canonical symbol uniqueness, supported P/L modes, and configured scalar types/ranges are checked. |
+| Frontend CI regression | PASS | Existing frontend ESLint, TypeScript, Vitest (3 tests), Vite build, npm audit (0 vulnerabilities), and Playwright smoke test passed in the same workflow run. |
+| Deprecated runtime warnings | PASS | The backend test run completed without pytest warnings after moving startup to FastAPI lifespan and setting Alembic `path_separator`. |
+
+### Not yet verified
+
+- Settings UI and browser interactions are not implemented.
+- Database reopen/restart persistence has not yet received a dedicated regression test.
+- Upgrade from a populated earlier application schema has not been tested; this is the initial Settings migration.
+- Windows 11, Windows 10, and Arch Linux data-directory/permission behavior has not been platform-tested.
+- Backup/recovery, import/export, production calculation logic, and release packaging remain unimplemented.
+
+Do not mark Phase 04 complete from this foundation slice.
