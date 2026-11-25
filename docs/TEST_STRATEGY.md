@@ -129,9 +129,9 @@ Use `IMPORT_EXPORT_CANONICALIZATION.md` as the normative specification for trade
 These tests are required before Merge or import canonicalization can be marked complete. The approved decision does not mean the behavior has been implemented or verified.
 
 
-## 11. Proposed configuration Merge regression gate (Q-013 — pending approval)
+## 11. Approved configuration Merge regression gate (D-022)
 
-If Q-013 is approved, use `IMPORT_EXPORT_CONFIGURATION_MERGE.md` as the normative configuration reconciliation specification. Until then, these are proposed tests only and must not be treated as approved product behavior:
+Use `IMPORT_EXPORT_CONFIGURATION_MERGE.md` as the normative configuration reconciliation specification. These tests are required before configuration Merge can be marked complete. Resolve the specification's remaining schema-level details before implementation:
 - Identical Settings fields do not conflict; differing fields require explicit owner choice; absent imported fields do not delete destination values.
 - Concepts/playbooks match by stable IDs; invalid IDs, slot structures, or workbook-defined role semantics reject before writes.
 - Imported trades must resolve all playbook and concept references against the staged post-merge configuration; never silently remap.
@@ -142,4 +142,4 @@ If Q-013 is approved, use `IMPORT_EXPORT_CONFIGURATION_MERGE.md` as the normativ
 - All selected trade and configuration changes commit atomically.
 - Full restore remains a distinct replacement workflow requiring preview, explicit confirmation, and a verified safety backup.
 
-Do not implement or claim compliance with this section until Q-013 is approved and schema-level open details are resolved.
+D-022 is approved, but do not claim implementation compliance until the schema-level open details are resolved and these tests have been executed.
