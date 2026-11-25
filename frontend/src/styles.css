@@ -129,3 +129,88 @@ h1 { margin: 0; font-size: clamp(30px, 4vw, 43px); font-weight: 550; letter-spac
   .settings-session-row { grid-template-columns: 25px minmax(0, 1fr) minmax(95px, .55fr); gap: 8px; }
   .settings-bottom-bar { align-items: flex-start; flex-direction: column; }
 }
+
+
+.catalog-page { display: grid; gap: 15px; }
+.catalog-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 0 0 5px; }
+.catalog-eyebrow, .catalog-card-heading > span, .catalog-list-heading > div > span { color: #a0a5ab; font-size: 9px; font-weight: 700; letter-spacing: .15em; }
+.catalog-toolbar p { margin: 8px 0 0; color: var(--muted); font-size: 11px; line-height: 1.6; }
+.catalog-counts { display: flex; gap: 18px; color: var(--muted); font-size: 8px; letter-spacing: .12em; white-space: nowrap; }
+.catalog-counts strong { color: var(--text); font-size: 14px; letter-spacing: 0; margin-right: 5px; }
+.catalog-tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); }
+.catalog-tab { display: flex; align-items: center; gap: 9px; padding: 13px 15px; border: 0; border-bottom: 2px solid transparent; background: transparent; color: var(--muted); font-size: 9px; font-weight: 700; letter-spacing: .12em; cursor: pointer; }
+.catalog-tab span { display: grid; place-items: center; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 10px; background: var(--canvas); color: var(--muted); font-size: 9px; }
+.catalog-tab.active { border-bottom-color: var(--accent); color: var(--text); }
+.catalog-layout { display: grid; grid-template-columns: minmax(280px, .82fr) minmax(0, 1.18fr); align-items: start; gap: 14px; }
+.catalog-card { min-width: 0; padding: 22px; border: 1px solid var(--line); background: var(--surface); }
+.catalog-card-heading { margin-bottom: 20px; }
+.catalog-card-heading h2, .catalog-list-heading h2 { margin: 8px 0 0; font-size: 17px; font-weight: 600; letter-spacing: -.025em; }
+.catalog-card-heading p { margin: 7px 0 0; color: var(--muted); font-size: 10px; line-height: 1.7; }
+.catalog-editor form { display: grid; gap: 15px; }
+.catalog-field { min-width: 0; display: grid; gap: 7px; }
+.catalog-field > span { color: var(--muted); font-size: 10px; font-weight: 600; }
+.catalog-field input, .catalog-field select, .catalog-field textarea, .catalog-search input { width: 100%; min-width: 0; padding: 10px; border: 1px solid var(--line); border-radius: 2px; background: var(--surface); color: var(--text); font: inherit; font-size: 12px; }
+.catalog-field input, .catalog-field select { height: 38px; padding-top: 0; padding-bottom: 0; }
+.catalog-field textarea { min-height: 72px; resize: vertical; line-height: 1.55; }
+.catalog-field input:focus, .catalog-field select:focus, .catalog-field textarea:focus, .catalog-search input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+.catalog-role-meaning { margin: -4px 0 0; color: var(--muted); font-size: 10px; line-height: 1.6; }
+.catalog-form-actions { display: flex; flex-wrap: wrap; gap: 8px; padding-top: 4px; }
+.catalog-primary, .catalog-secondary { min-height: 38px; padding: 0 14px; border: 1px solid #202328; border-radius: 2px; font-size: 9px; font-weight: 700; letter-spacing: .1em; cursor: pointer; }
+.catalog-primary { background: #202328; color: #fff; }
+.catalog-secondary { background: transparent; color: var(--text); border-color: var(--line); }
+.catalog-primary:disabled, .catalog-secondary:disabled { opacity: .5; cursor: not-allowed; }
+.catalog-list-heading { display: flex; justify-content: space-between; align-items: end; gap: 14px; margin-bottom: 15px; }
+.catalog-search { width: min(220px, 48%); }
+.catalog-search input { height: 35px; padding: 0 9px; font-size: 10px; }
+.catalog-entity-list { display: grid; }
+.catalog-entity { display: grid; grid-template-columns: 30px minmax(0, 1fr) auto; align-items: center; gap: 11px; padding: 13px 0; border-top: 1px solid var(--line); }
+.catalog-entity.archived { opacity: .72; }
+.catalog-entity-order { display: grid; gap: 3px; }
+.catalog-entity-order button { width: 26px; height: 23px; border: 1px solid var(--line); border-radius: 2px; background: transparent; color: var(--muted); cursor: pointer; }
+.catalog-entity-order button:disabled { opacity: .28; cursor: not-allowed; }
+.catalog-entity-main { min-width: 0; }
+.catalog-entity-title { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.catalog-entity-title strong { font-size: 12px; font-weight: 600; line-height: 1.45; overflow-wrap: anywhere; }
+.catalog-archived-label { padding: 3px 5px; border: 1px solid var(--line); color: var(--muted); font-size: 7px; font-weight: 700; letter-spacing: .1em; }
+.catalog-entity-meta { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 5px; color: var(--muted); font-size: 9px; }
+.catalog-entity-meta code { color: #9a825f; font-size: 9px; }
+.catalog-entity-summary { margin: 7px 0 0; color: var(--muted); font-size: 10px; line-height: 1.55; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.catalog-entity-actions { display: flex; flex-wrap: wrap; gap: 5px; }
+.catalog-entity-actions button { min-height: 30px; padding: 0 8px; border: 1px solid var(--line); border-radius: 2px; background: transparent; color: var(--muted); font-size: 8px; font-weight: 700; letter-spacing: .08em; cursor: pointer; }
+.catalog-entity-actions button:hover { border-color: var(--accent); color: var(--text); }
+.catalog-entity-actions button:disabled { opacity: .45; cursor: not-allowed; }
+.catalog-list-note { margin: 14px 0 0; padding-top: 12px; border-top: 1px solid var(--line); color: var(--muted); font-size: 9px; line-height: 1.65; }
+.catalog-feedback, .catalog-state { padding: 11px 13px; border: 1px solid #7eaa88; color: var(--text); font-size: 10px; line-height: 1.6; }
+.catalog-feedback-error, .catalog-error { border-color: #b96a62; color: #b96a62; }
+.catalog-state { background: var(--surface); border-color: var(--line); color: var(--muted); }
+.catalog-empty { padding: 22px 0; color: var(--muted); font-size: 11px; }
+.catalog-field-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 13px; }
+.catalog-concept-picker { min-width: 0; margin: 0; padding: 14px; border: 1px solid var(--line); }
+.catalog-concept-picker legend { padding: 0 6px; color: var(--text); font-size: 11px; font-weight: 700; }
+.catalog-concept-picker > p { margin: 0 0 12px; color: var(--muted); font-size: 9px; line-height: 1.6; }
+.catalog-concept-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; max-height: 320px; overflow: auto; }
+.catalog-concept-option { display: flex; align-items: flex-start; gap: 8px; min-width: 0; padding: 9px; border: 1px solid var(--line); cursor: pointer; }
+.catalog-concept-option.disabled { opacity: .5; cursor: not-allowed; }
+.catalog-concept-option input { margin: 2px 0 0; accent-color: var(--accent); }
+.catalog-concept-option span { display: grid; gap: 4px; min-width: 0; }
+.catalog-concept-option strong { font-size: 9px; font-weight: 600; line-height: 1.4; overflow-wrap: anywhere; }
+.catalog-concept-option small { color: var(--muted); font-size: 8px; line-height: 1.4; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+.theme-dark .catalog-primary { border-color: #d1a45f; background: #d1a45f; color: #17191c; }
+.theme-dark .catalog-secondary { color: var(--text); }
+@media (max-width: 1050px) {
+  .catalog-layout { grid-template-columns: 1fr; }
+  .catalog-editor { order: 2; }
+  .catalog-library { order: 1; }
+}
+@media (max-width: 600px) {
+  .catalog-toolbar { align-items: flex-start; flex-direction: column; }
+  .catalog-counts { padding-bottom: 5px; }
+  .catalog-card { padding: 17px 14px; }
+  .catalog-list-heading { align-items: flex-start; flex-direction: column; }
+  .catalog-search { width: 100%; }
+  .catalog-entity { grid-template-columns: 28px minmax(0, 1fr); gap: 8px; }
+  .catalog-entity-actions { grid-column: 2; }
+  .catalog-field-grid, .catalog-concept-options { grid-template-columns: 1fr; }
+  .catalog-tab { padding: 12px 9px; font-size: 8px; }
+}
