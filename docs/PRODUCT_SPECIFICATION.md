@@ -12,7 +12,7 @@ The application must preserve the workbook's definitions and workflow. This docu
 ## 2. Primary workflow
 
 1. **Settings:** configure P/L mode, account assumptions, analysis thresholds, session hours, mistake tags, and instrument multipliers.
-2. **Playbooks:** maintain the 16-slot concept library and define up to ten playbooks, selecting concepts and their roles.
+2. **Playbooks:** maintain the workbook's 16 baseline concepts and 10 baseline playbooks, with no fixed application maximum for either collection; assign concept roles and select concepts for each playbook.
 3. **Trade Log / Journal:** record one row per closed trade/setup, fill required inputs, mark status, record optional excursion/evidence fields, and check concepts present at entry.
 4. **Dashboard:** filter and evaluate profitability, edge, risk, execution, setup breakdowns, and time/session behavior.
 
@@ -22,8 +22,8 @@ The application must preserve the workbook's definitions and workflow. This docu
 Editable values and defaults are listed in `WORKBOOK_MAPPING.md`. Settings must drive dependent calculations and labels. The workbook's R-only mode is the default. Currency P/L mode is an alternative. Instrument multipliers, session hours, mistake tags, and analysis thresholds must be editable as workbook settings.
 
 ### 3.2 Playbook configuration
-- Concept library has exactly 16 slots (C01–C16).
-- Playbooks sheet has ten playbook slots; the workbook pre-fills the first reversal playbook and leaves the remaining slots available.
+- The workbook supplies 16 baseline concepts (C01–C16). D-025 expands the application to an unbounded concept library; new concepts receive immutable UUIDs.
+- The workbook supplies ten baseline playbook identities (PB01–PB10) and pre-fills PB01 as a reversal setup. D-025 expands the application to an unbounded playbook library; new playbooks receive immutable UUIDs.
 - Concepts have a configurable role: Required, Any of, Tag, Veto.
 - Playbooks contain an ID, name, thesis, input concept selections, and calculated performance fields.
 - The initial PB01 is a reversal setup, prefilled in the workbook.
@@ -39,7 +39,7 @@ One row represents one closed trade/setup. User inputs include:
 - Mistake tag.
 - Weekly/Daily, 4H/1H, M15, Entry, and Exit evidence links.
 - Notes.
-- Boolean presence/absence for each of the 16 concepts.
+- Boolean presence/absence for every configured concept; the application must support concepts added beyond the workbook's original 16 columns.
 
 Status is Taken or Missed. Blank status is treated as Taken in the workbook. All valid setups are included in playbook-edge calculations, whether Taken or Missed.
 
