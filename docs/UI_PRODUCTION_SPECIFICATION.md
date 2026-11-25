@@ -1,0 +1,144 @@
+# UI Production Specification — Izakami Journal
+
+**Status:** Owner-approved visual direction and refinements; production implementation pending.  
+**Approved:** 2026-11-25  
+**Reference:** `design/WebUI/` (Edge Ledger prototype)  
+**Related:** `UI_DRAFT_AUDIT.md`, `PRODUCT_SPECIFICATION.md`, `WORKBOOK_MAPPING.md`, `VALIDATION_RULES.md`, `DATABASE_SCHEMA.md`
+
+This is the normative UI contract for production implementation. The original prototype is a visual reference only. Workbook behavior and approved architecture decisions remain authoritative.
+
+## 1. Design principles
+
+- Swiss-modern minimalist visual language: restrained, neutral, compact, clear hierarchy, deliberate spacing, minimal decoration.
+- Optimize for a desktop-first local journal while remaining responsive at narrow window widths.
+- Provide light and graphite-dark themes with equivalent contrast, hierarchy, and functionality.
+- Use a restrained accent for interactive focus and distinct semantic states for positive, negative, warning, and neutral values. Never rely on color alone.
+- Prefer dense but legible information presentation; avoid unnecessary scrolling, oversized cards, and redundant labels.
+- Use a local/system font stack. No Google Fonts, remote font CDN, analytics, telemetry, or external runtime asset dependency.
+- Accessibility is a production requirement: semantic controls, keyboard navigation, visible focus, labels, status announcements, contrast, and reduced-motion respect.
+
+## 2. Application information architecture
+
+Keep five primary areas:
+1. Dashboard
+2. Journal
+3. Reports
+4. Playbooks
+5. Settings
+
+Desktop uses the compact persistent left navigation from the reference. Narrow layouts may use a compact or bottom navigation, provided the current location and keyboard access remain clear. Do not introduce extra primary areas without owner approval.
+
+## 3. Dashboard
+
+Preserve the prototype's KPI-first layout, filters, charts, tables, and breakdowns. Organize content into four collapsible groups:
+
+### 3.1 Performance
+Core profitability and edge metrics, including net P/L, win rate, profit factor, expectancy, average P/L, trade count, wins/losses/BE, average win/loss, payoff ratio, largest win/loss, gross profit/loss, return, average R, standard deviation, t-stat, and sample-size context.
+
+### 3.2 Risk
+Average/realized R:R, max/current drawdown and percentages, recovery factor, current/peak equity, MAE/MFE, capture percentage, coverage, and workbook-defined target tests. Preserve the workbook's exact metric labels and caveats.
+
+### 3.3 Execution & Discipline
+Adherence, plan-followed counts/comparison, day win rate, streaks, days/weeks traded, average/max trades per day, max trades per week, overtrading, best/worst day, mistake-tag count/cost, evidence count, veto count, phase counts, and adherence bands.
+
+### 3.4 Market Behaviour
+Playbook, phase, Taken/Missed, instrument, direction, concept contribution, session, weekday, and entry-hour breakdowns.
+
+### 3.5 Filters and workbook exceptions
+Keep the workbook-defined Playbook, date-from, date-to, phase, and status filters discoverable. Show active filters and provide a clear reset action. Preserve the source workbook's intentional exceptions: the Playbook, Phase, and Taken/Missed comparison tables use date-only inclusion plus their own grouping criterion and ignore the Playbook/Phase/Status filters. Other relevant dashboard sections use the included filtered dataset as specified by the formula audit. Do not make all charts/tables share one generic filter pipeline.
+
+Collapsible sections are a presentation behavior only. Collapsing a section must not change calculations or filter scope. Charts and tables must represent only workbook-defined metrics; no invented analytics.
+
+## 4. Journal
+
+Preserve the split view: trade/setup list on the left and selected-record editor on the right at suitable desktop widths. Narrow layouts may stack the list and editor with clear navigation back to the list.
+
+Group the editor into:
+- Trade identity and classification: date, local entry time, symbol, direction, playbook, phase, status.
+- Prices and sizing: entry, initial stop, exit, size, fees/slippage, MAE, MFE.
+- Live risk/result summary: display backend-calculated values and current validation state. This is a view of authoritative backend results, not an independent frontend calculator.
+- Playbook checklist: dynamically render every selected concept and presence control; handle archived historical references according to D-026.
+- Notes and mistake tag.
+- Evidence links: Weekly/Daily, 4H/1H, M15, Entry, Exit.
+
+Evidence arrangement: Summary/notes and timeframe evidence remain clear; M15 appears above Entry and Exit. Entry and Exit are side by side on desktop in whole-page evidence mode and stack on narrow screens. Evidence fields are links only. Do not persist pasted/dropped image data or add image-attachment storage without separate owner approval.
+
+### Validation feedback
+- Validate at field and record level with clear explanations.
+- Distinguish invalid/excluded records, warning-but-counted records, and analysis-specific omissions.
+- Explain the affected metric scope; do not silently discard data.
+- Preserve entered values when validation fails.
+- Blank status normalizes to Taken as specified.
+- Show field-level feedback without obscuring the editing workflow.
+
+## 5. Reports
+
+Retain a dedicated Reports area for the workbook's analytical detail and tabular breakdowns. It must use the same authoritative backend metric definitions and filter-scope rules as the Dashboard. Do not create duplicate or divergent calculation logic in the Reports UI. No new report metric or export format is implied by this navigation item.
+
+## 6. Playbooks and Concepts
+
+Provide distinct management surfaces or clearly separated tabs:
+
+### 6.1 Concept Library
+- List, create, edit, reorder, and archive concepts.
+- Support the workbook's 16 baseline identities and unlimited additional UUID concepts.
+- Edit display name and assigned role; role vocabulary remains Required, Any of, Tag, Veto.
+- Clearly communicate role semantics.
+- Archive-only lifecycle per D-026: archived concepts remain available in historical references and calculations, but are hidden from new trade/playbook selections by default. No permanent-delete action.
+
+### 6.2 Playbook Library
+- List, create, edit, reorder, and archive playbooks.
+- Preserve baseline PB01–PB10 identities; no product-level maximum.
+- Edit authored playbook fields and concept relationships using a clear relationship editor.
+- Show derived performance from backend calculations, with sample-size context and cautious statistical wording.
+- Archived playbooks remain linked to historical trades and visible with an archived indicator, but are hidden from new trade selections by default. No permanent-delete action.
+
+Large collections must remain usable. Avoid hard-coded 16/10 display limits or fixed-size grids. Search/filtering within the library is an implementation affordance, not a new analytical metric.
+
+## 7. Settings
+
+Organize settings into these groups:
+1. General and account assumptions.
+2. P/L calculation mode and assumed risk.
+3. Instrument multipliers.
+4. Trading sessions.
+5. Analysis thresholds.
+6. Mistake tags.
+7. Import, export, backup, and recovery.
+
+All workbook-defined editable settings must persist in SQLite and drive backend calculations. The Settings UI must not silently clamp invalid values. Preserve the approved Decimal/date/time behavior and clearly warn that exported `.izj` files are unencrypted and readable by anyone who obtains them. Full Restore must use preview and explicit confirmation.
+
+## 8. Interaction and accessibility
+
+- All core flows must be keyboard-operable.
+- Provide visible focus states and logical tab order.
+- Use semantic headings, buttons, inputs, labels, and table structures.
+- Associate validation messages with their fields and announce important state changes accessibly.
+- Use tooltips only for supplementary clarification, never as the sole source of essential information.
+- Provide non-color indicators for positive/negative/warning states.
+- Respect reduced-motion settings; transitions must not delay data entry.
+- Confirm destructive or replacement actions; archiving is reversible and is not deletion.
+- Ensure light and dark themes preserve all information and status distinctions.
+
+## 9. Technical boundaries
+
+- Frontend: React + TypeScript + Vite.
+- Backend: Python + FastAPI, same-origin local serving.
+- Persistence: SQLite via SQLAlchemy 2 and Alembic.
+- Backend/domain layer is authoritative for validation, calculations, filtering, and persistence.
+- All financial calculations use Python Decimal. The frontend may format returned decimal strings but must not use JavaScript floating-point arithmetic as the source of financial truth.
+- Browser localStorage/IndexedDB may store non-authoritative UI preferences only.
+- Bind user-authored content safely; do not inject untrusted text into raw HTML.
+- Loopback-only local access; no LAN binding, cloud sync, analytics, telemetry, or hosted accounts.
+- No external font or runtime network dependencies.
+
+## 10. Explicit non-goals unless separately approved
+
+- Persistent pasted/dropped screenshot or image attachments.
+- Broker connectivity, order execution, market data, AI analysis, collaboration, cloud sync, or notifications.
+- New metrics or changed workbook formula semantics.
+- A second independent calculation engine in the browser.
+
+## 11. Approval and verification boundary
+
+Owner approval covers this visual foundation and the refinements described here. It does not mean production UI has been implemented, browser-tested, interaction-tested, or visually signed off. The running production build must be reviewed at desktop and narrow widths, in both themes, with keyboard/accessibility checks and workbook-backed data before final UI sign-off.
