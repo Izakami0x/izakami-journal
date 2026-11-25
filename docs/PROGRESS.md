@@ -780,3 +780,12 @@ Every meaningful action must be recorded here. Entries describe observed work an
 - Changed only the heading locator to require `exact: true`; retained the navigation and empty-journal assertions.
 - A new CI run must verify the corrected browser test. The npm lockfile / `npm ci` and FastAPI production static-serving integration remain open. Phase 03 remains In Progress.
 - No merge, rebase, force-push, history rewrite, or change to `main`.
+
+
+## 2026-11-25 — CI recheck: first four failures resolved, latest run green
+
+Inspected the five workflow runs on `sakai-rihito`, including job-level steps and failure logs. Runs #1 and #2 failed during backend editable dependency installation because setuptools discovered multiple top-level packages (`design`, `backend`, `frontend`); their frontend unit tests also failed on ambiguous repeated button queries and a navigation landmark accessible-name mismatch. Run #3 passed backend checks and all frontend checks through build, but Playwright 1.52.0 browser installation failed on Ubuntu 26.04. Run #4 passed all checks through Chromium installation, then the browser smoke test failed on the ambiguous Dashboard heading locator. These are distinct historical failures, not the status of the latest commit.
+
+Latest run [45552650975](https://github.com/Izakami0x/izakami-journal/actions/runs/45552650975), commit `828d7f6f0ba5546b4ec2628c6117958d216c7b78`, completed successfully. Both backend and frontend jobs are green. Verified steps include backend dependency install/Ruff/pytest; frontend dependency install/ESLint/TypeScript/Vitest (3/3)/Vite build; Playwright Chromium installation; and the browser shell smoke test. The exact Dashboard heading locator correction is therefore verified, and the empty-journal assertion was reached as part of the passing smoke test.
+
+CI is currently green for the configured Ubuntu 24.04 workflow. Phase 03 remains open because a committed npm lockfile with `npm ci` verification and production FastAPI static-serving integration have not yet been completed. No merge, rebase, force-push, history rewrite, or modification to `main`.

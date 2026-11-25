@@ -136,3 +136,18 @@ The Node.js 20 deprecation messages emitted for the GitHub Actions actions are w
 Workflow run [45552224998](https://github.com/Izakami0x/izakami-journal/actions/runs/45552224998), commit `d428dc41cd9f77e4e538fae9ed827c6d04bae067`, ran on Ubuntu 24.04. Backend dependency installation, Ruff, and pytest passed. Frontend dependency installation, ESLint, TypeScript type-check, Vitest (3/3), Vite production build, and Playwright Chromium installation all passed. The browser smoke test then failed at the Dashboard heading assertion because the non-exact role locator matched both `<h1>Dashboard</h1>` and `<h2>Dashboard workspace</h2>` (Playwright strict-mode violation).
 
 The test now uses `getByRole("heading", { name: "Dashboard", exact: true })` and retains the subsequent `NO JOURNAL DATA HAS BEEN CREATED` assertion. The corrected browser test has not yet been rerun; do not mark the browser smoke test as passed until a new Actions run completes it. FastAPI production static-serving integration remains NOT RUN, and a committed npm lockfile / `npm ci` verification remains outstanding.
+
+
+## 2026-11-25 — Phase 03 CI recheck: corrected run passed
+
+The first four workflow runs on `sakai-rihito` all failed, but each failure was diagnosed and addressed in sequence. The current run is [45552650975](https://github.com/Izakami0x/izakami-journal/actions/runs/45552650975), commit `828d7f6f0ba5546b4ec2628c6117958d216c7b78`, and its overall conclusion is **success**.
+
+| Run | Result | Failure / outcome |
+|---|---|---|
+| [#1 — 45550262875](https://github.com/Izakami0x/izakami-journal/actions/runs/45550262875) | FAIL | Backend editable install failed because setuptools auto-discovered multiple top-level packages (`design`, `backend`, `frontend`). Frontend unit tests had three failures: ambiguous repeated button queries and the navigation landmark's accessible name. |
+| [#2 — 45550458335](https://github.com/Izakami0x/izakami-journal/actions/runs/45550458335) | FAIL | Same backend package-discovery and frontend Testing Library failures as run #1; this run did not resolve them. |
+| [#3 — 45550531628](https://github.com/Izakami0x/izakami-journal/actions/runs/45550531628) | FAIL | Backend checks passed. Frontend lint, type-check, unit tests (3/3), and build passed. Playwright 1.52.0 could not install Chromium on the moving Ubuntu 26.04 runner; browser test was skipped. |
+| [#4 — 45552224998](https://github.com/Izakami0x/izakami-journal/actions/runs/45552224998) | FAIL | Backend and frontend checks through build passed; Chromium installation passed on Ubuntu 24.04. Browser smoke test failed because the Dashboard heading locator matched both `Dashboard` and `Dashboard workspace`; the empty-journal assertion was not reached. |
+| [#5 — 45552650975](https://github.com/Izakami0x/izakami-journal/actions/runs/45552650975) | **PASS** | Both backend and frontend jobs passed, including dependency installation, Ruff, pytest, ESLint, TypeScript, Vitest (3/3), Vite build, Playwright Chromium installation, and the browser shell smoke test. |
+
+The current CI workflow is green. This confirms the configured CI checks on GitHub's Ubuntu 24.04 runner for this commit; it does not establish cross-platform compatibility or replace the remaining Phase 03 acceptance work. The npm lockfile/`npm ci` clean-install requirement and FastAPI production static-serving integration are still outstanding. Phase 03 remains In Progress.
