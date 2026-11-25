@@ -156,7 +156,7 @@ h1 { margin: 0; font-size: clamp(30px, 4vw, 43px); font-weight: 550; letter-spac
 .catalog-field input, .catalog-field select, .catalog-field textarea, .catalog-search input { width: 100%; min-width: 0; padding: 10px; border: 1px solid var(--line); border-radius: 2px; background: var(--surface); color: var(--text); font: inherit; font-size: 12px; }
 .catalog-field input, .catalog-field select { height: 38px; padding-top: 0; padding-bottom: 0; }
 .catalog-field textarea { min-height: 72px; resize: vertical; line-height: 1.55; }
-.catalog-field input:focus, .catalog-field select:focus, .catalog-field textarea:focus, .catalog-search input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+.catalog-field input:focus, .catalog-field select:focus, .catalog-field textarea:focus, .catalog-search input:focus { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 .catalog-role-meaning { margin: -4px 0 0; color: var(--muted); font-size: 10px; line-height: 1.6; }
 .catalog-form-actions { display: flex; flex-wrap: wrap; gap: 8px; padding-top: 4px; }
 .catalog-primary, .catalog-secondary { min-height: 38px; padding: 0 14px; border: 1px solid #202328; border-radius: 2px; font-size: 9px; font-weight: 700; letter-spacing: .1em; cursor: pointer; }
