@@ -298,7 +298,7 @@ Phase 05 remains open. Do not begin treating the owner smoke confirmation as clo
 - [x] Code-review the catalog tablist against expected keyboard interaction patterns.
 - [x] Implement roving tabIndex and ArrowLeft/ArrowUp, ArrowRight/ArrowDown, Home, and End navigation for Concept/Playbook tabs.
 - [x] Add component-level interaction coverage for focus movement, selected state, and tabIndex behavior.
-- [ ] Confirm the new frontend test and all CI jobs pass.
+- [x] Confirm the new frontend test and all CI jobs pass in run [45601611778](https://github.com/Izakami0x/izakami-journal/actions/runs/45601611778): Vitest 16, Playwright 4, lint/typecheck/build/npm audit, backend, Windows Server 2022, and Arch userspace-container jobs passed.
 - [ ] Continue the broader keyboard, screen-reader, contrast, focus, and responsive review.
 
 The implementation is present on sakai-rihito; automated validation is pending. This does not close the Phase 05 accessibility acceptance gate.
