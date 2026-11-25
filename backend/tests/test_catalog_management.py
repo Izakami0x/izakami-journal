@@ -339,3 +339,22 @@ def test_catalog_reads_and_reordering_support_large_collections_without_a_produc
     assert len(reordered_concepts.json()) == 166
     assert reordered_playbooks.status_code == 200
     assert len(reordered_playbooks.json()) == 151
+
+
+def test_active_only_catalog_reads_hide_archived_entities_but_default_reads_preserve_history(client):
+    seed(client)
+    new_playbook = client.post(
+        "/api/playbooks", json={"name": "Active test playbook"}
+    ).json()
+    assert client.post("/api/concepts/C01/archive").status_code == 200
+    assert client.post(f"/api/playbooks/{new_playbook['id']}/archive").status_code == 200
+
+    all_concepts = client.get("/api/concepts").json()
+    active_concepts = client.get("/api/concepts?active_only=true").json()
+    all_playbooks = client.get("/api/playbooks").json()
+    active_playbooks = client.get("/api/playbooks?active_only=true").json()
+
+    assert any(item["id"] == "C01" and item["is_archived"] for item in all_concepts)
+    assert all(item["id"] != "C01" for item in active_concepts)
+    assert any(item["id"] == new_playbook["id"] and item["is_archived"] for item in all_playbooks)
+    assert all(item["id"] != new_playbook["id"] for item in active_playbooks)
