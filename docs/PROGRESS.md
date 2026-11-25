@@ -213,3 +213,22 @@ Every meaningful action must be recorded here. Entries describe observed work an
 ### Verification
 - Documentation-only change. GitHub writes and fetch-back verification are being performed.
 - No calculation code or automated tests exist yet; no test result is claimed.
+
+
+## 2026-11-25 — Independent calculation reference vectors drafted
+
+### Work completed
+- Re-established repository access and re-read the current calculation semantics, test strategy, roadmap, progress log, AI context, workbook mapping, validation rules, and test-results baseline.
+- Re-materialized the original `Trading_Playbook_Case_Study_Main.xlsx` from the Library for read-only inspection. The workbook was opened with openpyxl and was not saved or modified.
+- Rechecked Trade Log input/calculated columns and formulas AM–CD, Playbook adherence/performance formulas, and Settings values/lists.
+- Added `docs/CALCULATION_REFERENCE_VECTORS.md` with explicit expected values for R-only and Currency P/L, Long/Short symmetry, fees, multiplier fallback, MAE/MFE/capture, target tests, aggregate metrics, equity/drawdown/streaks, concept roles, validation, filters, and D-018 t-stat display behavior.
+- Added references to the vector document in `CALCULATIONS_AND_FORMULAS.md` and `TEST_STRATEGY.md`; updated `ROADMAP.md` to distinguish completed vector specification from pending execution.
+
+### Verification and limitations
+- The new vectors are hand-authored specifications; they have not been executed against application code.
+- No production application source or calculation test harness exists yet. No calculation parity pass is claimed.
+- The source workbook remains untouched. openpyxl read warnings about unsupported Excel conditional-formatting extensions remain a reason not to save/round-trip the workbook.
+- A missing repository path `docs/DOMAIN_LOGIC.md` was confirmed by a 404; the current canonical calculation/domain documentation remains `CALCULATIONS_AND_FORMULAS.md` and related audit documents. No replacement file was created based on a guessed name.
+
+### Next work
+- Continue the remaining formula-quirk and date/time/decimal policy audit, then close the calculation implementation gate before creating the production domain engine.
