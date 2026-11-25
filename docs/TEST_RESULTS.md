@@ -306,3 +306,8 @@ User-executed checks in PowerShell from the local checkout (owner confirmed Wind
 The backend skip is the POSIX-only filesystem-permission test; it is expected on Windows. The observed listener confirms this development server instance bound to loopback rather than a wildcard/LAN address.
 
 **Scope and limitations:** This is native Windows 10 development-environment evidence, not a packaged-release test. Python 3.15.2, Node.js 26.13.1, and npm 11.20.0 are newer than the project's currently documented CI baselines (Python 3.12, Node.js 22.22.2, npm 10.9.7). Passing on these versions is useful compatibility evidence for this checkout, but does not replace the CI baseline or establish packaged Windows 10 release support. No Playwright end-to-end run was reported as part of this local validation. Windows 10 release packaging and launchers, and Windows 11 compatibility, remain unverified.
+
+
+## 2026-11-25 — Platform priority clarification
+
+The owner clarified that Windows 10 is the primary development and release target. Windows 11 and Arch Linux remain secondary targets for now. This changes platform priority, not test outcomes: the reported native Windows 10 development checks remain valid, but no packaged Windows 10 archive/launcher test has been reported. Windows 10 reached end of support on 2025-10-14; compatibility must not be presented as a security endorsement. Native Windows 11 and Arch Linux verification are secondary release checks, not blockers for Settings-phase completion.
