@@ -16,11 +16,11 @@ This file records executed verification only. Do not pre-populate successful res
 | UI draft interaction tests | NOT RUN | Controls reviewed statically; no end-to-end test run |
 | Production application build | NOT RUN | No production application source/build configuration exists |
 | Automated application tests | NOT RUN | No production test harness exists |
-| Workbook calculation parity | NOT RUN | Formula audit and reference fixtures are incomplete |
+| Workbook calculation parity | NOT RUN | Workbook formula mapping and hand-derived reference vectors are documented; no production calculation engine or automated test harness exists yet |
 
 ## Calculation parity
 
-No production calculation parity tests have been run. Exact formulas, named ranges, validation rules, and Dashboard filter behavior still require detailed audit before implementation.
+No production calculation parity tests have been run. The structural/formula, validation, and Dashboard filter audits are documented, and hand-derived expected-value vectors are available in `CALCULATION_REFERENCE_VECTORS.md`. The remaining gate is to implement the production domain engine and execute those vectors against it. Spreadsheet-engine compatibility for the workbook's two `_xlfn` markers is a separate unverified check.
 
 ## Interpretation
 
