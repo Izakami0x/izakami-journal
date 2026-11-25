@@ -2,7 +2,7 @@
 
 A trading-playbook research and journaling web application derived from the supplied Excel workbook `Trading_Playbook_Case_Study_Main.xlsx`.
 
-> **Project status (2026-11-25):** Phases 00–04 are closed; Phase 05 (Concepts and Playbooks) is in progress. The current implementation includes the React/TypeScript/Vite application shell, FastAPI local service, SQLite/SQLAlchemy persistence with an initial Alembic migration, per-user data-directory handling, and a Settings API/UI backed by SQLite. Settings defaults, validation, persistence, restart behavior, and migration safety have passing automated evidence. This is not yet a complete trading journal: Concepts/Playbooks, trade-entry workflows, the production calculation engine, dashboard analytics, backup/import/export, and release packaging remain outstanding.
+> **Project status (2026-11-25):** Phases 00–04 are closed; Phase 05 (Concepts and Playbooks) is in progress. The current implementation includes the React/TypeScript/Vite application shell, FastAPI local service, SQLite/SQLAlchemy persistence, Alembic migrations `0001_settings` and `0002_concepts_playbooks`, per-user data-directory handling, the Settings API/UI, and source-faithful baseline Concepts/Playbook data exposed through read-only catalog APIs. CI verifies Settings persistence and the Phase 05 seed (16 Concepts, PB01 only, zero Trade records). Concept/Playbook editing and archive workflows, trade-entry workflows, the production calculation engine, dashboard analytics, backup/import/export, and release packaging remain outstanding.
 
 ## Source of truth
 
@@ -10,7 +10,7 @@ A trading-playbook research and journaling web application derived from the supp
 - [Product Specification](docs/PRODUCT_SPECIFICATION.md) — workbook-derived functional requirements.
 - [Scope and Constraints](docs/SCOPE_AND_CONSTRAINTS.md) — strict feature boundaries and non-goals.
 - [Roadmap](docs/ROADMAP.md) — phase gates and completion criteria.
-- [Database Schema](docs/DATABASE_SCHEMA.md) — approved relational SQLite schema; the initial Settings schema and persistence are implemented, while later domain areas remain pending.
+- [Database Schema](docs/DATABASE_SCHEMA.md) — approved relational SQLite schema; Settings and the initial Concepts/Playbooks schema and seed are implemented, while Trade and later domain areas remain pending.
 - [Progress Log](docs/PROGRESS.md) — dated, evidence-based project history.
 - [Test Results](docs/TEST_RESULTS.md) — test commands, verified outcomes, and known gaps.
 - [Decisions](docs/DECISIONS.md) — approved decisions and unresolved questions.
