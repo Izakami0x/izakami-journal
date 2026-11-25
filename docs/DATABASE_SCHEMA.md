@@ -1,7 +1,7 @@
 # Data Model and Database Schema
 
 **Status:** Physical schema specification based on approved D-007 through D-026 and the source workbook.  
-**Implementation status (2026-11-25):** Settings tables and the initial `0001_settings` Alembic migration are implemented and tested. Concept, Playbook, trade, evidence, and relationship tables below remain target schema specifications for their later phases; they are not yet implemented.  
+**Implementation status (2026-11-25):** Settings tables (`0001_settings`) and Concept, Playbook, and Playbook–Concept tables (`0002_concepts_playbooks`) are implemented. The 16 Concepts and PB01 baseline are seeded idempotently at startup and exposed through read-only catalog endpoints; CI passed. Trade, evidence, trade–concept presence, editable catalog APIs/UI, and archive actions remain pending.  
 **Technology:** SQLite + SQLAlchemy 2 + Alembic.
 
 This document defines the intended relational model across the product. The current physical implementation is limited to the Settings tables; later sections specify the schema to implement in subsequent phases.
@@ -221,7 +221,7 @@ The owner approved archive-only removal for both Concepts and Playbooks. Archivi
 - Historical analytics continue to include valid trades and their archived Playbook/Concept references under the workbook's current-configuration calculation semantics.
 - No permanent-delete action is exposed in the initial product. Foreign-key and relationship protections remain in force.
 
-This lifecycle is approved as a design decision; schema migrations, UI behavior, and regression tests are still pending.
+The `is_archived` columns are present in the Concept and Playbook schema. Archive/restore API behavior, UI affordances, historical indicators, and lifecycle regression tests remain pending.
 
 ## 8. Implementation gates not settled by this schema
 
