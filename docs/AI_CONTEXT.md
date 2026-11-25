@@ -578,3 +578,12 @@ CI run [45593956456](https://github.com/Izakami0x/izakami-journal/actions/runs/4
 The UI is an initial implementation slice, not final production sign-off. Still pending: review running screens at desktop and narrow widths, both themes, keyboard/screen-reader behavior, large-collection usability/performance, historical Trade-reference indicators, and the Playbook performance outputs that depend on the future Trade/calculation engine. Dashboard, Journal, and Reports remain unimplemented workspaces.
 
 Next work should be final catalog UI review/refinement and remaining Phase 05 acceptance gates. Do not begin Trade/calculation implementation ahead of the catalog's stability requirements. Keep the repository source of truth current and continue only on `sakai-rihito`.
+
+
+## 36. Catalog responsive/keyboard verification and compact navigation fix — 2026-11-25
+
+A narrow-viewport Playwright test was added for the catalog workspace at 390px: verify the stacked library/editor layout, search filtering, keyboard activation of the Playbook tab, and theme switching. The first run [45594561039](https://github.com/Izakami0x/izakami-journal/actions/runs/45594561039) failed because the compact sidebar hid the text labels from the accessible names of primary navigation buttons. The issue was corrected by adding explicit `aria-label={area.label}` values in `frontend/src/App.tsx`.
+
+The corrected CI run [45594897172](https://github.com/Izakami0x/izakami-journal/actions/runs/45594897172) passed all four jobs at commit `ee2a8fbc5924f6b6aba3687f562d4ec7a4cfc506`: backend Ruff + pytest (35 passed), frontend Vitest (11 passed), Playwright (4 passed), lint/typecheck/build/npm audit, Windows Server 2022 backend/ACL, and Arch userspace-container backend. The Arch job is not native desktop verification; the Windows runner is not Windows 10/11 desktop verification.
+
+This is smoke coverage, not a full screen-reader audit or final visual sign-off. Keep the final responsive/accessibility review and large-collection usability/performance tests open. Do not mark Phase 05 complete from these checks.
