@@ -1,7 +1,7 @@
 # Data Model and Database Schema
 
-**Status:** Physical schema proposal based on approved D-007 through D-025 and the source workbook.  
-**Implementation gate:** Archive/delete behavior for Concepts and Playbooks requires owner confirmation before the final migration is created.  
+**Status:** Physical schema specification based on approved D-007 through D-026 and the source workbook.  
+**Implementation gate:** Schema design is settled; implementation and migration tests remain pending.  
 **Technology:** SQLite + SQLAlchemy 2 + Alembic.
 
 This document supersedes the earlier conceptual-only schema. It defines the intended relational model; it does not claim that migrations or application code exist.
@@ -83,6 +83,7 @@ Do not remove punctuation or internal characters from the comparison key. Preser
 | name | TEXT | Editable, non-empty |
 | role | TEXT | `REQUIRED`, `ANY_OF`, `TAG`, or `VETO`; editable assignment |
 | display_order | INTEGER | Editable ordering; not identity |
+| is_archived | INTEGER | Boolean; default false; archived Concepts are hidden from new selections by default |
 | created_at / updated_at | TEXT | Application metadata |
 
 The role vocabulary and calculation semantics are invariant. A user's change to a concept's assigned role is a normal configuration edit and can create a field-level Merge conflict. There is no fixed count limit.
@@ -101,6 +102,7 @@ The role vocabulary and calculation semantics are invariant. A user's change to 
 | written_rules | TEXT | Editable |
 | invalidation | TEXT | Editable |
 | display_order | INTEGER | Editable ordering; not identity |
+| is_archived | INTEGER | Boolean; default false; archived Playbooks are hidden from new Trade selections by default |
 | created_at / updated_at | TEXT | Application metadata |
 
 Performance outputs (trade count, win rate, net P/L, expectancy, profit factor, average adherence, t-stat, verdict) are derived and are not persisted as user inputs. There is no fixed count limit.
@@ -203,18 +205,19 @@ The workbook references the current Settings and Playbooks configuration when ca
 - Avoid cascading deletion of trade or configuration history.
 - Apply Alembic migrations transactionally where SQLite supports the operation; test rebuild-table migrations explicitly.
 
-## 7. Still requiring owner confirmation
+## 7. Approved Concept/Playbook archive lifecycle (D-026)
 
-**Q-016 — Concept/Playbook removal behavior:** the workbook's fixed slots do not define a safe delete operation, and the owner-approved unbounded collections introduce a new lifecycle question. Recommended policy:
+The owner approved archive-only removal for both Concepts and Playbooks. Archiving changes active-selection availability, not historical identity or data:
 
-- Provide **Archive**, not permanent Delete, for Concepts and Playbooks.
-- Archived items remain in the database and in historical trade/playbook relationships and analytics.
-- Archived items are excluded from new Trade and Playbook selections by default.
-- Existing records continue to show their archived references, with a visible archived indicator.
-- An archived Concept still participates in calculations for historical Playbooks that reference it; the owner can explicitly remove that relationship by editing the Playbook.
-- No hard-delete action is exposed in the initial product.
+- Concepts and Playbooks have an `is_archived` boolean, default false. Archiving must not delete or rewrite the entity, its stable ID, or its relationships.
+- Archived Concepts are hidden from new Trade concept selections and new Playbook concept selections by default. Existing trade-presence records and Playbook–Concept relationships remain intact.
+- Archived Playbooks are hidden from new Trade Playbook selections by default. Existing trades retain their Playbook references.
+- Historical records continue to display archived names/references with a clear archived indicator.
+- Archived Concepts continue to participate in adherence and other calculations for historical Playbooks that reference them. A user may explicitly remove the relationship by editing the Playbook; archiving alone does not remove it.
+- Historical analytics continue to include valid trades and their archived Playbook/Concept references under the workbook's current-configuration calculation semantics.
+- No permanent-delete action is exposed in the initial product. Foreign-key and relationship protections remain in force.
 
-This avoids orphaning history and accidental loss. Confirm this policy before the final schema migration is implemented.
+This lifecycle is approved as a design decision; schema migrations, UI behavior, and regression tests are still pending.
 
 ## 8. Implementation gates not settled by this schema
 
