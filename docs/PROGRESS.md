@@ -815,3 +815,14 @@ CI is currently green for the configured Ubuntu 24.04 workflow. Phase 03 remains
 - Inspected final backend and frontend job logs: no Node 20 runtime, npm deprecation, Starlette TestClient, Python deprecation, or setuptools editable-build warnings.
 - CI workflow has read-only repository permissions and no longer generates or pushes lockfiles. The lockfile is committed and reproducible installs use `npm ci`.
 - This is post-Phase-03 maintenance; Phase 03 remains closed and no product feature scope was added. No merge, rebase, force-push, history rewrite, or modification to `main`.
+
+## 2026-11-25 — Dependabot version-update configuration
+
+- Inspected the current `sakai-rihito` branch configuration and confirmed that `.github/dependabot.yml` did not exist.
+- Added weekly Dependabot version-update entries for npm (`/frontend`), pip (`/`), and GitHub Actions (`/`).
+- Explicitly set `target-branch: sakai-rihito` for every ecosystem so version-update PRs do not target `main`.
+- Set the schedule to Monday at 09:00 Asia/Manila, grouped minor/patch updates by ecosystem, left major updates ungrouped, and capped open version-update PRs at five per ecosystem.
+- No auto-merge, auto-approval, bot push, merge, rebase, force-push, or history rewrite was configured or performed.
+- The first scheduled Dependabot run has not yet occurred/been verified. Configuration commit(s): `b90d84f786d0ca9cd133c419055169928f44963b` (initial file) and `c88104073578e75b2ea526becc0a3f3e27a0831e` (explicit target-branch correction).
+- Documentation and fetch-back verification are being completed; this is post-Phase-03 maintenance and does not reopen Phase 03.
+- `main` remains unchanged.
