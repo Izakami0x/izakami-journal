@@ -360,3 +360,23 @@ Every meaningful action must be recorded here. Entries describe observed work an
 ### Verification and limitations
 - Documentation-only proposal; no code or automated tests were run.
 - Configuration merge semantics, cryptographic parameters, safety-backup/recovery, and supported OS/packaging remain open.
+
+
+## 2026-11-25 — Trade import canonicalization approved (D-021)
+
+### Owner decision
+- Owner approved the complete Q-012 trade-record canonicalization proposal as written.
+- Recorded D-021 and resolved Q-012 in `DECISIONS.md`.
+- `IMPORT_EXPORT_CANONICALIZATION.md` is now the approved specification, not a pending proposal.
+
+### Approved behavior
+- Same-UUID comparison covers all persisted user-authored trade fields and stable references; derived/regenerated values are excluded.
+- Canonicalization rules cover UUID/stable IDs, Decimal numeric equality without rounding, strict date and local entry time, optional-value normalization, Unicode/newline normalization, blank status as `Taken`, concept-set ordering, and evidence slots.
+- Destination trade order remains stable; newly imported trades append in their imported relative order.
+- Equivalent repeated UUIDs inside one import collapse to one staged record and are reported; repeated UUIDs with differing content reject the entire import before writes.
+- Same-UUID local/import differences require field-level owner resolution; unresolved conflicts cancel the entire merge. Different UUIDs remain separate; destination-only records remain.
+- Configuration merge semantics remain unresolved and are explicitly outside D-021.
+
+### Documentation and verification
+- Updated `DECISIONS.md`, `IMPORT_EXPORT_CANONICALIZATION.md`, `AI_CONTEXT.md`, `ARCHITECTURE.md`, `ROADMAP.md`, and `TEST_STRATEGY.md`.
+- Documentation-only update. No application code or automated tests were run; D-021 implementation and regression coverage remain pending.
