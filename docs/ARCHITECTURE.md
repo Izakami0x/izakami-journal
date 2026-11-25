@@ -52,7 +52,7 @@ The owner has additionally approved the technology stack and backup/security dir
 
 Approved: stack, SQLite persistence, local single-user/no-login operation, loopback-only access, OS-level disk-encryption baseline, manual unencrypted `.izj` backup/recovery design, import/merge semantics, Decimal/date-time rules, and unbounded Concepts/Playbooks.
 
-Still open: supported OS and installer/packaging target (Q-005); final confirmation of UI-draft elements (Q-002); Concept/Playbook archive behavior (Q-016); chart-library selection (engineering choice constrained to the workbook's eight charts); and independent formula-parity evidence. Do not reopen approved architecture decisions without a demonstrated blocker and explicit owner approval.
+Still open: supported OS and installer/packaging target (Q-005); final confirmation of UI-draft elements (Q-002); chart-library selection (engineering choice constrained to the workbook's eight charts); and independent formula-parity evidence. Concept/Playbook archive behavior is approved by D-026. Do not reopen approved architecture decisions without a demonstrated blocker and explicit owner approval.
 
 ## 6. Domain design requirements
 
@@ -82,7 +82,7 @@ The selected architecture must define:
 
 ## 8. Architecture approval gate
 
-The core stack and local-first architecture are approved. The proposed physical SQLite schema is in `DATABASE_SCHEMA.md`; final migration work waits for Q-016 lifecycle confirmation. Backup/recovery, import/merge, configuration canonicalization, and Decimal/date-time policies are specified and approved. Phase 02 remains in progress until supported OS/packaging, Q-002 UI decisions, Q-016 archive behavior, and the remaining technical verification gates are settled. No application implementation or test gate may be marked complete without execution evidence.
+The core stack and local-first architecture are approved. The physical SQLite schema specification is in `DATABASE_SCHEMA.md`, including the approved D-026 archive-only lifecycle for Concepts and Playbooks. Backup/recovery, import/merge, configuration canonicalization, and Decimal/date-time policies are specified and approved. Phase 02 remains in progress until supported OS/packaging, Q-002 UI decisions, and the remaining technical verification gates are settled. No application implementation or test gate may be marked complete without execution evidence.
 
 ## 9. Approved implementation architecture
 
@@ -155,7 +155,7 @@ Package the frontend as static assets and run the Python service locally. Provid
 ### 9.9 Remaining owner and engineering decisions
 
 1. Confirm supported operating system(s) and packaging expectations. Do not assume Windows, Linux, or cross-platform support.
-2. Resolve Q-016: confirm archive-only removal for Concepts and Playbooks, or specify an alternative that protects historical references.
+2. Implement the approved D-026 archive lifecycle for Concepts and Playbooks, including archived indicators, selection filtering, and historical analytics preservation.
 3. Resolve Q-002 UI-draft approvals before treating prototype screens/interactions as final.
 4. Complete independent calculation reference vectors and parity tests; verify the two MAXIFS/MINIFS compatibility cases at the application-semantics level.
 5. Select a charting library constrained to the workbook's eight existing charts and exact metrics.
