@@ -1,10 +1,10 @@
 # Data Model and Database Schema
 
 **Status:** Physical schema specification based on approved D-007 through D-026 and the source workbook.  
-**Implementation gate:** Schema design is settled; implementation and migration tests remain pending.  
+**Implementation status (2026-11-25):** Settings tables and the initial `0001_settings` Alembic migration are implemented and tested. Concept, Playbook, trade, evidence, and relationship tables below remain target schema specifications for their later phases; they are not yet implemented.  
 **Technology:** SQLite + SQLAlchemy 2 + Alembic.
 
-This document supersedes the earlier conceptual-only schema. It defines the intended relational model; it does not claim that migrations or application code exist.
+This document defines the intended relational model across the product. The current physical implementation is limited to the Settings tables; later sections specify the schema to implement in subsequent phases.
 
 ## 1. Modeling principles
 
