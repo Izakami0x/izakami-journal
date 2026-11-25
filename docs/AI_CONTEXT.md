@@ -170,7 +170,7 @@ The exact database, encryption-at-rest approach, portable file format, schema-ve
 
 ## 10. Engineering rules
 
-- Do not select a framework, database, hosting platform, authentication model, or state-management library by habit. The UI draft has now been inspected; prepare a reasoned architecture proposal and obtain approval for decisions that materially affect hosting, data ownership, or user access.
+- Follow the owner-approved stack in `ARCHITECTURE.md` and decisions D-013 through D-017. Do not change the stack or security direction without an explicit owner-approved change. Supported OS and packaging remain undecided.
 - Keep business calculations in a deterministic, independently testable domain layer, separate from UI rendering and persistence.
 - Use explicit decimal/precision and rounding policies. Do not rely on binary floating-point display formatting to define financial results.
 - Keep all defaults and editable assumptions traceable to Settings.
@@ -221,8 +221,12 @@ Never restart from scratch, change the stack, redesign approved UI, or expand sc
 - Initial documentation foundation and first-pass workbook formula audit are committed.
 - The owner UI draft in `design/WebUI/` has now been inspected; see `UI_DRAFT_AUDIT.md`.
 - The prototype's JavaScript passes a Node syntax check. This is not a browser or application test.
-- No production application, database, API, test harness, or deployment configuration has been implemented.
-- No framework, database technology, encryption scheme, portable export/import format, packaging method, or deployment target has been approved. Owner has approved main-computer-only loopback access, local persistence, and manual file-based portability.
+- No production application, database, API, test harness, or deployment configuration has been implemented. Architecture stack and core data-protection decisions are now approved; implementation has not yet started.
+- Approved stack: React + TypeScript + Vite; Python + FastAPI; SQLite; SQLAlchemy 2 + Alembic; Python Decimal domain calculations; pytest, Vitest/Testing Library, and Playwright.
+- Approved local security direction: OS full-disk/device encryption for the local database; SQLite is not encrypted by default. Manual .izj backups use password-based authenticated encryption and integrity validation; exact cryptographic library/parameters remain to be reviewed.
+- Approved import behavior: UUID identity; ask on same-UUID content conflict; cancel the entire merge if any conflict remains unresolved; retain destination-only records; full restore replaces only after preview/confirmation and a verified safety backup.
+- Approved initial state is a clean, empty journal. Do not automatically migrate workbook sample/partial rows.
+- Supported operating systems and packaging/installer target remain undecided.
 - Detailed Dashboard formula/filter mapping and the remaining workbook validation/formatting audit are still outstanding.
 - No production feature is complete at this stage.
 
