@@ -244,7 +244,7 @@ The current CI workflow is green. This confirms the configured CI checks on GitH
 - A dedicated two-process FastAPI/SQLite restart test now verifies that the complete Settings document survives application shutdown and re-open.
 - Reapplying the current Alembic head against populated Settings is tested and preserves saved values. The initial migration is also tested against a SQLite file containing pre-existing unrelated user data.
 - A true version-to-version upgrade from an earlier application schema remains pending: the migration graph currently contains only `0001_settings`, with no earlier application schema or second revision.
-- Windows 11, Windows 10, and Arch Linux data-directory/permission behavior has not been platform-tested.
+- CI platform evidence is now available on Ubuntu 24.04, an Arch Linux userspace container, and Windows Server 2022. Native Arch Linux and Windows 11/10 desktop verification remains pending.
 - Backup/recovery, import/export, production calculation logic, and release packaging remain unimplemented.
 
 Do not mark Phase 04 complete from this foundation slice.
@@ -264,3 +264,20 @@ Do not mark Phase 04 complete from this foundation slice.
 **Migration scope limitation:** the repository currently has only revision `0001_settings`, with no earlier application schema and no second revision. The tests therefore cover initial migration on a pre-populated SQLite file and safe reapplication of the current head against populated Settings. A genuine version-to-version upgrade test must be added with the next real schema revision; no artificial no-op migration was introduced to manufacture that test.
 
 This is Ubuntu 24.04 CI evidence. Arch Linux, Windows 11, and Windows 10 data-directory/permission behavior remains unverified. Phase 04 remains in progress.
+
+
+## 2026-11-25 — Phase 04 platform-specific data-directory verification
+
+**Tested commit:** `9f3d3b8911198e3e27fa0d937f1a72bda5684478` on `sakai-rihito`.  
+**CI run:** [45566491471](https://github.com/Izakami0x/izakami-journal/actions/runs/45566491471) — all four jobs passed.
+
+- Added dedicated tests for the explicit data-directory override, Linux XDG path selection, Linux default `~/.local/share/izakami-journal`, Windows `%LOCALAPPDATA%\IzakamiJournal` selection, and missing Windows `LOCALAPPDATA` failure.
+- Added POSIX permission assertions: data directory mode `0700`; SQLite database file mode `0600` after application startup.
+- Added a Windows Server 2022 CI job. Ruff passed; pytest reported **18 passed, 1 skipped** (the POSIX-only permission test is intentionally skipped on Windows). A PowerShell ACL inspection passed: the created application data directory had no write ACE for broad principals (Everyone, Authenticated Users, or BUILTIN\Users).
+- Added an Arch Linux container job using the current `archlinux:latest` userspace. Ruff passed; pytest reported **19 passed**. This is Arch userspace/container evidence on an Ubuntu GitHub-hosted runner, not a native Arch desktop installation test.
+- Ubuntu 24.04 backend Ruff passed; pytest reported **19 passed**. The full frontend CI job also passed: ESLint, TypeScript, Vitest (7), Vite build, npm audit (0 vulnerabilities), and Playwright (2).
+- Corrected the Windows data-directory folder name from `Izakami Journal` to the release plan's canonical `%LOCALAPPDATA%\IzakamiJournal`.
+
+**Platform limitations:** GitHub's `windows-2022` runner is Windows Server 2022, not Windows 11 or Windows 10 desktop. The Arch job runs the Arch userspace in a container, not on a native Arch installation. Native Arch Linux, Windows 11, and Windows 10 desktop/runtime verification remain pending. The tests do not verify packaged archives or launchers; those remain release-packaging work.
+
+Phase 04 remains in progress. Do not mark D-028 platform support as fully verified from these CI results alone.
