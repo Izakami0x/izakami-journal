@@ -4,9 +4,9 @@
 
 | Phase | Workstream | Status | Exit criteria |
 |---|---|---|---|
-| 00 | Repository and source audit | In progress | Repo contents, workbook, UI draft, and existing assets inventoried and reconciled |
-| 01 | Product specification and documentation | In progress | Workbook formulas, filters, validations, design audit, and scope documented |
-| 02 | Architecture and data design | In progress | Stack, persistence, domain boundaries, deployment, security, and schema approved |
+| 00 | Repository and source audit | Complete | Repo contents, workbook, UI draft, and existing assets inventoried and reconciled |
+| 01 | Product specification and documentation | Complete | Workbook formulas, filters, validations, design audit, and scope documented |
+| 02 | Architecture and data design | Complete | Stack, persistence, domain boundaries, deployment, security, and schema approved |
 | 03 | Application foundation | Not started | Reproducible setup, app shell, lint/type checks, test runner, CI/build baseline |
 | 04 | Settings | Not started | All workbook settings and lists configurable, persisted, validated, and tested |
 | 05 | Playbooks and concepts | Not started | Unbounded Concepts and Playbooks; stable IDs, editable roles/fields, dynamic references, and complete performance outputs verified |
@@ -29,7 +29,7 @@
 - [x] Review the supplied evidence-layout reference and record Entry/Exit side-by-side requirement.
 - [x] Run a JavaScript syntax check on the prototype.
 - [x] Complete Dashboard formula/filter mapping and exposed validation-list/conditional-formatting/chart inventory (see `WORKBOOK_DASHBOARD_AUDIT.md`).
-- [x] Resolve t-stat display and explanatory wording policy (D-018); the remaining calculation gate is execution of independent reference vectors and the separate spreadsheet-engine compatibility check.
+- [x] Resolve t-stat display and explanatory wording policy (D-018); production calculation parity is a Phase 07 acceptance gate.
 - [x] Record owner's preference for private local-first operation (no hosted account/cloud sync by default).
 - [x] Confirm application access is restricted to the main computer (loopback-only; no LAN access).
 - [x] Confirm manual export/import is required for owner-controlled transfer and restoration on other devices; no automatic synchronization.
@@ -52,10 +52,11 @@
 - [x] Define release distribution policy (D-030): Arch Linux `.tar.gz`; Windows 11/10 `.zip`; bundled platform-specific Python runtime and dependencies; manual owner-initiated new-folder updates; user data outside the application folder.
 - [x] Draft the proposed implementation sequence and per-OS release verification matrix in `docs/RELEASE_PACKAGING_PLAN.md`; runtime bundler and other implementation details remain candidates, not approved decisions.
 - [ ] Implement and verify platform archives, bundled runtimes, launch scripts, migration safety, and manual update behavior on each supported OS, following `docs/RELEASE_PACKAGING_PLAN.md`.
-- [ ] Complete spreadsheet-engine compatibility verification for the two `_xlfn` formulas and independent calculation parity tests. T-stat source formulas were verified and reconciled on 2026-11-25 (see `WORKBOOK_FORMULA_AUDIT.md`). Concept/Playbook lifecycle Q-016 is resolved by D-026; the owner-approved UI visual direction resolves the design-direction portion of Q-002, while final running-build visual review remains pending.
+- [x] Verify the two source-workbook `_xlfn.MAXIFS` / `_xlfn.MINIFS` formulas in LibreOffice Calc 25.2.3.2 using the original workbook and controlled fixture values; see `WORKBOOK_FORMULA_AUDIT.md` and `TEST_RESULTS.md`. Microsoft Excel 365 was not available and is not claimed as tested.
+- [ ] Execute independent calculation reference vectors against the production Decimal engine in Phase 07; no production engine exists yet.
 - [ ] Implement and regression-test D-021 canonical trade comparison, duplicate UUID validation, conflict review, and all-or-nothing merge.
-- [x] Complete documentary evidence audit for the written Phase 00–02 exit criteria; all three criteria pass. See `docs/PHASE_00_02_EXIT_AUDIT.md`. Formal phase status remains In progress pending owner confirmation of the Phase 03 entry-gate sequencing clarification; source-workbook `_xlfn` compatibility remains unverified, while production calculation parity requires the Phase 07 engine.
-- [ ] Begin application foundation only after Phase 00–02 exit criteria are evidenced; the physical schema, supported OS targets (D-028), portable distribution (D-029), release packaging/update policy (D-030), and UI visual foundation are specified/approved, while implementation/platform verification and independent formula verification remain open.
+- [x] Complete the Phase 00–02 documentary exit audit and close all three phases after the source-workbook spreadsheet compatibility check passed in LibreOffice; see `docs/PHASE_00_02_EXIT_AUDIT.md`.
+- [ ] Begin Phase 03 application foundation: establish reproducible frontend/backend setup, app shell, lint/type checks, test runners, and CI/build baseline. Keep production calculation parity in Phase 07.
 
 ## Gate policy
 
@@ -77,7 +78,7 @@ Do not start a later phase while a dependency in an earlier phase is unresolved.
 - [x] Documented immutable identities, unbounded Concepts/Playbooks, explicit trade order, Decimal TEXT storage, dynamic concept presence, evidence links, import/merge invariants, and current-configuration recalculation semantics.
 - [x] Obtain owner approval for Q-016 Concept/Playbook archive behavior (D-026).
 - [ ] Implement the `is_archived` lifecycle and regression tests before marking the feature complete.
-- [ ] Complete Phase 00–02 gates before creating the application foundation.
+- [x] Complete Phase 00–02 gates before creating the application foundation; all three phases are now closed.
 
 
 ### Owner-approved UI direction (2026-11-25)
@@ -104,3 +105,12 @@ Do not start a later phase while a dependency in an earlier phase is unresolved.
 - [x] Define per-OS archive formats, bundled Python runtimes, and manual update/distribution policy (D-030).
 - [ ] Build and test release artifacts, launch scripts, database migration safety, and manual update behavior on Arch Linux, Windows 11, and Windows 10, following the plan's platform matrix.
 - [ ] Add Arch Linux, Windows 11, and Windows 10 environment results to `TEST_RESULTS.md` when real builds and tests exist. Do not infer cross-platform pass status from documentation approval.
+
+
+### Phase 00–02 closure and Phase 03 entry (2026-11-25)
+
+- [x] Phase 00, Phase 01, and Phase 02 exit criteria are evidenced and formally closed.
+- [x] Source-workbook compatibility check for Dashboard `M13` (`_xlfn.MAXIFS`) and `J14` (`_xlfn.MINIFS`) passed in LibreOffice Calc 25.2.3.2 using the original workbook and a separate controlled fixture workbook.
+- [ ] Microsoft Excel 365 validation was not run; do not claim it passed.
+- [ ] Production calculation reference vectors remain assigned to Phase 07, after the Decimal engine exists.
+- [ ] Phase 03 is the next phase; no Phase 03 implementation is claimed by this closure update.
