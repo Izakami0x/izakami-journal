@@ -1,12 +1,17 @@
-"""Workbook baseline Concepts and Playbooks, plus read models."""
+"""Workbook baseline Concepts and Playbooks, validation, and persistence."""
 from __future__ import annotations
 
 from datetime import UTC, datetime
+from typing import Literal
+from uuid import uuid4
 
-from sqlalchemy import select
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
+from sqlalchemy import delete, func, select
 from sqlalchemy.orm import Session
 
 from .models import Concept, Playbook, PlaybookConcept
+
+ConceptRole = Literal["REQUIRED", "ANY_OF", "TAG", "VETO"]
 
 BASELINE_CONCEPTS = [
     ("C01", "Bias determined (W/D structure)", "REQUIRED"),
@@ -43,9 +48,7 @@ BASELINE_PLAYBOOK = {
         "the HTF PD array"
     ),
     "stop_loss_rule": "(define before the forward test)",
-    "target_exit_rule": (
-        "To be assessed during forward test (see Dashboard › Target test)"
-    ),
+    "target_exit_rule": "To be assessed during forward test (see Dashboard › Target test)",
     "written_rules": (
         "Take trades during impulse, not correction · Valid setup needs a "
         "CHoCH on m15 at a 4H/1H PD array · No trade before high-impact news, "
@@ -64,6 +67,114 @@ BASELINE_PLAYBOOK_SELECTIONS = {
     "C15": True,
     "C16": False,
 }
+
+
+def _clean_name(value: str) -> str:
+    cleaned = value.strip()
+    if not cleaned:
+        raise ValueError("Name cannot be empty.")
+    return cleaned
+
+
+class ConceptCreate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    name: str
+    role: ConceptRole
+
+    @field_validator("name")
+    @classmethod
+    def validate_name(cls, value: str) -> str:
+        return _clean_name(value)
+
+
+class ConceptUpdate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    name: str | None = None
+    role: ConceptRole | None = None
+
+    @field_validator("name", mode="before")
+    @classmethod
+    def validate_name(cls, value):
+        if value is None:
+            raise ValueError("Name cannot be null.")
+        return _clean_name(value)
+
+    @model_validator(mode="after")
+    def require_change(self):
+        if not self.model_fields_set:
+            raise ValueError("Provide at least one Concept field to update.")
+        if "role" in self.model_fields_set and self.role is None:
+            raise ValueError("Role cannot be null.")
+        return self
+
+
+class PlaybookCreate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    name: str
+    thesis: str = ""
+    instruments_timeframes: str = ""
+    entry_trigger: str = ""
+    stop_loss_rule: str = ""
+    target_exit_rule: str = ""
+    written_rules: str = ""
+    invalidation: str = ""
+    selected_concept_ids: list[str] = Field(default_factory=list)
+
+    @field_validator("name")
+    @classmethod
+    def validate_name(cls, value: str) -> str:
+        return _clean_name(value)
+
+    @field_validator("selected_concept_ids")
+    @classmethod
+    def unique_concept_ids(cls, value: list[str]) -> list[str]:
+        if len(value) != len(set(value)):
+            raise ValueError("Concept selections must not contain duplicate IDs.")
+        return value
+
+
+class PlaybookUpdate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    name: str | None = None
+    thesis: str | None = None
+    instruments_timeframes: str | None = None
+    entry_trigger: str | None = None
+    stop_loss_rule: str | None = None
+    target_exit_rule: str | None = None
+    written_rules: str | None = None
+    invalidation: str | None = None
+    selected_concept_ids: list[str] | None = None
+
+    @field_validator("name", mode="before")
+    @classmethod
+    def validate_name(cls, value):
+        if value is None:
+            raise ValueError("Name cannot be null.")
+        return _clean_name(value)
+
+    @field_validator(
+        "thesis", "instruments_timeframes", "entry_trigger", "stop_loss_rule",
+        "target_exit_rule", "written_rules", "invalidation", "selected_concept_ids",
+        mode="before",
+    )
+    @classmethod
+    def reject_null_fields(cls, value):
+        if value is None:
+            raise ValueError("Updated fields cannot be null.")
+        return value
+
+    @field_validator("selected_concept_ids")
+    @classmethod
+    def unique_concept_ids(cls, value: list[str] | None) -> list[str] | None:
+        if value is not None and len(value) != len(set(value)):
+            raise ValueError("Concept selections must not contain duplicate IDs.")
+        return value
+
+    @model_validator(mode="after")
+    def require_change(self):
+        if not self.model_fields_set:
+            raise ValueError("Provide at least one Playbook field to update.")
+        return self
 
 
 def ensure_catalog_defaults(db: Session) -> None:
@@ -136,3 +247,147 @@ def read_playbooks(db: Session) -> list[dict]:
             "selected_concept_ids": selected,
         })
     return result
+
+
+def create_concept(db: Session, payload: ConceptCreate) -> dict:
+    now = datetime.now(UTC).isoformat()
+    next_order = (db.scalar(select(func.max(Concept.display_order))) or 0) + 1
+    item = Concept(
+        id=str(uuid4()),
+        name=payload.name,
+        role=payload.role,
+        display_order=next_order,
+        is_archived=False,
+        created_at=now,
+        updated_at=now,
+    )
+    db.add(item)
+    db.commit()
+    db.refresh(item)
+    return {
+        "id": item.id, "name": item.name, "role": item.role,
+        "display_order": item.display_order, "is_archived": item.is_archived,
+    }
+
+
+def update_concept(db: Session, concept_id: str, payload: ConceptUpdate) -> dict:
+    item = db.get(Concept, concept_id)
+    if item is None:
+        raise KeyError(f"Concept '{concept_id}' was not found.")
+    for field, value in payload.model_dump(exclude_unset=True).items():
+        setattr(item, field, value)
+    item.updated_at = datetime.now(UTC).isoformat()
+    db.commit()
+    db.refresh(item)
+    return {
+        "id": item.id, "name": item.name, "role": item.role,
+        "display_order": item.display_order, "is_archived": item.is_archived,
+    }
+
+
+def set_concept_archived(db: Session, concept_id: str, archived: bool) -> dict:
+    item = db.get(Concept, concept_id)
+    if item is None:
+        raise KeyError(f"Concept '{concept_id}' was not found.")
+    item.is_archived = archived
+    item.updated_at = datetime.now(UTC).isoformat()
+    db.commit()
+    db.refresh(item)
+    return {
+        "id": item.id, "name": item.name, "role": item.role,
+        "display_order": item.display_order, "is_archived": item.is_archived,
+    }
+
+
+def _validate_selection(
+    db: Session, selected_ids: list[str], existing_selected: set[str] | None = None
+) -> list[Concept]:
+    concepts = {
+        item.id: item for item in db.scalars(
+            select(Concept).where(Concept.id.in_(selected_ids))
+        )
+    } if selected_ids else {}
+    missing = set(selected_ids) - concepts.keys()
+    if missing:
+        raise ValueError(f"Unknown Concept ID(s): {', '.join(sorted(missing))}.")
+    retained_archived = existing_selected or set()
+    unavailable = [
+        concept_id for concept_id in selected_ids
+        if concepts[concept_id].is_archived and concept_id not in retained_archived
+    ]
+    if unavailable:
+        raise ValueError(
+            "Archived Concepts cannot be newly selected: " + ", ".join(sorted(unavailable))
+        )
+    return [concepts[concept_id] for concept_id in selected_ids]
+
+
+def _write_playbook_selections(
+    db: Session, playbook_id: str, selected_ids: set[str]
+) -> None:
+    concepts = db.scalars(select(Concept).order_by(Concept.display_order, Concept.id)).all()
+    db.execute(delete(PlaybookConcept).where(PlaybookConcept.playbook_id == playbook_id))
+    db.add_all([
+        PlaybookConcept(
+            playbook_id=playbook_id,
+            concept_id=concept.id,
+            selected=concept.id in selected_ids,
+        )
+        for concept in concepts
+    ])
+
+
+def create_playbook(db: Session, payload: PlaybookCreate) -> dict:
+    selected_ids = payload.selected_concept_ids
+    _validate_selection(db, selected_ids)
+    now = datetime.now(UTC).isoformat()
+    next_order = (db.scalar(select(func.max(Playbook.display_order))) or 0) + 1
+    values = payload.model_dump(exclude={"selected_concept_ids"})
+    item = Playbook(
+        id=str(uuid4()),
+        **values,
+        display_order=next_order,
+        is_archived=False,
+        created_at=now,
+        updated_at=now,
+    )
+    db.add(item)
+    db.flush()
+    _write_playbook_selections(db, item.id, set(selected_ids))
+    db.commit()
+    db.refresh(item)
+    return next(row for row in read_playbooks(db) if row["id"] == item.id)
+
+
+def update_playbook(db: Session, playbook_id: str, payload: PlaybookUpdate) -> dict:
+    item = db.get(Playbook, playbook_id)
+    if item is None:
+        raise KeyError(f"Playbook '{playbook_id}' was not found.")
+    values = payload.model_dump(exclude_unset=True)
+    selected_ids = values.pop("selected_concept_ids", None)
+    if selected_ids is not None:
+        current_selected = set(db.scalars(
+            select(PlaybookConcept.concept_id).where(
+                PlaybookConcept.playbook_id == playbook_id,
+                PlaybookConcept.selected.is_(True),
+            )
+        ).all())
+        _validate_selection(db, selected_ids, current_selected)
+        _write_playbook_selections(db, playbook_id, set(selected_ids))
+    for field, value in values.items():
+        setattr(item, field, value)
+    item.updated_at = datetime.now(UTC).isoformat()
+    db.commit()
+    db.refresh(item)
+    return next(row for row in read_playbooks(db) if row["id"] == item.id)
+
+
+def set_playbook_archived(db: Session, playbook_id: str, archived: bool) -> dict:
+    item = db.get(Playbook, playbook_id)
+    if item is None:
+        raise KeyError(f"Playbook '{playbook_id}' was not found.")
+    item.is_archived = archived
+    item.updated_at = datetime.now(UTC).isoformat()
+    db.commit()
+    db.refresh(item)
+    return next(row for row in read_playbooks(db) if row["id"] == item.id)
