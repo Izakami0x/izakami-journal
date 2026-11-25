@@ -134,7 +134,7 @@ The import pipeline parses and validates the complete file before opening a writ
 - Store explicit trade-log sequence/order; do not derive order from UUID or mutable timestamps. Reordering, if exposed, must be explicit and tested because equity, drawdown, and streaks are order-sensitive.
 - Keep date-only trade date separate from local wall-clock entry time. Do not convert either through UTC or infer/rewrite historical time zones. Session analysis uses the recorded local hour and configured session thresholds, as approved in D-020.
 - Store user-entered values and editable settings as authoritative data. Calculate validation and analytics from current inputs/settings; cache derived results only if profiling proves necessary and invalidation is reliable.
-- Use normalized relational tables for settings, instrument multipliers, mistake tags, concepts, playbooks, playbook-concept selections, trades, trade-concept presence, and evidence links. Preserve workbook C01–C16 and PB01–PB10 identities.
+- Use normalized relational tables for settings, instrument multipliers, mistake tags, concepts, playbooks, playbook-concept selections, trades, trade-concept presence, and evidence links. Preserve workbook C01–C16 and PB01–PB10 baseline identities, but do not impose fixed collection counts. New concepts and playbooks use immutable UUIDs; schema, UI, references, analytics, and import/export must support unbounded collections.
 - Treat evidence as URLs/links only unless the owner separately approves attachments.
 
 ### 9.6 Approved import behavior and remaining implementation details
@@ -144,7 +144,7 @@ The import pipeline parses and validates the complete file before opening a writ
 - Cancel at any unresolved conflict: cancel the entire merge, with no partial writes. The owner explicitly approved this behavior.
 - Multiple entries with the same UUID inside one import: if all occurrences have canonically equivalent trade content, collapse them to one staged record and report the duplicate count; if any occurrence differs, reject the entire import before destination writes (D-021).
 - The approved field-by-field trade comparison and normalization rules are defined in `IMPORT_EXPORT_CANONICALIZATION.md` (D-021). Compare all persisted user-authored trade fields and stable references; exclude derived metrics, validation messages, export timestamps, and regenerated metadata; apply the documented Decimal/date/null/text/status/relationship normalization and deterministic ordering.
-- Configuration Merge semantics are approved by D-022 and specified in `IMPORT_EXPORT_CONFIGURATION_MERGE.md`. Resolve its remaining schema-level details before implementation; do not guess symbol normalization, editable/invariant attributes, or structured-list identity.
+- Configuration Merge semantics are approved by D-022 and specified in `IMPORT_EXPORT_CONFIGURATION_MERGE.md`. The schema-level details are resolved by D-025 in `CONFIGURATION_SCHEMA_DECISIONS.md`; implement NFC/trim/uppercase symbol keys, approved editable/invariant fields, stable session IDs, and additive normalized mistake tags.
 - Full restore is replacement, not merge. Preview counts and destination impact; require deliberate confirmation; make a verified safety backup first.
 
 ### 9.7 Packaging and runtime recommendation
@@ -162,7 +162,7 @@ Package the frontend as static assets and run the Python service locally. Provid
 
 1. Confirm supported operating system(s) and packaging expectations. Owner is undecided; do not assume Windows, Linux, or cross-platform support until clarified.
 2. Implement and test the approved Q-014/D-024 requirements in `BACKUP_CONTAINER_AND_RECOVERY.md`.
-3. Resolve the schema-level implementation gates listed in `IMPORT_EXPORT_CONFIGURATION_MERGE.md` (D-022); trade-record canonicalization is approved by D-021.
+3. Implement and test the resolved D-025 configuration schema and unbounded Concepts/Playbooks collections; trade-record canonicalization is approved by D-021.
 4. Implement and test the approved duplicate-UUID behavior: equivalent duplicates collapse and are reported; conflicting duplicates reject the entire import before writes.
 5. Specify and test safety-backup storage, verification, retention, and recovery.
 6. Date/time and decimal/rounding specifications are approved in D-020; finish independent calculation parity tests, verify the two MAXIFS/MINIFS compatibility cases at the application-semantics level, and select a charting library constrained to workbook outputs.
@@ -175,6 +175,7 @@ Package the frontend as static assets and run the Python service locally. Provid
 - Approved portable backup direction (D-023): versioned, unencrypted `.izj` file with canonical payload, schema validation, and an integrity checksum. No password is required; checksum is not authentication or confidentiality.
 - Approved merge cancellation: if any conflict remains unresolved, cancel the entire merge with no partial writes.
 - Approved trade-record canonicalization (D-021): `IMPORT_EXPORT_CANONICALIZATION.md` defines included/excluded fields, normalization, trade ordering, duplicate UUID handling, and required regression tests.
-- Approved configuration Merge policy (D-022): `IMPORT_EXPORT_CONFIGURATION_MERGE.md` defines field-level Settings conflicts, stable-ID Concepts/Playbooks, symbol-keyed Decimal multipliers, additive simple-list behavior, reference validation, atomic staging, and the separation from full restore. Resolve section 8 schema-level details before implementation.
+- Approved configuration Merge policy (D-022): `IMPORT_EXPORT_CONFIGURATION_MERGE.md` defines field-level Settings conflicts, stable-ID Concepts/Playbooks, symbol-keyed Decimal multipliers, additive simple-list behavior, reference validation, atomic staging, and the separation from full restore. Section 8 schema gates are resolved by D-025; implement and test the resulting rules.
 - Approved initial state: a clean, empty journal. Do not migrate workbook sample/partial rows automatically.
 - Supported OS and installer/packaging target: undecided.
+\n\n### 9.10 Unbounded concept and playbook collections (D-025)\n\nThe workbook's C01–C16 concepts and PB01–PB10 playbooks are baseline definitions only. The application must not enforce a product-level maximum. Store concepts and playbooks as normalized entities with immutable IDs; preserve legacy baseline IDs where those baseline entities exist and use UUIDs for new entries. All selection controls, trade references, playbook-concept relationships, performance tables, concept contribution outputs, search/filter options, and `.izj` import/export/merge must query the complete collections dynamically. Do not hard-code 16 or 10 as schema, validation, UI, pagination, or analytics limits. Use pagination/virtualization only as a presentation/performance technique, never as a creation cap.\n
