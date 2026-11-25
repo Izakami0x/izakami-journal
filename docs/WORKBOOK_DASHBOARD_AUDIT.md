@@ -3,7 +3,7 @@
 **Source:** `Trading_Playbook_Case_Study_Main.xlsx`  
 **Audit date:** 2026-11-25  
 **Source file size:** 905,388 bytes  
-**Status:** Structural and formula mapping completed by direct read of the source workbook. Independent calculation parity tests and owner disposition of the formula quirks below remain outstanding.
+**Status:** Structural/formula mapping, display-format audit, and owner disposition of the identified quirks are complete (D-018 through D-020). Independent calculation parity tests and spreadsheet-engine compatibility checks remain outstanding.
 
 The source workbook was opened read-only with openpyxl. It was not saved or modified. openpyxl emitted warnings that Excel Data Validation and Conditional Formatting extensions are not fully supported by its reader; this is an important reason never to round-trip/save the original workbook through openpyxl. The counts and formulas below describe what the reader exposed, not a claim that every Excel extension feature was interpreted by openpyxl.
 
