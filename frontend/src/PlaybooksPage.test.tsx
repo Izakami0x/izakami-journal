@@ -95,7 +95,7 @@ describe("PlaybooksPage", () => {
 
     fireEvent.click(screen.getByRole("tab", { name: /PLAYBOOK LIBRARY/ }));
     await screen.findByRole("heading", { name: "All playbooks" });
-    fireEvent.click(screen.getByRole("button", { name: "EDIT" }));
+    fireEvent.click(screen.getByRole("button", { name: "Edit Baseline Playbook" }));
 
     const retained = screen.getByRole("checkbox", { name: /Archived Concept/ });
     const active = screen.getByRole("checkbox", { name: /Concept Three/ });
