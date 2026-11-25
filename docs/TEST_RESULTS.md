@@ -512,3 +512,15 @@ This is targeted tab keyboard coverage, not a complete keyboard audit, screen-re
 - **Status:** CI pending. Test counts and pass status will be recorded only after the workflow completes.
 
 This does not constitute a full WCAG audit, screen-reader test, or final UI sign-off.
+
+
+## 2026-11-25 — Focus selector and tab-panel relationship regression coverage
+
+**Commits:** `c141240a25fa990eea22473b3358b9a1c204c0a1`, `392ee9c46397179ebf677173242a843c0187e35f`, `e84262d026922f24b5f4bc62475acd0946ca395d`, `f59391aa2433e5fb6cea7fb3761e3d89b9dd963f`, and `2953337cd5ec3b7841d21971e47b4d52e64ab6c0` on `sakai-rihito`.
+
+- Applied the dedicated focus-ring token to catalog form controls and asserted the focus token is used by buttons/links, Settings fields, and catalog fields.
+- Kept both tabpanel targets mounted; the inactive panel is hidden using the native `hidden` attribute.
+- Added a regression asserting both tabpanels exist and the inactive panel is hidden.
+- **Status:** CI pending. Test counts and pass status will be added only after validation is available.
+
+This is targeted coverage, not a complete keyboard audit, screen-reader test, or final UI sign-off.
