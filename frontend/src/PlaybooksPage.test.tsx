@@ -1,9 +1,9 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { readFileSync } from "node:fs";
+import stylesheet from "./styles.css?raw";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import PlaybooksPage from "./PlaybooksPage";
 
-const stylesheet = readFileSync(new URL("./styles.css", import.meta.url), "utf8");
+
 
 function cssToken(selector: string, token: string): string {
   const block = stylesheet.match(new RegExp(`${selector}\\s*\\{([^}]*)\\}`))?.[1];
