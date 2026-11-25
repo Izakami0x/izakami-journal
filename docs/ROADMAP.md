@@ -53,4 +53,12 @@
 ## Gate policy
 
 Do not start a later phase while a dependency in an earlier phase is unresolved. Parallel work is acceptable only when it does not force assumptions about unresolved architecture or product semantics.
-\n\n### D-025 implementation requirements\n\n- [ ] Implement concepts and playbooks as unbounded collections with immutable IDs (baseline IDs retained where present; UUIDs for new entities).\n- [ ] Remove fixed 16/10 assumptions from schema, validation, forms, selection controls, analytics, dashboard tables, and import/export.\n- [ ] Ensure new concepts are selectable by trades and playbooks, and new playbooks are selectable by trades.\n- [ ] Ensure concept contribution and playbook performance outputs dynamically include all entities.\n- [ ] Add large-collection usability/performance tests without introducing a product-level maximum.\n
+
+
+### D-025 implementation requirements
+
+- [ ] Implement concepts and playbooks as unbounded collections with immutable IDs (baseline IDs retained where present; UUIDs for new entities).
+- [ ] Remove fixed 16/10 assumptions from schema, validation, forms, selection controls, analytics, dashboard tables, and import/export.
+- [ ] Ensure new concepts are selectable by trades and playbooks, and new playbooks are selectable by trades.
+- [ ] Ensure concept contribution and playbook performance outputs dynamically include all entities.
+- [ ] Add large-collection usability/performance tests without introducing a product-level maximum.
