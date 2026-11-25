@@ -656,3 +656,22 @@ Every meaningful action must be recorded here. Entries describe observed work an
 ### Verification and limitations
 - Documentation-only decision update. No application source, package artifact, launch script, installer, runtime bundle, or automated test was created or run.
 - Phase 02 remains in progress. Arch Linux, Windows 11, and Windows 10 compatibility must each be demonstrated by platform-specific test evidence before release claims.
+
+
+## 2026-11-25 — Release packaging and manual update policy approved (D-030)
+
+### Owner decision
+- Owner approved the release packaging defaults: Arch Linux uses a `.tar.gz` archive; Windows 11 and Windows 10 use `.zip` archives.
+- Each platform release bundles its own Python runtime and application dependencies. End users should not need to install Python separately; source-based backend execution remains available for development.
+- Updates are manual and owner-initiated. The owner downloads a new release, extracts it into a new folder, and launches that version. No automatic update checker or background download is included.
+- The database, backups, and other user data remain outside the application folder in the OS application-data location. Replacing the application folder must not overwrite journal data.
+- Startup database migrations require explicit tests and must fail safely without silently damaging the existing journal. Loopback-only access, no telemetry, and no external runtime services remain mandatory.
+
+### Documentation updated
+- Recorded D-030 and resolved the remaining release-format/runtime/update choices in Q-005 in `DECISIONS.md`.
+- Reconciled `README.md`, `ARCHITECTURE.md`, `AI_CONTEXT.md`, and `ROADMAP.md` with D-030.
+- Updated the roadmap to distinguish approved design from implementation and platform verification still required.
+
+### Verification and limitations
+- Documentation-only decision update. No archive, bundled runtime, launch script, updater, migration, application code, or automated test was created or run.
+- Repository fetch-back verification is required for the updated documents. No platform compatibility or release readiness is claimed.
