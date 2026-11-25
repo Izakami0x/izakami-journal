@@ -498,3 +498,12 @@ User-executed PowerShell validation on a native Windows desktop checkout complet
 - No local Playwright E2E, packaged archive, or launcher test was reported. Do not infer packaged Windows 10 release readiness or Windows 11 compatibility from this development smoke test.
 
 Treat this as additional native Windows development evidence. Phase 04 remains in progress. Continue to work only on `sakai-rihito`; never merge, rebase, force-push, rewrite history, or modify `main`.
+
+
+## 29. Phase 04 platform verification update — 2026-11-25
+
+The owner confirmed the local Windows machine is **Windows 10**. Native Windows 10 development validation is recorded in `docs/TEST_RESULTS.md`: backend Ruff and pytest (18 passed, one expected POSIX-only skip), frontend lint/type-check/Vitest (7 passed)/build, and local FastAPI smoke checks (`/` and `/api/health` both HTTP 200; listener on `127.0.0.1:8000`). The local Python 3.15.2 / Node.js 26.13.1 / npm 11.20.0 toolchain is newer than the CI baseline. This is development-environment evidence only.
+
+Do not claim Windows 10 packaged-release readiness, Windows 11 compatibility, or Windows 10 ACL/data-directory verification from this result. Native Arch Linux and Windows 11 verification remain open; Windows 10 data-directory/ACL and packaged `.zip`/launcher checks also remain open. The existing Windows Server 2022 ACL CI result is separate evidence and is not a Windows 10 desktop test.
+
+Phase 04 Settings functionality, API/UI persistence, restart persistence, and current-migration safety tests are implemented. The migration graph still has only `0001_settings`; add a genuine version-to-version upgrade regression only when the next actual schema revision exists. Do not add an artificial no-op migration. Continue only on `sakai-rihito`; never merge, rebase, force-push, rewrite history, or modify `main`.
