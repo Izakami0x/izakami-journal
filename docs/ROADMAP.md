@@ -54,6 +54,7 @@
 - [ ] Implement and verify platform archives, bundled runtimes, launch scripts, migration safety, and manual update behavior on each supported OS, following `docs/RELEASE_PACKAGING_PLAN.md`.
 - [ ] Complete spreadsheet-engine compatibility verification for the two `_xlfn` formulas and independent calculation parity tests. T-stat source formulas were verified and reconciled on 2026-11-25 (see `WORKBOOK_FORMULA_AUDIT.md`). Concept/Playbook lifecycle Q-016 is resolved by D-026; the owner-approved UI visual direction resolves the design-direction portion of Q-002, while final running-build visual review remains pending.
 - [ ] Implement and regression-test D-021 canonical trade comparison, duplicate UUID validation, conflict review, and all-or-nothing merge.
+- [x] Complete documentary evidence audit for the written Phase 00–02 exit criteria; all three criteria pass. See `docs/PHASE_00_02_EXIT_AUDIT.md`. Formal phase status remains In progress pending owner confirmation of the Phase 03 entry-gate sequencing clarification; source-workbook `_xlfn` compatibility remains unverified, while production calculation parity requires the Phase 07 engine.
 - [ ] Begin application foundation only after Phase 00–02 exit criteria are evidenced; the physical schema, supported OS targets (D-028), portable distribution (D-029), release packaging/update policy (D-030), and UI visual foundation are specified/approved, while implementation/platform verification and independent formula verification remain open.
 
 ## Gate policy
