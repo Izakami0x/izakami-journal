@@ -159,3 +159,10 @@ The initial Concept and Playbook management workspace is implemented in `fronten
 - Large-collection regression coverage verifies that the backend can read/reorder 166 Concepts and 151 Playbooks and that the UI can search a 150-Concept library without truncating the list.
 
 This is the first catalog UI implementation slice, not final UI sign-off. Remaining work includes reviewing the running app at desktop and narrow widths, checking both themes, keyboard and screen-reader behavior, large-collection usability/performance, and future historical Trade-reference indicators. The UI does not yet display Playbook performance outputs because the Trade/calculation engine is not implemented. Dashboard, Journal, and Reports remain scheduled workspaces.
+
+
+## 13. Theme contrast and focus visibility review — 2026-11-25
+
+A targeted code-based review identified insufficient light-theme contrast in subtle labels, muted text, metadata codes, and the former gold focus accent. The implementation now uses theme-aware contrast tokens for muted/subtle text, error text, metadata codes, accent states, and focus indicators. Keyboard-focused buttons/links and focused form controls use the dedicated focus-ring token. Archived catalog rows retain normal text opacity and communicate archive state through their explicit label.
+
+The regression test asserts at least 4.5:1 for normal-text tokens and 3:1 for focus/accent indicators against the light surface/canvas and dark surface backgrounds. CI validation is pending. This is not a complete audit of every UI color, every component boundary, all rendered states, assistive technology, or screen-reader behavior. Final review across desktop/narrow widths and both themes remains required.
