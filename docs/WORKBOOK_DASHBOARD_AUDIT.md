@@ -119,7 +119,7 @@ Subtables:
 - Status rows 91–92: Taken and Missed, using normalized status (blank becomes Taken).
 - Instrument rows 96–110: ten slots sourced from Settings symbol list.
 - Direction rows 114–115: Long and Short.
-- Concept contribution rows 119–134: exactly 16 concept slots. For each concept, compare present vs. not-TRUE populations: counts, win rates, average R, and difference in average R. The label includes the concept role and low-sample warning if either side is below `MinBreak`.
+- Concept contribution rows 119–134: the workbook displays 16 baseline concept slots. For each, it compares present vs. not-TRUE populations: counts, win rates, average R, and difference in average R. The label includes the concept role and low-sample warning if either side is below `MinBreak`. D-025 explicitly expands the application to an unbounded concept collection; the app must render this analysis dynamically for every configured concept rather than reproducing the workbook's 16-row ceiling.
 
 Concept contribution is observational. The “without” group uses `<>TRUE`, which includes FALSE and blank checkbox values; it must not be described as a causal effect.
 
@@ -240,3 +240,4 @@ The explanatory language must be more cautious than the current Dashboard wordin
 - No application reference implementation or calculation parity tests exist yet.
 - openpyxl warnings about unsupported Excel validation/conditional-formatting extensions were observed; source workbook was not saved, so it was not modified by the audit.
 - Next engineering task is to turn each formula family into explicit calculation specifications and independent test vectors, including zero-trade, zero-loss, BE, missing MAE/MFE, blank status, all filter combinations, and trade-order edge cases.
+\n\n## 15. Owner-approved application extension: unbounded Concepts and Playbooks (D-025)\n\nThe workbook's fixed ranges describe its original baseline, not the application's capacity. The owner explicitly approved adding concepts and playbooks without a fixed product-level maximum. Preserve C01–C16 and PB01–PB10 as baseline identities where present; new entries use immutable UUIDs. The application must dynamically generate concept contribution rows and playbook performance outputs for all entities, and allow all entities in trade/playbook selectors and filters. Do not treat the workbook's fixed formula ranges, dashboard row count, or slot count as application limits. Use scalable UI presentation (e.g. scrolling/virtualization) as needed without restricting creation. This is an explicit D-003 scope exception recorded in D-025; workbook baseline calculations and role semantics remain authoritative unless separately approved.\n
