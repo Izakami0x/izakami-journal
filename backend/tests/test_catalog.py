@@ -3,7 +3,7 @@ from sqlalchemy import create_engine, func, select
 from sqlalchemy.orm import Session
 
 from backend.app.catalog import (
-    BASELINE_PLAYBOOK_CONCEPT_IDS,
+    BASELINE_PLAYBOOK_SELECTIONS,
     ensure_catalog_defaults,
     read_concepts,
     read_playbooks,
@@ -38,9 +38,10 @@ def test_baseline_catalog_matches_authoritative_workbook():
             assert len(playbooks) == 1
             assert playbooks[0]["id"] == "PB01"
             assert playbooks[0]["name"] == "Playbook 1 - Reversal Setup"
-            assert playbooks[0]["selected_concept_ids"] == list(
-                BASELINE_PLAYBOOK_CONCEPT_IDS
-            )
+            assert playbooks[0]["selected_concept_ids"] == [
+                concept_id for concept_id, selected in BASELINE_PLAYBOOK_SELECTIONS.items()
+                if selected
+            ]
             assert "CHoCH on m15" in playbooks[0]["written_rules"]
             assert "C10" not in playbooks[0]["selected_concept_ids"]
             assert db.scalar(select(func.count()).select_from(Playbook)) == 1
@@ -75,7 +76,7 @@ def test_baseline_seed_does_not_create_trade_records_or_blank_playbooks():
         with Session(engine) as db:
             ensure_catalog_defaults(db)
             assert db.scalar(select(func.count()).select_from(Playbook)) == 1
-            assert db.scalar(select(func.count()).select_from(PlaybookConcept)) == 14
+            assert db.scalar(select(func.count()).select_from(PlaybookConcept)) == 16
             table_names = set(Base.metadata.tables)
             assert "trade" not in table_names
             assert not any(f"PB{number:02d}" in {
