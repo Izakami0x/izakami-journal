@@ -12,7 +12,8 @@ This is the decision register. A proposal is not an approved decision until the 
 | D-004 | Documentation and progress tracking are mandatory deliverables. | AI continuity and project governance requirement. | 2026-11-25 |
 | D-005 | The repository is `Izakami0x/izakami-journal`; default branch is `main`. | Confirmed through connected GitHub repository metadata. | 2026-11-25 |
 | D-006 | `design/WebUI/` is the owner's UI draft reference, not approved production business logic. | Static review found workbook mismatches; retain visual direction while correcting behavior. | 2026-11-25 |
-| D-007 | Prefer a private, local-first deployment: journal data remains on the owner's own computer; no hosted account or cloud synchronization by default. | Owner stated a preference to keep the journal private. Manual backups remain under owner control. | 2026-11-25 |
+| D-007 | The application runs only on the owner's main computer, with journal data stored locally; no hosted account, LAN access, or automatic cloud synchronization. | Owner explicitly limited runtime access to the main computer and prefers privacy. | 2026-11-25 |
+| D-008 | Provide manual export and import so the owner can transfer or restore journal data on another device. Export/import is file-based and owner-initiated; devices do not synchronize automatically. | Owner wants portability across devices without network access or cloud sync. | 2026-11-25 |
 
 ## Open decisions
 
@@ -20,8 +21,8 @@ This is the decision register. A proposal is not an approved decision until the 
 |---|---|---|---|
 | Q-001 | Which framework and language should be used? | Affects architecture, testing, maintainability, and UI integration. | Open; UI draft inspected |
 | Q-002 | Which visual and interaction elements of the UI draft are approved for production? | The draft contains a useful visual system but also behavior outside workbook scope. | Review findings documented; owner confirmation pending |
-| Q-003 | What local persistence and backup format should be used? | Local-first preference is approved; database technology, encryption-at-rest expectations, and backup/restore format still need architecture design. | Open — local-first direction approved |
-| Q-004 | Should the private local application be accessible only on this computer, or also from other devices on the same trusted home network? | Determines whether the local service binds only to loopback or supports LAN access and additional access controls. | Open |
+| Q-003 | What local database, encryption-at-rest approach, and portable export/import file format should be used? | Local persistence and manual portability are approved; technical choices and import conflict/replace semantics need architecture design. | Open — direction approved |
+| Q-004 | Should the application be accessible only on this computer, or also from other devices on the same trusted home network? | Determines network binding and access controls. | Resolved — main computer only; loopback-only |
 | Q-005 | What is the intended deployment target? | Affects operational design and security controls. | Open |
 | Q-006 | Should any Excel data be migrated, or should the app start with a clean journal? | Workbook contains sample/partial rows; no migration workflow is specified. | Open |
 | Q-007 | Exact date/time storage and timezone behavior for web clients. | Workbook says session hours use user's logged time zone; app must preserve date-only and local-time semantics. | Needs specification |
