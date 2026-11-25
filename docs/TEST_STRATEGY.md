@@ -174,4 +174,14 @@ Use `BACKUP_CONTAINER_AND_RECOVERY.md` as the normative D-024 container and reco
 - Merge remains all-or-nothing under D-016/D-021/D-022.
 
 D-024 is approved, but do not claim implementation compliance until the tests are built and executed and their results are recorded.
-\n\n## 14. Unbounded Concepts and Playbooks regression gate (D-025)\n\n- Create, edit, persist, reload, export, import, and merge more than 16 concepts and more than 10 playbooks; no fixed product-level maximum is enforced.\n- New entities receive unique immutable UUIDs; baseline C01–C16/PB01–PB10 IDs remain stable where present.\n- Rename concepts and change assigned roles without changing identity; unsupported role values and attempts to redefine role semantics are rejected.\n- New concepts are selectable in trades and playbooks; new playbooks are selectable in trades; dangling references reject the entire staged import.\n- Concept contribution analytics and playbook performance outputs include all configured entities, not only the workbook's original 16/10.\n- Merge accepts new entities, preserves destination-only entities, detects same-ID conflicts field by field, and remains all-or-nothing.\n- Exercise large collections for rendering, search, selection, query performance, export size, and backup validation. Any operational safeguards must not be represented as a user-facing entity-count cap.\n
+
+
+## 14. Unbounded Concepts and Playbooks regression gate (D-025)
+
+- Create, edit, persist, reload, export, import, and merge more than 16 concepts and more than 10 playbooks; no fixed product-level maximum is enforced.
+- New entities receive unique immutable UUIDs; baseline C01–C16/PB01–PB10 IDs remain stable where present.
+- Rename concepts and change assigned roles without changing identity; unsupported role values and attempts to redefine role semantics are rejected.
+- New concepts are selectable in trades and playbooks; new playbooks are selectable in trades; dangling references reject the entire staged import.
+- Concept contribution analytics and playbook performance outputs include all configured entities, not only the workbook's original 16/10.
+- Merge accepts new entities, preserves destination-only entities, detects same-ID conflicts field by field, and remains all-or-nothing.
+- Exercise large collections for rendering, search, selection, query performance, export size, and backup validation. Any operational safeguards must not be represented as a user-facing entity-count cap.
