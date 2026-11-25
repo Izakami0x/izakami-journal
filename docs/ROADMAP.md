@@ -9,7 +9,7 @@
 | 02 | Architecture and data design | In progress | Stack, persistence, domain boundaries, deployment, security, and schema approved |
 | 03 | Application foundation | Not started | Reproducible setup, app shell, lint/type checks, test runner, CI/build baseline |
 | 04 | Settings | Not started | All workbook settings and lists configurable, persisted, validated, and tested |
-| 05 | Playbooks and concepts | Not started | Exactly 16 concept slots, 10 playbook slots, roles, editing, and performance outputs verified |
+| 05 | Playbooks and concepts | Not started | Unbounded Concepts and Playbooks; stable IDs, editable roles/fields, dynamic references, and complete performance outputs verified |
 | 06 | Trade journal and validation | Not started | Workbook input fields, concept marking, status semantics, exclusions, warnings, and evidence links verified |
 | 07 | Calculation engine | Not started | R-only and Currency P/L modes plus all derived metrics pass reference test vectors |
 | 08 | Dashboard and analytics | Not started | All workbook dashboard sections, filters, and intentional filter exceptions match source |
@@ -43,13 +43,14 @@
 - [x] Complete equity/drawdown display-format audit: calculated monetary values use 2 decimals; drawdown percentages use 1 decimal; chart-only equity/percent axes use coarser presentation formats (see DECIMAL_DATE_TIME_POLICY.md and WORKBOOK_DASHBOARD_AUDIT.md).
 - [x] Resolve Q-012: owner approved trade-record canonicalization and duplicate-UUID handling as D-021 (`IMPORT_EXPORT_CANONICALIZATION.md`).
 - [x] Resolve Q-013: owner approved configuration Merge policy as D-022 (`IMPORT_EXPORT_CONFIGURATION_MERGE.md`).
-- [ ] Resolve D-022 schema-level implementation gates: symbol normalization; editable/invariant attributes for Settings, Concepts, and Playbooks; structured editable-list identity/normalization.
+- [x] Resolve D-022 schema-level implementation gates through D-025: symbol normalization; editable/invariant attributes; session stable IDs; mistake-tag normalization. Owner explicitly approved unbounded Concepts and Playbooks; C01–C16 and PB01–PB10 are baseline IDs, not caps.
 - [x] Resolve Q-014: owner approved all 11 backup container/recovery recommendations as D-024; `BACKUP_CONTAINER_AND_RECOVERY.md` is normative.
 - [ ] Implement and test D-024: canonical `.izj` serialization/checksum, strict validation, verified safety copies, transactional Full Restore, retention, and recovery.
 - [ ] Resolve supported OS/installer, spreadsheet-engine compatibility verification for the two `_xlfn` formulas, independent calculation parity tests, and any newly discovered workbook ambiguities.
 - [ ] Implement and regression-test D-021 canonical trade comparison, duplicate UUID validation, conflict review, and all-or-nothing merge.
-- [ ] Implement only after the remaining earlier-phase specification and security gates are satisfied. Formula-quirk owner dispositions are complete, but independent parity tests and the remaining schema-level configuration decisions, implementation details, and independent parity tests still gate implementation.
+- [ ] Implement only after the remaining earlier-phase specification and security gates are satisfied. Formula-quirk owner dispositions are complete, but independent parity tests and the approved D-025 schema implementation, unbounded entity collections, and independent parity tests still gate implementation.
 
 ## Gate policy
 
 Do not start a later phase while a dependency in an earlier phase is unresolved. Parallel work is acceptable only when it does not force assumptions about unresolved architecture or product semantics.
+\n\n### D-025 implementation requirements\n\n- [ ] Implement concepts and playbooks as unbounded collections with immutable IDs (baseline IDs retained where present; UUIDs for new entities).\n- [ ] Remove fixed 16/10 assumptions from schema, validation, forms, selection controls, analytics, dashboard tables, and import/export.\n- [ ] Ensure new concepts are selectable by trades and playbooks, and new playbooks are selectable by trades.\n- [ ] Ensure concept contribution and playbook performance outputs dynamically include all entities.\n- [ ] Add large-collection usability/performance tests without introducing a product-level maximum.\n
