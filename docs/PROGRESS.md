@@ -530,3 +530,22 @@ Every meaningful action must be recorded here. Entries describe observed work an
 ### Additional source verification
 - Inspected the two _xlfn formulas directly: Dashboard M13 uses MAXIFS over the filtered included-trade net P/L range; Dashboard J14 uses MINIFS over the same range. The application must implement these semantics independently and include parity vectors; Excel compatibility is not a runtime dependency.
 - Confirmed workbook dropdown values directly from data validation: Phase = Backtest / Forward test; Status = Taken / Missed; Concept Role = Required / Any of / Tag / Veto; P/L mode = R only / Currency P/L.
+
+
+## 2026-11-25 — Concept and Playbook archive-only lifecycle approved (D-026)
+
+### Owner decision
+- Owner approved archive-only removal for both Concepts and Playbooks, resolving Q-016.
+- Archived entities remain stored with stable IDs and preserve historical trade references, Playbook–Concept relationships, and analytics.
+- Archived Concepts are hidden from new Trade and Playbook concept selections by default; archived Playbooks are hidden from new Trade Playbook selections by default.
+- Historical views retain archived references and show an archived indicator. Archived Concepts continue to participate in historical Playbook calculations until the user explicitly edits that Playbook relationship.
+- The initial product exposes no permanent-delete action.
+
+### Documentation updated
+- Recorded D-026 and resolved Q-016 in `DECISIONS.md`.
+- Finalized `DATABASE_SCHEMA.md` with `is_archived` fields and the approved lifecycle rules.
+- Reconciled `AI_CONTEXT.md`, `ARCHITECTURE.md`, `ROADMAP.md`, `PRODUCT_SPECIFICATION.md`, and `TEST_STRATEGY.md`.
+
+### Verification and limitations
+- Documentation-only update. No application source, Alembic migration, API, frontend, or automated tests were created or run.
+- Repository fetch-back verification is required. Supported OS/packaging and Q-002 UI approval remain open; independent formula-parity work remains required before the earlier phase gates can close.
