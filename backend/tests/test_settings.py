@@ -5,7 +5,8 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import Session
 from sqlalchemy.pool import StaticPool
 
-from backend.app.database import get_db
+from backend.app.database import get_db, make_engine
+from backend.app import main as main_module
 from backend.app.main import app
 from backend.app.models import Base
 from backend.app.settings import SettingsInput, read_settings, write_settings
@@ -78,6 +79,27 @@ def test_settings_api_returns_defaults():
         response = TestClient(app).get("/api/settings")
         assert response.status_code == 200
         assert response.json()["profile"]["starting_balance"] == "10000"
+    finally:
+        app.dependency_overrides.clear()
+        test_engine.dispose()
+
+def test_startup_runs_alembic_migration_and_seeds_defaults(tmp_path, monkeypatch):
+    database_path = tmp_path / "journal.sqlite3"
+    test_engine = make_engine(f"sqlite:///{database_path.as_posix()}")
+    monkeypatch.setattr(main_module, "DATABASE_PATH", database_path)
+    monkeypatch.setattr(main_module, "engine", test_engine)
+
+    def override_db():
+        with Session(test_engine) as session:
+            yield session
+
+    app.dependency_overrides[get_db] = override_db
+    try:
+        with TestClient(app) as client:
+            response = client.get("/api/settings")
+            assert response.status_code == 200
+            assert response.json()["profile"]["starting_balance"] == "10000"
+        assert database_path.exists()
     finally:
         app.dependency_overrides.clear()
         test_engine.dispose()

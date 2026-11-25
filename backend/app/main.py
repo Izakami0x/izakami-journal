@@ -1,4 +1,7 @@
+# ruff: noqa: I001
 """Local FastAPI application entry point."""
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
 from pathlib import Path
 
 from alembic import command
@@ -10,8 +13,20 @@ from sqlalchemy.orm import Session
 from backend.app.database import DATABASE_PATH, engine, get_db
 from backend.app.settings import SettingsInput, ensure_defaults, read_settings, write_settings
 
-app = FastAPI(title="Izakami Journal", version="0.1.0", docs_url=None,
-              redoc_url=None, openapi_url=None)
+@asynccontextmanager
+async def lifespan(_: FastAPI) -> AsyncIterator[None]:
+    initialize_database()
+    yield
+
+
+app = FastAPI(
+    title="Izakami Journal",
+    version="0.1.0",
+    docs_url=None,
+    redoc_url=None,
+    openapi_url=None,
+    lifespan=lifespan,
+)
 
 def initialize_database() -> None:
     root = Path(__file__).resolve().parents[2]
@@ -23,10 +38,6 @@ def initialize_database() -> None:
         DATABASE_PATH.chmod(0o600)
     with Session(engine) as db:
         ensure_defaults(db)
-
-@app.on_event("startup")
-def startup() -> None:
-    initialize_database()
 
 @app.get("/api/health", tags=["system"])
 def health_check() -> dict[str, str]:
