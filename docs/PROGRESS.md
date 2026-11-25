@@ -717,3 +717,32 @@ Every meaningful action must be recorded here. Entries describe observed work an
 - Phase 03 is unblocked and is the next phase. No Phase 03 implementation was created in this documentation/verification update.
 - No application code, migrations, packaging artifacts, or production calculation tests were created/run.
 - Work remained on `sakai-rihito`; no merge, rebase, force-push, history rewrite, or change to `main`.
+
+
+## 2026-11-25 — Phase 03 application foundation started
+
+### Repository state and constraints
+- Rechecked the live branch before implementation: `sakai-rihito` at `84e911db3753a8aec3982f4edb9f00b6f9067d95`; `main` at `e0636d2c04ce61af17ed19b74a7f5eef1d2cc8c1`.
+- Confirmed Phase 00–02 are Complete and Phase 03 is the next unblocked workstream.
+- All implementation is scoped to `sakai-rihito`; no operation targets `main`, merges, rebases, force-pushes, or history rewrites.
+
+### Foundation added
+- Added root Python project metadata and ignore rules.
+- Added FastAPI application package, loopback-development API health endpoint, and optional static frontend mount for `frontend/dist`.
+- Added a React + TypeScript + Vite frontend shell with the five approved areas, accessible navigation state, light/dark presentation toggle, responsive styling, and an empty initial-journal state.
+- Added Vite `127.0.0.1` development binding and same-origin `/api` proxy to the local FastAPI service.
+- Added pytest/Ruff, Vitest/Testing Library, Playwright smoke-test, ESLint, TypeScript, and build scripts/configuration.
+- Added GitHub Actions CI for backend lint/tests and frontend lint/typecheck/unit tests/build/browser smoke test.
+- Updated README development instructions and reconciled roadmap, architecture, test-results, and AI handoff status.
+
+### Deliberate non-scope
+- No database/schema/migrations, journal persistence, Settings, Playbooks, trade entry, analytics, or calculation implementation.
+- No sample trades, synthetic data, invented concept/playbook seeds, external fonts, analytics, telemetry, cloud services, or non-loopback development server.
+- Production calculation parity remains assigned to Phase 07.
+
+### Verification status and outstanding work
+- GitHub source writes and branch update are being performed through Git object APIs; final commit/tree fetch-back verification remains required.
+- No local checkout is available in this execution environment; pytest, Ruff, npm lint/typecheck/unit/build, Playwright, and FastAPI static-serving integration have NOT RUN locally.
+- CI workflow result has not yet been inspected.
+- Direct npm dependency versions are pinned, but a committed npm lockfile is not yet present; reproducible clean install remains outstanding.
+- No Phase 03 exit criteria are claimed complete until the lockfile, CI results, final diff review, and source fetch-back are verified.

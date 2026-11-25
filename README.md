@@ -2,7 +2,7 @@
 
 A trading-playbook research and journaling web application derived from the supplied Excel workbook `Trading_Playbook_Case_Study_Main.xlsx`.
 
-> **Project status:** Specification and architecture documentation are in progress. Core stack, local-first deployment direction, backup/recovery policy, import/merge rules, Decimal/date-time policy, unbounded Concepts/Playbooks, supported OS targets (Arch Linux, Windows 11, plus Windows 10 compatibility), and portable no-installer distribution and release packaging/update policy (D-029/D-030) are approved. Arch Linux releases use `.tar.gz`; Windows 11 and Windows 10 releases use `.zip`; each platform release includes a bundled platform-specific Python runtime and launch script. Updates are manual and owner-initiated. No production application source code or migrations have been created yet.
+> **Project status:** Phases 00–02 are closed. Phase 03 application foundation is being implemented: the React/TypeScript/Vite shell, FastAPI local service, test configuration, and CI baseline are now present on `sakai-rihito`. This is foundation work only; Settings, journal workflows, calculations, SQLite schema/migrations, packaging, and platform verification remain pending.
 
 ## Source of truth
 
@@ -18,6 +18,29 @@ A trading-playbook research and journaling web application derived from the supp
 - [Calculation Reference Vectors](docs/CALCULATION_REFERENCE_VECTORS.md) — hand-derived expected values for future calculation-engine tests; not yet executed.
 - [UI Draft Audit](docs/UI_DRAFT_AUDIT.md) — review of the owner's Edge Ledger prototype, approved visual direction, and required corrections.
 - [UI Production Specification](docs/UI_PRODUCTION_SPECIFICATION.md) — normative production UI layout, interaction, accessibility, and implementation requirements.
+
+## Development setup
+
+Requirements: Python 3.12+ and Node.js 22+.
+
+Backend (from the repository root):
+
+```bash
+python -m pip install -e ".[dev]"
+uvicorn app.main:app --app-dir backend --host 127.0.0.1 --port 8000
+```
+
+Frontend (in a second terminal):
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+Open the Vite URL printed by the development server. Requests under `/api` are proxied to the loopback-only FastAPI service. For a production-style local run, build the frontend with `npm run build`, then start FastAPI on `127.0.0.1`; FastAPI serves `frontend/dist` when that build directory exists.
+
+Direct frontend dependency versions are pinned in `frontend/package.json`. A committed npm lockfile and clean-install verification remain Phase 03 closure items.
 
 ## Supported operating systems
 

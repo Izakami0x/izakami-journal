@@ -300,3 +300,19 @@ The exact original workbook formulas were re-opened and verified. Playbooks AG i
 The initial release uses a portable, extracted-folder distribution with no traditional installer and no Electron/Tauri-style desktop wrapper. Keep the frontend as static assets and run the Python/FastAPI service locally; provide platform-specific launch scripts and preserve loopback-only access. Use `.tar.gz` for Arch Linux and `.zip` for Windows 11 and Windows 10. Bundle a platform-specific Python runtime and application dependencies so end users do not need a separate system Python installation. Keep the backend runnable from source for development.
 
 Updates are manual and owner-initiated: download a new release, extract it into a new folder, and launch that version. Do not add an automatic update checker or background downloads. Keep the journal database, backups, and other user data outside the application folder in the OS application-data location; replacing the application folder must not overwrite user data. Database migrations must be explicitly tested and must fail safely without silently damaging the existing journal. Preserve no telemetry, no external runtime services, and loopback-only access. These are approved design decisions, not evidence of implementation or platform compatibility. Supported OS targets remain Arch Linux (primary), Windows 11, and Windows 10 compatibility under D-028. The proposed engineering sequence and verification matrix are documented in `RELEASE_PACKAGING_PLAN.md`; PyInstaller one-folder is only a candidate pending a native platform spike.
+
+
+## 19. Current implementation state — Phase 03 (2026-11-25)
+
+The Phase 00–02 exit audit is closed. Active implementation is on branch `sakai-rihito`; never merge branches, modify `main`, force-push, rebase, or rewrite history.
+
+The initial Phase 03 foundation has been added:
+- React + TypeScript + Vite frontend shell with the five approved navigation areas, responsive neutral styling, light/dark presentation toggle, and an explicit empty-journal state. It contains no seeded trades or fabricated playbooks/concepts.
+- FastAPI service with a minimal `GET /api/health` endpoint and optional production static serving from `frontend/dist`.
+- Vite development server bound to `127.0.0.1`, with `/api` proxied to `http://127.0.0.1:8000`.
+- pytest/Ruff, Vitest/Testing Library, Playwright smoke-test, frontend lint/type/build scripts, and a GitHub Actions workflow.
+- Python and direct frontend dependency versions are pinned. A committed npm lockfile and successful clean-install/CI evidence remain outstanding.
+
+No SQLite schema, migrations, persistence, settings, trade workflow, calculation engine, import/export, backup/recovery, or release packaging has been implemented. The initial shell is structural only and must not be represented as a functioning journal.
+
+Before Phase 03 can close, generate and commit the npm lockfile, run all configured checks in CI, review the diff and runtime behavior, fetch back the final docs/source, and record exact evidence. Keep production Decimal calculation parity in Phase 07.

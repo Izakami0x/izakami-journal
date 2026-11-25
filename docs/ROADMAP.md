@@ -7,7 +7,7 @@
 | 00 | Repository and source audit | Complete | Repo contents, workbook, UI draft, and existing assets inventoried and reconciled |
 | 01 | Product specification and documentation | Complete | Workbook formulas, filters, validations, design audit, and scope documented |
 | 02 | Architecture and data design | Complete | Stack, persistence, domain boundaries, deployment, security, and schema approved |
-| 03 | Application foundation | Not started | Reproducible setup, app shell, lint/type checks, test runner, CI/build baseline |
+| 03 | Application foundation | In progress | Reproducible setup, app shell, lint/type checks, test runner, CI/build baseline |
 | 04 | Settings | Not started | All workbook settings and lists configurable, persisted, validated, and tested |
 | 05 | Playbooks and concepts | Not started | Unbounded Concepts and Playbooks; stable IDs, editable roles/fields, dynamic references, and complete performance outputs verified |
 | 06 | Trade journal and validation | Not started | Workbook input fields, concept marking, status semantics, exclusions, warnings, and evidence links verified |
@@ -56,7 +56,8 @@
 - [ ] Execute independent calculation reference vectors against the production Decimal engine in Phase 07; no production engine exists yet.
 - [ ] Implement and regression-test D-021 canonical trade comparison, duplicate UUID validation, conflict review, and all-or-nothing merge.
 - [x] Complete the Phase 00–02 documentary exit audit and close all three phases after the source-workbook spreadsheet compatibility check passed in LibreOffice; see `docs/PHASE_00_02_EXIT_AUDIT.md`.
-- [ ] Begin Phase 03 application foundation: establish reproducible frontend/backend setup, app shell, lint/type checks, test runners, and CI/build baseline. Keep production calculation parity in Phase 07.
+- [x] Begin Phase 03 application foundation on `sakai-rihito`: add React/TypeScript/Vite shell, FastAPI health endpoint, loopback development proxy, lint/type/test/build configuration, Playwright smoke-test configuration, and GitHub Actions CI baseline.
+- [ ] Close Phase 03 after generating and committing the npm lockfile, executing backend/frontend lint, type, unit, build, and browser tests in CI, reviewing the complete diff, and recording fetched-back evidence. Keep production calculation parity in Phase 07.
 
 ## Gate policy
 

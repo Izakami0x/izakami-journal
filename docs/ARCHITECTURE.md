@@ -1,6 +1,6 @@
 # Architecture
 
-**Status:** Core stack, local database, passwordless backup/container and recovery design (D-024), merge policies, clean initial journal, supported OS targets (D-028), portable no-installer distribution (D-029), and release packaging/update policy (D-030) approved. Platform archives are Arch Linux `.tar.gz` and Windows 11/10 `.zip`; each includes a bundled platform-specific Python runtime and dependencies. Updates are manual and owner-initiated. Implementation and test evidence remain pending.  
+**Status:** Approved architecture and Phase 03 foundation implementation are in place. The initial React/TypeScript/Vite frontend shell, FastAPI health endpoint, loopback development proxy, test configuration, and CI workflow have been added. Product workflows, SQLite persistence/migrations, calculation engine, backup/recovery implementation, packaging, and platform verification remain pending.  
 **Purpose:** Record architecture requirements and evaluate options before implementation.
 
 ## 1. Constraints from the product and inspected UI
@@ -29,8 +29,8 @@ The domain layer must not depend on UI components or database-specific APIs.
 
 ## 3. Architecture evaluation observations
 
-- The current draft uses plain HTML, CSS, and JavaScript with DOM-string rendering and delegated event listeners.
-- It has no package manager configuration, module boundaries, API, database, migrations, automated test runner, or production build.
+- The owner reference draft uses plain HTML, CSS, and JavaScript with DOM-string rendering and delegated event listeners.
+- The production foundation now has React/TypeScript/Vite and FastAPI project boundaries, lint/type/test configuration, and a frontend build. Database, migrations, domain modules, and product workflows remain unimplemented.
 - Its current state is volatile and is lost on refresh.
 - Its calculation functions are embedded in the UI file and mix display formatting, sample data, and domain behavior.
 - The prototype can inform screen layout and interactions, but should not be adopted as the production architecture without refactoring.

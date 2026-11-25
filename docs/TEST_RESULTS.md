@@ -75,3 +75,26 @@ A successful syntax check proves only that the prototype JavaScript parses. It d
 | Production calculation reference vectors | NOT RUN | These require the production Decimal engine and remain a Phase 07 acceptance test. |
 
 Commands/evidence: `libreoffice --version`; `libreoffice --headless --convert-to xlsx` on temporary fixture and source copies; openpyxl inspection of formulas and recalculated cached values. Controlled expected values: MAXIFS = 250; MINIFS = -120. This validates the two source-workbook function forms in LibreOffice, not every workbook feature or Excel's implementation. The original workbook was not saved or modified.
+
+
+## 2026-11-25 — Phase 03 foundation added (execution evidence pending)
+
+### Implemented test/build infrastructure
+- Added Python project metadata with pinned FastAPI/Uvicorn and development dependencies; pytest and Ruff configuration.
+- Added a FastAPI health endpoint test.
+- Added pinned direct frontend dependencies and Vite, TypeScript, ESLint, Vitest/Testing Library, and Playwright configuration.
+- Added frontend unit tests for the navigation shell, empty initial state, and theme toggle.
+- Added a Playwright browser smoke test for the built frontend.
+- Added GitHub Actions jobs for backend lint/tests and frontend lint/typecheck/unit tests/build/browser smoke test.
+- Added development instructions and loopback-only host/proxy configuration.
+
+### Execution status
+- Repository implementation writes have been staged into the `sakai-rihito` branch commit; test execution and CI result have not yet been retrieved at the time of this entry.
+- Backend pytest/Ruff: NOT RUN in a local checkout.
+- Frontend ESLint/typecheck/Vitest/build: NOT RUN in a local checkout.
+- Playwright browser smoke test: NOT RUN in a local checkout.
+- Production FastAPI static-serving integration: NOT RUN.
+- Arch Linux, Windows 11, and Windows 10 runtime verification: NOT RUN.
+- npm lockfile: NOT YET COMMITTED; reproducible clean frontend installation remains an open Phase 03 closure item.
+
+Do not treat configuration or test source files as evidence that the checks passed. Update this section with actual CI run IDs, commit SHA, results, and limitations after workflow execution.
