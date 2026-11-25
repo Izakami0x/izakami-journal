@@ -485,3 +485,18 @@ The existing automated evidence remains the CI results recorded above. Formal re
 - **Validation status:** pending. No test count or CI pass is claimed in this entry. Update this record with the actual run and results after validation completes.
 
 This targeted test does not constitute a full keyboard audit or screen-reader verification.
+
+## 2026-11-25 — Catalog tab arrow-key navigation CI
+
+**Tested commit:** 260566fd13190570f5406c8087a2553d14c570e3 on sakai-rihito.  
+**CI run:** [45601611778](https://github.com/Izakami0x/izakami-journal/actions/runs/45601611778) — all four jobs passed.
+
+- Ubuntu backend Ruff + pytest passed.
+- Windows Server 2022 backend/ACL job passed.
+- Arch Linux userspace-container backend job passed; this is not native Arch desktop verification.
+- Frontend ESLint, TypeScript, Vitest (**16 passed across 3 files**), Vite build, npm audit (**0 vulnerabilities**), and Playwright (**4 passed**) passed.
+- The new Vitest case verifies roving tabIndex, focus movement, selected-state updates, ArrowLeft/ArrowRight, and Home/End. The component also supports ArrowUp/ArrowDown.
+
+**Correction history:** Runs [45601237867](https://github.com/Izakami0x/izakami-journal/actions/runs/45601237867) and [45601274978](https://github.com/Izakami0x/izakami-journal/actions/runs/45601274978) failed frontend lint because the keyboard handler had been declared but was not attached to the tab buttons. The handler and tabIndex wiring were corrected; run 45601611778 passed.
+
+This is targeted tab keyboard coverage, not a complete keyboard audit, screen-reader test, or final accessibility sign-off.
