@@ -6,7 +6,7 @@
 |---|---|---|---|
 | 00 | Repository and source audit | In progress | Repo contents, workbook, UI draft, and existing assets inventoried and reconciled |
 | 01 | Product specification and documentation | In progress | Workbook formulas, filters, validations, design audit, and scope documented |
-| 02 | Architecture and data design | Not started | Stack, persistence, domain boundaries, deployment, security, and schema approved |
+| 02 | Architecture and data design | In progress | Stack, persistence, domain boundaries, deployment, security, and schema approved |
 | 03 | Application foundation | Not started | Reproducible setup, app shell, lint/type checks, test runner, CI/build baseline |
 | 04 | Settings | Not started | All workbook settings and lists configurable, persisted, validated, and tested |
 | 05 | Playbooks and concepts | Not started | Exactly 16 concept slots, 10 playbook slots, roles, editing, and performance outputs verified |
@@ -34,7 +34,8 @@
 - [x] Confirm manual export/import is required for owner-controlled transfer and restoration on other devices; no automatic synchronization.
 - [x] Confirm both full-restore (replace after confirmation) and merge (add without blind duplication) import modes are required.
 - [x] Resolve core merge semantics: stable UUID identity, ask owner on same-UUID content conflicts, and retain destination-only records when merging (do not propagate deletions).
-- [ ] Resolve implementation details: local database, encryption, portable file format/schema versioning, exact record-content comparison, conflict-resolution/cancel UI, full-restore safety-backup and recovery behavior, packaging, and recovery safeguards.
+- [ ] Review and approve/revise the architecture proposal in ARCHITECTURE.md: stack, SQLite, local security, encrypted .izj backups, conflict cancellation, and packaging.
+- [ ] Resolve remaining details: canonical field comparison, encryption library/parameters, backup verification/recovery, supported OS/installer, initial data migration, date/time semantics, and decimal/rounding policy.
 - [ ] Implement only after the earlier phase gates are satisfied.
 
 ## Gate policy
