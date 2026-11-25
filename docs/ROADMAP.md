@@ -179,7 +179,7 @@ This is repository maintenance after Phase 03 closure. It does not reopen Phase 
 - [x] Add independent-process restart/reopen coverage for the complete persisted Settings document.
 - [x] Verify current Alembic-head reapplication preserves populated Settings and the initial migration preserves pre-existing SQLite data.
 - [ ] Add a true version-to-version migration-upgrade regression when a second real schema revision is introduced; the current migration graph contains only `0001_settings`.
-- [ ] Complete Windows 11, Windows 10, and Arch Linux data-directory/permission verification before closing Phase 04.
+- [ ] Complete native Windows 11 and Arch Linux data-directory/permission verification before closing Phase 04. The owner has completed a native Windows 10 development smoke test; native Windows 10 data-directory/ACL and packaged-runtime verification remain open.
 
 Phase 04 remains in progress. This slice does not implement Concepts, Playbooks, trade records, calculations, import/export, backup/recovery, or release packaging.
 
@@ -198,7 +198,7 @@ Phase 04 remains in progress. This slice does not implement Concepts, Playbooks,
 - [ ] Add a version-to-version migration-upgrade test with the next actual schema revision; no earlier application schema currently exists.
 - [x] Verify Linux data-directory selection and POSIX permissions on Ubuntu 24.04 and current Arch Linux userspace/container CI.
 - [x] Verify Windows LOCALAPPDATA selection, process/database persistence, and inherited ACL behavior on a Windows Server 2022 CI runner.
-- [ ] Complete native Arch Linux, Windows 11, and Windows 10 desktop/runtime verification; CI runner/container evidence is not equivalent.
+- [ ] Complete native Arch Linux and Windows 11 desktop/runtime verification; CI runner/container evidence is not equivalent. The native Windows 10 development smoke test is complete, but native Windows 10 data-directory/ACL and packaged-runtime verification remain open.
 
 The UI slice passed CI on `9b5680d148ea82c7f1a70aae272b82c10fb77023` in [run 45563159285](https://github.com/Izakami0x/izakami-journal/actions/runs/45563159285). Phase 04 remains in progress.
 
