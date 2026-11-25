@@ -1,5 +1,6 @@
 import { useState } from "react";
 import SettingsPage from "./SettingsPage";
+import PlaybooksPage from "./PlaybooksPage";
 
 const areas = [
   { id: "dashboard", label: "Dashboard", code: "01" },
@@ -84,6 +85,8 @@ export default function App() {
           </div>
           {activeArea === "settings" ? (
             <SettingsPage />
+          ) : activeArea === "playbooks" ? (
+            <PlaybooksPage />
           ) : (
             <div className="foundation-panel">
               <div className="panel-index">FOUNDATION / 00{active.code}</div>
