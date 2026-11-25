@@ -23,6 +23,7 @@ This is the decision register. A proposal is not an approved decision until the 
 | D-015 | Portable backups use a versioned .izj format direction with password-based authenticated encryption and integrity validation. | Owner approved encrypted manual export/import; concrete cryptographic implementation remains subject to technical review. | 2026-11-25 |
 | D-016 | If any merge conflict remains unresolved, cancel the entire merge; apply no partial changes. | Owner explicitly approved the recommended conflict-cancellation behavior. | 2026-11-25 |
 | D-017 | Start with a clean, empty journal; do not automatically migrate existing workbook sample/partial rows. | Owner explicitly selected an empty initial journal. | 2026-11-25 |
+| D-018 | Preserve the workbook's exact t-stat calculation and display behavior for compatibility, while replacing overconfident explanatory wording with a cautious description. Present absolute t-stat ≥ 2 as a rule-of-thumb indicator, not proof of a genuine edge; retain the roughly 30-trade guidance as sample-size context, not a guarantee. | Owner approved the recommendation to preserve formula behavior while avoiding claims stronger than the statistic supports. | 2026-11-25 |
 
 ## Open decisions
 
@@ -36,7 +37,7 @@ This is the decision register. A proposal is not an approved decision until the 
 | Q-006 | Should any Excel data be migrated, or should the app start with a clean journal? | Workbook contains sample/partial rows; no migration workflow is specified. | Resolved — clean, empty journal; no automatic workbook-row migration (D-017) |
 | Q-007 | Exact date/time storage and timezone behavior for web clients. | Workbook says session hours use user's logged time zone; app must preserve date-only and local-time semantics. | Needs specification |
 | Q-008 | Exact decimal precision and rounding/display rules. | Important for prices, risk, P/L, and parity with spreadsheet formulas. | Needs formula parity test vectors and explicit owner-facing specification |
-| Q-009 | How should the web app handle the workbook's t-stat display and wording differences? Dashboard J15 returns 0 below 2 trades or at zero variance; Playbooks AG is blank below 3 trades or at zero variance. Dashboard B11 calls |t| ≥ 2 statistically distinguishable from luck, while Guide describes it as a rule of thumb and recommends roughly 30+ trades. | Avoid silently changing source behavior or overstating evidence. | Owner disposition required before final UI wording and parity behavior |
+| Q-009 | How should the web app handle the workbook's t-stat display and wording differences? Dashboard J15 returns 0 below 2 trades or at zero variance; Playbooks AG is blank below 3 trades or at zero variance. The Dashboard wording overstates what the threshold establishes. | Avoid silently changing source behavior or overstating evidence. | Resolved by D-018: preserve formula/display behavior; use cautious rule-of-thumb wording |
 
 ## Scope-change proposals
 
