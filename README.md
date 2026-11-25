@@ -56,11 +56,11 @@ FastAPI serves the compiled `frontend/dist` application and the `/api` routes fr
 
 ## Supported operating systems
 
-The approved targets are Arch Linux (primary development/release target), Windows 11 (supported Windows baseline), and Windows 10 compatibility (D-028). Windows 10 reached end of support on 2025-10-14; compatibility does not mean it receives standard Microsoft security updates.
+**Windows 10 is the primary development and release target.** Windows 11 and Arch Linux remain secondary targets for now (D-028). Windows 10 reached end of support on 2025-10-14; compatibility does not mean it receives standard Microsoft security updates.
 
-The approved distribution is a portable extracted folder with no traditional installer or desktop wrapper (D-029). Archive formats, bundled platform-specific Python runtimes, and manual update behavior are settled by D-030: Arch Linux `.tar.gz`; Windows 11/10 `.zip`; manual owner-initiated updates into a new folder. Application data remains outside the application folder.
+The approved distribution is a portable extracted folder with no traditional installer or desktop wrapper (D-029). Archive formats, bundled platform-specific Python runtimes, and manual update behavior are settled by D-030: Windows 10/11 `.zip`; secondary Arch Linux `.tar.gz`; manual owner-initiated updates into a new folder. Application data remains outside the application folder.
 
-**Current verification boundary:** CI has passed on Ubuntu 24.04, an Arch Linux userspace container, and a Windows Server 2022 runner. The Arch job is not a native Arch desktop test; Windows Server 2022 is not Windows 11 or Windows 10. Native Windows 10 development validation has been completed by the owner (backend/frontend checks and loopback FastAPI smoke test), but Windows 10 data-directory/ACL and packaged-runtime checks remain open. Native Arch Linux and Windows 11 desktop/runtime verification also remain pending. Packaged archives and launchers have not yet been built or tested. See [Test Results](docs/TEST_RESULTS.md) and the [Release Packaging Plan](docs/RELEASE_PACKAGING_PLAN.md).
+**Current verification boundary:** CI has passed on Ubuntu 24.04, an Arch Linux userspace container, and a Windows Server 2022 runner. The Arch job is not a native Arch desktop test; Windows Server 2022 is not Windows 11 or Windows 10. Native Windows 10 development validation has been completed by the owner (backend/frontend checks and loopback FastAPI smoke test), but Windows 10 data-directory/ACL and packaged-runtime checks remain open. Native Windows 10 packaged-runtime verification remains pending. Windows 11 and Arch Linux are secondary targets and have not had native desktop/runtime verification. Packaged archives and launchers have not yet been built or tested. See [Test Results](docs/TEST_RESULTS.md) and the [Release Packaging Plan](docs/RELEASE_PACKAGING_PLAN.md).
 
 ## Source workbook
 
