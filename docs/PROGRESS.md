@@ -1129,3 +1129,14 @@ CI run [45601611778](https://github.com/Izakami0x/izakami-journal/actions/runs/4
 - **Validation status:** pending CI. No passing test result is claimed yet.
 
 This is targeted token-level contrast coverage, not a full WCAG or screen-reader audit. Phase 05 remains open.
+
+
+## 2026-11-25 — Focus selector and tab-panel relationship corrections
+
+- Corrected the catalog form-field focus selector to use the dedicated theme-aware focus-ring token.
+- Expanded the contrast regression to assert that keyboard focus rules for buttons/links, Settings fields, and catalog fields actually reference the focus-ring token.
+- Kept both Concept and Playbook tabpanels mounted with stable IDs; the inactive panel uses the native `hidden` attribute so each tab's `aria-controls` target exists without exposing inactive content.
+- Added a Vitest assertion that both tabpanels exist and the inactive panel is hidden.
+- **Validation status:** pending CI; no passing result is claimed.
+
+This is targeted semantic and focus-state coverage, not full screen-reader or visual sign-off. Phase 05 remains open.
