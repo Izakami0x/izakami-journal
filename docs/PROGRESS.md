@@ -343,3 +343,20 @@ Every meaningful action must be recorded here. Entries describe observed work an
 ### Verification limits
 - No workbook modifications, application code changes, or automated tests were made.
 - Independent calculation reference vectors remain unexecuted; spreadsheet-engine compatibility remains unverified.
+
+
+## 2026-11-25 — Trade import canonicalization proposal drafted (Q-012)
+
+### Proposal prepared
+- Created `docs/IMPORT_EXPORT_CANONICALIZATION.md` to define same-UUID trade-record content equality, Decimal/date/time/text/null/status normalization, stable relationship handling, derived-field exclusions, trade-order treatment, and duplicate UUIDs inside one import file.
+- Proposal preserves D-010 through D-012 and D-016: UUID identity, ask on same-UUID conflict, retain destination-only records, and cancel the entire merge if any conflict remains unresolved.
+- The proposal recommends collapsing repeated same-UUID entries only when their canonical trade content is identical; conflicting repeated UUIDs reject the import before writes.
+- Explicitly separated trade-record equality from configuration merge semantics for settings, concepts, playbooks, multipliers, and editable lists.
+
+### Documentation updated
+- Added Q-012 to `DECISIONS.md` and linked the proposal from `ARCHITECTURE.md`, `AI_CONTEXT.md`, and `ROADMAP.md`.
+- Q-012 remains a proposal awaiting owner approval. No implementation behavior has been authorized by this proposal.
+
+### Verification and limitations
+- Documentation-only proposal; no code or automated tests were run.
+- Configuration merge semantics, cryptographic parameters, safety-backup/recovery, and supported OS/packaging remain open.
