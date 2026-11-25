@@ -1101,3 +1101,11 @@ This provides a reusable active-only selection contract, but no Trade form or Tr
 - CI run [45597962559](https://github.com/Izakami0x/izakami-journal/actions/runs/45597962559) passed all four jobs at commit `e5a65b5742b40e717adc67f4efd3a510a164dec5`: backend pytest **38 passed**, frontend Vitest **15 passed**, Playwright **4 passed**, lint/typecheck/build/npm audit, Windows Server backend/ACL, and Arch userspace-container backend checks.
 
 The tab/panel association improves assistive-technology semantics. Full screen-reader testing and final UI sign-off remain pending.
+
+## 2026-11-25 — Owner functional confirmation of the catalog UI
+
+- The owner ran the current application locally and confirmed that the updated Concept/Playbook workspace works.
+- Record this as owner-reported functional smoke confirmation, not as a CI run or comprehensive visual/accessibility sign-off.
+- No new test counts or CI claims are added by this confirmation.
+
+The basic local-running check is satisfied. Remaining Phase 05 work includes targeted responsive/accessibility review, larger representative-volume performance profiling, and dynamic Trade references plus downstream Trade/analytics/dashboard/import-export integration. Phase 05 remains open.
