@@ -49,7 +49,7 @@ The workbook explains that multipliers apply only in Currency P/L mode. An unkno
 
 ## Playbooks
 
-- Rows 6–15 provide 10 baseline playbook definitions (PB01–PB10); these workbook rows are not an application limit after D-025.
+- Rows 6–15 reserve IDs PB01–PB10, but only row 6 (PB01) contains a Playbook definition. Rows 7–15 (PB02–PB10) have blank names, theses, instruments/timeframes, selected Concept flags, and authored rules. Do not seed those blank rows as Playbooks. D--025 keeps the baseline IDs available; user-created Playbooks receive UUIDs.
 - Columns E–T provide 16 baseline concept definitions with IDs C01–C16; these columns are not an application limit after D-025.
 - Row 4 contains role assignments; row 5 contains concept names.
 - Role semantics: Required, Any of, Tag, Veto.
