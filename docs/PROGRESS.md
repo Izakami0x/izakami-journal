@@ -1092,3 +1092,12 @@ Catalog create/edit/reorder/archive/restore interactions now have component/API 
 - A preceding CI run [45597194259](https://github.com/Izakami0x/izakami-journal/actions/runs/45597194259) caught a Ruff line-length issue in the new test function signature; it was wrapped and the succeeding run passed.
 
 This provides a reusable active-only selection contract, but no Trade form or Trade persistence has been implemented yet.
+
+
+## 2026-11-25 — Catalog tab/panel accessibility semantics
+
+- Added explicit tab IDs, `aria-controls` relationships, and matching `tabpanel` IDs/labels for the Concept and Playbook libraries.
+- Added component assertions for the active tab's associated panel.
+- CI run [45597962559](https://github.com/Izakami0x/izakami-journal/actions/runs/45597962559) passed all four jobs at commit `e5a65b5742b40e717adc67f4efd3a510a164dec5`: backend pytest **38 passed**, frontend Vitest **15 passed**, Playwright **4 passed**, lint/typecheck/build/npm audit, Windows Server backend/ACL, and Arch userspace-container backend checks.
+
+The tab/panel association improves assistive-technology semantics. Full screen-reader testing and final UI sign-off remain pending.
