@@ -34,8 +34,9 @@
 - [x] Confirm manual export/import is required for owner-controlled transfer and restoration on other devices; no automatic synchronization.
 - [x] Confirm both full-restore (replace after confirmation) and merge (add without blind duplication) import modes are required.
 - [x] Resolve core merge semantics: stable UUID identity, ask owner on same-UUID content conflicts, and retain destination-only records when merging (do not propagate deletions).
-- [ ] Review and approve/revise the architecture proposal in ARCHITECTURE.md: stack, SQLite, local security, encrypted .izj backups, conflict cancellation, and packaging.
-- [ ] Resolve remaining details: canonical field comparison, encryption library/parameters, backup verification/recovery, supported OS/installer, initial data migration, date/time semantics, and decimal/rounding policy.
+- [x] Owner approved stack, SQLite, local security baseline, encrypted .izj backup direction, and cancel-entire-merge behavior.
+- [x] Owner approved a clean, empty initial journal; no automatic workbook-row migration.
+- [ ] Resolve remaining details: canonical field comparison, encryption library/parameters, backup verification/recovery, supported OS/installer, date/time semantics, decimal/rounding policy, and remaining workbook audits.
 - [ ] Implement only after the earlier phase gates are satisfied.
 
 ## Gate policy
