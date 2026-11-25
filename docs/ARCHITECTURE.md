@@ -1,6 +1,6 @@
 # Architecture
 
-**Status:** Technology recommendation documented; owner approval pending.  
+**Status:** Core stack, local database, backup encryption direction, merge-cancellation policy, and clean initial journal approved. Supported OS and remaining implementation details pending.  
 **Purpose:** Record architecture requirements and evaluate options before implementation.
 
 ## 1. Constraints from the product and inspected UI
@@ -46,9 +46,9 @@ The owner prefers to keep journal data private. Design the default deployment ar
 - Prefer loopback-only network binding by default. LAN access, if desired, requires a separate explicit decision and suitable access controls.
 - Explain the limits of local privacy accurately: local storage reduces third-party exposure but does not by itself protect data from malware, other users with OS access, or an unencrypted backup.
 
-This is a deployment/privacy direction, not yet approval of a specific language, framework, database, encryption scheme, or packaging method.
+The owner has additionally approved the technology stack and backup/security direction recorded in section 9. Supported operating systems and packaging details remain open.
 
-## 5. Decisions required before implementation
+## 5. Remaining decisions and implementation specifications
 
 - Frontend framework and language.
 - Backend/API approach (if required).
@@ -88,13 +88,13 @@ The selected architecture must define:
 
 ## 8. Architecture approval gate
 
-The UI draft has been inspected and its mismatches are documented in `UI_DRAFT_AUDIT.md`. Before scaffolding or installing dependencies, present a reasoned recommendation for framework, local persistence, portable export/import, and deployment. The owner has approved main-computer-only access and manual file-based portability; the exact technology and file format still require a reasoned proposal and approval.
+The owner has approved the core stack and local-first architecture in section 9. Do not reopen those choices without a demonstrated technical blocker and explicit owner approval. Implementation remains gated on completing the outstanding workbook audits and specifying remaining details such as date/time semantics, decimal precision, charting, OS packaging, and safe backup recovery.
 
-## 9. Recommended implementation architecture (proposal; not yet approved)
+## 9. Approved implementation architecture
 
-This is a reasoned recommendation for owner review. It is not authorization to scaffold the application, install dependencies, or treat any technology choice as final.
+The owner approved the following stack and design direction on 2026-11-25. These are binding project decisions unless the owner explicitly changes them.
 
-### 9.1 Proposed stack
+### 9.1 Approved stack
 
 | Layer | Recommendation | Reason |
 |---|---|---|
@@ -112,7 +112,7 @@ Use a same-origin local application: FastAPI serves the compiled frontend and ex
 
 IndexedDB/localStorage would simplify deployment, but the approved product needs durable local records, transactional full restore and merge, conflict handling, schema migrations, and dependable backup/recovery. A local SQLite database behind a small local API provides clearer transaction boundaries and a more reliable export/restore implementation. Browser storage may be used only for non-authoritative UI preferences, not as the journal source of truth.
 
-### 9.3 Proposed local security model
+### 9.3 Approved local security model
 
 - No hosted account, login service, remote API, telemetry, or third-party analytics.
 - Bind the server to loopback only and serve frontend/API from one origin.
@@ -122,9 +122,9 @@ IndexedDB/localStorage would simplify deployment, but the approved product needs
 - Make exported backup files password-encrypted by default, using vetted authenticated encryption and a memory-hard password key derivation function. Never implement cryptography manually. Final algorithm, library, password recovery warning, and file format require approval and dependency review.
 - Do not store passwords or encryption keys in the repository or logs.
 
-### 9.4 Proposed portable backup format
+### 9.4 Approved portable backup direction
 
-Use a versioned .izj file, implemented as a documented container with a manifest (format identifier, schema version, app/export version, creation timestamp, record counts, encryption metadata), a canonical JSON payload (settings, concepts, playbooks, trades, UUIDs, trade order, and evidence URLs), and integrity verification before import writes. Use password-based authenticated encryption for the payload, subject to approval. Apply strict size/count limits and reject malformed, unsupported, or suspicious archives.
+Use a versioned .izj file, implemented as a documented container with a manifest (format identifier, schema version, app/export version, creation timestamp, record counts, encryption metadata), a canonical JSON payload (settings, concepts, playbooks, trades, UUIDs, trade order, and evidence URLs), and integrity verification before import writes. Password-based authenticated encryption is approved. The concrete cryptographic library, algorithm parameters, container encoding, and password UX still require technical review and documentation before implementation. Apply strict size/count limits and reject malformed, unsupported, or suspicious archives.
 
 The import pipeline parses and validates the complete file before opening a write transaction. Full restore creates and verifies a pre-restore safety backup before replacement. Merge stages UUID comparisons and conflict choices, then applies all selected changes in one transaction. If validation fails, the owner cancels, or any write fails, the destination remains unchanged. Unknown newer schema versions are rejected safely rather than guessed.
 
@@ -137,12 +137,12 @@ The import pipeline parses and validates the complete file before opening a writ
 - Use normalized relational tables for settings, instrument multipliers, mistake tags, concepts, playbooks, playbook-concept selections, trades, trade-concept presence, and evidence links. Preserve workbook C01–C16 and PB01–PB10 identities.
 - Treat evidence as URLs/links only unless the owner separately approves attachments.
 
-### 9.6 Import behavior details recommended for approval
+### 9.6 Approved import behavior and remaining implementation details
 
 - Same UUID and canonical equivalent content: skip as already present.
 - Same UUID and different canonical content: show a side-by-side field-level comparison and require an explicit choice of destination or imported version.
-- Cancel at any unresolved conflict: cancel the entire merge, with no partial writes. This is the safest interpretation of ask-on-conflict and transactional import.
-- Multiple entries with the same UUID inside one import: reject the file as ambiguous unless all entries are canonically equivalent, in which case collapse to one and report it.
+- Cancel at any unresolved conflict: cancel the entire merge, with no partial writes. The owner explicitly approved this behavior.
+- Multiple entries with the same UUID inside one import: proposed handling is to reject the file as ambiguous unless all entries are canonically equivalent, in which case collapse to one and report it. This exact malformed-file policy remains to be finalized.
 - Canonical comparison includes persisted user-authored fields and stable relationships, but excludes derived metrics, validation messages, export timestamps, and regenerated metadata. Normalize dates, decimal representations, absent/null optional fields, and collection ordering under a written schema contract.
 - Full restore is replacement, not merge. Preview counts and destination impact; require deliberate confirmation; make a verified safety backup first.
 
@@ -157,11 +157,21 @@ Package the frontend as static assets and run the Python service locally. Provid
 - Hosted database/cloud app: conflicts with the approved main-computer-only and no-cloud direction.
 - Heavier backend or microservices: unnecessary for a single-user local application and increases operational complexity.
 
-### 9.9 Decisions still requiring owner approval
+### 9.9 Remaining owner and engineering decisions
 
-1. Approve or reject React/TypeScript + Python/FastAPI + SQLite.
-2. Approve the versioned .izj portable backup concept and password-encrypted export approach.
-3. Approve OS-level full-disk encryption as the local database protection baseline rather than adding SQLCipher as a mandatory dependency.
-4. Approve cancel-entire-merge behavior when any conflict is unresolved, and reject internally inconsistent duplicate UUIDs.
-5. Confirm first supported operating system(s) and packaging expectations.
-6. Confirm whether the app starts with an empty journal or imports any existing workbook rows. No migration should be assumed.
+1. Confirm supported operating system(s) and packaging expectations. Owner is undecided; do not assume Windows, Linux, or cross-platform support until clarified.
+2. Finalize the encryption library, parameters, backup container encoding, password UX, and recovery warnings through technical review.
+3. Define exact canonical field comparison, including date/decimal/null normalization and stable relationship ordering.
+4. Finalize behavior for internally inconsistent duplicate UUIDs inside one import file.
+5. Specify and test safety-backup storage, verification, retention, and recovery.
+6. Complete date/time and decimal/rounding specifications, formula audits, and charting-library selection.
+7. Initial journal state: approved clean/empty journal. Do not automatically migrate workbook sample rows or existing trade records.
+
+## 10. Owner approvals recorded 2026-11-25
+
+- Approved stack: React + TypeScript + Vite; Python + FastAPI; SQLite; SQLAlchemy 2 + Alembic; Python Decimal for financial domain calculations; pytest, Vitest/Testing Library, and Playwright for test coverage.
+- Approved local protection baseline: OS full-disk/device encryption for the local database. SQLite is not represented as encrypted by default.
+- Approved portable backup direction: versioned .izj file with password-based authenticated encryption and integrity validation. Concrete cryptographic implementation remains subject to technical review.
+- Approved merge cancellation: if any conflict remains unresolved, cancel the entire merge with no partial writes.
+- Approved initial state: a clean, empty journal. Do not migrate workbook sample/partial rows automatically.
+- Supported OS and installer/packaging target: undecided.
