@@ -908,3 +908,12 @@ Phase 04 remains in progress. Keep native development validation distinct from p
 - This verifies the reported development workflow on the owner's Windows 10 machine only. It does not verify Windows 10 data-directory/ACL behavior, packaged release readiness, or Windows 11 compatibility.
 - Phase 04 remains in progress. Native Arch Linux and Windows 11 verification and Windows 10 data-directory/packaging checks remain open. A genuine version-to-version migration regression remains deferred until a second real schema revision exists; no no-op migration will be added.
 
+
+
+## 2026-11-25 — Primary platform priority corrected
+
+- Owner clarified that Windows 10 is the primary development and release target; Arch Linux is not the primary target.
+- Windows 11 and Arch Linux remain secondary targets for now. The earlier same-day D-028 ordering (Arch Linux primary, Windows 10 compatibility) is superseded.
+- Release implementation and validation should prioritize Windows 10. D-030 archive priorities are Windows 10 `.zip` first, Windows 11 `.zip` and Arch Linux `.tar.gz` as secondary targets.
+- Windows 10 reached end of support on 2025-10-14; preserve the explicit security caveat in release documentation.
+- Do not make native Arch or Windows 11 verification a blocker for Settings-phase completion. Windows 10 packaged-runtime verification remains a separate release gate.
