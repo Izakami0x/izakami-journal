@@ -1,0 +1,95 @@
+# Test Strategy
+
+## 1. Principle
+
+The workbook is the reference oracle for expected behavior. Tests must verify behavior, not merely component rendering or code execution. No feature may be marked complete without recorded test evidence.
+
+## 2. Test layers
+
+### Domain/unit tests
+- Long and Short R calculations.
+- R-only and Currency P/L modes.
+- Fees/slippage treatment.
+- Zero/blank/invalid values.
+- Outcomes, win rate, PF, expectancy, payoff ratio.
+- MAE/MFE, capture, target tests.
+- Concept roles and adherence.
+- Plan-followed/veto/mistake behavior.
+- Streaks, daily/weekly aggregation, sessions.
+- Equity, peak, drawdown, recovery factor, t-stat.
+- Every validation exclusion and warning.
+
+### Integration tests
+- Settings persistence and effect on calculations.
+- Playbook/concept configuration and adherence calculations.
+- Trade creation/editing and derived metrics.
+- Dashboard filters and intentional filter exceptions.
+- Evidence links and notes persistence.
+- Data reload and ordering stability.
+
+### End-to-end tests
+- Configure Settings → define a playbook → log Taken and Missed setups → inspect Dashboard.
+- Edit settings and verify dependent metrics recalculate.
+- Correct an invalid record and verify it enters the eligible sample.
+- Verify filters and comparison tables independently.
+- Test empty, small-sample, and large-sample states.
+
+### Regression tests
+- Every clarified workbook ambiguity becomes a regression test.
+- Every bug fix adds a reproducing test.
+- Calculation outputs must be compared against independent reference values, not duplicated implementation logic.
+
+## 3. Reference fixtures
+
+Create small, hand-verifiable datasets covering:
+- Long win, Long loss, Long breakeven.
+- Short win, Short loss, Short breakeven.
+- Fees that turn gross profit into net loss.
+- R-only sizing with changed assumed risk.
+- Currency P/L with known multiplier and size.
+- Unknown symbol fallback multiplier.
+- Taken vs Missed setup inclusion.
+- Required / Any-of / Tag / Veto combinations.
+- Invalid stop side and missing required fields.
+- MAE/MFE warnings.
+- Missing time and phase.
+- Consecutive wins/losses and breakeven resets.
+- Multiple dates and weeks.
+- Dashboard filter exceptions.
+- Zero gross loss, zero trades, and zero drawdown edge cases.
+
+## 4. UI and accessibility checks
+
+- Keyboard navigation and visible focus.
+- Labels and accessible names for controls.
+- Form errors associated with fields.
+- Responsive behavior at narrow and wide viewports.
+- No unintended horizontal overflow in core workflows.
+- Clear distinction between editable and calculated values.
+- Empty, loading, error, and warning states.
+- UI draft fidelity after design approval.
+
+## 5. Production verification
+
+- Reproducible clean install/build.
+- Lint, formatting, static/type checks (depending on approved stack).
+- Automated test suite.
+- Persistence and recovery tests.
+- Security review appropriate to selected deployment.
+- Performance checks on realistic journal sizes.
+- Production build smoke test.
+- Deployment/runbook verification.
+
+## 6. Evidence recording
+
+For each run, `TEST_RESULTS.md` must record:
+- Date and environment.
+- Commit SHA.
+- Command or manual scenario.
+- Expected result.
+- Actual result.
+- Pass/fail/blocked.
+- Relevant logs or artifact links.
+- Known limitations.
+
+A test not run is **Not Run**, not Passed.
