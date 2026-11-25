@@ -494,7 +494,7 @@ User-executed PowerShell validation on a native Windows desktop checkout complet
 - Node.js v26.13.1 and npm 11.20.0; `npm ci`, `npm audit --audit-level=low`, ESLint, TypeScript type-check, Vitest (**7 passed**), and Vite build completed without reported errors. Detailed audit output was not retained; do not assert a zero-vulnerability result from this local run.
 - PowerShell requests to `http://127.0.0.1:8000/api/health` and `http://127.0.0.1:8000/` both returned HTTP 200.
 - `Get-NetTCPConnection` showed `127.0.0.1:8000` in Listen state.
-- Windows edition/build was not reported. Local Python/Node/npm versions are newer than the project's CI baselines (Python 3.12, Node.js 22.22.2, npm 10.9.7).
-- No local Playwright E2E, packaged archive, or launcher test was reported. Do not infer Windows 11/10 support or packaged-release readiness from this development smoke test.
+- Owner confirmed the machine runs Windows 10. Local Python/Node/npm versions are newer than the project's CI baselines (Python 3.12, Node.js 22.22.2, npm 10.9.7).
+- No local Playwright E2E, packaged archive, or launcher test was reported. Do not infer packaged Windows 10 release readiness or Windows 11 compatibility from this development smoke test.
 
 Treat this as additional native Windows development evidence. Phase 04 remains in progress. Continue to work only on `sakai-rihito`; never merge, rebase, force-push, rewrite history, or modify `main`.
