@@ -284,7 +284,7 @@ Phase 04 remains in progress. Do not mark D-028 platform support as fully verifi
 
 ## 2026-11-25 — Native Windows development verification
 
-User-executed checks in PowerShell from the local checkout (Windows edition/build not reported):
+User-executed checks in PowerShell from the local checkout (owner confirmed Windows 10 on 2026-11-25):
 
 | Check | Result | Evidence / notes |
 |---|---|---|
@@ -305,4 +305,4 @@ User-executed checks in PowerShell from the local checkout (Windows edition/buil
 
 The backend skip is the POSIX-only filesystem-permission test; it is expected on Windows. The observed listener confirms this development server instance bound to loopback rather than a wildcard/LAN address.
 
-**Scope and limitations:** This is native Windows development-environment evidence, not a packaged-release test. The Windows edition/build was not recorded. Python 3.15.2, Node.js 26.13.1, and npm 11.20.0 are newer than the project's currently documented CI baselines (Python 3.12, Node.js 22.22.2, npm 10.9.7). Passing on these versions is useful compatibility evidence for this checkout, but does not replace the CI baseline or establish support for every Windows version. No Playwright end-to-end run was reported as part of this local validation. Windows 11/10 release packaging and launchers remain unverified.
+**Scope and limitations:** This is native Windows 10 development-environment evidence, not a packaged-release test. Python 3.15.2, Node.js 26.13.1, and npm 11.20.0 are newer than the project's currently documented CI baselines (Python 3.12, Node.js 22.22.2, npm 10.9.7). Passing on these versions is useful compatibility evidence for this checkout, but does not replace the CI baseline or establish packaged Windows 10 release support. No Playwright end-to-end run was reported as part of this local validation. Windows 10 release packaging and launchers, and Windows 11 compatibility, remain unverified.
