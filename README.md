@@ -13,6 +13,7 @@ A trading-playbook research and journaling web application derived from the supp
 - [Progress Log](docs/PROGRESS.md) — dated, evidence-based project history.
 - [Decisions](docs/DECISIONS.md) — decisions and unresolved questions.
 - [Workbook Mapping](docs/WORKBOOK_MAPPING.md) — sheet-by-sheet source mapping.
+- [Formula Audit](docs/WORKBOOK_FORMULA_AUDIT.md) — first-pass transcription of workbook formulas.
 
 ## Source workbook
 
