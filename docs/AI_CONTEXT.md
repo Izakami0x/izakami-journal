@@ -157,7 +157,7 @@ The owner-supplied evidence reference shows the M15 section above Entry and Exit
 
 The draft's paste/drop image storage is not a workbook requirement. The workbook specifies evidence links. Preserve the workbook evidence-link fields; do not introduce persistent image-upload storage without explicit owner approval.
 
-## 9. Privacy, local storage, and manual portability
+## 10. Privacy, local storage, and manual portability
 
 The owner has explicitly approved a main-computer-only application:
 - The application runs on the owner's main computer and is accessed through a browser on that same computer.
@@ -179,20 +179,19 @@ The owner has explicitly approved a main-computer-only application:
 
 The database (SQLite), stack, local data-protection baseline, and encrypted .izj backup direction are approved in `ARCHITECTURE.md` and D-013–D-017. Exact cryptographic parameters/library, schema migration behavior, content-equivalence rules, recovery mechanics, and OS packaging remain open. Manual portability and both import modes (full restore and merge) are approved; their implementation is not yet built.
 
-## 10. Engineering rules
+## 11. Engineering rules
 
 - Follow the owner-approved stack in `ARCHITECTURE.md` and decisions D-013 through D-017. Do not change the stack or security direction without an explicit owner-approved change. Supported OS and packaging remain undecided.
 - Keep business calculations in a deterministic, independently testable domain layer, separate from UI rendering and persistence.
-- Use explicit decimal/precision and rounding policies. Do not rely on binary floating-point display formatting to define financial results.
+- Follow approved D-020 and `DECIMAL_DATE_TIME_POLICY.md`: parse/persist financial values losslessly as Decimal-derived canonical values; use no binary floating point for financial calculations or API decimal inputs; do not round intermediate calculations; apply `ROUND_HALF_UP` only for display at the approved field precision. Reject negative fees; require positive size only in Currency mode. Keep trade date date-only and entry time as separate local wall-clock time, with no UTC conversion.
 - Keep all defaults and editable assumptions traceable to Settings.
-- Preserve date/time semantics and the user's logged time zone.
 - Never overwrite the original source workbook.
 - Do not claim tests passed unless they were run and results recorded.
 - Avoid unrelated dependencies and unnecessary services.
 - Do not store secrets in the repository.
 - Keep commits focused and messages descriptive.
 
-## 11. Documentation is part of delivery
+## 12. Documentation is part of delivery
 
 For every meaningful change:
 1. Update the relevant specification or architecture document.
@@ -204,7 +203,7 @@ For every meaningful change:
 
 Do not let docs drift behind code.
 
-## 12. Required working loop for AI agents
+## 13. Required working loop for AI agents
 
 At the start of each session:
 1. Read this file.
@@ -226,7 +225,7 @@ After each change:
 
 Never restart from scratch, change the stack, redesign approved UI, or expand scope without first checking current docs and obtaining owner approval.
 
-## 13. Current project state at baseline
+## 14. Current project state at baseline
 
 - Repository access confirmed on 2026-11-25; default branch is `main`.
 - Initial documentation foundation and first-pass workbook formula audit are committed.
@@ -238,9 +237,9 @@ Never restart from scratch, change the stack, redesign approved UI, or expand sc
 - Approved import behavior: UUID identity; ask on same-UUID content conflict; cancel the entire merge if any conflict remains unresolved; retain destination-only records; full restore replaces only after preview/confirmation and a verified safety backup.
 - Approved initial state is a clean, empty journal. Do not automatically migrate workbook sample/partial rows.
 - Supported operating systems and packaging/installer target remain undecided.
-- Dashboard formula/filter mapping, exposed validation-list inventory, conditional-formatting inventory, and chart inventory are documented in `WORKBOOK_DASHBOARD_AUDIT.md`. The t-stat display/wording discrepancy is resolved by D-018. Q-010 is resolved by D-019: preserve Dashboard G23/J23 formulas and use neutral labels “Losers with MFE ≥1R” and “Winners with MAE ≥0.5R”; never imply event order from MAE/MFE. Q-011 remains open: decimal precision, display rounding, fee validation, and local date/time policy are audited in DECIMAL_DATE_TIME_POLICY.md; do not implement those proposals until owner approval. Independent calculation reference vectors are now documented in `CALCULATION_REFERENCE_VECTORS.md`, but have not been executed. Remaining formula-quirk owner decisions and exact date/time/decimal specifications remain outstanding.
+- Dashboard formula/filter mapping, exposed validation-list inventory, conditional-formatting inventory, and chart inventory are documented in `WORKBOOK_DASHBOARD_AUDIT.md`. The t-stat display/wording discrepancy is resolved by D-018. Q-010 is resolved by D-019: preserve Dashboard G23/J23 formulas and use neutral labels “Losers with MFE ≥1R” and “Winners with MAE ≥0.5R”; never imply event order from MAE/MFE. Q-011 is resolved by D-020: the owner approved the complete Decimal, display-rounding, fee/size, and date/time policy in `DECIMAL_DATE_TIME_POLICY.md`. Q-007 is resolved by the approved separate date-only/local wall-clock policy; Q-008 is substantially resolved, with the remaining equity/drawdown display-format audit still open. Independent calculation reference vectors are documented in `CALCULATION_REFERENCE_VECTORS.md`, but have not been executed. Remaining formula quirks and technical decisions are still outstanding.
 - No production feature is complete at this stage.
 
-## 14. Definition of done
+## 15. Definition of done
 
 The project is not done until every workbook-defined workflow and metric is implemented or explicitly dispositioned with owner approval; validation and edge cases match the specification; dashboard filters and exceptions are verified against reference calculations; the UI is responsive/accessibile and faithful to the approved draft; persistence, backup/recovery, security, and deployment are tested; automated tests cover domain calculations, validation, persistence, and UI-critical flows; a repeatable production build/deployment procedure exists; and docs/roadmap/test results reflect the actual release.
