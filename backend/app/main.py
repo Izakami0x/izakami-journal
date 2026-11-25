@@ -8,7 +8,6 @@ from fastapi.staticfiles import StaticFiles
 from sqlalchemy.orm import Session
 
 from backend.app.database import DATABASE_PATH, engine, get_db
-from backend.app.models import Base
 from backend.app.settings import SettingsInput, ensure_defaults, read_settings, write_settings
 
 app = FastAPI(title="Izakami Journal", version="0.1.0", docs_url=None,
@@ -19,6 +18,9 @@ def initialize_database() -> None:
     config = Config(str(root / "alembic.ini"))
     config.set_main_option("sqlalchemy.url", f"sqlite:///{DATABASE_PATH.as_posix()}")
     command.upgrade(config, "head")
+    import os
+    if DATABASE_PATH.exists() and os.name == "posix":
+        DATABASE_PATH.chmod(0o600)
     with Session(engine) as db:
         ensure_defaults(db)
 

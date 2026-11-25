@@ -5,7 +5,6 @@ from datetime import UTC, datetime
 from decimal import Decimal, InvalidOperation
 import unicodedata
 
-from fastapi import HTTPException
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -40,7 +39,12 @@ def decimal_text(value: str) -> str:
         raise ValueError("Enter a valid decimal string.") from None
     if not number.is_finite():
         raise ValueError("Decimal values must be finite.")
-    return format(number.normalize(), "f") if number else "0"
+    if not number:
+        return "0"
+    text = format(number, "f")
+    if "." in text:
+        text = text.rstrip("0").rstrip(".")
+    return text
 
 def symbol_key(value: str) -> tuple[str, str]:
     display = unicodedata.normalize("NFC", value).strip()
@@ -88,8 +92,6 @@ class ProfileInput(BaseModel):
         for name in ("plan_followed_threshold", "rule_adherence_target"):
             if not Decimal("0") <= Decimal(getattr(self, name)) <= Decimal("1"):
                 raise ValueError(f"{name} must be between 0 and 1.")
-        if self.max_trades_week < self.max_trades_day:
-            raise ValueError("Maximum trades per week cannot be lower than maximum trades per day.")
         return self
 
 class SessionInput(BaseModel):
@@ -150,16 +152,13 @@ class SettingsInput(BaseModel):
 def ensure_defaults(db: Session) -> None:
     if db.get(SettingsProfile, "default") is None:
         db.add(SettingsProfile(**DEFAULT_PROFILE, updated_at=datetime.now(UTC).isoformat()))
-    if not db.scalars(select(TradingSession)).first():
         db.add_all([TradingSession(**item) for item in DEFAULT_SESSIONS])
-    if not db.scalars(select(MistakeTag)).first():
         db.add_all([MistakeTag(normalized_value=value, display_value=value, display_order=i)
                     for i, value in enumerate(DEFAULT_TAGS, start=1)])
-    if not db.scalars(select(InstrumentSetting)).first():
         db.add_all([InstrumentSetting(symbol_key=symbol, display_symbol=symbol,
                     value_per_point=value, display_order=i)
                     for i, (symbol, value) in enumerate(DEFAULT_INSTRUMENTS, start=1)])
-    db.commit()
+        db.commit()
 
 def read_settings(db: Session) -> dict:
     ensure_defaults(db)
