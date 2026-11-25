@@ -43,10 +43,10 @@ Calculated columns are AM–CD. The formulas below were read from row 6 and are 
 | BO | R (in filter) | R-multiple only for rows included by BN. |
 | BP | R squared | R-multiple squared for every valid row, independent of dashboard filter. |
 | BQ | Cum. P/L | Prior cumulative P/L plus current net P/L only when BN=1. |
-| BR | Equity | StartBal + cumulative filtered P/L. |
-| BS | Peak equity | Running maximum of starting balance, prior peak, and current equity. |
-| BT | Drawdown | Current equity − peak equity (therefore zero or negative). |
-| BU | Drawdown % | Drawdown / peak equity; formula returns 0 if division errors. |
+| BR | Equity | StartBal + cumulative filtered P/L; displays 2 decimals. |
+| BS | Peak equity | Running maximum of starting balance, prior peak, and current equity; displays 2 decimals. |
+| BT | Drawdown | Current equity − peak equity (therefore zero or negative); monetary display uses 2 decimals. |
+| BU | Drawdown % | Drawdown / peak equity; formula returns 0 if division errors; displays 1 decimal percent. |
 | BV | Streak | Signed consecutive net win/loss count for included rows; BE resets to zero; excluded rows carry prior streak forward. |
 | BW | Trades that day | Count of included trades on the same date. |
 | BX | First of day | Marks first included trade for that date. |
@@ -54,8 +54,8 @@ Calculated columns are AM–CD. The formulas below were read from row 6 and are 
 | BZ | Trades that week | Count of included trades with same Monday week start. |
 | CA | First of week | Marks first included trade for that week. |
 | CB | Chart X | Sequential included-trade index. |
-| CC | Chart equity | Carries last equity across empty rows; otherwise current equity. |
-| CD | Chart DD% | Carries last drawdown % across empty rows; otherwise current drawdown %. |
+| CC | Chart equity | Carries last equity across empty rows; otherwise current equity. Chart helper displays whole numbers (`#,##0`), unlike BR's 2-decimal display. |
+| CD | Chart DD% | Carries last drawdown % across empty rows; otherwise current drawdown %. Helper displays 1 decimal percent; chart axis displays whole percent. |
 
 ### Important formula-derived details
 
@@ -116,4 +116,4 @@ The complete Dashboard formula-family, filter population, validation, chart, and
 - [x] Inventory Dashboard charts and their data ranges.
 - [ ] Independently verify formulas and edge cases using test vectors; source workbook formulas were not recalculated in this audit.
 - [ ] Resolve formula/wording quirks with the owner before changing behavior.
-- [ ] Complete exact date/time, decimal precision, and rounding specifications.
+- [x] Complete exact date/time, decimal precision, and rounding specifications (owner-approved D-020; equity/drawdown display audit recorded in DECIMAL_DATE_TIME_POLICY.md and WORKBOOK_DASHBOARD_AUDIT.md).
