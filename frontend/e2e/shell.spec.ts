@@ -47,8 +47,9 @@ test("loads the source-faithful Concept and Playbook libraries", async ({ page }
   await page.getByRole("button", { name: /Playbooks/ }).click();
 
   await expect(page.getByRole("heading", { name: "All concepts" })).toBeVisible();
-  await expect(page.getByText("Bias determined (W/D structure)")).toBeVisible();
-  await expect(page.getByText("CHoCH on m15 at/near HTF PD array")).toBeVisible();
+  const conceptPanel = page.getByRole("tabpanel");
+  await expect(conceptPanel.getByText("Bias determined (W/D structure)")).toBeVisible();
+  await expect(conceptPanel.getByText("CHoCH on m15 at/near HTF PD array")).toBeVisible();
 
   await page.getByRole("tab", { name: /PLAYBOOK LIBRARY/ }).click();
   await expect(page.getByRole("heading", { name: "All playbooks" })).toBeVisible();
@@ -79,8 +80,9 @@ test("catalog workspace remains usable on a narrow viewport and by keyboard", as
 
   const search = page.getByRole("textbox", { name: "Search concepts" });
   await search.fill("C01");
-  await expect(page.getByText("Bias determined (W/D structure)")).toBeVisible();
-  await expect(page.getByText("HTF FVG")).toHaveCount(0);
+  const conceptPanel = page.getByRole("tabpanel");
+  await expect(conceptPanel.getByText("Bias determined (W/D structure)")).toBeVisible();
+  await expect(conceptPanel.getByText("HTF FVG")).toHaveCount(0);
 
   const playbookTab = page.getByRole("tab", { name: /PLAYBOOK LIBRARY/ });
   await playbookTab.focus();
