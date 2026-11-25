@@ -86,7 +86,7 @@ describe("SettingsPage", () => {
     render(<SettingsPage />);
     const balance = await screen.findByLabelText("Starting balance");
     fireEvent.change(balance, { target: { value: "12500" } });
-    fireEvent.click(screen.getByRole("button", { name: "SAVE SETTINGS" }));
+    fireEvent.click(screen.getAllByRole("button", { name: "SAVE SETTINGS" })[0]);
     expect(await screen.findByRole("alert")).toHaveTextContent("Session hours must start at 0.");
     expect(screen.getByLabelText("Starting balance")).toHaveProperty("value", "12500");
   });
