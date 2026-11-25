@@ -103,3 +103,117 @@ def test_startup_runs_alembic_migration_and_seeds_defaults(tmp_path, monkeypatch
     finally:
         app.dependency_overrides.clear()
         test_engine.dispose()
+
+def test_settings_survive_application_process_restart(tmp_path):
+    import json
+    import os
+    import subprocess
+    import sys
+    from pathlib import Path
+
+    data_dir = tmp_path / "user-data"
+    env = os.environ.copy()
+    env["IZAKAMI_JOURNAL_DATA_DIR"] = str(data_dir)
+    working_directory = Path(__file__).resolve().parents[2]
+    save_script = """
+import json
+from fastapi.testclient import TestClient
+from backend.app.main import app
+
+with TestClient(app) as client:
+    payload = client.get("/api/settings").json()
+    payload["profile"]["starting_balance"] = "12345.6789"
+    payload["profile"]["assumed_risk"] = "88.125"
+    payload["sessions"][1]["name"] = "London Session"
+    payload["mistake_tags"].append("Restart persistence check")
+    payload["instruments"][0]["value_per_point"] = "123456.789"
+    response = client.put("/api/settings", json=payload)
+    assert response.status_code == 200, response.text
+    print(json.dumps(response.json(), sort_keys=True))
+"""
+    read_script = """
+import json
+from fastapi.testclient import TestClient
+from backend.app.main import app
+
+with TestClient(app) as client:
+    response = client.get("/api/settings")
+    assert response.status_code == 200, response.text
+    print(json.dumps(response.json(), sort_keys=True))
+"""
+
+    saved_process = subprocess.run(
+        [sys.executable, "-c", save_script],
+        check=True,
+        capture_output=True,
+        text=True,
+        cwd=working_directory,
+        env=env,
+    )
+    reopened_process = subprocess.run(
+        [sys.executable, "-c", read_script],
+        check=True,
+        capture_output=True,
+        text=True,
+        cwd=working_directory,
+        env=env,
+    )
+
+    assert json.loads(reopened_process.stdout) == json.loads(saved_process.stdout)
+
+
+def test_reapplying_alembic_head_preserves_populated_settings(tmp_path, monkeypatch):
+    database_path = tmp_path / "populated.sqlite3"
+    test_engine = make_engine(f"sqlite:///{database_path.as_posix()}")
+    monkeypatch.setattr(main_module, "DATABASE_PATH", database_path)
+    monkeypatch.setattr(main_module, "engine", test_engine)
+
+    try:
+        main_module.initialize_database()
+        with Session(test_engine) as db:
+            original = read_settings(db)
+            original["profile"]["starting_balance"] = "23456.789"
+            original["profile"]["assumed_risk"] = "91.25"
+            saved = write_settings(db, SettingsInput.model_validate(original))
+
+        main_module.initialize_database()
+
+        with Session(test_engine) as db:
+            assert read_settings(db) == saved
+    finally:
+        test_engine.dispose()
+
+
+def test_initial_migration_preserves_preexisting_database_data(tmp_path, monkeypatch):
+    import sqlite3
+
+    from sqlalchemy import text
+
+    database_path = tmp_path / "preexisting.sqlite3"
+    with sqlite3.connect(database_path) as connection:
+        connection.execute(
+            "CREATE TABLE preexisting_user_data "
+            "(id INTEGER PRIMARY KEY, payload TEXT NOT NULL)"
+        )
+        connection.execute(
+            "INSERT INTO preexisting_user_data (id, payload) VALUES (1, 'keep-this-data')"
+        )
+
+    test_engine = make_engine(f"sqlite:///{database_path.as_posix()}")
+    monkeypatch.setattr(main_module, "DATABASE_PATH", database_path)
+    monkeypatch.setattr(main_module, "engine", test_engine)
+
+    try:
+        main_module.initialize_database()
+        with test_engine.connect() as connection:
+            value = connection.execute(
+                text("SELECT payload FROM preexisting_user_data WHERE id = 1")
+            ).scalar_one()
+        assert value == "keep-this-data"
+
+        with Session(test_engine) as db:
+            settings = read_settings(db)
+            assert settings["profile"]["starting_balance"] == "10000"
+    finally:
+        test_engine.dispose()
+
