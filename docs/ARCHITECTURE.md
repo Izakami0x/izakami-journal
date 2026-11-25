@@ -162,7 +162,7 @@ Package the frontend as static assets and run the Python service locally. Provid
 
 1. Confirm supported operating system(s) and packaging expectations. Owner is undecided; do not assume Windows, Linux, or cross-platform support until clarified.
 2. Finalize the encryption library, parameters, backup container encoding, password UX, and recovery warnings through technical review.
-3. Obtain owner approval for configuration merge semantics in `IMPORT_EXPORT_CONFIGURATION_MERGE.md` (Q-013); trade-record canonicalization is approved by D-021.
+3. Resolve the schema-level implementation gates listed in `IMPORT_EXPORT_CONFIGURATION_MERGE.md` (D-022); trade-record canonicalization is approved by D-021.
 4. Implement and test the approved duplicate-UUID behavior: equivalent duplicates collapse and are reported; conflicting duplicates reject the entire import before writes.
 5. Specify and test safety-backup storage, verification, retention, and recovery.
 6. Date/time and decimal/rounding specifications are approved in D-020; finish independent calculation parity tests, verify the two MAXIFS/MINIFS compatibility cases at the application-semantics level, and select a charting library constrained to workbook outputs.
@@ -175,5 +175,6 @@ Package the frontend as static assets and run the Python service locally. Provid
 - Approved portable backup direction: versioned .izj file with password-based authenticated encryption and integrity validation. Concrete cryptographic implementation remains subject to technical review.
 - Approved merge cancellation: if any conflict remains unresolved, cancel the entire merge with no partial writes.
 - Approved trade-record canonicalization (D-021): `IMPORT_EXPORT_CANONICALIZATION.md` defines included/excluded fields, normalization, trade ordering, duplicate UUID handling, and required regression tests.
+- Approved configuration Merge policy (D-022): `IMPORT_EXPORT_CONFIGURATION_MERGE.md` defines field-level Settings conflicts, stable-ID Concepts/Playbooks, symbol-keyed Decimal multipliers, additive simple-list behavior, reference validation, atomic staging, and the separation from full restore. Resolve section 8 schema-level details before implementation.
 - Approved initial state: a clean, empty journal. Do not migrate workbook sample/partial rows automatically.
 - Supported OS and installer/packaging target: undecided.
