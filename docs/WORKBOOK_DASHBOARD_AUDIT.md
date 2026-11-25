@@ -211,14 +211,18 @@ The reader exposed 41 conditional-formatting ranges: 33 Dashboard, 3 Playbooks, 
 
 Differential-style colors inspected include green (`FF1E7B4F`), red (`FFB3261E`), amber (`FFB26A00`), pale yellow (`FFFFF0C2`), pale red (`FFF6C9C5`), pale green (`FFD5EFE0`), pale teal (`FFCDEBEC`), pale blue (`CFE0F5`/`CDEBD9` family), and neutral grey. The app should reproduce the semantic states and the approved UI design system; exact Excel cell colors need not be copied blindly if they conflict with the owner's approved web design.
 
-## 12. Formula and wording quirks requiring owner disposition
+## 12. Formula quirks and compatibility notes
 
-1. **Dashboard t-stat small-sample behavior:** Dashboard J15 returns numeric 0 when fewer than two included trades or standard deviation is zero. Playbooks AG returns blank below three trades or when sample variance is zero. The Guide says t-stat needs about 30+ trades to mean much. These are not identical display rules. Do not silently normalize them.
-2. **Statistical wording:** Dashboard B11 says the edge is “statistically distinguishable from luck” when `ABS(t) >= 2`, while the Guide calls this a common rule of thumb and says it needs roughly 30+ trades to mean much. A t-stat threshold alone is not a formal proof that an edge is real or “unlikely to be pure luck.” Preserve the threshold as workbook behavior, but the web UI wording needs owner disposition to avoid overstating statistical certainty.
-3. **MAXIFS/MINIFS compatibility:** M13 and J14 contain `_xlfn.MAXIFS` and `_xlfn.MINIFS` markers in the file as read. Verify their behavior in supported spreadsheet/compatibility tooling if the workbook is used as a reference calculator. The app implementation can compute max/min directly from the included dataset, but must match intended semantics.
-4. **“First” temporal claims (Q-010):** G23 is a ratio of losing trades with MFE ≥1R among losers with recorded MFE; J23 is a ratio of winners with MAE ≥0.5R among winners with recorded MAE. Neither proves when the excursion occurred relative to stop/exit or target. The current labels say “first,” and the explanatory text says “before reversing”; those claims are not inferable from high/low excursion alone. Recommended disposition: preserve the numeric formulas and use neutral labels such as “Losers with MFE ≥1R” and “Winners with MAE ≥0.5R,” removing “first”/“before reversing.” Await owner approval.
-5. **Target test optimism:** The workbook explicitly warns that MFE does not prove a target was hit before a stop. Keep the result labeled as an upper-bound estimate, not realized expectancy.
-6. **Date/time semantics:** Session hours are in the user's logged time zone. Workbook has date-only trade date and separate entry time; preserve both rather than converting the date through UTC.
+The following points must be preserved or handled explicitly. Owner-disposition items already approved are recorded below; do not treat them as still awaiting approval.
+
+1. **Dashboard t-stat small-sample behavior — resolved by D-018:** Dashboard J15 returns numeric 0 when fewer than two included trades or standard deviation is zero. Playbooks AG returns blank below three trades or when sample variance is zero. Preserve both distinct display behaviors.
+2. **Statistical wording — resolved by D-018:** Replace the Dashboard's overconfident “statistically distinguishable from luck” wording. Absolute t-stat ≥ 2 is a rule-of-thumb indicator, not proof of a genuine edge. Roughly 30+ trades is sample-size context, not a reliability guarantee.
+3. **MAXIFS/MINIFS compatibility:** M13 and J14 contain `_xlfn.MAXIFS` and `_xlfn.MINIFS` markers in the source file as read. The application should compute maximum/minimum directly over the same valid, filtered population (`tl_inc`), matching the formulas' intended semantics. This is not a reason to depend on Excel's formula engine. If the original workbook is used as a live reference calculator, verify those functions in the spreadsheet software/version actually used; this audit did not recalculate the workbook.
+4. **Excursion threshold wording — resolved by D-019:** Preserve G23/J23 numeric formulas, but use “Losers with MFE ≥1R” and “Winners with MAE ≥0.5R”. Neither metric proves event order; never use “first” or “before reversing”.
+5. **Target test optimism:** Preserve the source formula `P(MFE ≥ target) × target − (1 − P) × 1R` and label it as an optimistic upper-bound guide. MFE does not prove that target occurred before stop; this is not realized-execution expectancy.
+6. **Date/time semantics — resolved by D-020:** Store date-only trade date separately from local wall-clock entry time; do not convert either through UTC. Apply the strict date boundary and local session-hour behavior in `DECIMAL_DATE_TIME_POLICY.md`.
+
+The source workbook was inspected read-only. No Excel or LibreOffice recalculation was performed, so formula-engine compatibility remains unverified. Independent application calculation tests are still required before claiming parity.
 
 ## 13. Owner disposition: t-stat behavior and wording (D-018)
 
