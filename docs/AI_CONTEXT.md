@@ -658,3 +658,10 @@ A code-based WCAG contrast review found light-theme text and indicator tokens be
 The catalog/theme stylesheet now uses theme-aware muted, subtle, danger, and code tokens; a distinct high-contrast focus ring; a darker light-theme accent and a lighter dark-theme accent; and no longer lowers the opacity of archived catalog rows (their archived label remains the status indicator). The focus ring is applied to keyboard-focused buttons/links and form controls.
 
 A Vitest regression checks normal-text tokens at 4.5:1 and focus/accent indicators at 3:1 against the light surface/canvas and dark surface colors. The new CSS and test commits are on `sakai-rihito`; CI validation is pending. This is a targeted theme-token contrast check, not a full WCAG audit, screen-reader audit, or final UI sign-off. Phase 05 remains open.
+
+
+## 44. Phase 05 tab-panel relationship correction — 2026-11-25
+
+A follow-up accessibility review found that both tabs had `aria-controls` references, but conditional rendering removed the inactive tab's target panel from the DOM. The Concept and Playbook tabpanels are now both mounted with stable IDs; the inactive panel receives the native `hidden` attribute and is explicitly hidden by CSS. This preserves both tab-to-panel relationships while keeping inactive content out of the visible/accessibility tree. Vitest now asserts that both panel targets exist and that the inactive one is hidden.
+
+The same pass corrected the remaining catalog form-control focus selector to use the dedicated theme-aware focus-ring token and expanded the regression test to verify the actual button/link, Settings, and catalog form focus selectors. Commits: `c141240a25fa990eea22473b3358b9a1c204c0a1`, `392ee9c46397179ebf677173242a843c0187e35f`, `e84262d026922f24b5f4bc62475acd0946ca395d`, `f59391aa2433e5fb6cea7fb3761e3d89b9dd963f`, and `2953337cd5ec3b7841d21971e47b4d52e64ab6c0` on `sakai-rihito`. CI validation is pending. Phase 05 remains open; this is not a full screen-reader audit or final accessibility sign-off.
