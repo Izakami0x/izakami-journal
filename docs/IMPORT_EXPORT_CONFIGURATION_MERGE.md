@@ -120,13 +120,8 @@ The detailed backup location, retention, and recovery mechanics remain a separat
 - Full restore replaces all journal data only after explicit confirmation and verified safety backup; Merge rules do not leak into restore.
 - Export/import round trips preserve stable IDs, configuration values, list ordering, Decimal multipliers, and trade references.
 
-## 8. Explicit unresolved details
+## 8. Resolved schema details and remaining engineering work
 
-The following schema-level details remain unresolved and must be specified before implementation:
-- The exact symbol normalization rule for instrument keys.
-- Whether every currently workbook-defined Settings field is editable or fixed.
-- Which concept/playbook attributes are editable versus invariant, beyond stable IDs, slot counts, and role semantics.
-- Stable IDs and normalization for any structured editable list that may be introduced.
-- Backup safety-copy location, retention, verification procedure, and recovery UX.
+D-025 (owner-approved 2026-11-25) resolves the schema-level gates: symbol canonicalization, editable/invariant attributes, and structured-list identity. See `CONFIGURATION_SCHEMA_DECISIONS.md` for the complete approved rules. Concepts and Playbooks are unbounded collections; C01–C16 and PB01–PB10 are baseline workbook identities, not maximum counts. New entities use immutable UUIDs.
 
-These details are not revoked by D-022; they remain explicit implementation gates. Resolve them during data-model and backup design before implementation. Do not fill gaps by guessing.
+Backup safety-copy location, retention, verification, and recovery are specified normatively in `BACKUP_CONTAINER_AND_RECOVERY.md` under D-024. Implementation and regression tests for D-021, D-022, D-024, and D-025 remain pending.
