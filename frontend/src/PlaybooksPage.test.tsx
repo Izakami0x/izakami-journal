@@ -145,4 +145,99 @@ describe("PlaybooksPage", () => {
     expect(screen.queryByText("Custom concept 148")).toBeNull();
   });
 
+
+  it("creates a Concept using a server-generated identity", async () => {
+    fetchMock.mockImplementation(async (input, init) => {
+      const url = String(input);
+      if (url === "/api/concepts" && init?.method === "POST") {
+        const body = JSON.parse(String(init.body)) as { name: string; role: string };
+        return jsonResponse({
+          id: "new-concept-uuid",
+          name: body.name,
+          role: body.role,
+          display_order: 4,
+          is_archived: false,
+        }, 201);
+      }
+      if (url === "/api/concepts") return jsonResponse(initialConcepts);
+      if (url === "/api/playbooks") return jsonResponse(initialPlaybooks);
+      return jsonResponse({ detail: "Unexpected test request" }, 404);
+    });
+
+    render(<PlaybooksPage />);
+    await screen.findByRole("heading", { name: "All concepts" });
+    fireEvent.change(screen.getByLabelText("Display name"), {
+      target: { value: "Owner concept" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "CREATE CONCEPT" }));
+
+    await waitFor(() => {
+      expect(fetchMock).toHaveBeenCalledWith("/api/concepts", expect.objectContaining({
+        method: "POST",
+      }));
+    });
+    expect(await screen.findByRole("status")).toHaveTextContent("Concept created.");
+  });
+
+  it("creates a Playbook with the active Concept selection", async () => {
+    fetchMock.mockImplementation(async (input, init) => {
+      const url = String(input);
+      if (url === "/api/playbooks" && init?.method === "POST") {
+        const body = JSON.parse(String(init.body)) as Playbook;
+        return jsonResponse({
+          ...initialPlaybooks[0],
+          ...body,
+          id: "new-playbook-uuid",
+          display_order: 2,
+          is_archived: false,
+        }, 201);
+      }
+      if (url === "/api/concepts") return jsonResponse(initialConcepts);
+      if (url === "/api/playbooks") return jsonResponse(initialPlaybooks);
+      return jsonResponse({ detail: "Unexpected test request" }, 404);
+    });
+
+    render(<PlaybooksPage />);
+    await screen.findByRole("heading", { name: "All concepts" });
+    fireEvent.click(screen.getByRole("tab", { name: /PLAYBOOK LIBRARY/ }));
+    await screen.findByRole("heading", { name: "All playbooks" });
+    fireEvent.change(screen.getByLabelText("Playbook name"), {
+      target: { value: "New setup" },
+    });
+    fireEvent.click(screen.getByRole("checkbox", { name: /Concept Three/ }));
+    fireEvent.click(screen.getByRole("button", { name: "CREATE PLAYBOOK" }));
+
+    await waitFor(() => {
+      const createCall = fetchMock.mock.calls.find(
+        ([url, init]) => String(url) === "/api/playbooks" && init?.method === "POST",
+      );
+      expect(createCall).toBeTruthy();
+      expect(JSON.parse(String(createCall?.[1]?.body)).selected_concept_ids).toEqual(["C03"]);
+    });
+    expect(await screen.findByRole("status")).toHaveTextContent("Playbook created.");
+  });
+
+  it("archives a Concept through the reversible archive action", async () => {
+    fetchMock.mockImplementation(async (input, init) => {
+      const url = String(input);
+      if (url === "/api/concepts/C01/archive" && init?.method === "POST") {
+        return jsonResponse({ ...initialConcepts[0], is_archived: true });
+      }
+      if (url === "/api/concepts") return jsonResponse(initialConcepts);
+      if (url === "/api/playbooks") return jsonResponse(initialPlaybooks);
+      return jsonResponse({ detail: "Unexpected test request" }, 404);
+    });
+
+    render(<PlaybooksPage />);
+    await screen.findByRole("heading", { name: "All concepts" });
+    fireEvent.click(screen.getByRole("button", { name: "Archive Concept One" }));
+
+    await waitFor(() => {
+      expect(fetchMock).toHaveBeenCalledWith("/api/concepts/C01/archive", expect.objectContaining({
+        method: "POST",
+      }));
+    });
+    expect(await screen.findByRole("status")).toHaveTextContent("Concept archived");
+  });
+
 });
