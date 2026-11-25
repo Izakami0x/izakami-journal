@@ -28,8 +28,11 @@ The workbook's calculation formulas do not apply `ROUND` to the core risk, gross
 - Size: at least 2 and up to 4 decimal places.
 - Fees/slippage: 2 decimal places.
 - Risk amount, gross P/L, net P/L, and R: 2 decimal places.
-- Equity: integer display format in the inspected Trade Log helper column.
-- Drawdown percentage: 1 decimal place in the inspected helper column.
+- Trade Log running equity (BR), peak equity (BS), and monetary drawdown (BT): 2 decimal places.
+- Trade Log drawdown percentage (BU): 1 decimal place.
+- Dashboard maximum drawdown amount (F19), current equity (J21), and peak equity (M21): 2 decimal places; maximum and current drawdown percentages (H19, L19): 1 decimal place.
+- Equity chart feed (CC) and vertical axis: whole-number display (`#,##0`). This is chart-only presentation; it does not quantize BR/BS/BT or underlying values.
+- Drawdown chart feed (CD): 1 decimal percent; chart vertical axis: whole percent (`0%`). Dashboard and Trade Log drawdown percentage cells remain 1 decimal percent.
 
 These formats do not prove that the underlying stored values are quantized to those decimal places. For example, the workbook contains EURUSD price values with five decimal places and a size value with five decimal places even though the size display format shows at most four decimals. Therefore, do not reject or truncate a value solely because it has more digits than its display format.
 
@@ -59,7 +62,7 @@ The project owner approved the following complete policy on 2026-11-25. Treat ev
 
 1. **Decimal input and storage:** Parse user-entered decimal strings directly into Python `Decimal`. Preserve the exact entered numeric value without rounding or truncating to the workbook's display scale. Persist Decimal values in a lossless canonical decimal representation (for example, normalized decimal strings in SQLite TEXT columns), not binary floating-point values. Canonicalization may remove insignificant trailing zeros for numeric equality, but must not change the value.
 2. **Intermediate calculations:** Never round intermediate values. Perform all financial calculations using Decimal. Do not quantize calculated values before they are used by another formula.
-3. **Display-only rounding:** Apply workbook-equivalent formatting at presentation time: prices/excursions minimum 2, maximum 5 decimals; size minimum 2, maximum 4; fees 2; monetary P/L and risk 2; R 2. Use decimal ROUND_HALF_UP for display ties, and retain the unrounded Decimal internally. Equity and drawdown display precision should be separately confirmed against all Dashboard cells before UI implementation.
+3. **Display-only rounding:** Apply workbook-equivalent formatting at presentation time: prices/excursions minimum 2, maximum 5 decimals; size minimum 2, maximum 4; fees 2; monetary P/L/risk and calculated equity/peak/drawdown amounts 2; R 2. Trade Log and Dashboard drawdown percentages use 1 decimal place. The equity chart feed/axis use whole numbers; the drawdown chart feed uses 1 decimal percent and its axis whole percentages. Use decimal ROUND_HALF_UP for display ties, and retain unrounded Decimal values internally. Chart precision must never be reused as persistence or calculation precision.
 4. **Fees:** Reject negative fees/slippage; allow zero. Do not add negative fee/rebate support without an approved scope change.
 5. **Size:** In Currency P/L mode, require size > 0. In R-only mode, size may be absent and does not affect calculations.
 6. **Date:** Store trade date as a date-only ISO calendar value. Enforce strictly later than 2000-01-01 to match the workbook validation.
@@ -79,7 +82,7 @@ The project owner approved the following complete policy on 2026-11-25. Treat ev
 
 ## 4. Remaining implementation details
 
-- Exact equity/drawdown display precision should be checked across all Dashboard and Trade Log output cells before final UI formatting. The approved display rules for monetary P/L/risk and R remain 2 decimals; equity/drawdown presentation must not be guessed.
+- Equity/drawdown display precision is now audited against the Trade Log, Dashboard, and both chart axes. Preserve the distinct cell/chart formats documented in §1.2; no further owner decision is needed for this display-format question.
 - The source workbook uses Excel numeric storage; the proposed SQLite decimal-string storage is an application precision safeguard, not an attempt to reproduce Excel's binary floating-point internals.
 - If the owner wants sub-minute entry timestamps or timezone conversion in a future version, that is a behavior change requiring separate approval.
 - Import/export canonical decimal normalization must be aligned with this policy before merge equivalence is implemented.
