@@ -194,3 +194,8 @@ The Edge Ledger draft is approved as a visual reference only. Production UI requ
 - User-authored text must be rendered safely; never interpolate untrusted text into raw HTML.
 - Evidence links only; persistent pasted/dropped image attachments remain out of scope absent a separate owner decision.
 - Browser storage may hold only non-authoritative UI preferences. No journal records or calculations are authoritative in the browser.
+
+
+### T-stat parity hold
+
+D-018's absolute t-stat ≥ 2 explanatory indicator must not be conflated with the source workbook's Playbook verdict comparison, transcribed as `AG >= 2`. Verify exact AG/AH and Dashboard J15 formulas before implementation. Preserve workbook verdict behavior unless the owner approves a formula change; if signed verdict and absolute explanatory indicator differ, model and present them as distinct concepts. See `WORKBOOK_FORMULA_AUDIT.md`.
