@@ -29,7 +29,7 @@
 - [x] Review the supplied evidence-layout reference and record Entry/Exit side-by-side requirement.
 - [x] Run a JavaScript syntax check on the prototype.
 - [x] Complete Dashboard formula/filter mapping and exposed validation-list/conditional-formatting/chart inventory (see `WORKBOOK_DASHBOARD_AUDIT.md`).
-- [ ] Resolve Dashboard formula/wording quirks and build independent calculation reference test vectors.
+- [x] Resolve t-stat display and explanatory wording policy (D-018); remaining formula quirks and independent calculation reference test vectors are still open.
 - [x] Record owner's preference for private local-first operation (no hosted account/cloud sync by default).
 - [x] Confirm application access is restricted to the main computer (loopback-only; no LAN access).
 - [x] Confirm manual export/import is required for owner-controlled transfer and restoration on other devices; no automatic synchronization.
@@ -37,7 +37,7 @@
 - [x] Resolve core merge semantics: stable UUID identity, ask owner on same-UUID content conflicts, and retain destination-only records when merging (do not propagate deletions).
 - [x] Owner approved stack, SQLite, local security baseline, encrypted .izj backup direction, and cancel-entire-merge behavior.
 - [x] Owner approved a clean, empty initial journal; no automatic workbook-row migration.
-- [ ] Resolve remaining details: canonical field comparison, encryption library/parameters, backup verification/recovery, supported OS/installer, date/time semantics, decimal/rounding policy, and remaining workbook audits.
+- [ ] Resolve remaining details: canonical field comparison, encryption library/parameters, backup verification/recovery, supported OS/installer, date/time semantics, decimal/rounding policy, remaining formula quirks, and independent calculation reference test vectors.
 - [ ] Implement only after the earlier phase gates are satisfied.
 
 ## Gate policy
