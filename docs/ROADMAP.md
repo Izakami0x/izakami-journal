@@ -154,3 +154,14 @@ Do not start a later phase while a dependency in an earlier phase is unresolved.
 - [x] Record the maintenance state in `docs/AI_CONTEXT.md`, `docs/TEST_RESULTS.md`, and `docs/PROGRESS.md`.
 
 This is maintenance after Phase 03 closure. It does not reopen Phase 03 or imply the application feature set is complete.
+
+### Post-Phase-03 dependency update automation — 2026-11-25
+
+- [x] Add Dependabot version-update coverage for npm (`/frontend`), pip (`/`), and GitHub Actions (`/`).
+- [x] Target version-update pull requests to `sakai-rihito` only; do not create an automation path that targets `main`.
+- [x] Schedule weekly checks for Monday 09:00 Asia/Manila; group minor/patch updates by ecosystem and leave major updates individually reviewable.
+- [x] Cap open version-update pull requests at five per ecosystem; no auto-merge or auto-approval is configured.
+- [ ] Observe the first scheduled run and verify that proposed PRs target `sakai-rihito` and trigger the existing CI workflow.
+- [ ] Review each update and its CI/security impact manually; never merge automatically.
+
+This is repository maintenance after Phase 03 closure. It does not reopen Phase 03 or add application functionality. Dependabot security updates are separate from the version-update configuration and were not enabled or modified here.
