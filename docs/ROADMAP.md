@@ -29,7 +29,8 @@
 - [x] Review the supplied evidence-layout reference and record Entry/Exit side-by-side requirement.
 - [x] Run a JavaScript syntax check on the prototype.
 - [ ] Complete Dashboard formula/filter mapping and validation-list/conditional-formatting audit.
-- [ ] Resolve architecture decisions, including persistence, user access, and deployment.
+- [x] Record owner's preference for private local-first operation (no hosted account/cloud sync by default).
+- [ ] Resolve implementation details: local database, encryption, backup/restore, packaging, and whether trusted-LAN access is needed.
 - [ ] Implement only after the earlier phase gates are satisfied.
 
 ## Gate policy
