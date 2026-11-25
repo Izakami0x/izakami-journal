@@ -2,7 +2,7 @@
 
 A trading-playbook research and journaling web application derived from the supplied Excel workbook `Trading_Playbook_Case_Study_Main.xlsx`.
 
-> **Project status (2026-11-25):** Phases 00–04 are closed; Phase 05 (Concepts and Playbooks) is in progress. The current implementation includes the React/TypeScript/Vite application shell, FastAPI local service, SQLite/SQLAlchemy persistence, Alembic migrations `0001_settings` and `0002_concepts_playbooks`, per-user data-directory handling, the Settings API/UI, and source-faithful baseline Concepts/Playbook data exposed through read-only catalog APIs. CI verifies Settings persistence and the Phase 05 seed (16 Concepts, PB01 only, zero Trade records). Concept/Playbook editing and archive workflows, trade-entry workflows, the production calculation engine, dashboard analytics, backup/import/export, and release packaging remain outstanding.
+> **Project status (2026-11-25):** Phases 00–04 are closed; Phase 05 (Concepts and Playbooks) is in progress. The current implementation includes the React/TypeScript/Vite application shell, FastAPI local service, SQLite/SQLAlchemy persistence, Alembic migrations `0001_settings` and `0002_concepts_playbooks`, per-user data-directory handling, the Settings API/UI, and source-faithful baseline Concepts/Playbook data. Concept and Playbook create/edit/archive/restore APIs are now implemented with validation and CI coverage; the production management UI and Trade workflows remain outstanding. The backend has no Trade records/table yet. The production calculation engine, dashboard analytics, backup/import/export, and release packaging also remain outstanding.
 
 ## Source of truth
 
@@ -19,6 +19,7 @@ A trading-playbook research and journaling web application derived from the supp
 - [Calculation Reference Vectors](docs/CALCULATION_REFERENCE_VECTORS.md) — hand-derived expected values for future calculation-engine tests; execution against the production engine remains pending.
 - [UI Draft Audit](docs/UI_DRAFT_AUDIT.md) — review of the owner's Edge Ledger prototype, approved visual direction, and required corrections.
 - [UI Production Specification](docs/UI_PRODUCTION_SPECIFICATION.md) — normative production UI layout, interaction, accessibility, and implementation requirements.
+- [API Contracts](docs/API_CONTRACTS.md) — implemented local Settings and Concept/Playbook API behavior and archive semantics.
 
 ## Development setup
 
