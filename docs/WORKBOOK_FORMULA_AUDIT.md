@@ -115,7 +115,7 @@ The complete Dashboard formula-family, filter population, validation, chart, and
 - [x] Capture exposed conditional-formatting ranges and semantic states.
 - [x] Inventory Dashboard charts and their data ranges.
 - [ ] Independently verify formulas and edge cases using test vectors; source workbook formulas were not recalculated in this audit.
-- [ ] Resolve formula/wording quirks with the owner before changing behavior.
+- [x] Resolve the identified formula/wording quirks with the owner before changing behavior (D-018 through D-020); preserve source formulas and approved presentation rules.
 - [x] Complete exact date/time, decimal precision, and rounding specifications (owner-approved D-020; equity/drawdown display audit recorded in DECIMAL_DATE_TIME_POLICY.md and WORKBOOK_DASHBOARD_AUDIT.md).
 
 
@@ -149,7 +149,7 @@ The original source workbook `Trading_Playbook_Case_Study_Main.xlsx` was re-open
 
 ### Dashboard
 
-- `Dashboard!J15` is `=IF(OR(COUNTIFS(tl_inc,1)<2,$G$15=0),0,$D$15/($G$15/SQRT(COUNTIFS(tl_inc,1))) )` (source formula has no space before the final closing parenthesis).
+- `Dashboard!J15` is `=IF(OR(COUNTIFS(tl_inc,1)<2,$G$15=0),0,$D$15/($G$15/SQRT(COUNTIFS(tl_inc,1))))`.
 - `D15` is the average included R value; `G15` is Excel `STDEV(tl_rinc)` (sample standard deviation); the resulting t-statistic is signed. Dashboard J15 returns numeric 0 below 2 included trades or when sample SD is zero.
 - The Dashboard narrative formula in `B11` tests `ABS($J$15)>=2`. That is the absolute-value indicator covered by D-018, and its original wording is overconfident. The application must preserve the signed statistic and use D-018's cautious rule-of-thumb wording. Always show or otherwise make clear the sign/direction: an absolute threshold reached with negative average R is not a positive edge.
 
@@ -160,3 +160,10 @@ There is no unresolved source-formula contradiction. D-018's absolute-value rule
 A negative-mean fixture is retained in `CALCULATION_REFERENCE_VECTORS.md` to verify the signed statistic, the Dashboard absolute-value indicator, and the Playbooks negative-edge verdict independently.
 
 **Status:** Source-level t-stat formula verification complete. Production implementation and automated calculation-parity tests remain pending.
+
+
+## 7. Target-test formula source check
+
+The original workbook's Dashboard target-test rows 29–33 were re-opened. For the 2R row (row 31), the target is `E31 = 2`; the denominator `F31` counts included trades with a logged MFE (MFE ≥ 0); `G31` is the share of those trades whose MFE is at least the target; and `H31` is `=G31*E31-(1-G31)`. This matches the documented optimistic estimate: `P(reach T) × T − (1 − P(reach T)) × 1R`. It assumes a trade that reached target did so before its stop and that every other trade lost exactly 1R; it is not a realized or sequence-aware outcome.
+
+This source check exposed an arithmetic error in V-EX-03: among MFE values 2.4R, 1.2R, 2.1R, and 0.5R, only two of four reach 2R. The corrected probability is 0.5 and the formula result is 0.5R. The input values are retained; only the expected count/probability/result were corrected in `CALCULATION_REFERENCE_VECTORS.md`.
