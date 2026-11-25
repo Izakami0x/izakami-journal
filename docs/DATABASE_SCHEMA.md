@@ -6,6 +6,10 @@
 
 This document defines the intended relational model across the product. The current physical implementation is limited to the Settings tables; later sections specify the schema to implement in subsequent phases.
 
+### First-run baseline seed (D-031)
+
+A fresh database must contain the workbook Settings defaults, four Sessions, mistake tags, instrument multipliers, all 16 baseline Concepts C01–C16, and only the one populated baseline Playbook PB01. PB02–PB10 are reserved workbook IDs with blank definition fields and no selected Concept flags; they are not Playbook records and must not be seeded as empty or invented entities. Keep those IDs available for a future authoritative source definition. New user-authored Concepts and Playbooks receive UUIDs. Do not import the three populated starter rows in the workbook Trade Log: the initial Trade collection must contain zero records. The PB01 Concept selections must match the source checkboxes exactly: C01–C09 and C11–C15 selected; C10 and C16 not selected. The written PB01 rule mentioning m15 CHoCH while C10 is unchecked is a source inconsistency; retain both source facts and do not silently reconcile them.
+
 ## 1. Modeling principles
 
 1. SQLite is the authoritative local journal store. Browser storage is limited to non-authoritative UI preferences.
