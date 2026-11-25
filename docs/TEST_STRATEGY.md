@@ -102,4 +102,4 @@ Use [CALCULATION_REFERENCE_VECTORS.md](CALCULATION_REFERENCE_VECTORS.md) as the 
 
 ## 8. Decimal and date/time policy test gate
 
-Use [DECIMAL_DATE_TIME_POLICY.md](DECIMAL_DATE_TIME_POLICY.md) for the source facts and proposed Q-011 test cases. Do not finalize input precision, display quantization, negative-fee handling, or date/time persistence until Q-011 is approved. Once approved, add the listed boundary cases to the Python API/domain tests and import/export round-trip tests.
+Use [DECIMAL_DATE_TIME_POLICY.md](DECIMAL_DATE_TIME_POLICY.md) as the approved D-020 specification. Add its boundary cases to Python API/domain tests and import/export round-trip tests: exact extra-precision retention, display-only ROUND_HALF_UP, zero/negative fee boundary, Currency/R-only size boundary, strict date boundary and date-with-time rejection, entry-time boundaries, session-hour boundaries, and date/time round-trip without shifting. These tests are required before policy compliance can be claimed.
