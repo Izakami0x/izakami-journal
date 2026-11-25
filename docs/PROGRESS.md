@@ -324,3 +324,22 @@ Every meaningful action must be recorded here. Entries describe observed work an
 - Source workbook inspection was read-only; no Excel formulas were recalculated and no workbook content was modified.
 - Documentation changes are being committed and fetched back for verification.
 - No application code or automated tests were run; no calculation parity or implementation compliance is claimed.
+
+
+## 2026-11-25 — Formula-quirk register reconciled and workbook formula scan
+
+### Formula scan
+- Scanned all 46,065 formula cells in the original workbook read-only.
+- Found only two _xlfn compatibility markers: Dashboard M13 (MAXIFS) and J14 (MINIFS).
+- Found no literal #REF!, #NAME?, or #VALUE! formula-text markers; no external workbook links; and no occurrences of the scanned volatile/dynamic functions INDIRECT, OFFSET, NOW, TODAY, RAND, RANDBETWEEN, CELL, or INFO.
+- Confirmed 97 defined names remain part of the workbook's fixed-range design.
+- This was static formula-text inspection only; no spreadsheet engine recalculation or formula-result verification was performed.
+
+### Disposition reconciliation
+- Reconciled the Dashboard audit's former pending-approval wording with owner decisions D-018 (t-stat behavior/wording), D-019 (excursion labels), and D-020 (date/time/decimal policy).
+- Documented the two _xlfn formulas as a compatibility verification item; application behavior should calculate max/min directly over the same filtered population.
+- Q-008 is now fully resolved after the equity/drawdown display-format audit.
+
+### Verification limits
+- No workbook modifications, application code changes, or automated tests were made.
+- Independent calculation reference vectors remain unexecuted; spreadsheet-engine compatibility remains unverified.
