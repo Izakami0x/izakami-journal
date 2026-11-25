@@ -13,6 +13,7 @@ All notable user-visible changes will be recorded here. Documentation-only basel
 ### Backend
 - Added validated create/edit APIs for Concepts and Playbooks, using immutable server-generated UUIDs for new entities.
 - Added archive/restore APIs that preserve historical identities and Playbook–Concept relationships; permanent deletion is not exposed.
+- Added active-only catalog read filters for future Trade selection controls while retaining archived records in default reads.
 - Added validation preventing new Playbook selections of archived or unknown Concepts while allowing an existing archived selection to be retained or explicitly removed.
 
 
