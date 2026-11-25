@@ -509,3 +509,19 @@ Every meaningful action must be recorded here. Entries describe observed work an
 ### Verification and limitations
 - Documentation-only change. No application code, database schema, or automated tests were changed or run.
 - GitHub updates are being fetched back for verification. D-025 approval is not evidence of implementation or test completion.
+
+
+## 2026-11-25 — Physical SQLite schema proposal and architecture reconciliation
+
+### Completed
+- Re-read the repository's mandatory AI context, architecture, product specification, scope, decision register, workbook mapping, validation rules, roadmap, and test status before proceeding.
+- Confirmed the repository currently contains documentation and the owner UI reference only; no production application source, package manifests, database migrations, or production test harness exist.
+- Inspected the source workbook's Settings and Playbooks sheets and data-validation definitions. Confirmed the workbook's phase choices are Backtest and Forward test, status choices are Taken and Missed, concept roles are Required / Any of / Tag / Veto, and there are four editable session rows.
+- Replaced the conceptual database sketch with a proposed relational SQLite schema in `DATABASE_SCHEMA.md`: singleton Settings, four stable Sessions, additive Mistake Tags, normalized instrument multipliers, unbounded Concepts and Playbooks, relation tables, UUID trades with explicit sequence, dynamic concept presence, and five evidence-link types.
+- Documented Decimal-as-TEXT persistence, immutable identities, current-configuration recalculation of historical trades (matching workbook formulas), and import/merge ordering/identity invariants.
+- Reconciled product/scope/workbook mapping and architecture documentation with D-025's unbounded Concepts/Playbooks decision.
+- Added Q-016 to the decision register for safe Concept/Playbook removal behavior. Recommended archive-only behavior is pending owner approval.
+
+### Verification and limitations
+- Documentation and source-inspection work only. No application code, Alembic migration, API, frontend, or production tests were created or run.
+- The proposed schema is not yet final because Q-016 remains open. Supported OS/packaging and final UI-draft approval also remain open; formula parity work is still required before Phase 02/03 gates can close.
