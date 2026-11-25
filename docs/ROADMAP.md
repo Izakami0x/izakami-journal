@@ -33,7 +33,8 @@
 - [x] Confirm application access is restricted to the main computer (loopback-only; no LAN access).
 - [x] Confirm manual export/import is required for owner-controlled transfer and restoration on other devices; no automatic synchronization.
 - [x] Confirm both full-restore (replace after confirmation) and merge (add without blind duplication) import modes are required.
-- [ ] Resolve implementation details: local database, encryption, portable file format, stable record identity and merge conflict rules, safety-backup behavior, packaging, and recovery safeguards.
+- [x] Resolve core merge semantics: stable UUID identity, ask owner on same-UUID content conflicts, and retain destination-only records when merging (do not propagate deletions).
+- [ ] Resolve implementation details: local database, encryption, portable file format/schema versioning, exact record-content comparison, conflict-resolution/cancel UI, full-restore safety-backup and recovery behavior, packaging, and recovery safeguards.
 - [ ] Implement only after the earlier phase gates are satisfied.
 
 ## Gate policy
