@@ -174,10 +174,10 @@ The owner has explicitly approved a main-computer-only application:
 - **Approved conflict behavior:** same UUID with different content requires asking the owner which version to keep. Never silently overwrite either version. The owner also approved cancelling the entire merge if any conflict remains unresolved; no partial writes are allowed.
 - **Approved deletion behavior:** during merge, a record missing from the import file is retained on the destination. Absence is not a delete command; do not propagate deletions or infer tombstones. Records with different UUIDs remain distinct even if their trade details appear similar.
 - **Important distinction:** full restore is still an explicit replacement of the destination after preview/confirmation and safety protection. The merge keep-deletion rule does not prevent a confirmed full restore from replacing destination-only records.
-- Exact content-equivalence rules, detailed conflict comparison UI, and safety-backup/recovery mechanics remain to be designed. Do not invent silent overwrite behavior.
+- Exact trade-record content equivalence is proposed in `IMPORT_EXPORT_CANONICALIZATION.md` (Q-012) and awaits owner approval. Configuration merge semantics, detailed conflict comparison UI, and safety-backup/recovery mechanics remain to be designed. Do not implement the proposal or invent silent overwrite behavior before approval.
 - Do not claim local storage is automatically encrypted or immune to malware or other operating-system users.
 
-The database (SQLite), stack, local data-protection baseline, and encrypted .izj backup direction are approved in `ARCHITECTURE.md` and D-013–D-017. Exact cryptographic parameters/library, schema migration behavior, content-equivalence rules, recovery mechanics, and OS packaging remain open. Manual portability and both import modes (full restore and merge) are approved; their implementation is not yet built.
+The database (SQLite), stack, local data-protection baseline, and encrypted .izj backup direction are approved in `ARCHITECTURE.md` and D-013–D-017. Exact cryptographic parameters/library, schema migration behavior, Q-012 trade-record canonicalization approval, configuration merge semantics, recovery mechanics, and OS packaging remain open. Manual portability and both import modes (full restore and merge) are approved; their implementation is not yet built.
 
 ## 11. Engineering rules
 
