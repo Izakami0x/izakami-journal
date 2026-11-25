@@ -641,3 +641,11 @@ This remains preliminary accessibility coverage. Do not claim full screen-reader
 The owner ran the updated application locally and confirmed: “yeah it works.” Record this as owner-confirmed functional smoke feedback for the initial Concept/Playbook management workspace. It supports that the running UI is usable in the owner's environment; it is not a CI result and does not establish a complete visual review across desktop/narrow widths, both themes, a full keyboard workflow, or screen-reader accessibility.
 
 Do not ask the owner to repeat the same basic “does it run?” check unless a later change introduces a relevant regression. Continue with code-based review and targeted validation where useful. Phase 05 remains open: formal responsive/accessibility sign-off, representative-volume performance profiling, dynamic Trade references, and downstream Trade/analytics/dashboard/import-export integration remain outstanding.
+
+## 42. Phase 05 catalog tab keyboard navigation — 2026-11-25
+
+A code-based accessibility review found that the Concept/Playbook tablist had semantic tab roles and selected-state attributes but did not implement the expected arrow-key and Home/End navigation pattern. The tab controls now use roving tab focus: only the selected tab is in the normal Tab sequence; ArrowLeft/ArrowUp and ArrowRight/ArrowDown move between the two tabs, while Home and End move to the first and last tab. Focus and selected panel state move together.
+
+A Vitest interaction test covers both arrow directions, Home/End, focus movement, selected state, and tabIndex state. Automated validation/CI for this change is pending; do not claim the test passed until a run confirms it.
+
+Continue to assess the inactive tab's panel association, screen-reader behavior, contrast, focus visibility, and responsive layouts as separate acceptance checks. Phase 05 remains open.
