@@ -316,3 +316,10 @@ The initial Phase 03 foundation has been added:
 No SQLite schema, migrations, persistence, settings, trade workflow, calculation engine, import/export, backup/recovery, or release packaging has been implemented. The initial shell is structural only and must not be represented as a functioning journal.
 
 Before Phase 03 can close, generate and commit the npm lockfile, run all configured checks in CI, review the diff and runtime behavior, fetch back the final docs/source, and record exact evidence. Keep production Decimal calculation parity in Phase 07.
+
+
+## 20. Latest Phase 03 CI evidence and runner correction (2026-11-25)
+
+Latest completed run before correction: `45550531628`, commit `a0de7e00f818900e73985313acbdc953811cf895`. Backend dependency install, Ruff, and pytest passed. Frontend dependency install, ESLint, TypeScript type-check, Vitest (3/3), and Vite build passed. The only blocking step was Playwright 1.52.0 installing Chromium dependencies on GitHub's `ubuntu-latest`, which had resolved to Ubuntu 26.04; Playwright 1.52.0 reports that Ubuntu 26.04 is unsupported. The browser smoke test was skipped because installation failed. This is a runner compatibility failure, not evidence of an application test assertion failure.
+
+Both CI jobs are now pinned to `ubuntu-24.04` for a stable, supported Playwright environment. Do not claim the fix passed until the subsequent Actions run confirms browser installation and the Playwright smoke test. Node.js 20 action deprecation notices were warnings, not the cause of failure. `frontend/package-lock.json` is still absent and CI still uses `npm install`; reproducible clean-install verification remains a Phase 03 exit item. FastAPI production static-serving integration is also still unverified. Phase 03 remains In Progress.

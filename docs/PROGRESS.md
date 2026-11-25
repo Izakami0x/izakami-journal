@@ -756,3 +756,16 @@ Every meaningful action must be recorded here. Entries describe observed work an
 - Re-read `main`: it remains at `e0636d2c04ce61af17ed19b74a7f5eef1d2cc8c1`.
 - Queried GitHub Actions runs for the branch; the endpoint returned zero runs. No CI pass is claimed.
 - No merge, PR merge, rebase, force-push, history rewrite, or modification to `main`.
+
+
+## 2026-11-25 — Phase 03 CI runner diagnosis and correction
+
+- Inspected the complete GitHub Actions logs for run `45550531628` at commit `a0de7e00f818900e73985313acbdc953811cf895`.
+- Backend job passed: dependency installation, Ruff lint, and pytest.
+- Frontend job passed dependency installation, ESLint, TypeScript type-check, Vitest (3/3), and Vite production build.
+- Isolated the remaining failure to Playwright 1.52.0 browser dependency installation: GitHub's moving `ubuntu-latest` image resolved to Ubuntu 26.04, which that Playwright version does not support. The browser smoke test was consequently skipped, not failed by an application assertion.
+- Corrective change: pin both CI jobs to `ubuntu-24.04`. This is a configuration correction only; the next workflow run must prove browser installation and the smoke test pass.
+- Node.js 20 deprecation notices were warnings and were not the cause of the failed job.
+- The npm lockfile remains absent; the workflow still uses `npm install`. Reproducible clean-install verification remains open.
+- No application runtime behavior, database, schema, migrations, or product features were changed. No local checkout was available for local test execution.
+- No merge, rebase, force-push, history rewrite, or modification to `main`.

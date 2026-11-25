@@ -107,3 +107,25 @@ Do not treat configuration or test source files as evidence that the checks pass
 - Selected source files and README were fetched back from `sakai-rihito`; returned blob contents matched the authored files.
 - `main` remains at `e0636d2c04ce61af17ed19b74a7f5eef1d2cc8c1`.
 - Actions runs query for `sakai-rihito` returned zero workflow runs. This is not a pass and does not establish that GitHub Actions is disabled; CI execution remains unverified.
+
+
+## 2026-11-25 — GitHub Actions foundation verification and runner diagnosis
+
+Latest verified workflow run before the runner correction: [45550531628](https://github.com/Izakami0x/izakami-journal/actions/runs/45550531628), commit `a0de7e00f818900e73985313acbdc953811cf895`, branch `sakai-rihito`.
+
+| Check | Result | Evidence / notes |
+|---|---|---|
+| Backend dependency installation | PASS | GitHub Actions backend job completed successfully. |
+| Backend Ruff lint | PASS | GitHub Actions backend job completed successfully. |
+| Backend pytest | PASS | GitHub Actions backend job completed successfully. |
+| Frontend dependency installation | PASS | GitHub Actions frontend job completed successfully using `npm install`. |
+| Frontend ESLint | PASS | GitHub Actions frontend job completed successfully. |
+| Frontend TypeScript type-check | PASS | GitHub Actions frontend job completed successfully. |
+| Frontend Vitest / Testing Library | PASS | 1 test file, 3 tests passed. |
+| Frontend production build | PASS | Vite production build completed successfully. |
+| Playwright browser installation | FAIL / ENVIRONMENT INCOMPATIBILITY | `npx playwright install --with-deps chromium` failed because `ubuntu-latest` resolved to Ubuntu 26.04, which Playwright 1.52.0 does not support. The browser smoke test was skipped as a consequence. |
+| Playwright browser smoke test | NOT RUN | Blocked by the browser installation failure; no pass is claimed. |
+| FastAPI production static-serving integration | NOT RUN | Not exercised by this workflow run. |
+| Reproducible npm clean install | NOT VERIFIED | `package-lock.json` is not committed; CI currently uses `npm install`. |
+
+The Node.js 20 deprecation messages emitted for the GitHub Actions actions are warnings, not the cause of this run's failure. The correction is to pin both jobs to `ubuntu-24.04`, a stable runner supported by the currently pinned Playwright 1.52.0. A subsequent workflow run must verify the correction; changing the runner configuration alone is not a test pass.

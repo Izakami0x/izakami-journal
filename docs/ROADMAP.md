@@ -115,3 +115,12 @@ Do not start a later phase while a dependency in an earlier phase is unresolved.
 - [ ] Microsoft Excel 365 validation was not run; do not claim it passed.
 - [ ] Production calculation reference vectors remain assigned to Phase 07, after the Decimal engine exists.
 - [ ] Phase 03 is the next phase; no Phase 03 implementation is claimed by this closure update.
+
+
+### Phase 03 CI runner follow-up — 2026-11-25
+
+- [x] Diagnose latest workflow run `45550531628`: backend checks and frontend lint/typecheck/unit/build passed; Playwright browser installation was blocked because `ubuntu-latest` resolved to unsupported Ubuntu 26.04 for Playwright 1.52.0.
+- [x] Pin both CI jobs to `ubuntu-24.04` to make the browser-test environment stable and compatible with the pinned Playwright version.
+- [ ] Verify the corrected workflow run completes Playwright browser installation and browser smoke test.
+- [ ] Generate and commit `frontend/package-lock.json`; switch CI to `npm ci` and verify a clean install.
+- [ ] Verify FastAPI serves the production frontend build, review the complete Phase 03 diff, and record fetched-back evidence before closing Phase 03.
