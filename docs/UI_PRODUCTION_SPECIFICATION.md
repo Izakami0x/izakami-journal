@@ -155,6 +155,6 @@ The initial Concept and Playbook management workspace is implemented in `fronten
 - Archive and restore actions; archived entries remain visible with an indicator and are not presented as new selectable Concepts.
 - When editing a Playbook, an already-selected archived Concept remains checked and may be retained or explicitly removed. An unselected archived Concept cannot be newly selected.
 - Responsive layouts and entity-specific accessible action labels are implemented.
-- Vitest component tests and Playwright browser coverage exercise the initial catalog workspace.
+- Vitest component tests and Playwright browser coverage exercise the initial catalog workspace, including a narrow 390px viewport, search, keyboard tab activation, and dark-theme switching.
 
 This is the first catalog UI implementation slice, not final UI sign-off. Remaining work includes reviewing the running app at desktop and narrow widths, checking both themes, keyboard and screen-reader behavior, large-collection usability/performance, and future historical Trade-reference indicators. The UI does not yet display Playbook performance outputs because the Trade/calculation engine is not implemented. Dashboard, Journal, and Reports remain scheduled workspaces.
