@@ -361,8 +361,7 @@ export default function PlaybooksPage() {
       {error && <div className="catalog-feedback catalog-feedback-error" role="alert">{error}</div>}
       {notice && <div className="catalog-feedback" role="status">{notice}</div>}
 
-      {tab === "concepts" ? (
-        <div className="catalog-layout" role="tabpanel" id="concept-library-panel" aria-labelledby="concept-library-tab">
+      <div className="catalog-layout" role="tabpanel" id="concept-library-panel" aria-labelledby="concept-library-tab" hidden={tab !== "concepts"}>
           <section className="catalog-card catalog-editor" aria-labelledby="concept-editor-title">
             <div className="catalog-card-heading">
               <span>CONCEPT DEFINITION</span>
@@ -435,8 +434,8 @@ export default function PlaybooksPage() {
             <p className="catalog-list-note">Archived concepts remain in historical Playbook references. They are unavailable for new selections unless restored.</p>
           </section>
         </div>
-      ) : (
-        <div className="catalog-layout" role="tabpanel" id="playbook-library-panel" aria-labelledby="playbook-library-tab">
+
+      <div className="catalog-layout" role="tabpanel" id="playbook-library-panel" aria-labelledby="playbook-library-tab" hidden={tab !== "playbooks"}>
           <section className="catalog-card catalog-editor" aria-labelledby="playbook-editor-title">
             <div className="catalog-card-heading">
               <span>PLAYBOOK DEFINITION</span>
@@ -557,7 +556,6 @@ export default function PlaybooksPage() {
             <p className="catalog-list-note">Archived Playbooks remain available for historical references and are excluded from future Trade selections.</p>
           </section>
         </div>
-      )}
     </div>
   );
 }
