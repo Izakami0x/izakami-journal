@@ -63,3 +63,28 @@ Every meaningful action must be recorded here. Entries describe observed work an
 ### Verification
 - Documentation updates are being committed and will be verified by fetching the changed files from the repository.
 - No application code, database, export/import implementation, or automated tests have been created yet.
+
+
+## 2026-11-25 — Both import modes approved
+
+### Owner decision
+- Owner approved supporting both manual import modes:
+  - **Full restore:** replace the destination journal with the selected backup, with explicit confirmation and safeguards against accidental data loss.
+  - **Merge:** add imported records to the destination without blindly duplicating records.
+- Neither mode implies automatic synchronization. Devices remain independent until the owner manually exports and imports.
+
+### Engineering constraints recorded
+- Validate the complete import file and schema version before modifying local data.
+- Imports must be transactional; a failed import must not leave a partial state.
+- Full restore should preview the impact and preserve a pre-restore safety copy.
+- Merge must detect duplicates and conflicting edits and must not silently overwrite local records.
+- Stable record identity and exact merge conflict-resolution rules remain open design items.
+
+### Documentation updated
+- Added approved decision D-009 to `DECISIONS.md`.
+- Updated `ARCHITECTURE.md` and mandatory `AI_CONTEXT.md` with both required modes and their safety constraints.
+- Updated `ROADMAP.md` to distinguish approved behavior from unresolved implementation details.
+
+### Verification
+- Documentation changes will be fetched from GitHub after commit.
+- No import/export code or automated tests have been implemented; no feature is being marked complete.
