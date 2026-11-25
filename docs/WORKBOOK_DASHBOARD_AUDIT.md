@@ -239,7 +239,7 @@ The explanatory language must be more cautious than the current Dashboard wordin
 - No workbook formulas were recalculated by Excel or LibreOffice in this audit.
 - No application reference implementation or calculation parity tests exist yet.
 - openpyxl warnings about unsupported Excel validation/conditional-formatting extensions were observed; source workbook was not saved, so it was not modified by the audit.
-- Next engineering task is to turn each formula family into explicit calculation specifications and independent test vectors, including zero-trade, zero-loss, BE, missing MAE/MFE, blank status, all filter combinations, and trade-order edge cases.
+- Independent expected-value specifications are maintained in `CALCULATION_REFERENCE_VECTORS.md`. The next engineering task is to implement the Decimal domain engine and execute those vectors, extending fixtures for any uncovered formula edge cases discovered during implementation. Keep spreadsheet-engine compatibility for the two `_xlfn` markers as a separate check; the application must not depend on Excel.
 
 
 ## 15. Owner-approved application extension: unbounded Concepts and Playbooks (D-025)
