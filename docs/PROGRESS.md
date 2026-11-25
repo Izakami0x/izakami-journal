@@ -1109,3 +1109,12 @@ The tab/panel association improves assistive-technology semantics. Full screen-r
 - No new test counts or CI claims are added by this confirmation.
 
 The basic local-running check is satisfied. Remaining Phase 05 work includes targeted responsive/accessibility review, larger representative-volume performance profiling, and dynamic Trade references plus downstream Trade/analytics/dashboard/import-export integration. Phase 05 remains open.
+
+## 2026-11-25 — Catalog tab arrow-key navigation refinement
+
+- Code review found that the tablist supported mouse activation and ordinary Tab focus but lacked the arrow-key/Home/End navigation expected of a tab interface.
+- Added roving tabIndex so only the selected tab participates in the normal Tab sequence.
+- Added ArrowLeft/ArrowUp and ArrowRight/ArrowDown navigation, plus Home/End shortcuts. Moving between tabs updates focus and selected panel state together.
+- Added a Vitest interaction test for focus, selected state, roving tabIndex, both arrow directions, Home, and End.
+
+Validation is pending for this change. This is a focused keyboard improvement, not full accessibility or screen-reader sign-off. Phase 05 remains open.
