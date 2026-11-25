@@ -41,3 +41,42 @@ class InstrumentSetting(Base):
     display_symbol: Mapped[str] = mapped_column(Text, nullable=False)
     value_per_point: Mapped[str] = mapped_column(Text, nullable=False)
     display_order: Mapped[int] = mapped_column(Integer, nullable=False, unique=True)
+
+
+class Concept(Base):
+    __tablename__ = "concept"
+    id: Mapped[str] = mapped_column(String, primary_key=True)
+    name: Mapped[str] = mapped_column(Text, nullable=False)
+    role: Mapped[str] = mapped_column(String(16), nullable=False)
+    display_order: Mapped[int] = mapped_column(Integer, nullable=False)
+    is_archived: Mapped[bool] = mapped_column(default=False, nullable=False)
+    created_at: Mapped[str] = mapped_column(String(40), nullable=False)
+    updated_at: Mapped[str] = mapped_column(String(40), nullable=False)
+
+
+class Playbook(Base):
+    __tablename__ = "playbook"
+    id: Mapped[str] = mapped_column(String, primary_key=True)
+    name: Mapped[str] = mapped_column(Text, nullable=False)
+    thesis: Mapped[str] = mapped_column(Text, nullable=False, default="")
+    instruments_timeframes: Mapped[str] = mapped_column(Text, nullable=False, default="")
+    entry_trigger: Mapped[str] = mapped_column(Text, nullable=False, default="")
+    stop_loss_rule: Mapped[str] = mapped_column(Text, nullable=False, default="")
+    target_exit_rule: Mapped[str] = mapped_column(Text, nullable=False, default="")
+    written_rules: Mapped[str] = mapped_column(Text, nullable=False, default="")
+    invalidation: Mapped[str] = mapped_column(Text, nullable=False, default="")
+    display_order: Mapped[int] = mapped_column(Integer, nullable=False)
+    is_archived: Mapped[bool] = mapped_column(default=False, nullable=False)
+    created_at: Mapped[str] = mapped_column(String(40), nullable=False)
+    updated_at: Mapped[str] = mapped_column(String(40), nullable=False)
+
+
+class PlaybookConcept(Base):
+    __tablename__ = "playbook_concept"
+    playbook_id: Mapped[str] = mapped_column(
+        String, ForeignKey("playbook.id", ondelete="RESTRICT"), primary_key=True
+    )
+    concept_id: Mapped[str] = mapped_column(
+        String, ForeignKey("concept.id", ondelete="RESTRICT"), primary_key=True
+    )
+    selected: Mapped[bool] = mapped_column(default=True, nullable=False)
