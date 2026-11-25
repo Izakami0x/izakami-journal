@@ -1,6 +1,6 @@
 # Decimal, Input Precision, and Date/Time Policy Audit
 
-**Status:** Source workbook audit complete; implementation policy awaits owner approval (Q-011).  
+**Status:** Source workbook audit complete; application policy approved by the owner as D-020 on 2026-11-25. Implementation and regression tests remain pending.  
 **Source:** `Trading_Playbook_Case_Study_Main.xlsx`, inspected read-only on 2026-11-25. The workbook was not saved or modified.
 
 ## 1. Source workbook facts
@@ -53,9 +53,9 @@ These formats do not prove that the underlying stored values are quantized to th
 - Session classification is based on the logged entry hour and configured ascending start-hour thresholds; the first threshold is 0.
 - Do not convert the trade date or entry time through UTC. Preserve the calendar date and local wall-clock entry time as separate values.
 
-## 2. Recommended application policy (Q-011)
+## 2. Approved application policy (D-020)
 
-The following policy is recommended for owner approval:
+The project owner approved the following complete policy on 2026-11-25. Treat every item below as binding implementation behavior unless a later approved decision supersedes it.
 
 1. **Decimal input and storage:** Parse user-entered decimal strings directly into Python `Decimal`. Preserve the exact entered numeric value without rounding or truncating to the workbook's display scale. Persist Decimal values in a lossless canonical decimal representation (for example, normalized decimal strings in SQLite TEXT columns), not binary floating-point values. Canonicalization may remove insignificant trailing zeros for numeric equality, but must not change the value.
 2. **Intermediate calculations:** Never round intermediate values. Perform all financial calculations using Decimal. Do not quantize calculated values before they are used by another formula.
@@ -66,7 +66,7 @@ The following policy is recommended for owner approval:
 7. **Entry time:** Store as a separate local wall-clock time (minute precision for the workbook-equivalent UI); do not convert to UTC. Session classification uses the recorded local hour and configured session thresholds. Do not infer or rewrite historical time zones.
 8. **API boundary:** Accept decimal values as JSON strings, not JSON binary floating-point numbers. Validate date and time separately and reject a date string containing a time component.
 
-## 3. Test requirements if approved
+## 3. Required regression tests
 
 - More than five price decimals and more than four size decimals are retained exactly; display may round without mutating stored/calculation values.
 - A half-way display value rounds according to ROUND_HALF_UP for the display only.
@@ -77,10 +77,11 @@ The following policy is recommended for owner approval:
 - Session classification uses the local recorded hour, including boundaries exactly at each configured start hour.
 - A date or time round-trip through API/database/export/import does not shift the calendar date or wall-clock time.
 
-## 4. Open items not settled by this audit
+## 4. Remaining implementation details
 
-- Exact equity/drawdown display precision should be checked across all Dashboard and Trade Log output cells before final UI formatting.
+- Exact equity/drawdown display precision should be checked across all Dashboard and Trade Log output cells before final UI formatting. The approved display rules for monetary P/L/risk and R remain 2 decimals; equity/drawdown presentation must not be guessed.
 - The source workbook uses Excel numeric storage; the proposed SQLite decimal-string storage is an application precision safeguard, not an attempt to reproduce Excel's binary floating-point internals.
 - If the owner wants sub-minute entry timestamps or timezone conversion in a future version, that is a behavior change requiring separate approval.
 - Import/export canonical decimal normalization must be aligned with this policy before merge equivalence is implemented.
+- The concrete SQLite column representation and Decimal serialization helpers must implement lossless canonical numeric values; no binary floating-point conversion is permitted at domain/API boundaries.
 
