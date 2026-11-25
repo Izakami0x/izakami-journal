@@ -47,7 +47,7 @@
 - [x] Resolve D-022 schema-level implementation gates through D-025: symbol normalization; editable/invariant attributes; session stable IDs; mistake-tag normalization. Owner explicitly approved unbounded Concepts and Playbooks; C01–C16 and PB01–PB10 are baseline IDs, not caps.
 - [x] Resolve Q-014: owner approved all 11 backup container/recovery recommendations as D-024; `BACKUP_CONTAINER_AND_RECOVERY.md` is normative.
 - [ ] Implement and test D-024: canonical `.izj` serialization/checksum, strict validation, verified safety copies, transactional Full Restore, retention, and recovery.
-- [x] Resolve supported OS targets (D-028): Arch Linux primary, Windows 11 supported baseline, and Windows 10 compatibility.
+- [x] Resolve supported OS targets (D-028): Windows 10 primary; Windows 11 and Arch Linux secondary targets.
 - [x] Select portable no-installer, no-desktop-wrapper distribution approach (D-029).
 - [x] Define release distribution policy (D-030): Arch Linux `.tar.gz`; Windows 11/10 `.zip`; bundled platform-specific Python runtime and dependencies; manual owner-initiated new-folder updates; user data outside the application folder.
 - [x] Draft the proposed implementation sequence and per-OS release verification matrix in `docs/RELEASE_PACKAGING_PLAN.md`; runtime bundler and other implementation details remain candidates, not approved decisions.
@@ -97,15 +97,16 @@ Do not start a later phase while a dependency in an earlier phase is unresolved.
 - [x] Add V-ST-05 negative-mean t-stat regression specification using the verified source formulas. Production execution remains pending.
 
 
-### Operating-system decision (2026-11-25, D-028)
+### Operating-system decision (2026-11-25, D-028; priority clarified later the same day)
 
-- [x] Approve Arch Linux as the primary development/release target.
-- [x] Approve Windows 11 as the supported Windows baseline.
-- [x] Include Windows 10 compatibility for the owner's secondary computer, with a clear end-of-support/security warning and platform-specific compatibility testing where practical.
+- [x] Set Windows 10 as the primary development/release target.
+- [x] Retain Windows 11 as a secondary Windows target.
+- [x] Retain Arch Linux as a secondary target, not the primary platform.
+- [x] Keep the Windows 10 end-of-support/security warning visible; compatibility does not imply standard Microsoft security updates.
 - [x] Approve portable no-installer distribution and no desktop wrapper (D-029).
 - [x] Define per-OS archive formats, bundled Python runtimes, and manual update/distribution policy (D-030).
-- [ ] Build and test release artifacts, launch scripts, database migration safety, and manual update behavior on Arch Linux, Windows 11, and Windows 10, following the plan's platform matrix.
-- [ ] Add Arch Linux, Windows 11, and Windows 10 environment results to `TEST_RESULTS.md` when real builds and tests exist. Do not infer cross-platform pass status from documentation approval.
+- [ ] Prioritize Windows 10 release artifacts, launch scripts, database migration safety, and manual update behavior; verify Windows 11 and Arch Linux as secondary targets according to `docs/RELEASE_PACKAGING_PLAN.md`.
+- [ ] Add separate environment results to `TEST_RESULTS.md` for each target actually tested. Do not infer cross-platform pass status from documentation approval.
 
 
 ### Phase 00–02 closure and Phase 03 entry (2026-11-25)
@@ -179,7 +180,7 @@ This is repository maintenance after Phase 03 closure. It does not reopen Phase 
 - [x] Add independent-process restart/reopen coverage for the complete persisted Settings document.
 - [x] Verify current Alembic-head reapplication preserves populated Settings and the initial migration preserves pre-existing SQLite data.
 - [ ] Add a true version-to-version migration-upgrade regression when a second real schema revision is introduced; the current migration graph contains only `0001_settings`.
-- [ ] Complete native Arch Linux and Windows 11 desktop/runtime verification before closing Phase 04. Native Windows 10 development validation is complete; Windows 10 data-directory/ACL and packaged-runtime verification remain open.
+- [ ] Complete any remaining Settings-specific correctness gates before closing Phase 04. Platform packaging/compatibility is tracked as a separate release gate; Windows 10 is the primary target, while Windows 11 and Arch Linux are secondary.
 
 Phase 04 remains in progress. This slice does not implement Concepts, Playbooks, trade records, calculations, import/export, backup/recovery, or release packaging.
 
@@ -198,7 +199,7 @@ Phase 04 remains in progress. This slice does not implement Concepts, Playbooks,
 - [ ] Add a version-to-version migration-upgrade test with the next actual schema revision; no earlier application schema currently exists.
 - [x] Verify Linux data-directory selection and POSIX permissions on Ubuntu 24.04 and current Arch Linux userspace/container CI.
 - [x] Verify Windows LOCALAPPDATA selection, process/database persistence, and inherited ACL behavior on a Windows Server 2022 CI runner.
-- [ ] Complete native Arch Linux and Windows 11 desktop/runtime verification; CI runner/container evidence is not equivalent. Native Windows 10 development validation is complete, but Windows 10 data-directory/ACL and packaged-runtime verification remain open.
+- [ ] Complete primary-target Windows 10 packaging/runtime verification as release work. Windows 11 and Arch Linux are secondary verification targets; CI runner/container evidence is not equivalent.
 
 The UI slice passed CI on `9b5680d148ea82c7f1a70aae272b82c10fb77023` in [run 45563159285](https://github.com/Izakami0x/izakami-journal/actions/runs/45563159285). Phase 04 remains in progress.
 
@@ -248,3 +249,8 @@ The reported local toolchain was Python 3.15.2, Node.js 26.13.1, and npm 11.20.0
 - [ ] Verify Windows 10 data-directory/ACL behavior and the packaged `.zip` plus launcher; the development smoke test does not cover these.
 - [ ] Verify the Windows 11 supported baseline and native Arch Linux environment; CI Server/container evidence is not a substitute.
 
+
+
+### Platform priority clarification — 2026-11-25
+
+The owner clarified that **Windows 10 is the primary development and release target**. Linux is not the primary platform; Arch Linux and Windows 11 remain secondary targets for now. This supersedes the earlier same-day D-028 priority ordering. Prioritize Windows 10 implementation and release validation. Keep the Windows 10 end-of-support warning explicit. Platform packaging is a release gate and must not be used as an unrelated blocker for closing the Settings feature phase.
