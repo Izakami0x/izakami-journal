@@ -84,7 +84,7 @@ Includes:
 - Percentage of winners whose MAE reached at least 0.5R, among winners with recorded MAE.
 - Count of included trades with both MAE and MFE logged.
 
-The `losers that reached ≥ 1R first` and `winners that dipped ≥ 0.5R first` labels are not established by their formulas. G23 is `COUNTIFS(tl_inc,1,tl_net,"<0",tl_mfer,">=1") / COUNTIFS(tl_inc,1,tl_net,"<0",tl_mfer,">=0")`: it measures the share of losing trades with recorded MFE whose MFE reached at least 1R. J23 is `COUNTIFS(tl_inc,1,tl_net,">0",tl_maer,">=0.5") / COUNTIFS(tl_inc,1,tl_net,">0",tl_maer,">=0")`: it measures the share of winning trades with recorded MAE whose MAE reached at least 0.5R. Neither formula contains event ordering proving that the excursion happened before stop/exit or target. Preserve both numeric formulas and use the approved neutral labels: “Losers with MFE ≥1R” and “Winners with MAE ≥0.5R”. Remove “first” and “before reversing” from all user-facing labels/explanations. Do not claim temporal precedence from MAE/MFE alone. See D-019 (Q-010 resolved).
+The former `first` wording was not established by the formulas and is superseded by D-019. G23 is `COUNTIFS(tl_inc,1,tl_net,"<0",tl_mfer,">=1") / COUNTIFS(tl_inc,1,tl_net,"<0",tl_mfer,">=0")`: it measures the share of losing trades with recorded MFE whose MFE reached at least 1R. J23 is `COUNTIFS(tl_inc,1,tl_net,">0",tl_maer,">=0.5") / COUNTIFS(tl_inc,1,tl_net,">0",tl_maer,">=0")`: it measures the share of winning trades with recorded MAE whose MAE reached at least 0.5R. Neither formula contains event ordering proving that the excursion happened before stop/exit or target. Preserve both numeric formulas and use the approved neutral labels: “Losers with MFE ≥1R” and “Winners with MAE ≥0.5R”. Remove “first” and “before reversing” from all user-facing labels/explanations. Do not claim temporal precedence from MAE/MFE alone. See D-019 (Q-010 resolved).
 
 ## 5. Target test (rows 27–33)
 
@@ -142,6 +142,23 @@ Eight charts are embedded:
 6. Net P/L by weekday: G146:G152 vs B146:B152.
 7. Net P/L by entry hour: G156:G179 vs B156:B179.
 8. Average R by entry hour: I156:I179 vs B156:B179.
+
+
+### Equity and drawdown display precision (read-only source audit)
+
+| Surface | Source cells | Number format | Required UI presentation |
+|---|---|---|---|
+| Trade Log equity | BR6:BR1005 | `#,##0.00;[Red]\-#,##0.00;0.00` | 2 decimals |
+| Trade Log peak equity | BS6:BS1005 | same monetary format | 2 decimals |
+| Trade Log monetary drawdown | BT6:BT1005 | same monetary format | 2 decimals |
+| Trade Log drawdown % | BU6:BU1005 | `0.0%;[Red]\-0.0%;0.0%` | 1 decimal percent |
+| Dashboard max drawdown amount | F19 | monetary format above | 2 decimals |
+| Dashboard max drawdown % / current drawdown % | H19 / L19 | `0.0%` | 1 decimal percent |
+| Dashboard current equity / peak equity | J21 / M21 | monetary format above | 2 decimals |
+| Equity chart feed / vertical axis | Trade Log CC / chart 1 Y axis | `#,##0` | Whole-number chart display only |
+| Drawdown chart feed / vertical axis | Trade Log CD / chart 2 Y axis | `0.0%` feed; `0%` axis | Feed 1 decimal; axis whole percent |
+
+The chart feeds are separate helper columns. CC carries BR but displays as an integer; CD carries BU but the chart axis is whole-percent. These are chart presentation choices only. They do not authorize rounding BR/BS/BT/BU, calculations, database values, or Dashboard KPI values to the chart's coarser precision. The source workbook was inspected read-only; no formulas or workbook content were changed.
 
 ## 10. Data validation audit
 
