@@ -1,10 +1,10 @@
-# Import/Merge Canonicalization — Trade Record Proposal
+# Import/Merge Canonicalization — Trade Record Policy
 
-**Status:** Proposal only; owner approval required (Q-012). No import/export implementation is authorized by this document yet.  
-**Related decisions:** D-010 (UUID identity), D-011 (ask on same-UUID conflict), D-012 (retain destination-only records), D-016 (cancel entire merge on unresolved conflict), D-020 (Decimal/date/time policy).  
+**Status:** Approved specification (D-021, 2026-11-25). Implementation and regression tests are still pending.  
+**Related decisions:** D-010 (UUID identity), D-011 (ask on same-UUID conflict), D-012 (retain destination-only records), D-016 (cancel entire merge on unresolved conflict), D-020 (Decimal/date/time policy), D-021 (this canonicalization policy).  
 **Purpose:** Define when two trade records with the same UUID are equivalent for merge deduplication, and how duplicate UUIDs inside one import file are handled.
 
-## 1. Proposed comparison boundary
+## 1. Approved comparison boundary
 
 Use the UUID only to locate the candidate record. Compare the canonical persisted trade content separately.
 
@@ -22,7 +22,7 @@ Exclude values that are derived or regenerated:
 
 A change to any included user-authored field is a content conflict, even if the calculated metrics happen to remain the same. A change only to excluded derived data is not a conflict.
 
-## 2. Proposed canonical normalization
+## 2. Approved canonical normalization
 
 Apply schema-version migration/validation first. Compare records only after both have been converted to the same supported canonical schema version. Never guess how to interpret an unknown newer schema.
 
@@ -62,7 +62,7 @@ Apply schema-version migration/validation first. Compare records only after both
 - Evidence is keyed by its fixed evidence slot, not compared as an unordered list.
 - Preserve the trade-log sequence separately from trade content. Sequence position is not part of same-UUID content equality; an already-present destination record keeps its local position. Newly inserted records are appended in the imported file's relative order. This prevents a sequence-only difference from creating a false field conflict while preserving deterministic ordering for imported additions.
 
-## 3. Proposed merge outcomes
+## 3. Approved merge outcomes
 
 | Situation | Proposed behavior |
 |---|---|
@@ -73,9 +73,9 @@ Apply schema-version migration/validation first. Compare records only after both
 | Different UUIDs with identical trade fields | Keep as distinct records |
 | Destination-only UUID absent from import | Retain destination record; absence is not deletion |
 
-## 4. Duplicate UUIDs inside one import file
+## 4. Approved handling of duplicate UUIDs inside one import file
 
-Proposed handling:
+Approved handling:
 - If a UUID occurs more than once and all occurrences have equivalent canonical trade content, collapse them to one staged record and report the duplicate count.
 - If a UUID occurs more than once with differing canonical content, reject the entire import as ambiguous before any destination write.
 - Never choose the first/last occurrence silently.
@@ -83,7 +83,7 @@ Proposed handling:
 
 ## 5. Important boundary: configuration merge is not settled here
 
-This proposal defines trade-record equality only. The .izj payload also contains settings, concepts, playbooks, instrument multipliers, and editable lists. Their merge semantics are not yet approved.
+This approved policy defines trade-record equality only. The .izj payload also contains settings, concepts, playbooks, instrument multipliers, and editable lists. Their merge semantics are not yet approved.
 
 Before implementation, separately decide whether Merge should:
 1. leave destination configuration authoritative and import trades only (requiring referenced playbooks to exist locally), or
@@ -91,7 +91,7 @@ Before implementation, separately decide whether Merge should:
 
 Do not silently replace destination settings or playbook definitions during a trade merge. Full restore remains the approved whole-journal replacement workflow, with preview, confirmation, and verified safety backup.
 
-## 6. Required tests if approved
+## 6. Required implementation and regression tests
 
 - Decimal numeric equivalence: `1.2300` equals `1.23`; distinct values remain conflicts; no float conversion.
 - Null/omitted/empty normalization applies only to schema-declared optional fields.
