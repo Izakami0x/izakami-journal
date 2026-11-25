@@ -179,7 +179,7 @@ This is repository maintenance after Phase 03 closure. It does not reopen Phase 
 - [x] Add independent-process restart/reopen coverage for the complete persisted Settings document.
 - [x] Verify current Alembic-head reapplication preserves populated Settings and the initial migration preserves pre-existing SQLite data.
 - [ ] Add a true version-to-version migration-upgrade regression when a second real schema revision is introduced; the current migration graph contains only `0001_settings`.
-- [ ] Complete native Windows 11 and Arch Linux data-directory/permission verification before closing Phase 04. The owner has completed a native Windows 10 development smoke test; native Windows 10 data-directory/ACL and packaged-runtime verification remain open.
+- [ ] Complete native Arch Linux and Windows 11 desktop/runtime verification before closing Phase 04. Native Windows 10 development validation is complete; Windows 10 data-directory/ACL and packaged-runtime verification remain open.
 
 Phase 04 remains in progress. This slice does not implement Concepts, Playbooks, trade records, calculations, import/export, backup/recovery, or release packaging.
 
@@ -198,7 +198,7 @@ Phase 04 remains in progress. This slice does not implement Concepts, Playbooks,
 - [ ] Add a version-to-version migration-upgrade test with the next actual schema revision; no earlier application schema currently exists.
 - [x] Verify Linux data-directory selection and POSIX permissions on Ubuntu 24.04 and current Arch Linux userspace/container CI.
 - [x] Verify Windows LOCALAPPDATA selection, process/database persistence, and inherited ACL behavior on a Windows Server 2022 CI runner.
-- [ ] Complete native Arch Linux and Windows 11 desktop/runtime verification; CI runner/container evidence is not equivalent. The native Windows 10 development smoke test is complete, but native Windows 10 data-directory/ACL and packaged-runtime verification remain open.
+- [ ] Complete native Arch Linux and Windows 11 desktop/runtime verification; CI runner/container evidence is not equivalent. Native Windows 10 development validation is complete, but Windows 10 data-directory/ACL and packaged-runtime verification remain open.
 
 The UI slice passed CI on `9b5680d148ea82c7f1a70aae272b82c10fb77023` in [run 45563159285](https://github.com/Izakami0x/izakami-journal/actions/runs/45563159285). Phase 04 remains in progress.
 
@@ -231,7 +231,7 @@ This is Ubuntu 24.04 CI evidence. Arch Linux, Windows 11, and Windows 10 data-di
 - Ubuntu 24.04 backend Ruff passed; pytest reported **19 passed**. The full frontend CI job also passed: ESLint, TypeScript, Vitest (7), Vite build, npm audit (0 vulnerabilities), and Playwright (2).
 - Corrected the Windows data-directory folder name from `Izakami Journal` to the release plan's canonical `%LOCALAPPDATA%\IzakamiJournal`.
 
-**Platform limitations:** GitHub's `windows-2022` runner is Windows Server 2022, not Windows 11 or Windows 10 desktop. The Arch job runs the Arch userspace in a container, not on a native Arch installation. Native Arch Linux, Windows 11, and Windows 10 desktop/runtime verification remain pending. The tests do not verify packaged archives or launchers; those remain release-packaging work.
+**Platform limitations:** GitHub's `windows-2022` runner is Windows Server 2022, not Windows 11 or Windows 10 desktop. The Arch job runs the Arch userspace in a container, not on a native Arch installation. Native Arch Linux and Windows 11 desktop/runtime verification remain pending. Native Windows 10 development validation is complete; Windows 10 data-directory/ACL and packaged-runtime validation remain pending. The tests do not verify packaged archives or launchers; those remain release-packaging work.
 
 Phase 04 remains in progress. Do not mark D-028 platform support as fully verified from these CI results alone.
 
@@ -240,3 +240,11 @@ Phase 04 remains in progress. Do not mark D-028 platform support as fully verifi
 A user-run PowerShell validation completed on a native Windows desktop checkout: backend Ruff and pytest (**18 passed, 1 POSIX-only skip**), frontend npm install/audit/lint/type-check/unit tests (**7 passed**)/production build, and local FastAPI smoke tests. Both `/api/health` and `/` returned HTTP 200; PowerShell socket inspection showed the service listening on `127.0.0.1:8000`.
 
 The reported local toolchain was Python 3.15.2, Node.js 26.13.1, and npm 11.20.0. These exceed the CI baseline versions. The owner confirmed the machine runs Windows 10. This evidence verifies the reported development workflow on that Windows 10 machine only; it does not verify a packaged Windows 10 release, launchers, Playwright E2E, or Windows 11 compatibility. Phase 04 remains in progress.
+
+
+### Native Windows 10 validation update — 2026-11-25
+
+- [x] Record owner-confirmed Windows 10 native development validation in `TEST_RESULTS.md`: backend 18 passed/1 POSIX-only skip; frontend 7 Vitest tests passed; build/lint/type-check completed; `/` and `/api/health` returned HTTP 200; service listener was `127.0.0.1:8000`.
+- [ ] Verify Windows 10 data-directory/ACL behavior and the packaged `.zip` plus launcher; the development smoke test does not cover these.
+- [ ] Verify the Windows 11 supported baseline and native Arch Linux environment; CI Server/container evidence is not a substitute.
+
