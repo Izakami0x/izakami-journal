@@ -422,3 +422,19 @@ No test outcome was inferred from a planned check. Platform limitations remain u
 **Test correction history:** CI run [45595449362](https://github.com/Izakami0x/izakami-journal/actions/runs/45595449362) failed type-check because the newly added UI test was outside its shared test fixture scope. After moving it inside the fixture, run [45595647881](https://github.com/Izakami0x/izakami-journal/actions/runs/45595647881) reached Vitest but failed because a text query matched both the 150-item count and an entity's display-order value. The assertion was narrowed to the catalog count element. The succeeding run above passed all jobs.
 
 **Known gaps:** This proves collection handling at the tested sizes, not unlimited performance. No performance benchmark or memory/latency threshold was measured. Larger-scale profiling and dynamic Trade/analytics/dashboard/import-export integration remain pending.
+
+
+## 2026-11-25 — Phase 05 catalog UI create/archive interaction coverage
+
+**Tested commit:** `3e1e968f36706fc0c979275ad26da458a8ea9739` on `sakai-rihito`.  
+**CI run:** [45596710067](https://github.com/Izakami0x/izakami-journal/actions/runs/45596710067) — all four jobs passed.
+
+- Ubuntu backend: Ruff passed; pytest reported **37 passed**.
+- Windows Server 2022 backend/ACL job passed.
+- Arch Linux userspace-container backend job passed; this is not native Arch desktop verification.
+- Frontend: ESLint, TypeScript, Vitest (**15 passed across 3 files**), Vite build, npm audit, and Playwright (**4 passed**) passed.
+- Added frontend interaction tests for Concept creation with server-generated identity, Playbook creation with an active Concept selection, and Concept archive action. Existing tests cover editing, archived Concept retention/removal rules, reordering, large-catalog search, responsive layout, keyboard navigation, and theme switching.
+
+**Test correction history:** CI run [45596546468](https://github.com/Izakami0x/izakami-journal/actions/runs/45596546468) failed TypeScript because a test mock referenced a Playbook type that was not imported into the test module. The mock was narrowed to the request field it actually asserts; the succeeding run above passed all jobs.
+
+**Known gaps:** This is component/browser test coverage, not final manual UI sign-off or a full screen-reader audit. Trade workflows and historical Trade references remain pending.
