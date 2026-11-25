@@ -131,9 +131,9 @@ These tests are required before Merge or import canonicalization can be marked c
 
 ## 11. Approved configuration Merge regression gate (D-022)
 
-Use `IMPORT_EXPORT_CONFIGURATION_MERGE.md` as the normative configuration reconciliation specification. These tests are required before configuration Merge can be marked complete. Resolve the specification's remaining schema-level details before implementation:
+Use `IMPORT_EXPORT_CONFIGURATION_MERGE.md` as the normative configuration reconciliation specification. These tests are required before configuration Merge can be marked complete. The schema details are resolved by D-025. Required coverage includes:
 - Identical Settings fields do not conflict; differing fields require explicit owner choice; absent imported fields do not delete destination values.
-- Concepts/playbooks match by stable IDs; invalid IDs, slot structures, or workbook-defined role semantics reject before writes.
+- Concepts/playbooks match by immutable IDs; baseline IDs are preserved and additional UUID-identified entities are accepted without a product-level count cap. Duplicate/malformed IDs and unsupported role values reject before writes. Assigned concept-role changes are editable field conflicts; role vocabulary/semantics cannot be redefined.
 - Imported trades must resolve all playbook and concept references against the staged post-merge configuration; never silently remap.
 - Instrument multipliers compare as Decimal values by normalized symbol; differing same-symbol values require explicit resolution.
 - Simple editable string lists union without duplicates, preserve destination order, append new imported values in import order, and do not propagate deletion.
@@ -142,7 +142,7 @@ Use `IMPORT_EXPORT_CONFIGURATION_MERGE.md` as the normative configuration reconc
 - All selected trade and configuration changes commit atomically.
 - Full restore remains a distinct replacement workflow requiring preview, explicit confirmation, and a verified safety backup.
 
-D-022 is approved, but do not claim implementation compliance until the schema-level open details are resolved and these tests have been executed.
+D-022/D-025 are approved, but do not claim implementation compliance until these tests have been implemented and executed.
 
 
 ## 12. Unencrypted backup integrity tests (D-023)
@@ -174,3 +174,4 @@ Use `BACKUP_CONTAINER_AND_RECOVERY.md` as the normative D-024 container and reco
 - Merge remains all-or-nothing under D-016/D-021/D-022.
 
 D-024 is approved, but do not claim implementation compliance until the tests are built and executed and their results are recorded.
+\n\n## 14. Unbounded Concepts and Playbooks regression gate (D-025)\n\n- Create, edit, persist, reload, export, import, and merge more than 16 concepts and more than 10 playbooks; no fixed product-level maximum is enforced.\n- New entities receive unique immutable UUIDs; baseline C01–C16/PB01–PB10 IDs remain stable where present.\n- Rename concepts and change assigned roles without changing identity; unsupported role values and attempts to redefine role semantics are rejected.\n- New concepts are selectable in trades and playbooks; new playbooks are selectable in trades; dangling references reject the entire staged import.\n- Concept contribution analytics and playbook performance outputs include all configured entities, not only the workbook's original 16/10.\n- Merge accepts new entities, preserves destination-only entities, detects same-ID conflicts field by field, and remains all-or-nothing.\n- Exercise large collections for rendering, search, selection, query performance, export size, and backup validation. Any operational safeguards must not be represented as a user-facing entity-count cap.\n
