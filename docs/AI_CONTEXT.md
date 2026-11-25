@@ -146,9 +146,18 @@ The owner-supplied evidence reference shows the M15 section above Entry and Exit
 
 The draft's paste/drop image storage is not a workbook requirement. The workbook specifies evidence links. Preserve the workbook evidence-link fields; do not introduce persistent image-upload storage without explicit owner approval.
 
-## 9. Privacy and deployment direction
+## 9. Privacy, local storage, and manual portability
 
-The owner prefers a private, local-first application. Default architecture should keep journal data on the owner's computer, avoid hosted accounts and cloud synchronization, and avoid telemetry or third-party analytics. Use local persistence and owner-controlled backups. Default to loopback-only access; access from other devices on a home network is not assumed. Do not claim local storage is automatically encrypted or immune to malware/other OS users. The specific database, encryption-at-rest approach, packaging, and backup format remain architecture decisions.
+The owner has explicitly approved a main-computer-only application:
+- The application runs on the owner's main computer and is accessed through a browser on that same computer.
+- The local service must bind to loopback only. Do not expose the app to the home LAN or public internet.
+- Journal data is stored locally; no hosted account, hosted database, automatic cloud sync, telemetry, or third-party analytics by default.
+- Provide manual, owner-initiated export and import through a portable file. This lets the owner transfer or restore data on another device without enabling remote access or automatic synchronization.
+- Each device has an independent local copy. Data changes on one device appear on another only after a deliberate export/import operation.
+- Import must be designed defensively: validate file integrity and format/version, explain whether data will be merged or replaced, detect conflicts/duplicates, and protect existing data from accidental overwrite. Do not assume merge semantics until they are specified.
+- Do not claim local storage is automatically encrypted or immune to malware or other operating-system users.
+
+The exact database, encryption-at-rest approach, portable file format, schema-version migration, import conflict behavior, and packaging remain architecture decisions. Manual portability is approved; a specific backup implementation is not yet selected.
 
 ## 10. Engineering rules
 
@@ -204,7 +213,7 @@ Never restart from scratch, change the stack, redesign approved UI, or expand sc
 - The owner UI draft in `design/WebUI/` has now been inspected; see `UI_DRAFT_AUDIT.md`.
 - The prototype's JavaScript passes a Node syntax check. This is not a browser or application test.
 - No production application, database, API, test harness, or deployment configuration has been implemented.
-- No framework, database technology, encryption scheme, packaging method, or deployment target has been approved; owner has approved the private local-first direction.
+- No framework, database technology, encryption scheme, portable export/import format, packaging method, or deployment target has been approved. Owner has approved main-computer-only loopback access, local persistence, and manual file-based portability.
 - Detailed Dashboard formula/filter mapping and the remaining workbook validation/formatting audit are still outstanding.
 - No production feature is complete at this stage.
 
