@@ -12,20 +12,20 @@ The application must preserve the workbook's definitions and workflow. This docu
 ## 2. Primary workflow
 
 1. **Settings:** configure P/L mode, account assumptions, analysis thresholds, session hours, mistake tags, and instrument multipliers.
-2. **Playbooks:** maintain a concept library and define up to ten playbook rows, selecting concepts and their roles.
-3. **Trade Log:** record one row per closed trade/setup, fill required inputs, mark status, record optional excursion/evidence fields, and check concepts present at entry.
+2. **Playbooks:** maintain the 16-slot concept library and define up to ten playbooks, selecting concepts and their roles.
+3. **Trade Log / Journal:** record one row per closed trade/setup, fill required inputs, mark status, record optional excursion/evidence fields, and check concepts present at entry.
 4. **Dashboard:** filter and evaluate profitability, edge, risk, execution, setup breakdowns, and time/session behavior.
 
 ## 3. Functional areas
 
 ### 3.1 Settings
-Editable values and defaults are listed in `WORKBOOK_MAPPING.md`. Settings must drive dependent calculations and labels. The workbook's R-only mode is the default. Currency P/L mode is an alternative.
+Editable values and defaults are listed in `WORKBOOK_MAPPING.md`. Settings must drive dependent calculations and labels. The workbook's R-only mode is the default. Currency P/L mode is an alternative. Instrument multipliers, session hours, mistake tags, and analysis thresholds must be editable as workbook settings.
 
 ### 3.2 Playbook configuration
-- Concept library has 16 slots (C01–C16).
-- Playbook sheet has 10 playbook slots.
+- Concept library has exactly 16 slots (C01–C16).
+- Playbooks sheet has ten playbook slots; the workbook pre-fills the first reversal playbook and leaves the remaining slots available.
 - Concepts have a configurable role: Required, Any of, Tag, Veto.
-- Playbooks contain an ID, name, thesis, instrument/timeframe description, concept selections, and calculated performance fields.
+- Playbooks contain an ID, name, thesis, input concept selections, and calculated performance fields.
 - The initial PB01 is a reversal setup, prefilled in the workbook.
 - Performance includes trade count, win rate, net P/L, expectancy (R), profit factor, average adherence, t-stat, and verdict.
 - Verdicts distinguish too-early sample, positive edge with significance, positive but not yet significant, and other outcomes as defined by the workbook.
@@ -44,12 +44,7 @@ One row represents one closed trade/setup. User inputs include:
 Status is Taken or Missed. Blank status is treated as Taken in the workbook. All valid setups are included in playbook-edge calculations, whether Taken or Missed.
 
 ### 3.4 Validation and data quality
-Validation must distinguish:
-- Hard exclusions that prevent a row from contributing to statistics.
-- Warnings that flag a row but do not exclude it.
-- Analysis-specific omissions (for example, missing time skips time-of-day analysis but does not necessarily exclude the trade).
-
-Exact rules are in `VALIDATION_RULES.md`.
+Validation must distinguish hard exclusions, warnings that do not exclude a row, and analysis-specific omissions. Exact rules are in `VALIDATION_RULES.md`.
 
 ### 3.5 Dashboard
 Dashboard sections:
@@ -78,18 +73,23 @@ The workbook's definitions are authoritative:
 - t-stat = mean R / (sample stdev R / sqrt(n)); |t| ≥ 2 is a rule of thumb, with 30+ trades suggested.
 - Concept contribution is average R with vs. without a concept and is observational.
 
-Detailed formulas and edge cases are maintained in `CALCULATIONS_AND_FORMULAS.md`.
+Detailed formulas and edge cases are maintained in `CALCULATIONS_AND_FORMULAS.md` and `WORKBOOK_FORMULA_AUDIT.md`.
 
-## 5. User experience requirements inferred from workbook form
+## 5. User experience requirements
 
-- Preserve the Settings → Playbooks → Trade Log → Dashboard mental model.
-- Make calculated values visually distinct from editable inputs.
-- Avoid exposing formula/helper columns as editable controls.
-- Provide clear data-quality explanations.
-- Keep filters and summary tables' scope visible to the user.
-- The final visual design must be reconciled with the owner's existing UI draft before implementation.
+The owner-provided UI draft is in `design/WebUI/`; its source and discrepancies are documented in `UI_DRAFT_AUDIT.md`. The draft is a visual/interaction reference, not a replacement for workbook rules.
 
-These are behavior/usability requirements, not a license to invent new modules.
+Preserve these useful design decisions:
+- Compact, clear dashboard with filters and KPI hierarchy.
+- Journal split view with trade list and selected trade editor.
+- Distinct visual states for positive, negative, warnings, and neutral data.
+- Evidence grouped by Weekly/Daily, 4H/1H, M15, Entry, and Exit.
+- Entry and Exit evidence side by side on desktop in whole-page mode, stacked on narrow screens.
+- Responsive navigation and light/dark appearance.
+
+Correct all workbook mismatches before production. Do not carry over synthetic demo trades, invented playbooks, extra concept fields, incomplete calculations, or in-memory-only state.
+
+The workbook specifies evidence hyperlink fields. The prototype's pasted/dropped embedded-image storage is not automatically part of the product scope; persistent image attachments require explicit approval.
 
 ## 6. Explicitly unresolved
 
