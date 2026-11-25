@@ -1,6 +1,6 @@
 # Architecture
 
-**Status:** Core stack, local database, passwordless backup/container and recovery design (D-024), merge policies, clean initial journal, supported OS targets (D-028), and portable no-installer distribution approach (D-029) approved. Exact archive formats, runtime provisioning/bundling, and update mechanism remain open; implementation and test evidence pending.  
+**Status:** Core stack, local database, passwordless backup/container and recovery design (D-024), merge policies, clean initial journal, supported OS targets (D-028), portable no-installer distribution (D-029), and release packaging/update policy (D-030) approved. Platform archives are Arch Linux `.tar.gz` and Windows 11/10 `.zip`; each includes a bundled platform-specific Python runtime and dependencies. Updates are manual and owner-initiated. Implementation and test evidence remain pending.  
 **Purpose:** Record architecture requirements and evaluate options before implementation.
 
 ## 1. Constraints from the product and inspected UI
@@ -46,13 +46,13 @@ The owner prefers to keep journal data private. Design the default deployment ar
 - Prefer loopback-only network binding by default. LAN access, if desired, requires a separate explicit decision and suitable access controls.
 - Explain the limits of local privacy accurately: local storage reduces third-party exposure but does not by itself protect data from malware, other users with OS access, or an unencrypted backup.
 
-The owner has additionally approved the technology stack and backup/security direction recorded in section 9. Supported operating systems are settled by D-028; the portable distribution approach is settled by D-029, while archive formats, runtime provisioning/bundling, and update mechanics remain open.
+The owner has additionally approved the technology stack and backup/security direction recorded in section 9. Supported operating systems are settled by D-028; the portable distribution approach is settled by D-029; archive formats, bundled platform-specific Python runtimes, and manual update behavior are settled by D-030.
 
 ## 5. Remaining implementation choices and owner decisions
 
 Approved: stack, SQLite persistence, local single-user/no-login operation, loopback-only access, OS-level disk-encryption baseline, manual unencrypted `.izj` backup/recovery design, import/merge semantics, Decimal/date-time rules, and unbounded Concepts/Playbooks.
 
-Still open: per-OS archive formats, Python runtime provisioning/bundling, and update/distribution mechanics under Q-005; chart-library selection (engineering choice constrained to the workbook's eight charts); and independent formula-parity evidence. The UI visual foundation is approved by D-027; final running-build review remains a release gate. Concept/Playbook archive behavior is approved by D-026. Do not reopen approved architecture decisions without a demonstrated blocker and explicit owner approval.
+Still open: chart-library selection (engineering choice constrained to the workbook's eight charts), independent formula-parity evidence, and implementation/verification of D-030 release artifacts, bundled runtimes, launch scripts, and safe update/migration behavior. The UI visual foundation is approved by D-027; final running-build review remains a release gate. Concept/Playbook archive behavior is approved by D-026. Do not reopen approved architecture decisions without a demonstrated blocker and explicit owner approval.
 
 ## 6. Domain design requirements
 
@@ -82,7 +82,7 @@ The selected architecture must define:
 
 ## 8. Architecture approval gate
 
-The core stack and local-first architecture are approved. The physical SQLite schema specification is in `DATABASE_SCHEMA.md`, including the approved D-026 archive-only lifecycle for Concepts and Playbooks. Backup/recovery, import/merge, configuration canonicalization, and Decimal/date-time policies are specified and approved. Phase 02 remains in progress until the remaining packaging details and technical verification gates are settled; supported OS targets are approved by D-028, the portable no-installer distribution approach by D-029, and the visual foundation by D-027. No application implementation or test gate may be marked complete without execution evidence.
+The core stack and local-first architecture are approved. The physical SQLite schema specification is in `DATABASE_SCHEMA.md`, including the approved D-026 archive-only lifecycle for Concepts and Playbooks. Backup/recovery, import/merge, configuration canonicalization, and Decimal/date-time policies are specified and approved. Phase 02 remains in progress until the remaining technical verification gates are settled; supported OS targets are approved by D-028, portable no-installer distribution by D-029, release packaging/update policy by D-030, and the visual foundation by D-027. No application implementation or test gate may be marked complete without execution evidence.
 
 ## 9. Approved implementation architecture
 
@@ -143,7 +143,7 @@ The import pipeline parses and validates the complete file before opening a writ
 
 ### 9.7 Packaging and runtime recommendation
 
-Distribute the application as a portable, extracted folder with no traditional installer and no Electron/Tauri-style desktop wrapper for the initial release. Package the frontend as static assets and run the Python service locally. Provide platform-specific launch scripts and explain the data directory on first run. Keep the backend runnable from source for development. This is the approved distribution approach under D-029, not a decision about exact archive extensions or Python runtime bundling. Decide those details, plus the update mechanism, before release. Supported OS targets are approved by D-028.
+Distribute the application as a portable, extracted folder with no traditional installer and no Electron/Tauri-style desktop wrapper for the initial release. Package the frontend as static assets and run the local FastAPI service. Provide platform-specific launch scripts; use `.tar.gz` for Arch Linux and `.zip` for Windows 11/10. Bundle the platform-specific Python runtime and application dependencies so end users do not need to install Python separately. Keep the backend runnable from source for development. Updates are manual: the owner downloads a release, extracts it into a new folder, and launches that version. Do not add an automatic update checker or background downloads. Keep journal data and backups in the OS application-data location outside the release folder; replacing the application folder must not overwrite user data. Apply database migrations with explicit tests and fail safely if a migration cannot complete. Preserve loopback-only access and no telemetry/external runtime services. These are the approved D-029/D-030 decisions; supported OS targets are approved by D-028.
 
 ### 9.8 Alternatives considered
 
@@ -154,7 +154,7 @@ Distribute the application as a portable, extracted folder with no traditional i
 
 ### 9.9 Remaining owner and engineering decisions
 
-1. Define the per-OS portable archive formats, Python runtime provisioning/bundling, launch behavior, and update/distribution mechanism under D-029. Supported OS targets are Arch Linux (primary), Windows 11, and Windows 10 compatibility under D-028.
+1. Implement and verify D-030's per-OS portable archives, bundled Python runtimes, platform launch behavior, and manual folder-update/migration safeguards. Supported OS targets are Arch Linux (primary), Windows 11, and Windows 10 compatibility under D-028.
 2. Implement the approved D-026 archive lifecycle for Concepts and Playbooks, including archived indicators, selection filtering, and historical analytics preservation.
 3. Review the running production UI before final visual sign-off; the visual-foundation approval for Q-002 is recorded in D-027.
 4. Complete independent calculation reference vectors and parity tests; verify the two MAXIFS/MINIFS compatibility cases at the application-semantics level.
@@ -171,7 +171,7 @@ Distribute the application as a portable, extracted folder with no traditional i
 - Approved trade-record canonicalization (D-021): `IMPORT_EXPORT_CANONICALIZATION.md` defines included/excluded fields, normalization, trade ordering, duplicate UUID handling, and required regression tests.
 - Approved configuration Merge policy (D-022): `IMPORT_EXPORT_CONFIGURATION_MERGE.md` defines field-level Settings conflicts, stable-ID Concepts/Playbooks, symbol-keyed Decimal multipliers, additive simple-list behavior, reference validation, atomic staging, and the separation from full restore. Section 8 schema gates are resolved by D-025; implement and test the resulting rules.
 - Approved initial state: a clean, empty journal. Do not migrate workbook sample/partial rows automatically.
-- Supported OS targets: Arch Linux (primary), Windows 11, and Windows 10 compatibility (D-028). Portable no-installer distribution is approved by D-029; exact archive formats, runtime provisioning/bundling, and update mechanism remain open.
+- Supported OS targets: Arch Linux (primary), Windows 11, and Windows 10 compatibility (D-028). Portable no-installer distribution is approved by D-029; release formats, bundled runtimes, and manual update policy are approved by D-030, but implementation and platform tests remain pending.
 
 
 ### 9.10 Unbounded concept and playbook collections (D-025)
@@ -207,5 +207,5 @@ D-018's absolute t-stat ≥ 2 explanatory indicator must not be conflated with t
 - **Windows 11:** supported Windows baseline. Validate installation/runtime, local-only binding, data-directory permissions, launch behavior, SQLite persistence, and backup/restore workflows.
 - **Windows 10:** compatibility target for the owner's secondary computer. Include Windows 10 in compatibility testing where practical and document any limitations. Windows 10 reached end of support on 2025-10-14; compatibility is not a security endorsement and does not restore standard Microsoft security updates. Recommend a supported Windows release for secure daily use.
 - Keep the app local-only and loopback-bound on every platform. Do not introduce LAN listening, hosted services, telemetry, or cloud dependencies to achieve cross-platform support.
-- D-029 approves a portable extracted-folder distribution with no traditional installer or desktop wrapper. Exact archive formats for each OS, Python runtime provisioning/bundling, and update mechanism remain open under Q-005; do not assume a specific archive extension or package format.
+- D-029 approves a portable extracted-folder distribution with no traditional installer or desktop wrapper. D-030 specifies Arch Linux `.tar.gz`, Windows 11/10 `.zip`, bundled platform-specific Python runtimes, and manual owner-initiated folder updates. User data must remain outside the application folder; no automatic update checks or background downloads are permitted. These choices require implementation and platform-specific verification before release.
 - Platform tests must be recorded separately by OS/version in `TEST_RESULTS.md`; a pass on one platform does not establish support on another.
