@@ -63,7 +63,7 @@ describe("SettingsPage", () => {
     render(<SettingsPage />);
     const balance = await screen.findByLabelText("Starting balance");
     fireEvent.change(balance, { target: { value: "12500" } });
-    fireEvent.click(screen.getByRole("button", { name: "SAVE SETTINGS" }));
+    fireEvent.click(screen.getAllByRole("button", { name: "SAVE SETTINGS" })[0]);
     await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2));
     expect(fetchMock.mock.calls[1][0]).toBe("/api/settings");
     expect(fetchMock.mock.calls[1][1].method).toBe("PUT");

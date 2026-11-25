@@ -100,9 +100,12 @@ export default function SettingsPage() {
   ) {
     setSettings((current) => {
       if (!current) return current;
-      const sessions = current.sessions.map((session, itemIndex) =>
-        itemIndex === index ? { ...session, [key]: value } : session,
-      );
+      const sessions = current.sessions.map((session, itemIndex) => {
+        if (itemIndex !== index) return session;
+        return key === "name"
+          ? { ...session, name: String(value) }
+          : { ...session, start_hour: Number(value) };
+      });
       return { ...current, sessions };
     });
     setSavedMessage("");
