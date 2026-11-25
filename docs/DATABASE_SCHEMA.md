@@ -1,7 +1,7 @@
 # Data Model and Database Schema
 
 **Status:** Physical schema specification based on approved D-007 through D-026 and the source workbook.  
-**Implementation status (2026-11-25):** Settings tables (`0001_settings`) and Concept, Playbook, and Playbook–Concept tables (`0002_concepts_playbooks`) are implemented. The 16 Concepts and PB01 baseline are seeded idempotently at startup and exposed through read-only catalog endpoints; CI passed. Trade, evidence, trade–concept presence, editable catalog APIs/UI, and archive actions remain pending.  
+**Implementation status (2026-11-25):** Settings tables (`0001_settings`) and Concept, Playbook, and Playbook–Concept tables (`0002_concepts_playbooks`) are implemented. The 16 Concepts and PB01 baseline are seeded idempotently at startup. Concept/Playbook create/edit/archive/restore APIs, validation, and lifecycle regression tests are implemented and CI-verified. The production catalog management UI and historical archived indicators remain pending. Trade, evidence, and trade–concept presence tables remain target schema.  
 **Technology:** SQLite + SQLAlchemy 2 + Alembic.
 
 This document defines the intended relational model across the product. The physical schema currently includes Settings (`0001_settings`) and Concepts, Playbooks, and their selected-Concept relationships (`0002_concepts_playbooks`). Trade, evidence, trade–concept presence, and later tables remain target schema until their implementation phases.
@@ -221,7 +221,7 @@ The owner approved archive-only removal for both Concepts and Playbooks. Archivi
 - Historical analytics continue to include valid trades and their archived Playbook/Concept references under the workbook's current-configuration calculation semantics.
 - No permanent-delete action is exposed in the initial product. Foreign-key and relationship protections remain in force.
 
-The `is_archived` columns are present in the Concept and Playbook schema. Archive/restore API behavior, UI affordances, historical indicators, and lifecycle regression tests remain pending.
+The `is_archived` columns and archive/restore API behavior are implemented. API regression tests verify that archiving preserves IDs and existing relationships, archived Concepts cannot be newly selected, and an already-selected archived Concept can be retained or explicitly removed through a Playbook edit. Production UI affordances, historical indicators, and Trade selection integration remain pending.
 
 ## 8. Implementation gates not settled by this schema
 
