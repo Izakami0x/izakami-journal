@@ -2,7 +2,7 @@
 
 **Audit date:** 2026-11-25  
 **Audited branch:** `sakai-rihito`  
-**Audited commit:** `3aa18278133d79874e6f1add24d96d2319c67bf8`  
+**Initial audit baseline commit:** `d855009d0e83f082475ac23c154af781a3e9a4a7`  
 **Scope:** Evidence review of the three written exit criteria in `ROADMAP.md`. This is a documentation/decision audit, not a software test run.
 
 ## Executive result
@@ -37,7 +37,7 @@ The literal written exit criteria for Phases 00, 01, and 02 have sufficient docu
 - Formula interpretation decisions D-018 through D-020 are recorded. The t-stat source formulas were re-opened and verified; the independent arithmetic review of reference-vector expectations is recorded as a documentation QA result.
 
 **Open verification (not a failure of the written documentation criterion):**
-- Excel/LibreOffice recalculation compatibility for the two `_xlfn.MAXIFS/MINIFS` formulas has not been run.
+- At the time of the initial documentary audit, the two `_xlfn` formulas had not yet been recalculated. The 2026-11-25 addendum below records the subsequent LibreOffice Calc 25.2.3.2 compatibility pass; Microsoft Excel 365 remains untested.
 - Production calculation parity has not been run because no production calculation engine or test harness exists. The reference vectors are specifications, not executed application tests.
 
 ### Phase 02 — PASS
@@ -53,13 +53,13 @@ The literal written exit criteria for Phases 00, 01, and 02 have sufficient docu
 - Schema, migrations, backup/recovery, canonicalization, archive lifecycle, launchers, archives, and platform behavior have not been implemented/tested.
 - No production app, database, API, migrations, packaging artifacts, or automated app test harness exists.
 
-## Phase 03 entry-gate ambiguity requiring resolution
+## Resolved Phase 03 entry-gate sequencing
 
 The roadmap's written Phase 00–02 exit criteria are satisfied by the evidence above, but its current next-action list also says to complete spreadsheet-engine compatibility and independent calculation parity before beginning the application foundation.
 
 These are different kinds of work and should not be conflated:
 
-1. **Spreadsheet-engine compatibility** for the two source-workbook `_xlfn` formulas can be tested against the original workbook before application implementation. It remains unverified.
+1. **Spreadsheet-engine compatibility** for the two source-workbook `_xlfn` formulas was tested before application implementation and passed in LibreOffice Calc 25.2.3.2. Microsoft Excel 365 was not available and remains untested.
 2. **Production calculation parity** requires the production Decimal calculation engine and its test harness. Neither exists before Phase 03. Requiring production-engine parity before starting Phase 03 creates a circular dependency; the natural execution gate is the calculation-engine workstream (Phase 07), after the foundation exists.
 3. **Feature implementation** for D-021, D-024, D-025, D-026 and **release/platform implementation** for D-028–D-030 belong to their respective implementation/release workstreams. Their approval is already documented; their implementation must not be represented as complete.
 
@@ -68,8 +68,8 @@ These are different kinds of work and should not be conflated:
 ## Formal disposition
 
 - Evidence result: **all three literal exit criteria PASS**.
-- Formal roadmap phase statuses: **left unchanged (In progress)** in this audit commit, because the existing Phase 03 entry-gate wording needs owner confirmation before phase closure.
-- Phase 03: **do not start yet** until the pre-Phase-03 compatibility check and gate clarification are resolved.
+- Formal roadmap phase statuses: **Phase 00 Complete; Phase 01 Complete; Phase 02 Complete** after the LibreOffice compatibility check passed and the owner confirmed the Phase 07 sequencing for production calculation parity.
+- Phase 03: **unblocked and next in sequence**. Its implementation is not included in this audit/closure update.
 - No application code, schema migrations, packaging code, or runtime artifacts were created.
 - No software tests were run during this audit.
 - No branch was merged, rebased, force-pushed, or rewritten. Only `sakai-rihito` is to be modified.
