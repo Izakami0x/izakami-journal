@@ -563,3 +563,18 @@ The complete request/response and selection semantics are in `docs/API_CONTRACTS
 CI run [45591878049](https://github.com/Izakami0x/izakami-journal/actions/runs/45591878049) passed all four jobs at tested commit `bb4c752c62a8fc4917f01756d6d6f9de6bd671f6`; Ubuntu backend pytest reported 33 passed and Ruff passed. The Windows Server 2022 backend/ACL job, Arch userspace-container backend job, and frontend lint/type/unit/build/audit/Playwright job also passed. The preceding run [45591809790](https://github.com/Izakami0x/izakami-journal/actions/runs/45591809790) exposed a test-fixture omission: the new API fixture had not seeded the baseline catalog. The fixture was corrected to initialize the baseline; the succeeding full run is green.
 
 Continue next with production Concept and Playbook management UI, driven by the API contract. Do not start Trade workflow implementation until its earlier Phase 05 catalog requirements and UI are stable. Before editing, inspect current branch/head and diffs; update relevant specifications, roadmap, dated progress, test evidence, and changelog when behavior changes; fetch back every changed file. Work only on `sakai-rihito`; never modify `main`, merge, rebase, force-push, or rewrite history.
+
+
+## 35. Phase 05 catalog UI and ordering milestone — 2026-11-25
+
+The initial Concept/Playbook management UI is now implemented in `frontend/src/PlaybooksPage.tsx` and connected to the local API. The Playbooks primary navigation opens separate Concept Library and Playbook Library tabs. The UI supports search by name/ID, create/edit, complete-collection reordering, archive/restore, role explanations, selected-Concept editing, and archived status indicators. Entity action buttons have entity-specific accessible labels.
+
+Ordering is exposed by `PUT /api/concepts/order` and `PUT /api/playbooks/order`. Each request must provide the complete existing ID list exactly once, including archived entities. The backend assigns consecutive display-order values. Do not reorder by mutable display names or omit archived IDs from a full-order request. See `docs/API_CONTRACTS.md`.
+
+Archived Concept behavior in the editor is deliberate: an already-selected archived Concept remains checked and may be retained or explicitly removed; an unselected archived Concept cannot be newly selected. Archiving does not rewrite relationships. Archived Playbooks remain visible in the library and can be restored. No permanent-delete action exists.
+
+CI run [45593956456](https://github.com/Izakami0x/izakami-journal/actions/runs/45593956456) passed all four jobs at tested commit `2dcdc2f36ef08bb7f9579d1127f43b86ab377a5d`: Ubuntu backend Ruff + pytest (35 passed), Windows Server 2022 backend/ACL, Arch userspace-container backend, and frontend (Vitest 11 passed, Playwright 3 passed, lint/typecheck/build/npm audit). The browser tests load the real local API and verify the source-faithful catalog, PB01-only seed, and unchecked C10 selection.
+
+The UI is an initial implementation slice, not final production sign-off. Still pending: review running screens at desktop and narrow widths, both themes, keyboard/screen-reader behavior, large-collection usability/performance, historical Trade-reference indicators, and the Playbook performance outputs that depend on the future Trade/calculation engine. Dashboard, Journal, and Reports remain unimplemented workspaces.
+
+Next work should be final catalog UI review/refinement and remaining Phase 05 acceptance gates. Do not begin Trade/calculation implementation ahead of the catalog's stability requirements. Keep the repository source of truth current and continue only on `sakai-rihito`.
