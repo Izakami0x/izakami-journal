@@ -45,6 +45,10 @@ Allowed roles are `REQUIRED`, `ANY_OF`, `TAG`, and `VETO`. The name is trimmed a
 
 Partially updates `name` and/or `role`. At least one field is required. A supplied name must not be empty; a supplied role must use the supported vocabulary. The ID and display order are not mutable through this endpoint. Archived Concepts may be edited; their identity and references remain unchanged.
 
+### `PUT /api/concepts/order`
+
+Reorders the complete Concept collection. Request body: `{ "ordered_ids": ["C02", "C01"] }`. The list must contain every existing Concept ID exactly once, including archived Concepts. The backend assigns consecutive display-order values starting at 1. Incomplete, duplicate, or unknown ID sets are rejected; IDs cannot be created, removed, or remapped through reordering.
+
 ### `POST /api/concepts/{concept_id}/archive` and `POST /api/concepts/{concept_id}/restore`
 
 Set the archive flag to true or false. These actions do not delete the Concept or alter any Playbook–Concept relationship. Restoring makes it available for new selections again. Both return the updated Concept record.
@@ -68,6 +72,10 @@ Creates a Playbook. Required request field: non-empty `name`. Optional authored 
 - `invalidation`
 
 `selected_concept_ids` defaults to an empty list. IDs must be unique and refer to existing, active Concepts. Archived or unknown Concepts are rejected. The server assigns a UUID, appends display order, initializes the Playbook as active, and stores explicit selected/unselected flags for the Concepts that exist at creation time. Returns HTTP 201.
+
+### `PUT /api/playbooks/order`
+
+Reorders the complete Playbook collection. The `ordered_ids` list must contain every existing Playbook ID exactly once, including archived Playbooks. The backend assigns consecutive display-order values starting at 1. Incomplete, duplicate, or unknown ID sets are rejected.
 
 ### `PATCH /api/playbooks/{playbook_id}`
 
