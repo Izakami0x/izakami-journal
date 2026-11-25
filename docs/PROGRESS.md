@@ -16,6 +16,12 @@ Every meaningful action must be recorded here. Entries describe observed work an
 - Updated `AI_CONTEXT.md`, `PRODUCT_SPECIFICATION.md`, `ROADMAP.md`, and design documentation so future sessions know the UI draft exists and how to use it without copying its incorrect business logic.
 - Ran a JavaScript syntax check against the prototype: `node --check` passed.
 
+### Privacy and architecture direction
+- Owner stated a preference to keep the journal private.
+- Recorded the approved direction as local-first: data stays on the owner's computer, no hosted account or cloud sync by default, and backups remain owner-controlled.
+- Local service should default to loopback-only access. Access from other devices on a trusted home network remains an open question.
+- Database, encryption-at-rest, backup format, and packaging remain unselected; no implementation has started.
+
 ### UI draft findings
 - The prototype is a useful visual/interaction reference with Dashboard, Journal, Reports, Playbooks, and Settings.
 - It generates 38 synthetic trades and stores edits only in memory; it has no persistent data layer.
