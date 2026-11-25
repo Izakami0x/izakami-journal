@@ -16,7 +16,8 @@ A trading-playbook research and journaling web application derived from the supp
 - [Workbook Mapping](docs/WORKBOOK_MAPPING.md) — sheet-by-sheet source mapping.
 - [Formula Audit](docs/WORKBOOK_FORMULA_AUDIT.md) — workbook formula transcription and compatibility notes.
 - [Calculation Reference Vectors](docs/CALCULATION_REFERENCE_VECTORS.md) — hand-derived expected values for future calculation-engine tests; not yet executed.
-- [UI Draft Audit](docs/UI_DRAFT_AUDIT.md) — review of the owner's Edge Ledger prototype and its workbook mismatches.
+- [UI Draft Audit](docs/UI_DRAFT_AUDIT.md) — review of the owner's Edge Ledger prototype, approved visual direction, and required corrections.
+- [UI Production Specification](docs/UI_PRODUCTION_SPECIFICATION.md) — normative production UI layout, interaction, accessibility, and implementation requirements.
 
 ## Source workbook
 
@@ -24,7 +25,7 @@ The Excel workbook is the authoritative product specification for the initial ap
 
 ## Owner UI draft
 
-The original reference files are preserved in [design/WebUI](design/WebUI/). Use them for visual direction and interaction patterns only after reading the UI audit. Do not carry over its synthetic data or incorrect business logic.
+The original reference files are preserved in [design/WebUI](design/WebUI/). The owner approved their visual direction subject to the [UI audit](docs/UI_DRAFT_AUDIT.md) and [production UI specification](docs/UI_PRODUCTION_SPECIFICATION.md). Use them as visual/interaction references only. Do not carry over synthetic data, incorrect business logic, unsafe rendering, or in-memory-only persistence.
 
 ## Working rules
 
