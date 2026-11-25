@@ -401,8 +401,8 @@ export default function PlaybooksPage() {
                       <div className="catalog-entity-meta"><code>{item.id}</code><span>{roleOptions.find((role) => role.value === item.role)?.label}</span></div>
                     </div>
                     <div className="catalog-entity-actions">
-                      <button type="button" onClick={() => editConcept(item)} disabled={saving}>EDIT</button>
-                      <button type="button" onClick={() => toggleConceptArchive(item)} disabled={saving}>
+                      <button type="button" aria-label={"Edit " + item.name} onClick={() => editConcept(item)} disabled={saving}>EDIT</button>
+                      <button type="button" aria-label={(item.is_archived ? "Restore " : "Archive ") + item.name} onClick={() => toggleConceptArchive(item)} disabled={saving}>
                         {item.is_archived ? "RESTORE" : "ARCHIVE"}
                       </button>
                     </div>
@@ -523,8 +523,8 @@ export default function PlaybooksPage() {
                       {item.thesis && <p className="catalog-entity-summary">{item.thesis}</p>}
                     </div>
                     <div className="catalog-entity-actions">
-                      <button type="button" onClick={() => editPlaybook(item)} disabled={saving}>EDIT</button>
-                      <button type="button" onClick={() => togglePlaybookArchive(item)} disabled={saving}>
+                      <button type="button" aria-label={"Edit " + item.name} onClick={() => editPlaybook(item)} disabled={saving}>EDIT</button>
+                      <button type="button" aria-label={(item.is_archived ? "Restore " : "Archive ") + item.name} onClick={() => togglePlaybookArchive(item)} disabled={saving}>
                         {item.is_archived ? "RESTORE" : "ARCHIVE"}
                       </button>
                     </div>
