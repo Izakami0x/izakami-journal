@@ -141,3 +141,25 @@ Every meaningful action must be recorded here. Entries describe observed work an
 - Retrieved current source documentation from the repository before editing.
 - Documentation-only proposal; no dependencies installed, application code written, database created, or tests run.
 - GitHub write and fetch verification are pending this documentation update.
+
+
+## 2026-11-25 — Core architecture decisions approved
+
+### Owner approvals
+- Approved React + TypeScript + Vite frontend; Python + FastAPI backend; SQLite; SQLAlchemy 2 + Alembic; Decimal-based Python domain calculations; pytest, Vitest/Testing Library, and Playwright testing stack.
+- Approved OS full-disk/device encryption as the local database protection baseline. Documentation must not imply SQLite is encrypted by default.
+- Approved versioned .izj manual backup direction with password-based authenticated encryption and integrity validation. Concrete crypto library, parameters, and password UX remain subject to technical review.
+- Approved cancelling the entire merge without partial writes if any conflict remains unresolved.
+- Approved starting with a clean, empty journal. No automatic migration of workbook sample/partial rows.
+- Supported OS and packaging/installer target remain undecided.
+
+### Documentation updated
+- Marked the approved stack, local protection baseline, encrypted backup direction, conflict cancellation, and clean initial journal in D-013 through D-017.
+- Updated ARCHITECTURE.md to distinguish approved choices from unresolved implementation details.
+- Updated AI_CONTEXT.md so future agents must follow the approved stack and initial-data decision.
+- Updated ROADMAP.md to mark these approval gates complete while retaining remaining architecture and source-audit tasks.
+
+### Verification and limitations
+- Retrieved the current versions of all five documents before editing.
+- Documentation-only update; no dependencies installed, application code written, database created, or tests run.
+- Supported operating system and packaging remain open. The next implementation work is still gated by remaining workbook formula/validation audits and detailed data-schema specifications.
