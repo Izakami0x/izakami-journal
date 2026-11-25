@@ -4,6 +4,10 @@ All notable user-visible changes will be recorded here. Documentation-only basel
 
 ## Unreleased
 
+### Frontend
+- Added the initial Concept and Playbook management workspace with separate libraries, search, create/edit forms, reorder controls, archive/restore actions, and archived indicators.
+- Added accessible entity-specific action labels and responsive catalog layouts; final visual/accessibility sign-off remains pending.
+
 ### Backend
 - Added validated create/edit APIs for Concepts and Playbooks, using immutable server-generated UUIDs for new entities.
 - Added archive/restore APIs that preserve historical identities and Playbook–Concept relationships; permanent deletion is not exposed.
