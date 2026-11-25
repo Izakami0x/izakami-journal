@@ -1,6 +1,6 @@
 # UI Production Specification — Izakami Journal
 
-**Status:** Owner-approved visual direction and refinements; production implementation pending.  
+**Status:** Initial Concept/Playbook UI implemented; owner-confirmed functional smoke check; formal visual/accessibility sign-off pending.  
 **Approved:** 2026-11-25  
 **Reference:** `design/WebUI/` (Edge Ledger prototype)  
 **Related:** `UI_DRAFT_AUDIT.md`, `PRODUCT_SPECIFICATION.md`, `WORKBOOK_MAPPING.md`, `VALIDATION_RULES.md`, `DATABASE_SCHEMA.md`
@@ -141,7 +141,7 @@ All workbook-defined editable settings must persist in SQLite and drive backend 
 
 ## 11. Approval and verification boundary
 
-Owner approval covers this visual foundation and the refinements described here. It does not mean production UI has been implemented, browser-tested, interaction-tested, or visually signed off. The running production build must be reviewed at desktop and narrow widths, in both themes, with keyboard/accessibility checks and workbook-backed data before final UI sign-off.
+Owner approval covers this visual foundation and the refinements described here. The owner has since run the current Concept/Playbook workspace locally and confirmed that it works. This is a basic functional smoke confirmation, not a complete visual review across all supported widths/themes, a full keyboard/accessibility review, or a screen-reader audit. The running production build must be reviewed at desktop and narrow widths, in both themes, with keyboard/accessibility checks and workbook-backed data before final UI sign-off.
 
 
 ## 12. Implementation status — 2026-11-25
