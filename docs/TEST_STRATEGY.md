@@ -157,9 +157,9 @@ D-022 is approved, but do not claim implementation compliance until the schema-l
 - Failed validation leaves the destination database unchanged.
 
 
-## 13. Backup container and restore recovery test proposal (Q-014 — pending approval)
+## 13. Approved backup container and restore recovery test gate (D-024)
 
-Use `BACKUP_CONTAINER_AND_RECOVERY.md` after owner approval as the normative container and recovery specification. Proposed coverage:
+Use `BACKUP_CONTAINER_AND_RECOVERY.md` as the normative D-024 container and recovery specification. Required coverage:
 - Canonical JSON determinism, UTF-8/BOM behavior, duplicate-key rejection, finite-value enforcement, Decimal-string round trips, and checksum scope.
 - Checksum mismatch for payload and metadata edits; missing/malformed checksum; truncated/empty files; invalid UTF-8/JSON; unsupported format/schema; count mismatch.
 - Verify a recomputed checksum does not bypass schema/semantic validation and is not treated as authenticity.
@@ -173,4 +173,4 @@ Use `BACKUP_CONTAINER_AND_RECOVERY.md` after owner approval as the normative con
 - Retention never removes manual exports, unverified safety copies as if valid, or the only safety copy for an active restore.
 - Merge remains all-or-nothing under D-016/D-021/D-022.
 
-Q-014 is a proposal only. Do not claim these requirements are approved or implemented until the owner approves the specification and the tests are built and executed.
+D-024 is approved, but do not claim implementation compliance until the tests are built and executed and their results are recorded.
