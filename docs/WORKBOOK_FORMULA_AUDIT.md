@@ -2,7 +2,7 @@
 
 **Source:** `Trading_Playbook_Case_Study_Main.xlsx`  
 **Audit date:** 2026-11-25  
-**Status:** Trade Log and Playbooks formulas transcribed; Dashboard formula/filter/validation/conditional-formatting structural audit completed. Independent calculation parity tests and owner disposition of quirks remain outstanding.
+**Status:** Trade Log and Playbooks formulas transcribed; Dashboard formula/filter/validation/conditional-formatting and display-format audits completed. Owner dispositions D-018, D-019, and D-020 are recorded. Independent calculation parity tests and spreadsheet-engine compatibility checks remain outstanding.
 
 This document records what the workbook formulas actually do. Where formulas contradict a simplified label or prior summary, the formula is authoritative until the owner approves a change.
 
@@ -117,3 +117,16 @@ The complete Dashboard formula-family, filter population, validation, chart, and
 - [ ] Independently verify formulas and edge cases using test vectors; source workbook formulas were not recalculated in this audit.
 - [ ] Resolve formula/wording quirks with the owner before changing behavior.
 - [x] Complete exact date/time, decimal precision, and rounding specifications (owner-approved D-020; equity/drawdown display audit recorded in DECIMAL_DATE_TIME_POLICY.md and WORKBOOK_DASHBOARD_AUDIT.md).
+
+
+## 6. Workbook-wide formula scan (read-only)
+
+A second read-only scan of all formula cells found:
+- 46,065 formulas across the workbook, consistent with the initial inventory.
+- Exactly two compatibility markers: Dashboard `M13` uses `_xlfn.MAXIFS`; Dashboard `J14` uses `_xlfn.MINIFS`.
+- No formula text containing literal `#REF!`, `#NAME?`, or `#VALUE!` error markers.
+- No external workbook links.
+- No occurrences of the scanned volatile/dynamic functions `INDIRECT`, `OFFSET`, `NOW`, `TODAY`, `RAND`, `RANDBETWEEN`, `CELL`, or `INFO`.
+- 97 defined names remain part of the workbook's fixed-range/name-based design.
+
+This is a static formula-text scan only. It does not evaluate formulas, prove that cached results are current, validate Excel/LibreOffice compatibility, or replace the independent reference-vector tests. The source workbook remained unmodified.
