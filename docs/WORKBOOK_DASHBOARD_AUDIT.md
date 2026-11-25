@@ -1,0 +1,212 @@
+# Dashboard Formula, Filter, Validation, and Formatting Audit
+
+**Source:** `Trading_Playbook_Case_Study_Main.xlsx`  
+**Audit date:** 2026-11-25  
+**Source file size:** 905,388 bytes  
+**Status:** Structural and formula mapping completed by direct read of the source workbook. Independent calculation parity tests and owner disposition of the formula quirks below remain outstanding.
+
+The source workbook was opened read-only with openpyxl. It was not saved or modified. openpyxl emitted warnings that Excel Data Validation and Conditional Formatting extensions are not fully supported by its reader; this is an important reason never to round-trip/save the original workbook through openpyxl. The counts and formulas below describe what the reader exposed, not a claim that every Excel extension feature was interpreted by openpyxl.
+
+## 1. Workbook-wide structural inventory
+
+| Sheet | Used dimensions | Formula count | Data validation groups | Conditional-formatting ranges | Charts |
+|---|---:|---:|---:|---:|---:|
+| Guide | 40 × 3 | 0 | 0 | 0 | 0 |
+| Dashboard | 179 × 13 | 933 | 3 | 33 | 8 |
+| Playbooks | 18 × 34 | 90 | 2 | 3 | 0 |
+| Trade Log | 1,005 × 82 | 45,032 | 7 | 5 | 0 |
+| Settings | 66 × 4 | 10 | 1 | 0 | 0 |
+| **Total** | — | **46,065** | **13** | **41** | **8** |
+
+The workbook has no formal Excel Table objects. It uses fixed worksheet ranges and defined names. Trade Log capacity is 1,000 data rows (6–1005). There are 84 defined names in the inspected workbook; they include Settings parameters, Dashboard filters, and fixed Trade Log ranges.
+
+## 2. Dashboard filters and population semantics
+
+Filter controls are:
+- `C4`: Playbook; values are All Playbooks plus the configured playbook names sourced from Settings helper cells.
+- `F4`: From date.
+- `H4`: To date.
+- `J4`: Phase; All phases, Backtest, Forward test.
+- `L4`: Status; All setups, Taken, Missed.
+
+Named filter ranges are `f_Play`, `f_From`, `f_To`, `f_Phase`, and `f_Status`.
+
+Two different inclusion populations are material:
+
+- `tl_indate` aliases Trade Log `BM6:BM1005`: valid rows within the optional inclusive date range only.
+- `tl_inc` aliases Trade Log `BN6:BN1005`: valid rows within the date range and optional playbook, phase, and status filters.
+
+The Dashboard note at F5 explicitly says the selected filters recalculate everything except the playbook, phase, and Taken-vs-Missed tables. Direct formula inspection confirms:
+
+| Dashboard area | Rows | Population |
+|---|---:|---|
+| Core profitability and edge | 9–15 | `tl_inc` (all active filters) |
+| Risk and reward | 19–25 | `tl_inc` |
+| Execution and behavior KPIs | 37–43 | `tl_inc` |
+| Plan followed vs. not followed | 47–48 | `tl_inc` |
+| Adherence bands | 52–55 | `tl_inc` |
+| Mistake-tag cost | 59–68 | `tl_inc` |
+| Playbook comparison | 73–82 | `tl_indate` + playbook criterion |
+| Phase comparison | 86–87 | `tl_indate` + phase criterion |
+| Taken vs. Missed | 91–92 | `tl_indate` + normalized status criterion |
+| Instrument breakdown | 96–110 | `tl_inc` + symbol criterion |
+| Direction breakdown | 114–115 | `tl_inc` + direction criterion |
+| Concept contribution | 119–134 | `tl_inc` + concept present/absent criterion |
+| Session/killzone | 139–142 | `tl_inc` + session criterion |
+| Day of week | 146–152 | `tl_inc` + weekday criterion |
+| Entry hour | 156–179 | `tl_inc` + hour criterion |
+
+Do not apply the full filter set globally. In particular, the Playbook, Phase, and Taken/Missed tables intentionally ignore the playbook/phase/status filters while still honoring the date range. Playbook performance cells on the Playbooks sheet also use date-range inclusion.
+
+## 3. Core profitability and edge (rows 9–15)
+
+- Net P/L: `B9 = SUMIFS(tl_net, tl_inc, 1)`.
+- Win rate: positive net-P/L trades divided by included trade count. Break-even is a non-win.
+- Profit factor: gross profit divided by absolute gross loss. If there are no losses but positive gross profit, display `no losses`; if neither gains nor losses exist, display an en dash.
+- Expectancy/trade: win rate × average win − loss rate × average loss.
+- Average P/L: net P/L divided by included trades (cross-check of expectancy).
+- Trade count, wins, losses, and break-even counts are explicit.
+- Average win/loss, payoff ratio, gross profit/loss, largest win/loss, return on starting balance, average R, standard deviation of R, t-stat, and sample/minimum indicator are displayed.
+- The largest win/loss formulas are `M13 = _xlfn.MAXIFS(tl_net,tl_inc,1)` and `J14 = _xlfn.MINIFS(tl_net,tl_inc,1)`.
+
+The R average and standard deviation use the filtered R range `tl_rinc` (Trade Log `BO6:BO1005`), not the unfiltered `tl_r` range.
+
+## 4. Risk and reward (rows 19–25)
+
+Includes:
+- Average R and realized reward/risk (average winning R divided by absolute average losing R).
+- Maximum drawdown and maximum drawdown percentage from filtered drawdown ranges.
+- Recovery factor = filtered net profit / maximum drawdown.
+- Current drawdown, current equity, and peak equity.
+- Average MAE and MFE in R, separately for winners and losers.
+- Winner capture percentage.
+- Percentage of losers whose MFE reached at least 1R, among losers with recorded MFE.
+- Percentage of winners whose MAE reached at least 0.5R, among winners with recorded MAE.
+- Count of included trades with both MAE and MFE logged.
+
+The `losers that reached ≥ 1R first` label is not established by the formula. The formula tests whether a losing trade's recorded MFE is at least 1R; it does not contain event ordering proving that the favorable excursion happened before the stop/exit. Preserve this as a label/formula mismatch for owner review; do not claim temporal precedence from MFE alone.
+
+## 5. Target test (rows 27–33)
+
+Five editable target rows are prefilled at 1R, 1.5R, 2R, 3R, and 4R (cells E29:E33). Each row calculates:
+- Eligible denominator: included trades with numeric MFE (MFE R ≥ 0).
+- Reached count: included trades with MFE R ≥ the target.
+- Reach percentage: reached / eligible denominator.
+- Estimated expectancy: `P(reach target) × target − (1 − P(reach target)) × 1R`.
+
+This is explicitly described as an optimistic upper-bound guide. It assumes a target-reaching trade hit target before stop and assumes every other trade lost exactly 1R. It is not a realized-execution backtest.
+
+## 6. Execution and behavior (rows 37–68)
+
+KPI block includes average rule adherence, plan-followed share, day win rate, maximum/current win/loss streaks, days/weeks traded, average and maximum trades per day/week, overtrading counts, best/worst day, mistake-tag share, full-evidence share, veto count, and Backtest/Forward-test counts.
+
+Alert text combines:
+- Days above `MaxDay`.
+- Weeks above `MaxWeek`.
+- Current losing streak at or above `StreakAlert`.
+- Any trade with a veto present.
+- Average adherence below `AdhTarget`.
+
+Subtables:
+- Plan followed vs. not followed: counts, win rate, net/average P/L, average R, profit factor, average adherence, low-sample flag.
+- Adherence bands: 100%, 75–99%, 50–74%, 25–49%, and below 25%; same performance measures.
+- Cost of mistakes: each configured Settings tag, same performance measures.
+
+## 7. Setup and context breakdowns (rows 70–134)
+
+- Playbook rows 73–82: ten workbook slots; trade count, win rate, net P/L, average P/L, average R, profit factor, adherence, and playbook verdict.
+- Phase rows 86–87: Backtest and Forward test.
+- Status rows 91–92: Taken and Missed, using normalized status (blank becomes Taken).
+- Instrument rows 96–110: ten slots sourced from Settings symbol list.
+- Direction rows 114–115: Long and Short.
+- Concept contribution rows 119–134: exactly 16 concept slots. For each concept, compare present vs. not-TRUE populations: counts, win rates, average R, and difference in average R. The label includes the concept role and low-sample warning if either side is below `MinBreak`.
+
+Concept contribution is observational. The “without” group uses `<>TRUE`, which includes FALSE and blank checkbox values; it must not be described as a causal effect.
+
+## 8. Time and session analysis (rows 136–179)
+
+- Session/killzone rows 139–142 use the four configured Settings session names and entry-hour classification.
+- Day-of-week rows 146–152 use Monday=1 through Sunday=7.
+- Entry-hour rows 156–179 cover all 24 hours.
+- Each table reports trade count, win rate, net P/L, average P/L, average R, profit factor, average adherence, and low-sample flag.
+- Time analysis uses valid, filtered rows with a numeric entry time; missing time is a warning/analysis omission, not general invalidity.
+
+## 9. Dashboard charts
+
+Eight charts are embedded:
+1. Equity curve: Trade Log chart X (CB) vs chart equity (CC).
+2. Drawdown percentage: chart X (CB) vs chart DD% (CD).
+3. Net P/L by playbook: Dashboard G73:G82 vs B73:B82.
+4. Net P/L by instrument: G96:G105 vs B96:B105.
+5. Net P/L by session: G139:G142 vs B139:B142.
+6. Net P/L by weekday: G146:G152 vs B146:B152.
+7. Net P/L by entry hour: G156:G179 vs B156:B179.
+8. Average R by entry hour: I156:I179 vs B156:B179.
+
+## 10. Data validation audit
+
+The source reader exposed 13 validation groups:
+
+| Sheet | Range | Type / allowed values | Meaning |
+|---|---|---|---|
+| Dashboard | L4 | List: `All setups,Taken,Missed` | Status filter |
+| Dashboard | J4 | List: `All phases,Backtest,Forward test` | Phase filter |
+| Dashboard | F4, H4 | Date, minimum serial 36526 (2000-01-01) | Optional date bounds |
+| Playbooks | B6:B15 | Custom: `COUNTIF($B$6:$B$15,B6)=1` | Unique playbook names |
+| Playbooks | E4:T4 | List: `Required,Any of,Tag,Veto` | Role assignment for 16 concepts |
+| Trade Log | B6:B1005 | Date, minimum serial 36526 | Trade date |
+| Trade Log | C6:C1005 | Time, 0 to 0.99999 | Entry time |
+| Trade Log | E6:E1005 | List: `Long,Short` | Direction |
+| Trade Log | G6:G1005 | List: `Backtest,Forward test` | Phase |
+| Trade Log | H6:H1005 | List: `Taken,Missed` | Execution status |
+| Trade Log | I6:M1005 and O6 | Decimal, minimum 0 | Entry, stop, exit, size, fees/slippage, and first MAE/MFE field per exact range |
+| Trade Log | N6:N1005 and O7:O1005 | Decimal, minimum 0 | Remaining MAE/MFE numeric inputs |
+| Settings | C6 | List: `R only,Currency P/L` | P/L mode |
+
+The two Trade Log decimal validations overlap at O6: the first range includes O6, and the second range begins N6 and includes O7:O1005. Preserve the effective numeric non-negative requirement for all applicable price/size/fee/MAE/MFE inputs, but confirm exact cell-to-field mapping before implementing.
+
+Concept checkbox cells W:AL are boolean checkboxes in the workbook's UI; they are not represented by a standard list validation in the exposed validation collection. The application should model them as explicit booleans.
+
+## 11. Conditional formatting audit
+
+The reader exposed 41 conditional-formatting ranges: 33 Dashboard, 3 Playbooks, and 5 Trade Log.
+
+### Dashboard (33 ranges)
+- Positive/negative number coloring for net P/L, expectancy, average P/L, drawdown, and performance table P/L/R columns.
+- Profit factor coloring around 1.0.
+- Adherence coloring against `AdhTarget`.
+- Recovery-factor coloring for positive/negative outcomes.
+- Concept-contribution coloring for positive/negative differences.
+- Playbook verdict text coloring for “Positive edge”, “Positive, not yet significant”, “No edge”, and “Too early”.
+- Low-sample flags are text-driven in the table formulas; the CF rules emphasize verdict and metric states rather than calculating sample reliability independently.
+
+### Playbooks (3 ranges)
+- Role cells E4:T4 color by Required, Any of, and Veto role.
+- Selected concept cells E6:T15 receive selected-state formatting.
+- Verdict cells AH6:AH15 color by verdict prefix (positive significant, positive not significant, no edge, too early).
+
+### Trade Log (5 ranges)
+- Input row A:V highlights when a populated trade ID has Valid?=0.
+- Data check AN highlights errors, warnings, and OK with distinct states.
+- Rule adherence AR highlights values below `AdhTarget`.
+- Veto count AS highlights values above zero.
+- Result BD colors Win and Loss states.
+
+Differential-style colors inspected include green (`FF1E7B4F`), red (`FFB3261E`), amber (`FFB26A00`), pale yellow (`FFFFF0C2`), pale red (`FFF6C9C5`), pale green (`FFD5EFE0`), pale teal (`FFCDEBEC`), pale blue (`CFE0F5`/`CDEBD9` family), and neutral grey. The app should reproduce the semantic states and the approved UI design system; exact Excel cell colors need not be copied blindly if they conflict with the owner's approved web design.
+
+## 12. Formula and wording quirks requiring owner disposition
+
+1. **Dashboard t-stat small-sample behavior:** Dashboard J15 returns numeric 0 when fewer than two included trades or standard deviation is zero. Playbooks AG returns blank below three trades or when sample variance is zero. The Guide says t-stat needs about 30+ trades to mean much. These are not identical display rules. Do not silently normalize them.
+2. **Statistical wording:** Dashboard B11 says the edge is “statistically distinguishable from luck” when `ABS(t) >= 2`, while the Guide calls this a common rule of thumb and says it needs roughly 30+ trades to mean much. A t-stat threshold alone is not a formal proof that an edge is real or “unlikely to be pure luck.” Preserve the threshold as workbook behavior, but the web UI wording needs owner disposition to avoid overstating statistical certainty.
+3. **MAXIFS/MINIFS compatibility:** M13 and J14 contain `_xlfn.MAXIFS` and `_xlfn.MINIFS` markers in the file as read. Verify their behavior in supported spreadsheet/compatibility tooling if the workbook is used as a reference calculator. The app implementation can compute max/min directly from the included dataset, but must match intended semantics.
+4. **“First” temporal claims:** G23 is a ratio of losing trades with MFE ≥1R among losers with recorded MFE; it does not prove the MFE occurred before the stop. Dashboard label says “reached ≥1R first.” This is not inferable from high/low excursion alone.
+5. **Target test optimism:** The workbook explicitly warns that MFE does not prove a target was hit before a stop. Keep the result labeled as an upper-bound estimate, not realized expectancy.
+6. **Date/time semantics:** Session hours are in the user's logged time zone. Workbook has date-only trade date and separate entry time; preserve both rather than converting the date through UTC.
+
+## 13. Verification limitations and next tests
+
+- Structural inspection and formula transcription were performed on the actual source file.
+- No workbook formulas were recalculated by Excel or LibreOffice in this audit.
+- No application reference implementation or calculation parity tests exist yet.
+- openpyxl warnings about unsupported Excel validation/conditional-formatting extensions were observed; source workbook was not saved, so it was not modified by the audit.
+- Next engineering task is to turn each formula family into explicit calculation specifications and independent test vectors, including zero-trade, zero-loss, BE, missing MAE/MFE, blank status, all filter combinations, and trade-order edge cases.
