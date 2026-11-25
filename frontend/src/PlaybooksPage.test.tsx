@@ -1,6 +1,29 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { readFileSync } from "node:fs";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import PlaybooksPage from "./PlaybooksPage";
+
+const stylesheet = readFileSync(new URL("./styles.css", import.meta.url), "utf8");
+
+function cssToken(selector: string, token: string): string {
+  const block = stylesheet.match(new RegExp(`${selector}\\s*\\{([^}]*)\\}`))?.[1];
+  const value = block?.match(new RegExp(`${token}:\\s*(#[\\da-fA-F]{6})`))?.[1];
+  if (!value) throw new Error(`Missing CSS token ${token} in ${selector}`);
+  return value;
+}
+
+function relativeLuminance(hex: string): number {
+  const channels = [1, 3, 5].map((offset) => {
+    const value = Number.parseInt(hex.slice(offset, offset + 2), 16) / 255;
+    return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * channels[0] + 0.7152 * channels[1] + 0.0722 * channels[2];
+}
+
+function contrastRatio(foreground: string, background: string): number {
+  const values = [relativeLuminance(foreground), relativeLuminance(background)].sort((a, b) => b - a);
+  return (values[0] + 0.05) / (values[1] + 0.05);
+}
 
 const initialConcepts = [
   { id: "C01", name: "Concept One", role: "REQUIRED" as const, display_order: 1, is_archived: false },
@@ -61,6 +84,31 @@ describe("PlaybooksPage", () => {
 
   afterEach(() => {
     vi.unstubAllGlobals();
+  });
+
+  it("keeps theme text, accent, and focus tokens above WCAG contrast thresholds", () => {
+    const themes = [
+      { selector: ":root", backgrounds: ["#ffffff", "#f4f5f6"] },
+      { selector: ".theme-dark", backgrounds: ["#22262b"] },
+    ];
+
+    for (const theme of themes) {
+      for (const token of ["--muted", "--subtle", "--danger", "--code"]) {
+        const foreground = cssToken(theme.selector, token);
+        for (const background of theme.backgrounds) {
+          expect(contrastRatio(foreground, background), `${theme.selector} ${token} on ${background}`)
+            .toBeGreaterThanOrEqual(4.5);
+        }
+      }
+
+      for (const token of ["--focus-ring", "--accent"]) {
+        const indicator = cssToken(theme.selector, token);
+        for (const background of theme.backgrounds) {
+          expect(contrastRatio(indicator, background), `${theme.selector} ${token} on ${background}`)
+            .toBeGreaterThanOrEqual(3);
+        }
+      }
+    }
   });
 
   it("loads the baseline catalog and presents distinct management tabs", async () => {
