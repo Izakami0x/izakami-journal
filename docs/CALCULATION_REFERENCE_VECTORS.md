@@ -133,7 +133,7 @@ Use the V-PL-01 price path twice:
 - At assumed risk 200: R = 2; net P/L = 400.
 - At assumed risk 500: R = 2; net P/L = 1,000.
 
-Expected: R is unchanged; currency P/L scales linearly with assumed risk.
+Expected: R is unchanged; monetary P/L scales linearly with assumed risk in R-only mode.
 
 ## 3. Excursion and target vectors
 
@@ -160,9 +160,9 @@ Expected:
 Four valid trades have MFE (R): 2.4, 1.2, 2.1, 0.5. Test target = 2R.
 
 Expected:
-- 3 of 4 trades reached at least 2R MFE.
-- Estimated hit probability = 0.75.
-- Workbook target-test value = 0.75 × 2 − (1 − 0.75) × 1 = 1.25R.
+- 2 of 4 trades reached at least 2R MFE (2.4R and 2.1R).
+- Estimated hit probability = 0.5.
+- Workbook target-test value = 0.5 × 2 − (1 − 0.5) × 1 = 0.5R.
 
 Interpretation constraint: this is an optimistic MFE-based estimate. It does not prove the target was reached before the stop.
 
