@@ -349,3 +349,12 @@ The workbook's formulas and display quirks remain authoritative. Any proposed co
 ## 10. Test execution status
 
 These vectors are authored specifications, not executed tests. No production calculation module or automated test harness exists yet. Mark each vector as implemented and passing only after a test runs against the production domain engine and its result is recorded in `TEST_RESULTS.md`.
+
+
+## 11. Additional workbook wording mismatch — excursion order (Q-010)
+
+The Dashboard's G23/J23 formulas measure excursion thresholds, not sequence:
+- Losing trades with recorded MFE: share whose MFE reached ≥1R.
+- Winning trades with recorded MAE: share whose MAE reached ≥0.5R.
+
+They do not establish whether the excursion happened before stop/exit or target. Recommended presentation preserves both numeric formulas and removes the unsupported word “first” and “before reversing.” This is awaiting owner disposition; do not change formula behavior or final labels until approved.
