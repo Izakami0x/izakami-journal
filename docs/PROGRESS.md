@@ -450,3 +450,20 @@ Every meaningful action must be recorded here. Entries describe observed work an
 
 ### Verification
 - Documentation-only decision update; no application code or automated tests were run.
+
+
+## 2026-11-25 — Passwordless backup container and recovery proposal (Q-014)
+
+### Proposal prepared
+- Created `docs/BACKUP_CONTAINER_AND_RECOVERY.md` for owner review.
+- Recommended a single uncompressed UTF-8 JSON `.izj` file, canonical JSON checksum (SHA-256) over the envelope excluding the integrity object, and separate format/schema versioning.
+- Specified strict parse, checksum, schema migration, structural/semantic validation, count reconciliation, and preview before any destination writes.
+- Recommended Full Restore use a verified SQLite online-backup snapshot followed by replacement of application rows in one SQLite transaction, rather than swapping the live database file.
+- Proposed safety copies under the private application-data directory, SQLite integrity/foreign-key/schema/count verification, retention of the 10 most recent verified automatic pre-restore copies, and explicit recovery without silently initializing an empty journal.
+- Proposed defensive defaults: 100 MiB maximum file size and JSON nesting depth 64, subject to realistic-volume testing.
+- Explicitly retained D-023: backups are unencrypted/passwordless; checksums detect accidental corruption only and do not authenticate or conceal content.
+
+### Status and approval boundary
+- Q-014 is pending owner approval. These are recommendations, not approved implementation rules.
+- No application code, schema, or automated tests were changed or run.
+- No supported operating-system assumption was added.
