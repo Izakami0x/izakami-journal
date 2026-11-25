@@ -66,7 +66,8 @@ Do not start a later phase while a dependency in an earlier phase is unresolved.
 
 ### D-025 implementation requirements
 
-- [ ] Implement concepts and playbooks as unbounded collections with immutable IDs (baseline IDs retained where present; UUIDs for new entities).
+- [x] Add the initial Concepts/Playbooks persistence schema with stable baseline IDs and UUID-compatible string primary keys; seed the verified baseline without creating blank PB02–PB10 records.
+- [ ] Complete unbounded collection behavior end to end: validate UUID creation and immutable IDs; remove fixed 16/10 assumptions from validation, forms, selection controls, analytics, dashboard tables, and import/export.
 - [ ] Remove fixed 16/10 assumptions from schema, validation, forms, selection controls, analytics, dashboard tables, and import/export.
 - [ ] Ensure new concepts are selectable by trades and playbooks, and new playbooks are selectable by trades.
 - [ ] Ensure concept contribution and playbook performance outputs dynamically include all entities.
@@ -269,6 +270,10 @@ The owner clarified that **Windows 10 is the primary development and release tar
 - [x] Inspect the authoritative workbook cells: all 16 Concept names/roles and PB01's full definition/selected Concept flags are verified. PB02–PB10 are blank placeholders and are not seed records. Record the PB01 written-rule/checkbox inconsistency (m15 CHoCH is mentioned in written rules while C10 is unchecked); preserve both facts. Seed implementation may proceed.
 - [x] Add the real Alembic revision `0002_concepts_playbooks`, Concept/Playbook models, source-faithful idempotent baseline seeding, and read-only catalog endpoints. Preserve existing Settings rows and do not create Trade records.
 - [x] Verify baseline seed, exact PB01 selected/unselected Concept flags, idempotence, preservation of user edits, and absence of Trade tables/records in CI run [45587377125](https://github.com/Izakami0x/izakami-journal/actions/runs/45587377125).
-- [ ] Implement Concept/Playbook create/edit/archive API and production management UI; enforce D-026 archive-only lifecycle and dynamic selection/reference behavior. Add large-collection and regression tests.
+- [ ] Implement Concept/Playbook create/edit APIs and validation.
+- [ ] Implement D-026 archive/restore behavior and historical-reference handling.
+- [ ] Build the production Concept and Playbook management UI.
+- [ ] Implement dynamic Trade selection/references and unbounded collection behavior across dependent views and import/export.
+- [ ] Add API, persistence, archive, large-collection, and browser regression tests.
 
 
