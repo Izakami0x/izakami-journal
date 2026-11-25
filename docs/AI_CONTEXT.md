@@ -160,13 +160,13 @@ The owner has explicitly approved a main-computer-only application:
 - Both modes must validate integrity and schema version, run transactionally, report what happened, and leave the destination unchanged if validation or import fails.
 - **Approved merge identity:** every journal record has a stable UUID. Preserve the UUID in every export/import; use it as the primary identity, not mutable trade fields.
 - **Approved duplicate behavior:** same UUID with equivalent record content is already present and must not create a duplicate. The exact field-level equivalence/canonicalization rules still need specification.
-- **Approved conflict behavior:** same UUID with different content requires asking the owner which version to keep. Never silently overwrite either version. The conflict-resolution UI and whether the owner may cancel the merge still need design; cancellation must not leave a partial import.
+- **Approved conflict behavior:** same UUID with different content requires asking the owner which version to keep. Never silently overwrite either version. The owner also approved cancelling the entire merge if any conflict remains unresolved; no partial writes are allowed.
 - **Approved deletion behavior:** during merge, a record missing from the import file is retained on the destination. Absence is not a delete command; do not propagate deletions or infer tombstones. Records with different UUIDs remain distinct even if their trade details appear similar.
 - **Important distinction:** full restore is still an explicit replacement of the destination after preview/confirmation and safety protection. The merge keep-deletion rule does not prevent a confirmed full restore from replacing destination-only records.
-- The exact content-equivalence rules, conflict-resolution UI, and safety-backup/recovery mechanics remain to be designed. Do not invent silent overwrite behavior.
+- Exact content-equivalence rules, detailed conflict comparison UI, and safety-backup/recovery mechanics remain to be designed. Do not invent silent overwrite behavior.
 - Do not claim local storage is automatically encrypted or immune to malware or other operating-system users.
 
-The exact database, encryption-at-rest approach, portable file format, schema-version migration, merge identity/conflict rules, and packaging remain architecture decisions. Manual portability and both import modes (full restore and merge) are approved; their implementation is not yet built.
+The database (SQLite), stack, local data-protection baseline, and encrypted .izj backup direction are approved in `ARCHITECTURE.md` and D-013–D-017. Exact cryptographic parameters/library, schema migration behavior, content-equivalence rules, recovery mechanics, and OS packaging remain open. Manual portability and both import modes (full restore and merge) are approved; their implementation is not yet built.
 
 ## 10. Engineering rules
 
@@ -227,7 +227,7 @@ Never restart from scratch, change the stack, redesign approved UI, or expand sc
 - Approved import behavior: UUID identity; ask on same-UUID content conflict; cancel the entire merge if any conflict remains unresolved; retain destination-only records; full restore replaces only after preview/confirmation and a verified safety backup.
 - Approved initial state is a clean, empty journal. Do not automatically migrate workbook sample/partial rows.
 - Supported operating systems and packaging/installer target remain undecided.
-- Detailed Dashboard formula/filter mapping and the remaining workbook validation/formatting audit are still outstanding.
+- Dashboard formula/filter mapping, exposed validation-list inventory, conditional-formatting inventory, and chart inventory are documented in `WORKBOOK_DASHBOARD_AUDIT.md`. Independent formula parity tests, formula-quirk owner decisions, and exact date/time/decimal specifications remain outstanding.
 - No production feature is complete at this stage.
 
 ## 14. Definition of done
