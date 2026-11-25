@@ -8,8 +8,8 @@
 | 01 | Product specification and documentation | Complete | Workbook formulas, filters, validations, design audit, and scope documented |
 | 02 | Architecture and data design | Complete | Stack, persistence, domain boundaries, deployment, security, and schema approved |
 | 03 | Application foundation | Complete | Reproducible setup, app shell, lint/type checks, test runner, CI/build baseline |
-| 04 | Settings | In progress | All workbook settings and lists configurable, persisted, validated, and tested |
-| 05 | Playbooks and concepts | Not started | Unbounded Concepts and Playbooks; stable IDs, editable roles/fields, dynamic references, and complete performance outputs verified |
+| 04 | Settings | Complete | All workbook settings and lists configurable, persisted, validated, and tested |
+| 05 | Playbooks and concepts | In progress | Unbounded Concepts and Playbooks; stable IDs, editable roles/fields, archive lifecycle, and dynamic references verified. Performance outputs are calculated and verified in Phase 07 |
 | 06 | Trade journal and validation | Not started | Workbook input fields, concept marking, status semantics, exclusions, warnings, and evidence links verified |
 | 07 | Calculation engine | Not started | R-only and Currency P/L modes plus all derived metrics pass reference test vectors |
 | 08 | Dashboard and analytics | Not started | All workbook dashboard sections, filters, and intentional filter exceptions match source |
@@ -179,10 +179,15 @@ This is repository maintenance after Phase 03 closure. It does not reopen Phase 
 - [x] Implement and test the production Settings UI against the API, including browser reload persistence.
 - [x] Add independent-process restart/reopen coverage for the complete persisted Settings document.
 - [x] Verify current Alembic-head reapplication preserves populated Settings and the initial migration preserves pre-existing SQLite data.
-- [ ] Add a true version-to-version migration-upgrade regression when a second real schema revision is introduced; the current migration graph contains only `0001_settings`.
-- [ ] Complete any remaining Settings-specific correctness gates before closing Phase 04. Platform packaging/compatibility is tracked as a separate release gate; Windows 10 is the primary target, while Windows 11 and Arch Linux are secondary.
+- [x] Verify initial migration against a clean database and a pre-existing SQLite file; verify populated Settings survive current-head reapplication and independent-process restart/reopen.
+- [ ] Add a true version-to-version migration-upgrade regression with the next real schema revision. This is a conditional future migration gate, not a missing Settings feature; do not add an artificial no-op revision.
+- [x] Confirm every workbook-defined Settings input/list is configurable through the production UI/API, persisted in SQLite, domain-validated, and covered by backend/frontend tests.
+- [x] Verify Settings survive browser reload and independent application-process restart/reopen.
+- [x] Verify initialization/current-head migration does not reset existing data and the initial migration preserves unrelated pre-existing SQLite data.
+- [x] Verify Windows 10 development workflow and loopback serving from the owner's native Windows 10 environment; native packaged release remains a separate release gate.
+- [x] Keep the true version-to-version migration regression conditional on the next real schema revision; no earlier application schema exists.
 
-Phase 04 remains in progress. This slice does not implement Concepts, Playbooks, trade records, calculations, import/export, backup/recovery, or release packaging.
+**Phase 04 exit decision:** Complete. All Settings-specific exit criteria are evidenced. Windows 10 packaging and broader OS compatibility remain separate release work. This phase does not implement Concepts, Playbooks, trade records, calculations, import/export, or backup/recovery.
 
 
 ### Phase 04 Settings UI — 2026-11-25
@@ -254,3 +259,13 @@ The reported local toolchain was Python 3.15.2, Node.js 26.13.1, and npm 11.20.0
 ### Platform priority clarification — 2026-11-25
 
 The owner clarified that **Windows 10 is the primary development and release target**. Linux is not the primary platform; Arch Linux and Windows 11 remain secondary targets for now. This supersedes the earlier same-day D-028 priority ordering. Prioritize Windows 10 implementation and release validation. Keep the Windows 10 end-of-support warning explicit. Platform packaging is a release gate and must not be used as an unrelated blocker for closing the Settings feature phase.
+
+
+### Phase 04 exit and Phase 05 start — 2026-11-25
+
+- [x] Close Phase 04 Settings against its written exit criterion. Evidence is summarized in `docs/PHASE_04_EXIT_AUDIT.md` and the dated test entries in `docs/TEST_RESULTS.md`.
+- [x] Begin Phase 05 (Concepts and Playbooks) with a source-data and initialization audit before adding schema or seed data.
+- [ ] Resolve the baseline configuration initialization rule: confirm whether first-run setup should seed workbook baseline Concepts C01–C16 and the prefilled PB01 (and any other baseline Playbooks) while leaving the trade journal empty. D-017 prohibits sample trade rows; it does not yet unambiguously settle whether baseline configuration should be seeded.
+- [ ] Recover/verify exact baseline Concept names and complete PB01–PB10 fields from the source workbook; do not invent missing baseline values from the abbreviated mapping document.
+- [ ] Implement the next real Alembic revision for Concept/Playbook persistence only after the baseline source and initialization rule are verified. Include archive-only lifecycle behavior from D-026 and preserve Settings rows.
+
