@@ -93,3 +93,8 @@ For each run, `TEST_RESULTS.md` must record:
 - Known limitations.
 
 A test not run is **Not Run**, not Passed.
+
+
+## 7. Calculation reference source
+
+Use [CALCULATION_REFERENCE_VECTORS.md](CALCULATION_REFERENCE_VECTORS.md) as the independent expected-value source for the first domain-engine test suite. Keep expected values literal and hand-derived; do not compute expected values by calling production calculation functions. Preserve each vector ID in test names and regression reports. The vectors are specifications only until executed against the implemented engine.
