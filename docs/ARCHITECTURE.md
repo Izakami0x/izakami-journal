@@ -143,7 +143,8 @@ The import pipeline parses and validates the complete file before opening a writ
 - Same UUID and different canonical content: show a side-by-side field-level comparison and require an explicit choice of destination or imported version.
 - Cancel at any unresolved conflict: cancel the entire merge, with no partial writes. The owner explicitly approved this behavior.
 - Multiple entries with the same UUID inside one import: proposed handling is to reject the file as ambiguous unless all entries are canonically equivalent, in which case collapse to one and report it. This exact malformed-file policy remains to be finalized.
-- Canonical comparison includes persisted user-authored fields and stable relationships, but excludes derived metrics, validation messages, export timestamps, and regenerated metadata. Normalize dates, decimal representations, absent/null optional fields, and collection ordering under a written schema contract.
+- The proposed field-by-field trade comparison and normalization rules are documented in `IMPORT_EXPORT_CANONICALIZATION.md` (Q-012); they are not approved yet. The proposal excludes derived metrics, validation messages, export timestamps, and regenerated metadata, and defines Decimal/date/null/text/status/relationship normalization.
+- Configuration merge semantics for settings, concepts, playbooks, multipliers, and editable lists remain separate and unresolved; do not silently replace destination configuration during Merge.
 - Full restore is replacement, not merge. Preview counts and destination impact; require deliberate confirmation; make a verified safety backup first.
 
 ### 9.7 Packaging and runtime recommendation
@@ -161,8 +162,8 @@ Package the frontend as static assets and run the Python service locally. Provid
 
 1. Confirm supported operating system(s) and packaging expectations. Owner is undecided; do not assume Windows, Linux, or cross-platform support until clarified.
 2. Finalize the encryption library, parameters, backup container encoding, password UX, and recovery warnings through technical review.
-3. Define exact canonical field comparison, including date/decimal/null normalization and stable relationship ordering.
-4. Finalize behavior for internally inconsistent duplicate UUIDs inside one import file.
+3. Obtain owner approval for trade-record canonicalization proposal Q-012 in `IMPORT_EXPORT_CANONICALIZATION.md`; separately define configuration merge semantics.
+4. Finalize malformed duplicate-UUID behavior under Q-012 (equivalent duplicates collapse; conflicting duplicates are proposed to reject the entire import).
 5. Specify and test safety-backup storage, verification, retention, and recovery.
 6. Date/time and decimal/rounding specifications are approved in D-020; finish independent calculation parity tests, verify the two MAXIFS/MINIFS compatibility cases at the application-semantics level, and select a charting library constrained to workbook outputs.
 7. Initial journal state: approved clean/empty journal. Do not automatically migrate workbook sample rows or existing trade records.
