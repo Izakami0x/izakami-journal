@@ -119,9 +119,9 @@ These differences are intentional compatibility requirements unless the owner la
 
 ## 11. Independent reference vectors
 
-The hand-calculable fixtures and expected values are specified in [Calculation Reference Vectors](CALCULATION_REFERENCE_VECTORS.md). These are specifications, not executed tests. The Python Decimal engine must be tested against the literal expected outputs before formula parity can be claimed. The vector document also records unresolved precision, rounding, date/time, and fee-input policies that block implementation.
+The hand-calculable fixtures and expected values are specified in [Calculation Reference Vectors](CALCULATION_REFERENCE_VECTORS.md). These are specifications, not executed tests. The Python Decimal engine must be tested against the literal expected outputs before formula parity can be claimed. The vector document records independent expected values; the approved Decimal/date/time implementation policy is now D-020 in `DECIMAL_DATE_TIME_POLICY.md`.
 
 
-## 12. Decimal, rounding, and date/time source audit
+## 12. Approved Decimal, rounding, and date/time policy (D-020)
 
-See [DECIMAL_DATE_TIME_POLICY.md](DECIMAL_DATE_TIME_POLICY.md) for the workbook's exact input validations, display formats, fee and size rules, date-only/time-of-day semantics, and a proposed Decimal/local-time application policy. The proposal is tracked as Q-011 and must not be treated as approved until the owner confirms it.
+The owner approved the complete policy in [DECIMAL_DATE_TIME_POLICY.md](DECIMAL_DATE_TIME_POLICY.md) on 2026-11-25. Parse and persist financial values losslessly as Decimal-derived canonical decimal values; never use binary floating point for domain calculations or API numeric inputs. Do not round intermediate calculations. Apply `ROUND_HALF_UP` only to presentation using workbook-equivalent field precision: prices/excursions 2–5 decimals, size 2–4, fees 2, monetary P/L/risk 2, and R 2. Negative fees are invalid; zero is allowed. Currency mode requires size > 0; R-only mode does not. Trade date is date-only ISO and strictly later than 2000-01-01; entry time is a separate local wall-clock value, not UTC-converted. API decimals are JSON strings. See the policy document for boundary tests and remaining display-format audit work.
