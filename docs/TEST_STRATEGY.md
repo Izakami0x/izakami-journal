@@ -143,3 +143,15 @@ Use `IMPORT_EXPORT_CONFIGURATION_MERGE.md` as the normative configuration reconc
 - Full restore remains a distinct replacement workflow requiring preview, explicit confirmation, and a verified safety backup.
 
 D-022 is approved, but do not claim implementation compliance until the schema-level open details are resolved and these tests have been executed.
+
+
+## 12. Unencrypted backup integrity tests (D-023)
+
+- Export and import require no password and never prompt for one.
+- Exported `.izj` payload is unencrypted; tests must not imply confidentiality.
+- Valid checksum and supported schema allow the file to proceed to full structural and semantic validation.
+- Modified/truncated payload with stale checksum is rejected before any database writes.
+- A checksum that has been recomputed over modified content does not establish authenticity; semantic validation and explicit preview still apply.
+- Malformed, oversized, unsupported-newer-schema, and internally inconsistent files are rejected before writes.
+- User-facing export/import surfaces clearly state that backup contents are readable by anyone who obtains the file.
+- Failed validation leaves the destination database unchanged.
