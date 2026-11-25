@@ -48,7 +48,7 @@ D-025 extends the workbook's fixed concept/playbook slot counts: users may add C
 9. Never overwrite the source workbook.
 10. No feature is complete without tests and recorded evidence.
 11. Keep documentation synchronized with implementation.
-12. The approved stack is React + TypeScript + Vite; Python + FastAPI; SQLite; SQLAlchemy 2 + Alembic. Runtime is local and loopback-only; supported OS and packaging remain undecided.
+12. The approved stack is React + TypeScript + Vite; Python + FastAPI; SQLite; SQLAlchemy 2 + Alembic. Runtime is local and loopback-only. Supported OS targets and archive/runtime/update policy are approved by D-028 through D-030; implementation and platform verification remain pending.
 
 ## 6. Change control
 
