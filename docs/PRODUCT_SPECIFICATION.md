@@ -91,6 +91,6 @@ Correct all workbook mismatches before production. Do not carry over synthetic d
 
 The workbook specifies evidence hyperlink fields. The prototype's pasted/dropped embedded-image storage is not automatically part of the product scope; persistent image attachments require explicit approval.
 
-## 6. Explicitly unresolved
+## 6. Remaining product and delivery decisions
 
-The workbook does not fully specify web architecture, authentication, hosting, backup strategy, import/export behavior, or concurrent multi-device editing. These are architecture/product decisions to be recorded in `DECISIONS.md`, not silently assumed.
+The core local-first architecture, stack, backup/recovery format, import/merge behavior, Decimal/date-time rules, and unbounded Concepts/Playbooks model are approved. Remaining owner decisions include supported operating systems/packaging (Q-005), final UI-draft approvals (Q-002), and lifecycle behavior for removing Concepts and Playbooks (Q-016). Chart-library selection is an implementation choice constrained to the workbook's eight existing charts; it must not introduce new metrics or data sources.
