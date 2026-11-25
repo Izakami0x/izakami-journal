@@ -469,3 +469,19 @@ Tested commit: `19cccbe2d661b13f5a317a2c21f887feab405636`; CI run [45564187897](
 - Evidence is from Ubuntu 24.04 CI only. Arch Linux, Windows 11, and Windows 10 data-directory/permission behavior remains pending.
 
 Phase 04 remains in progress. Continue to work only on `sakai-rihito`; never merge, rebase, force-push, rewrite history, or modify `main`.
+
+
+## 29. Phase 04 platform-specific data-directory verification — 2026-11-25
+
+Tested commit: `9f3d3b8911198e3e27fa0d937f1a72bda5684478`; CI run [45566491471](https://github.com/Izakami0x/izakami-journal/actions/runs/45566491471) passed all four jobs.
+
+- Added platform-path tests for override, Linux XDG/default locations, Windows LOCALAPPDATA, and missing LOCALAPPDATA.
+- POSIX tests verify directory mode 0700 and database mode 0600 after startup.
+- Ubuntu 24.04: Ruff passed, pytest 19 passed.
+- Arch Linux userspace container: Ruff passed, pytest 19 passed. This is container evidence on an Ubuntu runner, not a native Arch host.
+- Windows Server 2022 runner: Ruff passed, pytest 18 passed and 1 POSIX-only test skipped. PowerShell ACL inspection confirmed no broad-principal write ACE for Everyone, Authenticated Users, or BUILTIN\Users.
+- Frontend regression job passed: ESLint, TypeScript, Vitest 7, Vite build, npm audit (0 vulnerabilities), Playwright 2.
+- Aligned Windows data folder with the release plan: `%LOCALAPPDATA%\IzakamiJournal`.
+- Native Arch Linux, Windows 11, and Windows 10 desktop verification remains pending. No packaged archives or launchers were tested.
+
+Phase 04 remains in progress. Never treat container/Server runner results as native desktop compatibility. Continue only on `sakai-rihito`; never merge, rebase, force-push, rewrite history, or modify `main`.
