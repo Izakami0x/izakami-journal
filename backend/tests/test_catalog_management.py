@@ -1,5 +1,6 @@
 # ruff: noqa: I001
-from uuid import UUID
+from datetime import UTC, datetime
+from uuid import UUID, uuid4
 
 import pytest
 from fastapi.testclient import TestClient
@@ -264,3 +265,77 @@ def test_playbook_reorder_supports_all_records_without_fixed_limit(client):
     assert client.put(
         "/api/playbooks/order", json={"ordered_ids": ["PB01", "unknown"]}
     ).status_code == 422
+
+
+def test_new_concept_is_selectable_in_a_new_playbook(client):
+    created_concept = client.post(
+        "/api/concepts", json={"name": "Owner-defined concept", "role": "ANY_OF"}
+    )
+    assert created_concept.status_code == 201
+    concept_id = created_concept.json()["id"]
+
+    created_playbook = client.post(
+        "/api/playbooks",
+        json={"name": "Uses new concept", "selected_concept_ids": [concept_id]},
+    )
+
+    assert created_playbook.status_code == 201
+    assert created_playbook.json()["selected_concept_ids"] == [concept_id]
+
+
+def test_catalog_reads_and_reordering_support_large_collections_without_a_product_cap(
+    catalog_engine, client
+):
+    now = datetime.now(UTC).isoformat()
+    extra_concepts = [
+        Concept(
+            id=str(uuid4()),
+            name=f"Additional concept {index}",
+            role="TAG",
+            display_order=16 + index,
+            is_archived=False,
+            created_at=now,
+            updated_at=now,
+        )
+        for index in range(1, 151)
+    ]
+    extra_playbooks = [
+        Playbook(
+            id=str(uuid4()),
+            name=f"Additional playbook {index}",
+            thesis="",
+            instruments_timeframes="",
+            entry_trigger="",
+            stop_loss_rule="",
+            target_exit_rule="",
+            written_rules="",
+            invalidation="",
+            display_order=1 + index,
+            is_archived=False,
+            created_at=now,
+            updated_at=now,
+        )
+        for index in range(1, 151)
+    ]
+    with Session(catalog_engine) as db:
+        db.add_all(extra_concepts)
+        db.add_all(extra_playbooks)
+        db.commit()
+
+    concepts = client.get("/api/concepts").json()
+    playbooks = client.get("/api/playbooks").json()
+    assert len(concepts) == 166
+    assert len(playbooks) == 151
+
+    reordered_concepts = client.put(
+        "/api/concepts/order",
+        json={"ordered_ids": [item["id"] for item in reversed(concepts)]},
+    )
+    reordered_playbooks = client.put(
+        "/api/playbooks/order",
+        json={"ordered_ids": [item["id"] for item in reversed(playbooks)]},
+    )
+    assert reordered_concepts.status_code == 200
+    assert len(reordered_concepts.json()) == 166
+    assert reordered_playbooks.status_code == 200
+    assert len(reordered_playbooks.json()) == 151
