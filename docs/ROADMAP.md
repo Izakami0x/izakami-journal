@@ -13,7 +13,7 @@
 | 06 | Trade journal and validation | Not started | Workbook input fields, concept marking, status semantics, exclusions, warnings, and evidence links verified |
 | 07 | Calculation engine | Not started | R-only and Currency P/L modes plus all derived metrics pass reference test vectors |
 | 08 | Dashboard and analytics | Not started | All workbook dashboard sections, filters, and intentional filter exceptions match source |
-| 09 | UI integration and refinement | Not started | Owner's UI draft faithfully implemented, responsive, accessible, and interaction-tested |
+| 09 | UI integration and refinement | Design direction approved; implementation not started | Approved visual foundation and refinements implemented, responsive, accessible, workbook-correct, and interaction-tested |
 | 10 | Full verification | Not started | Unit, integration, end-to-end, regression, edge-case, and manual test suites pass |
 | 11 | Production hardening | Not started | Security, persistence, recovery, performance, error handling, and deployment checks pass |
 | 12 | Release | Not started | Production build, deployment/runbook, release notes, known limitations, and sign-off complete |
@@ -47,7 +47,7 @@
 - [x] Resolve D-022 schema-level implementation gates through D-025: symbol normalization; editable/invariant attributes; session stable IDs; mistake-tag normalization. Owner explicitly approved unbounded Concepts and Playbooks; C01–C16 and PB01–PB10 are baseline IDs, not caps.
 - [x] Resolve Q-014: owner approved all 11 backup container/recovery recommendations as D-024; `BACKUP_CONTAINER_AND_RECOVERY.md` is normative.
 - [ ] Implement and test D-024: canonical `.izj` serialization/checksum, strict validation, verified safety copies, transactional Full Restore, retention, and recovery.
-- [ ] Resolve supported OS/installer target (Q-005), final UI-draft approvals (Q-002), spreadsheet-engine compatibility verification for the two `_xlfn` formulas, and independent calculation parity tests. Concept/Playbook lifecycle Q-016 is resolved by D-026.
+- [ ] Resolve supported OS/installer target (Q-005), spreadsheet-engine compatibility verification for the two `_xlfn` formulas, and independent calculation parity tests. Concept/Playbook lifecycle Q-016 is resolved by D-026; the owner-approved UI visual direction resolves the design-direction portion of Q-002, while final running-build visual review remains pending.
 - [ ] Implement and regression-test D-021 canonical trade comparison, duplicate UUID validation, conflict review, and all-or-nothing merge.
 - [ ] Begin application foundation only after Phase 00–02 exit criteria are evidenced; the physical schema is specified, while supported OS/packaging, UI approval, and independent formula verification remain open.
 
@@ -72,3 +72,11 @@ Do not start a later phase while a dependency in an earlier phase is unresolved.
 - [x] Obtain owner approval for Q-016 Concept/Playbook archive behavior (D-026).
 - [ ] Implement the `is_archived` lifecycle and regression tests before marking the feature complete.
 - [ ] Complete Phase 00–02 gates before creating the application foundation.
+
+
+### Owner-approved UI direction (2026-11-25)
+
+- [x] Owner approved Edge Ledger as the visual/information-architecture foundation, subject to the UI audit corrections and production refinements.
+- [x] Record Dashboard grouping/collapsible sections, Journal validation/editor refinements, separate Concept and Playbook management, categorized Settings, accessibility, and offline/local font requirements in `UI_PRODUCTION_SPECIFICATION.md`.
+- [ ] Implement the approved production UI after earlier phase gates are evidenced.
+- [ ] Review running production screens and complete responsive/accessibility/interaction tests; visual direction approval is not final implementation sign-off.
