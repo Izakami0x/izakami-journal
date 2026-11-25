@@ -119,3 +119,25 @@ Every meaningful action must be recorded here. Entries describe observed work an
 - Documentation-only change; no application code or import/export behavior has been implemented.
 - No automated tests were run because there is no application/test harness yet.
 - Repository fetch verification will be performed after the documentation commits.
+
+
+## 2026-11-25 — Initial technology architecture proposal documented
+
+### Proposal prepared
+- Re-read current AI context, architecture, decision register, roadmap, progress log, product specification, and conceptual schema before proceeding.
+- Recommended React + TypeScript + Vite frontend; Python + FastAPI local backend; SQLite persistence; SQLAlchemy 2/Alembic migrations; Decimal-based Python domain calculations; pytest and frontend/browser test tooling.
+- Recommended same-origin local serving with loopback-only binding, Host/Origin validation, CSRF protections, and no hosted account, cloud sync, telemetry, or third-party analytics.
+- Recommended a versioned .izj backup container with canonical JSON payload, integrity checks, and password-based authenticated encryption. Recommended OS full-disk encryption as the local database protection baseline, while explicitly documenting that SQLite is not encrypted by default.
+- Specified proposed transactional import behavior: stage and validate before writes; resolve conflicts before committing; cancel the whole merge if any conflict remains unresolved; reject internally inconsistent duplicate UUIDs; verify a pre-restore safety backup before full restore.
+- Compared browser-only IndexedDB, desktop wrappers, hosted databases, and heavier service architectures against the approved local-only constraints.
+- Kept all technology and operational recommendations marked as proposals, not owner-approved decisions.
+
+### Documentation updated
+- Expanded docs/ARCHITECTURE.md with the recommendation, rationale, alternatives, security model, data model constraints, backup proposal, and approval checklist.
+- Updated docs/DECISIONS.md to show proposed answers for Q-001, Q-003, and Q-005 without changing them to Approved.
+- Updated docs/ROADMAP.md: architecture/data design is now in progress; implementation remains blocked pending approval and remaining audits.
+
+### Verification and limitations
+- Retrieved current source documentation from the repository before editing.
+- Documentation-only proposal; no dependencies installed, application code written, database created, or tests run.
+- GitHub write and fetch verification are pending this documentation update.
