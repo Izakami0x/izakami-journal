@@ -56,7 +56,7 @@ def test_windows_uses_localappdata(monkeypatch, tmp_path):
 
     directory = database.get_data_directory()
 
-    assert directory == local_app_data / "Izakami Journal"
+    assert directory == local_app_data / "IzakamiJournal"
     assert directory.is_dir()
 
 
