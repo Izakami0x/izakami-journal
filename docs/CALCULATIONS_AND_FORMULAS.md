@@ -120,3 +120,8 @@ These differences are intentional compatibility requirements unless the owner la
 ## 11. Independent reference vectors
 
 The hand-calculable fixtures and expected values are specified in [Calculation Reference Vectors](CALCULATION_REFERENCE_VECTORS.md). These are specifications, not executed tests. The Python Decimal engine must be tested against the literal expected outputs before formula parity can be claimed. The vector document also records unresolved precision, rounding, date/time, and fee-input policies that block implementation.
+
+
+## 12. Decimal, rounding, and date/time source audit
+
+See [DECIMAL_DATE_TIME_POLICY.md](DECIMAL_DATE_TIME_POLICY.md) for the workbook's exact input validations, display formats, fee and size rules, date-only/time-of-day semantics, and a proposed Decimal/local-time application policy. The proposal is tracked as Q-011 and must not be treated as approved until the owner confirms it.
