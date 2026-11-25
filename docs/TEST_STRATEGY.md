@@ -185,3 +185,17 @@ D-024 is approved, but do not claim implementation compliance until the tests ar
 - Concept contribution analytics and playbook performance outputs include all configured entities, not only the workbook's original 16/10.
 - Merge accepts new entities, preserves destination-only entities, detects same-ID conflicts field by field, and remains all-or-nothing.
 - Exercise large collections for rendering, search, selection, query performance, export size, and backup validation. Any operational safeguards must not be represented as a user-facing entity-count cap.
+
+
+## 15. Physical SQLite schema regression gate
+
+- Build a new database from Alembic migrations and verify the complete schema, foreign keys, indexes, singleton Settings profile, four stable Session IDs, and workbook default configuration.
+- Apply every migration to a realistic populated database fixture; verify no trade values, UUIDs, concept/playbook references, evidence links, or sequence order are lost or silently rewritten.
+- Verify all financial fields and editable financial settings round-trip as canonical Decimal strings without binary floating-point conversion or precision loss.
+- Create more than 16 Concepts and more than 10 Playbooks; verify there is no schema or API count cap, and verify all dynamic references resolve.
+- Verify C01–C16 and PB01–PB10 baseline identities are preserved; newly created entities receive unique immutable UUIDs.
+- Verify Phase values are exactly Backtest / Forward test and Status values Taken / Missed, with blank status normalized to Taken.
+- Verify trade sequence is unique and stable; Merge appends new trades in imported order without changing existing destination order.
+- Verify foreign-key enforcement is enabled on every connection and that malformed/dangling references reject the complete staged import before writes.
+- Verify the app starts with no trade records and does not import workbook sample/partial rows.
+- Do not test or implement Concept/Playbook removal behavior until Q-016 is approved; once approved, add tests for archived references, selection visibility, and analytics inclusion/exclusion rules.
