@@ -397,3 +397,18 @@ CI now runs `npm ci` followed by `npm audit --audit-level=low`. The audit is a r
 - Do not claim future runs are warning-free based on this one run; this is evidence for the exact tested commit and environment.
 
 Continue to work only on `sakai-rihito`. Never merge, rebase, force-push, rewrite history, or modify `main`.
+
+## 25. Dependabot version-update policy (2026-11-25)
+
+The repository now has `.github/dependabot.yml` on `sakai-rihito`. It configures version-update checks for:
+- npm manifests and lockfile in `/frontend`;
+- Python dependencies in the repository root (`pyproject.toml`);
+- GitHub Actions references in the root workflow directory.
+
+All three ecosystems target **`sakai-rihito`**, run weekly on Monday at 09:00 Asia/Manila, and have an open version-update PR limit of five each. Minor and patch updates are grouped by ecosystem; major updates remain separate reviewable PRs. Labels identify dependency, language/package manager, and GitHub Actions updates.
+
+This is proposal automation only. It does not merge PRs, approve changes, push commits, or alter `main`. Every proposed dependency change must be reviewed and pass the existing CI checks before the owner decides what to do. No automatic merge is configured.
+
+The `target-branch` setting scopes **version-update PRs** to `sakai-rihito`. Dependabot security-update PRs are a separate feature with separate repository settings and limits; this file does not enable or retarget that feature. Do not claim security-update behavior has been changed.
+
+The first scheduled Dependabot run has not yet been observed. Treat the configuration as committed but operational behavior as pending first-run verification.
