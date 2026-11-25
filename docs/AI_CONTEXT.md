@@ -177,7 +177,7 @@ The owner has explicitly approved a main-computer-only application:
 - Exact trade-record content equivalence and duplicate-UUID-in-file behavior are approved in `IMPORT_EXPORT_CANONICALIZATION.md` (D-021). Equivalent repeated UUIDs within one file collapse to one staged record and are reported; differing content for a repeated UUID rejects the entire import before writes. Same-UUID local/import conflicts require field-level owner resolution; unresolved conflicts cancel the entire merge. Configuration merge semantics, detailed conflict comparison UI, and safety-backup/recovery mechanics remain to be designed.
 - Do not claim local storage is automatically encrypted or immune to malware or other operating-system users.
 
-The database (SQLite), stack, local data-protection baseline, and unencrypted `.izj` backup direction are approved by D-013–D-017 and D-023. No password or encryption is used for backup files; an integrity checksum detects accidental corruption but does not authenticate or conceal contents. Anyone with a backup can read it. Schema migration and implementation/testing remain pending; configuration Merge semantics and schema rules are approved by D-022/D-025; backup/recovery design is approved by D-024; OS packaging remains undecided. Trade-record canonicalization Q-012 is resolved by D-021; implementation and regression tests remain pending. Manual portability and both import modes (full restore and merge) are approved; their implementation is not yet built.
+The database (SQLite), stack, local data-protection baseline, and unencrypted `.izj` backup direction are approved by D-013–D-017 and D-023. No password or encryption is used for backup files; an integrity checksum detects accidental corruption but does not authenticate or conceal contents. Anyone with a backup can read it. Schema migration and implementation/testing remain pending; configuration Merge semantics and schema rules are approved by D-022/D-025; backup/recovery design is approved by D-024; Supported OS targets are approved by D-028: Arch Linux (primary), Windows 11, and Windows 10 compatibility; installer/package format remains undecided. Trade-record canonicalization Q-012 is resolved by D-021; implementation and regression tests remain pending. Manual portability and both import modes (full restore and merge) are approved; their implementation is not yet built.
 
 ## 11. Engineering rules
 
@@ -252,7 +252,7 @@ The owner approved Q-013 as D-022 and Q-015 as D-025. `IMPORT_EXPORT_CONFIGURATI
 
 ## Backup container and recovery approval status (D-024)
 
-The owner approved all 11 Q-014 recommendations as written. `BACKUP_CONTAINER_AND_RECOVERY.md` is the normative specification. Implement the single UTF-8 JSON `.izj` container, canonical SHA-256 checksum, format/schema version handling, strict staged validation, verified SQLite online safety copy, transactional Full Restore, retention of 10 latest verified automatic pre-restore copies, explicit recovery without silent database initialization, initial 100 MiB/depth-64 limits, and unencrypted-file warnings. Do not claim implementation or test compliance until evidenced. Supported OS and installer remain undecided.
+The owner approved all 11 Q-014 recommendations as written. `BACKUP_CONTAINER_AND_RECOVERY.md` is the normative specification. Implement the single UTF-8 JSON `.izj` container, canonical SHA-256 checksum, format/schema version handling, strict staged validation, verified SQLite online safety copy, transactional Full Restore, retention of 10 latest verified automatic pre-restore copies, explicit recovery without silent database initialization, initial 100 MiB/depth-64 limits, and unencrypted-file warnings. Do not claim implementation or test compliance until evidenced. Supported OS targets are approved by D-028: Arch Linux (primary), Windows 11, and Windows 10 compatibility. Installer/package format remains undecided.
 
 
 ## Unbounded Concepts and Playbooks — D-025
@@ -264,7 +264,7 @@ The workbook's 16 concepts (C01–C16) and 10 playbooks (PB01–PB10) are baseli
 
 The physical SQLite schema specification is documented in `DATABASE_SCHEMA.md`. It models Settings, four stable Sessions, additive Mistake Tags, normalized instrument multipliers, unbounded Concepts and Playbooks, Playbook–Concept relationships, UUID Trades with explicit sequence order, dynamic trade–concept presence, and five evidence-link types. Financial values are canonical Decimal strings in SQLite TEXT; never use floats for financial values. The workbook's C01–C16 and PB01–PB10 are baseline identities, not caps. Current Settings and current Concept/Playbook configuration apply when recalculating historical records, matching the workbook's formula model; no per-trade configuration snapshots are introduced.
 
-D-026 resolves Q-016: Concepts and Playbooks use archive-only removal, never permanent deletion in the initial product. Archived entities retain stable IDs, historical trade/playbook relationships, and analytics; they are hidden from new selections by default and shown with an archived indicator in historical views. An archived Concept remains part of calculations for existing Playbooks until the user explicitly edits that relationship. Supported OS/installer target and Q-002 UI-draft approvals remain open. The repository currently has no production app source or database migrations.
+D-026 resolves Q-016: Concepts and Playbooks use archive-only removal, never permanent deletion in the initial product. Archived entities retain stable IDs, historical trade/playbook relationships, and analytics; they are hidden from new selections by default and shown with an archived indicator in historical views. An archived Concept remains part of calculations for existing Playbooks until the user explicitly edits that relationship. Installer/package format remains open; the UI visual foundation is approved by D-027, with final running-build review still required. The repository currently has no production app source or database migrations.
 
 
 ## 15. Owner-approved UI direction (2026-11-25)
@@ -278,3 +278,13 @@ Implement the approved refinements: collapsible Dashboard groups (Performance, R
 This approval does NOT authorize porting the prototype's synthetic trades, invented Playbook seed, extra concept definitions, incomplete calculations, in-memory-only state, pasted-image persistence, unsafe HTML insertion, or external font loading. The prototype remains a read-only visual reference. Production uses the approved React + TypeScript frontend and FastAPI/SQLite architecture; Python Decimal calculations and backend validation remain authoritative.
 
 The owner approved the visual foundation, not final pixel-level screens. Review the running production UI before final visual sign-off. Do not claim browser, interaction, calculation-parity, or production tests have passed unless they have actually been run.
+
+
+## 16. Approved operating-system targets (D-028)
+
+- Arch Linux is the primary development and release target, matching the owner's main computer.
+- Windows 11 is the supported Windows baseline.
+- Windows 10 compatibility is explicitly included for the owner's secondary computer. Clearly disclose that Windows 10 reached end of support on 2025-10-14; compatibility is not a security endorsement and does not restore standard Microsoft security updates.
+- Keep all platform builds local-only and loopback-bound. Do not add LAN access, hosted accounts, cloud sync, telemetry, or external runtime dependencies.
+- Installer/package format and update/distribution mechanism remain undecided. Do not invent a selected format.
+- Record platform-specific build, installation, runtime, persistence, backup, and recovery test results separately. No OS compatibility is considered verified until tested on that OS.
