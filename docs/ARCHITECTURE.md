@@ -35,7 +35,20 @@ The domain layer must not depend on UI components or database-specific APIs.
 - Its calculation functions are embedded in the UI file and mix display formatting, sample data, and domain behavior.
 - The prototype can inform screen layout and interactions, but should not be adopted as the production architecture without refactoring.
 
-## 4. Decisions required before implementation
+## 4. Approved direction: private local-first operation
+
+The owner prefers to keep journal data private. Design the default deployment around these constraints:
+
+- Run the application locally on the owner's computer and serve the UI to a browser on that computer.
+- Store records in a local database; do not require a hosted database or online account.
+- Do not add cloud synchronization, broker integrations, third-party analytics, or telemetry by default.
+- Keep backups under the owner's control; define a documented manual backup and restore process.
+- Prefer loopback-only network binding by default. LAN access, if desired, requires a separate explicit decision and suitable access controls.
+- Explain the limits of local privacy accurately: local storage reduces third-party exposure but does not by itself protect data from malware, other users with OS access, or an unencrypted backup.
+
+This is a deployment/privacy direction, not yet approval of a specific language, framework, database, encryption scheme, or packaging method.
+
+## 5. Decisions required before implementation
 
 - Frontend framework and language.
 - Backend/API approach (if required).
@@ -47,7 +60,7 @@ The domain layer must not depend on UI components or database-specific APIs.
 - Decimal arithmetic and date/time libraries.
 - Charting/visualization library, constrained to workbook dashboard outputs.
 
-## 5. Domain design requirements
+## 6. Domain design requirements
 
 Model at minimum:
 - Settings and editable lists.
@@ -61,7 +74,7 @@ Model at minimum:
 
 Avoid storing derived metrics as authoritative user inputs unless the chosen architecture documents a cache/recalculation strategy. Preserve trade-log order for order-sensitive metrics.
 
-## 6. Security and reliability
+## 7. Security and reliability
 
 The selected architecture must define:
 - Data ownership and access control.
@@ -73,6 +86,6 @@ The selected architecture must define:
 - Protection against accidental data loss.
 - Production configuration and deployment rollback.
 
-## 7. Architecture approval gate
+## 8. Architecture approval gate
 
 The UI draft has been inspected and its mismatches are documented in `UI_DRAFT_AUDIT.md`. Before scaffolding or installing dependencies, present a reasoned recommendation for framework, persistence, user access, and deployment. Obtain owner approval for decisions that materially affect data ownership, hosting, or user access.
