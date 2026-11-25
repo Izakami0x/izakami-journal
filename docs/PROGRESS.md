@@ -163,3 +163,31 @@ Every meaningful action must be recorded here. Entries describe observed work an
 - Retrieved the current versions of all five documents before editing.
 - Documentation-only update; no dependencies installed, application code written, database created, or tests run.
 - Supported operating system and packaging remain open. The next implementation work is still gated by remaining workbook formula/validation audits and detailed data-schema specifications.
+
+
+## 2026-11-25 — Dashboard and workbook validation/formatting audit
+
+### Source inspection
+- Located the exact Library copy `Trading_Playbook_Case_Study_Main.xlsx` (905,388 bytes; uploaded 2026-11-25) and materialized its original bytes into the working container for read-only inspection.
+- Opened the source workbook with openpyxl in formula mode. Did not save or modify it.
+- Confirmed the five worksheet dimensions and counted 46,065 formulas: Guide 0; Dashboard 933; Playbooks 90; Trade Log 45,032; Settings 10.
+- Confirmed no formal Excel Table objects; workbook relies on fixed ranges and 84 defined names.
+- Inspected 13 exposed data-validation groups, 41 exposed conditional-formatting ranges, and 8 Dashboard charts.
+
+### Dashboard findings documented
+- Mapped Dashboard controls C4, F4, H4, J4, L4 and the named filter ranges.
+- Verified the intentional filter split: most dashboard analytics use `tl_inc`/BN (date + playbook + phase + status); Playbook, Phase, and Taken/Missed comparison tables use `tl_indate`/BM (valid + date only).
+- Documented formula families for core edge, risk/reward, target tests, execution/behavior, playbook/phase/status, instrument/direction/concept, session/day/hour sections.
+- Documented all eight chart data sources and exposed validation/conditional-formatting ranges.
+- Flagged unresolved workbook quirks: dashboard vs playbook t-stat empty/zero behavior; t-stat wording that overstates a rule-of-thumb threshold; MAXIFS/MINIFS compatibility markers; “reached ≥1R first” label not supported by MFE-only formula; and target-test upper-bound assumptions.
+
+### Documentation updated
+- Added `docs/WORKBOOK_DASHBOARD_AUDIT.md`.
+- Updated `docs/WORKBOOK_FORMULA_AUDIT.md` with Dashboard audit reference and remaining verification work.
+- Updated `docs/AI_CONTEXT.md` to reflect approved whole-merge cancellation and the completed structural Dashboard audit.
+- Updated `docs/ROADMAP.md` to mark structural Dashboard/validation/formatting/chart inventory complete while retaining independent calculation tests and owner decisions.
+
+### Verification and limitations
+- Source workbook was not modified. openpyxl emitted warnings that its reader does not fully support certain Excel Data Validation and Conditional Formatting extensions; the workbook was not saved through openpyxl.
+- Structural inspection only. No Excel/LibreOffice recalculation, formula result parity test, application code, or automated tests were run.
+- GitHub write/fetch verification is pending this documentation update.
