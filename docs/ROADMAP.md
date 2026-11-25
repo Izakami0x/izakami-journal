@@ -37,7 +37,8 @@
 - [x] Resolve core merge semantics: stable UUID identity, ask owner on same-UUID content conflicts, and retain destination-only records when merging (do not propagate deletions).
 - [x] Owner approved stack, SQLite, local security baseline, encrypted .izj backup direction, and cancel-entire-merge behavior.
 - [x] Owner approved a clean, empty initial journal; no automatic workbook-row migration.
-- [ ] Resolve remaining details: canonical field comparison, encryption library/parameters, backup verification/recovery, supported OS/installer, date/time semantics, decimal/rounding policy, remaining formula quirks, and independent calculation reference test vectors.
+- [x] Create independent, hand-calculable calculation reference vectors for core P/L modes, excursions, aggregates, adherence, validation, filters, and t-stat behavior (specification only; execution remains pending).
+- [ ] Resolve remaining details: canonical field comparison, encryption library/parameters, backup verification/recovery, supported OS/installer, date/time semantics, decimal/rounding policy, remaining formula quirks, and any newly discovered workbook ambiguities.
 - [ ] Implement only after the earlier phase gates are satisfied.
 
 ## Gate policy
