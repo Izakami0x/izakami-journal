@@ -1061,3 +1061,14 @@ Phase 05 remains in progress. The catalog UI is an initial implementation, not f
 - This improves verified narrow-screen and keyboard behavior but does not constitute a complete screen-reader audit or final visual sign-off.
 
 The initial Concept/Playbook UI is now smoke-tested at desktop CI defaults and a narrow viewport. Final UI review, broader accessibility, large-collection performance, and Trade/history integration remain open.
+
+
+## 2026-11-25 — Phase 05 large-collection regression coverage
+
+- Added backend coverage proving the catalog API can read and reorder **166 Concepts** and **151 Playbooks** without a fixed 16/10 cap.
+- Added a backend regression proving a newly created UUID Concept can be selected by a newly created Playbook.
+- Added frontend coverage for searching a **150-Concept** library and finding late-list entries without truncation.
+- The first CI attempt exposed two test-only issues: a large-catalog test was initially outside the shared test fixture scope, then a text assertion matched both the catalog count and an entity order value. Both test issues were corrected; no product code change was needed for those two failures.
+- CI run [45595826018](https://github.com/Izakami0x/izakami-journal/actions/runs/45595826018) passed all four jobs at commit `8744c77cab28481a41ee8b23349f12a06351ae2f`: backend Ruff + pytest (**37 passed**), frontend Vitest (**12 passed**), Playwright (**4 passed**), lint/typecheck/build/npm audit, Windows Server backend/ACL, and Arch userspace-container backend checks.
+
+This is collection-size regression coverage, not a performance benchmark or proof of infinite scalability. Performance profiling at larger representative volumes and downstream Trade/analytics/dashboard/import-export behavior remain open.
