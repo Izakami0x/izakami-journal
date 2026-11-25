@@ -1,4 +1,4 @@
-# Configuration Schema Decisions — Q-015 Proposal
+# Configuration Schema Decisions — Q-015 (Approved)
 
 **Status:** Approved by the owner on 2026-11-25 as D-025, with the explicit extension that Concepts and Playbooks have no fixed product-level maximum. This document supplements D-022.  
 **Date:** 2026-11-25  
