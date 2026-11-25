@@ -4,6 +4,12 @@ All notable user-visible changes will be recorded here. Documentation-only basel
 
 ## Unreleased
 
+### Backend
+- Added validated create/edit APIs for Concepts and Playbooks, using immutable server-generated UUIDs for new entities.
+- Added archive/restore APIs that preserve historical identities and Playbook–Concept relationships; permanent deletion is not exposed.
+- Added validation preventing new Playbook selections of archived or unknown Concepts while allowing an existing archived selection to be retained or explicitly removed.
+
+
 ### Documentation
 - Established the project README and source-of-truth documentation structure.
 - Added mandatory AI context, workbook mapping, scope controls, roadmap, decision register, architecture/data-model planning, validation and calculation contracts, and test strategy.
