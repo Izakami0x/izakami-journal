@@ -98,3 +98,8 @@ A test not run is **Not Run**, not Passed.
 ## 7. Calculation reference source
 
 Use [CALCULATION_REFERENCE_VECTORS.md](CALCULATION_REFERENCE_VECTORS.md) as the independent expected-value source for the first domain-engine test suite. Keep expected values literal and hand-derived; do not compute expected values by calling production calculation functions. Preserve each vector ID in test names and regression reports. The vectors are specifications only until executed against the implemented engine.
+
+
+## 8. Decimal and date/time policy test gate
+
+Use [DECIMAL_DATE_TIME_POLICY.md](DECIMAL_DATE_TIME_POLICY.md) for the source facts and proposed Q-011 test cases. Do not finalize input precision, display quantization, negative-fee handling, or date/time persistence until Q-011 is approved. Once approved, add the listed boundary cases to the Python API/domain tests and import/export round-trip tests.
