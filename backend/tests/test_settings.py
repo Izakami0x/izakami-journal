@@ -3,6 +3,7 @@ import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
 from sqlalchemy.orm import Session
+from sqlalchemy.pool import StaticPool
 
 from backend.app.database import get_db
 from backend.app.main import app
@@ -65,7 +66,9 @@ def test_instrument_multiplier_must_be_positive(db):
         SettingsInput.model_validate(original)
 
 def test_settings_api_returns_defaults():
-    test_engine = create_engine("sqlite://")
+    test_engine = create_engine(
+        "sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool
+    )
     Base.metadata.create_all(test_engine)
     def override_db():
         with Session(test_engine) as session:
