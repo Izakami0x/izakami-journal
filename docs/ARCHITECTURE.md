@@ -144,7 +144,7 @@ The import pipeline parses and validates the complete file before opening a writ
 - Cancel at any unresolved conflict: cancel the entire merge, with no partial writes. The owner explicitly approved this behavior.
 - Multiple entries with the same UUID inside one import: if all occurrences have canonically equivalent trade content, collapse them to one staged record and report the duplicate count; if any occurrence differs, reject the entire import before destination writes (D-021).
 - The approved field-by-field trade comparison and normalization rules are defined in `IMPORT_EXPORT_CANONICALIZATION.md` (D-021). Compare all persisted user-authored trade fields and stable references; exclude derived metrics, validation messages, export timestamps, and regenerated metadata; apply the documented Decimal/date/null/text/status/relationship normalization and deterministic ordering.
-- Configuration merge semantics for settings, concepts, playbooks, multipliers, and editable lists remain separate and unresolved; do not silently replace destination configuration during Merge.
+- Configuration merge semantics remain subject to Q-013 and the proposal in `IMPORT_EXPORT_CONFIGURATION_MERGE.md`; do not implement configuration reconciliation until the owner approves it.
 - Full restore is replacement, not merge. Preview counts and destination impact; require deliberate confirmation; make a verified safety backup first.
 
 ### 9.7 Packaging and runtime recommendation
@@ -162,7 +162,7 @@ Package the frontend as static assets and run the Python service locally. Provid
 
 1. Confirm supported operating system(s) and packaging expectations. Owner is undecided; do not assume Windows, Linux, or cross-platform support until clarified.
 2. Finalize the encryption library, parameters, backup container encoding, password UX, and recovery warnings through technical review.
-3. Define configuration merge semantics for settings, concepts, playbooks, multipliers, and editable lists; trade-record canonicalization Q-012 is resolved by D-021.
+3. Obtain owner approval for configuration merge semantics in `IMPORT_EXPORT_CONFIGURATION_MERGE.md` (Q-013); trade-record canonicalization is approved by D-021.
 4. Implement and test the approved duplicate-UUID behavior: equivalent duplicates collapse and are reported; conflicting duplicates reject the entire import before writes.
 5. Specify and test safety-backup storage, verification, retention, and recovery.
 6. Date/time and decimal/rounding specifications are approved in D-020; finish independent calculation parity tests, verify the two MAXIFS/MINIFS compatibility cases at the application-semantics level, and select a charting library constrained to workbook outputs.
