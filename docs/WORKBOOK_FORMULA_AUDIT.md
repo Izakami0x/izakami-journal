@@ -2,7 +2,7 @@
 
 **Source:** `Trading_Playbook_Case_Study_Main.xlsx`  
 **Audit date:** 2026-11-25  
-**Status:** Trade Log and Playbooks formulas transcribed; Dashboard formula/filter/validation/conditional-formatting and display-format audits completed. Owner dispositions D-018, D-019, and D-020 are recorded. The exact Playbooks AG/AH and Dashboard J15/B11 t-stat formulas were re-opened in the source workbook and reconciled below. Independent calculation parity tests and spreadsheet-engine compatibility checks remain outstanding.
+**Status:** Trade Log and Playbooks formulas transcribed; Dashboard formula/filter/validation/conditional-formatting and display-format audits completed. Owner dispositions D-018, D-019, and D-020 are recorded. Exact t-stat formulas are reconciled below. The two source-workbook `_xlfn.MAXIFS` / `_xlfn.MINIFS` formulas passed LibreOffice Calc 25.2.3.2 compatibility checks (see section 8). Microsoft Excel 365 was not tested. Production calculation parity remains pending until the Phase 07 Decimal engine and test harness exist.
 
 This document records what the workbook formulas actually do. Where formulas contradict a simplified label or prior summary, the formula is authoritative until the owner approves a change.
 
@@ -114,7 +114,7 @@ The complete Dashboard formula-family, filter population, validation, chart, and
 - [x] Capture exposed data-validation lists and ranges.
 - [x] Capture exposed conditional-formatting ranges and semantic states.
 - [x] Inventory Dashboard charts and their data ranges.
-- [ ] Independently verify formulas and edge cases using test vectors; source workbook formulas were not recalculated in this audit.
+- [ ] Execute independent reference vectors against the production Decimal calculation engine in Phase 07; the source workbook's spreadsheet-function compatibility is a separate completed check.
 - [x] Resolve the identified formula/wording quirks with the owner before changing behavior (D-018 through D-020); preserve source formulas and approved presentation rules.
 - [x] Complete exact date/time, decimal precision, and rounding specifications (owner-approved D-020; equity/drawdown display audit recorded in DECIMAL_DATE_TIME_POLICY.md and WORKBOOK_DASHBOARD_AUDIT.md).
 
@@ -167,3 +167,14 @@ A negative-mean fixture is retained in `CALCULATION_REFERENCE_VECTORS.md` to ver
 The original workbook's Dashboard target-test rows 29–33 were re-opened. For the 2R row (row 31), the target is `E31 = 2`; the denominator `F31` counts included trades with a logged MFE (MFE ≥ 0); `G31` is the share of those trades whose MFE is at least the target; and `H31` is `=G31*E31-(1-G31)`. This matches the documented optimistic estimate: `P(reach T) × T − (1 − P(reach T)) × 1R`. It assumes a trade that reached target did so before its stop and that every other trade lost exactly 1R; it is not a realized or sequence-aware outcome.
 
 This source check exposed an arithmetic error in V-EX-03: among MFE values 2.4R, 1.2R, 2.1R, and 0.5R, only two of four reach 2R. The corrected probability is 0.5 and the formula result is 0.5R. The input values are retained; only the expected count/probability/result were corrected in `CALCULATION_REFERENCE_VECTORS.md`.
+
+
+## 8. Spreadsheet-engine compatibility verification (2026-11-25)
+
+The two source-workbook compatibility markers are Dashboard `M13` (`=_xlfn.MAXIFS(tl_net,tl_inc,1)`) and `J14` (`=_xlfn.MINIFS(tl_net,tl_inc,1)`). They were tested with LibreOffice Calc 25.2.3.2:
+
+1. A separate controlled `.xlsx` fixture used the exact `_xlfn` formula forms and the same defined-name structure (`tl_net`, `tl_inc`). With eligible values `-120`, `250`, and `-10` and excluded values `40` and `999`, LibreOffice recalculated MAXIFS to `250` and MINIFS to `-120`.
+2. The original workbook was opened and recalculated by LibreOffice in a temporary output directory. The two formula expressions remained in the output and a scan of all recalculated cells found no formula-error cells. The recalculated workbook retained the five source sheets and 97 defined names.
+3. The original workbook was not saved or modified. SHA-256 of the source file: `986240746d8ae2f9e00ba07da037938f90f5f033d47fa71a9d79552bd83eeb5a`.
+
+**Result:** PASS for the two formula forms in LibreOffice Calc 25.2.3.2. **Not tested:** Microsoft Excel 365. This narrow compatibility check does not establish full workbook fidelity across spreadsheet applications; the openpyxl audit already records unsupported Excel validation/conditional-formatting extensions. Production reference-vector parity remains a Phase 07 test and must execute against the implemented Decimal engine.
