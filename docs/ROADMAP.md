@@ -46,9 +46,9 @@
 - [x] Resolve D-022 schema-level implementation gates through D-025: symbol normalization; editable/invariant attributes; session stable IDs; mistake-tag normalization. Owner explicitly approved unbounded Concepts and Playbooks; C01–C16 and PB01–PB10 are baseline IDs, not caps.
 - [x] Resolve Q-014: owner approved all 11 backup container/recovery recommendations as D-024; `BACKUP_CONTAINER_AND_RECOVERY.md` is normative.
 - [ ] Implement and test D-024: canonical `.izj` serialization/checksum, strict validation, verified safety copies, transactional Full Restore, retention, and recovery.
-- [ ] Resolve supported OS/installer target (Q-005), final UI-draft approvals (Q-002), Concept/Playbook lifecycle (Q-016), spreadsheet-engine compatibility verification for the two `_xlfn` formulas, and independent calculation parity tests.
+- [ ] Resolve supported OS/installer target (Q-005), final UI-draft approvals (Q-002), spreadsheet-engine compatibility verification for the two `_xlfn` formulas, and independent calculation parity tests. Concept/Playbook lifecycle Q-016 is resolved by D-026.
 - [ ] Implement and regression-test D-021 canonical trade comparison, duplicate UUID validation, conflict review, and all-or-nothing merge.
-- [ ] Begin application foundation only after Phase 00–02 exit criteria are evidenced; the physical schema is proposed, but Q-016, supported OS/packaging, UI approval, and independent formula verification remain open.
+- [ ] Begin application foundation only after Phase 00–02 exit criteria are evidenced; the physical schema is specified, while supported OS/packaging, UI approval, and independent formula verification remain open.
 
 ## Gate policy
 
@@ -68,5 +68,5 @@ Do not start a later phase while a dependency in an earlier phase is unresolved.
 
 - [x] Replaced the conceptual-only database sketch with a proposed relational SQLite schema in `DATABASE_SCHEMA.md`, aligned with D-013 and D-017 through D-025.
 - [x] Documented immutable identities, unbounded Concepts/Playbooks, explicit trade order, Decimal TEXT storage, dynamic concept presence, evidence links, import/merge invariants, and current-configuration recalculation semantics.
-- [ ] Obtain owner approval for Q-016 Concept/Playbook archive behavior before finalizing the migration model.
+- [x] Obtain owner approval for Q-016 Concept/Playbook archive behavior (D-026); implement the `is_archived` lifecycle and regression tests before marking the feature complete.
 - [ ] Complete Phase 00–02 gates before creating the application foundation.
