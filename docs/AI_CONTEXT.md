@@ -434,3 +434,24 @@ Verification:
 Phase 04 remains in progress. Settings UI, dedicated database reopen/restart tests, upgrade-path tests, and wider platform verification remain. Concepts, Playbooks, trade records, calculation engine, import/export, backup/recovery, and release packaging are not implemented by this slice.
 
 Continue to work only on `sakai-rihito`. Never merge, rebase, force-push, rewrite history, or modify `main`.
+
+
+## 27. Phase 04 Settings UI — 2026-11-25
+
+Latest implementation commit: `9b5680d148ea82c7f1a70aae272b82c10fb77023` on `sakai-rihito`.
+
+The Settings screen now uses the real local API:
+- Loads the persisted Settings profile and reference lists with `GET /api/settings`.
+- Saves the complete Settings document with `PUT /api/settings`.
+- Edits starting balance, P/L mode, assumed risk, analysis thresholds, instrument multipliers, the four fixed session slots, and mistake tags.
+- Preserves the fixed `None` mistake tag and stable session IDs.
+- Displays API validation feedback and keeps invalid user-entered values visible; it does not silently clamp.
+- Includes an informational data-portability section only. Import/export, backup, and recovery controls are not implemented.
+
+Verification: CI run [45563159285](https://github.com/Izakami0x/izakami-journal/actions/runs/45563159285) passed both jobs on the exact implementation commit:
+- Backend Ruff passed; 10 pytest tests passed, including first-run migration.
+- Frontend ESLint, TypeScript, Vite build, and npm audit passed (0 vulnerabilities).
+- Vitest: 7 tests passed.
+- Playwright: 2 tests passed, including a real browser Settings load/save/reload test against the local FastAPI API.
+
+Phase 04 remains in progress. Application-process restart tests, populated-database migration-upgrade tests, and Windows/Arch Linux verification remain. Do not implement backup/recovery or import/export by adding placeholder actions; those need their own real workflows.

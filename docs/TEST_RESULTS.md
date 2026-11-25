@@ -224,8 +224,9 @@ The current CI workflow is green. This confirms the configured CI checks on GitH
 
 ## 2026-11-25 — Phase 04 Settings persistence foundation
 
-**Tested commit:** `685bd71e2aa015869998bb3a34f37b39931f9f0e` on `sakai-rihito`.  
-**CI run:** [45561998926](https://github.com/Izakami0x/izakami-journal/actions/runs/45561998926).
+**Settings persistence tested commit:** `685bd71e2aa015869998bb3a34f37b39931f9f0e`.  
+**Settings UI tested commit:** `9b5680d148ea82c7f1a70aae272b82c10fb77023` on `sakai-rihito`.  
+**CI runs:** [45561998926](https://github.com/Izakami0x/izakami-journal/actions/runs/45561998926) and [45563159285](https://github.com/Izakami0x/izakami-journal/actions/runs/45563159285).
 
 | Check | Result | Evidence / notes |
 |---|---|---|
@@ -235,13 +236,12 @@ The current CI workflow is green. This confirms the configured CI checks on GitH
 | Settings defaults | PASS | Starting balance, P/L mode, risk, analysis thresholds, four sessions, mistake tags, and seven instrument multipliers match the documented workbook defaults. |
 | Decimal Settings round trip | PASS | Decimal values are carried and persisted as strings; no binary float conversion is used in the Settings path. |
 | Settings validation | PASS | Fixed session IDs/order/hours, reserved `None` tag, positive instrument multipliers, canonical symbol uniqueness, supported P/L modes, and configured scalar types/ranges are checked. |
-| Frontend CI regression | PASS | Existing frontend ESLint, TypeScript, Vitest (3 tests), Vite build, npm audit (0 vulnerabilities), and Playwright smoke test passed in the same workflow run. |
+| Frontend CI regression | PASS | On the UI commit, ESLint, TypeScript, Vitest (7 tests), Vite build, npm audit (0 vulnerabilities), and Playwright (2 tests) passed. The Settings browser test loaded defaults, saved a changed balance, and reloaded the page to confirm persistence. |
 | Deprecated runtime warnings | PASS | The backend test run completed without pytest warnings after moving startup to FastAPI lifespan and setting Alembic `path_separator`. |
 
 ### Not yet verified
 
-- Settings UI and browser interactions are not implemented.
-- Database reopen/restart persistence has not yet received a dedicated regression test.
+- The Settings UI is implemented and tested against the local API. Browser reload persistence is verified; restarting the FastAPI process and re-opening the database has not yet received a dedicated regression test.
 - Upgrade from a populated earlier application schema has not been tested; this is the initial Settings migration.
 - Windows 11, Windows 10, and Arch Linux data-directory/permission behavior has not been platform-tested.
 - Backup/recovery, import/export, production calculation logic, and release packaging remain unimplemented.

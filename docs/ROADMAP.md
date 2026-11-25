@@ -175,7 +175,21 @@ This is repository maintenance after Phase 03 closure. It does not reopen Phase 
 - [x] Implement Settings profile, four fixed sessions, mistake tags, and instrument multipliers with GET/PUT API endpoints.
 - [x] Add backend tests for workbook defaults, idempotent initialization, Decimal-string round trips, symbol normalization, validation, API reads, and first-run Alembic migration.
 - [x] Verify the backend and existing frontend CI jobs on commit `685bd71e2aa015869998bb3a34f37b39931f9f0e`; run [45561998926](https://github.com/Izakami0x/izakami-journal/actions/runs/45561998926) passed.
-- [ ] Implement and test the production Settings UI against the API.
+- [x] Implement and test the production Settings UI against the API, including browser reload persistence.
 - [ ] Expand validation, persistence/reopen, migration-upgrade, and cross-platform tests before closing Phase 04.
 
 Phase 04 remains in progress. This slice does not implement Concepts, Playbooks, trade records, calculations, import/export, backup/recovery, or release packaging.
+
+
+### Phase 04 Settings UI — 2026-11-25
+
+- [x] Connect the Settings screen to `GET /api/settings` and `PUT /api/settings`; no browser-local persistence or mock records.
+- [x] Implement editable account assumptions, P/L mode/risk, instrument multipliers, four fixed sessions, analysis thresholds, and mistake tags.
+- [x] Keep the reserved `None` tag fixed and session slot identities non-editable.
+- [x] Show server validation errors without silently changing the user's input.
+- [x] Keep import/export/backup/recovery explicitly informational until those workflows are implemented.
+- [x] Verify Settings UI load, save, validation feedback, and reload persistence with Vitest and Playwright.
+- [ ] Add application-process restart and populated-database migration-upgrade tests.
+- [ ] Complete Windows 11, Windows 10, and Arch Linux runtime verification.
+
+The UI slice passed CI on `9b5680d148ea82c7f1a70aae272b82c10fb77023` in [run 45563159285](https://github.com/Izakami0x/izakami-journal/actions/runs/45563159285). Phase 04 remains in progress.

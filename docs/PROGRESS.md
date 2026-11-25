@@ -839,3 +839,15 @@ CI is currently green for the configured Ubuntu 24.04 workflow. Phase 03 remains
 - Added 9 Settings-focused tests plus the existing health test. CI run [45561998926](https://github.com/Izakami0x/izakami-journal/actions/runs/45561998926) passed both backend and frontend jobs; backend Ruff passed and pytest reported 10 passed.
 - Phase 04 is **in progress**, not complete. The production Settings UI, broader persistence/reopen coverage, upgrade-path tests, and cross-platform checks remain.
 - No changes to `main`; no merge, rebase, force-push, or history rewrite.
+
+
+## 2026-11-25 — Phase 04 Settings UI connected
+
+- Added `frontend/src/SettingsPage.tsx` and connected it to the persisted Settings API. No localStorage or mock configuration is used.
+- Implemented the workbook Settings groups: starting balance; P/L mode and assumed risk; instrument multipliers; four fixed sessions; analysis thresholds; mistake tags; and an informational data-portability notice.
+- The UI preserves session slot identities and the reserved `None` mistake tag. It displays server validation errors and retains the user's invalid values for correction.
+- Added Vitest coverage for Settings loading, PUT save behavior, the reserved tag, and server validation feedback.
+- Added Playwright coverage for loading workbook defaults, saving a changed starting balance, and confirming the value after a browser reload against the running local FastAPI service.
+- Verified commit `9b5680d148ea82c7f1a70aae272b82c10fb77023` with [CI run 45563159285](https://github.com/Izakami0x/izakami-journal/actions/runs/45563159285): backend 10 tests passed; frontend Vitest 7 tests passed; Playwright 2 tests passed; lint, type-check, build, and npm audit (0 vulnerabilities) passed.
+- The data-portability group is informational only. Import/export, backup, and recovery actions are not implemented.
+- Phase 04 remains in progress. Dedicated app-process restart, populated-database migration-upgrade, and cross-platform runtime tests remain.
