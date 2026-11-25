@@ -119,3 +119,29 @@ describe("PlaybooksPage", () => {
     });
   });
 });
+
+
+  it("searches a catalog larger than the workbook baseline without truncating results", async () => {
+    const manyConcepts = Array.from({ length: 150 }, (_, index) => ({
+      id: `custom-${index + 1}`,
+      name: `Custom concept ${index + 1}`,
+      role: "TAG" as const,
+      display_order: index + 1,
+      is_archived: false,
+    }));
+    fetchMock.mockImplementation(async (input) => {
+      if (String(input) === "/api/concepts") return jsonResponse(manyConcepts);
+      if (String(input) === "/api/playbooks") return jsonResponse([]);
+      return jsonResponse({ detail: "Unexpected test request" }, 404);
+    });
+
+    render(<PlaybooksPage />);
+    expect(await screen.findByText("Custom concept 150")).toBeTruthy();
+    expect(screen.getByText("150")).toBeTruthy();
+
+    fireEvent.change(screen.getByRole("textbox", { name: "Search concepts" }), {
+      target: { value: "Custom concept 149" },
+    });
+    expect(screen.getByText("Custom concept 149")).toBeTruthy();
+    expect(screen.queryByText("Custom concept 148")).toBeNull();
+  });
