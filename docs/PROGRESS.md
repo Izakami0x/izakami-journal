@@ -549,3 +549,16 @@ Every meaningful action must be recorded here. Entries describe observed work an
 ### Verification and limitations
 - Documentation-only update. No application source, Alembic migration, API, frontend, or automated tests were created or run.
 - Repository fetch-back verification is required. Supported OS/packaging and Q-002 UI approval remain open; independent formula-parity work remains required before the earlier phase gates can close.
+
+
+## 2026-11-25 — Calculation reference-vector QA and coverage extension
+
+### Work completed
+- Re-audited the literal expected values in `CALCULATION_REFERENCE_VECTORS.md` against the documented workbook semantics.
+- Corrected V-ST-02: the prior values [1, 2, 3] yielded t = 2√3 ≈ 3.4641, which contradicted the “Below-threshold” label. The fixture now uses [0, 1, 2], yielding t = √3 ≈ 1.7321.
+- Added V-AG-05 for recovery factor, V-AG-06 for daily win rate based on each day's aggregate net P/L, V-FL-03 for filtered MAXIFS/MINIFS-equivalent largest win/loss, and V-FL-04 for session-hour boundary classification using local time.
+- Updated `TEST_STRATEGY.md`, `TEST_RESULTS.md`, `WORKBOOK_DASHBOARD_AUDIT.md`, `WORKBOOK_FORMULA_AUDIT.md`, and `ROADMAP.md` so the remaining work is accurately described as implementation and execution of the documented vectors, not initial vector authoring.
+
+### Verification status
+- This was a documentation and arithmetic review only. No production domain engine or automated test harness exists, so no application calculation test was run and no parity pass is claimed.
+- The original workbook was not modified or recalculated. Excel/LibreOffice compatibility of the two `_xlfn` formulas remains unverified; the app's direct filtered min/max semantics are documented in V-FL-03.
