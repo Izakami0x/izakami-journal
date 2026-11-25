@@ -173,3 +173,10 @@ The regression test asserts at least 4.5:1 for normal-text tokens and 3:1 for fo
 Both Concept and Playbook tabpanels now remain mounted with stable IDs so each tab's `aria-controls` reference resolves to an element. The inactive panel uses the native `hidden` attribute and an explicit CSS hidden rule. The catalog form controls now use the same theme-aware focus-ring token as keyboard-focused buttons and links. Regression coverage checks both panel targets, the inactive hidden state, and focus-token usage by the relevant interactive selectors.
 
 CI validation is pending. This corrects the DOM relationship and stylesheet wiring but does not replace keyboard testing across all controls, manual desktop/narrow visual review, or a screen-reader audit.
+
+
+## 15. Interactive control-boundary contrast — 2026-11-25
+
+A separate `--control-border` token now provides at least 3:1 contrast against the light and dark control surfaces. It is used for Settings/catalog form controls and relevant secondary/utility controls and Concept-selection boundaries. Decorative separators and card outlines continue to use the lighter `--line` token to preserve hierarchy. The regression suite checks the token contrast and confirms Settings/catalog field selectors use it.
+
+CI validation is pending. This is not a full audit of every border or non-text element; final rendered-state review remains required.
