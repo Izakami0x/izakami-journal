@@ -1,4 +1,5 @@
 import { useState } from "react";
+import SettingsPage from "./SettingsPage";
 
 const areas = [
   { id: "dashboard", label: "Dashboard", code: "01" },
@@ -81,19 +82,23 @@ export default function App() {
               LOCAL MODE
             </div>
           </div>
-          <div className="foundation-panel">
-            <div className="panel-index">FOUNDATION / 00{active.code}</div>
-            <h2>{active.label} workspace</h2>
-            <p>
-              The application foundation is in place. This area will be implemented
-              against the approved workbook specification in its scheduled phase.
-            </p>
-            <div className="panel-divider" />
-            <div className="panel-foot">
-              <span>NO JOURNAL DATA HAS BEEN CREATED</span>
-              <span>BUILD 0.1.0 / FOUNDATION</span>
+          {activeArea === "settings" ? (
+            <SettingsPage />
+          ) : (
+            <div className="foundation-panel">
+              <div className="panel-index">FOUNDATION / 00{active.code}</div>
+              <h2>{active.label} workspace</h2>
+              <p>
+                The application foundation is in place. This area will be implemented
+                against the approved workbook specification in its scheduled phase.
+              </p>
+              <div className="panel-divider" />
+              <div className="panel-foot">
+                <span>NO JOURNAL DATA HAS BEEN CREATED</span>
+                <span>BUILD 0.1.0 / FOUNDATION</span>
+              </div>
             </div>
-          </div>
+          )}
           <footer className="page-footer">
             <span>IZAKAMI JOURNAL</span>
             <span>LOCAL-FIRST · LOOPBACK ONLY</span>
