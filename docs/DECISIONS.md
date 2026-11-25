@@ -18,17 +18,22 @@ This is the decision register. A proposal is not an approved decision until the 
 | D-010 | Each journal record has a stable UUID identity; UUID is preserved through export/import and is the primary merge identity. | Owner explicitly selected UUID identity. Prevents mutable trade fields from being used as identity. | 2026-11-25 |
 | D-011 | When merge finds the same UUID with different record content, ask the owner to resolve the conflict; never silently choose either version. | Owner explicitly selected ask-on-conflict behavior. | 2026-11-25 |
 | D-012 | Merge does not propagate deletions: a record absent from the import file is retained in the destination. | Owner selected keep behavior for deletion handling; absence is not treated as an instruction to delete. | 2026-11-25 |
+| D-013 | Production stack is React + TypeScript + Vite; Python + FastAPI; SQLite; SQLAlchemy 2 + Alembic; Decimal-based Python domain calculations; pytest, Vitest/Testing Library, and Playwright. | Owner approved the architecture recommendation. | 2026-11-25 |
+| D-014 | Local database protection baseline is OS full-disk/device encryption; SQLite itself must not be described as encrypted by default. | Owner approved the recommended local protection approach. | 2026-11-25 |
+| D-015 | Portable backups use a versioned .izj format direction with password-based authenticated encryption and integrity validation. | Owner approved encrypted manual export/import; concrete cryptographic implementation remains subject to technical review. | 2026-11-25 |
+| D-016 | If any merge conflict remains unresolved, cancel the entire merge; apply no partial changes. | Owner explicitly approved the recommended conflict-cancellation behavior. | 2026-11-25 |
+| D-017 | Start with a clean, empty journal; do not automatically migrate existing workbook sample/partial rows. | Owner explicitly selected an empty initial journal. | 2026-11-25 |
 
 ## Open decisions
 
 | ID | Question | Why it matters | Status |
 |---|---|---|---|
-| Q-001 | Which framework and language should be used? | Affects architecture, testing, maintainability, and UI integration. | Proposal: React + TypeScript + Vite; Python + FastAPI. Owner approval pending |
+| Q-001 | Which framework and language should be used? | Affects architecture, testing, maintainability, and UI integration. | Resolved — approved stack D-013 |
 | Q-002 | Which visual and interaction elements of the UI draft are approved for production? | The draft contains a useful visual system but also behavior outside workbook scope. | Review findings documented; owner confirmation pending |
-| Q-003 | What local database, encryption-at-rest approach, and portable export/import file format should be used? Define exact duplicate/conflict comparison, conflict-resolution UI, and restore safety-backup/recovery behavior. | Local persistence, manual portability, UUID identity, ask-on-conflict, and keep-destination-on-merge-deletion are approved; technical and operational details remain. | Proposal: SQLite; OS disk encryption; password-encrypted versioned .izj backup. Owner approval pending |
+| Q-003 | What local database, encryption-at-rest approach, and portable export/import file format should be used? Define exact duplicate/conflict comparison, conflict-resolution UI, and restore safety-backup/recovery behavior. | Core technology and protection direction approved; detailed implementation remains. | Partially resolved — SQLite, OS disk encryption baseline, and encrypted versioned .izj direction approved; see D-013–D-015 |
 | Q-004 | Should the application be accessible only on this computer, or also from other devices on the same trusted home network? | Determines network binding and access controls. | Resolved — main computer only; loopback-only |
-| Q-005 | What is the intended deployment target? | Affects operational design and security controls. | Proposal: same-origin local web service on loopback, serving bundled frontend; no desktop wrapper initially. OS/packaging approval pending |
-| Q-006 | Should any Excel data be migrated, or should the app start with a clean journal? | Workbook contains sample/partial rows; no migration workflow is specified. | Open — no import of workbook rows assumed |
+| Q-005 | What is the intended deployment target? | Affects operational design and security controls. | Partially resolved — loopback-only local web service approved; supported OS and packaging undecided |
+| Q-006 | Should any Excel data be migrated, or should the app start with a clean journal? | Workbook contains sample/partial rows; no migration workflow is specified. | Resolved — clean, empty journal; no automatic workbook-row migration (D-017) |
 | Q-007 | Exact date/time storage and timezone behavior for web clients. | Workbook says session hours use user's logged time zone; app must preserve date-only and local-time semantics. | Needs specification |
 | Q-008 | Exact decimal precision and rounding/display rules. | Important for prices, risk, P/L, and parity with spreadsheet formulas. | Needs formula audit |
 
@@ -37,13 +42,6 @@ This is the decision register. A proposal is not an approved decision until the 
 Add proposals below before implementing any feature not represented by the workbook. Include user need, impact, risks, and explicit approval.
 
 
-## Proposed technical decisions awaiting owner approval
+## Approved architecture decisions and remaining details
 
-The following are recommendations only and must not be treated as approved:
-- React + TypeScript + Vite frontend; Python + FastAPI backend.
-- SQLite local database with SQLAlchemy 2 and Alembic migrations.
-- Pure Python Decimal-based domain calculations.
-- Versioned .izj portable backup with canonical JSON payload and password-based authenticated encryption.
-- OS full-disk encryption as the local database protection baseline; SQLite itself is not encrypted by default.
-- An unresolved merge conflict cancels the entire merge; internally inconsistent duplicate UUIDs make an import invalid.
-- Same-origin local serving, loopback-only binding, and Host/Origin/CSRF protections.
+Approved decisions D-013 through D-017 settle the stack, local encryption baseline, encrypted backup direction, all-or-nothing merge cancellation, and clean initial journal. Do not treat supported operating systems, installer packaging, exact cryptographic parameters/library, canonical comparison rules, malformed duplicate-UUID handling, or restore recovery policy as settled.
