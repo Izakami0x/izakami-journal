@@ -97,6 +97,13 @@ describe("PlaybooksPage", () => {
       ".catalog-field input:focus, .catalog-field select:focus, .catalog-field textarea:focus, .catalog-search input:focus { outline: 2px solid var(--focus-ring);",
     );
 
+    expect(stylesheet).toContain(
+      ".settings-field input, .settings-field select { width: 100%; min-width: 0; height: 38px; padding: 0 10px; border: 1px solid var(--control-border);",
+    );
+    expect(stylesheet).toContain(
+      ".catalog-field input, .catalog-field select, .catalog-field textarea, .catalog-search input { width: 100%; min-width: 0; padding: 10px; border: 1px solid var(--control-border);",
+    );
+
     const themes = [
       { selector: ":root", backgrounds: ["#ffffff", "#f4f5f6"] },
       { selector: ".theme-dark", backgrounds: ["#22262b"] },
@@ -110,6 +117,10 @@ describe("PlaybooksPage", () => {
             .toBeGreaterThanOrEqual(4.5);
         }
       }
+
+      const controlBorder = cssToken(theme.selector, "--control-border");
+      expect(contrastRatio(controlBorder, theme.backgrounds[0]), `${theme.selector} control border`)
+        .toBeGreaterThanOrEqual(3);
 
       for (const token of ["--focus-ring", "--accent"]) {
         const indicator = cssToken(theme.selector, token);
