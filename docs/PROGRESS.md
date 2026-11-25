@@ -1140,3 +1140,15 @@ This is targeted token-level contrast coverage, not a full WCAG or screen-reader
 - **Validation status:** pending CI; no passing result is claimed.
 
 This is targeted semantic and focus-state coverage, not full screen-reader or visual sign-off. Phase 05 remains open.
+
+
+## 2026-11-25 — Interactive control-boundary contrast
+
+- The prior shared border color was too faint to clearly identify light-theme form-control boundaries.
+- Added a separate theme-aware `--control-border` token, meeting 3:1 against white/light and dark control surfaces.
+- Applied it to Settings/catalog fields and the visible boundaries of relevant secondary, utility, and concept-selection controls; decorative separators retain the lighter `--line` token.
+- Replaced a hardcoded Settings hover accent with the current theme accent.
+- Extended Vitest coverage to check the token's non-text contrast threshold and its use by Settings/catalog fields.
+- **Validation status:** pending CI; no pass is claimed.
+
+This is targeted non-text contrast coverage, not a complete audit of all component boundaries or rendered states.
