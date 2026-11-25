@@ -1,18 +1,19 @@
 # Architecture
 
-**Status:** Not approved; decision-gated  
-**Purpose:** Record the architecture requirements and the decisions that must be made before implementation.
+**Status:** Not approved; proposal pending owner decisions.  
+**Purpose:** Record architecture requirements and evaluate options before implementation.
 
-## 1. Constraints from the product
+## 1. Constraints from the product and inspected UI
 
 - Browser-based web application.
 - Workbook-defined Settings, Playbooks, Trade Log, and Dashboard workflows.
-- Deterministic financial/domain calculations.
-- Persistent user-entered records and settings.
+- The owner UI reference is a vanilla HTML/CSS/JavaScript prototype in `design/WebUI/`.
+- Deterministic financial/domain calculations with explicit precision.
+- Persistent user-entered records and settings; the prototype's in-memory state is insufficient.
 - Dashboard calculations must be reproducible and filter semantics explicit.
-- Responsive UI based on the owner's existing draft.
+- Responsive UI preserving the draft's compact layout and evidence arrangement.
 - No broker, live-data, or order-execution integrations.
-- Maintainable and testable production implementation.
+- Maintainable, accessible, secure, testable production implementation.
 
 ## 2. Required separation of concerns
 
@@ -26,7 +27,15 @@ Regardless of selected stack, maintain clear boundaries:
 
 The domain layer must not depend on UI components or database-specific APIs.
 
-## 3. Decisions required before implementation
+## 3. Architecture evaluation observations
+
+- The current draft uses plain HTML, CSS, and JavaScript with DOM-string rendering and delegated event listeners.
+- It has no package manager configuration, module boundaries, API, database, migrations, automated test runner, or production build.
+- Its current state is volatile and is lost on refresh.
+- Its calculation functions are embedded in the UI file and mix display formatting, sample data, and domain behavior.
+- The prototype can inform screen layout and interactions, but should not be adopted as the production architecture without refactoring.
+
+## 4. Decisions required before implementation
 
 - Frontend framework and language.
 - Backend/API approach (if required).
@@ -38,20 +47,21 @@ The domain layer must not depend on UI components or database-specific APIs.
 - Decimal arithmetic and date/time libraries.
 - Charting/visualization library, constrained to workbook dashboard outputs.
 
-## 4. Domain design requirements
+## 5. Domain design requirements
 
 Model at minimum:
 - Settings and editable lists.
 - Instrument multiplier configuration.
-- Concept definitions and roles.
-- Playbooks and selected concepts.
+- Exactly 16 concept definitions and roles.
+- Ten playbook slots and selected concepts.
 - Trade/setup records and concept presence.
+- Evidence hyperlink fields.
 - Validation findings (exclusion vs warning).
 - Derived metrics and dashboard query/filter state.
 
 Avoid storing derived metrics as authoritative user inputs unless the chosen architecture documents a cache/recalculation strategy. Preserve trade-log order for order-sensitive metrics.
 
-## 5. Security and reliability
+## 6. Security and reliability
 
 The selected architecture must define:
 - Data ownership and access control.
@@ -63,6 +73,6 @@ The selected architecture must define:
 - Protection against accidental data loss.
 - Production configuration and deployment rollback.
 
-## 6. Architecture approval gate
+## 7. Architecture approval gate
 
-Do not scaffold the application or install dependencies until the owner UI draft and the open questions in `DECISIONS.md` have been reviewed sufficiently to make a reasoned recommendation. Present the recommended architecture with trade-offs and obtain approval where decisions materially affect data ownership, hosting, or user access.
+The UI draft has been inspected and its mismatches are documented in `UI_DRAFT_AUDIT.md`. Before scaffolding or installing dependencies, present a reasoned recommendation for framework, persistence, user access, and deployment. Obtain owner approval for decisions that materially affect data ownership, hosting, or user access.
