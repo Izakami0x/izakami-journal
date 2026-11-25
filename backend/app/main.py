@@ -1,29 +1,43 @@
-"""Local FastAPI application entry point.
-
-The production frontend is mounted only when a Vite build exists. During
-development, Vite proxies /api to this service.
-"""
+"""Local FastAPI application entry point."""
 from pathlib import Path
 
-from fastapi import FastAPI
+from alembic import command
+from alembic.config import Config
+from fastapi import Depends, FastAPI
 from fastapi.staticfiles import StaticFiles
+from sqlalchemy.orm import Session
 
-app = FastAPI(
-    title="Izakami Journal",
-    version="0.1.0",
-    docs_url=None,
-    redoc_url=None,
-    openapi_url=None,
-)
+from backend.app.database import DATABASE_PATH, engine, get_db
+from backend.app.models import Base
+from backend.app.settings import SettingsInput, ensure_defaults, read_settings, write_settings
 
+app = FastAPI(title="Izakami Journal", version="0.1.0", docs_url=None,
+              redoc_url=None, openapi_url=None)
+
+def initialize_database() -> None:
+    root = Path(__file__).resolve().parents[2]
+    config = Config(str(root / "alembic.ini"))
+    config.set_main_option("sqlalchemy.url", f"sqlite:///{DATABASE_PATH.as_posix()}")
+    command.upgrade(config, "head")
+    with Session(engine) as db:
+        ensure_defaults(db)
+
+@app.on_event("startup")
+def startup() -> None:
+    initialize_database()
 
 @app.get("/api/health", tags=["system"])
 def health_check() -> dict[str, str]:
-    """Return a minimal process health response; no user data is exposed."""
     return {"status": "ok", "application": "izakami-journal"}
 
+@app.get("/api/settings", tags=["settings"])
+def get_settings(db: Session = Depends(get_db)) -> dict:
+    return read_settings(db)
+
+@app.put("/api/settings", tags=["settings"])
+def update_settings(payload: SettingsInput, db: Session = Depends(get_db)) -> dict:
+    return write_settings(db, payload)
 
 _FRONTEND_DIST = Path(__file__).resolve().parents[2] / "frontend" / "dist"
 if _FRONTEND_DIST.is_dir():
-    # Mount last so static assets cannot shadow API routes.
     app.mount("/", StaticFiles(directory=_FRONTEND_DIST, html=True), name="frontend")
