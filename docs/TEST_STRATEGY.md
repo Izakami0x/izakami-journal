@@ -108,3 +108,22 @@ Use [DECIMAL_DATE_TIME_POLICY.md](DECIMAL_DATE_TIME_POLICY.md) as the approved D
 ## 9. Equity and drawdown display regression gate
 
 Preserve the source workbook's separate display formats without rounding internal Decimal values: Trade Log equity/peak/monetary drawdown and Dashboard monetary equity/drawdown values display to 2 decimals; Trade Log and Dashboard drawdown percentages display to 1 decimal. The equity chart feed/axis displays whole numbers, and the drawdown chart axis displays whole percentages (the drawdown feed itself displays 1 decimal). Tests must prove display formatting does not mutate stored values or alter subsequent calculations. See `DECIMAL_DATE_TIME_POLICY.md` and `WORKBOOK_DASHBOARD_AUDIT.md`.
+
+
+## 10. Approved import/merge canonicalization regression gate (D-021)
+
+Use `IMPORT_EXPORT_CANONICALIZATION.md` as the normative specification for trade-record Merge equality and duplicate handling. Required coverage includes:
+
+- Same UUID with canonically equivalent persisted trade content is skipped; changing any included user-authored field (including notes, evidence URL, or concept selection) creates a conflict.
+- Derived metrics, validation output, cached values, UI state, and transport metadata do not affect trade-content equality.
+- Decimal numeric equality ignores insignificant trailing zeros/exponent representation without rounding or binary-float conversion; distinct numeric values remain distinct.
+- Strict date-only values and separate local minute-resolution entry times compare without timezone conversion.
+- Optional null/omitted/empty equivalence applies only where schema-declared; required missing values reject the import. NFC and LF normalization apply, while non-empty text is not trimmed or case-folded.
+- Blank status equals `Taken`; `Missed` remains distinct. Concept order is ignored but stable concept identity matters; evidence slots remain distinct.
+- Equivalent repeated UUIDs inside one import collapse to one staged record and are reported; conflicting repeated UUIDs reject the entire import before destination writes.
+- New records append in imported relative order; existing destination records retain their local positions; destination-only records remain.
+- Same-UUID local/import conflicts show field-level differences and require explicit owner choice. Any unresolved conflict or cancellation leaves the destination unchanged; verify transaction rollback/no partial writes.
+- Different UUIDs remain separate even when all trade fields match.
+- Import API, database, and export round trips preserve canonical Decimal values, date-only trade dates, local entry times, evidence, and stable references.
+
+These tests are required before Merge or import canonicalization can be marked complete. The approved decision does not mean the behavior has been implemented or verified.
