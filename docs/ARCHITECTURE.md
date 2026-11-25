@@ -88,7 +88,7 @@ The selected architecture must define:
 
 ## 8. Architecture approval gate
 
-The owner has approved the core stack and local-first architecture in section 9. Do not reopen those choices without a demonstrated technical blocker and explicit owner approval. Implementation remains gated on completing the outstanding workbook audits and specifying remaining details such as date/time semantics, decimal precision, charting, OS packaging, and safe backup recovery.
+The owner has approved the core stack and local-first architecture in section 9. Do not reopen those choices without a demonstrated technical blocker and explicit owner approval. Implementation remains gated on completing independent calculation verification and specifying remaining details such as charting, OS packaging, canonical import comparison, encryption parameters, and safe backup recovery. Date/time and Decimal/display policies are approved in D-020.
 
 ## 9. Approved implementation architecture
 
@@ -132,7 +132,7 @@ The import pipeline parses and validates the complete file before opening a writ
 
 - UUID is the primary key for every trade/setup record and is preserved exactly across export/import.
 - Store explicit trade-log sequence/order; do not derive order from UUID or mutable timestamps. Reordering, if exposed, must be explicit and tested because equity, drawdown, and streaks are order-sensitive.
-- Keep date-only trade date separate from local entry time. Store the time-zone context needed to interpret session analysis; never silently convert a date-only value through UTC.
+- Keep date-only trade date separate from local wall-clock entry time. Do not convert either through UTC or infer/rewrite historical time zones. Session analysis uses the recorded local hour and configured session thresholds, as approved in D-020.
 - Store user-entered values and editable settings as authoritative data. Calculate validation and analytics from current inputs/settings; cache derived results only if profiling proves necessary and invalidation is reliable.
 - Use normalized relational tables for settings, instrument multipliers, mistake tags, concepts, playbooks, playbook-concept selections, trades, trade-concept presence, and evidence links. Preserve workbook C01–C16 and PB01–PB10 identities.
 - Treat evidence as URLs/links only unless the owner separately approves attachments.
@@ -164,7 +164,7 @@ Package the frontend as static assets and run the Python service locally. Provid
 3. Define exact canonical field comparison, including date/decimal/null normalization and stable relationship ordering.
 4. Finalize behavior for internally inconsistent duplicate UUIDs inside one import file.
 5. Specify and test safety-backup storage, verification, retention, and recovery.
-6. Complete date/time and decimal/rounding specifications, formula audits, and charting-library selection.
+6. Date/time and decimal/rounding specifications are approved in D-020; finish independent calculation parity tests, verify the two MAXIFS/MINIFS compatibility cases at the application-semantics level, and select a charting library constrained to workbook outputs.
 7. Initial journal state: approved clean/empty journal. Do not automatically migrate workbook sample rows or existing trade records.
 
 ## 10. Owner approvals recorded 2026-11-25
