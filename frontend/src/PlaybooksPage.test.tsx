@@ -76,6 +76,36 @@ describe("PlaybooksPage", () => {
     expect(screen.getByRole("tab", { name: /PLAYBOOK LIBRARY/ })).toBeTruthy();
   });
 
+  it("supports roving-focus arrow, Home, and End navigation across catalog tabs", async () => {
+    render(<PlaybooksPage />);
+    await screen.findByRole("heading", { name: "All concepts" });
+
+    const conceptTab = screen.getByRole("tab", { name: /CONCEPT LIBRARY/ });
+    const playbookTab = screen.getByRole("tab", { name: /PLAYBOOK LIBRARY/ });
+
+    expect(conceptTab).toHaveAttribute("tabindex", "0");
+    expect(playbookTab).toHaveAttribute("tabindex", "-1");
+
+    conceptTab.focus();
+    fireEvent.keyDown(conceptTab, { key: "ArrowRight" });
+    expect(playbookTab).toHaveFocus();
+    expect(playbookTab).toHaveAttribute("aria-selected", "true");
+    expect(playbookTab).toHaveAttribute("tabindex", "0");
+    expect(conceptTab).toHaveAttribute("tabindex", "-1");
+
+    fireEvent.keyDown(playbookTab, { key: "ArrowLeft" });
+    expect(conceptTab).toHaveFocus();
+    expect(conceptTab).toHaveAttribute("aria-selected", "true");
+
+    fireEvent.keyDown(conceptTab, { key: "End" });
+    expect(playbookTab).toHaveFocus();
+    expect(playbookTab).toHaveAttribute("aria-selected", "true");
+
+    fireEvent.keyDown(playbookTab, { key: "Home" });
+    expect(conceptTab).toHaveFocus();
+    expect(conceptTab).toHaveAttribute("aria-selected", "true");
+  });
+
   it("edits a Concept through the API and reloads persisted catalog data", async () => {
     render(<PlaybooksPage />);
     await screen.findByRole("heading", { name: "All concepts" });
