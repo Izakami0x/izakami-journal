@@ -56,13 +56,13 @@ Settings → Playbooks → Trade Log → Dashboard. The user configures analysis
 The user-entered area is columns B–AL. Core fields include date, entry time, symbol, direction, playbook, phase, status, entry price, initial stop, exit price, size, fees/slippage, MAE/MFE prices, mistake tag, chart/evidence links, notes, and concept checkboxes. Calculated columns AM–CD are derived; the user must not overwrite derived values.
 
 ### Playbook concepts and roles
-There are exactly 16 concept slots (C01–C16), with roles:
+The source workbook supplies 16 baseline concepts (C01–C16), but D-025 explicitly removes any fixed application limit: users may add concepts without a product-level maximum. The baseline concepts and roles are:
 - Required: each selected required concept must be present.
 - Any of: at least one selected member of the group must be present; the group counts as one required rule.
 - Tag: descriptive; no adherence penalty, still analysed.
 - Veto: if present, the plan is not followed and a dashboard alert is raised.
 
-The prefilled reversal playbook is a W/D structure bias → 4H/1H PD array (FVG or intermediate swing/level) → M15 liquidity sweep at/near the array → M5–M2 2022 Model entry. It is a starting configuration, not permission to hard-code the strategy into the application. The workbook provides ten playbook slots; only the first is prefilled.
+The prefilled reversal playbook is a W/D structure bias → 4H/1H PD array (FVG or intermediate swing/level) → M15 liquidity sweep at/near the array → M5–M2 2022 Model entry. It is a starting configuration, not permission to hard-code the strategy into the application. The source workbook provides ten baseline playbook definitions (PB01–PB10); only the first is prefilled. D-025 explicitly removes any fixed application limit: users may add playbooks without a product-level maximum.
 
 ### Status semantics
 Status values are Taken and Missed. A blank status is treated as Taken by the workbook. All valid setups count toward playbook edge, including missed setups. Status filtering and Taken-vs-Missed analysis are execution analyses and must not accidentally redefine the overall playbook sample.
@@ -177,7 +177,7 @@ The owner has explicitly approved a main-computer-only application:
 - Exact trade-record content equivalence and duplicate-UUID-in-file behavior are approved in `IMPORT_EXPORT_CANONICALIZATION.md` (D-021). Equivalent repeated UUIDs within one file collapse to one staged record and are reported; differing content for a repeated UUID rejects the entire import before writes. Same-UUID local/import conflicts require field-level owner resolution; unresolved conflicts cancel the entire merge. Configuration merge semantics, detailed conflict comparison UI, and safety-backup/recovery mechanics remain to be designed.
 - Do not claim local storage is automatically encrypted or immune to malware or other operating-system users.
 
-The database (SQLite), stack, local data-protection baseline, and unencrypted `.izj` backup direction are approved by D-013–D-017 and D-023. No password or encryption is used for backup files; an integrity checksum detects accidental corruption but does not authenticate or conceal contents. Anyone with a backup can read it. Schema migration behavior, configuration Merge semantics (D-022), its listed schema-level details, backup/recovery mechanics (Q-014), and OS packaging remain open. Trade-record canonicalization Q-012 is resolved by D-021; implementation and regression tests remain pending. Manual portability and both import modes (full restore and merge) are approved; their implementation is not yet built.
+The database (SQLite), stack, local data-protection baseline, and unencrypted `.izj` backup direction are approved by D-013–D-017 and D-023. No password or encryption is used for backup files; an integrity checksum detects accidental corruption but does not authenticate or conceal contents. Anyone with a backup can read it. Schema migration and implementation/testing remain pending; configuration Merge semantics and schema rules are approved by D-022/D-025; backup/recovery design is approved by D-024; OS packaging remains undecided. Trade-record canonicalization Q-012 is resolved by D-021; implementation and regression tests remain pending. Manual portability and both import modes (full restore and merge) are approved; their implementation is not yet built.
 
 ## 11. Engineering rules
 
@@ -247,9 +247,10 @@ The project is not done until every workbook-defined workflow and metric is impl
 
 ## Configuration Merge approval status (D-022)
 
-The owner approved Q-013 as D-022. `IMPORT_EXPORT_CONFIGURATION_MERGE.md` is the authoritative configuration Merge specification. Implement only after resolving the schema-level details explicitly listed in its section 8: instrument-symbol normalization, editable versus invariant Settings/concept/playbook attributes, and identity/normalization for structured editable lists. D-021 governs trade-record canonicalization; D-022 governs configuration reconciliation. Do not silently overwrite differing values, propagate deletions, or guess unresolved schema rules.
+The owner approved Q-013 as D-022 and Q-015 as D-025. `IMPORT_EXPORT_CONFIGURATION_MERGE.md` and `CONFIGURATION_SCHEMA_DECISIONS.md` are authoritative. D-025 resolves symbol normalization (NFC + trim outer whitespace + uppercase key; preserve internal characters/suffixes), editable/invariant attributes, session stable IDs, and mistake-tag normalization. Concepts and Playbooks have no fixed product-level maximum; C01–C16 and PB01–PB10 are baseline IDs, and new entities use immutable UUIDs. Support additional entities through UI, database, references, analytics, and import/export. D-021 governs trade-record canonicalization; D-022/D-025 govern configuration reconciliation. Do not silently overwrite differing values or propagate deletions.
 
 
 ## Backup container and recovery approval status (D-024)
 
 The owner approved all 11 Q-014 recommendations as written. `BACKUP_CONTAINER_AND_RECOVERY.md` is the normative specification. Implement the single UTF-8 JSON `.izj` container, canonical SHA-256 checksum, format/schema version handling, strict staged validation, verified SQLite online safety copy, transactional Full Restore, retention of 10 latest verified automatic pre-restore copies, explicit recovery without silent database initialization, initial 100 MiB/depth-64 limits, and unencrypted-file warnings. Do not claim implementation or test compliance until evidenced. Supported OS and installer remain undecided.
+\n\n## Unbounded Concepts and Playbooks — D-025\n\nThe workbook's 16 concepts (C01–C16) and 10 playbooks (PB01–PB10) are baseline definitions, not application limits. The owner explicitly approved no fixed product-level maximum for either collection. Preserve baseline IDs where present; assign immutable UUIDs to newly created entities. Do not hard-code 16/10 in database constraints, validation, UI controls, selection lists, analytics, dashboard tables, or import/export. New concepts must be selectable in trades and playbooks; new playbooks must be selectable in trades. Dynamic performance and concept-contribution outputs must include all relevant entities. General resource/file-size safeguards are technical protections, not product caps.\n
