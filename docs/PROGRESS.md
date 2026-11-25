@@ -380,3 +380,22 @@ Every meaningful action must be recorded here. Entries describe observed work an
 ### Documentation and verification
 - Updated `DECISIONS.md`, `IMPORT_EXPORT_CANONICALIZATION.md`, `AI_CONTEXT.md`, `ARCHITECTURE.md`, `ROADMAP.md`, and `TEST_STRATEGY.md`.
 - Documentation-only update. No application code or automated tests were run; D-021 implementation and regression coverage remain pending.
+
+
+## 2026-11-25 — Configuration Merge policy proposal drafted (Q-013)
+
+### Proposal prepared
+- Created `docs/IMPORT_EXPORT_CONFIGURATION_MERGE.md` as a separate proposal; it is not an approved implementation rule.
+- Proposed field-level conflict handling for global Settings; stable-ID reconciliation for C01–C16 concepts and PB01–PB10 playbooks; symbol-keyed Decimal multiplier reconciliation; and additive, order-preserving union for simple editable string lists.
+- Proposed preserving destination-only configuration, importing missing configuration entities, validating all trade/playbook/concept references against the staged post-merge configuration, and applying trades plus configuration atomically.
+- Kept full restore distinct from Merge: whole-journal replacement only after preview, explicit confirmation, and verified safety backup.
+- Explicitly listed unresolved schema details (symbol normalization, editable/invariant fields, and structured-list identity) rather than guessing.
+
+### Documentation updated
+- Added Q-013 to `DECISIONS.md` as awaiting owner approval.
+- Linked the proposal from `ARCHITECTURE.md` and `AI_CONTEXT.md`; updated `ROADMAP.md` to record the proposal and approval gate.
+- No approved decision was added; D-021 remains limited to trade-record canonicalization.
+
+### Verification and limitations
+- Documentation-only proposal. No application code or automated tests were run.
+- The proposal must be approved or amended by the owner before configuration Merge behavior can be implemented.
