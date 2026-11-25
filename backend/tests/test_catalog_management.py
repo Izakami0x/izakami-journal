@@ -1,0 +1,223 @@
+# ruff: noqa: I001
+from uuid import UUID
+
+import pytest
+from fastapi.testclient import TestClient
+from sqlalchemy import create_engine, select
+from sqlalchemy.orm import Session
+from sqlalchemy.pool import StaticPool
+
+from backend.app.database import get_db
+from backend.app.main import app
+from backend.app.models import Base, Concept, Playbook, PlaybookConcept
+
+
+@pytest.fixture
+def catalog_engine():
+    engine = create_engine(
+        "sqlite://",
+        connect_args={"check_same_thread": False},
+        poolclass=StaticPool,
+    )
+    Base.metadata.create_all(engine)
+    yield engine
+    engine.dispose()
+
+
+@pytest.fixture
+def client(catalog_engine):
+    def override_db():
+        with Session(catalog_engine) as session:
+            yield session
+
+    app.dependency_overrides[get_db] = override_db
+    try:
+        yield TestClient(app)
+    finally:
+        app.dependency_overrides.clear()
+
+
+def seed(client):
+    response = client.get("/api/concepts")
+    assert response.status_code == 200
+    return response.json()
+
+
+def test_create_concept_assigns_uuid_and_appends_order(client):
+    concepts = seed(client)
+    response = client.post(
+        "/api/concepts", json={"name": "  Liquidity void  ", "role": "TAG"}
+    )
+
+    assert response.status_code == 201
+    created = response.json()
+    UUID(created["id"])
+    assert created["id"] not in {item["id"] for item in concepts}
+    assert created["name"] == "Liquidity void"
+    assert created["role"] == "TAG"
+    assert created["display_order"] == 17
+    assert created["is_archived"] is False
+
+
+def test_create_concept_rejects_blank_name_and_unknown_role(client):
+    assert client.post(
+        "/api/concepts", json={"name": "  ", "role": "REQUIRED"}
+    ).status_code == 422
+    assert client.post(
+        "/api/concepts", json={"name": "Valid", "role": "OPTIONAL"}
+    ).status_code == 422
+
+
+def test_update_concept_changes_editable_fields_without_changing_identity(client):
+    created = client.post(
+        "/api/concepts", json={"name": "Initial", "role": "TAG"}
+    ).json()
+
+    response = client.patch(
+        f"/api/concepts/{created['id']}",
+        json={"name": "Renamed", "role": "VETO"},
+    )
+
+    assert response.status_code == 200
+    assert response.json()["id"] == created["id"]
+    assert response.json()["name"] == "Renamed"
+    assert response.json()["role"] == "VETO"
+
+
+def test_concept_archive_and_restore_preserve_identity_and_playbook_relationships(client):
+    concepts = seed(client)
+    before = client.get("/api/playbooks").json()[0]
+    assert "C01" in before["selected_concept_ids"]
+
+    archived = client.post("/api/concepts/C01/archive")
+    assert archived.status_code == 200
+    assert archived.json()["is_archived"] is True
+    after = client.get("/api/playbooks").json()[0]
+    assert "C01" in after["selected_concept_ids"]
+
+    restored = client.post("/api/concepts/C01/restore")
+    assert restored.status_code == 200
+    assert restored.json()["id"] == concepts[0]["id"]
+    assert restored.json()["is_archived"] is False
+
+
+def test_create_playbook_assigns_uuid_and_persists_selected_concepts(client):
+    concepts = seed(client)
+    selected_ids = [concepts[0]["id"], concepts[1]["id"]]
+
+    response = client.post(
+        "/api/playbooks",
+        json={
+            "name": "Continuation",
+            "thesis": "Test thesis",
+            "selected_concept_ids": selected_ids,
+        },
+    )
+
+    assert response.status_code == 201
+    created = response.json()
+    UUID(created["id"])
+    assert created["id"] != "PB01"
+    assert created["name"] == "Continuation"
+    assert created["thesis"] == "Test thesis"
+    assert created["selected_concept_ids"] == selected_ids
+    assert created["is_archived"] is False
+
+
+def test_playbook_create_rejects_archived_unknown_and_duplicate_concepts(client):
+    seed(client)
+    assert client.post("/api/concepts/C01/archive").status_code == 200
+
+    archived = client.post(
+        "/api/playbooks",
+        json={"name": "Invalid", "selected_concept_ids": ["C01"]},
+    )
+    unknown = client.post(
+        "/api/playbooks",
+        json={"name": "Invalid", "selected_concept_ids": ["missing-id"]},
+    )
+    duplicate = client.post(
+        "/api/playbooks",
+        json={"name": "Invalid", "selected_concept_ids": ["C02", "C02"]},
+    )
+
+    assert archived.status_code == 422
+    assert "Archived Concepts" in archived.json()["detail"]
+    assert unknown.status_code == 422
+    assert duplicate.status_code == 422
+
+
+def test_playbook_update_preserves_retained_archived_concept_and_allows_removal(client):
+    seed(client)
+    client.post("/api/concepts/C01/archive")
+
+    retained = client.patch(
+        "/api/playbooks/PB01",
+        json={"name": "Reversal setup revised", "selected_concept_ids": ["C01", "C02"]},
+    )
+    assert retained.status_code == 200
+    assert retained.json()["selected_concept_ids"] == ["C01", "C02"]
+
+    removed = client.patch(
+        "/api/playbooks/PB01",
+        json={"selected_concept_ids": ["C02"]},
+    )
+    assert removed.status_code == 200
+    assert removed.json()["selected_concept_ids"] == ["C02"]
+
+
+def test_playbook_update_cannot_add_archived_concept_or_change_id(client):
+    seed(client)
+    client.post("/api/concepts/C16/archive")
+
+    response = client.patch(
+        "/api/playbooks/PB01",
+        json={"selected_concept_ids": ["C01", "C16"]},
+    )
+
+    assert response.status_code == 422
+    assert "C16" in response.json()["detail"]
+    assert client.get("/api/playbooks").json()[0]["id"] == "PB01"
+
+
+def test_playbook_archive_and_restore_preserve_concept_relationships(client):
+    seed(client)
+    archived = client.post("/api/playbooks/PB01/archive")
+    assert archived.status_code == 200
+    assert archived.json()["is_archived"] is True
+    assert "C01" in archived.json()["selected_concept_ids"]
+
+    restored = client.post("/api/playbooks/PB01/restore")
+    assert restored.status_code == 200
+    assert restored.json()["is_archived"] is False
+    assert "C01" in restored.json()["selected_concept_ids"]
+
+
+def test_update_requires_at_least_one_field_and_unknown_ids_return_404(client):
+    seed(client)
+    assert client.patch("/api/concepts/C01", json={}).status_code == 422
+    assert client.patch("/api/playbooks/PB01", json={}).status_code == 422
+    assert client.patch(
+        "/api/concepts/not-found", json={"name": "Changed"}
+    ).status_code == 404
+    assert client.post("/api/playbooks/not-found/archive").status_code == 404
+
+
+def test_catalog_writes_keep_relationship_rows_consistent(catalog_engine, client):
+    seed(client)
+    response = client.post(
+        "/api/playbooks",
+        json={"name": "All flags", "selected_concept_ids": ["C01", "C03"]},
+    )
+    assert response.status_code == 201
+    playbook_id = response.json()["id"]
+
+    with Session(catalog_engine) as db:
+        rows = db.scalars(
+            select(PlaybookConcept).where(PlaybookConcept.playbook_id == playbook_id)
+        ).all()
+        assert len(rows) == 16
+        selected = {row.concept_id for row in rows if row.selected}
+        assert selected == {"C01", "C03"}
+        assert db.get(Playbook, playbook_id) is not None
+        assert db.get(Concept, "C01") is not None
