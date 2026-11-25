@@ -39,9 +39,9 @@
 - [x] Owner approved a clean, empty initial journal; no automatic workbook-row migration.
 - [x] Create independent, hand-calculable calculation reference vectors for core P/L modes, excursions, aggregates, adherence, validation, filters, and t-stat behavior (specification only; execution remains pending).
 - [x] Resolve Q-010: D-019 approves preserving excursion formulas G23/J23 and replacing temporal labels with “Losers with MFE ≥1R” and “Winners with MAE ≥0.5R”.
-- [ ] Obtain owner approval for Q-011: decimal persistence/display rounding, negative-fee rejection, and separate local date/time semantics (see DECIMAL_DATE_TIME_POLICY.md).
-- [ ] Resolve remaining details: canonical field comparison, encryption library/parameters, backup verification/recovery, supported OS/installer, remaining formula quirks, and any newly discovered workbook ambiguities.
-- [ ] Implement only after the earlier phase gates are satisfied.
+- [x] Resolve Q-011: owner approved the complete Decimal, lossless persistence, display-only ROUND_HALF_UP, fee/size validation, and separate local date/time policy as D-020 (see DECIMAL_DATE_TIME_POLICY.md).
+- [ ] Resolve remaining details: canonical field comparison, encryption library/parameters, backup verification/recovery, supported OS/installer, equity/drawdown display-format audit, remaining formula quirks, and any newly discovered workbook ambiguities.
+- [ ] Implement only after the remaining earlier-phase specification and security gates are satisfied; D-020 is closed, but it does not by itself authorize skipping the remaining audits.
 
 ## Gate policy
 
