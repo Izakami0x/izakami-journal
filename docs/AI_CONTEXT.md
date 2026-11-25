@@ -1,6 +1,6 @@
 # AI Context — Mandatory Project Operating Brief
 
-**Status:** Baseline context, version 1.0  
+**Status:** Baseline context, version 1.1  
 **Last verified against source:** 2026-11-25  
 **Primary source:** `Trading_Playbook_Case_Study_Main.xlsx` supplied by the project owner  
 **Repository:** `Izakami0x/izakami-journal`
@@ -50,20 +50,19 @@ Do not infer features from the word “web app.” Web delivery is the target fo
 - The workbook includes sample/partial starter trade rows. Do not treat those rows as reliable evidence of expected production statistics without checking the workbook's validity rules.
 
 ### Workflow
-Settings → Playbooks → Trade Log → Dashboard.
-The user configures analysis assumptions and lists, defines playbooks from concepts, records each closed trade/setup and the concepts present at entry, then evaluates the results.
+Settings → Playbooks → Trade Log → Dashboard. The user configures analysis assumptions and lists, defines playbooks from concepts, records each closed trade/setup and the concepts present at entry, then evaluates the results.
 
 ### Trade log inputs
 The user-entered area is columns B–AL. Core fields include date, entry time, symbol, direction, playbook, phase, status, entry price, initial stop, exit price, size, fees/slippage, MAE/MFE prices, mistake tag, chart/evidence links, notes, and concept checkboxes. Calculated columns AM–CD are derived; the user must not overwrite derived values.
 
 ### Playbook concepts and roles
-There are 16 concept slots (C01–C16), with roles:
+There are exactly 16 concept slots (C01–C16), with roles:
 - Required: each selected required concept must be present.
 - Any of: at least one selected member of the group must be present; the group counts as one required rule.
 - Tag: descriptive; no adherence penalty, still analysed.
 - Veto: if present, the plan is not followed and a dashboard alert is raised.
 
-The prefilled reversal playbook is a W/D structure bias → 4H/1H PD array (FVG or intermediate swing/level) → M15 liquidity sweep at/near the array → M5–M2 2022 Model entry. It is a starting configuration, not permission to hard-code the strategy into the application.
+The prefilled reversal playbook is a W/D structure bias → 4H/1H PD array (FVG or intermediate swing/level) → M15 liquidity sweep at/near the array → M5–M2 2022 Model entry. It is a starting configuration, not permission to hard-code the strategy into the application. The workbook provides ten playbook slots; only the first is prefilled.
 
 ### Status semantics
 Status values are Taken and Missed. A blank status is treated as Taken by the workbook. All valid setups count toward playbook edge, including missed setups. Status filtering and Taken-vs-Missed analysis are execution analyses and must not accidentally redefine the overall playbook sample.
@@ -104,7 +103,7 @@ Status values are Taken and Missed. A blank status is treated as Taken by the wo
 - t-stat of average R = mean(R) / (sample standard deviation(R) / sqrt(n)); |t| ≥ 2 is a rule of thumb, with roughly 30+ trades recommended.
 - Concept contribution compares average R with vs. without each concept and is observational, not proof of causation.
 
-See `CALCULATIONS_AND_FORMULAS.md` for full implementation notes and `WORKBOOK_MAPPING.md` for the workbook-to-app map.
+See `CALCULATIONS_AND_FORMULAS.md` and `WORKBOOK_FORMULA_AUDIT.md` for formula detail.
 
 ## 6. Data quality behavior
 
@@ -130,30 +129,37 @@ These categories must remain distinct: “invalid/excluded” is not interchange
 
 Dashboard filters include playbook, date range, phase, and status. Some tables intentionally ignore selected filters. Preserve each section's exact filter semantics as documented in the workbook and mapped in `WORKBOOK_MAPPING.md`; do not apply a global filter indiscriminately.
 
-Dashboard areas include:
-1. Core profitability and edge.
-2. Risk and reward.
-3. Execution and behavior.
-4. Setup, phase, status, and instrument breakdowns.
-5. Time/session analysis.
+Dashboard areas include core profitability/edge; risk/reward; execution/behavior; setup, phase, status, and instrument breakdowns; and time/session analysis. Target tests, playbook comparisons, Taken vs Missed, concept contribution, adherence bands, mistake cost, time/day/session summaries, streaks, and equity/drawdown measures are all in scope because they are represented in the source workbook.
 
-The workbook contains target tests, playbook comparisons, Taken vs Missed, concept contribution, adherence bands, mistake cost, time/day/session summaries, streaks, and equity/drawdown measures. Their inclusion is within scope because they are represented in the source workbook.
+## 8. Owner UI draft — reference, not production code
 
-## 8. Engineering rules
+The owner-provided prototype is in `design/WebUI/`:
+- `index.html`
+- `app.js`
+- `style.css`
 
-- Do not select a framework, database, hosting platform, authentication model, or state-management library by habit. First inspect the project owner’s UI draft and agree a documented architecture based on actual requirements.
+It is titled **Edge Ledger** and establishes a useful visual direction and five main areas: Dashboard, Journal, Reports, Playbooks, and Settings. Preserve its compact layout, neutral light/graphite dark themes, compact KPI/cards/tables, journal split view, and evidence organization where they fit the workbook.
+
+The owner-supplied evidence reference shows the M15 section above Entry and Exit, with Entry and Exit side by side on desktop. Preserve that layout and stack it on narrow screens.
+
+**Do not treat the prototype's business logic as authoritative.** It currently seeds 38 synthetic trades, contains an invented second playbook, defines 17 concepts rather than the workbook's 16, adds non-workbook concepts, has incomplete validation and analytics, and does not implement Currency P/L correctly. It stores all state in memory and has no persistence. Full discrepancies are documented in `UI_DRAFT_AUDIT.md`.
+
+The draft's paste/drop image storage is not a workbook requirement. The workbook specifies evidence links. Preserve the workbook evidence-link fields; do not introduce persistent image-upload storage without explicit owner approval.
+
+## 9. Engineering rules
+
+- Do not select a framework, database, hosting platform, authentication model, or state-management library by habit. The UI draft has now been inspected; prepare a reasoned architecture proposal and obtain approval for decisions that materially affect hosting, data ownership, or user access.
 - Keep business calculations in a deterministic, independently testable domain layer, separate from UI rendering and persistence.
 - Use explicit decimal/precision and rounding policies. Do not rely on binary floating-point display formatting to define financial results.
 - Keep all defaults and editable assumptions traceable to Settings.
 - Preserve date/time semantics and the user's logged time zone.
-- Keep imported/sample rows distinguishable from valid user records if import behavior is later explicitly specified; do not invent an import feature.
-- Never overwrite the original Excel workbook.
+- Never overwrite the original source workbook.
 - Do not claim tests passed unless they were run and results recorded.
 - Avoid unrelated dependencies and unnecessary services.
 - Do not store secrets in the repository.
 - Keep commits focused and messages descriptive.
 
-## 9. Documentation is part of delivery
+## 10. Documentation is part of delivery
 
 For every meaningful change:
 1. Update the relevant specification or architecture document.
@@ -165,7 +171,7 @@ For every meaningful change:
 
 Do not let docs drift behind code.
 
-## 10. Required working loop for AI agents
+## 11. Required working loop for AI agents
 
 At the start of each session:
 1. Read this file.
@@ -187,24 +193,17 @@ After each change:
 
 Never restart from scratch, change the stack, redesign approved UI, or expand scope without first checking current docs and obtaining owner approval.
 
-## 11. Current project state at baseline
+## 12. Current project state at baseline
 
-- Repository access confirmed on 2026-11-25.
-- Repository was empty at first successful inspection; default branch is `main`.
-- A README and initial documentation foundation are being established.
-- No application code, tests, package configuration, or UI draft has yet been inspected in this repository.
-- The owner has an existing UI draft and intends to provide it; place it under `design/` once supplied.
-- No technology stack or deployment model has been approved.
+- Repository access confirmed on 2026-11-25; default branch is `main`.
+- Initial documentation foundation and first-pass workbook formula audit are committed.
+- The owner UI draft in `design/WebUI/` has now been inspected; see `UI_DRAFT_AUDIT.md`.
+- The prototype's JavaScript passes a Node syntax check. This is not a browser or application test.
+- No production application, database, API, test harness, or deployment configuration has been implemented.
+- No framework, persistence model, authentication model, or deployment target has been approved.
+- Detailed Dashboard formula/filter mapping and the remaining workbook validation/formatting audit are still outstanding.
 - No production feature is complete at this stage.
 
-## 12. Definition of done
+## 13. Definition of done
 
-The project is not “done” until:
-- Every workbook-defined workflow and metric is implemented or explicitly dispositioned with owner approval.
-- Validation and edge cases match the specification.
-- Dashboard filters and exceptions are verified against reference calculations.
-- UI behavior is responsive, accessible, and faithful to the approved draft.
-- Persistence, backup/recovery, security, and deployment behavior are tested for the chosen architecture.
-- Automated tests cover domain calculations, validation, persistence, and UI-critical flows.
-- A repeatable production build and deployment procedure exists.
-- All docs, roadmap statuses, and test results reflect the actual release.
+The project is not done until every workbook-defined workflow and metric is implemented or explicitly dispositioned with owner approval; validation and edge cases match the specification; dashboard filters and exceptions are verified against reference calculations; the UI is responsive/accessibile and faithful to the approved draft; persistence, backup/recovery, security, and deployment are tested; automated tests cover domain calculations, validation, persistence, and UI-critical flows; a repeatable production build/deployment procedure exists; and docs/roadmap/test results reflect the actual release.
