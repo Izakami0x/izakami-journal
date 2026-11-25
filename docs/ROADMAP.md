@@ -44,10 +44,11 @@
 - [x] Resolve Q-012: owner approved trade-record canonicalization and duplicate-UUID handling as D-021 (`IMPORT_EXPORT_CANONICALIZATION.md`).
 - [x] Resolve Q-013: owner approved configuration Merge policy as D-022 (`IMPORT_EXPORT_CONFIGURATION_MERGE.md`).
 - [ ] Resolve D-022 schema-level implementation gates: symbol normalization; editable/invariant attributes for Settings, Concepts, and Playbooks; structured editable-list identity/normalization.
-- [ ] Review and resolve Q-014: approve/amend `BACKUP_CONTAINER_AND_RECOVERY.md` (unencrypted container/checksum, validation, safety-copy retention, and restore recovery).
+- [x] Resolve Q-014: owner approved all 11 backup container/recovery recommendations as D-024; `BACKUP_CONTAINER_AND_RECOVERY.md` is normative.
+- [ ] Implement and test D-024: canonical `.izj` serialization/checksum, strict validation, verified safety copies, transactional Full Restore, retention, and recovery.
 - [ ] Resolve supported OS/installer, spreadsheet-engine compatibility verification for the two `_xlfn` formulas, independent calculation parity tests, and any newly discovered workbook ambiguities.
 - [ ] Implement and regression-test D-021 canonical trade comparison, duplicate UUID validation, conflict review, and all-or-nothing merge.
-- [ ] Implement only after the remaining earlier-phase specification and security gates are satisfied. Formula-quirk owner dispositions are complete, but independent parity tests and the remaining architecture/security decisions still gate implementation.
+- [ ] Implement only after the remaining earlier-phase specification and security gates are satisfied. Formula-quirk owner dispositions are complete, but independent parity tests and the remaining schema-level configuration decisions, implementation details, and independent parity tests still gate implementation.
 
 ## Gate policy
 
