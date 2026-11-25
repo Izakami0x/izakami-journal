@@ -884,3 +884,17 @@ This is Ubuntu 24.04 CI evidence. Arch Linux, Windows 11, and Windows 10 data-di
 **Platform limitations:** GitHub's `windows-2022` runner is Windows Server 2022, not Windows 11 or Windows 10 desktop. The Arch job runs the Arch userspace in a container, not on a native Arch installation. Native Arch Linux, Windows 11, and Windows 10 desktop/runtime verification remain pending. The tests do not verify packaged archives or launchers; those remain release-packaging work.
 
 Phase 04 remains in progress. Do not mark D-028 platform support as fully verified from these CI results alone.
+
+## Native Windows development verification — 2026-11-25
+
+The user ran the repository checks from PowerShell on a native Windows desktop checkout.
+
+- Backend: Ruff completed without reported errors; pytest **18 passed, 1 skipped** (5.92s). The skipped test is POSIX-only filesystem-permission coverage.
+- Frontend: `npm ci`, `npm audit --audit-level=low`, ESLint, TypeScript type-check, Vitest (**7 passed**), and Vite production build all completed without reported errors. The detailed npm audit output was not retained, so do not record a zero-vulnerability count from this local run.
+- Runtime smoke test: `/api/health` and `/` both returned HTTP 200 using PowerShell `Invoke-WebRequest`.
+- Socket inspection: `Get-NetTCPConnection` reported `127.0.0.1:8000` in Listen state.
+- Local versions: Python 3.15.2, Node.js 26.13.1, npm 11.20.0.
+- Windows edition/build was not reported. These versions exceed the project's CI baselines (Python 3.12, Node.js 22.22.2, npm 10.9.7); record this as additional successful development-environment evidence, not a replacement for baseline CI.
+- No Playwright end-to-end run or packaged Windows archive/launcher test was reported. This does not close release packaging or prove Windows 11/10 support.
+
+Phase 04 remains in progress. Keep native development validation distinct from packaged release verification.
