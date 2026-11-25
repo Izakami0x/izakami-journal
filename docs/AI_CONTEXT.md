@@ -243,3 +243,8 @@ Never restart from scratch, change the stack, redesign approved UI, or expand sc
 ## 15. Definition of done
 
 The project is not done until every workbook-defined workflow and metric is implemented or explicitly dispositioned with owner approval; validation and edge cases match the specification; dashboard filters and exceptions are verified against reference calculations; the UI is responsive/accessibile and faithful to the approved draft; persistence, backup/recovery, security, and deployment are tested; automated tests cover domain calculations, validation, persistence, and UI-critical flows; a repeatable production build/deployment procedure exists; and docs/roadmap/test results reflect the actual release.
+
+
+## Configuration Merge proposal status (Q-013)
+
+`IMPORT_EXPORT_CONFIGURATION_MERGE.md` is a proposal only and awaits explicit owner approval. Do not implement its proposed Settings, Concepts, Playbooks, instrument multiplier, or editable-list reconciliation rules until approved. D-021 authorizes trade-record canonicalization only; it does not authorize configuration Merge behavior. If the owner approves Q-013, resolve remaining schema-level details before implementation.
