@@ -1,9 +1,9 @@
 """Settings defaults, canonicalization, validation, and persistence."""
 from __future__ import annotations
 
+import unicodedata
 from datetime import UTC, datetime
 from decimal import Decimal, InvalidOperation
-import unicodedata
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 from sqlalchemy import select
@@ -71,7 +71,9 @@ class ProfileInput(BaseModel):
     rule_adherence_target: str
     losing_streak_alert: int = Field(ge=1)
 
-    @field_validator("starting_balance", "assumed_risk", "plan_followed_threshold", "rule_adherence_target")
+    @field_validator(
+        "starting_balance", "assumed_risk", "plan_followed_threshold", "rule_adherence_target"
+    )
     @classmethod
     def valid_decimal_strings(cls, value: str) -> str:
         if not isinstance(value, str):
@@ -168,19 +170,32 @@ def read_settings(db: Session) -> dict:
             "starting_balance", "pnl_mode", "assumed_risk", "min_trades_playbook",
             "min_trades_breakdown", "max_trades_day", "max_trades_week",
             "plan_followed_threshold", "rule_adherence_target", "losing_streak_alert")},
-        "sessions": [{"id": x.id, "name": x.name, "start_hour": x.start_hour,
-                      "display_order": x.display_order}
-                     for x in db.scalars(select(TradingSession).order_by(TradingSession.display_order))],
+        "sessions": [
+            {"id": x.id, "name": x.name, "start_hour": x.start_hour, "display_order": x.display_order}
+            for x in db.scalars(
+                select(TradingSession).order_by(TradingSession.display_order)
+            )
+        ],
         "mistake_tags": [x.display_value for x in db.scalars(
             select(MistakeTag).order_by(MistakeTag.display_order))],
-        "instruments": [{"symbol": x.display_symbol, "value_per_point": x.value_per_point}
-                        for x in db.scalars(select(InstrumentSetting).order_by(InstrumentSetting.display_order))],
+        "instruments": [
+            {"symbol": x.display_symbol, "value_per_point": x.value_per_point}
+            for x in db.scalars(
+                select(InstrumentSetting).order_by(InstrumentSetting.display_order)
+            )
+        ],
     }
 
 def write_settings(db: Session, payload: SettingsInput) -> dict:
     try:
         profile_values = payload.profile.model_dump()
-        db.merge(SettingsProfile(id="default", **profile_values, updated_at=datetime.now(UTC).isoformat()))
+        db.merge(
+            SettingsProfile(
+                id="default",
+                **profile_values,
+                updated_at=datetime.now(UTC).isoformat(),
+            )
+        )
         for model in (TradingSession, MistakeTag, InstrumentSetting):
             db.query(model).delete()
         db.add_all([TradingSession(**item.model_dump()) for item in payload.sessions])
