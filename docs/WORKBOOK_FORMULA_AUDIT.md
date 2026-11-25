@@ -130,3 +130,17 @@ A second read-only scan of all formula cells found:
 - 97 defined names remain part of the workbook's fixed-range/name-based design.
 
 This is a static formula-text scan only. It does not evaluate formulas, prove that cached results are current, validate Excel/LibreOffice compatibility, or replace the independent reference-vector tests in `CALCULATION_REFERENCE_VECTORS.md`. The source workbook remained unmodified.
+
+
+## 6. T-stat signed-value versus absolute-threshold reconciliation
+
+A policy/formula distinction requires explicit verification before implementation:
+
+- Owner decision D-018 says to present **absolute t-stat ≥ 2** as a cautious rule-of-thumb indicator.
+- The formula transcription above records the Playbook verdict as checking **AG ≥ 2** after the sample-size, expectancy, and profit-factor gates.
+- If AG contains a signed t-statistic, these conditions differ for a negative mean: `ABS(AG) >= 2` can be true while `AG >= 2` is false.
+- Do not silently replace the workbook verdict comparison with an absolute-value comparison, and do not silently discard D-018's absolute-threshold wording.
+
+**Required resolution before implementation:** re-open the exact source formulas for Playbooks AG/AH and Dashboard J15, verify whether AG itself is signed or absolute, and distinguish (a) the workbook's exact verdict branch from (b) the explanatory rule-of-thumb indicator approved in D-018. Preserve the workbook's exact verdict behavior unless the owner explicitly approves a formula change. If the two concepts are separate, expose the absolute-threshold explanation without rewriting the workbook verdict.
+
+Status: **Open verification item.** No formula behavior is changed by this note.
