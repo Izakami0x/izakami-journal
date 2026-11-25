@@ -635,3 +635,9 @@ The Concept and Playbook tabs now have stable IDs and explicit `aria-controls` r
 CI run [45597962559](https://github.com/Izakami0x/izakami-journal/actions/runs/45597962559) passed all four jobs at commit `e5a65b5742b40e717adc67f4efd3a510a164dec5`: backend pytest (38 passed), frontend Vitest (15 passed), Playwright (4 passed), lint/typecheck/build/npm audit, Windows Server backend/ACL, and Arch userspace-container backend.
 
 This remains preliminary accessibility coverage. Do not claim full screen-reader verification or final UI sign-off.
+
+## 41. Owner functional confirmation of the Phase 05 catalog UI — 2026-11-25
+
+The owner ran the updated application locally and confirmed: “yeah it works.” Record this as owner-confirmed functional smoke feedback for the initial Concept/Playbook management workspace. It supports that the running UI is usable in the owner's environment; it is not a CI result and does not establish a complete visual review across desktop/narrow widths, both themes, a full keyboard workflow, or screen-reader accessibility.
+
+Do not ask the owner to repeat the same basic “does it run?” check unless a later change introduces a relevant regression. Continue with code-based review and targeted validation where useful. Phase 05 remains open: formal responsive/accessibility sign-off, representative-volume performance profiling, dynamic Trade references, and downstream Trade/analytics/dashboard/import-export integration remain outstanding.
