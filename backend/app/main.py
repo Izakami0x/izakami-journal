@@ -10,8 +10,8 @@ from fastapi import Depends, FastAPI
 from fastapi.staticfiles import StaticFiles
 from sqlalchemy.orm import Session
 
-from backend.app.database import DATABASE_PATH, engine, get_db
-from backend.app.settings import SettingsInput, ensure_defaults, read_settings, write_settings
+from .database import DATABASE_PATH, engine, get_db
+from .settings import SettingsInput, ensure_defaults, read_settings, write_settings
 
 @asynccontextmanager
 async def lifespan(_: FastAPI) -> AsyncIterator[None]:

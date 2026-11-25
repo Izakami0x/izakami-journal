@@ -24,3 +24,19 @@ test("serves the production shell and API from one local origin", async ({ page 
     },
   });
 });
+
+
+test("loads, saves, and reloads persisted Settings from the local API", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: /Settings/ }).click();
+  await expect(page.getByRole("heading", { name: "Account assumptions" })).toBeVisible();
+  const balance = page.getByLabel("Starting balance");
+  await expect(balance).toHaveValue("10000");
+  await balance.fill("12500");
+  await page.getByRole("button", { name: "SAVE SETTINGS" }).first().click();
+  await expect(page.getByRole("status")).toContainText("Settings saved to this device.");
+
+  await page.reload();
+  await page.getByRole("button", { name: /Settings/ }).click();
+  await expect(page.getByLabel("Starting balance")).toHaveValue("12500");
+});

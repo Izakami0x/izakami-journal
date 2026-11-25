@@ -9,7 +9,7 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator, model_valida
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from backend.app.models import InstrumentSetting, MistakeTag, SettingsProfile, TradingSession
+from .models import InstrumentSetting, MistakeTag, SettingsProfile, TradingSession
 
 DEFAULT_PROFILE = {
     "id": "default", "starting_balance": "10000", "pnl_mode": "R_ONLY",
