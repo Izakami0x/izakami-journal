@@ -477,3 +477,11 @@ No test outcome was inferred from a planned check. Platform limitations remain u
 - It is not a CI run and must not be represented as a formal visual review, complete accessibility audit, or screen-reader test.
 
 The existing automated evidence remains the CI results recorded above. Formal responsive/accessibility review, representative-volume performance profiling, and downstream Trade integration remain open.
+
+## 2026-11-25 — Catalog tab arrow-key navigation test added
+
+- Added a Vitest interaction test covering ArrowLeft/ArrowUp, ArrowRight/ArrowDown, Home, and End behavior, including focus movement, selected state, and roving tabIndex.
+- Updated the tab controls to implement those interactions and keep only the selected tab in the normal Tab sequence.
+- **Validation status:** pending. No test count or CI pass is claimed in this entry. Update this record with the actual run and results after validation completes.
+
+This targeted test does not constitute a full keyboard audit or screen-reader verification.
