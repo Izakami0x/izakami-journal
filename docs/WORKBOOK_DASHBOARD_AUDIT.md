@@ -203,7 +203,16 @@ Differential-style colors inspected include green (`FF1E7B4F`), red (`FFB3261E`)
 5. **Target test optimism:** The workbook explicitly warns that MFE does not prove a target was hit before a stop. Keep the result labeled as an upper-bound estimate, not realized expectancy.
 6. **Date/time semantics:** Session hours are in the user's logged time zone. Workbook has date-only trade date and separate entry time; preserve both rather than converting the date through UTC.
 
-## 13. Verification limitations and next tests
+## 13. Owner disposition: t-stat behavior and wording (D-018)
+
+The owner approved preserving the workbook's exact t-stat calculation and display behavior for compatibility:
+- Dashboard J15 continues to return numeric 0 when fewer than two included trades or sample standard deviation is zero.
+- Playbooks AG continues to display blank below three trades or when sample variance is zero.
+- Do not normalize these differences as part of implementation.
+
+The explanatory language must be more cautious than the current Dashboard wording. Present absolute t-stat ≥ 2 as a rule-of-thumb indicator, not proof that an edge is genuine or “statistically distinguishable from luck.” Keep the roughly 30+ trade recommendation as sample-size context, not a guarantee. Preserve the numeric threshold and sample behavior while avoiding overclaiming.
+
+## 14. Verification limitations and next tests
 
 - Structural inspection and formula transcription were performed on the actual source file.
 - No workbook formulas were recalculated by Excel or LibreOffice in this audit.
