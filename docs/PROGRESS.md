@@ -1118,3 +1118,14 @@ The basic local-running check is satisfied. Remaining Phase 05 work includes tar
 - Added a Vitest interaction test for focus, selected state, roving tabIndex, both arrow directions, Home, and End.
 
 CI run [45601611778](https://github.com/Izakami0x/izakami-journal/actions/runs/45601611778) passed all four jobs at commit 260566fd13190570f5406c8087a2553d14c570e3. Frontend Vitest: **16 passed**; Playwright: **4 passed**; lint, TypeScript, build, and npm audit (**0 vulnerabilities**) passed. Backend, Windows Server 2022 backend/ACL, and Arch userspace-container jobs also passed. The first runs caught an unwired handler (lint failure); attaching the handler corrected it. This is a focused keyboard improvement, not full accessibility or screen-reader sign-off. Phase 05 remains open.
+
+
+## 2026-11-25 — Theme contrast and focus visibility refinement
+
+- Calculated contrast ratios for the catalog's light/dark theme tokens and identified light-theme subtle labels, muted text, metadata codes, and the prior focus accent below their relevant thresholds.
+- Added theme-aware muted/subtle/error/code tokens, a distinct focus-ring token, and higher-contrast accent values for both themes.
+- Removed the archived-row opacity reduction so archived names and actions do not lose contrast; the explicit archived label remains.
+- Added a Vitest regression that checks normal text at 4.5:1 and focus/accent indicators at 3:1 against the actual light and dark theme backgrounds.
+- **Validation status:** pending CI. No passing test result is claimed yet.
+
+This is targeted token-level contrast coverage, not a full WCAG or screen-reader audit. Phase 05 remains open.
