@@ -611,3 +611,18 @@ CI run [45596710067](https://github.com/Izakami0x/izakami-journal/actions/runs/4
 The UI test-only TypeScript issue in preceding run [45596546468](https://github.com/Izakami0x/izakami-journal/actions/runs/45596546468) was corrected by narrowing the mock's parsed request type; no production behavior changed.
 
 This closes the current initial catalog interaction test slice. It does not complete Phase 05: final visual/screen-reader sign-off, full D-025 downstream dynamic references, Trade integration, and performance profiling remain pending.
+
+
+## 39. Active-only catalog read contract — 2026-11-25
+
+The catalog read APIs now support `?active_only=true`:
+
+- `GET /api/concepts` and `GET /api/playbooks` continue returning all entities by default, including archived entries for management/history.
+- `GET /api/concepts?active_only=true` returns only active Concepts.
+- `GET /api/playbooks?active_only=true` returns only active Playbooks.
+
+Use active-only reads as the source for future Trade selection controls. Use default reads for management and historical display. The backend still validates Playbook Concept selections and rejects attempts to newly select archived Concepts. No Trade forms/API exist yet.
+
+CI run [45597305673](https://github.com/Izakami0x/izakami-journal/actions/runs/45597305673) passed all four jobs at tested commit `5051f98eb9a6ded2aba2c4a87d116d03c6d29e30`: backend Ruff + pytest (38 passed), frontend Vitest (15 passed), Playwright (4 passed), lint/typecheck/build/npm audit, Windows Server 2022 backend/ACL, and Arch userspace-container backend. The Ruff issue in the preceding run was a long test signature, corrected before this green run.
+
+This makes the active/historical catalog distinction explicit for Phase 06 Trade selectors but does not complete Trade integration or Phase 05's full exit criterion.
