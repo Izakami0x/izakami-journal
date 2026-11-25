@@ -38,6 +38,7 @@
 - [x] Owner approved stack, SQLite, local security baseline, unencrypted .izj backup direction, and cancel-entire-merge behavior.
 - [x] Owner approved a clean, empty initial journal; no automatic workbook-row migration.
 - [x] Create independent, hand-calculable calculation reference vectors for core P/L modes, excursions, aggregates, adherence, validation, filters, and t-stat behavior (specification only; execution remains pending).
+- [x] Audit the hand-derived vector document for arithmetic/label consistency and add explicit recovery-factor, daily-win-rate, filtered MAXIFS/MINIFS-equivalent, and session-boundary fixtures. This is documentation QA, not executed calculation parity.
 - [x] Resolve Q-010: D-019 approves preserving excursion formulas G23/J23 and replacing temporal labels with “Losers with MFE ≥1R” and “Winners with MAE ≥0.5R”.
 - [x] Resolve Q-011: owner approved the complete Decimal, lossless persistence, display-only ROUND_HALF_UP, fee/size validation, and separate local date/time policy as D-020 (see DECIMAL_DATE_TIME_POLICY.md).
 - [x] Complete equity/drawdown display-format audit: calculated monetary values use 2 decimals; drawdown percentages use 1 decimal; chart-only equity/percent axes use coarser presentation formats (see DECIMAL_DATE_TIME_POLICY.md and WORKBOOK_DASHBOARD_AUDIT.md).
