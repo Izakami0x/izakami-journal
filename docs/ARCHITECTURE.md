@@ -1,6 +1,6 @@
 # Architecture
 
-**Status:** Core stack, local database, backup format and integrity direction, merge-cancellation policy, and clean initial journal approved. Supported OS and remaining implementation details pending.  
+**Status:** Core stack, local database, passwordless backup/container and recovery design (D-024), merge policies, and clean initial journal approved. Supported OS and installer target remain undecided; implementation and test evidence pending.  
 **Purpose:** Record architecture requirements and evaluate options before implementation.
 
 ## 1. Constraints from the product and inspected UI
@@ -161,7 +161,7 @@ Package the frontend as static assets and run the Python service locally. Provid
 ### 9.9 Remaining owner and engineering decisions
 
 1. Confirm supported operating system(s) and packaging expectations. Owner is undecided; do not assume Windows, Linux, or cross-platform support until clarified.
-2. Review and resolve Q-014 in `BACKUP_CONTAINER_AND_RECOVERY.md`: exact unencrypted container/checksum, strict validation, safety-copy retention, and Full Restore/recovery mechanics.
+2. Implement and test the approved Q-014/D-024 requirements in `BACKUP_CONTAINER_AND_RECOVERY.md`.
 3. Resolve the schema-level implementation gates listed in `IMPORT_EXPORT_CONFIGURATION_MERGE.md` (D-022); trade-record canonicalization is approved by D-021.
 4. Implement and test the approved duplicate-UUID behavior: equivalent duplicates collapse and are reported; conflicting duplicates reject the entire import before writes.
 5. Specify and test safety-backup storage, verification, retention, and recovery.
