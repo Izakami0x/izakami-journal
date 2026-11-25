@@ -469,3 +469,11 @@ No test outcome was inferred from a planned check. Platform limitations remain u
 - The Concept and Playbook tabs now expose explicit `aria-controls` links to labelled `tabpanel` containers. Vitest asserts the active tab/panel association.
 
 **Known gaps:** No full screen-reader audit has been run. The browser checks cover keyboard activation and semantic associations but do not replace manual accessibility review.
+
+## 2026-11-25 — Owner-reported catalog UI smoke check
+
+- The owner ran the current application locally and reported that the updated Concept/Playbook UI works.
+- This is qualitative owner feedback only. No test command, environment details, viewport/theme matrix, or new test count was supplied in this confirmation.
+- It is not a CI run and must not be represented as a formal visual review, complete accessibility audit, or screen-reader test.
+
+The existing automated evidence remains the CI results recorded above. Formal responsive/accessibility review, representative-volume performance profiling, and downstream Trade integration remain open.
