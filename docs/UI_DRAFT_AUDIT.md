@@ -1,6 +1,6 @@
 # UI Draft Audit — Edge Ledger
 
-**Status:** Inspected; not approved as the production implementation.  
+**Status:** Reviewed and visual direction approved by owner; production implementation remains pending.  
 **Reviewed:** 2026-11-25  
 **Repository location:** `design/WebUI/`  
 **Files:** `index.html`, `app.js`, `style.css`  
@@ -113,6 +113,41 @@ The source workbook remains authoritative. The following prototype behavior must
 
 A passing JavaScript syntax check only confirms parse validity. It does not prove the prototype runs correctly in a browser, persists data, or matches the workbook.
 
-## 7. Approval status
+## 7. Owner approval and production direction
 
-The draft is a useful visual and interaction reference, not a signed-off production specification. Its visual structure can guide the production UI. Any behavior that conflicts with the workbook must be corrected, and any genuinely new capability must be separately approved before implementation.
+**Owner decision (2026-11-25):** Approved the existing draft as the visual foundation, subject to the corrections and improvements recorded in this audit. This resolves the UI-direction portion of Q-002. It does not approve the prototype's code, calculations, sample data, in-memory persistence, or unapproved capabilities as production behavior.
+
+The approved production direction is specified in `UI_PRODUCTION_SPECIFICATION.md`.
+
+### Preserve
+- Five primary areas: Dashboard, Journal, Reports, Playbooks, Settings.
+- Compact desktop shell, persistent left navigation, and responsive narrow-screen navigation.
+- Neutral light theme and graphite dark theme, restrained accent, and distinct positive/negative/warning/neutral states.
+- KPI hierarchy, grouped analytical panels, tables, filters, and tabbed breakdowns.
+- Journal split view with trade list and selected-trade editor.
+- Evidence organization and the required M15-above-Entry/Exit arrangement; Entry and Exit side by side on desktop and stacked on narrow screens.
+
+### Approved refinements
+- Organize Dashboard into Performance, Risk, Execution & Discipline, and Market Behaviour groups. Sections should be collapsible to control density.
+- Keep workbook-defined filters visible and make active filters/reset state clear. Preserve the workbook's intentional filter exceptions.
+- Keep the selected trade editor efficient: group trade details, risk/results, playbook checklist, notes, and evidence; show field-level validation and whether an issue excludes the record or only omits a specific analysis.
+- Separate Concept Library and Playbook Library management. Provide clear relationship editing rather than relying on an oversized undifferentiated checkbox grid.
+- Organize Settings into General & Account Assumptions, P/L Calculation, Instrument Multipliers, Sessions, Analysis Thresholds, Mistake Tags, and Import/Export/Backup.
+- Provide keyboard navigation, visible focus, accessible labels, sufficient contrast, and responsive behavior.
+- Use a local/system font stack. No runtime dependency on Google Fonts or other external font/network services.
+
+### Mandatory implementation corrections
+- Remove synthetic demo trades and invented baseline entities. First launch must follow the approved clean-initial-journal decision and exact baseline configuration policy.
+- Rebuild all calculations, validation, filtering, and domain state from the workbook specifications; frontend display logic must not become authoritative.
+- Use React + TypeScript and the approved same-origin FastAPI backend. Persist authoritative records in SQLite; browser storage is limited to non-authoritative UI preferences.
+- Keep financial calculation in Python using Decimal. Do not use JavaScript floating-point arithmetic for authoritative financial values.
+- Implement both R-only and Currency P/L paths, full workbook validation, filter exceptions, and all dashboard metrics.
+- Implement unbounded Concepts/Playbooks and D-026 archive-only lifecycle.
+- Implement the approved evidence-link model. Pasted/dropped image persistence is not approved and must not be added without a separate scope decision.
+- Treat all user-authored text as untrusted input; render safely and do not inject raw user content into HTML.
+- The prototype remains preserved in `design/WebUI/` as a reference. Do not patch it into production.
+
+### Approval boundary and verification
+The owner approved the visual foundation and the listed refinements, not pixel-perfect final screens or production functionality. The production UI must be reviewed in a running build before visual sign-off is considered complete.
+
+The original source review and syntax check remain the only completed prototype checks. Browser rendering and interaction testing were not performed. Workbook parity remains unimplemented. No production UI, backend, persistence, or automated test has been created by this approval.
