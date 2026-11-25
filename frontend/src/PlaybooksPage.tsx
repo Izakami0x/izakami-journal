@@ -349,9 +349,11 @@ export default function PlaybooksPage() {
 
       <div className="catalog-tabs" role="tablist" aria-label="Catalog management">
         <button type="button" role="tab" id="concept-library-tab" aria-controls="concept-library-panel" aria-selected={tab === "concepts"}
+          tabIndex={tab === "concepts" ? 0 : -1} onKeyDown={handleCatalogTabKeyDown}
           className={tab === "concepts" ? "catalog-tab active" : "catalog-tab"}
           onClick={() => setTab("concepts")}>CONCEPT LIBRARY <span>{concepts.length}</span></button>
         <button type="button" role="tab" id="playbook-library-tab" aria-controls="playbook-library-panel" aria-selected={tab === "playbooks"}
+          tabIndex={tab === "playbooks" ? 0 : -1} onKeyDown={handleCatalogTabKeyDown}
           className={tab === "playbooks" ? "catalog-tab active" : "catalog-tab"}
           onClick={() => setTab("playbooks")}>PLAYBOOK LIBRARY <span>{playbooks.length}</span></button>
       </div>
