@@ -155,3 +155,22 @@ D-022 is approved, but do not claim implementation compliance until the schema-l
 - Malformed, oversized, unsupported-newer-schema, and internally inconsistent files are rejected before writes.
 - User-facing export/import surfaces clearly state that backup contents are readable by anyone who obtains the file.
 - Failed validation leaves the destination database unchanged.
+
+
+## 13. Backup container and restore recovery test proposal (Q-014 — pending approval)
+
+Use `BACKUP_CONTAINER_AND_RECOVERY.md` after owner approval as the normative container and recovery specification. Proposed coverage:
+- Canonical JSON determinism, UTF-8/BOM behavior, duplicate-key rejection, finite-value enforcement, Decimal-string round trips, and checksum scope.
+- Checksum mismatch for payload and metadata edits; missing/malformed checksum; truncated/empty files; invalid UTF-8/JSON; unsupported format/schema; count mismatch.
+- Verify a recomputed checksum does not bypass schema/semantic validation and is not treated as authenticity.
+- Atomic export failure injection at temporary write, flush/sync, rename, and read-back verification.
+- Import size/depth/collection limits and rejection before database writes.
+- Supported older-schema staging migration and unsupported newer-schema rejection.
+- SQLite online-backup consistency, integrity_check, foreign_key_check, schema/version, and count verification.
+- Full Restore aborts if safety-copy creation or verification fails.
+- Fault injection and forced process termination before/during/after transaction commit: resulting database is exactly the complete old or complete new state, never a partial mixture.
+- Startup recovery preserves unreadable database/sidecar files and never silently creates an empty journal.
+- Retention never removes manual exports, unverified safety copies as if valid, or the only safety copy for an active restore.
+- Merge remains all-or-nothing under D-016/D-021/D-022.
+
+Q-014 is a proposal only. Do not claim these requirements are approved or implemented until the owner approves the specification and the tests are built and executed.
