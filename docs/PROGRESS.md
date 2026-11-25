@@ -994,3 +994,30 @@ Phase 05 remains in progress. Performance outputs remain assigned to Phase 07.
 - Changed files are being fetched back from `sakai-rihito` to verify the committed content.
 
 Phase 05 remains in progress. This documentation synchronization does not add or claim catalog editing, archive, UI, or Trade-journal functionality.
+
+
+## 2026-11-25 — Phase 05 Concept and Playbook management APIs
+
+### Implemented
+- Added validated Concept create/edit services and API routes. New Concepts receive immutable server-generated UUIDs and append after the current display order; editable fields are the Concept name and supported role.
+- Added validated Playbook create/edit services and API routes. New Playbooks receive immutable server-generated UUIDs and append after the current display order. Authored text fields and selected Concept IDs are editable.
+- Added archive/restore endpoints for both entity types. No permanent-delete route is exposed.
+- Enforced D-026 behavior: archiving preserves stable IDs and existing Playbook–Concept relationships. Archived Concepts cannot be newly selected in a Playbook, but an existing selected archived Concept may be retained or explicitly removed by a Playbook edit.
+- New Playbook relationships store selected and unselected flags for the Concepts existing at creation time. Existing PB01 baseline flags remain source-faithful.
+- Added API contract documentation in `docs/API_CONTRACTS.md`.
+
+### Verification
+- CI run [45591878049](https://github.com/Izakami0x/izakami-journal/actions/runs/45591878049) passed all four jobs at commit `bb4c752c62a8fc4917f01756d6d6f9de6bd671f6`.
+- Ubuntu backend Ruff passed; pytest reported **33 passed**.
+- Windows Server 2022 backend/ACL job passed.
+- Arch Linux userspace-container backend job passed; this is not native Arch desktop verification.
+- Frontend lint, TypeScript, Vitest, Vite build, npm audit, and Playwright job passed.
+- An earlier run [45591809790](https://github.com/Izakami0x/izakami-journal/actions/runs/45591809790) failed because the newly added API test fixture did not seed the baseline catalog. The fixture was corrected to call the same idempotent seed function; the succeeding run above passed.
+
+### Remaining Phase 05 work
+- Production Concept and Playbook management UI.
+- UI archive/restore controls and archived indicators for historical references.
+- Trade schema/workflows and active-only selection of Concepts/Playbooks while preserving historical references.
+- Large-collection usability/performance tests and full D-025 dynamic behavior across analytics, dashboard outputs, and import/export.
+
+Phase 05 remains in progress. This milestone closes only the initial catalog management API slice; it does not complete Phase 05 or the Trade journal.
