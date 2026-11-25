@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   backend:
@@ -37,7 +37,7 @@ jobs:
         with:
           node-version: "22"
           cache: npm
-          cache-dependency-path: frontend/package-lock.json
+          cache-dependency-path: frontend/package.json
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -49,8 +49,17 @@ jobs:
           name: generated-npm-lockfile
           path: frontend/package-lock.json
           if-no-files-found: error
-      - name: Install frontend dependencies
-        run: npm install
+      - name: Commit generated npm lockfile
+        run: |
+          git -C .. config user.name "github-actions[bot]"
+          git -C .. config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git -C .. add frontend/package-lock.json
+          if ! git -C .. diff --cached --quiet; then
+            git -C .. commit -m "build: add reproducible npm lockfile"
+            git -C .. push origin HEAD:sakai-rihito
+          fi
+      - name: Install frontend dependencies cleanly
+        run: npm ci
       - name: Install local API runtime
         run: python -m pip install -e ..
       - name: Lint frontend
