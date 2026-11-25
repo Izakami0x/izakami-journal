@@ -894,7 +894,7 @@ The user ran the repository checks from PowerShell on a native Windows desktop c
 - Runtime smoke test: `/api/health` and `/` both returned HTTP 200 using PowerShell `Invoke-WebRequest`.
 - Socket inspection: `Get-NetTCPConnection` reported `127.0.0.1:8000` in Listen state.
 - Local versions: Python 3.15.2, Node.js 26.13.1, npm 11.20.0.
-- Windows edition/build was not reported. These versions exceed the project's CI baselines (Python 3.12, Node.js 22.22.2, npm 10.9.7); record this as additional successful development-environment evidence, not a replacement for baseline CI.
-- No Playwright end-to-end run or packaged Windows archive/launcher test was reported. This does not close release packaging or prove Windows 11/10 support.
+- Owner confirmed the machine runs Windows 10. These versions exceed the project's CI baselines (Python 3.12, Node.js 22.22.2, npm 10.9.7); record this as native Windows 10 development-environment evidence, not a replacement for baseline CI.
+- No Playwright end-to-end run or packaged Windows archive/launcher test was reported. This does not close release packaging or prove packaged Windows 10 release readiness or Windows 11 compatibility.
 
 Phase 04 remains in progress. Keep native development validation distinct from packaged release verification.
