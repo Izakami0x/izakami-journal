@@ -288,3 +288,8 @@ The owner approved the visual foundation, not final pixel-level screens. Review 
 - Keep all platform builds local-only and loopback-bound. Do not add LAN access, hosted accounts, cloud sync, telemetry, or external runtime dependencies.
 - Installer/package format and update/distribution mechanism remain undecided. Do not invent a selected format.
 - Record platform-specific build, installation, runtime, persistence, backup, and recovery test results separately. No OS compatibility is considered verified until tested on that OS.
+
+
+## 17. Verified t-stat formula interpretation (2026-11-25)
+
+The exact original workbook formulas were re-opened and verified. Playbooks AG is a signed sample t-statistic; AH checks `AG >= 2` only inside the positive-expectancy and profit-factor gate, so negative expectancy returns “No edge / negative” once the sample threshold is met. Dashboard J15 is also signed, while Dashboard B11's explanatory threshold checks `ABS(J15) >= 2`. D-018 applies to the Dashboard explanatory rule-of-thumb and its cautious wording, not as a replacement for the Playbooks positive-edge verdict. Preserve the sign and direction in the UI, do not claim proof of a genuine edge, and do not change the workbook formulas. V-ST-05 covers the negative-mean case. Source verification is complete; production parity tests and Excel/LibreOffice compatibility remain pending.
