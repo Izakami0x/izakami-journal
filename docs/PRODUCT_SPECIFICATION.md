@@ -23,10 +23,10 @@ Editable values and defaults are listed in `WORKBOOK_MAPPING.md`. Settings must 
 
 ### 3.2 Playbook configuration
 - The workbook supplies 16 baseline concepts (C01–C16). D-025 expands the application to an unbounded concept library; new concepts receive immutable UUIDs.
-- The workbook supplies ten baseline playbook identities (PB01–PB10) and pre-fills PB01 as a reversal setup. D-025 expands the application to an unbounded playbook library; new playbooks receive immutable UUIDs.
+- The workbook reserves ten baseline Playbook IDs (PB01–PB10), but only PB01 is populated with a name, thesis, authored fields, and selected Concept flags. PB02–PB10 are blank placeholders and are not seeded as Playbook records. D-025 expands the application to an unbounded playbook library; user-created Playbooks receive immutable UUIDs.
 - Concepts have a configurable role: Required, Any of, Tag, Veto.
 - Playbooks contain an ID, name, thesis, input concept selections, and calculated performance fields.
-- The initial PB01 is a reversal setup, prefilled in the workbook.
+- The only seeded baseline Playbook is PB01, a reversal setup. Its source checkbox selections are C01–C09 and C11–C15; C10 and C16 are unchecked. The written rule mentions m15 CHoCH even though C10 is unchecked; preserve both source facts without silently changing either.
 - Performance includes trade count, win rate, net P/L, expectancy (R), profit factor, average adherence, t-stat, and verdict.
 - Verdicts distinguish too-early sample, positive edge with significance, positive but not yet significant, and other outcomes as defined by the workbook.
 

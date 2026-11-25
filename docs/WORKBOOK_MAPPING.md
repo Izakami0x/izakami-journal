@@ -49,7 +49,7 @@ The workbook explains that multipliers apply only in Currency P/L mode. An unkno
 
 ## Playbooks
 
-- Rows 6–15 provide 10 baseline playbook definitions (PB01–PB10); these workbook rows are not an application limit after D-025.
+- Rows 6–15 reserve IDs PB01–PB10, but only row 6 (PB01) contains a Playbook definition. Rows 7–15 (PB02–PB10) have blank names, theses, instruments/timeframes, selected Concept flags, and authored rules. Do not seed those blank rows as Playbooks. D-025 keeps the baseline IDs available; user-created Playbooks receive UUIDs.
 - Columns E–T provide 16 baseline concept definitions with IDs C01–C16; these columns are not an application limit after D-025.
 - Row 4 contains role assignments; row 5 contains concept names.
 - Role semantics: Required, Any of, Tag, Veto.
@@ -60,7 +60,7 @@ The workbook explains that multipliers apply only in Currency P/L mode. An unkno
   - C13 Veto.
   - C14 Required.
   - C15–C16 Tag.
-- Prefilled PB01: `Playbook 1 - Reversal Setup`.
+- The only populated baseline Playbook is PB01: `Playbook 1 - Reversal Setup`. Its selected Concept flags are C01–C09 and C11–C15; C10 and C16 are unchecked. The written PB01 rules separately state that a valid setup needs an m15 CHoCH, despite C10 being unchecked. Preserve the checkbox state literally and record this source inconsistency; do not silently reconcile it.
 - PB01 thesis: W/D bias from market structure (intermediate swings) → 4H/1H PD array as POI (FVG or intermediate level) → M15 liquidity sweep at/near POI → M5–M2 2022 Model entry. Target assessment is during forward test.
 - Playbook outputs include trade count, win rate, net P/L, expectancy (R), profit factor, average adherence, t-stat, and verdict.
 - The workbook recommends otherwise-identical playbooks differing by one concept for concept contribution comparisons.
