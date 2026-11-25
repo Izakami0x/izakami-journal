@@ -1,6 +1,6 @@
 # Configuration Schema Decisions — Q-015 Proposal
 
-**Status:** Proposal pending owner approval. This document does not amend approved decisions D-021 or D-022.  
+**Status:** Approved by the owner on 2026-11-25 as D-025, with the explicit extension that Concepts and Playbooks have no fixed product-level maximum. This document supplements D-022.  
 **Date:** 2026-11-25  
 **Purpose:** Resolve the remaining configuration-schema gates identified in section 8 of `IMPORT_EXPORT_CONFIGURATION_MERGE.md`, using the supplied workbook as the authoritative behavior source.
 
@@ -9,8 +9,8 @@
 The source workbook defines these editable configuration areas:
 
 - **Settings:** scalar settings in rows 5–14; four session rows (18–21); mistake tags (25–33); instrument multipliers (38–44).
-- **Concept library:** exactly 16 stable concept slots C01–C16. The Playbooks sheet explicitly instructs the owner to rename concept headers (row 5) and choose each concept's role (row 4).
-- **Playbooks:** exactly 10 stable slots PB01–PB10. For each slot, the editable inputs are name, thesis, instruments/timeframes, concept selections, entry trigger, stop-loss rule, target/exit rule, written rules, and invalidation. The required-rule count and performance columns are formula-derived.
+- **Concept library:** the workbook supplies 16 baseline concept definitions (C01–C16). The owner explicitly approved adding concepts without a fixed product-level maximum. The Playbooks sheet instructs the owner to rename concept headers (row 5) and choose each concept's role (row 4).
+- **Playbooks:** the workbook supplies 10 baseline playbook definitions (PB01–PB10). The owner explicitly approved adding playbooks without a fixed product-level maximum. For each playbook, editable inputs are name, thesis, instruments/timeframes, concept selections, entry trigger, stop-loss rule, target/exit rule, written rules, and invalidation. Required-rule count and performance outputs are derived.
 - **Derived Settings list:** the Dashboard Playbook Filter List is generated from Playbooks and is not an independently editable list.
 
 This reveals a necessary distinction: role *definitions* are fixed, but the role assigned to a particular concept is editable in the workbook. The approved D-022 wording should be interpreted consistently with that distinction only if the owner approves this proposal.
@@ -52,17 +52,17 @@ This reveals a necessary distinction: role *definitions* are fixed, but the role
 
 ### Concepts
 
-- The 16 IDs C01–C16 and their slot count are invariant.
+- The workbook's baseline concept IDs C01–C16 remain stable identities for those baseline definitions; they are not a maximum or fixed slot count. New concepts receive unique, immutable UUID identities. No product-level cap is imposed.
 - Concept display names/labels are editable.
 - A concept's assigned role is editable, matching the workbook's explicit instruction to choose roles in row 4.
 - The allowed role vocabulary and the calculation semantics of each role are invariant: Required, Any of, Tag, and Veto retain their documented meanings.
-- Concept IDs are never renamed, reassigned, or remapped by import.
+- Concept identities are never renamed, reassigned, or remapped by import. Display names may change without changing identity.
 - Trade and playbook references continue to use stable concept IDs.
 - A changed concept label or role on the same ID is a normal field-level configuration conflict under D-022, not an invalid import.
 
 ### Playbooks
 
-- The 10 IDs PB01–PB10 and their slot count are invariant.
+- The workbook's baseline playbook IDs PB01–PB10 remain stable identities for those baseline definitions; they are not a maximum or fixed slot count. New playbooks receive unique, immutable UUID identities. No product-level cap is imposed.
 - The following persisted fields are editable: playbook name, thesis, instruments/timeframes description, concept-selection flags for C01–C16, entry trigger, stop-loss rule, target/exit rule, written rules, and invalidation text.
 - Required-rule count and all performance/analytics/verdict fields are derived and must not be imported as authoritative values.
 - The supported relationship structure and validation rules are invariant. Concept selections may reference only C01–C16; playbook identity cannot be changed.
@@ -99,9 +99,9 @@ This reveals a necessary distinction: role *definitions* are fixed, but the role
 
 ## 5. Import validation and all-or-nothing implications
 
-- Validate fixed slot counts and IDs before staging writes.
+- Validate uniqueness and format of all concept/playbook identities before staging writes. Validate the known baseline IDs where present, but do not require fixed counts or reject additional UUID-identified entities.
 - Validate all concept role values against the fixed role vocabulary.
-- Validate all playbook concept selections against the fixed concept IDs.
+- Validate all playbook concept selections against the complete staged concept library, including user-added concepts.
 - Validate session slot uniqueness, hours, first-hour rule, and ascending order after reconciliation.
 - Validate the reserved `None` tag and tag uniqueness.
 - Detect canonical instrument-key collisions before database writes.
@@ -110,7 +110,19 @@ This reveals a necessary distinction: role *definitions* are fixed, but the role
 
 ## 6. Owner approval requested
 
-Please approve or amend the following as one complete proposal:
+The owner approved Q-015A, Q-015B, and Q-015C as written, with the following explicit extension approved in the same decision: Concepts and Playbooks are unbounded collections at the product level. The workbook's 16 concepts and 10 playbooks are baseline definitions, not hard limits. New entries use immutable UUIDs, can be referenced by trades/playbooks, and must appear in applicable analytics and import/export flows. Database, filesystem, and backup-size limits remain ordinary technical constraints, not product entry caps.
+
+## 6. Approval and implementation boundary
+
+- Instrument normalization: NFC + outer trim + uppercase comparison key; preserve internal characters and broker suffixes.
+- Settings inputs are editable; concept labels and assigned roles are editable; playbook authored fields and concept selections are editable; invariant IDs, supported role vocabulary/semantics, field types, validation, and derived values remain protected.
+- Four session rows remain stable SESSION01–SESSION04 records; mistake tags remain an additive normalized string list with a reserved first `None` sentinel.
+- Concepts and Playbooks are unbounded collections, matched by immutable IDs. Baseline workbook identifiers C01–C16 and PB01–PB10 remain stable where used; newly created entities use UUIDs.
+- No maximum count may be imposed in UI, schema, validation, analytics, or import/export logic. General operational safeguards (e.g. file-size limits and resource protection) are not product-level caps.
+- New concepts must be selectable in playbooks and trades. New playbooks must be selectable by trades. Dynamic concept contribution and playbook performance outputs must include all applicable entities, with responsive/scrollable presentation as needed.
+- Import/merge must preserve all IDs, accept additional valid entities, and validate references against the complete staged collections. No silent ID remapping.
+
+This approval resolves Q-015 and the schema-level gates in D-022. Implementation and regression testing remain pending.
 
 - **Q-015A:** symbol identity is NFC + trim outer whitespace + uppercase comparison key, preserving internal characters and broker suffixes.
 - **Q-015B:** Settings inputs are editable; concept labels and concept-role assignments are editable while IDs, slot count, role vocabulary/semantics are invariant; playbook authored fields and concept selections are editable while IDs, slot count, and derived fields are invariant.
