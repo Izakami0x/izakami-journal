@@ -54,9 +54,9 @@ This is a deployment/privacy direction, not yet approval of a specific language,
 - Backend/API approach (if required).
 - Database and migration strategy.
 - Authentication and authorization model.
-- Local-first vs hosted persistence expectations.
-- Deployment and environment configuration.
-- Backup/export/recovery requirements.
+- Local database and migration strategy.
+- Deployment and environment configuration for a single-computer, loopback-only runtime.
+- Portable export/import file format, schema versioning, validation, conflict handling, restore/replace semantics, and recovery requirements.
 - Decimal arithmetic and date/time libraries.
 - Charting/visualization library, constrained to workbook dashboard outputs.
 
@@ -88,4 +88,4 @@ The selected architecture must define:
 
 ## 8. Architecture approval gate
 
-The UI draft has been inspected and its mismatches are documented in `UI_DRAFT_AUDIT.md`. Before scaffolding or installing dependencies, present a reasoned recommendation for framework, persistence, user access, and deployment. Obtain owner approval for decisions that materially affect data ownership, hosting, or user access.
+The UI draft has been inspected and its mismatches are documented in `UI_DRAFT_AUDIT.md`. Before scaffolding or installing dependencies, present a reasoned recommendation for framework, local persistence, portable export/import, and deployment. The owner has approved main-computer-only access and manual file-based portability; the exact technology and file format still require a reasoned proposal and approval.
