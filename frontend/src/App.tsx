@@ -40,6 +40,7 @@ export default function App() {
           {areas.map((area) => (
             <button
               className={activeArea === area.id ? "nav-item active" : "nav-item"}
+              aria-label={area.label}
               key={area.id}
               type="button"
               aria-current={activeArea === area.id ? "page" : undefined}
