@@ -267,3 +267,23 @@ Every meaningful action must be recorded here. Entries describe observed work an
 ### Verification
 - Documentation-only change. Formula behavior remains unchanged; only application presentation wording is approved for implementation.
 - No application code or automated tests were run.
+
+
+## 2026-11-25 — Decimal, precision, fee, and date/time source audit
+
+### Workbook findings
+- Re-opened the source workbook read-only and inspected the actual Trade Log data validations, formula guards, and number formats.
+- Confirmed prices and MAE/MFE display at 2–5 decimals; size at 2–4; fees at 2; risk/P&L/R outputs at 2. These are display formats, not enforced storage precision. The workbook contains a size input with five decimal places despite its four-decimal display format.
+- Confirmed core formulas do not use ROUND for risk, gross/net P/L, or R; number formats govern display.
+- Confirmed fees/slippage validation is non-negative; zero is allowed. Currency P/L requires size >0, while R-only mode does not require size and ignores size/fees/multiplier.
+- Confirmed trade date is date-only, separate from entry time; date validation is strictly greater than 2000-01-01; session hours use the user's logged local time zone and configured hour thresholds.
+- Identified an overlapping validation anomaly at MFE cell O6; documented it without treating it as intended row-specific product behavior.
+
+### Documentation
+- Added `docs/DECIMAL_DATE_TIME_POLICY.md` with exact source facts, a recommended Decimal/lossless storage and display-only rounding policy, negative-fee handling, and separate local date/time semantics.
+- Added Q-011 to `DECISIONS.md` for owner approval.
+- Linked the policy from `CALCULATIONS_AND_FORMULAS.md`, `TEST_STRATEGY.md`, `AI_CONTEXT.md`, and `ROADMAP.md`.
+
+### Status and verification
+- This is a source audit and policy proposal, not an approved implementation specification yet.
+- The original workbook was not saved or modified. No application code or automated tests were run.
