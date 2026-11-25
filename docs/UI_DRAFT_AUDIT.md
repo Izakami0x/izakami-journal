@@ -59,12 +59,12 @@ The source workbook remains authoritative. The following prototype behavior must
 - Synthetic trades must be removed from the production application; the initial state must not present fabricated records as user data.
 
 ### 4.2 Playbooks and concepts
-- The workbook defines 16 concept slots (C01–C16); the draft's `C` array contains 17 concepts.
-- The draft adds `Entry timeframe` and `Risk per trade (%)` as concepts. These are not workbook concept slots. Risk assumptions belong in Settings; an entry-timeframe concept is not in the supplied 16-concept library.
-- The workbook's C16 is a spare Tag slot; the draft does not preserve that slot.
-- The draft pre-populates a second playbook, `Playbook 2 – Asia Sweep Fade`. The workbook pre-populates only the reversal setup; other playbook rows are blank slots. The second strategy must not be presented as workbook data.
-- The draft's PB01 selected-concept indices omit the CHoCH concept while including the two added concepts. Rebuild playbook defaults from the exact workbook mapping, not from the prototype array.
-- The workbook has ten playbook slots. The prototype does not enforce this limit.
+- The workbook supplies 16 baseline concepts (C01–C16); the draft's `C` array contains 17. D-025 makes the application Concept library unbounded, so 16 is the baseline count, not a product limit.
+- The draft adds `Entry timeframe` and `Risk per trade (%)` as concepts. These are not among the workbook's baseline concept definitions. Risk assumptions belong in Settings; an entry-timeframe concept must not be silently introduced as baseline data.
+- The workbook's C16 is a spare Tag baseline slot; the draft does not preserve that slot. Preserve the exact 16 baseline identities and role mapping, while allowing owner-created additions beyond them.
+- The draft pre-populates a second playbook, `Playbook 2 – Asia Sweep Fade`. The workbook pre-populates only the reversal setup; the other nine baseline playbook identities are blank. Do not present the invented second strategy as workbook data.
+- The draft's PB01 selected-concept indices omit the CHoCH concept while including the two added concepts. Rebuild PB01 defaults from the exact workbook mapping, not from the prototype array.
+- The workbook supplies ten baseline playbook identities (PB01–PB10), but D-025 removes the application limit. Preserve the ten baseline identities and blank/prefilled states while allowing unlimited additional playbooks.
 
 ### 4.3 Calculation mismatches
 - The Settings UI allows switching to Currency P/L, but the calculation path still derives R from price movement and displays currency as R × assumed risk.
@@ -90,14 +90,15 @@ The source workbook remains authoritative. The following prototype behavior must
 1. Preserve the draft's visual direction and information architecture where they support the workbook.
 2. Rebuild domain state and calculations from the workbook specification; do not port mock calculations as the source of truth.
 3. Remove generated sample trades and the invented PB02 seed.
-4. Restore exactly 16 concept slots and the workbook's initial role mapping.
-5. Implement all ten playbook slots without inventing strategies in blank slots.
+4. Preserve the 16 baseline concept identities and exact initial role mapping, but implement the Concept library as unbounded under D-025. Do not treat the draft's two extra concepts as baseline definitions.
+5. Preserve the ten baseline playbook identities and the single prefilled PB01 reversal setup; keep PB02–PB10 initially blank, while allowing unlimited additional owner-created Playbooks under D-025.
 6. Drive settings, lists, multipliers, and sessions from persisted Settings data.
 7. Implement R-only and Currency P/L as separate, tested calculation paths.
 8. Preserve the workbook's distinction between invalid/excluded rows and warning-only rows.
 9. Reconcile each dashboard section with the formula audit, especially filter exceptions and order-sensitive equity/drawdown/streak calculations.
 10. Keep Entry and Exit evidence side by side on desktop in the whole-page evidence view, stacking responsively on narrow screens.
-11. Keep the prototype in `design/WebUI/` as a reference until a production UI is implemented and verified. Do not treat it as production application code.
+11. Implement D-026 archive-only lifecycle: archived Concepts/Playbooks remain visible in historical references with an archived indicator but are hidden from new selections by default; never expose permanent deletion.
+12. Keep the prototype in `design/WebUI/` as a reference until a production UI is implemented and verified. Do not treat it as production application code.
 
 ## 6. Verification performed
 
