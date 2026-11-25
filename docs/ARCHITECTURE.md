@@ -1,6 +1,6 @@
 # Architecture
 
-**Status:** Core stack, local database, passwordless backup/container and recovery design (D-024), merge policies, and clean initial journal approved. Supported OS and installer target remain undecided; implementation and test evidence pending.  
+**Status:** Core stack, local database, passwordless backup/container and recovery design (D-024), merge policies, clean initial journal, and supported OS targets (D-028) approved. Installer/package format remains undecided; implementation and test evidence pending.  
 **Purpose:** Record architecture requirements and evaluate options before implementation.
 
 ## 1. Constraints from the product and inspected UI
@@ -46,13 +46,13 @@ The owner prefers to keep journal data private. Design the default deployment ar
 - Prefer loopback-only network binding by default. LAN access, if desired, requires a separate explicit decision and suitable access controls.
 - Explain the limits of local privacy accurately: local storage reduces third-party exposure but does not by itself protect data from malware, other users with OS access, or an unencrypted backup.
 
-The owner has additionally approved the technology stack and backup/security direction recorded in section 9. Supported operating systems and packaging details remain open.
+The owner has additionally approved the technology stack and backup/security direction recorded in section 9. Supported operating systems are settled by D-028; packaging details remain open.
 
 ## 5. Remaining implementation choices and owner decisions
 
 Approved: stack, SQLite persistence, local single-user/no-login operation, loopback-only access, OS-level disk-encryption baseline, manual unencrypted `.izj` backup/recovery design, import/merge semantics, Decimal/date-time rules, and unbounded Concepts/Playbooks.
 
-Still open: supported OS and installer/packaging target (Q-005); final confirmation of UI-draft elements (Q-002); chart-library selection (engineering choice constrained to the workbook's eight charts); and independent formula-parity evidence. Concept/Playbook archive behavior is approved by D-026. Do not reopen approved architecture decisions without a demonstrated blocker and explicit owner approval.
+Still open: installer/packaging target (Q-005); chart-library selection (engineering choice constrained to the workbook's eight charts); and independent formula-parity evidence. The UI visual foundation is approved by D-027; final running-build review remains a release gate. Concept/Playbook archive behavior is approved by D-026. Do not reopen approved architecture decisions without a demonstrated blocker and explicit owner approval.
 
 ## 6. Domain design requirements
 
@@ -82,7 +82,7 @@ The selected architecture must define:
 
 ## 8. Architecture approval gate
 
-The core stack and local-first architecture are approved. The physical SQLite schema specification is in `DATABASE_SCHEMA.md`, including the approved D-026 archive-only lifecycle for Concepts and Playbooks. Backup/recovery, import/merge, configuration canonicalization, and Decimal/date-time policies are specified and approved. Phase 02 remains in progress until supported OS/packaging, Q-002 UI decisions, and the remaining technical verification gates are settled. No application implementation or test gate may be marked complete without execution evidence.
+The core stack and local-first architecture are approved. The physical SQLite schema specification is in `DATABASE_SCHEMA.md`, including the approved D-026 archive-only lifecycle for Concepts and Playbooks. Backup/recovery, import/merge, configuration canonicalization, and Decimal/date-time policies are specified and approved. Phase 02 remains in progress until packaging expectations and the remaining technical verification gates are settled; supported OS targets are approved by D-028 and the visual foundation is approved by D-027. No application implementation or test gate may be marked complete without execution evidence.
 
 ## 9. Approved implementation architecture
 
@@ -143,7 +143,7 @@ The import pipeline parses and validates the complete file before opening a writ
 
 ### 9.7 Packaging and runtime recommendation
 
-Package the frontend as static assets and run the Python service locally. Provide platform-specific launch scripts and explain the data directory on first run. Keep the backend runnable from source for development. A desktop wrapper is not recommended initially: it adds another runtime and packaging surface without being required by the approved browser workflow. Final OS targets and installer format remain open.
+Package the frontend as static assets and run the Python service locally. Provide platform-specific launch scripts and explain the data directory on first run. Keep the backend runnable from source for development. A desktop wrapper is not recommended initially: it adds another runtime and packaging surface without being required by the approved browser workflow. Supported OS targets are approved by D-028; installer/package format remains open.
 
 ### 9.8 Alternatives considered
 
@@ -154,7 +154,7 @@ Package the frontend as static assets and run the Python service locally. Provid
 
 ### 9.9 Remaining owner and engineering decisions
 
-1. Confirm supported operating system(s) and packaging expectations. Do not assume Windows, Linux, or cross-platform support.
+1. Select the installer/package format and define platform-specific build/release artifacts. Supported OS targets are Arch Linux (primary), Windows 11, and Windows 10 compatibility under D-028.
 2. Implement the approved D-026 archive lifecycle for Concepts and Playbooks, including archived indicators, selection filtering, and historical analytics preservation.
 3. Resolve Q-002 UI-draft approvals before treating prototype screens/interactions as final.
 4. Complete independent calculation reference vectors and parity tests; verify the two MAXIFS/MINIFS compatibility cases at the application-semantics level.
@@ -171,7 +171,7 @@ Package the frontend as static assets and run the Python service locally. Provid
 - Approved trade-record canonicalization (D-021): `IMPORT_EXPORT_CANONICALIZATION.md` defines included/excluded fields, normalization, trade ordering, duplicate UUID handling, and required regression tests.
 - Approved configuration Merge policy (D-022): `IMPORT_EXPORT_CONFIGURATION_MERGE.md` defines field-level Settings conflicts, stable-ID Concepts/Playbooks, symbol-keyed Decimal multipliers, additive simple-list behavior, reference validation, atomic staging, and the separation from full restore. Section 8 schema gates are resolved by D-025; implement and test the resulting rules.
 - Approved initial state: a clean, empty journal. Do not migrate workbook sample/partial rows automatically.
-- Supported OS and installer/packaging target: undecided.
+- Supported OS targets: Arch Linux (primary), Windows 11, and Windows 10 compatibility (D-028). Installer/package format remains undecided.
 
 
 ### 9.10 Unbounded concept and playbook collections (D-025)
@@ -199,3 +199,13 @@ The Edge Ledger draft is approved as a visual reference only. Production UI requ
 ### T-stat parity hold
 
 D-018's absolute t-stat ≥ 2 explanatory indicator must not be conflated with the source workbook's Playbook verdict comparison, transcribed as `AG >= 2`. Verify exact AG/AH and Dashboard J15 formulas before implementation. Preserve workbook verdict behavior unless the owner approves a formula change; if signed verdict and absolute explanatory indicator differ, model and present them as distinct concepts. See `WORKBOOK_FORMULA_AUDIT.md`.
+
+
+### 9.11 Approved operating-system support matrix (D-028)
+
+- **Arch Linux:** primary development and release target, matching the owner's main computer. Validate the local Python/FastAPI runtime, frontend build, SQLite storage, launch/runbook, and backup/restore workflows on Arch Linux.
+- **Windows 11:** supported Windows baseline. Validate installation/runtime, local-only binding, data-directory permissions, launch behavior, SQLite persistence, and backup/restore workflows.
+- **Windows 10:** compatibility target for the owner's secondary computer. Include Windows 10 in compatibility testing where practical and document any limitations. Windows 10 reached end of support on 2025-10-14; compatibility is not a security endorsement and does not restore standard Microsoft security updates. Recommend a supported Windows release for secure daily use.
+- Keep the app local-only and loopback-bound on every platform. Do not introduce LAN listening, hosted services, telemetry, or cloud dependencies to achieve cross-platform support.
+- The packaging/installer format, update mechanism, and exact release artifact types are not approved by D-028 and remain open under Q-005. Do not assume MSI, EXE installer, MSIX, AppImage, Flatpak, or another package format without a separate decision.
+- Platform tests must be recorded separately by OS/version in `TEST_RESULTS.md`; a pass on one platform does not establish support on another.
