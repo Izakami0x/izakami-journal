@@ -341,3 +341,18 @@ The owner clarified that Windows 10 is the primary development and release targe
 - The application startup path applies migrations and seeds missing catalog baseline rows. Read-only `GET /api/concepts` and `GET /api/playbooks` endpoints expose the seeded catalog.
 
 **Limitations:** This is schema/seed/read-API verification, not Phase 05 completion. Concept/Playbook create/edit/archive API behavior, production management UI, large-collection behavior, and dynamic Trade references remain pending. The run was on the CI commit above; later documentation-only updates do not change the tested application code.
+
+
+## 2026-11-25 — Phase 05 documentation synchronization CI
+
+**Documentation commit:** `e2296d708f8cc1169836f58815ca4f0086338ea4`.  
+**CI run:** [45587800794](https://github.com/Izakami0x/izakami-journal/actions/runs/45587800794) — all four jobs passed.
+
+- Ubuntu backend job: Ruff and pytest passed.
+- Windows Server 2022 backend job: Ruff, pytest, and existing Windows data-directory/ACL checks passed.
+- Arch Linux userspace container job: Ruff and pytest passed; this is not native Arch desktop verification.
+- Frontend job: ESLint, TypeScript, Vitest, Vite production build, npm audit, and Playwright browser smoke tests passed.
+- This run verifies the repository state at the documentation commit above. It does not replace the application-feature verification recorded for implementation commit `52d2ae5391970bbdf0e8f714d32173b24c8b894a` in CI run [45587377125](https://github.com/Izakami0x/izakami-journal/actions/runs/45587377125).
+- Subsequent documentation updates are newer than this run and require their own triggered workflow before they can be described as CI-verified.
+
+No test outcome was inferred from a planned check. Platform limitations remain unchanged: Windows Server 2022 is not a Windows 10/11 desktop test; the Arch job is a container test, not native Arch desktop verification.
