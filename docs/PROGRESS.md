@@ -287,3 +287,21 @@ Every meaningful action must be recorded here. Entries describe observed work an
 ### Status and verification
 - This is a source audit and policy proposal, not an approved implementation specification yet.
 - The original workbook was not saved or modified. No application code or automated tests were run.
+
+
+## 2026-11-25 — Decimal, precision, fee, and date/time policy approved (D-020)
+
+### Owner decision
+- Owner explicitly approved the complete Q-011 policy in `DECIMAL_DATE_TIME_POLICY.md`.
+- Approved exact Decimal parsing and lossless canonical persistence; no binary floating-point financial values; no intermediate rounding; display-only `ROUND_HALF_UP` using workbook-equivalent precision.
+- Approved non-negative fees (zero allowed), Currency-mode size > 0, and no size requirement in R-only mode.
+- Approved date-only ISO trade dates strictly later than 2000-01-01 and separate local wall-clock entry time; no UTC conversion. API decimal values must be JSON strings.
+
+### Documentation updated
+- Added D-020 and resolved Q-011 in `DECISIONS.md`.
+- Marked the policy approved in `DECIMAL_DATE_TIME_POLICY.md` and updated `AI_CONTEXT.md`, `ROADMAP.md`, `CALCULATIONS_AND_FORMULAS.md`, and `TEST_STRATEGY.md` so implementation and tests follow the decision.
+
+### Remaining work and verification status
+- The policy approval closes the owner-decision gate only. Required regression tests are not yet implemented or run; no calculation parity or policy-compliance claim is made.
+- Confirm equity/drawdown display precision against all relevant workbook output cells; finish remaining formula-quirk and architecture/security details before the calculation engine implementation gate is considered clear.
+- Documentation writes and fetch-back verification are being performed. No application code or automated tests were run for this documentation-only update.
