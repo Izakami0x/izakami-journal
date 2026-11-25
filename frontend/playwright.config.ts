@@ -5,13 +5,14 @@ export default defineConfig({
   fullyParallel: true,
   reporter: "list",
   use: {
-    baseURL: "http://127.0.0.1:4173",
+    baseURL: "http://127.0.0.1:8000",
     trace: "retain-on-failure",
   },
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
   webServer: {
-    command: "npm run preview -- --host 127.0.0.1",
-    url: "http://127.0.0.1:4173",
+    command:
+      "python -m uvicorn app.main:app --app-dir ../backend --host 127.0.0.1 --port 8000",
+    url: "http://127.0.0.1:8000/api/health",
     reuseExistingServer: !process.env.CI,
     timeout: 30_000,
   },
