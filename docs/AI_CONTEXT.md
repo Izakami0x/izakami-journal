@@ -455,3 +455,17 @@ Verification: CI run [45563159285](https://github.com/Izakami0x/izakami-journal/
 - Playwright: 2 tests passed, including a real browser Settings load/save/reload test against the local FastAPI API.
 
 Phase 04 remains in progress. Application-process restart tests, populated-database migration-upgrade tests, and Windows/Arch Linux verification remain. Do not implement backup/recovery or import/export by adding placeholder actions; those need their own real workflows.
+
+
+## 28. Phase 04 Settings persistence lifecycle verification — 2026-11-25
+
+Tested commit: `19cccbe2d661b13f5a317a2c21f887feab405636`; CI run [45564187897](https://github.com/Izakami0x/izakami-journal/actions/runs/45564187897) passed both jobs.
+
+- Added a two-independent-process FastAPI test that saves a complete non-default Settings document in process one and verifies the same document through the API in process two using the same per-user SQLite directory.
+- Added a populated Settings database test proving that reapplying the current Alembic head does not reset saved configuration.
+- Added an initial migration test against a pre-existing SQLite file containing an unrelated user-data table/row; migration and default initialization preserve that row.
+- Backend Ruff passed; pytest 13 passed. Frontend ESLint, TypeScript, Vitest 7, Vite build, npm audit (0 vulnerabilities), and Playwright 2 passed.
+- Migration graph currently contains only `0001_settings`. There is no earlier application schema or second revision, so no genuine version-to-version upgrade can yet be tested. Add that regression when the next actual schema revision is introduced; do not add a no-op migration just to simulate an upgrade.
+- Evidence is from Ubuntu 24.04 CI only. Arch Linux, Windows 11, and Windows 10 data-directory/permission behavior remains pending.
+
+Phase 04 remains in progress. Continue to work only on `sakai-rihito`; never merge, rebase, force-push, rewrite history, or modify `main`.
