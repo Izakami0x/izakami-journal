@@ -507,3 +507,8 @@ The owner confirmed the local Windows machine is **Windows 10**. Native Windows 
 Do not claim Windows 10 packaged-release readiness, Windows 11 compatibility, or Windows 10 ACL/data-directory verification from this result. Native Arch Linux and Windows 11 verification remain open; Windows 10 data-directory/ACL and packaged `.zip`/launcher checks also remain open. The existing Windows Server 2022 ACL CI result is separate evidence and is not a Windows 10 desktop test.
 
 Phase 04 Settings functionality, API/UI persistence, restart persistence, and current-migration safety tests are implemented. The migration graph still has only `0001_settings`; add a genuine version-to-version upgrade regression only when the next actual schema revision exists. Do not add an artificial no-op migration. Continue only on `sakai-rihito`; never merge, rebase, force-push, rewrite history, or modify `main`.
+
+
+## 30. Platform priority correction — 2026-11-25
+
+The owner clarified that **Windows 10 is the primary development and release target**. This supersedes the earlier same-day D-028 priority statement that named Arch Linux as primary. Windows 11 and Arch Linux remain secondary targets for now; do not prioritize native Arch verification ahead of the Windows 10 workstream. D-030 archive formats are correspondingly prioritized: Windows 10 `.zip` first, Windows 11 `.zip` and Arch Linux `.tar.gz` as secondary builds. Keep the Windows 10 end-of-support warning explicit. The owner considers Windows 10 compatibility acceptable for the current work; do not block Settings-phase progress on Arch Linux or Windows 11 desktop checks. Packaged Windows 10 release validation remains a separate release gate. Continue only on `sakai-rihito`.
