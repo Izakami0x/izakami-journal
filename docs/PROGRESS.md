@@ -801,3 +801,17 @@ CI is currently green for the configured Ubuntu 24.04 workflow. Phase 03 remains
 - One-off `npm audit` inspection found 15 unresolved dependency advisories (2 low, 8 moderate, 3 high, 2 critical). Same-major fixes are available, but no package upgrades were included in this pass. Track dependency remediation before production hardening/release; do not describe the dependency tree as vulnerability-free.
 - Phase 03 exit criteria are evidenced and closed in `docs/PHASE_03_EXIT_AUDIT.md`. This closes only the application foundation; product features, database/persistence, calculation parity, backup/recovery, and platform release verification remain future work.
 - No merge, PR merge, rebase, force-push, history rewrite, or modification to `main`.
+
+
+## 2026-11-25 — CI runtime warnings and dependency security remediation
+
+- Updated `actions/checkout`, `actions/setup-node`, and `actions/setup-python` to v7 so the workflow uses Node.js 24-compatible action releases; this resolves the retired Node.js 20 runtime warning.
+- Pinned the project frontend CI runtime to Node.js 22.22.2 (npm 10.9.7), independently of the Node.js 24 runtime used inside JavaScript actions.
+- Updated frontend build/test dependencies and regenerated the npm v3 lockfile: Vite 6.4.6, Playwright 1.65.1, Vitest 5.1.1, ESLint 10.15.0, `@eslint/js` 10.0.1, `typescript-eslint` 8.74.0, React Hooks plugin 7.1.1, React Refresh plugin 0.5.8, and jsdom 31.0.1.
+- Added required `npm audit --audit-level=low`; final audit reports 0 vulnerabilities.
+- Updated FastAPI to 0.165.0 and replaced test-client `httpx` with `httpx2==2.16.2`, removing the Starlette TestClient deprecation warning.
+- Changed CI Python installs to non-editable installs, removing setuptools' editable-build warning. Local editable development commands are unchanged.
+- Final workflow [45558117553](https://github.com/Izakami0x/izakami-journal/actions/runs/45558117553) passed both backend and frontend jobs, including Ruff, pytest (1), ESLint, TypeScript, Vitest (3), production build, npm audit (0 vulnerabilities), Chromium install, and FastAPI-backed Playwright smoke test (1).
+- Inspected final backend and frontend job logs: no Node 20 runtime, npm deprecation, Starlette TestClient, Python deprecation, or setuptools editable-build warnings.
+- CI workflow has read-only repository permissions and no longer generates or pushes lockfiles. The lockfile is committed and reproducible installs use `npm ci`.
+- This is post-Phase-03 maintenance; Phase 03 remains closed and no product feature scope was added. No merge, rebase, force-push, history rewrite, or modification to `main`.

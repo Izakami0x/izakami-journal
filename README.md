@@ -21,7 +21,7 @@ A trading-playbook research and journaling web application derived from the supp
 
 ## Development setup
 
-Requirements: Python 3.12+ and Node.js 22+.
+Requirements: Python 3.12+ and Node.js 22.22.2+ (the frontend test environment is pinned to this minimum).
 
 Backend (from the repository root):
 

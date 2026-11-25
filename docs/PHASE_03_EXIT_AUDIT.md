@@ -28,7 +28,7 @@ Phase 03 is closed because each written exit criterion is implemented and suppor
 
 ## Known follow-ups — not Phase 03 exit blockers
 
-- `npm audit` reported 15 dependency findings: 2 low, 8 moderate, 3 high, and 2 critical. Findings include Vite, Playwright, Vitest/`@vitest/mocker`, `tinypool`, ESLint/`@eslint/plugin-kit`, `typescript-eslint`, and `minimatch`. npm reported same-major fixes available, but no package upgrades were made in this pass. Do not describe the dependency tree as vulnerability-free; review and remediate before production hardening/release.
+- At initial Phase 03 closure, `npm audit` reported 15 dependency findings. These were remediated in the post-closure maintenance work below; the final required audit gate reports zero vulnerabilities.
 - No SQLite schema/migrations, persistence, Settings, Playbooks, trade workflow, calculation engine, import/export, backup/recovery, or release packaging has been implemented.
 - Arch Linux, Windows 11, and Windows 10 runtime compatibility remains unverified. CI on Ubuntu 24.04 does not establish native support on those operating systems.
 - Production Decimal calculation parity remains assigned to Phase 07.
@@ -38,3 +38,19 @@ Phase 03 is closed because each written exit criterion is implemented and suppor
 This closure applies only to the application foundation: reproducible setup, shell, lint/type checks, test runner, CI/build baseline, and FastAPI production static-serving integration. It does not declare the trading journal product complete or production-ready.
 
 No merge, PR merge, rebase, force-push, history rewrite, or modification to `main` was performed.
+
+
+## Post-closure CI maintenance verification — 2026-11-25
+
+This follow-up does not change the Phase 03 closure decision or scope.
+
+- [x] Upgrade `actions/checkout`, `actions/setup-node`, and `actions/setup-python` to Node.js 24-compatible v7 releases.
+- [x] Keep project frontend runtime on Node.js 22.22.2; CI records Node and npm versions.
+- [x] Update vulnerable frontend toolchain dependencies and regenerate the npm v3 lockfile.
+- [x] Add mandatory `npm audit --audit-level=low`; final audit reports 0 vulnerabilities.
+- [x] Upgrade FastAPI to 0.165.0 and replace deprecated TestClient dependency `httpx` with `httpx2==2.16.2`.
+- [x] Use non-editable installs in CI to avoid setuptools editable-build warnings while preserving local editable developer instructions.
+- [x] Final run [45558117553](https://github.com/Izakami0x/izakami-journal/actions/runs/45558117553), commit `533724db55e435359323a885132f9fe60ab80170`: backend and frontend jobs both passed, including the FastAPI-backed browser smoke test.
+- [x] Inspect both job logs; no Node 20 action runtime warning, npm deprecation warning, Python deprecation warning, Starlette TestClient warning, or setuptools editable-build warning was present.
+
+The final workflow has `permissions: contents: read`, uses `npm ci`, enforces the npm audit, and contains no CI-generated commits or pushes.

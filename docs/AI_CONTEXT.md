@@ -345,8 +345,55 @@ Phase 03 — Application foundation is **Complete** on `sakai-rihito`. This stat
 - Backend dependency install, Ruff, and pytest passed. Frontend `npm ci`, ESLint, TypeScript type-check, Vitest (3/3), Vite build, Playwright Chromium install, and browser smoke test passed in the same run.
 - Playwright now starts FastAPI/Uvicorn against the built `frontend/dist`, explicitly bound to `127.0.0.1:8000`. The browser loads the SPA and calls `/api/health` from the same origin; the test passed.
 - The final implementation diff from the prior green CI baseline contained the CI workflow, Playwright config, browser smoke test, and npm lockfile. Documentation and the Phase 03 exit audit were updated and fetched back.
-- A one-off `npm audit` report found 15 unresolved findings (2 low, 8 moderate, 3 high, 2 critical) in the frontend build/test toolchain. Same-major fixes are available, but no upgrades were made in this pass. Do not claim the dependency tree is vulnerability-free; track remediation before production hardening/release.
+- At the time of Phase 03 closure, a one-off `npm audit` report found 15 frontend dependency findings. These were subsequently remediated in the post-closure maintenance work recorded in Section 24; the latest verified `npm audit` reports zero vulnerabilities.
 
 No SQLite schema/migrations, persistence, Settings, Playbooks, trade workflow, calculation engine, import/export, backup/recovery, release packaging, or native OS compatibility has been implemented. Production calculation parity remains assigned to Phase 07. The next phase may proceed only within the roadmap and source-of-truth requirements.
+
+Continue to work only on `sakai-rihito`. Never merge, rebase, force-push, rewrite history, or modify `main`.
+
+
+## 24. CI runtime warnings and dependency security maintenance (2026-11-25)
+
+This section supersedes the historical dependency-risk note in Section 23. The follow-up was completed and verified; it does not reopen Phase 03 or add product functionality.
+
+### GitHub Actions runtime
+- Updated `actions/checkout`, `actions/setup-node`, and `actions/setup-python` from the older v4/v5 lines to **v7**.
+- These versions are compatible with the GitHub Actions Node.js 24 action runtime. GitHub retired Node.js 20 for JavaScript actions on 2026-09-23; the earlier CI warning is resolved.
+- The application's own frontend toolchain remains on **Node.js 22.22.2** and npm 10.9.7 in the verified run. This is distinct from the Node.js 24 runtime used internally by JavaScript actions.
+- The workflow remains pinned to `ubuntu-24.04`, uses `permissions: contents: read`, and has no CI step that commits or pushes to the repository.
+
+### Frontend dependency remediation
+The committed npm lockfile was regenerated from the updated `frontend/package.json`. The final direct toolchain versions are:
+- Vite 6.4.6
+- Playwright 1.65.1
+- Vitest 5.1.1
+- ESLint 10.15.0 and `@eslint/js` 10.0.1
+- `typescript-eslint` 8.74.0
+- `eslint-plugin-react-hooks` 7.1.1
+- `eslint-plugin-react-refresh` 0.5.8
+- jsdom 31.0.1
+
+CI now runs `npm ci` followed by `npm audit --audit-level=low`. The audit is a required gate, not an informational-only step. The final run reported **0 vulnerabilities**.
+
+### Python test-client warning remediation
+- Updated FastAPI from 0.115.12 to 0.165.0, which permits the current Starlette line.
+- Replaced the deprecated `httpx` test-client dependency with `httpx2==2.16.2`, as required by the current Starlette TestClient implementation.
+- Changed CI package installation from editable to normal wheel installation to avoid setuptools' editable-install build warning. Local development instructions remain editable for convenient source iteration.
+- The final backend test log contains no deprecation/build-backend warnings.
+
+### Final verification
+- Workflow run [45558117553](https://github.com/Izakami0x/izakami-journal/actions/runs/45558117553), tested commit `533724db55e435359323a885132f9fe60ab80170`, completed successfully.
+- Backend: dependency installation, Ruff, and pytest passed (1 test).
+- Frontend: `npm ci`, `npm audit --audit-level=low` (0 vulnerabilities), ESLint, TypeScript, Vitest (3/3), Vite production build, Playwright Chromium installation, and FastAPI-backed browser smoke test (1/1) passed.
+- The browser smoke test continued to verify the built SPA and same-origin `/api/health`.
+- Frontend and backend job logs were checked for Node 20 runtime warnings, npm deprecation warnings, Python deprecation warnings, and editable-build warnings; none were present in this final run.
+- Node.js/npm versions recorded by CI: Node `v22.22.2`, npm `10.9.7`.
+
+### Current maintenance rules
+- Keep `frontend/package-lock.json` committed and use `npm ci` in CI.
+- Keep `npm audit --audit-level=low` as a required CI check; investigate advisories instead of suppressing the audit.
+- Keep JavaScript actions on Node 24-compatible releases. Re-check the action runtime changelog when upgrading major versions.
+- Update this file, `docs/TEST_RESULTS.md`, and `docs/PROGRESS.md` when dependency or CI policy changes.
+- Do not claim future runs are warning-free based on this one run; this is evidence for the exact tested commit and environment.
 
 Continue to work only on `sakai-rihito`. Never merge, rebase, force-push, rewrite history, or modify `main`.

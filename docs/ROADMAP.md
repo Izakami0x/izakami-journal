@@ -140,3 +140,17 @@ Do not start a later phase while a dependency in an earlier phase is unresolved.
 - [x] Verify Playwright Chromium installation and the production-serving browser smoke test.
 - [x] Review the complete implementation diff and fetch back the final source and documentation.
 - [x] Record the unresolved npm audit findings separately; no dependency upgrade was silently introduced. See `docs/PHASE_03_EXIT_AUDIT.md` and `docs/TEST_RESULTS.md`.
+
+
+### Post-Phase-03 CI maintenance — 2026-11-25
+
+- [x] Migrate first-party GitHub Actions to Node.js 24-compatible v7 releases and verify no Node 20 runtime warning in CI.
+- [x] Pin the project frontend CI runtime to Node.js 22.22.2 and record Node/npm versions.
+- [x] Remediate frontend dependency advisories; regenerate the npm lockfile and enforce `npm audit --audit-level=low`.
+- [x] Resolve the Starlette TestClient deprecation by upgrading FastAPI and using `httpx2`.
+- [x] Remove the CI-only editable-install warning without changing local editable development instructions.
+- [x] Verify both jobs and inspect final logs in [run 45558117553](https://github.com/Izakami0x/izakami-journal/actions/runs/45558117553): zero npm vulnerabilities and no Node 20/npm/Python/Starlette/setuptools deprecation warnings.
+- [x] Keep CI read-only and remove temporary lockfile generation/push steps.
+- [x] Record the maintenance state in `docs/AI_CONTEXT.md`, `docs/TEST_RESULTS.md`, and `docs/PROGRESS.md`.
+
+This is maintenance after Phase 03 closure. It does not reopen Phase 03 or imply the application feature set is complete.

@@ -168,13 +168,39 @@ The current CI workflow is green. This confirms the configured CI checks on GitH
 - The frontend job log confirms Uvicorn ran at `http://127.0.0.1:8000` and the test `serves the production shell and API from one local origin` passed (1/1).
 - A separate completed run, [45554628427](https://github.com/Izakami0x/izakami-journal/actions/runs/45554628427), repeated the same checks while collecting an informational npm advisory report; both jobs also passed.
 
-### Dependency advisory findings — unresolved
+### Historical dependency advisory findings — resolved in post-closure maintenance
 - The informational `npm audit` report in run `45554628427` reported 15 findings: 2 low, 8 moderate, 3 high, and 2 critical.
 - Affected toolchain packages include Vite, Playwright, Vitest/`@vitest/mocker`, `tinypool`, ESLint/`@eslint/plugin-kit`, `typescript-eslint`, and `minimatch`. The critical findings include Vitest/`@vitest/mocker` and `tinypool`; high findings include Vite and Playwright.
 - npm reported same-major fixes available, including Vite 6.4.6, `@playwright/test` 1.65.1, Vitest 3.2.7, `typescript-eslint` 8.74.0, and ESLint 9.39.5. These versions were not applied in this Phase 03 pass; no dependency upgrade was made without a separate review.
-- A successful `npm ci` is not a clean security audit. Keep these findings visible as a dependency-remediation follow-up before production hardening/release. The audit step was temporary and is not part of the final CI workflow.
+- These findings were remediated after Phase 03 closure. The final required audit gate and its zero-finding result are recorded below.
 
 ### Scope and limitations
 - No application database, schema/migrations, persistence, trade workflows, calculation engine, import/export, backup/recovery, or platform packaging was added.
 - These results are GitHub Actions evidence on Ubuntu 24.04. They do not establish native Arch Linux, Windows 11, or Windows 10 compatibility.
 - Production Decimal calculation parity remains assigned to Phase 07.
+
+
+## 2026-11-25 — CI runtime and dependency security hardening
+
+### GitHub Actions runtime migration
+- Replaced `actions/checkout@v4`, `actions/setup-node@v4`, and `actions/setup-python@v5` with v7 releases.
+- The updated first-party actions use the supported Node.js 24 action runtime. GitHub's Node.js 20 retirement notice is documented at the official changelog; the previous Node 20 warning did not appear in the final run.
+- The frontend application toolchain is separately pinned to Node.js 22.22.2 and npm 10.9.7. This is the version tested by the project, not the JavaScript-action runtime.
+- Final workflow permissions are read-only (`contents: read`). Temporary CI lockfile generation and bot-push steps were removed.
+
+### Frontend security and compatibility
+- Updated direct toolchain dependencies: Vite 6.4.6, Playwright 1.65.1, Vitest 5.1.1, ESLint 10.15.0, `@eslint/js` 10.0.1, `typescript-eslint` 8.74.0, `eslint-plugin-react-hooks` 7.1.1, `eslint-plugin-react-refresh` 0.5.8, and jsdom 31.0.1.
+- Regenerated and committed the npm v3 lockfile. CI continues to use `npm ci`.
+- Added mandatory `npm audit --audit-level=low` to CI. The final run reported `found 0 vulnerabilities`.
+
+### Python test-client compatibility
+- Updated FastAPI to 0.165.0.
+- Replaced the deprecated `httpx==0.28.1` test dependency with `httpx2==2.16.2`, avoiding Starlette's deprecation warning.
+- CI uses non-editable package installs to avoid the setuptools editable-build warning. Local editable development instructions remain unchanged.
+
+### Final CI evidence
+- [Workflow run 45558117553](https://github.com/Izakami0x/izakami-journal/actions/runs/45558117553), commit `533724db55e435359323a885132f9fe60ab80170`: both jobs passed.
+- Backend: package installation, Ruff, and pytest (1 passed).
+- Frontend: Node `v22.22.2` / npm `10.9.7`, clean `npm ci`, npm audit (0 vulnerabilities), ESLint, TypeScript, Vitest (3 passed), Vite production build, Playwright Chromium installation, and browser smoke test (1 passed).
+- FastAPI/Uvicorn production shell and same-origin `/api/health` test passed.
+- Both final job logs were inspected. No Node 20 action-runtime warning, npm deprecation warning, Python deprecation warning, Starlette TestClient warning, or setuptools editable-build warning appeared.
