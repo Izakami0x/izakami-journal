@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { readFileSync } from "node:fs";
 const stylesheet = readFileSync("src/styles.css", "utf8");
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -137,8 +137,9 @@ describe("PlaybooksPage", () => {
     render(<PlaybooksPage />);
 
     expect(await screen.findByRole("heading", { name: "All concepts" })).toBeTruthy();
-    expect(screen.getByText("Concept One")).toBeTruthy();
-    expect(screen.getByText("Archived Concept")).toBeTruthy();
+    const conceptPanel = screen.getByRole("tabpanel");
+    expect(within(conceptPanel).getByText("Concept One")).toBeTruthy();
+    expect(within(conceptPanel).getByText("Archived Concept")).toBeTruthy();
     const conceptTab = screen.getByRole("tab", { name: /CONCEPT LIBRARY/ });
     expect(conceptTab).toHaveAttribute("aria-selected", "true");
     expect(conceptTab).toHaveAttribute("aria-controls", "concept-library-panel");
@@ -241,14 +242,15 @@ describe("PlaybooksPage", () => {
     });
 
     render(<PlaybooksPage />);
-    expect(await screen.findByText("Custom concept 150")).toBeTruthy();
+    const conceptPanel = screen.getByRole("tabpanel");
+    expect(await within(conceptPanel).findByText("Custom concept 150")).toBeTruthy();
     expect(screen.getByText("150", { selector: ".catalog-counts strong" })).toBeTruthy();
 
     fireEvent.change(screen.getByRole("textbox", { name: "Search concepts" }), {
       target: { value: "Custom concept 149" },
     });
-    expect(screen.getByText("Custom concept 149")).toBeTruthy();
-    expect(screen.queryByText("Custom concept 148")).toBeNull();
+    expect(within(conceptPanel).getByText("Custom concept 149")).toBeTruthy();
+    expect(within(conceptPanel).queryByText("Custom concept 148")).toBeNull();
   });
 
 
