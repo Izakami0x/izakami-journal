@@ -176,7 +176,10 @@ This is repository maintenance after Phase 03 closure. It does not reopen Phase 
 - [x] Add backend tests for workbook defaults, idempotent initialization, Decimal-string round trips, symbol normalization, validation, API reads, and first-run Alembic migration.
 - [x] Verify the backend and existing frontend CI jobs on commit `685bd71e2aa015869998bb3a34f37b39931f9f0e`; run [45561998926](https://github.com/Izakami0x/izakami-journal/actions/runs/45561998926) passed.
 - [x] Implement and test the production Settings UI against the API, including browser reload persistence.
-- [ ] Expand validation, persistence/reopen, migration-upgrade, and cross-platform tests before closing Phase 04.
+- [x] Add independent-process restart/reopen coverage for the complete persisted Settings document.
+- [x] Verify current Alembic-head reapplication preserves populated Settings and the initial migration preserves pre-existing SQLite data.
+- [ ] Add a true version-to-version migration-upgrade regression when a second real schema revision is introduced; the current migration graph contains only `0001_settings`.
+- [ ] Complete Windows 11, Windows 10, and Arch Linux data-directory/permission verification before closing Phase 04.
 
 Phase 04 remains in progress. This slice does not implement Concepts, Playbooks, trade records, calculations, import/export, backup/recovery, or release packaging.
 
@@ -189,7 +192,26 @@ Phase 04 remains in progress. This slice does not implement Concepts, Playbooks,
 - [x] Show server validation errors without silently changing the user's input.
 - [x] Keep import/export/backup/recovery explicitly informational until those workflows are implemented.
 - [x] Verify Settings UI load, save, validation feedback, and reload persistence with Vitest and Playwright.
-- [ ] Add application-process restart and populated-database migration-upgrade tests.
+- [x] Add an independent-process application restart test that saves and reopens profile, session, tag, and instrument settings.
+- [x] Verify reapplying the current Alembic head does not reset populated Settings.
+- [x] Verify the initial Settings migration preserves a pre-existing unrelated user-data table and row.
+- [ ] Add a version-to-version migration-upgrade test with the next actual schema revision; no earlier application schema currently exists.
 - [ ] Complete Windows 11, Windows 10, and Arch Linux runtime verification.
 
 The UI slice passed CI on `9b5680d148ea82c7f1a70aae272b82c10fb77023` in [run 45563159285](https://github.com/Izakami0x/izakami-journal/actions/runs/45563159285). Phase 04 remains in progress.
+
+
+## 2026-11-25 — Phase 04 persistence lifecycle and migration-safety tests
+
+**Tested implementation commit:** `19cccbe2d661b13f5a317a2c21f887feab405636` on `sakai-rihito`.  
+**CI run:** [45564187897](https://github.com/Izakami0x/izakami-journal/actions/runs/45564187897) — both backend and frontend jobs passed.
+
+- Added a two-process application lifecycle test. The first independent Python process initializes the real FastAPI app and saves non-default profile values, a session name, a mistake tag, and an instrument multiplier. A second independent process opens the same per-user SQLite data directory through the application API; its complete Settings response matches the saved response.
+- Added a populated-Settings database test that reapplies the current Alembic head through application startup and verifies that saved values are not reset.
+- Added an initial-migration safety test using a SQLite file that already contains an unrelated user-data table and row. The Settings migration and default initialization complete without deleting or changing that pre-existing row.
+- Backend CI: Ruff passed; pytest **13 passed** (up from 10).
+- Frontend regression CI: ESLint, TypeScript, Vite build, npm audit (**0 vulnerabilities**), Vitest (**7 passed**), and Playwright (**2 passed**) passed.
+
+**Migration scope limitation:** the repository currently has only revision `0001_settings`, with no earlier application schema and no second revision. The tests therefore cover initial migration on a pre-populated SQLite file and safe reapplication of the current head against populated Settings. A genuine version-to-version upgrade test must be added with the next real schema revision; no artificial no-op migration was introduced to manufacture that test.
+
+This is Ubuntu 24.04 CI evidence. Arch Linux, Windows 11, and Windows 10 data-directory/permission behavior remains unverified. Phase 04 remains in progress.
