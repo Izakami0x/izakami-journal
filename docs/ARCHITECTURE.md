@@ -172,7 +172,7 @@ Package the frontend as static assets and run the Python service locally. Provid
 
 - Approved stack: React + TypeScript + Vite; Python + FastAPI; SQLite; SQLAlchemy 2 + Alembic; Python Decimal for financial domain calculations; pytest, Vitest/Testing Library, and Playwright for test coverage.
 - Approved local protection baseline: OS full-disk/device encryption for the local database. SQLite is not represented as encrypted by default.
-- Approved portable backup direction: versioned .izj file with password-based authenticated encryption and integrity validation. Concrete cryptographic implementation remains subject to technical review.
+- Approved portable backup direction (D-023): versioned, unencrypted `.izj` file with canonical payload, schema validation, and an integrity checksum. No password is required; checksum is not authentication or confidentiality.
 - Approved merge cancellation: if any conflict remains unresolved, cancel the entire merge with no partial writes.
 - Approved trade-record canonicalization (D-021): `IMPORT_EXPORT_CANONICALIZATION.md` defines included/excluded fields, normalization, trade ordering, duplicate UUID handling, and required regression tests.
 - Approved configuration Merge policy (D-022): `IMPORT_EXPORT_CONFIGURATION_MERGE.md` defines field-level Settings conflicts, stable-ID Concepts/Playbooks, symbol-keyed Decimal multipliers, additive simple-list behavior, reference validation, atomic staging, and the separation from full restore. Resolve section 8 schema-level details before implementation.
