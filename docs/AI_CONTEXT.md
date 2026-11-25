@@ -104,7 +104,7 @@ Status values are Taken and Missed. A blank status is treated as Taken by the wo
 - Present absolute t-stat ≥ 2 as a rule-of-thumb indicator, not proof that an edge is genuine or statistically established. Retain the workbook's roughly 30+ trade guidance as sample-size context, not a guarantee. Avoid phrases such as “statistically distinguishable from luck” unless separately qualified.
 - Concept contribution compares average R with vs. without each concept and is observational, not proof of causation.
 
-See `CALCULATIONS_AND_FORMULAS.md`, `WORKBOOK_FORMULA_AUDIT.md`, and `WORKBOOK_DASHBOARD_AUDIT.md` for formula detail. Owner-approved t-stat handling is recorded in D-018.
+See `CALCULATIONS_AND_FORMULAS.md`, `WORKBOOK_FORMULA_AUDIT.md`, `WORKBOOK_DASHBOARD_AUDIT.md`, and `CALCULATION_REFERENCE_VECTORS.md` for formula detail and independent expected-value fixtures. The vector document is a specification only until its cases are executed against the production engine. Owner-approved t-stat handling is recorded in D-018.
 
 ## 6. Data quality behavior
 
@@ -228,7 +228,7 @@ Never restart from scratch, change the stack, redesign approved UI, or expand sc
 - Approved import behavior: UUID identity; ask on same-UUID content conflict; cancel the entire merge if any conflict remains unresolved; retain destination-only records; full restore replaces only after preview/confirmation and a verified safety backup.
 - Approved initial state is a clean, empty journal. Do not automatically migrate workbook sample/partial rows.
 - Supported operating systems and packaging/installer target remain undecided.
-- Dashboard formula/filter mapping, exposed validation-list inventory, conditional-formatting inventory, and chart inventory are documented in `WORKBOOK_DASHBOARD_AUDIT.md`. The t-stat display/wording discrepancy is resolved by D-018. Independent formula parity tests, remaining formula-quirk owner decisions, and exact date/time/decimal specifications remain outstanding.
+- Dashboard formula/filter mapping, exposed validation-list inventory, conditional-formatting inventory, and chart inventory are documented in `WORKBOOK_DASHBOARD_AUDIT.md`. The t-stat display/wording discrepancy is resolved by D-018. Independent calculation reference vectors are now documented in `CALCULATION_REFERENCE_VECTORS.md`, but have not been executed. Remaining formula-quirk owner decisions and exact date/time/decimal specifications remain outstanding.
 - No production feature is complete at this stage.
 
 ## 14. Definition of done
