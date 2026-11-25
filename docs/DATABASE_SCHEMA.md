@@ -4,7 +4,7 @@
 **Implementation status (2026-11-25):** Settings tables (`0001_settings`) and Concept, Playbook, and Playbook–Concept tables (`0002_concepts_playbooks`) are implemented. The 16 Concepts and PB01 baseline are seeded idempotently at startup and exposed through read-only catalog endpoints; CI passed. Trade, evidence, trade–concept presence, editable catalog APIs/UI, and archive actions remain pending.  
 **Technology:** SQLite + SQLAlchemy 2 + Alembic.
 
-This document defines the intended relational model across the product. The current physical implementation is limited to the Settings tables; later sections specify the schema to implement in subsequent phases.
+This document defines the intended relational model across the product. The physical schema currently includes Settings (`0001_settings`) and Concepts, Playbooks, and their selected-Concept relationships (`0002_concepts_playbooks`). Trade, evidence, trade–concept presence, and later tables remain target schema until their implementation phases.
 
 ### First-run baseline seed (D-031)
 
