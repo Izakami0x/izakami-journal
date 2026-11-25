@@ -56,7 +56,7 @@ test("loads the source-faithful Concept and Playbook libraries", async ({ page }
   await expect(page.getByText("PB01")).toBeVisible();
   await expect(page.getByText("PB02")).toHaveCount(0);
 
-  await page.getByRole("button", { name: "EDIT" }).click();
+  await page.getByRole("button", { name: "Edit Playbook 1 - Reversal Setup" }).click();
   await expect(page.getByRole("heading", { name: "Edit playbook" })).toBeVisible();
   await expect(page.getByRole("checkbox", { name: /CHoCH on m15 at\/near HTF PD array/ })).not.toBeChecked();
 });
