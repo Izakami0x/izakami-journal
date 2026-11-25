@@ -1081,3 +1081,14 @@ This is collection-size regression coverage, not a performance benchmark or proo
 - A preceding run [45596546468](https://github.com/Izakami0x/izakami-journal/actions/runs/45596546468) found a missing test-only TypeScript type import. The mock was simplified to assert only the selected Concept ID field, and the succeeding run passed.
 
 Catalog create/edit/reorder/archive/restore interactions now have component/API coverage. Final visual/accessibility sign-off and Trade integration remain outstanding.
+
+
+## 2026-11-25 — Active-only catalog reads for future selectors
+
+- Added optional `active_only=true` filters to `GET /api/concepts` and `GET /api/playbooks`.
+- Default reads continue returning archived and active entities for management and historical display. Active-only reads exclude archived entities and are the intended source for future Trade selection controls.
+- Added backend regression coverage confirming archived records remain in default reads and are omitted from active-only reads.
+- CI run [45597305673](https://github.com/Izakami0x/izakami-journal/actions/runs/45597305673) passed all four jobs: backend Ruff + pytest (**38 passed**), frontend Vitest (**15 passed**), Playwright (**4 passed**), lint/typecheck/build/npm audit, Windows Server backend/ACL, and Arch userspace-container backend checks.
+- A preceding CI run [45597194259](https://github.com/Izakami0x/izakami-journal/actions/runs/45597194259) caught a Ruff line-length issue in the new test function signature; it was wrapped and the succeeding run passed.
+
+This provides a reusable active-only selection contract, but no Trade form or Trade persistence has been implemented yet.
