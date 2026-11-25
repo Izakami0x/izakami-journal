@@ -1072,3 +1072,12 @@ The initial Concept/Playbook UI is now smoke-tested at desktop CI defaults and a
 - CI run [45595826018](https://github.com/Izakami0x/izakami-journal/actions/runs/45595826018) passed all four jobs at commit `8744c77cab28481a41ee8b23349f12a06351ae2f`: backend Ruff + pytest (**37 passed**), frontend Vitest (**12 passed**), Playwright (**4 passed**), lint/typecheck/build/npm audit, Windows Server backend/ACL, and Arch userspace-container backend checks.
 
 This is collection-size regression coverage, not a performance benchmark or proof of infinite scalability. Performance profiling at larger representative volumes and downstream Trade/analytics/dashboard/import-export behavior remain open.
+
+
+## 2026-11-25 — Catalog UI create and archive interaction tests
+
+- Added Vitest interaction coverage for creating a Concept with a server-generated ID, creating a Playbook with an active Concept selection, and archiving a Concept through the reversible archive action.
+- CI run [45596710067](https://github.com/Izakami0x/izakami-journal/actions/runs/45596710067) passed all four jobs at commit `3e1e968f36706fc0c979275ad26da458a8ea9739`: backend pytest **37 passed**, frontend Vitest **15 passed**, Playwright **4 passed**, lint/typecheck/build/npm audit, Windows Server backend/ACL, and Arch userspace-container backend checks.
+- A preceding run [45596546468](https://github.com/Izakami0x/izakami-journal/actions/runs/45596546468) found a missing test-only TypeScript type import. The mock was simplified to assert only the selected Concept ID field, and the succeeding run passed.
+
+Catalog create/edit/reorder/archive/restore interactions now have component/API coverage. Final visual/accessibility sign-off and Trade integration remain outstanding.
