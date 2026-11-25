@@ -104,9 +104,19 @@ Status values are Taken and Missed. A blank status is treated as Taken by the wo
 - Present absolute t-stat ≥ 2 as a rule-of-thumb indicator, not proof that an edge is genuine or statistically established. Retain the workbook's roughly 30+ trade guidance as sample-size context, not a guarantee. Avoid phrases such as “statistically distinguishable from luck” unless separately qualified.
 - Concept contribution compares average R with vs. without each concept and is observational, not proof of causation.
 
-See `CALCULATIONS_AND_FORMULAS.md`, `WORKBOOK_FORMULA_AUDIT.md`, `WORKBOOK_DASHBOARD_AUDIT.md`, and `CALCULATION_REFERENCE_VECTORS.md` for formula detail and independent expected-value fixtures. The vector document is a specification only until its cases are executed against the production engine. Owner-approved t-stat handling is recorded in D-018.
+See `CALCULATIONS_AND_FORMULAS.md`, `WORKBOOK_FORMULA_AUDIT.md`, `WORKBOOK_DASHBOARD_AUDIT.md`, and `CALCULATION_REFERENCE_VECTORS.md` for formula detail and independent expected-value fixtures. The vector document is a specification only until its cases are executed against the production engine. Owner-approved t-stat handling is recorded in D-018. The approved decimal/date/time policy is D-020; see `DECIMAL_DATE_TIME_POLICY.md`.
 
-## 6. Data quality behavior
+## 6. Approved Decimal and date/time policy (D-020)
+
+The owner approved the complete policy in `DECIMAL_DATE_TIME_POLICY.md` on 2026-11-25. It is binding for implementation:
+- Parse numeric input from decimal strings into Python `Decimal`; preserve exact entered numeric value without truncation or storage-scale rounding. Use lossless canonical decimal persistence, never binary floating-point for financial values.
+- Keep all intermediate financial calculations unrounded. Apply `ROUND_HALF_UP` only for display: prices/excursions 2–5 decimals; size 2–4; fees 2; monetary P/L/risk 2; R 2. Do not mutate stored values during formatting. Confirm equity/drawdown formatting against the remaining workbook cell audit.
+- Reject negative fees/slippage; zero is valid. Currency P/L requires size > 0; R-only does not require size and ignores size/fees/multiplier.
+- Store trade date as a date-only ISO calendar value, strictly later than 2000-01-01. Keep entry time separate as local wall-clock time at minute UI precision. Do not convert either through UTC; session classification uses the recorded local hour.
+- API decimal values are JSON strings; date and time are separate inputs; reject a date string containing a time component.
+- Implement the boundary and round-trip regression tests listed in `DECIMAL_DATE_TIME_POLICY.md` before claiming policy compliance.
+
+## 7. Data quality behavior
 
 ### Excluded from statistics
 - Missing date, symbol, direction, or playbook.
@@ -126,13 +136,13 @@ See `CALCULATIONS_AND_FORMULAS.md`, `WORKBOOK_FORMULA_AUDIT.md`, `WORKBOOK_DASHB
 
 These categories must remain distinct: “invalid/excluded” is not interchangeable with “warning/flagged but counted.”
 
-## 7. Dashboard behavior
+## 8. Dashboard behavior
 
 Dashboard filters include playbook, date range, phase, and status. Some tables intentionally ignore selected filters. Preserve each section's exact filter semantics as documented in the workbook and mapped in `WORKBOOK_MAPPING.md`; do not apply a global filter indiscriminately.
 
 Dashboard areas include core profitability/edge; risk/reward; execution/behavior; setup, phase, status, and instrument breakdowns; and time/session analysis. Target tests, playbook comparisons, Taken vs Missed, concept contribution, adherence bands, mistake cost, time/day/session summaries, streaks, and equity/drawdown measures are all in scope because they are represented in the source workbook.
 
-## 8. Owner UI draft — reference, not production code
+## 9. Owner UI draft — reference, not production code
 
 The owner-provided prototype is in `design/WebUI/`:
 - `index.html`
