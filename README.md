@@ -2,7 +2,7 @@
 
 A trading-playbook research and journaling web application derived from the supplied Excel workbook `Trading_Playbook_Case_Study_Main.xlsx`.
 
-> **Project status:** Specification and architecture documentation are in progress. Core stack, local-first deployment direction, backup/recovery policy, import/merge rules, Decimal/date-time policy, unbounded Concepts/Playbooks, supported OS targets (Arch Linux, Windows 11, plus Windows 10 compatibility), and portable no-installer distribution approach (D-029) are approved. Exact per-OS archive formats, Python runtime provisioning/bundling, and update mechanism remain open. No production application source code or migrations have been created yet.
+> **Project status:** Specification and architecture documentation are in progress. Core stack, local-first deployment direction, backup/recovery policy, import/merge rules, Decimal/date-time policy, unbounded Concepts/Playbooks, supported OS targets (Arch Linux, Windows 11, plus Windows 10 compatibility), and portable no-installer distribution and release packaging/update policy (D-029/D-030) are approved. Arch Linux releases use `.tar.gz`; Windows 11 and Windows 10 releases use `.zip`; each platform release includes a bundled platform-specific Python runtime and launch script. Updates are manual and owner-initiated. No production application source code or migrations have been created yet.
 
 ## Source of truth
 
@@ -21,7 +21,7 @@ A trading-playbook research and journaling web application derived from the supp
 
 ## Supported operating systems
 
-The approved targets are Arch Linux (primary development/release target), Windows 11 (supported Windows baseline), and Windows 10 compatibility (D-028). Windows 10 reached end of support on 2025-10-14; compatibility does not mean it receives standard Microsoft security updates. The initial distribution is a portable extracted folder with no traditional installer or desktop wrapper (D-029). Exact archive formats, Python runtime provisioning/bundling, and update mechanism remain open. Platform support is not verified until separate environment tests are recorded.
+The approved targets are Arch Linux (primary development/release target), Windows 11 (supported Windows baseline), and Windows 10 compatibility (D-028). Windows 10 reached end of support on 2025-10-14; compatibility does not mean it receives standard Microsoft security updates. The initial distribution is a portable extracted folder with no traditional installer or desktop wrapper (D-029). Archive formats, bundled platform-specific Python runtimes, and manual update behavior are settled by D-030. Application data remains outside the application folder and untouched by application replacement. Platform support is not verified until separate environment tests are recorded.
 
 ## Source workbook
 
