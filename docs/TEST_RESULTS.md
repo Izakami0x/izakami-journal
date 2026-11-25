@@ -281,3 +281,28 @@ This is Ubuntu 24.04 CI evidence. Arch Linux, Windows 11, and Windows 10 data-di
 **Platform limitations:** GitHub's `windows-2022` runner is Windows Server 2022, not Windows 11 or Windows 10 desktop. The Arch job runs the Arch userspace in a container, not on a native Arch installation. Native Arch Linux, Windows 11, and Windows 10 desktop/runtime verification remain pending. The tests do not verify packaged archives or launchers; those remain release-packaging work.
 
 Phase 04 remains in progress. Do not mark D-028 platform support as fully verified from these CI results alone.
+
+## 2026-11-25 — Native Windows development verification
+
+User-executed checks in PowerShell from the local checkout (Windows edition/build not reported):
+
+| Check | Result | Evidence / notes |
+|---|---|---|
+| Python runtime | PASS | Python 3.15.2 |
+| Backend lint | PASS | `ruff check backend` completed without reported errors |
+| Backend tests | PASS | pytest: **18 passed, 1 skipped** in 5.92s |
+| Node.js runtime | PASS | Node.js v26.13.1 |
+| npm runtime | PASS | npm 11.20.0 |
+| Frontend clean install | PASS | `npm ci` completed without reported errors |
+| Frontend dependency audit | PASS | `npm audit --audit-level=low` completed without reported errors; detailed audit output was not retained, so this entry does not independently assert a zero-vulnerability count |
+| Frontend lint | PASS | `npm run lint` completed without reported errors |
+| Frontend type-check | PASS | `npm run typecheck` completed without reported errors |
+| Frontend unit tests | PASS | Vitest: **7 tests passed** |
+| Frontend production build | PASS | `npm run build` completed without reported errors |
+| API health endpoint | PASS | PowerShell `Invoke-WebRequest` to `/api/health` returned HTTP 200 |
+| Frontend root | PASS | PowerShell `Invoke-WebRequest` to `/` returned HTTP 200 |
+| Local listener | PASS | `Get-NetTCPConnection` showed `127.0.0.1:8000` in Listen state |
+
+The backend skip is the POSIX-only filesystem-permission test; it is expected on Windows. The observed listener confirms this development server instance bound to loopback rather than a wildcard/LAN address.
+
+**Scope and limitations:** This is native Windows development-environment evidence, not a packaged-release test. The Windows edition/build was not recorded. Python 3.15.2, Node.js 26.13.1, and npm 11.20.0 are newer than the project's currently documented CI baselines (Python 3.12, Node.js 22.22.2, npm 10.9.7). Passing on these versions is useful compatibility evidence for this checkout, but does not replace the CI baseline or establish support for every Windows version. No Playwright end-to-end run was reported as part of this local validation. Windows 11/10 release packaging and launchers remain unverified.
