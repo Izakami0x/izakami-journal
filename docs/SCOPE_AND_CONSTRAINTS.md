@@ -7,7 +7,7 @@ The supplied Excel workbook is the boundary of the initial product. Implement it
 ## 2. In scope
 
 - Settings and editable workbook assumptions.
-- Concept library and playbook configuration (16 concepts, 10 playbook slots as represented in the workbook).
+- An unbounded Concept library and unbounded Playbook library. The workbook's 16 concepts (C01–C16) and 10 playbooks (PB01–PB10) are baseline definitions, not application limits.
 - Trade/setup journal fields and concept checkboxes.
 - Taken/Missed status semantics.
 - Validation, exclusion, and warning behavior.
@@ -18,7 +18,7 @@ The supplied Excel workbook is the boundary of the initial product. Implement it
 - Responsive web UI and reliable persistence required to deliver these workbook features.
 - Documentation, automated tests, manual verification, build/release process.
 
-## 3. Out of scope unless explicitly approved
+## 3. Explicitly approved extension\n\nD-025 extends the workbook's fixed concept/playbook slot counts: users may add Concepts and Playbooks without a product-level maximum. New entries use immutable UUIDs and must be supported in selection controls, trade references, analytics, persistence, and `.izj` import/export/merge. The original workbook entries remain baseline configuration.\n\n## 4. Out of scope unless explicitly approved
 
 - Broker/API integrations or order execution.
 - Live market data, price feeds, charting, or alerts.
@@ -31,7 +31,7 @@ The supplied Excel workbook is the boundary of the initial product. Implement it
 - Importing arbitrary broker statements or automatic Excel migration, unless separately specified.
 - Any extra dashboard KPI or scoring model not represented in the workbook.
 
-## 4. Non-negotiable constraints
+## 5. Non-negotiable constraints
 
 1. Do not silently change workbook formula semantics.
 2. Do not silently convert warnings into exclusions or vice versa.
@@ -44,9 +44,9 @@ The supplied Excel workbook is the boundary of the initial product. Implement it
 9. Never overwrite the source workbook.
 10. No feature is complete without tests and recorded evidence.
 11. Keep documentation synchronized with implementation.
-12. No stack or hosting decision is approved yet.
+12. The approved stack is React + TypeScript + Vite; Python + FastAPI; SQLite; SQLAlchemy 2 + Alembic. Runtime is local and loopback-only; supported OS and packaging remain undecided.
 
-## 5. Change control
+## 6. Change control
 
 A proposed feature outside this scope must be recorded as a scope-change request in `DECISIONS.md`, including:
 - User problem it solves.
@@ -57,6 +57,6 @@ A proposed feature outside this scope must be recorded as a scope-change request
 
 Do not implement it until the owner approves it.
 
-## 6. Quality bar
+## 7. Quality bar
 
 Production readiness requires deterministic calculations, strong input validation, safe persistence, recoverable data, understandable errors, accessible UI, responsive layouts, repeatable tests, and a documented release process. These are engineering quality attributes, not extra user-facing product features.
