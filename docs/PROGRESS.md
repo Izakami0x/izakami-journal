@@ -789,3 +789,15 @@ Inspected the five workflow runs on `sakai-rihito`, including job-level steps an
 Latest run [45552650975](https://github.com/Izakami0x/izakami-journal/actions/runs/45552650975), commit `828d7f6f0ba5546b4ec2628c6117958d216c7b78`, completed successfully. Both backend and frontend jobs are green. Verified steps include backend dependency install/Ruff/pytest; frontend dependency install/ESLint/TypeScript/Vitest (3/3)/Vite build; Playwright Chromium installation; and the browser shell smoke test. The exact Dashboard heading locator correction is therefore verified, and the empty-journal assertion was reached as part of the passing smoke test.
 
 CI is currently green for the configured Ubuntu 24.04 workflow. Phase 03 remains open because a committed npm lockfile with `npm ci` verification and production FastAPI static-serving integration have not yet been completed. No merge, rebase, force-push, history rewrite, or modification to `main`.
+
+
+## 2026-11-25 — Phase 03 reproducible install and production-serving verification
+
+- Generated and committed `frontend/package-lock.json` (npm lockfile v3; 333 package records) as `dd3b0d89db5a0490b582f61adcc5fd308d257ffc`.
+- Switched CI to `npm ci` and lockfile-based npm caching. Clean-checkout install passed in run [45554355818](https://github.com/Izakami0x/izakami-journal/actions/runs/45554355818).
+- Changed Playwright's web server from Vite preview to FastAPI/Uvicorn serving the compiled `frontend/dist`, explicitly bound to `127.0.0.1:8000`.
+- Extended the browser smoke test to verify both the built application shell and same-origin `/api/health`. The test passed in run `45554355818`; both backend and frontend CI jobs passed.
+- Reviewed the implementation diff from the previous green CI baseline: only the CI workflow, Playwright config, browser smoke test, and new npm lockfile changed in the implementation pass. Documentation is updated in this commit.
+- One-off `npm audit` inspection found 15 unresolved dependency advisories (2 low, 8 moderate, 3 high, 2 critical). Same-major fixes are available, but no package upgrades were included in this pass. Track dependency remediation before production hardening/release; do not describe the dependency tree as vulnerability-free.
+- Phase 03 exit criteria are evidenced and closed in `docs/PHASE_03_EXIT_AUDIT.md`. This closes only the application foundation; product features, database/persistence, calculation parity, backup/recovery, and platform release verification remain future work.
+- No merge, PR merge, rebase, force-push, history rewrite, or modification to `main`.

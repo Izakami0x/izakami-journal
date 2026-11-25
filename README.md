@@ -2,7 +2,7 @@
 
 A trading-playbook research and journaling web application derived from the supplied Excel workbook `Trading_Playbook_Case_Study_Main.xlsx`.
 
-> **Project status:** Phases 00–02 are closed. Phase 03 application foundation is being implemented: the React/TypeScript/Vite shell, FastAPI local service, test configuration, and CI baseline are now present on `sakai-rihito`. This is foundation work only; Settings, journal workflows, calculations, SQLite schema/migrations, packaging, and platform verification remain pending.
+> **Project status:** Phases 00–02 are closed. Phase 03 application foundation is complete: the React/TypeScript/Vite shell, FastAPI local service, test configuration, and CI baseline are now present on `sakai-rihito`. This is foundation work only; Settings, journal workflows, calculations, SQLite schema/migrations, packaging, and platform verification remain pending.
 
 ## Source of truth
 
@@ -34,13 +34,24 @@ Frontend (in a second terminal):
 
 ```bash
 cd frontend
-npm install
+npm ci
 npm run dev
 ```
 
-Open the Vite URL printed by the development server. Requests under `/api` are proxied to the loopback-only FastAPI service. For a production-style local run, build the frontend with `npm run build`, then start FastAPI on `127.0.0.1`; FastAPI serves `frontend/dist` when that build directory exists.
+Open the Vite URL printed by the development server. Requests under `/api` are proxied to the loopback-only FastAPI service.
 
-Direct frontend dependency versions are pinned in `frontend/package.json`. A committed npm lockfile and clean-install verification remain Phase 03 closure items.
+For a production-style local run, from the repository root:
+
+```bash
+cd frontend
+npm ci
+npm run build
+cd ..
+python -m pip install -e .
+uvicorn app.main:app --app-dir backend --host 127.0.0.1 --port 8000
+```
+
+FastAPI serves the compiled `frontend/dist` application and the `/api` routes from the same loopback-only origin. `frontend/package-lock.json` is committed; use `npm ci` for deterministic clean installs.
 
 ## Supported operating systems
 

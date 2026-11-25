@@ -7,7 +7,7 @@
 | 00 | Repository and source audit | Complete | Repo contents, workbook, UI draft, and existing assets inventoried and reconciled |
 | 01 | Product specification and documentation | Complete | Workbook formulas, filters, validations, design audit, and scope documented |
 | 02 | Architecture and data design | Complete | Stack, persistence, domain boundaries, deployment, security, and schema approved |
-| 03 | Application foundation | In progress | Reproducible setup, app shell, lint/type checks, test runner, CI/build baseline |
+| 03 | Application foundation | Complete | Reproducible setup, app shell, lint/type checks, test runner, CI/build baseline |
 | 04 | Settings | Not started | All workbook settings and lists configurable, persisted, validated, and tested |
 | 05 | Playbooks and concepts | Not started | Unbounded Concepts and Playbooks; stable IDs, editable roles/fields, dynamic references, and complete performance outputs verified |
 | 06 | Trade journal and validation | Not started | Workbook input fields, concept marking, status semantics, exclusions, warnings, and evidence links verified |
@@ -57,7 +57,7 @@
 - [ ] Implement and regression-test D-021 canonical trade comparison, duplicate UUID validation, conflict review, and all-or-nothing merge.
 - [x] Complete the Phase 00–02 documentary exit audit and close all three phases after the source-workbook spreadsheet compatibility check passed in LibreOffice; see `docs/PHASE_00_02_EXIT_AUDIT.md`.
 - [x] Begin Phase 03 application foundation on `sakai-rihito`: add React/TypeScript/Vite shell, FastAPI health endpoint, loopback development proxy, lint/type/test/build configuration, Playwright smoke-test configuration, and GitHub Actions CI baseline.
-- [ ] Close Phase 03 after generating and committing the npm lockfile, executing backend/frontend lint, type, unit, build, and browser tests in CI, reviewing the complete diff, and recording fetched-back evidence. Keep production calculation parity in Phase 07.
+- [x] Close Phase 03 after generating and committing the npm lockfile, executing backend/frontend lint, type, unit, build, and browser tests in CI, verifying FastAPI production serving, reviewing the complete diff, and recording fetched-back evidence. See `docs/PHASE_03_EXIT_AUDIT.md`. Keep production calculation parity in Phase 07.
 
 ## Gate policy
 
@@ -124,9 +124,19 @@ Do not start a later phase while a dependency in an earlier phase is unresolved.
 - [x] Verify corrected workflow run `45552224998` installs Playwright Chromium successfully on Ubuntu 24.04.
 - [x] Diagnose browser smoke-test failure in run `45552224998`: ambiguous Dashboard heading locator caused a Playwright strict-mode violation before the empty-journal assertion.
 - [x] Re-run CI after changing the Dashboard heading locator to exact matching; workflow run `45552650975` passed both jobs, including the browser smoke test and empty-journal text assertion.
-- [ ] Generate and commit `frontend/package-lock.json`; switch CI to `npm ci` and verify a clean install.
-- [ ] Verify FastAPI serves the production frontend build, review the complete Phase 03 diff, and record fetched-back evidence before closing Phase 03.
+- [x] Generate and commit `frontend/package-lock.json`; switch CI to `npm ci` and verify a clean install in run `45554355818`.
+- [x] Verify FastAPI serves the production frontend build and `/api/health` from one loopback origin in the Playwright smoke test; review the complete Phase 03 diff and record fetched-back evidence. See `docs/PHASE_03_EXIT_AUDIT.md`.
 
 
 - [x] Recheck the first four failed Phase 03 workflow runs against their job logs; root causes are documented in `TEST_RESULTS.md`.
 - [x] Confirm latest workflow run `45552650975` is green for both backend and frontend jobs on Ubuntu 24.04.
+
+
+### Phase 03 closure evidence — 2026-11-25
+
+- [x] Commit npm lockfile and verify clean-checkout `npm ci` in GitHub Actions.
+- [x] Run backend Ruff/pytest and frontend ESLint/TypeScript/Vitest/build checks in CI.
+- [x] Verify the built frontend is served by FastAPI and the browser can call same-origin `/api/health`; Uvicorn is explicitly bound to `127.0.0.1`.
+- [x] Verify Playwright Chromium installation and the production-serving browser smoke test.
+- [x] Review the complete implementation diff and fetch back the final source and documentation.
+- [x] Record the unresolved npm audit findings separately; no dependency upgrade was silently introduced. See `docs/PHASE_03_EXIT_AUDIT.md` and `docs/TEST_RESULTS.md`.

@@ -311,18 +311,18 @@ The initial Phase 03 foundation has been added:
 - FastAPI service with a minimal `GET /api/health` endpoint and optional production static serving from `frontend/dist`.
 - Vite development server bound to `127.0.0.1`, with `/api` proxied to `http://127.0.0.1:8000`.
 - pytest/Ruff, Vitest/Testing Library, Playwright smoke-test, frontend lint/type/build scripts, and a GitHub Actions workflow.
-- Python and direct frontend dependency versions are pinned. A committed npm lockfile and successful clean-install/CI evidence remain outstanding.
+- Python and direct frontend dependency versions are pinned. `frontend/package-lock.json` is committed, and clean-checkout `npm ci` is verified in GitHub Actions run `45554355818`.
 
 No SQLite schema, migrations, persistence, settings, trade workflow, calculation engine, import/export, backup/recovery, or release packaging has been implemented. The initial shell is structural only and must not be represented as a functioning journal.
 
-Before Phase 03 can close, generate and commit the npm lockfile, run all configured checks in CI, review the diff and runtime behavior, fetch back the final docs/source, and record exact evidence. Keep production Decimal calculation parity in Phase 07.
+Phase 03 exit criteria were subsequently met and closed after clean-checkout `npm ci`, all configured CI checks, FastAPI production static-serving integration, diff review, and fetch-back verification. See `docs/PHASE_03_EXIT_AUDIT.md`. Keep production Decimal calculation parity in Phase 07.
 
 
 ## 20. Latest Phase 03 CI evidence and runner correction (2026-11-25)
 
 Latest completed run before correction: `45550531628`, commit `a0de7e00f818900e73985313acbdc953811cf895`. Backend dependency install, Ruff, and pytest passed. Frontend dependency install, ESLint, TypeScript type-check, Vitest (3/3), and Vite build passed. The only blocking step was Playwright 1.52.0 installing Chromium dependencies on GitHub's `ubuntu-latest`, which had resolved to Ubuntu 26.04; Playwright 1.52.0 reports that Ubuntu 26.04 is unsupported. The browser smoke test was skipped because installation failed. This is a runner compatibility failure, not evidence of an application test assertion failure.
 
-Both CI jobs are now pinned to `ubuntu-24.04` for a stable, supported Playwright environment. Do not claim the fix passed until the subsequent Actions run confirms browser installation and the Playwright smoke test. Node.js 20 action deprecation notices were warnings, not the cause of failure. `frontend/package-lock.json` is still absent and CI still uses `npm install`; reproducible clean-install verification remains a Phase 03 exit item. FastAPI production static-serving integration is also still unverified. Phase 03 remains In Progress.
+Both CI jobs are now pinned to `ubuntu-24.04` for a stable, supported Playwright environment. Do not claim the fix passed until the subsequent Actions run confirms browser installation and the Playwright smoke test. Node.js 20 action deprecation notices were warnings, not the cause of failure. At the time of this interim runner note, the lockfile and FastAPI production-serving checks were still outstanding. They were subsequently completed; see Section 23 and `docs/PHASE_03_EXIT_AUDIT.md`.
 
 
 ## 21. Playwright smoke-test locator correction (2026-11-25)
@@ -335,3 +335,18 @@ The locator has been made exact with `getByRole("heading", { name: "Dashboard", 
 ## 22. Phase 03 CI recheck — latest run passed (2026-11-25)
 
 The first four workflow runs failed for diagnosed reasons: runs #1/#2 had backend setuptools package-discovery errors and frontend Testing Library assertion failures; run #3 had Playwright browser installation incompatibility with Ubuntu 26.04; run #4 had an ambiguous Dashboard heading locator in the Playwright smoke test. The corrections are verified by workflow run [45552650975](https://github.com/Izakami0x/izakami-journal/actions/runs/45552650975), commit `828d7f6f0ba5546b4ec2628c6117958d216c7b78`: backend and frontend jobs both passed, including dependency installation, Ruff, pytest, ESLint, TypeScript, Vitest (3/3), Vite build, Playwright Chromium installation, and the browser smoke test. The empty-journal assertion is included in the passing smoke test. Current CI is green on Ubuntu 24.04. Phase 03 is not closed: npm lockfile/`npm ci` clean-install verification and FastAPI production static-serving integration remain outstanding, along with final diff/fetch-back review.
+
+
+## 23. Phase 03 closure and current implementation state (2026-11-25)
+
+Phase 03 — Application foundation is **Complete** on `sakai-rihito`. This status is based on the written Phase 03 exit criteria and the evidence matrix in `docs/PHASE_03_EXIT_AUDIT.md`, not on CI being green alone.
+
+- `frontend/package-lock.json` is committed (npm lockfile v3; 333 package records). CI uses lockfile-based caching and `npm ci`; clean-checkout installation passed in run [45554355818](https://github.com/Izakami0x/izakami-journal/actions/runs/45554355818).
+- Backend dependency install, Ruff, and pytest passed. Frontend `npm ci`, ESLint, TypeScript type-check, Vitest (3/3), Vite build, Playwright Chromium install, and browser smoke test passed in the same run.
+- Playwright now starts FastAPI/Uvicorn against the built `frontend/dist`, explicitly bound to `127.0.0.1:8000`. The browser loads the SPA and calls `/api/health` from the same origin; the test passed.
+- The final implementation diff from the prior green CI baseline contained the CI workflow, Playwright config, browser smoke test, and npm lockfile. Documentation and the Phase 03 exit audit were updated and fetched back.
+- A one-off `npm audit` report found 15 unresolved findings (2 low, 8 moderate, 3 high, 2 critical) in the frontend build/test toolchain. Same-major fixes are available, but no upgrades were made in this pass. Do not claim the dependency tree is vulnerability-free; track remediation before production hardening/release.
+
+No SQLite schema/migrations, persistence, Settings, Playbooks, trade workflow, calculation engine, import/export, backup/recovery, release packaging, or native OS compatibility has been implemented. Production calculation parity remains assigned to Phase 07. The next phase may proceed only within the roadmap and source-of-truth requirements.
+
+Continue to work only on `sakai-rihito`. Never merge, rebase, force-push, rewrite history, or modify `main`.

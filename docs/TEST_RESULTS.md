@@ -151,3 +151,30 @@ The first four workflow runs on `sakai-rihito` all failed, but each failure was 
 | [#5 — 45552650975](https://github.com/Izakami0x/izakami-journal/actions/runs/45552650975) | **PASS** | Both backend and frontend jobs passed, including dependency installation, Ruff, pytest, ESLint, TypeScript, Vitest (3/3), Vite build, Playwright Chromium installation, and the browser shell smoke test. |
 
 The current CI workflow is green. This confirms the configured CI checks on GitHub's Ubuntu 24.04 runner for this commit; it does not establish cross-platform compatibility or replace the remaining Phase 03 acceptance work. The npm lockfile/`npm ci` clean-install requirement and FastAPI production static-serving integration are still outstanding. Phase 03 remains In Progress.
+
+
+## 2026-11-25 — Phase 03 reproducible npm setup and production FastAPI serving
+
+### Lockfile and clean installation
+- Generated `frontend/package-lock.json` from the committed `frontend/package.json` using the GitHub Actions Node.js 22 runner and npm. The committed lockfile uses lockfile version 3 and contains 333 package records.
+- The lockfile was committed on `sakai-rihito` as `dd3b0d89db5a0490b582f61adcc5fd308d257ffc` (`build: add reproducible npm lockfile`).
+- Clean-checkout verification passed in workflow run [45554355818](https://github.com/Izakami0x/izakami-journal/actions/runs/45554355818), commit `4baafa0d4cc3a5b8befa3a646f88fabfabbcf452`. CI installed from the committed lockfile using `npm ci`; npm reported 281 packages added and audited 282 packages.
+- The final CI workflow uses `frontend/package-lock.json` as the npm cache dependency and `npm ci`; temporary lockfile-generation, artifact-upload, and bot-commit steps were removed after the lockfile was committed.
+
+### Production frontend/API integration
+- The Playwright web server now launches FastAPI/Uvicorn against the built frontend, explicitly bound to `127.0.0.1:8000`; it waits for `/api/health`.
+- The browser smoke test loads the built application from `/`, checks the Dashboard/navigation/empty-journal state, then calls `fetch("/api/health")` from the page and asserts the expected JSON response. This verifies the frontend and API from the same origin, not merely Vite preview.
+- Workflow run [45554355818](https://github.com/Izakami0x/izakami-journal/actions/runs/45554355818) passed both jobs. Backend dependency installation, Ruff, pytest, frontend `npm ci`, ESLint, TypeScript type-check, Vitest (3/3), Vite production build, Playwright Chromium installation, and the FastAPI-backed browser smoke test all passed.
+- The frontend job log confirms Uvicorn ran at `http://127.0.0.1:8000` and the test `serves the production shell and API from one local origin` passed (1/1).
+- A separate completed run, [45554628427](https://github.com/Izakami0x/izakami-journal/actions/runs/45554628427), repeated the same checks while collecting an informational npm advisory report; both jobs also passed.
+
+### Dependency advisory findings — unresolved
+- The informational `npm audit` report in run `45554628427` reported 15 findings: 2 low, 8 moderate, 3 high, and 2 critical.
+- Affected toolchain packages include Vite, Playwright, Vitest/`@vitest/mocker`, `tinypool`, ESLint/`@eslint/plugin-kit`, `typescript-eslint`, and `minimatch`. The critical findings include Vitest/`@vitest/mocker` and `tinypool`; high findings include Vite and Playwright.
+- npm reported same-major fixes available, including Vite 6.4.6, `@playwright/test` 1.65.1, Vitest 3.2.7, `typescript-eslint` 8.74.0, and ESLint 9.39.5. These versions were not applied in this Phase 03 pass; no dependency upgrade was made without a separate review.
+- A successful `npm ci` is not a clean security audit. Keep these findings visible as a dependency-remediation follow-up before production hardening/release. The audit step was temporary and is not part of the final CI workflow.
+
+### Scope and limitations
+- No application database, schema/migrations, persistence, trade workflows, calculation engine, import/export, backup/recovery, or platform packaging was added.
+- These results are GitHub Actions evidence on Ubuntu 24.04. They do not establish native Arch Linux, Windows 11, or Windows 10 compatibility.
+- Production Decimal calculation parity remains assigned to Phase 07.
