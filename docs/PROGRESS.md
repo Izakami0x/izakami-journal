@@ -917,3 +917,13 @@ Phase 04 remains in progress. Keep native development validation distinct from p
 - Release implementation and validation should prioritize Windows 10. D-030 archive priorities are Windows 10 `.zip` first, Windows 11 `.zip` and Arch Linux `.tar.gz` as secondary targets.
 - Windows 10 reached end of support on 2025-10-14; preserve the explicit security caveat in release documentation.
 - Do not make native Arch or Windows 11 verification a blocker for Settings-phase completion. Windows 10 packaged-runtime verification remains a separate release gate.
+
+
+## 2026-11-25 — Phase 04 closed; Phase 05 started
+
+- Reviewed the Phase 04 roadmap exit criterion literally: all workbook Settings inputs/lists configurable, persisted, validated, and tested.
+- Confirmed evidence for Settings domain defaults/canonicalization/validation, GET/PUT API, SQLite/Alembic persistence, production Settings UI, reload persistence, independent-process restart/reopen, current-head non-reset behavior, and initial-migration preservation of unrelated existing SQLite data.
+- Recorded the exit evidence and limitations in `docs/PHASE_04_EXIT_AUDIT.md` and `docs/TEST_RESULTS.md`. Phase 04 is closed.
+- Deferred a genuine version-to-version migration regression until the next real schema revision; the current migration graph has only `0001_settings`. No no-op migration was created.
+- Kept Windows 10 packaged archive/launcher work in the separate release workstream. Windows 10 remains the primary platform; no Linux/Windows 11 desktop check is required to close Settings.
+- Started Phase 05 (Concepts and Playbooks). First task is to verify the exact baseline workbook definitions and settle first-run seeding of baseline configuration while preserving a zero-trade initial journal. Do not invent missing concept names or playbook fields from partial mapping notes.
