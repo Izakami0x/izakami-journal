@@ -258,3 +258,10 @@ The owner approved all 11 Q-014 recommendations as written. `BACKUP_CONTAINER_AN
 ## Unbounded Concepts and Playbooks — D-025
 
 The workbook's 16 concepts (C01–C16) and 10 playbooks (PB01–PB10) are baseline definitions, not application limits. The owner explicitly approved no fixed product-level maximum for either collection. Preserve baseline IDs where present; assign immutable UUIDs to newly created entities. Do not hard-code 16/10 in database constraints, validation, UI controls, selection lists, analytics, dashboard tables, or import/export. New concepts must be selectable in trades and playbooks; new playbooks must be selectable in trades. Dynamic performance and concept-contribution outputs must include all relevant entities. General resource/file-size safeguards are technical protections, not product caps.
+
+
+## Physical data model and remaining lifecycle decision
+
+The current physical SQLite schema proposal is documented in `DATABASE_SCHEMA.md`. It models Settings, four stable Sessions, additive Mistake Tags, normalized instrument multipliers, unbounded Concepts and Playbooks, Playbook–Concept relationships, UUID Trades with explicit sequence order, dynamic trade–concept presence, and five evidence-link types. Financial values are canonical Decimal strings in SQLite TEXT; never use floats for financial values. The workbook's C01–C16 and PB01–PB10 are baseline identities, not caps. Current Settings and current Concept/Playbook configuration apply when recalculating historical records, matching the workbook's formula model; no per-trade configuration snapshots are introduced.
+
+Q-016 is still pending: how Concepts and Playbooks are removed from active use. The recommended policy is archive-only, preserving historical references and analytics while hiding archived items from new selections. Do not implement final removal behavior until the owner confirms it. Supported OS/installer target and Q-002 UI-draft approvals also remain open. The repository currently has no production app source or database migrations.
