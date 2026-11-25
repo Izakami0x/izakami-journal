@@ -649,3 +649,12 @@ A code-based accessibility review found that the Concept/Playbook tablist had se
 A Vitest interaction test covers both arrow directions, Home/End, focus movement, selected state, and tabIndex state. Corrected CI run 45601611778 passed all four jobs at commit 260566fd13190570f5406c8087a2553d14c570e3: backend, Windows Server 2022 backend/ACL, Arch userspace-container backend, and frontend. Frontend reported 16 Vitest tests and 4 Playwright tests passed; lint, type-check, build, and npm audit passed (0 vulnerabilities).
 
 Continue to assess the inactive tab's panel association, screen-reader behavior, contrast, focus visibility, and responsive layouts as separate acceptance checks. Phase 05 remains open.
+
+
+## 43. Phase 05 light/dark theme contrast and focus review — 2026-11-25
+
+A code-based WCAG contrast review found light-theme text and indicator tokens below their applicable thresholds: the prior subtle label color measured 2.48:1 on white, the prior muted text measured 3.60:1 on the light canvas, the catalog metadata code color measured 3.66:1 on white, and the prior gold focus accent measured 2.97:1 on white. The dark-theme muted text already met normal-text contrast.
+
+The catalog/theme stylesheet now uses theme-aware muted, subtle, danger, and code tokens; a distinct high-contrast focus ring; a darker light-theme accent and a lighter dark-theme accent; and no longer lowers the opacity of archived catalog rows (their archived label remains the status indicator). The focus ring is applied to keyboard-focused buttons/links and form controls.
+
+A Vitest regression checks normal-text tokens at 4.5:1 and focus/accent indicators at 3:1 against the light surface/canvas and dark surface colors. The new CSS and test commits are on `sakai-rihito`; CI validation is pending. This is a targeted theme-token contrast check, not a full WCAG audit, screen-reader audit, or final UI sign-off. Phase 05 remains open.
