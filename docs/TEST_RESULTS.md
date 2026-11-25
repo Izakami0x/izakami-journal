@@ -500,3 +500,15 @@ This targeted test does not constitute a full keyboard audit or screen-reader ve
 **Correction history:** Runs [45601237867](https://github.com/Izakami0x/izakami-journal/actions/runs/45601237867) and [45601274978](https://github.com/Izakami0x/izakami-journal/actions/runs/45601274978) failed frontend lint because the keyboard handler had been declared but was not attached to the tab buttons. The handler and tabIndex wiring were corrected; run 45601611778 passed.
 
 This is targeted tab keyboard coverage, not a complete keyboard audit, screen-reader test, or final accessibility sign-off.
+
+
+## 2026-11-25 — Theme contrast and focus-token regression
+
+**Commits:** `512bb89754fea740ee8e9b531491ca95b6de9fef` (stylesheet) and `ebbd105ebad5cdf77599619d350bad5c82b41443` (Vitest regression), on `sakai-rihito`.
+
+- Added theme-aware muted/subtle/error/code colors and distinct focus-ring/accent colors.
+- Removed opacity reduction from archived catalog rows.
+- Added contrast assertions for light and dark backgrounds: normal text tokens must reach 4.5:1; focus and accent indicators must reach 3:1.
+- **Status:** CI pending. Test counts and pass status will be recorded only after the workflow completes.
+
+This does not constitute a full WCAG audit, screen-reader test, or final UI sign-off.
