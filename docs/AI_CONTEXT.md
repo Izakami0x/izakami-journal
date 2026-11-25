@@ -154,10 +154,14 @@ The owner has explicitly approved a main-computer-only application:
 - Journal data is stored locally; no hosted account, hosted database, automatic cloud sync, telemetry, or third-party analytics by default.
 - Provide manual, owner-initiated export and import through a portable file. This lets the owner transfer or restore data on another device without enabling remote access or automatic synchronization.
 - Each device has an independent local copy. Data changes on one device appear on another only after a deliberate export/import operation.
-- Import must be designed defensively: validate file integrity and format/version, explain whether data will be merged or replaced, detect conflicts/duplicates, and protect existing data from accidental overwrite. Do not assume merge semantics until they are specified.
+- Both import modes are approved and required:
+  1. **Full restore:** replace the destination journal with the imported backup only after a clear preview and explicit confirmation. Protect the pre-import destination state, preferably with an automatic safety backup.
+  2. **Merge:** add imported records to the destination without blindly duplicating records. Validate before writing; detect duplicate and conflicting records; do not silently overwrite local edits.
+- Both modes must validate integrity and schema version, run transactionally, report what happened, and leave the destination unchanged if validation or import fails.
+- Exact stable identity, duplicate detection, and conflict-resolution rules for merge remain to be designed and documented before implementation. Do not invent silent overwrite behavior.
 - Do not claim local storage is automatically encrypted or immune to malware or other operating-system users.
 
-The exact database, encryption-at-rest approach, portable file format, schema-version migration, import conflict behavior, and packaging remain architecture decisions. Manual portability is approved; a specific backup implementation is not yet selected.
+The exact database, encryption-at-rest approach, portable file format, schema-version migration, merge identity/conflict rules, and packaging remain architecture decisions. Manual portability and both import modes (full restore and merge) are approved; their implementation is not yet built.
 
 ## 10. Engineering rules
 
