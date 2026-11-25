@@ -305,3 +305,22 @@ Every meaningful action must be recorded here. Entries describe observed work an
 - The policy approval closes the owner-decision gate only. Required regression tests are not yet implemented or run; no calculation parity or policy-compliance claim is made.
 - Confirm equity/drawdown display precision against all relevant workbook output cells; finish remaining formula-quirk and architecture/security details before the calculation engine implementation gate is considered clear.
 - Documentation writes and fetch-back verification are being performed. No application code or automated tests were run for this documentation-only update.
+
+
+## 2026-11-25 — Equity and drawdown display-format audit completed
+
+### Source inspection
+- Re-opened `Trading_Playbook_Case_Study_Main.xlsx` read-only. The original workbook was not saved or modified.
+- Verified Trade Log BR (equity), BS (peak equity), and BT (monetary drawdown) use two-decimal monetary formats; BU (drawdown %) uses one decimal percent.
+- Verified Dashboard F19 (maximum drawdown amount), J21 (current equity), and M21 (peak equity) use two decimals; H19 (maximum drawdown %) and L19 (current drawdown %) use one decimal percent.
+- Verified the equity chart feed CC and its vertical axis display whole numbers. The drawdown feed CD displays one decimal percent while its chart vertical axis displays whole percentages. These chart formats are presentation-only and do not define calculation or persistence precision.
+
+### Documentation updated
+- Corrected the ambiguous equity-format note in `DECIMAL_DATE_TIME_POLICY.md` and closed the remaining equity/drawdown display-format audit.
+- Added the cell-level mapping and chart-axis distinction to `WORKBOOK_DASHBOARD_AUDIT.md` and `WORKBOOK_FORMULA_AUDIT.md`.
+- Updated `CALCULATIONS_AND_FORMULAS.md`, `AI_CONTEXT.md`, `ROADMAP.md`, and `TEST_STRATEGY.md` with the confirmed formats and a display-does-not-mutate regression requirement.
+
+### Verification and limitations
+- Source workbook inspection was read-only; no Excel formulas were recalculated and no workbook content was modified.
+- Documentation changes are being committed and fetched back for verification.
+- No application code or automated tests were run; no calculation parity or implementation compliance is claimed.
