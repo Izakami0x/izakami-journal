@@ -118,7 +118,6 @@ describe("PlaybooksPage", () => {
       }));
     });
   });
-});
 
 
   it("searches a catalog larger than the workbook baseline without truncating results", async () => {
@@ -145,3 +144,5 @@ describe("PlaybooksPage", () => {
     expect(screen.getByText("Custom concept 149")).toBeTruthy();
     expect(screen.queryByText("Custom concept 148")).toBeNull();
   });
+
+});
