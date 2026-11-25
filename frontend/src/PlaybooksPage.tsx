@@ -329,10 +329,10 @@ export default function PlaybooksPage() {
       </div>
 
       <div className="catalog-tabs" role="tablist" aria-label="Catalog management">
-        <button type="button" role="tab" aria-selected={tab === "concepts"}
+        <button type="button" role="tab" id="concept-library-tab" aria-controls="concept-library-panel" aria-selected={tab === "concepts"}
           className={tab === "concepts" ? "catalog-tab active" : "catalog-tab"}
           onClick={() => setTab("concepts")}>CONCEPT LIBRARY <span>{concepts.length}</span></button>
-        <button type="button" role="tab" aria-selected={tab === "playbooks"}
+        <button type="button" role="tab" id="playbook-library-tab" aria-controls="playbook-library-panel" aria-selected={tab === "playbooks"}
           className={tab === "playbooks" ? "catalog-tab active" : "catalog-tab"}
           onClick={() => setTab("playbooks")}>PLAYBOOK LIBRARY <span>{playbooks.length}</span></button>
       </div>
@@ -341,7 +341,7 @@ export default function PlaybooksPage() {
       {notice && <div className="catalog-feedback" role="status">{notice}</div>}
 
       {tab === "concepts" ? (
-        <div className="catalog-layout">
+        <div className="catalog-layout" role="tabpanel" id="concept-library-panel" aria-labelledby="concept-library-tab">
           <section className="catalog-card catalog-editor" aria-labelledby="concept-editor-title">
             <div className="catalog-card-heading">
               <span>CONCEPT DEFINITION</span>
@@ -415,7 +415,7 @@ export default function PlaybooksPage() {
           </section>
         </div>
       ) : (
-        <div className="catalog-layout">
+        <div className="catalog-layout" role="tabpanel" id="playbook-library-panel" aria-labelledby="playbook-library-tab">
           <section className="catalog-card catalog-editor" aria-labelledby="playbook-editor-title">
             <div className="catalog-card-heading">
               <span>PLAYBOOK DEFINITION</span>
