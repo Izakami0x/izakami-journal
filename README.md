@@ -2,14 +2,15 @@
 
 A trading-playbook research and journaling web application derived from the supplied Excel workbook `Trading_Playbook_Case_Study_Main.xlsx`.
 
- > **Project status:** Specification and architecture documentation are in progress. Core stack, local-first deployment direction, backup/recovery policy, import/merge rules, Decimal/date-time policy, and unbounded Concepts/Playbooks are approved. No production application source code or migrations have been created yet.
+> **Project status:** Specification and architecture documentation are in progress. Core stack, local-first deployment direction, backup/recovery policy, import/merge rules, Decimal/date-time policy, and unbounded Concepts/Playbooks are approved. No production application source code or migrations have been created yet.
 
 ## Source of truth
 
 - [AI Context](docs/AI_CONTEXT.md) — mandatory operating context for every AI-assisted session.
 - [Product Specification](docs/PRODUCT_SPECIFICATION.md) — workbook-derived functional requirements.
 - [Scope and Constraints](docs/SCOPE_AND_CONSTRAINTS.md) — strict feature boundaries and non-goals.
-- [Roadmap](docs/ROADMAP.md) — phase gates and completion criteria.\n- [Database Schema](docs/DATABASE_SCHEMA.md) — proposed physical SQLite data model and remaining lifecycle approval.
+- [Roadmap](docs/ROADMAP.md) — phase gates and completion criteria.
+- [Database Schema](docs/DATABASE_SCHEMA.md) — proposed physical SQLite data model and remaining lifecycle approval.
 - [Progress Log](docs/PROGRESS.md) — dated, evidence-based project history.
 - [Decisions](docs/DECISIONS.md) — approved decisions and unresolved questions.
 - [Workbook Mapping](docs/WORKBOOK_MAPPING.md) — sheet-by-sheet source mapping.
