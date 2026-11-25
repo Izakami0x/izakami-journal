@@ -224,3 +224,43 @@ def test_catalog_writes_keep_relationship_rows_consistent(catalog_engine, client
         assert selected == {"C01", "C03"}
         assert db.get(Playbook, playbook_id) is not None
         assert db.get(Concept, "C01") is not None
+
+
+def test_concept_reorder_requires_complete_unique_id_list_and_persists_order(client):
+    concepts = client.get("/api/concepts").json()
+    reversed_ids = [item["id"] for item in reversed(concepts)]
+
+    response = client.put("/api/concepts/order", json={"ordered_ids": reversed_ids})
+    assert response.status_code == 200
+    assert [item["id"] for item in response.json()] == reversed_ids
+    assert [item["display_order"] for item in response.json()] == list(
+        range(1, len(concepts) + 1)
+    )
+
+    incomplete = client.put(
+        "/api/concepts/order", json={"ordered_ids": reversed_ids[:-1]}
+    )
+    duplicate = client.put(
+        "/api/concepts/order",
+        json={"ordered_ids": [*reversed_ids[:-1], reversed_ids[0]]},
+    )
+    assert incomplete.status_code == 422
+    assert duplicate.status_code == 422
+    assert [item["id"] for item in client.get("/api/concepts").json()] == reversed_ids
+
+
+def test_playbook_reorder_supports_all_records_without_fixed_limit(client):
+    seed(client)
+    created = client.post(
+        "/api/playbooks", json={"name": "Second playbook"}
+    ).json()
+    ordered_ids = [created["id"], "PB01"]
+
+    response = client.put("/api/playbooks/order", json={"ordered_ids": ordered_ids})
+
+    assert response.status_code == 200
+    assert [item["id"] for item in response.json()] == ordered_ids
+    assert [item["display_order"] for item in response.json()] == [1, 2]
+    assert client.put(
+        "/api/playbooks/order", json={"ordered_ids": ["PB01", "unknown"]}
+    ).status_code == 422
