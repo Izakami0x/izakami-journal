@@ -71,7 +71,8 @@ Do not start a later phase while a dependency in an earlier phase is unresolved.
 - [x] Ensure user-created Concepts can be selected in user-created and existing Playbooks through the catalog API.
 - [ ] Ensure active Concepts and Playbooks are selectable by Trades; archived entities are excluded from new Trade selections while historical references remain resolvable.
 - [ ] Ensure concept contribution and playbook performance outputs dynamically include all entities.
-- [ ] Add large-collection usability/performance tests without introducing a product-level maximum.
+- [x] Add large-collection regression coverage without a product-level maximum: backend reads/reorders 166 Concepts and 151 Playbooks; frontend search covers 150 Concepts.
+- [ ] Benchmark performance at larger representative volumes and verify unbounded behavior in downstream Trade forms, analytics, dashboard outputs, and import/export.
 
 
 ### 2026-11-25 data-model progress
