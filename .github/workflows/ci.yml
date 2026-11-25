@@ -64,3 +64,35 @@ jobs:
         run: npm run test:e2e
         env:
           CI: "true"
+
+  backend-windows:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Install backend development dependencies
+        run: python -m pip install ".[dev]"
+      - name: Lint backend
+        run: ruff check backend
+      - name: Test backend and Windows data paths
+        run: pytest
+      - name: Inspect inherited Windows data-directory ACL
+        shell: pwsh
+        run: |
+          $dataDir = Join-Path $env:LOCALAPPDATA "Izakami Journal"
+          if (-not (Test-Path -LiteralPath $dataDir -PathType Container)) {
+            throw "Expected application data directory was not created: $dataDir"
+          }
+          $acl = Get-Acl -LiteralPath $dataDir
+          $unsafe = $acl.Access | Where-Object {
+            $_.AccessControlType -eq "Allow" -and
+            $_.IdentityReference.Value -match "Everyone|Authenticated Users|BUILTIN\\Users" -and
+            $_.FileSystemRights.ToString() -match "Write|Modify|FullControl|CreateFiles|CreateDirectories|Delete"
+          }
+          if ($unsafe) {
+            $unsafe | Format-Table -AutoSize | Out-String | Write-Error
+            throw "The application data directory grants write access to a broad principal."
+          }
+          Write-Host "The application data directory inherits no broad-principal write ACE."
