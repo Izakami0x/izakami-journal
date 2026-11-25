@@ -14,6 +14,7 @@ This is the decision register. A proposal is not an approved decision until the 
 | D-006 | `design/WebUI/` is the owner's UI draft reference, not approved production business logic. | Static review found workbook mismatches; retain visual direction while correcting behavior. | 2026-11-25 |
 | D-007 | The application runs only on the owner's main computer, with journal data stored locally; no hosted account, LAN access, or automatic cloud synchronization. | Owner explicitly limited runtime access to the main computer and prefers privacy. | 2026-11-25 |
 | D-008 | Provide manual export and import so the owner can transfer or restore journal data on another device. Export/import is file-based and owner-initiated; devices do not synchronize automatically. | Owner wants portability across devices without network access or cloud sync. | 2026-11-25 |
+| D-009 | Support both import modes: (1) full restore, replacing the destination journal with the selected backup after explicit confirmation; and (2) merge, adding imported records to the destination without blindly duplicating records. | Owner explicitly approved both restore and merge workflows. | 2026-11-25 |
 
 ## Open decisions
 
@@ -21,7 +22,7 @@ This is the decision register. A proposal is not an approved decision until the 
 |---|---|---|---|
 | Q-001 | Which framework and language should be used? | Affects architecture, testing, maintainability, and UI integration. | Open; UI draft inspected |
 | Q-002 | Which visual and interaction elements of the UI draft are approved for production? | The draft contains a useful visual system but also behavior outside workbook scope. | Review findings documented; owner confirmation pending |
-| Q-003 | What local database, encryption-at-rest approach, and portable export/import file format should be used? | Local persistence and manual portability are approved; technical choices and import conflict/replace semantics need architecture design. | Open — direction approved |
+| Q-003 | What local database, encryption-at-rest approach, and portable export/import file format should be used, and what exact conflict-resolution rules should merge use? | Local persistence, manual portability, and both restore/merge modes are approved; technical choices and merge conflict semantics still need design. | Open — modes approved; implementation details pending |
 | Q-004 | Should the application be accessible only on this computer, or also from other devices on the same trusted home network? | Determines network binding and access controls. | Resolved — main computer only; loopback-only |
 | Q-005 | What is the intended deployment target? | Affects operational design and security controls. | Open |
 | Q-006 | Should any Excel data be migrated, or should the app start with a clean journal? | Workbook contains sample/partial rows; no migration workflow is specified. | Open |
