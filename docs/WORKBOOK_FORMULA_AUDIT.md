@@ -129,4 +129,4 @@ A second read-only scan of all formula cells found:
 - No occurrences of the scanned volatile/dynamic functions `INDIRECT`, `OFFSET`, `NOW`, `TODAY`, `RAND`, `RANDBETWEEN`, `CELL`, or `INFO`.
 - 97 defined names remain part of the workbook's fixed-range/name-based design.
 
-This is a static formula-text scan only. It does not evaluate formulas, prove that cached results are current, validate Excel/LibreOffice compatibility, or replace the independent reference-vector tests. The source workbook remained unmodified.
+This is a static formula-text scan only. It does not evaluate formulas, prove that cached results are current, validate Excel/LibreOffice compatibility, or replace the independent reference-vector tests in `CALCULATION_REFERENCE_VECTORS.md`. The source workbook remained unmodified.
