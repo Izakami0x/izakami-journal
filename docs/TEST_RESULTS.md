@@ -372,3 +372,19 @@ No test outcome was inferred from a planned check. Platform limitations remain u
 **Test correction history:** CI run [45591809790](https://github.com/Izakami0x/izakami-journal/actions/runs/45591809790) failed in the newly added API tests because their database fixture created tables but did not seed the baseline catalog. The fixture was corrected to invoke the idempotent catalog seed before API requests. The succeeding run above includes that correction and passed all jobs.
 
 **Known gaps:** No native Windows 10 API-specific test has been run by the owner yet. The CI Windows runner is Windows Server 2022, not Windows 10/11 desktop. The Arch job is not a native Arch desktop test. Production catalog UI, historical archived indicators, Trade references, large-collection performance, and full D-025 behavior across analytics/import-export remain unimplemented.
+
+
+## 2026-11-25 — Phase 05 catalog ordering and management UI CI
+
+**Tested commit:** `2dcdc2f36ef08bb7f9579d1127f43b86ab377a5d` on `sakai-rihito`.  
+**CI run:** [45593956456](https://github.com/Izakami0x/izakami-journal/actions/runs/45593956456) — all four jobs passed.
+
+- Ubuntu backend: Ruff passed; pytest reported **35 passed**.
+- Windows Server 2022 backend: Ruff, pytest, and Windows data-directory/ACL checks passed.
+- Arch Linux userspace container: backend checks passed; this is not native Arch desktop verification.
+- Frontend: ESLint, TypeScript, Vitest (**11 passed across 3 files**), Vite build, npm audit, and Playwright (**3 passed**) passed.
+- New backend coverage verifies complete-collection reorder for Concepts and Playbooks, consecutive order values, rejection of incomplete/duplicate/unknown order lists, and retained Concept relationship flags.
+- New frontend component tests cover catalog loading, editing, archived selection behavior, and ordering requests.
+- New Playwright coverage verifies the live catalog UI, the exact PB01-only baseline, absence of PB02, and C10 remaining unchecked in the PB01 editor.
+
+**Known gaps:** This CI run does not constitute final visual/accessibility sign-off at all viewport sizes or screen-reader verification. Large-collection performance, downstream Trade selection/history behavior, dynamic analytics, and import/export integration remain pending. Windows Server 2022 is not a Windows 10/11 desktop test; the Arch job is a userspace container rather than native Arch desktop verification.
