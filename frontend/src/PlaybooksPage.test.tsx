@@ -183,7 +183,7 @@ describe("PlaybooksPage", () => {
     fetchMock.mockImplementation(async (input, init) => {
       const url = String(input);
       if (url === "/api/playbooks" && init?.method === "POST") {
-        const body = JSON.parse(String(init.body)) as Playbook;
+        const body = JSON.parse(String(init.body)) as { selected_concept_ids: string[] };
         return jsonResponse({
           ...initialPlaybooks[0],
           ...body,
