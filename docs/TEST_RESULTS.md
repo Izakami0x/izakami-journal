@@ -49,3 +49,14 @@ A successful syntax check proves only that the prototype JavaScript parses. It d
 - Production calculation parity: NOT RUN. No production domain engine or automated test harness exists.
 - Spreadsheet-engine compatibility for the two `_xlfn.MAXIFS/MINIFS` formulas: NOT RUN. The workbook's formulas were inspected, not recalculated in Excel/LibreOffice.
 - Workbook integrity: source file was opened read-only for inspection and not modified.
+
+
+## 2026-11-25 — Phase 00–02 documentation exit audit
+
+- Reviewed the exact written exit criteria in `ROADMAP.md` against the current repository inventory and source-of-truth documents.
+- Phase 00 criterion evidence: PASS — repository/source workbook/UI draft/assets are inventoried and reconciled in README, workbook mapping/audits, UI draft audit, progress, and baseline test records.
+- Phase 01 criterion evidence: PASS — workbook formula, Dashboard/filter, validation, UI design, and scope documentation exists and is cross-referenced in the audit.
+- Phase 02 criterion evidence: PASS — stack, persistence, domain boundaries, deployment direction, security baseline, and physical schema are documented/owner-approved in architecture, schema, decisions, and supporting specifications.
+- Full evidence matrix and limitations: `docs/PHASE_00_02_EXIT_AUDIT.md`.
+- This is a documentation/decision audit, not a software test. No software tests were run.
+- Formal phase statuses remain In progress pending owner confirmation of the Phase 03 entry-gate ambiguity. Source-workbook `_xlfn` compatibility remains unverified. Production calculation parity remains unrun because the production engine does not exist; it should be executed with the Phase 07 calculation-engine tests rather than treated as a pre-Phase-03 prerequisite.
