@@ -50,7 +50,7 @@
 - [x] Resolve supported OS targets (D-028): Arch Linux primary, Windows 11 supported baseline, and Windows 10 compatibility.
 - [x] Select portable no-installer, no-desktop-wrapper distribution approach (D-029).
 - [x] Define release distribution policy (D-030): Arch Linux `.tar.gz`; Windows 11/10 `.zip`; bundled platform-specific Python runtime and dependencies; manual owner-initiated new-folder updates; user data outside the application folder.
-- [ ] Implement and verify platform archives, bundled runtimes, launch scripts, migration safety, and update/rollback procedure on each supported OS.
+- [ ] Implement and verify platform archives, bundled runtimes, launch scripts, migration safety, and manual update behavior on each supported OS.
 - [ ] Complete spreadsheet-engine compatibility verification for the two `_xlfn` formulas and independent calculation parity tests. T-stat source formulas were verified and reconciled on 2026-11-25 (see `WORKBOOK_FORMULA_AUDIT.md`). Concept/Playbook lifecycle Q-016 is resolved by D-026; the owner-approved UI visual direction resolves the design-direction portion of Q-002, while final running-build visual review remains pending.
 - [ ] Implement and regression-test D-021 canonical trade comparison, duplicate UUID validation, conflict review, and all-or-nothing merge.
 - [ ] Begin application foundation only after Phase 00–02 exit criteria are evidenced; the physical schema, supported OS targets (D-028), portable distribution (D-029), release packaging/update policy (D-030), and UI visual foundation are specified/approved, while implementation/platform verification and independent formula verification remain open.
