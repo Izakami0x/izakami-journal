@@ -18,7 +18,7 @@ The source workbook was opened read-only with openpyxl. It was not saved or modi
 | Settings | 66 × 4 | 10 | 1 | 0 | 0 |
 | **Total** | — | **46,065** | **13** | **41** | **8** |
 
-The workbook has no formal Excel Table objects. It uses fixed worksheet ranges and defined names. Trade Log capacity is 1,000 data rows (6–1005). There are 84 defined names in the inspected workbook; they include Settings parameters, Dashboard filters, and fixed Trade Log ranges.
+The workbook has no formal Excel Table objects. It uses fixed worksheet ranges and defined names. Trade Log capacity is 1,000 data rows (6–1005). There are 97 defined names in the inspected workbook; they include Settings parameters, Dashboard filters, and fixed Trade Log ranges.
 
 ## 2. Dashboard filters and population semantics
 
