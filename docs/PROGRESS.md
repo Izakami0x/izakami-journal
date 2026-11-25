@@ -615,3 +615,20 @@ Every meaningful action must be recorded here. Entries describe observed work an
 - Documentation-only decision update. No app code, installer, platform build, or automated/manual OS compatibility test was created or run.
 - Windows 10 end-of-support status is documented as a security caveat, not as a reason to omit compatibility.
 - Arch Linux, Windows 11, and Windows 10 support must be established by separate environment test evidence before release claims are made.
+
+
+## 2026-11-25 — T-stat source formula verification and independent arithmetic QA
+
+### Work completed
+- Located the original `Trading_Playbook_Case_Study_Main.xlsx` in the Library and re-opened it in formula mode without modifying or saving it.
+- Verified exact source formulas `Playbooks!AG6`, `Playbooks!AH6`, `Dashboard!J15`, and the Dashboard narrative's `ABS(J15)>=2` condition in `Dashboard!B11`.
+- Resolved the signed-versus-absolute question: Playbooks uses a signed t-stat and tests `AG>=2` only inside a positive-expectancy/PF gate; Dashboard computes a signed t-stat but its explanatory indicator uses `ABS(J15)>=2`. D-018 governs cautious UI wording. No formula change is needed.
+- Replaced the pending parity hold with verified source behavior in `WORKBOOK_FORMULA_AUDIT.md`; updated `CALCULATION_REFERENCE_VECTORS.md` with V-ST-05 for a negative mean; updated roadmap and test records.
+- Independently recomputed documented numerical expectations using Decimal arithmetic for single-trade, excursion, aggregate/equity, and t-stat vectors.
+
+### Verification and limitations
+- Independent arithmetic review of the documented numeric fixtures: PASS. This is a separate QA check of literal expected values, not a production engine test.
+- Exact t-stat source formula inspection: PASS.
+- Production calculation parity tests: NOT RUN; no production calculation engine or test harness exists.
+- Excel/LibreOffice recalculation compatibility for the two `_xlfn.MAXIFS/MINIFS` formulas: NOT RUN.
+- Original workbook was not modified or recalculated.
