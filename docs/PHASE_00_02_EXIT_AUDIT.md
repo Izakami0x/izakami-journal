@@ -7,7 +7,7 @@
 
 ## Executive result
 
-The evidence currently in the repository is sufficient to satisfy the literal written exit criteria for Phases 00, 01, and 02. However, the roadmap also contains open verification work and a sequencing ambiguity about what must be completed before Phase 03. Therefore, this audit records **criterion evidence as PASS** while leaving the formal phase statuses unchanged pending reconciliation of the Phase 03 entry gate.
+The literal written exit criteria for Phases 00, 01, and 02 have sufficient documentary evidence, and the pre-Phase-03 source-workbook compatibility check has now passed in LibreOffice Calc 25.2.3.2. The owner approved moving production calculation parity to Phase 07, where the production Decimal engine will exist. **All three phases are formally closed.** Microsoft Excel 365 was not tested.
 
 | Phase | Written exit criterion | Evidence reviewed | Criterion result |
 |---|---|---|---|
@@ -73,3 +73,14 @@ These are different kinds of work and should not be conflated:
 - No application code, schema migrations, packaging code, or runtime artifacts were created.
 - No software tests were run during this audit.
 - No branch was merged, rebased, force-pushed, or rewritten. Only `sakai-rihito` is to be modified.
+
+
+## 2026-11-25 addendum — pre-Phase-03 compatibility gate
+
+- Tested source workbook Dashboard `M13` (`=_xlfn.MAXIFS(tl_net,tl_inc,1)`) and `J14` (`=_xlfn.MINIFS(tl_net,tl_inc,1)`) with LibreOffice Calc 25.2.3.2.
+- Controlled fixture with eligible values -120, 250, -10 and excluded values 40, 999 returned MAXIFS = 250 and MINIFS = -120 using the exact `_xlfn` formula forms and named-range pattern.
+- LibreOffice recalculated a temporary copy of the original workbook; both formulas remained present and no formula-error cells were found. Five sheets and 97 defined names remained.
+- Source workbook was not modified. SHA-256: `986240746d8ae2f9e00ba07da037938f90f5f033d47fa71a9d79552bd83eeb5a`.
+- Microsoft Excel 365 was unavailable and remains untested; this is not an Excel compatibility claim.
+- Owner approved the sequencing: production reference-vector execution is a Phase 07 acceptance gate, after the production Decimal engine is implemented.
+- **Formal disposition:** Phase 00 Complete; Phase 01 Complete; Phase 02 Complete. Phase 03 is now unblocked and is the next phase. No Phase 03 implementation is included in this audit update.
