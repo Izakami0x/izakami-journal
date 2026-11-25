@@ -136,7 +136,7 @@ describe("PlaybooksPage", () => {
 
     render(<PlaybooksPage />);
     expect(await screen.findByText("Custom concept 150")).toBeTruthy();
-    expect(screen.getByText("150")).toBeTruthy();
+    expect(screen.getByText("150", { selector: ".catalog-counts strong" })).toBeTruthy();
 
     fireEvent.change(screen.getByRole("textbox", { name: "Search concepts" }), {
       target: { value: "Custom concept 149" },
