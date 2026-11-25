@@ -146,7 +146,11 @@ The owner-supplied evidence reference shows the M15 section above Entry and Exit
 
 The draft's paste/drop image storage is not a workbook requirement. The workbook specifies evidence links. Preserve the workbook evidence-link fields; do not introduce persistent image-upload storage without explicit owner approval.
 
-## 9. Engineering rules
+## 9. Privacy and deployment direction
+
+The owner prefers a private, local-first application. Default architecture should keep journal data on the owner's computer, avoid hosted accounts and cloud synchronization, and avoid telemetry or third-party analytics. Use local persistence and owner-controlled backups. Default to loopback-only access; access from other devices on a home network is not assumed. Do not claim local storage is automatically encrypted or immune to malware/other OS users. The specific database, encryption-at-rest approach, packaging, and backup format remain architecture decisions.
+
+## 10. Engineering rules
 
 - Do not select a framework, database, hosting platform, authentication model, or state-management library by habit. The UI draft has now been inspected; prepare a reasoned architecture proposal and obtain approval for decisions that materially affect hosting, data ownership, or user access.
 - Keep business calculations in a deterministic, independently testable domain layer, separate from UI rendering and persistence.
@@ -159,7 +163,7 @@ The draft's paste/drop image storage is not a workbook requirement. The workbook
 - Do not store secrets in the repository.
 - Keep commits focused and messages descriptive.
 
-## 10. Documentation is part of delivery
+## 11. Documentation is part of delivery
 
 For every meaningful change:
 1. Update the relevant specification or architecture document.
@@ -171,7 +175,7 @@ For every meaningful change:
 
 Do not let docs drift behind code.
 
-## 11. Required working loop for AI agents
+## 12. Required working loop for AI agents
 
 At the start of each session:
 1. Read this file.
@@ -193,17 +197,17 @@ After each change:
 
 Never restart from scratch, change the stack, redesign approved UI, or expand scope without first checking current docs and obtaining owner approval.
 
-## 12. Current project state at baseline
+## 13. Current project state at baseline
 
 - Repository access confirmed on 2026-11-25; default branch is `main`.
 - Initial documentation foundation and first-pass workbook formula audit are committed.
 - The owner UI draft in `design/WebUI/` has now been inspected; see `UI_DRAFT_AUDIT.md`.
 - The prototype's JavaScript passes a Node syntax check. This is not a browser or application test.
 - No production application, database, API, test harness, or deployment configuration has been implemented.
-- No framework, persistence model, authentication model, or deployment target has been approved.
+- No framework, database technology, encryption scheme, packaging method, or deployment target has been approved; owner has approved the private local-first direction.
 - Detailed Dashboard formula/filter mapping and the remaining workbook validation/formatting audit are still outstanding.
 - No production feature is complete at this stage.
 
-## 13. Definition of done
+## 14. Definition of done
 
 The project is not done until every workbook-defined workflow and metric is implemented or explicitly dispositioned with owner approval; validation and edge cases match the specification; dashboard filters and exceptions are verified against reference calculations; the UI is responsive/accessibile and faithful to the approved draft; persistence, backup/recovery, security, and deployment are tested; automated tests cover domain calculations, validation, persistence, and UI-critical flows; a repeatable production build/deployment procedure exists; and docs/roadmap/test results reflect the actual release.
