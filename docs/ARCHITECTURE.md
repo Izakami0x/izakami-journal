@@ -56,7 +56,7 @@ This is a deployment/privacy direction, not yet approval of a specific language,
 - Authentication and authorization model.
 - Local database and migration strategy.
 - Deployment and environment configuration for a single-computer, loopback-only runtime.
-- Portable export/import file format, schema versioning, validation, deterministic merge identity/conflict rules, restore confirmation and safety-backup behavior, and recovery requirements.
+- Portable export/import file format and schema versioning; validation; exact conflict comparison and resolution interaction; restore confirmation, safety-backup behavior, and recovery requirements.
 - Decimal arithmetic and date/time libraries.
 - Charting/visualization library, constrained to workbook dashboard outputs.
 
