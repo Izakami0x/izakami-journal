@@ -205,7 +205,7 @@ The workbook references the current Settings and Playbooks configuration when ca
 
 ## 7. Still requiring owner confirmation
 
-**Concept/Playbook removal behavior:** the workbook's fixed slots do not define a safe delete operation, and the owner-approved unbounded collections introduce a new lifecycle question. Recommended policy:
+**Q-016 — Concept/Playbook removal behavior:** the workbook's fixed slots do not define a safe delete operation, and the owner-approved unbounded collections introduce a new lifecycle question. Recommended policy:
 
 - Provide **Archive**, not permanent Delete, for Concepts and Playbooks.
 - Archived items remain in the database and in historical trade/playbook relationships and analytics.
@@ -219,8 +219,8 @@ This avoids orphaning history and accidental loss. Confirm this policy before th
 ## 8. Implementation gates not settled by this schema
 
 - Supported operating systems and packaging/installer target remain undecided.
-- The two workbook `_xlfn` formulas need spreadsheet-engine compatibility verification; the application must independently implement and test their intended formula behavior rather than depend on Excel at runtime.
+- The workbook has two `_xlfn` formulas: Dashboard M13 uses MAXIFS and Dashboard J14 uses MINIFS. The application must independently implement and test their intended filtered maximum/minimum behavior rather than depend on Excel at runtime.
 - Independent hand-calculable reference vectors must be completed and executed before calculation parity can be claimed.
 - Exact Phase values are Backtest and Forward test; Status values are Taken and Missed. These are workbook validation lists, not Settings-managed lists.
-- The empty first-run journal is intentional. Do not seed sample trades. Seed only the approved baseline Concepts, baseline PB01, default Settings, four Sessions, and default mistake tags.
+- D-017 requires no sample/partial trade rows to be migrated. The proposed first-run initialization uses workbook defaults (Settings, four Sessions, mistake tags, C01–C16 baseline Concepts, and prefilled PB01) but creates zero Trade records. Confirm if 'empty journal' was intended to mean no baseline configuration as well.
 
