@@ -6,8 +6,9 @@
 
 Turn the approved portable distribution policy into a reproducible, testable release process:
 
-- Arch Linux: **.tar.gz** archive.
-- Windows 11 and Windows 10 compatibility: **.zip** archives.
+- **Primary target — Windows 10:** **.zip** archive.
+- Secondary target — Windows 11: **.zip** archive.
+- Secondary target — Arch Linux: **.tar.gz** archive.
 - Each platform release contains its own Python runtime and application dependencies; end users must not need to install Python separately.
 - No traditional installer and no Electron/Tauri desktop wrapper.
 - FastAPI serves the built frontend and API from one origin, bound to loopback only.
@@ -26,15 +27,16 @@ Build each release on its target operating system rather than attempting cross-p
 3. Package the FastAPI backend together with the built static frontend and its platform-specific Python runtime/dependencies.
 4. Run the packaged application smoke tests on the build host.
 5. Create the platform archive from the tested extracted-folder layout:
-   - Arch Linux: .tar.gz.
-   - Windows 11/10: .zip.
+   - Windows 10 (primary): .zip.
+   - Windows 11 (secondary): .zip.
+   - Arch Linux (secondary): .tar.gz.
 6. Extract the finished archive into a clean path and repeat launch, persistence, shutdown, and data-directory checks. Testing only the build output directory is insufficient.
 
 ### Runtime bundler candidate
 
 Evaluate a **one-folder PyInstaller build** as the first implementation candidate. It is a candidate, not an approved final tool choice. The prototype must prove that it includes the interpreter and all required dependencies, starts the local FastAPI service, serves Vite assets, and works on the required OS versions without a separately installed Python runtime. Keep the one-folder layout; do not use a single-file executable for the initial distribution.
 
-Build Linux artifacts on Arch Linux and Windows artifacts on Windows. Do not assume a Linux bundle is portable across arbitrary distributions or that a Windows build proves compatibility with both Windows 10 and 11. If PyInstaller fails a platform or runtime requirement, record the evidence and compare alternatives before changing the packaging tool.
+Prioritize the Windows 10 build and validation first. Build Windows artifacts on Windows and Linux artifacts on Arch Linux. Do not assume a Linux bundle is portable across arbitrary distributions or that a Windows 10 build proves compatibility with Windows 11. If PyInstaller fails a platform or runtime requirement, record the evidence and compare alternatives before changing the packaging tool.
 
 ## 3. Proposed repository layout
 
@@ -132,7 +134,7 @@ Do not add automatic update checks or background downloads. Do not claim that la
 
 Track each OS independently in docs/TEST_RESULTS.md. A pass on one platform does not imply a pass on another.
 
-| Area | Arch Linux | Windows 11 | Windows 10 |
+| Area | Windows 10 (primary) | Windows 11 (secondary) | Arch Linux (secondary) |
 |---|---|---|---|
 | Archive | Extract .tar.gz to a clean path | Extract .zip to a clean path | Extract .zip to a clean path |
 | Runtime independence | Launch without system Python | Launch without system Python | Launch without system Python; record exact edition/build |
@@ -169,7 +171,7 @@ A release candidate is not ready until all applicable checks pass:
 
 These are not settled by D-030 and should be decided from a working Phase 03 prototype and test evidence:
 
-1. Final runtime bundler and Python version, including Windows 10 compatibility.
+1. Final runtime bundler and Python version, prioritizing Windows 10 compatibility.
 2. Exact backend executable/resource layout and static-asset lookup mechanism.
 3. Local port allocation, health-check, and browser-opening behavior.
 4. Final data subdirectory names, log rotation, and migration-safety-copy retention.
@@ -183,7 +185,7 @@ Do not silently convert these candidates into approved decisions. If an implemen
 2. Build the Phase 03 source-based application foundation and reproducible development/test commands.
 3. Implement the backend static-asset serving and OS-specific data-directory abstraction.
 4. Add database migration safety and tests before relying on startup migrations.
-5. Run a small native packaging spike on Arch Linux and Windows to evaluate the runtime-bundler candidate.
+5. Run the first native packaging spike on Windows 10 to evaluate the runtime-bundler candidate; assess Windows 11 and Arch Linux as secondary targets afterward.
 6. Implement launchers and archive creation only after the spike passes.
 7. Execute the platform matrix and record actual outcomes before release.
 
