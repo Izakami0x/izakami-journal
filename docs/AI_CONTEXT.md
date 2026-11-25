@@ -181,7 +181,7 @@ The database (SQLite), stack, local data-protection baseline, and unencrypted `.
 
 ## 11. Engineering rules
 
-- Follow the owner-approved stack in `ARCHITECTURE.md` and decisions D-013 through D-017. Do not change the stack or security direction without an explicit owner-approved change. Supported OS and packaging remain undecided.
+- Follow the owner-approved stack in `ARCHITECTURE.md` and decisions D-013 through D-017. Do not change the stack or security direction without an explicit owner-approved change. Supported OS targets are Arch Linux (primary), Windows 11, and Windows 10 compatibility under D-028; installer/package format remains undecided.
 - Keep business calculations in a deterministic, independently testable domain layer, separate from UI rendering and persistence.
 - Follow approved D-020 and `DECIMAL_DATE_TIME_POLICY.md`: parse/persist financial values losslessly as Decimal-derived canonical values; use no binary floating point for financial calculations or API decimal inputs; do not round intermediate calculations; apply `ROUND_HALF_UP` only for display at the approved field precision. Reject negative fees; require positive size only in Currency mode. Keep trade date date-only and entry time as separate local wall-clock time, with no UTC conversion.
 - Keep all defaults and editable assumptions traceable to Settings.
