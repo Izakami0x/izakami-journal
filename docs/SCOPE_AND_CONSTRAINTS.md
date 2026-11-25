@@ -18,7 +18,11 @@ The supplied Excel workbook is the boundary of the initial product. Implement it
 - Responsive web UI and reliable persistence required to deliver these workbook features.
 - Documentation, automated tests, manual verification, build/release process.
 
-## 3. Explicitly approved extension\n\nD-025 extends the workbook's fixed concept/playbook slot counts: users may add Concepts and Playbooks without a product-level maximum. New entries use immutable UUIDs and must be supported in selection controls, trade references, analytics, persistence, and `.izj` import/export/merge. The original workbook entries remain baseline configuration.\n\n## 4. Out of scope unless explicitly approved
+## 3. Explicitly approved extension
+
+D-025 extends the workbook's fixed concept/playbook slot counts: users may add Concepts and Playbooks without a product-level maximum. New entries use immutable UUIDs and must be supported in selection controls, trade references, analytics, persistence, and `.izj` import/export/merge. The original workbook entries remain baseline configuration.
+
+## 4. Out of scope unless explicitly approved
 
 - Broker/API integrations or order execution.
 - Live market data, price feeds, charting, or alerts.
