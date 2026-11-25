@@ -300,6 +300,7 @@ Phase 05 remains open. Do not begin treating the owner smoke confirmation as clo
 - [x] Add component-level interaction coverage for focus movement, selected state, and tabIndex behavior.
 - [x] Confirm the new frontend test and all CI jobs pass in run [45601611778](https://github.com/Izakami0x/izakami-journal/actions/runs/45601611778): Vitest 16, Playwright 4, lint/typecheck/build/npm audit, backend, Windows Server 2022, and Arch userspace-container jobs passed.
 - [x] Review light/dark theme text, accent, and focus-token contrast; implement theme-aware fixes and add automated contrast-threshold regression coverage (CI pending).
+- [x] Keep both tabpanel targets mounted, hide the inactive panel natively, and test both tab-to-panel associations (CI pending).
 - [ ] Complete remaining keyboard review, screen-reader testing, and responsive visual review across desktop/narrow widths and both themes.
 
-The keyboard tab-navigation implementation is CI-verified. The contrast/focus-token refinement is committed on sakai-rihito but awaits CI validation. Neither item constitutes full accessibility sign-off or closes the Phase 05 acceptance gate.
+The earlier keyboard tab-navigation implementation is CI-verified. The current contrast/focus and tab-panel relationship refinements are committed on sakai-rihito but await CI validation. Neither item constitutes full accessibility sign-off or closes the Phase 05 acceptance gate.
