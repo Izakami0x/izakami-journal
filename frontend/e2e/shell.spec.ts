@@ -60,3 +60,33 @@ test("loads the source-faithful Concept and Playbook libraries", async ({ page }
   await expect(page.getByRole("heading", { name: "Edit playbook" })).toBeVisible();
   await expect(page.getByRole("checkbox", { name: /CHoCH on m15 at\/near HTF PD array/ })).not.toBeChecked();
 });
+
+
+test("catalog workspace remains usable on a narrow viewport and by keyboard", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  await page.getByRole("button", { name: /Playbooks/ }).click();
+
+  const library = page.locator(".catalog-library").first();
+  const editor = page.locator(".catalog-editor").first();
+  await expect(library).toBeVisible();
+  await expect(editor).toBeVisible();
+  const libraryBox = await library.boundingBox();
+  const editorBox = await editor.boundingBox();
+  expect(libraryBox).not.toBeNull();
+  expect(editorBox).not.toBeNull();
+  expect(libraryBox!.y).toBeLessThan(editorBox!.y);
+
+  const search = page.getByRole("textbox", { name: "Search concepts" });
+  await search.fill("C01");
+  await expect(page.getByText("Bias determined (W/D structure)")).toBeVisible();
+  await expect(page.getByText("HTF FVG")).toHaveCount(0);
+
+  const playbookTab = page.getByRole("tab", { name: /PLAYBOOK LIBRARY/ });
+  await playbookTab.focus();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("heading", { name: "All playbooks" })).toBeVisible();
+
+  await page.getByRole("button", { name: "Switch to dark theme" }).click();
+  await expect(page.locator(".app-shell")).toHaveClass(/theme-dark/);
+});
