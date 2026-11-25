@@ -204,3 +204,19 @@ The current CI workflow is green. This confirms the configured CI checks on GitH
 - Frontend: Node `v22.22.2` / npm `10.9.7`, clean `npm ci`, npm audit (0 vulnerabilities), ESLint, TypeScript, Vitest (3 passed), Vite production build, Playwright Chromium installation, and browser smoke test (1 passed).
 - FastAPI/Uvicorn production shell and same-origin `/api/health` test passed.
 - Both final job logs were inspected. No Node 20 action-runtime warning, npm deprecation warning, Python deprecation warning, Starlette TestClient warning, or setuptools editable-build warning appeared.
+
+## 2026-11-25 — Dependabot version-update configuration
+
+### Configuration review
+- Added `.github/dependabot.yml` with version-update entries for npm in `/frontend`, pip in `/`, and GitHub Actions in `/`.
+- All entries explicitly target `sakai-rihito`, run weekly on Monday at 09:00 Asia/Manila, and cap open version-update PRs at five per ecosystem.
+- Minor and patch updates are grouped within each ecosystem. Major updates remain separate for review.
+- No auto-merge or auto-approval behavior is configured.
+
+### Verification status and limits
+- The configuration was reviewed against GitHub's current Dependabot options for weekly schedules, timezone, grouping, target branches, and PR limits.
+- Repository file fetch-back and branch-reference checks are required before calling this work complete.
+- The first scheduled Dependabot run has not yet been observed; actual PR creation and CI triggering remain NOT VERIFIED.
+- No application tests or CI workflow run were triggered by this documentation/configuration-only change.
+- Dependabot security updates are separate from version updates and were not enabled or changed by this file.
+- No merge, rebase, force-push, history rewrite, or modification to `main`.
