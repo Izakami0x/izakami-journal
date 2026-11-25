@@ -60,3 +60,18 @@ A successful syntax check proves only that the prototype JavaScript parses. It d
 - Full evidence matrix and limitations: `docs/PHASE_00_02_EXIT_AUDIT.md`.
 - This is a documentation/decision audit, not a software test. No software tests were run.
 - Formal phase statuses remain In progress pending owner confirmation of the Phase 03 entry-gate ambiguity. Source-workbook `_xlfn` compatibility remains unverified. Production calculation parity remains unrun because the production engine does not exist; it should be executed with the Phase 07 calculation-engine tests rather than treated as a pre-Phase-03 prerequisite.
+
+
+## 2026-11-25 — Source-workbook spreadsheet-engine compatibility
+
+| Check | Result | Evidence / notes |
+|---|---|---|
+| LibreOffice version | PASS | LibreOffice Calc 25.2.3.2 (`libreoffice --version`) |
+| Controlled `_xlfn.MAXIFS` fixture | PASS | Separate scratch `.xlsx` used the exact formula form `=_xlfn.MAXIFS(tl_net,tl_inc,1)` and named ranges from the source. Fixture values included eligible net values -120, 250, -10 and excluded values 40, 999; recalculated result was 250. |
+| Controlled `_xlfn.MINIFS` fixture | PASS | Same controlled fixture; recalculated result was -120. |
+| Original workbook LibreOffice recalculation | PASS | A temporary copy of `Trading_Playbook_Case_Study_Main.xlsx` was opened/recalculated/exported by LibreOffice. Both formulas remained present as `_xlfn.MAXIFS` / `_xlfn.MINIFS`; scan of recalculated workbook found zero formula-error cells. Workbook retained five sheets and 97 defined names. |
+| Original workbook modification | PASS | Source was only read. SHA-256 before/after test source use: `986240746d8ae2f9e00ba07da037938f90f5f033d47fa71a9d79552bd83eeb5a`; temporary output was written outside the repository. |
+| Microsoft Excel 365 compatibility | NOT RUN | Excel was not available in this environment. No Excel-specific compatibility claim is made. |
+| Production calculation reference vectors | NOT RUN | These require the production Decimal engine and remain a Phase 07 acceptance test. |
+
+Commands/evidence: `libreoffice --version`; `libreoffice --headless --convert-to xlsx` on temporary fixture and source copies; openpyxl inspection of formulas and recalculated cached values. Controlled expected values: MAXIFS = 250; MINIFS = -120. This validates the two source-workbook function forms in LibreOffice, not every workbook feature or Excel's implementation. The original workbook was not saved or modified.
