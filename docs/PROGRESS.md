@@ -43,3 +43,23 @@ Every meaningful action must be recorded here. Entries describe observed work an
 - Full data validation list and conditional formatting audit.
 - Architecture proposal and owner approval of persistence/user-access/deployment assumptions.
 - Production application implementation, database, API, automated tests, or browser tests.
+
+
+## 2026-11-25 — Main-computer-only access and manual portability confirmed
+
+### Owner decisions recorded
+- Owner confirmed the application should run on the main computer only.
+- Local storage is the intended operating model; the local service must be loopback-only and must not be exposed to other devices over the LAN.
+- Owner requires manual export and import so journal data can be transferred to or restored on another device.
+- Export/import is explicitly owner-initiated file transfer, not remote access, cloud backup, or automatic synchronization. Each device keeps an independent local copy until the owner transfers data.
+- Import safeguards are required, including format/integrity validation and clear protection against accidental replacement. Merge versus replace semantics remain to be designed.
+
+### Documentation updated
+- Added approved decisions D-008 and clarified D-007 in `DECISIONS.md`.
+- Resolved Q-004 as main-computer-only/loopback-only; refined Q-003 to retain open technical choices for database, encryption, and portable file format.
+- Updated `ARCHITECTURE.md` and mandatory `AI_CONTEXT.md` with the confirmed access and portability constraints.
+- Updated `ROADMAP.md` to reflect the resolved owner decisions and remaining implementation design work.
+
+### Verification
+- Documentation updates are being committed and will be verified by fetching the changed files from the repository.
+- No application code, database, export/import implementation, or automated tests have been created yet.
