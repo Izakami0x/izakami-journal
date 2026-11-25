@@ -142,3 +142,19 @@ All workbook-defined editable settings must persist in SQLite and drive backend 
 ## 11. Approval and verification boundary
 
 Owner approval covers this visual foundation and the refinements described here. It does not mean production UI has been implemented, browser-tested, interaction-tested, or visually signed off. The running production build must be reviewed at desktop and narrow widths, in both themes, with keyboard/accessibility checks and workbook-backed data before final UI sign-off.
+
+
+## 12. Implementation status — 2026-11-25
+
+The initial Concept and Playbook management workspace is implemented in `frontend/src/PlaybooksPage.tsx` and connected to the local catalog APIs:
+
+- Separate Concept Library and Playbook Library tabs.
+- Search by display name or stable ID.
+- Create and edit Concept names/roles and Playbook authored fields/Concept selections.
+- Reorder the complete collection, including archived entries, through explicit order APIs.
+- Archive and restore actions; archived entries remain visible with an indicator and are not presented as new selectable Concepts.
+- When editing a Playbook, an already-selected archived Concept remains checked and may be retained or explicitly removed. An unselected archived Concept cannot be newly selected.
+- Responsive layouts and entity-specific accessible action labels are implemented.
+- Vitest component tests and Playwright browser coverage exercise the initial catalog workspace.
+
+This is the first catalog UI implementation slice, not final UI sign-off. Remaining work includes reviewing the running app at desktop and narrow widths, checking both themes, keyboard and screen-reader behavior, large-collection usability/performance, and future historical Trade-reference indicators. The UI does not yet display Playbook performance outputs because the Trade/calculation engine is not implemented. Dashboard, Journal, and Reports remain scheduled workspaces.
