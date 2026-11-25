@@ -1,6 +1,6 @@
 # Import/Merge Canonicalization — Configuration Policy
 
-**Status:** Approved specification (D-022, 2026-11-25). Implementation and regression tests are pending; the schema-level details in section 8 must be resolved before implementation.  
+**Status:** Approved specification (D-022, clarified and completed by D-025 on 2026-11-25). Implementation and regression tests are pending.  
 **Related decisions:** D-007–D-016 (local operation and import modes), D-021 (trade-record canonicalization), D-022 (this configuration Merge policy).  
 **Purpose:** Define how a Merge combines configuration from an encrypted .izj backup with the destination journal without silently replacing user configuration or breaking imported trade references.
 
@@ -18,8 +18,8 @@
 
 A normal Merge includes the configuration snapshot carried in the backup:
 - Global Settings values (including starting balance, P/L mode, assumed risk, thresholds, session hours, and other workbook-defined settings).
-- The fixed concept slots C01–C16 and their persisted editable attributes/selections, while preserving their stable IDs and workbook-defined role semantics.
-- The fixed playbook slots PB01–PB10 and their persisted editable attributes and concept relationships.
+- The concept library as an unbounded collection. C01–C16 are the workbook's baseline identities, not a maximum; newly created concepts receive immutable UUIDs. Persist editable attributes and assigned roles.
+- The playbook library as an unbounded collection. PB01–PB10 are the workbook's baseline identities, not a maximum; newly created playbooks receive immutable UUIDs. Persist editable attributes and concept relationships.
 - Instrument multipliers keyed by normalized instrument symbol.
 - Editable list values such as mistake tags, where present in the persisted schema.
 
@@ -36,22 +36,22 @@ Treat each persisted setting as an independently comparable field:
 - Settings not present in the imported schema are not interpreted as deletion instructions.
 - Do not apply imported settings as a blanket replacement.
 
-### 3.2 Concepts (C01–C16)
+### 3.2 Concepts (unbounded collection)
 
 - Match by stable concept ID, never by label or slot display order.
 - A concept ID absent locally is staged as an addition only if it is a valid slot in the supported schema.
 - Same ID with equivalent persisted content: keep destination.
 - Same ID with differing editable content: show field-level differences and require an explicit destination/imported choice.
-- Preserve the workbook-defined role mapping and slot count. An import that attempts to change invariant role semantics or introduces unknown concept IDs is invalid; do not treat it as an ordinary user conflict.
-- Concept references on trades and playbooks remain keyed by concept ID.
+- A concept's assigned role is editable and may change through an explicit field-level choice. The role vocabulary and calculation meaning of Required, Any of, Tag, and Veto are invariant. Reject unsupported role values, duplicate IDs, or malformed identities; do not reject a valid additional concept.
+- Concept references on trades and playbooks remain keyed by concept ID and may target any concept in the staged library.
 
-### 3.3 Playbooks (PB01–PB10)
+### 3.3 Playbooks (unbounded collection)
 
 - Match by stable playbook ID, never by name or slot position.
 - A playbook ID absent locally is staged as an addition, including its persisted editable attributes and concept selections.
 - Same ID with equivalent persisted content: keep destination.
 - Same ID with differing content: show field-level differences and require an explicit destination/imported choice.
-- Preserve the fixed ten-slot identity model. Unknown IDs or structurally invalid relationships reject the import.
+- Preserve each existing identity; valid new UUIDs are accepted. Reject duplicate/malformed IDs or structurally invalid relationships, not additional entities.
 - A trade that references a playbook ID must have that playbook available after reconciliation. If not, reject the staged import; never silently remap the trade to another playbook.
 
 ### 3.4 Instrument multipliers
@@ -89,7 +89,7 @@ The owner may cancel at any time. Any unresolved conflict, cancellation, validat
 - Reject duplicate or malformed configuration identities where the schema requires uniqueness.
 - Validate all trade-to-playbook and trade/playbook-to-concept references against the post-merge staged configuration.
 - Validate multiplier values using the approved Decimal policy and the instrument-configuration schema.
-- Treat fixed workbook-defined IDs, slot counts, and role semantics as invariants, not conflict choices.
+- Treat existing entity IDs, supported field schemas, role vocabulary, and role semantics as invariants, not conflict choices. Baseline workbook IDs are preserved, but concept/playbook collection counts are unbounded.
 - Do not partially import trades when their referenced configuration is invalid or unresolved.
 
 ## 6. Approved full-restore separation
