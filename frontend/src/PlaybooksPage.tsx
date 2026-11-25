@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useState, type FormEvent, type KeyboardEvent } from "react";
 
 type ConceptRole = "REQUIRED" | "ANY_OF" | "TAG" | "VETO";
 
@@ -85,6 +85,25 @@ export default function PlaybooksPage() {
   const [conceptRole, setConceptRole] = useState<ConceptRole>("REQUIRED");
   const [editingPlaybookId, setEditingPlaybookId] = useState<string | null>(null);
   const [playbookDraft, setPlaybookDraft] = useState<PlaybookDraft>(emptyPlaybook);
+
+  function handleCatalogTabKeyDown(event: KeyboardEvent<HTMLButtonElement>) {
+    const nextTab = event.key === "ArrowRight" || event.key === "ArrowDown"
+      ? (tab === "concepts" ? "playbooks" : "concepts")
+      : event.key === "ArrowLeft" || event.key === "ArrowUp"
+        ? (tab === "playbooks" ? "concepts" : "playbooks")
+        : event.key === "Home"
+          ? "concepts"
+          : event.key === "End"
+            ? "playbooks"
+            : null;
+
+    if (nextTab === null) return;
+    event.preventDefault();
+    setTab(nextTab);
+    document.getElementById(
+      nextTab === "concepts" ? "concept-library-tab" : "playbook-library-tab",
+    )?.focus();
+  }
 
   async function loadCatalog() {
     const [nextConcepts, nextPlaybooks] = await Promise.all([
