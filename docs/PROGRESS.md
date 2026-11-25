@@ -1051,3 +1051,13 @@ Phase 05 remains in progress. This milestone closes only the initial catalog man
 - Implement dynamic Concept contribution and Playbook performance outputs when the Phase 07 calculation engine exists.
 
 Phase 05 remains in progress. The catalog UI is an initial implementation, not final sign-off. Dashboard, Journal, Reports, Trade entry, and calculation workflows remain outstanding.
+
+
+## 2026-11-25 — Catalog narrow-viewport and keyboard accessibility smoke test
+
+- Added a Playwright check at a 390px viewport for the stacked catalog layout, search filtering, keyboard activation of the Playbook tab, and dark-theme switching.
+- The first run [45594561039](https://github.com/Izakami0x/izakami-journal/actions/runs/45594561039) exposed an actual compact-sidebar accessibility defect: navigation labels were visually hidden and absent from the accessible button names. Added explicit `aria-label` values to the primary navigation buttons.
+- Corrected CI run [45594897172](https://github.com/Izakami0x/izakami-journal/actions/runs/45594897172) passed all four jobs at commit `ee2a8fbc5924f6b6aba3687f562d4ec7a4cfc506`. Backend pytest: **35 passed**; frontend Vitest: **11 passed**; Playwright: **4 passed**. Lint, typecheck, build, npm audit, Windows Server backend/ACL, and Arch userspace-container backend checks passed.
+- This improves verified narrow-screen and keyboard behavior but does not constitute a complete screen-reader audit or final visual sign-off.
+
+The initial Concept/Playbook UI is now smoke-tested at desktop CI defaults and a narrow viewport. Final UI review, broader accessibility, large-collection performance, and Trade/history integration remain open.
