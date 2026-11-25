@@ -388,3 +388,18 @@ No test outcome was inferred from a planned check. Platform limitations remain u
 - New Playwright coverage verifies the live catalog UI, the exact PB01-only baseline, absence of PB02, and C10 remaining unchecked in the PB01 editor.
 
 **Known gaps:** This CI run does not constitute final visual/accessibility sign-off at all viewport sizes or screen-reader verification. Large-collection performance, downstream Trade selection/history behavior, dynamic analytics, and import/export integration remain pending. Windows Server 2022 is not a Windows 10/11 desktop test; the Arch job is a userspace container rather than native Arch desktop verification.
+
+
+## 2026-11-25 — Phase 05 narrow-viewport and keyboard browser verification
+
+**Tested commit:** `ee2a8fbc5924f6b6aba3687f562d4ec7a4cfc506` on `sakai-rihito`.  
+**CI run:** [45594897172](https://github.com/Izakami0x/izakami-journal/actions/runs/45594897172) — all four jobs passed.
+
+- Ubuntu backend: Ruff passed; pytest reported **35 passed**.
+- Windows Server 2022 backend/ACL job passed.
+- Arch Linux userspace-container backend job passed; this is not native Arch desktop verification.
+- Frontend: ESLint, TypeScript, Vitest (**11 passed**), Vite build, npm audit, and Playwright (**4 passed**) passed.
+- The additional Playwright test uses a 390px viewport, checks that the catalog list appears before the editor in the stacked layout, filters Concepts, activates the Playbook tab with the keyboard, and switches theme.
+- The test initially failed in CI run [45594561039](https://github.com/Izakami0x/izakami-journal/actions/runs/45594561039): the compact sidebar visually hides navigation text, which also removed “Playbooks” from the button's accessible name. The primary navigation buttons now expose their area labels with `aria-label`; the corrected test passed in run 45594897172.
+
+**Known gaps:** This is a narrow-viewport and keyboard smoke test, not a full screen-reader audit or final visual sign-off across all supported widths/themes. Large-collection performance and future Trade/history integration remain pending.
