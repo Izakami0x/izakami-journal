@@ -524,3 +524,15 @@ This does not constitute a full WCAG audit, screen-reader test, or final UI sign
 - **Status:** CI pending. Test counts and pass status will be added only after validation is available.
 
 This is targeted coverage, not a complete keyboard audit, screen-reader test, or final UI sign-off.
+
+
+## 2026-11-25 — Interactive control-boundary contrast regression
+
+**Commits:** `00836a0e6c7e501f5a448c7eda24d6c7619e4b5b` (stylesheet) and `5bcb68b77e2e1891c26bfa078002c839344d73b9` (Vitest), on `sakai-rihito`.
+
+- Added theme-aware `--control-border` values that reach at least 3:1 against each theme's control surface.
+- Applied the token to Settings/catalog form controls and relevant secondary/utility controls and concept selection boundaries.
+- Added assertions for token contrast and Settings/catalog field selector usage.
+- **Status:** CI pending. Do not infer a test pass or count until a workflow result is available.
+
+This is targeted control-boundary coverage, not a complete WCAG non-text contrast audit.
