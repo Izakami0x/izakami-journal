@@ -108,7 +108,7 @@ This reveals a necessary distinction: role *definitions* are fixed, but the role
 - Any invalid configuration or unresolved field conflict cancels the entire merge, including otherwise valid trade additions, consistent with D-016 and D-022.
 - Full Restore remains a complete snapshot replacement under D-024; it does not use Merge union/conflict rules.
 
-## 6. Owner approval requested
+## 6. Approval and implementation boundary
 
 The owner approved Q-015A, Q-015B, and Q-015C as written, with the following explicit extension approved in the same decision: Concepts and Playbooks are unbounded collections at the product level. The workbook's 16 concepts and 10 playbooks are baseline definitions, not hard limits. New entries use immutable UUIDs, can be referenced by trades/playbooks, and must appear in applicable analytics and import/export flows. Database, filesystem, and backup-size limits remain ordinary technical constraints, not product entry caps.
 
@@ -125,7 +125,7 @@ The owner approved Q-015A, Q-015B, and Q-015C as written, with the following exp
 This approval resolves Q-015 and the schema-level gates in D-022. Implementation and regression testing remain pending.
 
 - **Q-015A:** symbol identity is NFC + trim outer whitespace + uppercase comparison key, preserving internal characters and broker suffixes.
-- **Q-015B:** Settings inputs are editable; concept labels and concept-role assignments are editable while IDs, slot count, role vocabulary/semantics are invariant; playbook authored fields and concept selections are editable while IDs, slot count, and derived fields are invariant.
+- **Q-015B:** Settings inputs are editable; concept labels and assigned roles are editable while identities, supported role vocabulary/semantics, and derived fields are invariant; playbook authored fields and concept selections are editable while identities and derived fields are invariant.
 - **Q-015C:** four fixed session slots use stable IDs and editable name/hour fields; mistake tags remain a normalized simple-string list with a fixed first `None` sentinel; instrument multipliers use the canonical symbol key; generated dashboard lists are derived.
 
-No implementation or approved-decision status is implied until the owner confirms.
+Owner approval is recorded as D-025. Implementation and regression tests remain pending.
