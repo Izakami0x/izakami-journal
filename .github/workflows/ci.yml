@@ -96,3 +96,21 @@ jobs:
             throw "The application data directory grants write access to a broad principal."
           }
           Write-Host "The application data directory inherits no broad-principal write ACE."
+
+  backend-arch-container:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - name: Test backend on current Arch Linux userspace
+        run: |
+          docker run --rm \
+            -v "$GITHUB_WORKSPACE:/workspace" \
+            -w /workspace \
+            archlinux:latest \
+            bash -lc '
+              pacman -Syu --noconfirm python python-pip
+              python -m venv /tmp/izakami-venv
+              /tmp/izakami-venv/bin/pip install ".[dev]"
+              /tmp/izakami-venv/bin/ruff check backend
+              /tmp/izakami-venv/bin/pytest
+            '
