@@ -38,6 +38,14 @@ jobs:
           node-version: "22"
           cache: npm
           cache-dependency-path: frontend/package.json
+      - name: Generate npm lockfile
+        run: npm install --package-lock-only --ignore-scripts
+      - name: Upload generated npm lockfile
+        uses: actions/upload-artifact@v4
+        with:
+          name: generated-npm-lockfile
+          path: frontend/package-lock.json
+          if-no-files-found: error
       - name: Install frontend dependencies
         run: npm install
       - name: Lint frontend
