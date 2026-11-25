@@ -42,7 +42,8 @@
 - [x] Resolve Q-011: owner approved the complete Decimal, lossless persistence, display-only ROUND_HALF_UP, fee/size validation, and separate local date/time policy as D-020 (see DECIMAL_DATE_TIME_POLICY.md).
 - [x] Complete equity/drawdown display-format audit: calculated monetary values use 2 decimals; drawdown percentages use 1 decimal; chart-only equity/percent axes use coarser presentation formats (see DECIMAL_DATE_TIME_POLICY.md and WORKBOOK_DASHBOARD_AUDIT.md).
 - [x] Resolve Q-012: owner approved trade-record canonicalization and duplicate-UUID handling as D-021 (`IMPORT_EXPORT_CANONICALIZATION.md`).
-- [ ] Define configuration merge semantics for Settings, Concepts, Playbooks, instrument multipliers, and editable lists.
+- [x] Draft Q-013 configuration merge semantics proposal for Settings, Concepts, Playbooks, instrument multipliers, and editable lists (`IMPORT_EXPORT_CONFIGURATION_MERGE.md`).
+- [ ] Obtain owner approval for Q-013; revise proposal if requested.
 - [ ] Resolve remaining details: encryption library/parameters, backup verification/recovery, supported OS/installer, spreadsheet-engine compatibility verification for the two `_xlfn` formulas, independent calculation parity tests, and any newly discovered workbook ambiguities.
 - [ ] Implement and regression-test D-021 canonical trade comparison, duplicate UUID validation, conflict review, and all-or-nothing merge.
 - [ ] Implement only after the remaining earlier-phase specification and security gates are satisfied. Formula-quirk owner dispositions are complete, but independent parity tests and the remaining architecture/security decisions still gate implementation.
