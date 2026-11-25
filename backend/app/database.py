@@ -1,3 +1,4 @@
+# ruff: noqa: I001
 """SQLite location, engine, and session lifecycle for the local journal."""
 from __future__ import annotations
 

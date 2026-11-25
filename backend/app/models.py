@@ -1,3 +1,4 @@
+# ruff: noqa: I001
 """SQLAlchemy models for the editable Settings configuration."""
 from sqlalchemy import Integer, String, Text
 

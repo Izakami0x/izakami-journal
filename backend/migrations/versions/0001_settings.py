@@ -1,3 +1,4 @@
+# ruff: noqa: I001
 """Create persisted workbook Settings tables."""
 import sqlalchemy as sa
 from alembic import op

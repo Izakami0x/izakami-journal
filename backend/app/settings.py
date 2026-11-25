@@ -171,7 +171,8 @@ def read_settings(db: Session) -> dict:
             "min_trades_breakdown", "max_trades_day", "max_trades_week",
             "plan_followed_threshold", "rule_adherence_target", "losing_streak_alert")},
         "sessions": [
-            {"id": x.id, "name": x.name, "start_hour": x.start_hour, "display_order": x.display_order}
+            {"id": x.id, "name": x.name, "start_hour": x.start_hour,
+             "display_order": x.display_order}
             for x in db.scalars(
                 select(TradingSession).order_by(TradingSession.display_order)
             )
