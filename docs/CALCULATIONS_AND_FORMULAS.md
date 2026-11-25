@@ -65,6 +65,7 @@
 - Peak equity = running maximum of starting balance, previous peak, and current equity.
 - Drawdown = current equity − peak equity (non-positive in the workbook helper column).
 - Drawdown % = drawdown / peak equity; formula returns zero on division error.
+- Workbook display precision: Trade Log equity, peak equity, and monetary drawdown use 2 decimals; Trade Log drawdown % uses 1 decimal. Dashboard max drawdown amount and current/peak equity use 2 decimals; max/current drawdown percentages use 1 decimal. Equity chart feed/axis use whole numbers; drawdown chart feed uses 1 decimal percent while its axis uses whole percent. These are display-only differences; calculations and persistence retain full Decimal precision.
 - Streak is a signed consecutive win/loss count for included rows; BE resets to zero; excluded rows carry the previous streak forward.
 - Trade-log order matters.
 
