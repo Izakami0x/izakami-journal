@@ -25,3 +25,26 @@ No production calculation parity tests have been run. The structural/formula, va
 ## Interpretation
 
 A successful syntax check proves only that the prototype JavaScript parses. It does not prove browser runtime correctness, persistence, calculation correctness, accessibility, security, or workbook parity.
+
+
+## 2026-11-25 — Source formula verification and independent vector arithmetic review
+
+### Source workbook re-opened
+- Located and materialized the original Library file `Trading_Playbook_Case_Study_Main.xlsx` (905,388 bytes) and opened it with openpyxl in formula mode. The workbook was not modified or saved.
+- Re-opened `Playbooks!AG6` and `Playbooks!AH6`, plus `Dashboard!J15` and `Dashboard!B11`.
+- Confirmed `Playbooks!AG6` is a signed t-statistic based on sample variance (n−1), blank below 3 trades or at zero sample variance.
+- Confirmed `Playbooks!AH6` requires positive expectancy and PF > 1 (or the nonnumeric no-loss state) before checking signed `AG6 >= 2`. A negative expectancy returns “No edge / negative” once MinSample is met.
+- Confirmed `Dashboard!J15` is a signed average-R t-statistic using `STDEV(tl_rinc)`, returning numeric 0 below 2 included trades or at zero sample SD. `Dashboard!B11` tests `ABS(J15) >= 2`; its original overconfident text is superseded by D-018's cautious wording.
+- Reconciled the formulas: the absolute-value threshold belongs to the Dashboard explanatory indicator; the signed comparison in Playbooks is nested under positive expectancy. No source formula change is required.
+
+### Independent arithmetic review
+- Independently recomputed the literal Decimal expectations for V-PL-01 through V-PL-09, V-EX-01 through V-EX-03, V-AG-01 through V-AG-06, and V-ST-01 through V-ST-03, plus the new V-ST-05 negative-mean case.
+- Confirmed the single-trade R-only/Currency calculations, fee-induced net loss, multiplier fallback arithmetic, excursion R values/capture, MFE target estimate, mixed-outcome aggregates, equity/peak/drawdown, recovery factor, and t-stat values in those fixtures.
+- Added V-ST-05 with R = [-1, -1, -4], mean = -2, sample variance = 3, and signed t-stat = -2. With MinSample set to 3, the Playbooks verdict is “No edge / negative”; the Dashboard absolute-value threshold is met while the statistic's negative sign remains explicit.
+
+### Status and limitations
+- Independent arithmetic review: PASS (independent hand-calculation/script checks of documented numerical expectations only).
+- Source formula inspection: PASS for the named t-stat formulas.
+- Production calculation parity: NOT RUN. No production domain engine or automated test harness exists.
+- Spreadsheet-engine compatibility for the two `_xlfn.MAXIFS/MINIFS` formulas: NOT RUN. The workbook's formulas were inspected, not recalculated in Excel/LibreOffice.
+- Workbook integrity: source file was opened read-only for inspection and not modified.
