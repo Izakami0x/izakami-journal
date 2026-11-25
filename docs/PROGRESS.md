@@ -976,3 +976,21 @@ Phase 04 remains in progress. Keep native development validation distinct from p
 - Large-collection, API, persistence, and browser regression tests.
 
 Phase 05 remains in progress. Performance outputs remain assigned to Phase 07.
+
+
+## 2026-11-25 — Phase 05 documentation synchronization
+
+### Documentation updated
+- Updated `README.md` so the project summary accurately describes Alembic revisions `0001_settings` and `0002_concepts_playbooks`, the 16-Concept/PB01-only seed, read-only catalog APIs, and remaining product work.
+- Updated `DATABASE_SCHEMA.md` to distinguish implemented physical tables from target schema that is still pending.
+- Updated `ROADMAP.md` to separate the completed initial persistence/seed milestone from remaining D-025 unbounded-collection work, CRUD, D-026 archive behavior, UI, dynamic Trade references, and regression coverage.
+- Updated `AI_CONTEXT.md` with the current Phase 05 handoff, verified CI evidence, remaining work, and the required source-of-truth/branch/fetch-back rules.
+- Kept the seed manifest and D-031 source facts unchanged. No workbook values or product behavior were inferred or changed.
+
+### Verification evidence
+- Application implementation CI run [45587377125](https://github.com/Izakami0x/izakami-journal/actions/runs/45587377125) passed all four jobs for tested application commit `52d2ae5391970bbdf0e8f714d32173b24c8b894a`.
+- Prior documentation-only CI run [45587800794](https://github.com/Izakami0x/izakami-journal/actions/runs/45587800794) passed all four jobs at commit `e2296d708f8cc1169836f58815ca4f0086338ea4`.
+- The documentation updates in this entry are newer than that CI run and will trigger a fresh workflow; do not claim that run verifies these latest documentation commits until it completes.
+- Changed files are being fetched back from `sakai-rihito` to verify the committed content.
+
+Phase 05 remains in progress. This documentation synchronization does not add or claim catalog editing, archive, UI, or Trade-journal functionality.
