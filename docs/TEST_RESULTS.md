@@ -38,12 +38,13 @@ A successful syntax check proves only that the prototype JavaScript parses. It d
 - Reconciled the formulas: the absolute-value threshold belongs to the Dashboard explanatory indicator; the signed comparison in Playbooks is nested under positive expectancy. No source formula change is required.
 
 ### Independent arithmetic review
-- Independently recomputed the literal Decimal expectations for V-PL-01 through V-PL-09, V-EX-01 through V-EX-03, V-AG-01 through V-AG-06, and V-ST-01 through V-ST-03, plus the new V-ST-05 negative-mean case.
+- Independently recomputed the literal Decimal expectations for V-PL-01 through V-PL-09, V-EX-01 through V-EX-03, the numeric outcomes in V-AG-01/V-AG-02/V-AG-05/V-AG-06, and V-ST-01/V-ST-02/V-ST-05; reviewed the categorical states and boundary logic in the remaining aggregate/statistical fixtures.
 - Confirmed the single-trade R-only/Currency calculations, fee-induced net loss, multiplier fallback arithmetic, excursion R values/capture, MFE target estimate, mixed-outcome aggregates, equity/peak/drawdown, recovery factor, and t-stat values in those fixtures.
 - Added V-ST-05 with R = [-1, -1, -4], mean = -2, sample variance = 3, and signed t-stat = -2. With MinSample set to 3, the Playbooks verdict is “No edge / negative”; the Dashboard absolute-value threshold is met while the statistic's negative sign remains explicit.
+- Corrected V-EX-03 after the arithmetic check found that only 2 of the listed four MFE values (2.4R, 1.2R, 2.1R, 0.5R) reach 2R. The workbook formula therefore yields P = 0.5 and estimated expectancy = 0.5R, not P = 0.75 and 1.25R. The original inputs were preserved.
 
 ### Status and limitations
-- Independent arithmetic review: PASS (independent hand-calculation/script checks of documented numerical expectations only).
+- Independent arithmetic review: PASS for the corrected numeric fixtures (independent Decimal/script checks of documented expectations only). One prior expected-value error in V-EX-03 was found and corrected before recording this status.
 - Source formula inspection: PASS for the named t-stat formulas.
 - Production calculation parity: NOT RUN. No production domain engine or automated test harness exists.
 - Spreadsheet-engine compatibility for the two `_xlfn.MAXIFS/MINIFS` formulas: NOT RUN. The workbook's formulas were inspected, not recalculated in Excel/LibreOffice.
