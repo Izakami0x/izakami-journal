@@ -267,6 +267,8 @@ The owner clarified that **Windows 10 is the primary development and release tar
 - [x] Begin Phase 05 (Concepts and Playbooks) with a source-data and initialization audit before adding schema or seed data.
 - [x] Resolve first-run initialization semantics (D-031): seed all 16 baseline Concepts and the only populated baseline Playbook PB01; create zero Trade records and import no sample/partial Trade Log rows.
 - [x] Inspect the authoritative workbook cells: all 16 Concept names/roles and PB01's full definition/selected Concept flags are verified. PB02–PB10 are blank placeholders and are not seed records. Record the PB01 written-rule/checkbox inconsistency (m15 CHoCH is mentioned in written rules while C10 is unchecked); preserve both facts. Seed implementation may proceed.
-- [ ] Implement the next real Alembic revision for Concept/Playbook persistence only after the baseline source and initialization rule are verified. Include archive-only lifecycle behavior from D-026 and preserve Settings rows.
+- [x] Add the real Alembic revision `0002_concepts_playbooks`, Concept/Playbook models, source-faithful idempotent baseline seeding, and read-only catalog endpoints. Preserve existing Settings rows and do not create Trade records.
+- [x] Verify baseline seed, exact PB01 selected/unselected Concept flags, idempotence, preservation of user edits, and absence of Trade tables/records in CI run [45587377125](https://github.com/Izakami0x/izakami-journal/actions/runs/45587377125).
+- [ ] Implement Concept/Playbook create/edit/archive API and production management UI; enforce D-026 archive-only lifecycle and dynamic selection/reference behavior. Add large-collection and regression tests.
 
 
