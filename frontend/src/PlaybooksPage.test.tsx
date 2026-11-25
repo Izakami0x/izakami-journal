@@ -242,8 +242,9 @@ describe("PlaybooksPage", () => {
     });
 
     render(<PlaybooksPage />);
+    await screen.findByRole("heading", { name: "All concepts" });
     const conceptPanel = screen.getByRole("tabpanel");
-    expect(await within(conceptPanel).findByText("Custom concept 150")).toBeTruthy();
+    expect(within(conceptPanel).getByText("Custom concept 150")).toBeTruthy();
     expect(screen.getByText("150", { selector: ".catalog-counts strong" })).toBeTruthy();
 
     fireEvent.change(screen.getByRole("textbox", { name: "Search concepts" }), {
