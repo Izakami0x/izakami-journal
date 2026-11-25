@@ -403,3 +403,22 @@ No test outcome was inferred from a planned check. Platform limitations remain u
 - The test initially failed in CI run [45594561039](https://github.com/Izakami0x/izakami-journal/actions/runs/45594561039): the compact sidebar visually hides navigation text, which also removed “Playbooks” from the button's accessible name. The primary navigation buttons now expose their area labels with `aria-label`; the corrected test passed in run 45594897172.
 
 **Known gaps:** This is a narrow-viewport and keyboard smoke test, not a full screen-reader audit or final visual sign-off across all supported widths/themes. Large-collection performance and future Trade/history integration remain pending.
+
+
+## 2026-11-25 — Phase 05 large-collection regression CI
+
+**Tested commit:** `8744c77cab28481a41ee8b23349f12a06351ae2f` on `sakai-rihito`.  
+**CI run:** [45595826018](https://github.com/Izakami0x/izakami-journal/actions/runs/45595826018) — all four jobs passed.
+
+- Ubuntu backend: Ruff passed; pytest reported **37 passed**.
+- Windows Server 2022 backend/ACL job passed.
+- Arch Linux userspace-container backend job passed; this is not native Arch desktop verification.
+- Frontend: ESLint, TypeScript, Vitest (**12 passed across 3 files**), Vite build, npm audit, and Playwright (**4 passed**) passed.
+- Backend large-collection test inserted 150 additional UUID Concepts and 150 additional UUID Playbooks alongside the baseline, then verified API reads and complete-collection reordering for **166 Concepts** and **151 Playbooks**.
+- Backend test verified that a newly created Concept can be selected by a newly created Playbook.
+- Frontend large-catalog test rendered and searched **150 Concepts**, including a late-list item, without truncation.
+- Existing browser tests continued to verify source-faithful PB01-only seeding, unchecked C10, narrow viewport layout, keyboard tab activation, and theme switching.
+
+**Test correction history:** CI run [45595449362](https://github.com/Izakami0x/izakami-journal/actions/runs/45595449362) failed type-check because the newly added UI test was outside its shared test fixture scope. After moving it inside the fixture, run [45595647881](https://github.com/Izakami0x/izakami-journal/actions/runs/45595647881) reached Vitest but failed because a text query matched both the 150-item count and an entity's display-order value. The assertion was narrowed to the catalog count element. The succeeding run above passed all jobs.
+
+**Known gaps:** This proves collection handling at the tested sizes, not unlimited performance. No performance benchmark or memory/latency threshold was measured. Larger-scale profiling and dynamic Trade/analytics/dashboard/import-export integration remain pending.
