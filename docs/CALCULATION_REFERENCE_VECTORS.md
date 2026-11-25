@@ -353,7 +353,7 @@ Expected:
 - Mean R = 2.
 - Sample standard deviation = sqrt(3).
 - t-stat = 2 / (sqrt(3) / sqrt(3)) = 2 exactly.
-- The threshold comparison is inclusive: t-stat ≥ 2 meets the workbook indicator threshold.
+- The threshold comparison is inclusive. The Dashboard explanatory indicator uses the absolute value (`ABS(J15) >= 2`) under D-018; preserve the signed t-statistic so the direction of expectancy remains visible. The Playbooks verdict is a separate positive-edge gate described in V-ST-04.
 
 ### V-ST-02 — Below-threshold example
 
@@ -372,13 +372,23 @@ Expected:
 - Dashboard displays numeric 0 when fewer than 2 included trades or sample standard deviation is zero.
 - Do not unify the Dashboard and Playbooks display behavior.
 
-### V-ST-04 — Verdict gate and signed/absolute t-stat distinction
+### V-ST-04 — Playbook verdict gate (source formula verified)
 
-At the configured minimum sample size (default 30), the workbook verdict additionally requires positive average R and profit factor > 1, or the workbook's non-numeric no-loss PF state. Below minimum sample, return the workbook's “Too early” state.
+At the configured minimum sample size (default 30), the workbook verdict additionally requires positive average R and profit factor > 1, or the workbook's non-numeric no-loss PF state. Below minimum sample, return the workbook's “Too early” state. When the edge gates pass, the source formula uses the signed comparison `AG >= 2` for “Positive edge – significant”; otherwise it returns “Positive, not yet significant”. If the sample-size gate passes but expectancy/PF gates fail, it returns “No edge / negative”.
 
-**Parity hold:** the formula audit transcribes the Playbook verdict comparison as `AG >= 2`, while D-018 requires the explanatory rule-of-thumb to be described using **absolute t-stat ≥ 2**. These are not equivalent if AG is signed. Before implementation, verify the exact source formulas for AG and AH and preserve the workbook's exact verdict branch. Do not replace the workbook comparison with `ABS(AG) >= 2` without owner approval. Keep the D-018 explanation distinct from the exact workbook verdict if source verification confirms they differ.
+This signed comparison is intentional because the t-stat check is nested inside `AD > 0`. Do not replace it with `ABS(AG) >= 2`. The Dashboard uses a separate absolute-value indicator under D-018. The source formulas were re-opened and verified on 2026-11-25; see `WORKBOOK_FORMULA_AUDIT.md`.
 
-Add a negative-mean fixture after the exact AG formula is rechecked: use a sample with t-stat = -2 and verify separately (1) the workbook verdict result and (2) whether the absolute-value explanatory indicator is met. The expected verdict must be copied from the verified source formula, not inferred from this note. UI explanation must follow D-018 and must not imply proof of a genuine edge.
+### V-ST-05 — Negative mean, signed t-stat, and absolute indicator
+
+R values = [-1, -1, -4]. Configure `MinSample = 3` for this focused verdict-branch fixture.
+
+Expected:
+- n = 3; mean R = -2.
+- Sample variance = 3; sample standard deviation = sqrt(3).
+- Signed t-statistic = -2 exactly.
+- Dashboard absolute-value indicator: `ABS(t) = 2`, so the D-018 rule-of-thumb threshold is met, but the sign is negative and must not be described as a positive edge or proof of a genuine edge.
+- Playbooks verdict: **No edge / negative**, because average R is not positive, even though `AG >= 2` is false and `ABS(AG) >= 2` is true.
+- With the default `MinSample = 30`, the same three-trade fixture instead returns the earlier “Too early (3/30 trades)” branch; the configured threshold is deliberately set to 3 here to exercise the negative-edge branch.
 
 ## 8. Dashboard filter and aggregation regression set
 
@@ -399,7 +409,7 @@ The workbook's formulas and display quirks remain authoritative. Any proposed co
 
 ## 10. Test execution status
 
-These vectors are authored specifications, not executed tests. No production calculation module or automated test harness exists yet. The signed-versus-absolute t-stat discrepancy recorded in `WORKBOOK_FORMULA_AUDIT.md` must be resolved against the exact source formulas before the verdict fixture is finalized. Mark each vector as implemented and passing only after a test runs against the production domain engine and its result is recorded in `TEST_RESULTS.md`.
+These vectors are authored specifications, not production tests. The exact source t-stat formulas have now been verified and reconciled; V-ST-05 records the negative-mean branch. An independent arithmetic review of the literal numerical expectations was performed on 2026-11-25 and is recorded in `TEST_RESULTS.md`. No production calculation module or automated test harness exists yet. Mark vectors as implemented/passing only after tests run against the production domain engine and are recorded in `TEST_RESULTS.md`.
 
 
 ## 11. Approved presentation for excursion diagnostics (D-019)
