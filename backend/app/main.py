@@ -76,8 +76,8 @@ def health_check() -> dict[str, str]:
 
 
 @app.get("/api/concepts", tags=["concepts"])
-def get_concepts(db: Session = Depends(get_db)) -> list[dict]:
-    return read_concepts(db)
+def get_concepts(active_only: bool = False, db: Session = Depends(get_db)) -> list[dict]:
+    return read_concepts(db, active_only=active_only)
 
 
 @app.put("/api/concepts/order", tags=["concepts"])
@@ -108,8 +108,8 @@ def restore_concept(concept_id: str, db: Session = Depends(get_db)) -> dict:
 
 
 @app.get("/api/playbooks", tags=["playbooks"])
-def get_playbooks(db: Session = Depends(get_db)) -> list[dict]:
-    return read_playbooks(db)
+def get_playbooks(active_only: bool = False, db: Session = Depends(get_db)) -> list[dict]:
+    return read_playbooks(db, active_only=active_only)
 
 
 @app.put("/api/playbooks/order", tags=["playbooks"])
