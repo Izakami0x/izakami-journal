@@ -595,3 +595,23 @@ Every meaningful action must be recorded here. Entries describe observed work an
 - Documented the distinction in `WORKBOOK_FORMULA_AUDIT.md` and `CALCULATION_REFERENCE_VECTORS.md`; added a negative-mean regression fixture requirement and roadmap task.
 - No formula behavior was changed and no expected verdict was guessed. Exact source formulas for Playbooks AG/AH and Dashboard J15 must be re-opened and verified before the fixture is finalized.
 - This is documentation-only audit work. No production engine or calculation test was run.
+
+
+## 2026-11-25 — Supported operating systems approved (D-028)
+
+### Owner decision
+- Owner approved the recommended cross-platform target and explicitly requested Windows 10 compatibility.
+- Arch Linux is the primary development/release target, matching the main computer.
+- Windows 11 is the supported Windows baseline.
+- Windows 10 is included as a compatibility target for the secondary computer. Documentation and release UX must clearly state that Windows 10 reached end of support on 2025-10-14; compatibility does not mean it receives standard Microsoft security updates or is recommended as a secure baseline.
+- Installer/package format and update/distribution approach remain undecided; this decision does not select MSI, EXE installer, MSIX, AppImage, Flatpak, or another format.
+
+### Documentation updated
+- Added D-028 and updated Q-005 status in `DECISIONS.md`.
+- Updated `ARCHITECTURE.md` with the approved OS matrix, platform-specific validation expectations, and the still-open packaging choice.
+- Updated `ROADMAP.md` to close the OS-target decision while retaining the installer/package and technical verification gates.
+
+### Verification and limitations
+- Documentation-only decision update. No app code, installer, platform build, or automated/manual OS compatibility test was created or run.
+- Windows 10 end-of-support status is documented as a security caveat, not as a reason to omit compatibility.
+- Arch Linux, Windows 11, and Windows 10 support must be established by separate environment test evidence before release claims are made.
