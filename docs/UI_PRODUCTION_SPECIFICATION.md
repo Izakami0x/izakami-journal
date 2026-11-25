@@ -154,7 +154,7 @@ The initial Concept and Playbook management workspace is implemented in `fronten
 - Reorder the complete collection, including archived entries, through explicit order APIs.
 - Archive and restore actions; archived entries remain visible with an indicator and are not presented as new selectable Concepts.
 - When editing a Playbook, an already-selected archived Concept remains checked and may be retained or explicitly removed. An unselected archived Concept cannot be newly selected.
-- Responsive layouts and entity-specific accessible action labels are implemented.
+- Responsive layouts and entity-specific accessible action labels are implemented. The Concept/Playbook tablist now implements roving tab focus plus ArrowLeft/ArrowUp, ArrowRight/ArrowDown, Home, and End navigation; automated validation is pending.
 - Vitest component tests and Playwright browser coverage exercise the initial catalog workspace, including create/edit, archive, reorder, archived-selection behavior, a narrow 390px viewport, large-catalog search, keyboard tab activation, and dark-theme switching. The latest CI run reports 15 Vitest and 4 Playwright tests passing.
 - Large-collection regression coverage verifies that the backend can read/reorder 166 Concepts and 151 Playbooks and that the UI can search a 150-Concept library without truncating the list.
 
