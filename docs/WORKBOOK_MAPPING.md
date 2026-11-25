@@ -60,7 +60,7 @@ The workbook explains that multipliers apply only in Currency P/L mode. An unkno
   - C13 Veto.
   - C14 Required.
   - C15–C16 Tag.
-- Prefilled PB01: `Playbook 1 - Reversal Setup`.
+- The only populated baseline Playbook is PB01: `Playbook 1 - Reversal Setup`. Its selected Concept flags are C01–C09 and C11–C15; C10 and C16 are unchecked. The written PB01 rules separately state that a valid setup needs an m15 CHoCH, despite C10 being unchecked. Preserve the checkbox state literally and record this source inconsistency; do not silently reconcile it.
 - PB01 thesis: W/D bias from market structure (intermediate swings) → 4H/1H PD array as POI (FVG or intermediate level) → M15 liquidity sweep at/near POI → M5–M2 2022 Model entry. Target assessment is during forward test.
 - Playbook outputs include trade count, win rate, net P/L, expectancy (R), profit factor, average adherence, t-stat, and verdict.
 - The workbook recommends otherwise-identical playbooks differing by one concept for concept contribution comparisons.
