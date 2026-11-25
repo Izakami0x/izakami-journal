@@ -1,0 +1,351 @@
+# Calculation Reference Vectors
+
+**Status:** Specification only; no application calculation tests have been executed.  
+**Source of truth:** `Trading_Playbook_Case_Study_Main.xlsx`, transcribed formula behavior, and owner-approved decision D-018.  
+**Purpose:** Establish hand-calculable expected values before implementing the Python Decimal calculation engine.
+
+This document is deliberately independent of implementation code. Tests must encode these literal expected values rather than calculate their own expected results by calling production functions.
+
+## 1. Conventions used by the fixtures
+
+- All prices and monetary amounts below are exact decimal inputs.
+- Do not round intermediate calculations to display precision. The final storage/display precision and rounding policy is still an open design item; tests should compare exact Decimal values where the formula yields a terminating decimal, and use an explicitly documented tolerance only for irrational results such as square roots.
+- Initial stop is the historical 1R basis. A later stop movement must not rewrite it.
+- Direction-adjusted movement is `exit - entry` for Long and `entry - exit` for Short.
+- A valid Long has `stop < entry`; a valid Short has `stop > entry`.
+- A trade is a Win when net P/L > 0, Loss when net P/L < 0, and BE when net P/L = 0.
+- Unless a fixture says otherwise, use a valid date, configured playbook, symbol, direction, entry, stop, and exit.
+- Currency-mode multipliers are user settings, not universal broker contract specifications.
+
+## 2. Single-trade calculation vectors
+
+### V-PL-01 — R-only Long winner
+
+Settings: mode = R only; assumed risk = 200.
+
+Trade: Long; entry = 100; initial stop = 95; exit = 110; size = 2; fees/slippage = 999; symbol multiplier (if present) = 10.
+
+Expected:
+- Risk per unit = 5.
+- Price movement = +10.
+- R = +2.
+- Risk amount (1R) = 200.
+- Gross P/L = +400.
+- Net P/L = +400.
+- Result = Win.
+
+The size, fees/slippage, and symbol multiplier must have no effect in R-only mode.
+
+### V-PL-02 — R-only Short winner
+
+Settings: mode = R only; assumed risk = 200.
+
+Trade: Short; entry = 100; initial stop = 105; exit = 90.
+
+Expected:
+- Risk per unit = 5.
+- Direction-adjusted movement = +10.
+- R = +2.
+- Gross P/L = net P/L = +400.
+- Result = Win.
+
+This is the direction-symmetry regression for V-PL-01.
+
+### V-PL-03 — R-only Long full-risk loss
+
+Settings: mode = R only; assumed risk = 200.
+
+Trade: Long; entry = 100; stop = 95; exit = 95.
+
+Expected:
+- R = -1.
+- Gross P/L = net P/L = -200.
+- Result = Loss.
+
+### V-PL-04 — R-only breakeven
+
+Settings: mode = R only; assumed risk = 200.
+
+Trade: Long; entry = 100; stop = 95; exit = 100.
+
+Expected:
+- R = 0.
+- Gross P/L = net P/L = 0.
+- Result = BE, not Win.
+- Win-rate numerator must not include this trade.
+
+### V-PL-05 — Currency P/L Long winner with fees
+
+Settings: mode = Currency P/L; symbol multiplier = 10.
+
+Trade: Long; entry = 100; stop = 95; exit = 110; size = 2; fees/slippage = 3.
+
+Expected:
+- Risk per unit = 5.
+- Risk amount = 5 × 2 × 10 = 100.
+- Gross P/L = (10 / 5) × 100 = 200.
+- Net P/L = 200 − 3 = 197.
+- R = 197 / 100 = 1.97.
+- Result = Win.
+
+### V-PL-06 — Currency P/L Short winner with fees
+
+Settings: mode = Currency P/L; symbol multiplier = 10.
+
+Trade: Short; entry = 100; stop = 105; exit = 90; size = 2; fees/slippage = 3.
+
+Expected:
+- Risk amount = 100.
+- Gross P/L = 200.
+- Net P/L = 197.
+- R = 1.97.
+- Result = Win.
+
+### V-PL-07 — Fees turn gross profit into net loss
+
+Settings: mode = Currency P/L; symbol multiplier = 10.
+
+Trade: Long; entry = 100; stop = 95; exit = 100.1; size = 2; fees/slippage = 3.
+
+Expected:
+- Risk amount = 100.
+- Gross P/L = (0.1 / 5) × 100 = 2.
+- Net P/L = 2 − 3 = -1.
+- R = -0.01.
+- Result = Loss, even though gross P/L is positive.
+
+### V-PL-08 — Unknown symbol fallback
+
+Settings: mode = Currency P/L; symbol has no configured multiplier.
+
+Trade: Long; entry = 100; stop = 95; exit = 110; size = 2; fees = 0.
+
+Expected:
+- Value/point falls back to 1.
+- Risk amount = 5 × 2 × 1 = 10.
+- Gross/net P/L = 20.
+- R = 2.
+- The record remains counted and receives the workbook's unknown-symbol warning.
+
+### V-PL-09 — Assumed risk setting scales only R-only money values
+
+Use the V-PL-01 price path twice:
+- At assumed risk 200: R = 2; net P/L = 400.
+- At assumed risk 500: R = 2; net P/L = 1,000.
+
+Expected: R is unchanged; currency P/L scales linearly with assumed risk.
+
+## 3. Excursion and target vectors
+
+### V-EX-01 — Long MAE, MFE, and capture
+
+Use V-PL-05 with MAE price = 97 and MFE price = 112.
+
+Expected:
+- MAE (R) = (100 − 97) / 5 = 0.6.
+- MFE (R) = (112 − 100) / 5 = 2.4.
+- Capture = realized R / MFE = 1.97 / 2.4 = 0.820833333333… (approximately 82.083333%).
+
+### V-EX-02 — Excursion direction symmetry
+
+Short trade: entry = 100; stop = 105; MAE price = 103; MFE price = 88.
+
+Expected:
+- Risk per unit = 5.
+- MAE (R) = (103 − 100) / 5 = 0.6.
+- MFE (R) = (100 − 88) / 5 = 2.4.
+
+### V-EX-03 — Target test is MFE-frequency based
+
+Four valid trades have MFE (R): 2.4, 1.2, 2.1, 0.5. Test target = 2R.
+
+Expected:
+- 3 of 4 trades reached at least 2R MFE.
+- Estimated hit probability = 0.75.
+- Workbook target-test value = 0.75 × 2 − (1 − 0.75) × 1 = 1.25R.
+
+Interpretation constraint: this is an optimistic MFE-based estimate. It does not prove the target was reached before the stop.
+
+## 4. Aggregate metrics and ordered equity vectors
+
+### V-AG-01 — Mixed outcomes
+
+Five included R-only trades, assumed risk = 200, ordered R values: +2, -1, 0, +1, -1.
+
+Expected:
+- Trade count = 5.
+- Wins = 2; losses = 2; breakeven = 1.
+- Win rate = 2 / 5 = 40%.
+- Gross profit = 400 + 200 = 600.
+- Gross loss = 200 + 200 = 400.
+- Profit factor = 600 / 400 = 1.5.
+- Net P/L = +200.
+- Average R / expectancy = (+2 − 1 + 0 + 1 − 1) / 5 = 0.2R.
+- Average net P/L = 40.
+
+### V-AG-02 — Equity, peak, and drawdown preserve log order
+
+Use V-AG-01 with starting balance = 10,000.
+
+Expected row-by-row:
+| Trade | Net P/L | Equity | Peak equity | Drawdown |
+|---:|---:|---:|---:|---:|
+| 1 | +400 | 10,400 | 10,400 | 0 |
+| 2 | -200 | 10,200 | 10,400 | -200 |
+| 3 | 0 | 10,200 | 10,400 | -200 |
+| 4 | +200 | 10,400 | 10,400 | 0 |
+| 5 | -200 | 10,200 | 10,400 | -200 |
+
+Expected maximum drawdown = 200. Maximum drawdown percentage = 200 / 10,400 = 1.923076923…%.
+
+### V-AG-03 — Streak transitions
+
+Use the ordered outcome sequence Win, Loss, BE, Win, Loss.
+
+Expected signed streak after each row: +1, -1, 0, +1, -1. BE resets the streak to zero. An excluded-from-filter row carries the previous streak forward rather than resetting it.
+
+### V-AG-04 — Profit-factor special states
+
+- Positive gross profit and zero gross loss: workbook textual state = `no losses`; do not substitute a fabricated finite number.
+- Zero gross profit and zero gross loss: workbook display state = en dash (`–`).
+- Positive gross profit and positive gross loss: numeric gross profit / absolute gross loss.
+
+## 5. Playbook adherence vectors
+
+### V-PB-01 — Required + Any-of + Tag + Veto
+
+Configured playbook selects:
+- C01 Required.
+- C02 and C03 Any-of (together one rule).
+- C15 Tag.
+- C13 Veto.
+
+Trade marks C01, C03, C13, and C15 present; C02 absent.
+
+Expected:
+- Required-rule count = 2 (C01 and the single Any-of group).
+- Rules met = 2.
+- Adherence = 2 / 2 = 1.
+- Veto count = 1.
+- Tag presence does not change adherence.
+- Plan followed = false because a veto is present, even though adherence meets the threshold.
+
+### V-PB-02 — Missing Any-of group
+
+Use the same playbook, but neither C02 nor C03 is present; C01 is present; veto is absent.
+
+Expected:
+- Required-rule count = 2.
+- Rules met = 1.
+- Adherence = 0.5.
+- Any-of group counts once, not once per selected concept.
+
+### V-PB-03 — Tag and extra concepts
+
+A selected Tag concept may be ticked without changing required-rule count or adherence. A ticked concept not selected by the playbook increments the separate “ticked outside playbook” count and does not increase adherence.
+
+### V-PB-04 — No required rules
+
+A playbook with no Required or Any-of rule has blank adherence in workbook semantics and receives the no-required-rules warning. Do not return adherence = 1 or count it as automatically followed.
+
+### V-PB-05 — Mistake tag blocks plan-followed
+
+When adherence meets the threshold and veto count is zero:
+- Blank mistake tag or `None` → plan-followed = true.
+- Any other configured mistake tag → plan-followed = false.
+
+## 6. Validation, inclusion, and filters
+
+Each item below requires a positive and negative regression test:
+
+| Case | Expected behavior |
+|---|---|
+| Missing date, symbol, direction, playbook, entry, stop, or exit | Invalid; excluded from statistics |
+| Stop equals entry | Invalid; excluded |
+| Long stop above or equal to entry | Invalid; excluded |
+| Short stop below or equal to entry | Invalid; excluded |
+| Unknown playbook | Invalid; excluded |
+| Date includes a time component | Invalid; excluded; entry time belongs in its separate field |
+| Missing size in Currency P/L mode | Invalid; excluded |
+| Missing size in R-only mode | Does not invalidate |
+| Blank status | Normalize to Taken |
+| Missed status | Valid setup still contributes to playbook edge |
+| Missing phase | Warning; still counted |
+| Missing entry time | Warning; still counted in general metrics, omitted from time-of-day analysis |
+| Unknown symbol in Currency mode | Multiplier defaults to 1; warning; still counted |
+| Inconsistent MAE/MFE | Warning; does not invalidate |
+| Missing evidence links | Warning; does not invalidate |
+
+### V-FL-01 — Playbook edge versus execution status
+
+Create two otherwise valid records for one playbook, one Taken and one Missed, both inside the date range.
+
+Expected:
+- Playbook performance sample includes both records.
+- A Dashboard status filter set to Taken includes only the Taken record in sections using the complete Dashboard filter.
+- The Playbook summary and the Playbook / Phase / Taken-vs-Missed comparison tables preserve their documented date-only filter behavior and do not inherit the selected status, phase, or playbook filters.
+
+### V-FL-02 — Filtered equity and streaks
+
+Given a mixed log, only rows passing the full Dashboard filter contribute to cumulative filtered P/L and equity. Non-included rows do not add P/L; the streak helper carries its prior value across non-included rows. Preserve source log order.
+
+## 7. Statistical vectors and D-018 display parity
+
+Use sample standard deviation (denominator n − 1) for t-statistics.
+
+### V-ST-01 — Exact t-stat threshold
+
+R values = [1, 1, 4].
+
+Expected:
+- n = 3.
+- Mean R = 2.
+- Sample standard deviation = sqrt(3).
+- t-stat = 2 / (sqrt(3) / sqrt(3)) = 2 exactly.
+- The threshold comparison is inclusive: t-stat ≥ 2 meets the workbook indicator threshold.
+
+### V-ST-02 — Below-threshold example
+
+R values = [1, 2, 3].
+
+Expected:
+- Mean = 2.
+- Sample standard deviation = 1.
+- t-stat = 2 / (1 / sqrt(3)) = 2sqrt(3) ≈ 3.464101615.
+
+### V-ST-03 — Zero variance and small samples
+
+- Playbooks display blank t-stat when n < 3.
+- Playbooks display blank t-stat when sample variance = 0, including [2, 2, 2].
+- Dashboard displays numeric 0 when fewer than 2 included trades or sample standard deviation is zero.
+- Do not unify the Dashboard and Playbooks display behavior.
+
+### V-ST-04 — Verdict gate
+
+At the configured minimum sample size (default 30), the workbook verdict additionally requires positive average R and profit factor > 1, or the workbook's non-numeric no-loss PF state. A t-stat ≥ 2 changes the positive verdict wording only after those gates pass. Below minimum sample, return the workbook's “Too early” state. UI explanation must follow D-018: a rule-of-thumb indicator, not proof of a genuine edge.
+
+## 8. Dashboard filter and aggregation regression set
+
+- Date range is inclusive at both ends.
+- Full Dashboard filter = date range + optional playbook + phase + status.
+- Date-only helper is separate from the full filter.
+- Playbook / Phase / Taken-vs-Missed comparison tables honor date range but intentionally ignore playbook, phase, and status selections.
+- Weekday numbering is Monday = 1; week starts Monday.
+- Session selection uses the configured ascending start-hour thresholds in the user's logged time zone; first threshold must be 0.
+- Missing entry time is omitted from hour/session metrics only.
+- Daily win rate counts days with positive net P/L divided by days traded; a day with zero or negative net P/L is not a winning day.
+
+## 9. Implementation gate and unresolved policies
+
+Do not implement financial calculations until the following policies are documented and reflected in tests:
+1. Decimal input parsing and canonical storage scale per field/instrument.
+2. Rounding mode and scale for stored monetary outputs and displayed values; intermediate calculations must not be rounded merely for presentation.
+3. Whether negative fees/slippage are accepted or rejected, based on exact workbook validation.
+4. Date-only and time-zone handling at the API/database boundary.
+5. Exact definition of canonical content equality for import/merge is a separate import/export gate.
+
+The workbook's formulas and display quirks remain authoritative. Any proposed correction must be recorded separately and approved before changing behavior.
+
+## 10. Test execution status
+
+These vectors are authored specifications, not executed tests. No production calculation module or automated test harness exists yet. Mark each vector as implemented and passing only after a test runs against the production domain engine and its result is recorded in `TEST_RESULTS.md`.
