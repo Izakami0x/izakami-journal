@@ -49,8 +49,8 @@ The workbook explains that multipliers apply only in Currency P/L mode. An unkno
 
 ## Playbooks
 
-- Rows 6–15 provide 10 playbook slots.
-- Columns E–T provide 16 concept slots with IDs C01–C16.
+- Rows 6–15 provide 10 baseline playbook definitions (PB01–PB10); these workbook rows are not an application limit after D-025.
+- Columns E–T provide 16 baseline concept definitions with IDs C01–C16; these columns are not an application limit after D-025.
 - Row 4 contains role assignments; row 5 contains concept names.
 - Role semantics: Required, Any of, Tag, Veto.
 - Initial roles:
@@ -67,9 +67,9 @@ The workbook explains that multipliers apply only in Currency P/L mode. An unkno
 
 ## Trade Log
 
-- Rows 6–1005 provide 1,000 data rows.
+- Rows 6–1005 provide 1,000 data rows in the workbook only; this is not an application trade-count limit.
 - Columns B–AL are user input; AM–CD are calculated/helper columns.
-- Input area includes date, entry time, symbol, direction, playbook, phase, status, entry/initial stop/exit, size, fees/slippage, MAE/MFE, mistake tag, evidence links, notes, and 16 concept checkboxes.
+- Input area includes date, entry time, symbol, direction, playbook, phase, status, entry/initial stop/exit, size, fees/slippage, MAE/MFE, mistake tag, evidence links, notes, and concept presence checkboxes. The workbook has 16 baseline checkboxes; the application must support presence for every configured Concept dynamically.
 - One row per closed trade/setup; no blank rows between records.
 - Initial stop defines 1R.
 - Derived columns include validation/data check, multiplier, required-rule count, rules met, adherence, veto count, extra tags, plan-followed, evidence count, normalized status, risk, gross/net P/L, R, outcome, MAE/MFE in R, capture, weekday/time/session, filters, equity, peak, drawdown, streak, and daily/weekly aggregations.
@@ -120,3 +120,4 @@ Sections:
 ## Source inspection caveat
 
 This mapping records sheet structure and workbook-described behavior. Before implementing the calculation engine, extract and document exact formulas, named ranges, validation lists, and dashboard filter formulas into the calculation and validation specifications. Do not infer formula details from labels alone.
+\n\n## Application extensions approved by D-025\n\nThe workbook's 16 concept columns and 10 playbook rows are baseline definitions, not application capacity limits. The application supports unbounded Concepts and Playbooks using immutable identities. Additional concepts must be available for playbook configuration and trade presence marking; additional playbooks must be available for trade assignment and dashboard filters/performance. Analytics must be generated dynamically over all configured entities. The source workbook's fixed row/column ranges are implementation details of Excel, not application constraints.\n
