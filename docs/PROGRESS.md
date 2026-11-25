@@ -562,3 +562,28 @@ Every meaningful action must be recorded here. Entries describe observed work an
 ### Verification status
 - This was a documentation and arithmetic review only. No production domain engine or automated test harness exists, so no application calculation test was run and no parity pass is claimed.
 - The original workbook was not modified or recalculated. Excel/LibreOffice compatibility of the two `_xlfn` formulas remains unverified; the app's direct filtered min/max semantics are documented in V-FL-03.
+
+
+## 2026-11-25 — Owner approved Edge Ledger UI direction
+
+### Owner decision
+- Owner approved the existing Edge Ledger draft as the visual and information-architecture foundation, subject to the corrections and refinements recorded in the UI audit and production UI specification.
+- This resolves the design-direction portion of Q-002. It does not approve the prototype's implementation, mock data, calculations, persistence model, or unapproved attachment behavior as production functionality.
+
+### Approved direction
+- Preserve the five areas: Dashboard, Journal, Reports, Playbooks, Settings; compact shell; light/dark themes; KPI hierarchy; journal split view; and evidence layout with M15 above Entry/Exit and Entry/Exit side by side on desktop.
+- Improve Dashboard with collapsible Performance, Risk, Execution & Discipline, and Market Behaviour groups.
+- Improve Journal with grouped editing, live risk/result presentation, field-level validation, and explicit excluded-versus-warning feedback.
+- Provide separate Concept Library and Playbook Library management experiences, including D-026 archive-only behavior.
+- Group Settings by account assumptions, P/L calculation, instruments, sessions, thresholds, mistake tags, and import/export/backup.
+- Require keyboard accessibility, visible focus, safe rendering of user-authored text, and local/system fonts without external font requests.
+
+### Documentation updated
+- Updated `UI_DRAFT_AUDIT.md` with the approval boundary and mandatory implementation corrections.
+- Created `UI_PRODUCTION_SPECIFICATION.md` as the detailed production UI contract.
+- Reconciled `PRODUCT_SPECIFICATION.md`, `AI_CONTEXT.md`, `ARCHITECTURE.md`, `ROADMAP.md`, and `README.md`.
+
+### Verification and limitations
+- Documentation-only decision and specification update. The original HTML/CSS/JS prototype remains unchanged.
+- No production UI, backend, persistence, or automated tests were created or run. Browser rendering and interaction testing of the prototype remain unperformed; production visual review is still required.
+- The owner approved the visual foundation, not pixel-perfect final screens. Implementation remains gated by the outstanding earlier-phase architecture and calculation verification work.
