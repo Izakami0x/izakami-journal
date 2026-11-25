@@ -9,7 +9,7 @@ This document is deliberately independent of implementation code. Tests must enc
 ## 1. Conventions used by the fixtures
 
 - All prices and monetary amounts below are exact decimal inputs.
-- Do not round intermediate calculations to display precision. The final storage/display precision and rounding policy is still an open design item; tests should compare exact Decimal values where the formula yields a terminating decimal, and use an explicitly documented tolerance only for irrational results such as square roots.
+- Do not round intermediate calculations to display precision. The owner-approved lossless Decimal storage and display-only ROUND_HALF_UP policy is D-020 in `DECIMAL_DATE_TIME_POLICY.md`. Tests should compare exact Decimal values where the formula yields a terminating decimal, and use an explicitly documented tolerance only for irrational results such as square roots.
 - Initial stop is the historical 1R basis. A later stop movement must not rewrite it.
 - Direction-adjusted movement is `exit - entry` for Long and `entry - exit` for Short.
 - A valid Long has `stop < entry`; a valid Short has `stop > entry`.
@@ -335,29 +335,15 @@ At the configured minimum sample size (default 30), the workbook verdict additio
 - Missing entry time is omitted from hour/session metrics only.
 - Daily win rate counts days with positive net P/L divided by days traded; a day with zero or negative net P/L is not a winning day.
 
-## 9. Implementation gate and unresolved policies
+## 9. Implementation gate and remaining policies
 
-Do not implement financial calculations until the following policies are documented and reflected in tests:
-1. Decimal input parsing and canonical storage scale per field/instrument.
-2. Rounding mode and scale for stored monetary outputs and displayed values; intermediate calculations must not be rounded merely for presentation.
-3. Whether negative fees/slippage are accepted or rejected, based on exact workbook validation.
-4. Date-only and time-zone handling at the API/database boundary.
-5. Exact definition of canonical content equality for import/merge is a separate import/export gate.
+D-020 has approved Decimal input parsing, lossless canonical numeric persistence, no intermediate rounding, display-only ROUND_HALF_UP, fee/size boundaries, and date/time/API semantics. These policies are specified in `DECIMAL_DATE_TIME_POLICY.md` and must be implemented with regression tests. The remaining import/export gate is exact canonical content equality and malformed duplicate-UUID handling; these are separate from calculation precision.
 
 The workbook's formulas and display quirks remain authoritative. Any proposed correction must be recorded separately and approved before changing behavior.
 
 ## 10. Test execution status
 
 These vectors are authored specifications, not executed tests. No production calculation module or automated test harness exists yet. Mark each vector as implemented and passing only after a test runs against the production domain engine and its result is recorded in `TEST_RESULTS.md`.
-
-
-## 11. Additional workbook wording mismatch — excursion order (Q-010)
-
-The Dashboard's G23/J23 formulas measure excursion thresholds, not sequence:
-- Losing trades with recorded MFE: share whose MFE reached ≥1R.
-- Winning trades with recorded MAE: share whose MAE reached ≥0.5R.
-
-They do not establish whether the excursion happened before stop/exit or target. Recommended presentation preserves both numeric formulas and removes the unsupported word “first” and “before reversing.” This is awaiting owner disposition; do not change formula behavior or final labels until approved.
 
 
 ## 11. Approved presentation for excursion diagnostics (D-019)
@@ -367,3 +353,16 @@ Preserve the workbook's G23 and J23 numeric formulas exactly. In the application
 - **Winners with MAE ≥0.5R** — share of winning trades with recorded MAE whose MAE reached at least 0.5R.
 
 Do not use “first”, “before reversing”, or other temporal claims. MAE/MFE extrema do not encode the order of price events. This wording decision is approved in D-019.
+
+
+## 12. Approved display precision and boundary tests (D-020)
+
+Use the exact input/storage/display rules in `DECIMAL_DATE_TIME_POLICY.md`. The owner approved:
+- Lossless Decimal parsing and persistence, including values with more decimal places than the workbook's display format.
+- No rounding of intermediate calculations; `ROUND_HALF_UP` only for display.
+- Prices/excursions 2–5 decimals; size 2–4; fees 2; monetary P/L/risk/equity/peak/drawdown 2; R 2; drawdown percentages 1 decimal in Trade Log/Dashboard.
+- Equity chart feed/axis whole-number display and drawdown chart axis whole-percent display, without mutating stored or calculated values.
+- Fees must be non-negative; Currency mode requires size > 0; R-only mode does not require size.
+- Date-only ISO trade date strictly after 2000-01-01 and separate local wall-clock entry time, with no UTC conversion. API decimals are JSON strings.
+
+The D-020 boundary and round-trip cases are required regression tests, not evidence of tests already run.
