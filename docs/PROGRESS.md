@@ -171,7 +171,7 @@ Every meaningful action must be recorded here. Entries describe observed work an
 - Located the exact Library copy `Trading_Playbook_Case_Study_Main.xlsx` (905,388 bytes; uploaded 2026-11-25) and materialized its original bytes into the working container for read-only inspection.
 - Opened the source workbook with openpyxl in formula mode. Did not save or modify it.
 - Confirmed the five worksheet dimensions and counted 46,065 formulas: Guide 0; Dashboard 933; Playbooks 90; Trade Log 45,032; Settings 10.
-- Confirmed no formal Excel Table objects; workbook relies on fixed ranges and 84 defined names.
+- Confirmed no formal Excel Table objects; workbook relies on fixed ranges and 97 defined names.
 - Inspected 13 exposed data-validation groups, 41 exposed conditional-formatting ranges, and 8 Dashboard charts.
 
 ### Dashboard findings documented
@@ -191,3 +191,25 @@ Every meaningful action must be recorded here. Entries describe observed work an
 - Source workbook was not modified. openpyxl emitted warnings that its reader does not fully support certain Excel Data Validation and Conditional Formatting extensions; the workbook was not saved through openpyxl.
 - Structural inspection only. No Excel/LibreOffice recalculation, formula result parity test, application code, or automated tests were run.
 - GitHub write/fetch verification is pending this documentation update.
+
+
+## 2026-11-25 — T-statistic compatibility and wording decision approved
+
+### Owner decision
+- Owner approved the recommendation to preserve the workbook's exact t-stat calculation and display behavior while using more careful explanatory wording.
+- Dashboard J15 retains its numeric-zero behavior for fewer than two included trades or zero sample standard deviation.
+- Playbooks AG retains its blank behavior below three trades or at zero sample variance.
+- These different display rules must not be silently normalized.
+- Absolute t-stat ≥ 2 is described as a rule-of-thumb indicator, not proof of a genuine edge or proof that results are statistically distinguishable from luck.
+- The workbook's roughly 30+ trade guidance remains sample-size context, not a guarantee of reliability.
+
+### Documentation updated
+- Added approved decision D-018 and resolved Q-009 in `DECISIONS.md`.
+- Updated the mandatory statistical invariants in `AI_CONTEXT.md`.
+- Added the explicit owner disposition to `WORKBOOK_DASHBOARD_AUDIT.md` and `CALCULATIONS_AND_FORMULAS.md`.
+- Updated `ROADMAP.md` to close this decision while keeping formula reference tests and other quirks open.
+- Corrected the defined-name inventory in this progress log to 97, consistent with the direct workbook inspection.
+
+### Verification
+- Documentation-only change. GitHub writes and fetch-back verification are being performed.
+- No calculation code or automated tests exist yet; no test result is claimed.
