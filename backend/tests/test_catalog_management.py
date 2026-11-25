@@ -341,7 +341,9 @@ def test_catalog_reads_and_reordering_support_large_collections_without_a_produc
     assert len(reordered_playbooks.json()) == 151
 
 
-def test_active_only_catalog_reads_hide_archived_entities_but_default_reads_preserve_history(client):
+def test_active_only_catalog_reads_hide_archived_entities_but_default_reads_preserve_history(
+    client,
+):
     seed(client)
     new_playbook = client.post(
         "/api/playbooks", json={"name": "Active test playbook"}
