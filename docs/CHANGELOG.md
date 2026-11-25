@@ -5,6 +5,7 @@ All notable user-visible changes will be recorded here. Documentation-only basel
 ## Unreleased
 
 ### Frontend
+- Improved interactive control-boundary contrast with a separate light/dark `--control-border` token and automated threshold checks (CI pending).
 - Kept both catalog tabpanel targets mounted and hid the inactive panel natively so each tab's `aria-controls` relationship remains valid.
 - Applied the dedicated focus-ring token to catalog form controls and added selector/tabpanel regression assertions (CI pending).
 - Improved light/dark theme text, accent, and keyboard-focus contrast; removed archived-row opacity reduction and added contrast-threshold regression coverage (CI pending).
