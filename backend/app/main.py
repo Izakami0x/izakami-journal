@@ -6,13 +6,28 @@ from pathlib import Path
 
 from alembic import command
 from alembic.config import Config
-from fastapi import Depends, FastAPI
+from fastapi import Depends, FastAPI, HTTPException
 from fastapi.staticfiles import StaticFiles
 from sqlalchemy.orm import Session
 
+from .catalog import (
+    ConceptCreate,
+    ConceptUpdate,
+    PlaybookCreate,
+    PlaybookUpdate,
+    create_concept,
+    create_playbook,
+    ensure_catalog_defaults,
+    read_concepts,
+    read_playbooks,
+    set_concept_archived,
+    set_playbook_archived,
+    update_concept,
+    update_playbook,
+)
 from .database import DATABASE_PATH, engine, get_db
-from .catalog import ensure_catalog_defaults, read_concepts, read_playbooks
 from .settings import SettingsInput, ensure_defaults, read_settings, write_settings
+
 
 @asynccontextmanager
 async def lifespan(_: FastAPI) -> AsyncIterator[None]:
@@ -29,6 +44,7 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
+
 def initialize_database() -> None:
     root = Path(__file__).resolve().parents[2]
     config = Config(str(root / "alembic.ini"))
@@ -41,13 +57,46 @@ def initialize_database() -> None:
         ensure_defaults(db)
         ensure_catalog_defaults(db)
 
+
+def _catalog_response(operation):
+    try:
+        return operation()
+    except KeyError as exc:
+        raise HTTPException(status_code=404, detail=str(exc.args[0])) from exc
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+
 @app.get("/api/health", tags=["system"])
 def health_check() -> dict[str, str]:
     return {"status": "ok", "application": "izakami-journal"}
 
+
 @app.get("/api/concepts", tags=["concepts"])
 def get_concepts(db: Session = Depends(get_db)) -> list[dict]:
     return read_concepts(db)
+
+
+@app.post("/api/concepts", status_code=201, tags=["concepts"])
+def post_concept(payload: ConceptCreate, db: Session = Depends(get_db)) -> dict:
+    return _catalog_response(lambda: create_concept(db, payload))
+
+
+@app.patch("/api/concepts/{concept_id}", tags=["concepts"])
+def patch_concept(
+    concept_id: str, payload: ConceptUpdate, db: Session = Depends(get_db)
+) -> dict:
+    return _catalog_response(lambda: update_concept(db, concept_id, payload))
+
+
+@app.post("/api/concepts/{concept_id}/archive", tags=["concepts"])
+def archive_concept(concept_id: str, db: Session = Depends(get_db)) -> dict:
+    return _catalog_response(lambda: set_concept_archived(db, concept_id, True))
+
+
+@app.post("/api/concepts/{concept_id}/restore", tags=["concepts"])
+def restore_concept(concept_id: str, db: Session = Depends(get_db)) -> dict:
+    return _catalog_response(lambda: set_concept_archived(db, concept_id, False))
 
 
 @app.get("/api/playbooks", tags=["playbooks"])
@@ -55,13 +104,37 @@ def get_playbooks(db: Session = Depends(get_db)) -> list[dict]:
     return read_playbooks(db)
 
 
+@app.post("/api/playbooks", status_code=201, tags=["playbooks"])
+def post_playbook(payload: PlaybookCreate, db: Session = Depends(get_db)) -> dict:
+    return _catalog_response(lambda: create_playbook(db, payload))
+
+
+@app.patch("/api/playbooks/{playbook_id}", tags=["playbooks"])
+def patch_playbook(
+    playbook_id: str, payload: PlaybookUpdate, db: Session = Depends(get_db)
+) -> dict:
+    return _catalog_response(lambda: update_playbook(db, playbook_id, payload))
+
+
+@app.post("/api/playbooks/{playbook_id}/archive", tags=["playbooks"])
+def archive_playbook(playbook_id: str, db: Session = Depends(get_db)) -> dict:
+    return _catalog_response(lambda: set_playbook_archived(db, playbook_id, True))
+
+
+@app.post("/api/playbooks/{playbook_id}/restore", tags=["playbooks"])
+def restore_playbook(playbook_id: str, db: Session = Depends(get_db)) -> dict:
+    return _catalog_response(lambda: set_playbook_archived(db, playbook_id, False))
+
+
 @app.get("/api/settings", tags=["settings"])
 def get_settings(db: Session = Depends(get_db)) -> dict:
     return read_settings(db)
 
+
 @app.put("/api/settings", tags=["settings"])
 def update_settings(payload: SettingsInput, db: Session = Depends(get_db)) -> dict:
     return write_settings(db, payload)
+
 
 _FRONTEND_DIST = Path(__file__).resolve().parents[2] / "frontend" / "dist"
 if _FRONTEND_DIST.is_dir():
