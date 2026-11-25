@@ -427,3 +427,26 @@ Every meaningful action must be recorded here. Entries describe observed work an
 - Updated `DECISIONS.md`, `IMPORT_EXPORT_CONFIGURATION_MERGE.md`, `ARCHITECTURE.md`, `AI_CONTEXT.md`, `ROADMAP.md`, and `TEST_STRATEGY.md`.
 - Fetched all updated documents back and verified the D-022 approval status and remaining implementation gates.
 - Documentation-only update; no application code or automated tests were run.
+
+
+## 2026-11-25 — Portable backup encryption declined (D-023)
+
+### Owner decision
+- Owner explicitly chose not to encrypt exported backup files and does not want passwords required for export or import.
+- Recorded D-023. It supersedes the password-encryption requirement in D-015; the versioned `.izj` format and integrity validation remain.
+- Portable backups are unencrypted. Anyone who obtains a backup file may read its contents.
+
+### Approved backup security behavior
+- Keep the local database protection baseline: OS full-disk/device encryption; SQLite itself is not described as encrypted by default.
+- Keep a versioned `.izj` container with canonical payload and schema/structure validation.
+- Include an integrity checksum (e.g. SHA-256) to detect accidental corruption before import writes.
+- Do not describe a plain checksum as authentication or tamper protection; a party able to modify the file can also recompute its checksum.
+- No password prompts, password-derived keys, encryption metadata, or password recovery workflow.
+
+### Remaining details
+- Final container encoding and checksum representation.
+- Clear export/import warning that backups are readable by anyone who obtains them.
+- Safety-backup location, retention, verification, and recovery behavior.
+
+### Verification
+- Documentation-only decision update; no application code or automated tests were run.
