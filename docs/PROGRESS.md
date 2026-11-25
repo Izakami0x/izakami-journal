@@ -587,3 +587,11 @@ Every meaningful action must be recorded here. Entries describe observed work an
 - Documentation-only decision and specification update. The original HTML/CSS/JS prototype remains unchanged.
 - No production UI, backend, persistence, or automated tests were created or run. Browser rendering and interaction testing of the prototype remain unperformed; production visual review is still required.
 - The owner approved the visual foundation, not pixel-perfect final screens. Implementation remains gated by the outstanding earlier-phase architecture and calculation verification work.
+
+
+## 2026-11-25 — T-stat parity discrepancy identified
+
+- During the next architecture/calculation-gate review, identified a distinction between D-018's absolute t-stat ≥ 2 explanatory rule and the formula audit's transcription of the Playbook verdict comparison as `AG >= 2`.
+- Documented the distinction in `WORKBOOK_FORMULA_AUDIT.md` and `CALCULATION_REFERENCE_VECTORS.md`; added a negative-mean regression fixture requirement and roadmap task.
+- No formula behavior was changed and no expected verdict was guessed. Exact source formulas for Playbooks AG/AH and Dashboard J15 must be re-opened and verified before the fixture is finalized.
+- This is documentation-only audit work. No production engine or calculation test was run.
