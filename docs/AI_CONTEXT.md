@@ -485,3 +485,16 @@ Tested commit: `9f3d3b8911198e3e27fa0d937f1a72bda5684478`; CI run [45566491471](
 - Native Arch Linux, Windows 11, and Windows 10 desktop verification remains pending. No packaged archives or launchers were tested.
 
 Phase 04 remains in progress. Never treat container/Server runner results as native desktop compatibility. Continue only on `sakai-rihito`; never merge, rebase, force-push, rewrite history, or modify `main`.
+
+## 30. Native Windows development validation — 2026-11-25
+
+User-executed PowerShell validation on a native Windows desktop checkout completed successfully:
+
+- Python 3.15.2; backend Ruff completed without reported errors; pytest **18 passed, 1 skipped** in 5.92s. The skipped test is POSIX-only permission coverage.
+- Node.js v26.13.1 and npm 11.20.0; `npm ci`, `npm audit --audit-level=low`, ESLint, TypeScript type-check, Vitest (**7 passed**), and Vite build completed without reported errors. Detailed audit output was not retained; do not assert a zero-vulnerability result from this local run.
+- PowerShell requests to `http://127.0.0.1:8000/api/health` and `http://127.0.0.1:8000/` both returned HTTP 200.
+- `Get-NetTCPConnection` showed `127.0.0.1:8000` in Listen state.
+- Windows edition/build was not reported. Local Python/Node/npm versions are newer than the project's CI baselines (Python 3.12, Node.js 22.22.2, npm 10.9.7).
+- No local Playwright E2E, packaged archive, or launcher test was reported. Do not infer Windows 11/10 support or packaged-release readiness from this development smoke test.
+
+Treat this as additional native Windows development evidence. Phase 04 remains in progress. Continue to work only on `sakai-rihito`; never merge, rebase, force-push, rewrite history, or modify `main`.
