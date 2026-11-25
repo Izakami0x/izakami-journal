@@ -48,10 +48,11 @@
 - [x] Resolve Q-014: owner approved all 11 backup container/recovery recommendations as D-024; `BACKUP_CONTAINER_AND_RECOVERY.md` is normative.
 - [ ] Implement and test D-024: canonical `.izj` serialization/checksum, strict validation, verified safety copies, transactional Full Restore, retention, and recovery.
 - [x] Resolve supported OS targets (D-028): Arch Linux primary, Windows 11 supported baseline, and Windows 10 compatibility.
-- [ ] Select installer/package format (Q-005).
+- [x] Select portable no-installer, no-desktop-wrapper distribution approach (D-029).
+- [ ] Define per-OS archive formats, Python runtime provisioning/bundling, launch behavior, and update mechanism (Q-005).
 - [ ] Complete spreadsheet-engine compatibility verification for the two `_xlfn` formulas and independent calculation parity tests. T-stat source formulas were verified and reconciled on 2026-11-25 (see `WORKBOOK_FORMULA_AUDIT.md`). Concept/Playbook lifecycle Q-016 is resolved by D-026; the owner-approved UI visual direction resolves the design-direction portion of Q-002, while final running-build visual review remains pending.
 - [ ] Implement and regression-test D-021 canonical trade comparison, duplicate UUID validation, conflict review, and all-or-nothing merge.
-- [ ] Begin application foundation only after Phase 00–02 exit criteria are evidenced; the physical schema, supported OS targets (D-028), and UI visual foundation are specified/approved, while packaging and independent formula verification remain open.
+- [ ] Begin application foundation only after Phase 00–02 exit criteria are evidenced; the physical schema, supported OS targets (D-028), portable distribution approach (D-029), and UI visual foundation are specified/approved, while archive/runtime/update details and independent formula verification remain open.
 
 ## Gate policy
 
@@ -96,5 +97,6 @@ Do not start a later phase while a dependency in an earlier phase is unresolved.
 - [x] Approve Arch Linux as the primary development/release target.
 - [x] Approve Windows 11 as the supported Windows baseline.
 - [x] Include Windows 10 compatibility for the owner's secondary computer, with a clear end-of-support/security warning and platform-specific compatibility testing where practical.
-- [ ] Choose installer/package format and update/distribution approach; this remains separate from OS support and is not approved yet.
+- [x] Approve portable no-installer distribution and no desktop wrapper (D-029).
+- [ ] Define per-OS archive formats, Python runtime provisioning/bundling, and update/distribution mechanism before release.
 - [ ] Add Arch Linux, Windows 11, and Windows 10 environment results to `TEST_RESULTS.md` when real builds and tests exist. Do not infer cross-platform pass status from documentation approval.

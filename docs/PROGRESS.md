@@ -640,3 +640,19 @@ Every meaningful action must be recorded here. Entries describe observed work an
 - Corrected V-PL-09 wording to say monetary P/L scales with assumed risk in R-only mode, avoiding confusion with the distinct Currency P/L mode.
 - Updated `WORKBOOK_FORMULA_AUDIT.md`, `CALCULATION_REFERENCE_VECTORS.md`, and `TEST_RESULTS.md`.
 - Independent arithmetic QA was rerun for the corrected target calculation. This remains reference-vector arithmetic review, not production calculation parity.
+
+
+## 2026-11-25 — Portable no-installer distribution approach approved (D-029)
+
+### Owner decision
+- Owner accepted the portable distribution recommendation: the initial release will be delivered as an extracted application folder, without a traditional installer or Electron/Tauri-style desktop wrapper.
+- Preserve the approved runtime architecture: static frontend assets, a local Python/FastAPI service, platform-specific launch scripts, loopback-only access, and a backend that remains runnable from source for development.
+- Exact archive formats per operating system, Python runtime provisioning/bundling, and the update/distribution mechanism remain open under Q-005. This decision does not imply runtime independence or verified OS compatibility.
+
+### Documentation updated
+- Recorded D-029 and revised Q-005 in `DECISIONS.md`.
+- Reconciled `ARCHITECTURE.md`, `AI_CONTEXT.md`, and `ROADMAP.md` with the approved portable distribution approach and remaining implementation choices.
+
+### Verification and limitations
+- Documentation-only decision update. No application source, package artifact, launch script, installer, runtime bundle, or automated test was created or run.
+- Phase 02 remains in progress. Arch Linux, Windows 11, and Windows 10 compatibility must each be demonstrated by platform-specific test evidence before release claims.
