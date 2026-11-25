@@ -699,3 +699,21 @@ Every meaningful action must be recorded here. Entries describe observed work an
 - Kept the formal roadmap statuses In progress pending owner confirmation of a sequencing ambiguity: source-workbook `_xlfn` compatibility can be checked before Phase 03, while production calculation parity requires the production engine and belongs with Phase 07 calculation-engine verification.
 - No application code, schema, migrations, packaging artifacts, or software tests were created/run in this audit.
 - No merge, rebase, force-push, history rewrite, or change to `main`.
+
+
+## 2026-11-25 — Phase 00–02 closure and spreadsheet compatibility gate
+
+### Verification performed
+- Retrieved the original `Trading_Playbook_Case_Study_Main.xlsx` from the Library and inspected it read-only. Source SHA-256: `986240746d8ae2f9e00ba07da037938f90f5f033d47fa71a9d79552bd83eeb5a`.
+- Verified the two exact source formulas: Dashboard `M13` = `=_xlfn.MAXIFS(tl_net,tl_inc,1)` and `J14` = `=_xlfn.MINIFS(tl_net,tl_inc,1)`.
+- LibreOffice Calc 25.2.3.2 recalculated a separate controlled fixture using those exact formula forms and the source named-range pattern. Expected MAXIFS 250 and MINIFS -120; both passed.
+- LibreOffice recalculated a temporary copy of the original workbook. Both formula expressions remained present and a full cached-cell scan found zero formula-error cells; five sheets and 97 defined names remained.
+- Original workbook was not modified. Microsoft Excel 365 was not available and is not claimed as tested.
+- Production reference-vector execution was explicitly moved to Phase 07 by owner agreement because the production Decimal engine must exist before that test can run.
+
+### Documentation and phase disposition
+- Updated `WORKBOOK_FORMULA_AUDIT.md`, `TEST_RESULTS.md`, `PHASE_00_02_EXIT_AUDIT.md`, `ROADMAP.md`, and `AI_CONTEXT.md` with the test evidence and sequencing decision.
+- Phase 00, Phase 01, and Phase 02 are now formally marked Complete. Their written exit criteria are evidenced; the spreadsheet compatibility prerequisite passed in LibreOffice.
+- Phase 03 is unblocked and is the next phase. No Phase 03 implementation was created in this documentation/verification update.
+- No application code, migrations, packaging artifacts, or production calculation tests were created/run.
+- Work remained on `sakai-rihito`; no merge, rebase, force-push, history rewrite, or change to `main`.
