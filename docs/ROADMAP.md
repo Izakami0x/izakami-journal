@@ -35,7 +35,7 @@
 - [x] Confirm manual export/import is required for owner-controlled transfer and restoration on other devices; no automatic synchronization.
 - [x] Confirm both full-restore (replace after confirmation) and merge (add without blind duplication) import modes are required.
 - [x] Resolve core merge semantics: stable UUID identity, ask owner on same-UUID content conflicts, and retain destination-only records when merging (do not propagate deletions).
-- [x] Owner approved stack, SQLite, local security baseline, encrypted .izj backup direction, and cancel-entire-merge behavior.
+- [x] Owner approved stack, SQLite, local security baseline, unencrypted .izj backup direction, and cancel-entire-merge behavior.
 - [x] Owner approved a clean, empty initial journal; no automatic workbook-row migration.
 - [x] Create independent, hand-calculable calculation reference vectors for core P/L modes, excursions, aggregates, adherence, validation, filters, and t-stat behavior (specification only; execution remains pending).
 - [x] Resolve Q-010: D-019 approves preserving excursion formulas G23/J23 and replacing temporal labels with “Losers with MFE ≥1R” and “Winners with MAE ≥0.5R”.
@@ -44,7 +44,7 @@
 - [x] Resolve Q-012: owner approved trade-record canonicalization and duplicate-UUID handling as D-021 (`IMPORT_EXPORT_CANONICALIZATION.md`).
 - [x] Resolve Q-013: owner approved configuration Merge policy as D-022 (`IMPORT_EXPORT_CONFIGURATION_MERGE.md`).
 - [ ] Resolve D-022 schema-level implementation gates: symbol normalization; editable/invariant attributes for Settings, Concepts, and Playbooks; structured editable-list identity/normalization.
-- [ ] Resolve remaining details: encryption library/parameters, backup verification/recovery, supported OS/installer, spreadsheet-engine compatibility verification for the two `_xlfn` formulas, independent calculation parity tests, and any newly discovered workbook ambiguities.
+- [ ] Resolve remaining details: unencrypted container encoding/checksum representation, backup verification/recovery, supported OS/installer, spreadsheet-engine compatibility verification for the two `_xlfn` formulas, independent calculation parity tests, and any newly discovered workbook ambiguities.
 - [ ] Implement and regression-test D-021 canonical trade comparison, duplicate UUID validation, conflict review, and all-or-nothing merge.
 - [ ] Implement only after the remaining earlier-phase specification and security gates are satisfied. Formula-quirk owner dispositions are complete, but independent parity tests and the remaining architecture/security decisions still gate implementation.
 
