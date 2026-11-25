@@ -47,7 +47,7 @@
 - [x] Resolve D-022 schema-level implementation gates through D-025: symbol normalization; editable/invariant attributes; session stable IDs; mistake-tag normalization. Owner explicitly approved unbounded Concepts and Playbooks; C01–C16 and PB01–PB10 are baseline IDs, not caps.
 - [x] Resolve Q-014: owner approved all 11 backup container/recovery recommendations as D-024; `BACKUP_CONTAINER_AND_RECOVERY.md` is normative.
 - [ ] Implement and test D-024: canonical `.izj` serialization/checksum, strict validation, verified safety copies, transactional Full Restore, retention, and recovery.
-- [ ] Resolve supported OS/installer target (Q-005), spreadsheet-engine compatibility verification for the two `_xlfn` formulas, and independent calculation parity tests. Concept/Playbook lifecycle Q-016 is resolved by D-026; the owner-approved UI visual direction resolves the design-direction portion of Q-002, while final running-build visual review remains pending.
+- [ ] Resolve supported OS/installer target (Q-005), spreadsheet-engine compatibility verification for the two `_xlfn` formulas, independent calculation parity tests, and signed-versus-absolute t-stat source-formula reconciliation (D-018; see `WORKBOOK_FORMULA_AUDIT.md`). Concept/Playbook lifecycle Q-016 is resolved by D-026; the owner-approved UI visual direction resolves the design-direction portion of Q-002, while final running-build visual review remains pending.
 - [ ] Implement and regression-test D-021 canonical trade comparison, duplicate UUID validation, conflict review, and all-or-nothing merge.
 - [ ] Begin application foundation only after Phase 00–02 exit criteria are evidenced; the physical schema is specified, while supported OS/packaging, UI approval, and independent formula verification remain open.
 
@@ -80,3 +80,10 @@ Do not start a later phase while a dependency in an earlier phase is unresolved.
 - [x] Record Dashboard grouping/collapsible sections, Journal validation/editor refinements, separate Concept and Playbook management, categorized Settings, accessibility, and offline/local font requirements in `UI_PRODUCTION_SPECIFICATION.md`.
 - [ ] Implement the approved production UI after earlier phase gates are evidenced.
 - [ ] Review running production screens and complete responsive/accessibility/interaction tests; visual direction approval is not final implementation sign-off.
+
+
+### Calculation audit follow-up (2026-11-25)
+
+- [x] Identify and document the D-018 absolute-threshold wording versus the transcribed Playbook verdict `AG >= 2` distinction.
+- [ ] Re-open and verify exact source formulas for Playbooks AG/AH and Dashboard J15; resolve whether the verdict's signed/absolute behavior differs from the explanatory indicator.
+- [ ] Add a negative-mean t-stat regression fixture with expected behavior taken from the verified source formula.
