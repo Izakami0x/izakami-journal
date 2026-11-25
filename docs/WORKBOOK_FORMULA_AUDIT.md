@@ -2,7 +2,7 @@
 
 **Source:** `Trading_Playbook_Case_Study_Main.xlsx`  
 **Audit date:** 2026-11-25  
-**Status:** Trade Log and Playbooks formulas transcribed; Dashboard formula/filter/validation/conditional-formatting and display-format audits completed. Owner dispositions D-018, D-019, and D-020 are recorded. Independent calculation parity tests and spreadsheet-engine compatibility checks remain outstanding.
+**Status:** Trade Log and Playbooks formulas transcribed; Dashboard formula/filter/validation/conditional-formatting and display-format audits completed. Owner dispositions D-018, D-019, and D-020 are recorded. The exact Playbooks AG/AH and Dashboard J15/B11 t-stat formulas were re-opened in the source workbook and reconciled below. Independent calculation parity tests and spreadsheet-engine compatibility checks remain outstanding.
 
 This document records what the workbook formulas actually do. Where formulas contradict a simplified label or prior summary, the formula is authoritative until the owner approves a change.
 
@@ -132,15 +132,31 @@ A second read-only scan of all formula cells found:
 This is a static formula-text scan only. It does not evaluate formulas, prove that cached results are current, validate Excel/LibreOffice compatibility, or replace the independent reference-vector tests in `CALCULATION_REFERENCE_VECTORS.md`. The source workbook remained unmodified.
 
 
-## 6. T-stat signed-value versus absolute-threshold reconciliation
+## 6. Verified t-statistic formulas and D-018 reconciliation
 
-A policy/formula distinction requires explicit verification before implementation:
+The original source workbook `Trading_Playbook_Case_Study_Main.xlsx` was re-opened on 2026-11-25 and the exact formulas were inspected directly (Playbooks row 6 and Dashboard cells J15/B11).
 
-- Owner decision D-018 says to present **absolute t-stat ≥ 2** as a cautious rule-of-thumb indicator.
-- The formula transcription above records the Playbook verdict as checking **AG ≥ 2** after the sample-size, expectancy, and profit-factor gates.
-- If AG contains a signed t-statistic, these conditions differ for a negative mean: `ABS(AG) >= 2` can be true while `AG >= 2` is false.
-- Do not silently replace the workbook verdict comparison with an absolute-value comparison, and do not silently discard D-018's absolute-threshold wording.
+### Playbooks
 
-**Required resolution before implementation:** re-open the exact source formulas for Playbooks AG/AH and Dashboard J15, verify whether AG itself is signed or absolute, and distinguish (a) the workbook's exact verdict branch from (b) the explanatory rule-of-thumb indicator approved in D-018. Preserve the workbook's exact verdict behavior unless the owner explicitly approves a formula change. If the two concepts are separate, expose the absolute-threshold explanation without rewriting the workbook verdict.
+- `Playbooks!AG6` computes the signed t-statistic from the playbook's date-only population:
+  - `AA6` is the included playbook trade count.
+  - `AD6` is average R (expectancy).
+  - The sample variance is `(SUMIFS(tl_r2, tl_pb, B6, tl_indate, 1) - AA6 * AD6^2) / (AA6 - 1)`.
+  - `AG6 = AD6 / (sample standard deviation / SQRT(AA6))`.
+  - It returns blank for fewer than 3 trades or zero sample variance.
+- `Playbooks!AH6` first checks no trades and the configured `MinSample` threshold. At or above the minimum sample, it only enters the positive-edge branch when `AD6 > 0` and the profit-factor condition is met (`AE6 > 1`, or AE is nonnumeric for the workbook's no-loss state). Within that positive-edge branch, it labels the result significant only when `AG6 >= 2`.
+- Because the verdict's t-stat comparison is nested inside the positive-expectancy gate, the signed comparison is intentional. A negative t-stat cannot be classified as a significant positive edge; the verdict returns **No edge / negative** when the sample-size gate is satisfied and expectancy/PF gates fail. Do not replace `AG6 >= 2` with `ABS(AG6) >= 2`.
 
-Status: **Open verification item.** No formula behavior is changed by this note.
+### Dashboard
+
+- `Dashboard!J15` is `=IF(OR(COUNTIFS(tl_inc,1)<2,$G$15=0),0,$D$15/($G$15/SQRT(COUNTIFS(tl_inc,1))) )` (source formula has no space before the final closing parenthesis).
+- `D15` is the average included R value; `G15` is Excel `STDEV(tl_rinc)` (sample standard deviation); the resulting t-statistic is signed. Dashboard J15 returns numeric 0 below 2 included trades or when sample SD is zero.
+- The Dashboard narrative formula in `B11` tests `ABS($J$15)>=2`. That is the absolute-value indicator covered by D-018, and its original wording is overconfident. The application must preserve the signed statistic and use D-018's cautious rule-of-thumb wording. Always show or otherwise make clear the sign/direction: an absolute threshold reached with negative average R is not a positive edge.
+
+### Reconciliation and regression requirement
+
+There is no unresolved source-formula contradiction. D-018's absolute-value rule-of-thumb applies to the Dashboard explanatory indicator; the Playbooks verdict is a separate positive-edge classification with a signed t-stat comparison after explicit positive-expectancy and profit-factor gates. Preserve both behaviors, replace overconfident narrative wording, and do not describe either threshold as proof of a genuine edge.
+
+A negative-mean fixture is retained in `CALCULATION_REFERENCE_VECTORS.md` to verify the signed statistic, the Dashboard absolute-value indicator, and the Playbooks negative-edge verdict independently.
+
+**Status:** Source-level t-stat formula verification complete. Production implementation and automated calculation-parity tests remain pending.
