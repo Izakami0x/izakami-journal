@@ -2,7 +2,7 @@
 
 A trading-playbook research and journaling web application derived from the supplied Excel workbook `Trading_Playbook_Case_Study_Main.xlsx`.
 
-> **Project status:** Phases 00–02 are closed. Phase 03 application foundation is complete: the React/TypeScript/Vite shell, FastAPI local service, test configuration, and CI baseline are now present on `sakai-rihito`. This is foundation work only; Settings, journal workflows, calculations, SQLite schema/migrations, packaging, and platform verification remain pending.
+> **Project status (2026-11-25):** Phases 00–03 are closed. Phase 04 (Settings) is in progress. The current implementation includes the React/TypeScript/Vite application shell, FastAPI local service, SQLite/SQLAlchemy persistence with an initial Alembic migration, per-user data-directory handling, Settings API, and a Settings UI. Backend/frontend CI and the current Arch-userspace and Windows Server CI jobs pass on `sakai-rihito`. This is not yet a complete trading journal: Concepts/Playbooks, trade-entry workflows, the production calculation engine, dashboard analytics, backup/import/export, release packaging, and native desktop verification remain outstanding.
 
 ## Source of truth
 
@@ -10,18 +10,19 @@ A trading-playbook research and journaling web application derived from the supp
 - [Product Specification](docs/PRODUCT_SPECIFICATION.md) — workbook-derived functional requirements.
 - [Scope and Constraints](docs/SCOPE_AND_CONSTRAINTS.md) — strict feature boundaries and non-goals.
 - [Roadmap](docs/ROADMAP.md) — phase gates and completion criteria.
-- [Database Schema](docs/DATABASE_SCHEMA.md) — approved physical SQLite schema specification, including archive-only Concept/Playbook lifecycle; implementation remains pending.
+- [Database Schema](docs/DATABASE_SCHEMA.md) — approved relational SQLite schema; the initial Settings schema and persistence are implemented, while later domain areas remain pending.
 - [Progress Log](docs/PROGRESS.md) — dated, evidence-based project history.
+- [Test Results](docs/TEST_RESULTS.md) — test commands, verified outcomes, and known gaps.
 - [Decisions](docs/DECISIONS.md) — approved decisions and unresolved questions.
 - [Workbook Mapping](docs/WORKBOOK_MAPPING.md) — sheet-by-sheet source mapping.
 - [Formula Audit](docs/WORKBOOK_FORMULA_AUDIT.md) — workbook formula transcription and compatibility notes.
-- [Calculation Reference Vectors](docs/CALCULATION_REFERENCE_VECTORS.md) — hand-derived expected values for future calculation-engine tests; not yet executed.
+- [Calculation Reference Vectors](docs/CALCULATION_REFERENCE_VECTORS.md) — hand-derived expected values for future calculation-engine tests; execution against the production engine remains pending.
 - [UI Draft Audit](docs/UI_DRAFT_AUDIT.md) — review of the owner's Edge Ledger prototype, approved visual direction, and required corrections.
 - [UI Production Specification](docs/UI_PRODUCTION_SPECIFICATION.md) — normative production UI layout, interaction, accessibility, and implementation requirements.
 
 ## Development setup
 
-Requirements: Python 3.12+ and Node.js 22.22.2+ (the frontend test environment is pinned to this minimum).
+Requirements: Python 3.12+ and Node.js 22.22.2+ (the frontend CI environment is pinned to Node.js 22.22.2).
 
 Backend (from the repository root):
 
@@ -51,11 +52,15 @@ python -m pip install -e .
 uvicorn app.main:app --app-dir backend --host 127.0.0.1 --port 8000
 ```
 
-FastAPI serves the compiled `frontend/dist` application and the `/api` routes from the same loopback-only origin. `frontend/package-lock.json` is committed; use `npm ci` for deterministic clean installs.
+FastAPI serves the compiled `frontend/dist` application and the `/api` routes from the same loopback-only origin. `frontend/package-lock.json` is committed; use `npm ci` for deterministic clean installs. The backend development dependencies and frontend checks are exercised by GitHub Actions; see [Test Results](docs/TEST_RESULTS.md).
 
 ## Supported operating systems
 
-The approved targets are Arch Linux (primary development/release target), Windows 11 (supported Windows baseline), and Windows 10 compatibility (D-028). Windows 10 reached end of support on 2025-10-14; compatibility does not mean it receives standard Microsoft security updates. The initial distribution is a portable extracted folder with no traditional installer or desktop wrapper (D-029). Archive formats, bundled platform-specific Python runtimes, and manual update behavior are settled by D-030. Application data remains outside the application folder and untouched by application replacement. Platform support is not verified until separate environment tests are recorded.
+The approved targets are Arch Linux (primary development/release target), Windows 11 (supported Windows baseline), and Windows 10 compatibility (D-028). Windows 10 reached end of support on 2025-10-14; compatibility does not mean it receives standard Microsoft security updates.
+
+The approved distribution is a portable extracted folder with no traditional installer or desktop wrapper (D-029). Archive formats, bundled platform-specific Python runtimes, and manual update behavior are settled by D-030: Arch Linux `.tar.gz`; Windows 11/10 `.zip`; manual owner-initiated updates into a new folder. Application data remains outside the application folder.
+
+**Current verification boundary:** CI has passed on Ubuntu 24.04, an Arch Linux userspace container, and a Windows Server 2022 runner. The Arch job is not a native Arch desktop test; Windows Server 2022 is not Windows 11 or Windows 10. Native Arch Linux, Windows 11, and Windows 10 desktop/runtime verification remains pending. Packaged archives and launchers have not yet been built or tested. See [Test Results](docs/TEST_RESULTS.md) and the [Release Packaging Plan](docs/RELEASE_PACKAGING_PLAN.md).
 
 ## Source workbook
 
@@ -73,5 +78,6 @@ The original reference files are preserved in [design/WebUI](design/WebUI/). The
 4. A feature is not complete because code exists. It is complete only after the defined tests pass and evidence is recorded.
 5. Preserve source workbook semantics; document ambiguities instead of guessing.
 6. Do not overwrite or modify the original source workbook.
+7. Work only on the `sakai-rihito` branch. Never merge, rebase, force-push, rewrite branch history, or modify another branch.
 
 See [Roadmap](docs/ROADMAP.md) for the controlled delivery sequence.
