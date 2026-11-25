@@ -177,3 +177,20 @@ Package the frontend as static assets and run the Python service locally. Provid
 ### 9.10 Unbounded concept and playbook collections (D-025)
 
 The workbook's C01–C16 concepts and PB01–PB10 playbooks are baseline definitions only. The application must not enforce a product-level maximum. Store concepts and playbooks as normalized entities with immutable IDs; preserve legacy baseline IDs where those baseline entities exist and use UUIDs for new entries. All selection controls, trade references, playbook-concept relationships, performance tables, concept contribution outputs, search/filter options, and `.izj` import/export/merge must query the complete collections dynamically. Do not hard-code 16 or 10 as schema, validation, UI, pagination, or analytics limits. Use pagination/virtualization only as a presentation/performance technique, never as a creation cap.
+
+
+## Owner-approved UI architecture constraints (2026-11-25)
+
+The Edge Ledger draft is approved as a visual reference only. Production UI requirements are specified in `UI_PRODUCTION_SPECIFICATION.md`; discrepancies and owner approval boundary are in `UI_DRAFT_AUDIT.md`.
+
+- React + TypeScript frontend; Python + FastAPI same-origin backend; SQLite is authoritative.
+- Backend/domain layer owns validation and all authoritative financial calculations using Python Decimal. The frontend may format and present returned values but must not independently calculate financial truth using JavaScript Number.
+- Keep the five-area information architecture: Dashboard, Journal, Reports, Playbooks, Settings.
+- Dashboard uses collapsible Performance, Risk, Execution & Discipline, and Market Behaviour groups while preserving every workbook metric and filter exception.
+- Journal retains list/editor split view, grouped inputs, field-level validation, and approved evidence layout.
+- Concepts and Playbooks have separate management experiences and obey unbounded collection and D-026 archive semantics.
+- Settings are grouped by account assumptions, P/L calculation, instruments, sessions, thresholds, mistake tags, and import/export/backup.
+- No external font CDN, analytics, telemetry, or runtime network dependency. Use local/system fonts.
+- User-authored text must be rendered safely; never interpolate untrusted text into raw HTML.
+- Evidence links only; persistent pasted/dropped image attachments remain out of scope absent a separate owner decision.
+- Browser storage may hold only non-authoritative UI preferences. No journal records or calculations are authoritative in the browser.
