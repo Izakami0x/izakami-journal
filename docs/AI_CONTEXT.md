@@ -265,3 +265,16 @@ The workbook's 16 concepts (C01–C16) and 10 playbooks (PB01–PB10) are baseli
 The physical SQLite schema specification is documented in `DATABASE_SCHEMA.md`. It models Settings, four stable Sessions, additive Mistake Tags, normalized instrument multipliers, unbounded Concepts and Playbooks, Playbook–Concept relationships, UUID Trades with explicit sequence order, dynamic trade–concept presence, and five evidence-link types. Financial values are canonical Decimal strings in SQLite TEXT; never use floats for financial values. The workbook's C01–C16 and PB01–PB10 are baseline identities, not caps. Current Settings and current Concept/Playbook configuration apply when recalculating historical records, matching the workbook's formula model; no per-trade configuration snapshots are introduced.
 
 D-026 resolves Q-016: Concepts and Playbooks use archive-only removal, never permanent deletion in the initial product. Archived entities retain stable IDs, historical trade/playbook relationships, and analytics; they are hidden from new selections by default and shown with an archived indicator in historical views. An archived Concept remains part of calculations for existing Playbooks until the user explicitly edits that relationship. Supported OS/installer target and Q-002 UI-draft approvals remain open. The repository currently has no production app source or database migrations.
+
+
+## 15. Owner-approved UI direction (2026-11-25)
+
+The owner approved the Edge Ledger prototype in `design/WebUI/` as the visual and information-architecture foundation, subject to the corrections and refinements in `UI_DRAFT_AUDIT.md` and the normative `UI_PRODUCTION_SPECIFICATION.md`.
+
+Preserve the five primary areas (Dashboard, Journal, Reports, Playbooks, Settings), compact desktop shell, light/dark themes, journal split view, KPI hierarchy, and evidence arrangement (M15 above Entry/Exit; Entry and Exit side by side on desktop and stacked on narrow screens).
+
+Implement the approved refinements: collapsible Dashboard groups (Performance, Risk, Execution & Discipline, Market Behaviour); clear active-filter/reset affordances; grouped Journal editor and field-level validation; distinct Concept Library and Playbook Library management; categorized Settings; keyboard accessibility and visible focus; and a local/system font stack without external font/network dependencies.
+
+This approval does NOT authorize porting the prototype's synthetic trades, invented Playbook seed, extra concept definitions, incomplete calculations, in-memory-only state, pasted-image persistence, unsafe HTML insertion, or external font loading. The prototype remains a read-only visual reference. Production uses the approved React + TypeScript frontend and FastAPI/SQLite architecture; Python Decimal calculations and backend validation remain authoritative.
+
+The owner approved the visual foundation, not final pixel-level screens. Review the running production UI before final visual sign-off. Do not claim browser, interaction, calculation-parity, or production tests have passed unless they have actually been run.
