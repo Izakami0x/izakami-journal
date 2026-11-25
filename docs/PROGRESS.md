@@ -399,3 +399,31 @@ Every meaningful action must be recorded here. Entries describe observed work an
 ### Verification and limitations
 - Documentation-only proposal. No application code or automated tests were run.
 - The proposal must be approved or amended by the owner before configuration Merge behavior can be implemented.
+
+
+## 2026-11-25 — Configuration Merge policy approved (D-022)
+
+### Owner decision
+- Owner approved the complete Q-013 configuration Merge policy proposal as written.
+- Recorded D-022 in `DECISIONS.md` and resolved Q-013.
+- `IMPORT_EXPORT_CONFIGURATION_MERGE.md` is now the authoritative approved specification, not a pending proposal.
+
+### Approved behavior
+- Settings reconcile field by field; differing values require explicit owner choice and absence is not deletion.
+- Concepts C01–C16 and Playbooks PB01–PB10 reconcile by stable IDs, with invalid fixed identities/role semantics rejected.
+- Instrument multipliers reconcile by normalized symbol and Decimal value; same-symbol differences require explicit resolution.
+- Simple editable string lists combine additively without duplicates, preserving destination order and appending new imported values in import order.
+- Destination-only configuration remains; imported trade references are validated against the staged post-merge configuration.
+- Trade and configuration changes are staged and applied atomically; unresolved conflict, cancellation, validation error, or write failure leaves the destination unchanged.
+- Full restore remains a separate whole-journal replacement flow requiring preview, explicit confirmation, and a verified safety backup.
+
+### Remaining implementation gates
+- Exact instrument-symbol normalization.
+- Editable versus invariant attributes for Settings, Concepts, and Playbooks.
+- Stable identity and normalization for any structured editable list.
+- Backup safety-copy location, retention, verification, and recovery UX remain separate technical decisions.
+
+### Documentation and verification
+- Updated `DECISIONS.md`, `IMPORT_EXPORT_CONFIGURATION_MERGE.md`, `ARCHITECTURE.md`, `AI_CONTEXT.md`, `ROADMAP.md`, and `TEST_STRATEGY.md`.
+- Fetched all updated documents back and verified the D-022 approval status and remaining implementation gates.
+- Documentation-only update; no application code or automated tests were run.
