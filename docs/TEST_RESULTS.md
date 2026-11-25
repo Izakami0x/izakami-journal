@@ -89,7 +89,7 @@ Commands/evidence: `libreoffice --version`; `libreoffice --headless --convert-to
 - Added development instructions and loopback-only host/proxy configuration.
 
 ### Execution status
-- Repository implementation writes have been staged into the `sakai-rihito` branch commit; test execution and CI result have not yet been retrieved at the time of this entry.
+- Foundation source and documentation were committed as `6241d5e4a3cec7e71d8c296c091afa72c7f52af9` on `sakai-rihito`. The branch tree and selected source/docs were fetched back and matched the committed contents. A GitHub Actions run was not returned by the Actions runs query (zero runs reported), so CI execution is not evidenced.
 - Backend pytest/Ruff: NOT RUN in a local checkout.
 - Frontend ESLint/typecheck/Vitest/build: NOT RUN in a local checkout.
 - Playwright browser smoke test: NOT RUN in a local checkout.
@@ -98,3 +98,12 @@ Commands/evidence: `libreoffice --version`; `libreoffice --headless --convert-to
 - npm lockfile: NOT YET COMMITTED; reproducible clean frontend installation remains an open Phase 03 closure item.
 
 Do not treat configuration or test source files as evidence that the checks passed. Update this section with actual CI run IDs, commit SHA, results, and limitations after workflow execution.
+
+
+### Repository verification — 2026-11-25
+- Foundation commit: `6241d5e4a3cec7e71d8c296c091afa72c7f52af9`.
+- Parent: `84e911db3753a8aec3982f4edb9f00b6f9067d95`; compare result: one commit ahead, zero behind, exactly one parent.
+- Recursive tree fetch confirmed the new frontend/backend/configuration/workflow files and the updated project documentation.
+- Selected source files and README were fetched back from `sakai-rihito`; returned blob contents matched the authored files.
+- `main` remains at `e0636d2c04ce61af17ed19b74a7f5eef1d2cc8c1`.
+- Actions runs query for `sakai-rihito` returned zero workflow runs. This is not a pass and does not establish that GitHub Actions is disabled; CI execution remains unverified.

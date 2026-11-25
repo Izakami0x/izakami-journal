@@ -741,8 +741,18 @@ Every meaningful action must be recorded here. Entries describe observed work an
 - Production calculation parity remains assigned to Phase 07.
 
 ### Verification status and outstanding work
-- GitHub source writes and branch update are being performed through Git object APIs; final commit/tree fetch-back verification remains required.
+- GitHub source writes were committed as `6241d5e4a3cec7e71d8c296c091afa72c7f52af9`; recursive tree and selected file fetch-back verification completed. Compare result: one commit ahead, zero behind, one parent.
 - No local checkout is available in this execution environment; pytest, Ruff, npm lint/typecheck/unit/build, Playwright, and FastAPI static-serving integration have NOT RUN locally.
-- CI workflow result has not yet been inspected.
+- GitHub Actions runs query returned zero runs for `sakai-rihito`; CI execution remains unverified.
 - Direct npm dependency versions are pinned, but a committed npm lockfile is not yet present; reproducible clean install remains outstanding.
 - No Phase 03 exit criteria are claimed complete until the lockfile, CI results, final diff review, and source fetch-back are verified.
+
+
+### Commit and fetch-back verification
+- Created commit `6241d5e4a3cec7e71d8c296c091afa72c7f52af9` with parent `84e911db3753a8aec3982f4edb9f00b6f9067d95`.
+- Updated only the `sakai-rihito` branch ref using a non-forced expected-head update.
+- Compared parent to head: status `ahead`, ahead by 1, behind by 0, total commits 1. The commit has exactly one parent.
+- Fetched the recursive commit tree and selected implementation/configuration/documentation files from the branch; paths and authored contents were present.
+- Re-read `main`: it remains at `e0636d2c04ce61af17ed19b74a7f5eef1d2cc8c1`.
+- Queried GitHub Actions runs for the branch; the endpoint returned zero runs. No CI pass is claimed.
+- No merge, PR merge, rebase, force-push, history rewrite, or modification to `main`.
