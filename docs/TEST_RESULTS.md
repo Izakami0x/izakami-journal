@@ -241,9 +241,26 @@ The current CI workflow is green. This confirms the configured CI checks on GitH
 
 ### Not yet verified
 
-- The Settings UI is implemented and tested against the local API. Browser reload persistence is verified; restarting the FastAPI process and re-opening the database has not yet received a dedicated regression test.
-- Upgrade from a populated earlier application schema has not been tested; this is the initial Settings migration.
+- A dedicated two-process FastAPI/SQLite restart test now verifies that the complete Settings document survives application shutdown and re-open.
+- Reapplying the current Alembic head against populated Settings is tested and preserves saved values. The initial migration is also tested against a SQLite file containing pre-existing unrelated user data.
+- A true version-to-version upgrade from an earlier application schema remains pending: the migration graph currently contains only `0001_settings`, with no earlier application schema or second revision.
 - Windows 11, Windows 10, and Arch Linux data-directory/permission behavior has not been platform-tested.
 - Backup/recovery, import/export, production calculation logic, and release packaging remain unimplemented.
 
 Do not mark Phase 04 complete from this foundation slice.
+
+
+## 2026-11-25 — Phase 04 persistence lifecycle and migration-safety tests
+
+**Tested implementation commit:** `19cccbe2d661b13f5a317a2c21f887feab405636` on `sakai-rihito`.  
+**CI run:** [45564187897](https://github.com/Izakami0x/izakami-journal/actions/runs/45564187897) — both backend and frontend jobs passed.
+
+- Added a two-process application lifecycle test. The first independent Python process initializes the real FastAPI app and saves non-default profile values, a session name, a mistake tag, and an instrument multiplier. A second independent process opens the same per-user SQLite data directory through the application API; its complete Settings response matches the saved response.
+- Added a populated-Settings database test that reapplies the current Alembic head through application startup and verifies that saved values are not reset.
+- Added an initial-migration safety test using a SQLite file that already contains an unrelated user-data table and row. The Settings migration and default initialization complete without deleting or changing that pre-existing row.
+- Backend CI: Ruff passed; pytest **13 passed** (up from 10).
+- Frontend regression CI: ESLint, TypeScript, Vite build, npm audit (**0 vulnerabilities**), Vitest (**7 passed**), and Playwright (**2 passed**) passed.
+
+**Migration scope limitation:** the repository currently has only revision `0001_settings`, with no earlier application schema and no second revision. The tests therefore cover initial migration on a pre-populated SQLite file and safe reapplication of the current head against populated Settings. A genuine version-to-version upgrade test must be added with the next real schema revision; no artificial no-op migration was introduced to manufacture that test.
+
+This is Ubuntu 24.04 CI evidence. Arch Linux, Windows 11, and Windows 10 data-directory/permission behavior remains unverified. Phase 04 remains in progress.
