@@ -6,7 +6,7 @@ All notable user-visible changes will be recorded here. Documentation-only basel
 
 ### Frontend
 - Added the initial Concept and Playbook management workspace with separate libraries, search, create/edit forms, reorder controls, archive/restore actions, and archived indicators.
-- Added accessible entity-specific action labels and responsive catalog layouts; final visual/accessibility sign-off remains pending.
+- Added accessible entity-specific action labels and responsive catalog layouts; the owner has run the workspace locally and confirmed basic functionality. Formal visual/accessibility sign-off remains pending.
 - Preserved accessible primary-navigation names when the sidebar collapses at narrow widths.
 - Added large-collection regression coverage beyond the workbook's baseline Concept and Playbook counts.
 
