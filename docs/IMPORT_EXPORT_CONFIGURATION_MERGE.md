@@ -2,7 +2,7 @@
 
 **Status:** Approved specification (D-022, clarified and completed by D-025 on 2026-11-25). Implementation and regression tests are pending.  
 **Related decisions:** D-007–D-016 (local operation and import modes), D-021 (trade-record canonicalization), D-022 (this configuration Merge policy).  
-**Purpose:** Define how a Merge combines configuration from an encrypted .izj backup with the destination journal without silently replacing user configuration or breaking imported trade references.
+**Purpose:** Define how a Merge combines configuration from an unencrypted .izj backup with the destination journal without silently replacing user configuration or breaking imported trade references.
 
 ## 1. Design principles
 
@@ -108,7 +108,7 @@ The detailed backup location, retention, and recovery mechanics remain a separat
 - Identical settings do not prompt; differing settings require explicit per-field choice.
 - Missing/uninitialized destination settings can be populated from import; absent imported fields do not delete destination settings.
 - Concepts and playbooks match by stable IDs, not names/order.
-- Unknown IDs, invalid fixed role semantics, and invalid slot structures reject before writes.
+- Duplicate/malformed IDs and unsupported role values reject before writes; additional UUID-identified concepts/playbooks are accepted without a product-level count cap. Assigned concept-role changes are editable conflicts; role vocabulary/semantics remain invariant.
 - Missing playbooks/concepts referenced by imported trades are either supplied by staged configuration or cause full import rejection; no silent remapping.
 - Playbook field and concept-selection conflicts show field-level comparisons and require explicit resolution.
 - New instrument symbols append; same-symbol equal Decimal multipliers are equivalent; differing multipliers require explicit choice.
