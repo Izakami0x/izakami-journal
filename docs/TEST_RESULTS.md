@@ -325,3 +325,19 @@ The owner clarified that Windows 10 is the primary development and release targe
 - Limitations retained: no true version-to-version migration test exists because `0001_settings` is the only real revision. Add the upgrade regression with the next schema revision; do not fabricate a no-op migration. Windows 10 packaged archive/launcher testing is release work, not part of the Settings exit criterion.
 
 **Result: PASS — Phase 04 exit criterion met.** This result does not claim completion of the later Concepts/Playbooks, journal, calculation, backup/import/export, packaging, or release phases.
+
+
+## 2026-11-25 — Phase 05 Concepts/Playbooks schema and seed CI
+
+**Tested commit:** `52d2ae5391970bbdf0e8f714d32173b24c8b894a` on `sakai-rihito`.  
+**CI run:** [45587377125](https://github.com/Izakami0x/izakami-journal/actions/runs/45587377125) — all four jobs passed.
+
+- Backend Ubuntu job: Ruff and pytest passed.
+- Windows Server 2022 job: Ruff, pytest, and the existing Windows data-directory/ACL checks passed.
+- Arch Linux userspace container job: Ruff and pytest passed. This remains container evidence, not native Arch desktop verification.
+- Frontend job: ESLint, TypeScript, Vitest, Vite build, npm audit, and Playwright browser smoke test passed.
+- The backend suite now includes source-faithful baseline catalog tests: 16 Concepts, PB01 only, PB01's 16 selected/unselected Concept flags, idempotent seed behavior, preservation of owner edits, and no Trade table/records introduced by this phase.
+- The Alembic graph now includes the real `0002_concepts_playbooks` revision after `0001_settings`. Existing Settings tables are not recreated or reset.
+- The application startup path applies migrations and seeds missing catalog baseline rows. Read-only `GET /api/concepts` and `GET /api/playbooks` endpoints expose the seeded catalog.
+
+**Limitations:** This is schema/seed/read-API verification, not Phase 05 completion. Concept/Playbook create/edit/archive API behavior, production management UI, large-collection behavior, and dynamic Trade references remain pending. The run was on the CI commit above; later documentation-only updates do not change the tested application code.
