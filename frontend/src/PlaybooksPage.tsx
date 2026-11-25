@@ -1,0 +1,542 @@
+import { useEffect, useMemo, useState, type FormEvent } from "react";
+
+type ConceptRole = "REQUIRED" | "ANY_OF" | "TAG" | "VETO";
+
+interface Concept {
+  id: string;
+  name: string;
+  role: ConceptRole;
+  display_order: number;
+  is_archived: boolean;
+}
+
+interface Playbook {
+  id: string;
+  name: string;
+  thesis: string;
+  instruments_timeframes: string;
+  entry_trigger: string;
+  stop_loss_rule: string;
+  target_exit_rule: string;
+  written_rules: string;
+  invalidation: string;
+  display_order: number;
+  is_archived: boolean;
+  selected_concept_ids: string[];
+}
+
+type PlaybookDraft = Omit<Playbook, "id" | "display_order" | "is_archived">;
+
+const roleOptions: { value: ConceptRole; label: string; meaning: string }[] = [
+  { value: "REQUIRED", label: "Required", meaning: "Every selected Required concept must be present." },
+  { value: "ANY_OF", label: "Any of", meaning: "At least one selected member of this group must be present." },
+  { value: "TAG", label: "Tag", meaning: "Descriptive only; no adherence penalty." },
+  { value: "VETO", label: "Veto", meaning: "If present, the plan is not followed." },
+];
+
+const emptyPlaybook: PlaybookDraft = {
+  name: "",
+  thesis: "",
+  instruments_timeframes: "",
+  entry_trigger: "",
+  stop_loss_rule: "",
+  target_exit_rule: "",
+  written_rules: "",
+  invalidation: "",
+  selected_concept_ids: [],
+};
+
+async function responseError(response: Response): Promise<string> {
+  try {
+    const body: { detail?: unknown } = await response.json();
+    if (typeof body.detail === "string") return body.detail;
+    if (Array.isArray(body.detail)) {
+      return body.detail.map((item) => {
+        if (typeof item === "object" && item !== null && "msg" in item) {
+          return String(item.msg);
+        }
+        return "Invalid catalog value";
+      }).join("; ");
+    }
+  } catch {
+    // Use the status-based fallback below.
+  }
+  return `Request failed (${response.status}). Please try again.`;
+}
+
+async function requestJson<T>(url: string, init?: RequestInit): Promise<T> {
+  const response = await fetch(url, init);
+  if (!response.ok) throw new Error(await responseError(response));
+  return (await response.json()) as T;
+}
+
+export default function PlaybooksPage() {
+  const [tab, setTab] = useState<"concepts" | "playbooks">("concepts");
+  const [concepts, setConcepts] = useState<Concept[]>([]);
+  const [playbooks, setPlaybooks] = useState<Playbook[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
+  const [conceptSearch, setConceptSearch] = useState("");
+  const [playbookSearch, setPlaybookSearch] = useState("");
+  const [editingConceptId, setEditingConceptId] = useState<string | null>(null);
+  const [conceptName, setConceptName] = useState("");
+  const [conceptRole, setConceptRole] = useState<ConceptRole>("REQUIRED");
+  const [editingPlaybookId, setEditingPlaybookId] = useState<string | null>(null);
+  const [playbookDraft, setPlaybookDraft] = useState<PlaybookDraft>(emptyPlaybook);
+
+  async function loadCatalog() {
+    const [nextConcepts, nextPlaybooks] = await Promise.all([
+      requestJson<Concept[]>("/api/concepts"),
+      requestJson<Playbook[]>("/api/playbooks"),
+    ]);
+    setConcepts(nextConcepts);
+    setPlaybooks(nextPlaybooks);
+  }
+
+  useEffect(() => {
+    let active = true;
+    Promise.all([
+      requestJson<Concept[]>("/api/concepts"),
+      requestJson<Playbook[]>("/api/playbooks"),
+    ]).then(([nextConcepts, nextPlaybooks]) => {
+      if (!active) return;
+      setConcepts(nextConcepts);
+      setPlaybooks(nextPlaybooks);
+    }).catch((reason: unknown) => {
+      if (active) setError(reason instanceof Error ? reason.message : "Catalog could not be loaded.");
+    }).finally(() => {
+      if (active) setLoading(false);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const filteredConcepts = useMemo(() => {
+    const query = conceptSearch.trim().toLocaleLowerCase();
+    return concepts.filter((item) =>
+      !query || item.name.toLocaleLowerCase().includes(query) || item.id.toLocaleLowerCase().includes(query),
+    );
+  }, [conceptSearch, concepts]);
+
+  const filteredPlaybooks = useMemo(() => {
+    const query = playbookSearch.trim().toLocaleLowerCase();
+    return playbooks.filter((item) =>
+      !query || item.name.toLocaleLowerCase().includes(query) || item.id.toLocaleLowerCase().includes(query),
+    );
+  }, [playbookSearch, playbooks]);
+
+  function resetConceptEditor() {
+    setEditingConceptId(null);
+    setConceptName("");
+    setConceptRole("REQUIRED");
+  }
+
+  function editConcept(item: Concept) {
+    setEditingConceptId(item.id);
+    setConceptName(item.name);
+    setConceptRole(item.role);
+    setError("");
+    setNotice("");
+  }
+
+  async function saveConcept(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setSaving(true);
+    setError("");
+    setNotice("");
+    try {
+      const editing = editingConceptId !== null;
+      await requestJson<Concept>(
+        editing ? `/api/concepts/${editingConceptId}` : "/api/concepts",
+        {
+          method: editing ? "PATCH" : "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ name: conceptName, role: conceptRole }),
+        },
+      );
+      await loadCatalog();
+      resetConceptEditor();
+      setNotice(editing ? "Concept updated." : "Concept created.");
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : "Concept could not be saved.");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function moveConcept(id: string, offset: -1 | 1) {
+    const index = concepts.findIndex((item) => item.id === id);
+    const target = index + offset;
+    if (index < 0 || target < 0 || target >= concepts.length) return;
+    const reordered = [...concepts];
+    [reordered[index], reordered[target]] = [reordered[target], reordered[index]];
+    setSaving(true);
+    setError("");
+    setNotice("");
+    try {
+      const saved = await requestJson<Concept[]>("/api/concepts/order", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ordered_ids: reordered.map((item) => item.id) }),
+      });
+      setConcepts(saved);
+      setNotice("Concept order saved.");
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : "Concept order could not be saved.");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function toggleConceptArchive(item: Concept) {
+    setSaving(true);
+    setError("");
+    setNotice("");
+    try {
+      await requestJson<Concept>(`/api/concepts/${item.id}/${item.is_archived ? "restore" : "archive"}`, {
+        method: "POST",
+      });
+      await loadCatalog();
+      setNotice(item.is_archived ? "Concept restored to active use." : "Concept archived; existing references were preserved.");
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : "Concept archive state could not be changed.");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  function resetPlaybookEditor() {
+    setEditingPlaybookId(null);
+    setPlaybookDraft(emptyPlaybook);
+  }
+
+  function editPlaybook(item: Playbook) {
+    setEditingPlaybookId(item.id);
+    setPlaybookDraft({
+      name: item.name,
+      thesis: item.thesis,
+      instruments_timeframes: item.instruments_timeframes,
+      entry_trigger: item.entry_trigger,
+      stop_loss_rule: item.stop_loss_rule,
+      target_exit_rule: item.target_exit_rule,
+      written_rules: item.written_rules,
+      invalidation: item.invalidation,
+      selected_concept_ids: [...item.selected_concept_ids],
+    });
+    setError("");
+    setNotice("");
+  }
+
+  function updatePlaybookField<K extends keyof PlaybookDraft>(key: K, value: PlaybookDraft[K]) {
+    setPlaybookDraft((current) => ({ ...current, [key]: value }));
+  }
+
+  function toggleSelectedConcept(conceptId: string, checked: boolean) {
+    setPlaybookDraft((current) => ({
+      ...current,
+      selected_concept_ids: checked
+        ? [...current.selected_concept_ids, conceptId]
+        : current.selected_concept_ids.filter((id) => id !== conceptId),
+    }));
+  }
+
+  async function savePlaybook(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setSaving(true);
+    setError("");
+    setNotice("");
+    try {
+      const editing = editingPlaybookId !== null;
+      await requestJson<Playbook>(
+        editing ? `/api/playbooks/${editingPlaybookId}` : "/api/playbooks",
+        {
+          method: editing ? "PATCH" : "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(playbookDraft),
+        },
+      );
+      await loadCatalog();
+      resetPlaybookEditor();
+      setNotice(editing ? "Playbook updated." : "Playbook created.");
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : "Playbook could not be saved.");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function movePlaybook(id: string, offset: -1 | 1) {
+    const index = playbooks.findIndex((item) => item.id === id);
+    const target = index + offset;
+    if (index < 0 || target < 0 || target >= playbooks.length) return;
+    const reordered = [...playbooks];
+    [reordered[index], reordered[target]] = [reordered[target], reordered[index]];
+    setSaving(true);
+    setError("");
+    setNotice("");
+    try {
+      const saved = await requestJson<Playbook[]>("/api/playbooks/order", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ordered_ids: reordered.map((item) => item.id) }),
+      });
+      setPlaybooks(saved);
+      setNotice("Playbook order saved.");
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : "Playbook order could not be saved.");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function togglePlaybookArchive(item: Playbook) {
+    setSaving(true);
+    setError("");
+    setNotice("");
+    try {
+      await requestJson<Playbook>(`/api/playbooks/${item.id}/${item.is_archived ? "restore" : "archive"}`, {
+        method: "POST",
+      });
+      await loadCatalog();
+      setNotice(item.is_archived ? "Playbook restored to active use." : "Playbook archived; historical references were preserved.");
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : "Playbook archive state could not be changed.");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  if (loading) return <div className="catalog-state" role="status">Loading Concepts and Playbooks…</div>;
+
+  if (error && concepts.length === 0 && playbooks.length === 0) {
+    return <div className="catalog-state catalog-error" role="alert">{error}</div>;
+  }
+
+  return (
+    <div className="catalog-page">
+      <div className="catalog-toolbar">
+        <div>
+          <span className="catalog-eyebrow">CONFIGURATION LIBRARY</span>
+          <p>Stable IDs keep your setup definitions connected as names and roles evolve.</p>
+        </div>
+        <div className="catalog-counts">
+          <span><strong>{concepts.length}</strong> CONCEPTS</span>
+          <span><strong>{playbooks.length}</strong> PLAYBOOKS</span>
+        </div>
+      </div>
+
+      <div className="catalog-tabs" role="tablist" aria-label="Catalog management">
+        <button type="button" role="tab" aria-selected={tab === "concepts"}
+          className={tab === "concepts" ? "catalog-tab active" : "catalog-tab"}
+          onClick={() => setTab("concepts")}>CONCEPT LIBRARY <span>{concepts.length}</span></button>
+        <button type="button" role="tab" aria-selected={tab === "playbooks"}
+          className={tab === "playbooks" ? "catalog-tab active" : "catalog-tab"}
+          onClick={() => setTab("playbooks")}>PLAYBOOK LIBRARY <span>{playbooks.length}</span></button>
+      </div>
+
+      {error && <div className="catalog-feedback catalog-feedback-error" role="alert">{error}</div>}
+      {notice && <div className="catalog-feedback" role="status">{notice}</div>}
+
+      {tab === "concepts" ? (
+        <div className="catalog-layout">
+          <section className="catalog-card catalog-editor" aria-labelledby="concept-editor-title">
+            <div className="catalog-card-heading">
+              <span>CONCEPT DEFINITION</span>
+              <h2 id="concept-editor-title">{editingConceptId ? "Edit concept" : "New concept"}</h2>
+              <p>Concept IDs are permanent. Rename or change a role without breaking references.</p>
+            </div>
+            <form onSubmit={saveConcept}>
+              <label className="catalog-field">
+                <span>Display name</span>
+                <input required value={conceptName} onChange={(event) => setConceptName(event.target.value)}
+                  placeholder="e.g. Liquidity sweep" />
+              </label>
+              <label className="catalog-field">
+                <span>Role</span>
+                <select value={conceptRole} onChange={(event) => setConceptRole(event.target.value as ConceptRole)}>
+                  {roleOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
+                </select>
+              </label>
+              <p className="catalog-role-meaning">
+                {roleOptions.find((option) => option.value === conceptRole)?.meaning}
+              </p>
+              <div className="catalog-form-actions">
+                <button className="catalog-primary" type="submit" disabled={saving || !conceptName.trim()}>
+                  {saving ? "SAVING…" : editingConceptId ? "SAVE CONCEPT" : "CREATE CONCEPT"}
+                </button>
+                {editingConceptId && <button className="catalog-secondary" type="button"
+                  onClick={resetConceptEditor}>CANCEL</button>}
+              </div>
+            </form>
+          </section>
+
+          <section className="catalog-card catalog-library" aria-labelledby="concept-list-title">
+            <div className="catalog-list-heading">
+              <div><span>IDENTITY / ROLE / STATUS</span><h2 id="concept-list-title">All concepts</h2></div>
+              <label className="catalog-search">
+                <span className="sr-only">Search concepts</span>
+                <input aria-label="Search concepts" placeholder="Search concepts…" value={conceptSearch}
+                  onChange={(event) => setConceptSearch(event.target.value)} />
+              </label>
+            </div>
+            <div className="catalog-entity-list">
+              {filteredConcepts.map((item) => {
+                const index = concepts.findIndex((concept) => concept.id === item.id);
+                return (
+                  <article className={item.is_archived ? "catalog-entity archived" : "catalog-entity"} key={item.id}>
+                    <div className="catalog-entity-order">
+                      <button type="button" aria-label={`Move ${item.name} up`} disabled={saving || index === 0}
+                        onClick={() => moveConcept(item.id, -1)}>↑</button>
+                      <button type="button" aria-label={`Move ${item.name} down`} disabled={saving || index === concepts.length - 1}
+                        onClick={() => moveConcept(item.id, 1)}>↓</button>
+                    </div>
+                    <div className="catalog-entity-main">
+                      <div className="catalog-entity-title">
+                        <strong>{item.name}</strong>
+                        {item.is_archived && <span className="catalog-archived-label">ARCHIVED</span>}
+                      </div>
+                      <div className="catalog-entity-meta"><code>{item.id}</code><span>{roleOptions.find((role) => role.value === item.role)?.label}</span></div>
+                    </div>
+                    <div className="catalog-entity-actions">
+                      <button type="button" onClick={() => editConcept(item)} disabled={saving}>EDIT</button>
+                      <button type="button" onClick={() => toggleConceptArchive(item)} disabled={saving}>
+                        {item.is_archived ? "RESTORE" : "ARCHIVE"}
+                      </button>
+                    </div>
+                  </article>
+                );
+              })}
+              {filteredConcepts.length === 0 && <p className="catalog-empty">No concepts match this search.</p>}
+            </div>
+            <p className="catalog-list-note">Archived concepts remain in historical Playbook references. They are unavailable for new selections unless restored.</p>
+          </section>
+        </div>
+      ) : (
+        <div className="catalog-layout">
+          <section className="catalog-card catalog-editor" aria-labelledby="playbook-editor-title">
+            <div className="catalog-card-heading">
+              <span>PLAYBOOK DEFINITION</span>
+              <h2 id="playbook-editor-title">{editingPlaybookId ? "Edit playbook" : "New playbook"}</h2>
+              <p>Define the thesis, execution rules, and the concepts that make up this setup.</p>
+            </div>
+            <form onSubmit={savePlaybook}>
+              <label className="catalog-field">
+                <span>Playbook name</span>
+                <input required value={playbookDraft.name}
+                  onChange={(event) => updatePlaybookField("name", event.target.value)}
+                  placeholder="e.g. Reversal setup" />
+              </label>
+              <label className="catalog-field">
+                <span>Thesis</span>
+                <textarea rows={3} value={playbookDraft.thesis}
+                  onChange={(event) => updatePlaybookField("thesis", event.target.value)} />
+              </label>
+              <label className="catalog-field">
+                <span>Instruments / timeframes</span>
+                <textarea rows={2} value={playbookDraft.instruments_timeframes}
+                  onChange={(event) => updatePlaybookField("instruments_timeframes", event.target.value)} />
+              </label>
+              <div className="catalog-field-grid">
+                <label className="catalog-field">
+                  <span>Entry trigger</span>
+                  <textarea rows={3} value={playbookDraft.entry_trigger}
+                    onChange={(event) => updatePlaybookField("entry_trigger", event.target.value)} />
+                </label>
+                <label className="catalog-field">
+                  <span>Stop-loss rule</span>
+                  <textarea rows={3} value={playbookDraft.stop_loss_rule}
+                    onChange={(event) => updatePlaybookField("stop_loss_rule", event.target.value)} />
+                </label>
+                <label className="catalog-field">
+                  <span>Target / exit rule</span>
+                  <textarea rows={3} value={playbookDraft.target_exit_rule}
+                    onChange={(event) => updatePlaybookField("target_exit_rule", event.target.value)} />
+                </label>
+                <label className="catalog-field">
+                  <span>Invalidation</span>
+                  <textarea rows={3} value={playbookDraft.invalidation}
+                    onChange={(event) => updatePlaybookField("invalidation", event.target.value)} />
+                </label>
+              </div>
+              <label className="catalog-field">
+                <span>Written rules</span>
+                <textarea rows={3} value={playbookDraft.written_rules}
+                  onChange={(event) => updatePlaybookField("written_rules", event.target.value)} />
+              </label>
+
+              <fieldset className="catalog-concept-picker">
+                <legend>Concept selection</legend>
+                <p>Select the Concepts that define this Playbook. Archived selections already attached to this Playbook can be retained or removed, but cannot be newly added.</p>
+                <div className="catalog-concept-options">
+                  {concepts.map((concept) => {
+                    const checked = playbookDraft.selected_concept_ids.includes(concept.id);
+                    const disabled = concept.is_archived && !checked;
+                    return (
+                      <label className={disabled ? "catalog-concept-option disabled" : "catalog-concept-option"} key={concept.id}>
+                        <input type="checkbox" checked={checked} disabled={disabled}
+                          onChange={(event) => toggleSelectedConcept(concept.id, event.target.checked)} />
+                        <span><strong>{concept.name}</strong><small>{concept.id} · {roleOptions.find((role) => role.value === concept.role)?.label}{concept.is_archived ? " · Archived" : ""}</small></span>
+                      </label>
+                    );
+                  })}
+                </div>
+              </fieldset>
+              <div className="catalog-form-actions">
+                <button className="catalog-primary" type="submit" disabled={saving || !playbookDraft.name.trim()}>
+                  {saving ? "SAVING…" : editingPlaybookId ? "SAVE PLAYBOOK" : "CREATE PLAYBOOK"}
+                </button>
+                {editingPlaybookId && <button className="catalog-secondary" type="button"
+                  onClick={resetPlaybookEditor}>CANCEL</button>}
+              </div>
+            </form>
+          </section>
+
+          <section className="catalog-card catalog-library" aria-labelledby="playbook-list-title">
+            <div className="catalog-list-heading">
+              <div><span>IDENTITY / RULES / STATUS</span><h2 id="playbook-list-title">All playbooks</h2></div>
+              <label className="catalog-search">
+                <span className="sr-only">Search playbooks</span>
+                <input aria-label="Search playbooks" placeholder="Search playbooks…" value={playbookSearch}
+                  onChange={(event) => setPlaybookSearch(event.target.value)} />
+              </label>
+            </div>
+            <div className="catalog-entity-list">
+              {filteredPlaybooks.map((item) => {
+                const index = playbooks.findIndex((playbook) => playbook.id === item.id);
+                return (
+                  <article className={item.is_archived ? "catalog-entity archived" : "catalog-entity"} key={item.id}>
+                    <div className="catalog-entity-order">
+                      <button type="button" aria-label={`Move ${item.name} up`} disabled={saving || index === 0}
+                        onClick={() => movePlaybook(item.id, -1)}>↑</button>
+                      <button type="button" aria-label={`Move ${item.name} down`} disabled={saving || index === playbooks.length - 1}
+                        onClick={() => movePlaybook(item.id, 1)}>↓</button>
+                    </div>
+                    <div className="catalog-entity-main">
+                      <div className="catalog-entity-title">
+                        <strong>{item.name}</strong>
+                        {item.is_archived && <span className="catalog-archived-label">ARCHIVED</span>}
+                      </div>
+                      <div className="catalog-entity-meta"><code>{item.id}</code><span>{item.selected_concept_ids.length} selected concepts</span></div>
+                      {item.thesis && <p className="catalog-entity-summary">{item.thesis}</p>}
+                    </div>
+                    <div className="catalog-entity-actions">
+                      <button type="button" onClick={() => editPlaybook(item)} disabled={saving}>EDIT</button>
+                      <button type="button" onClick={() => togglePlaybookArchive(item)} disabled={saving}>
+                        {item.is_archived ? "RESTORE" : "ARCHIVE"}
+                      </button>
+                    </div>
+                  </article>
+                );
+              })}
+              {filteredPlaybooks.length === 0 && <p className="catalog-empty">No playbooks match this search.</p>}
+            </div>
+            <p className="catalog-list-note">Archived Playbooks remain available for historical references and are excluded from future Trade selections.</p>
+          </section>
+        </div>
+      )}
+    </div>
+  );
+}
