@@ -25,7 +25,7 @@ export default function App() {
 
   return (
     <div className={darkMode ? "app-shell theme-dark" : "app-shell"}>
-      <aside className="sidebar" aria-label="Primary navigation">
+      <aside className="sidebar">
         <a className="brand" href="/" aria-label="Izakami Journal home">
           <span className="brand-mark" aria-hidden="true">I.</span>
           <span className="brand-copy">
@@ -34,7 +34,7 @@ export default function App() {
           </span>
         </a>
         <div className="nav-caption">WORKSPACE</div>
-        <nav className="primary-nav">
+        <nav className="primary-nav" aria-label="Primary navigation">
           {areas.map((area) => (
             <button
               className={activeArea === area.id ? "nav-item active" : "nav-item"}
