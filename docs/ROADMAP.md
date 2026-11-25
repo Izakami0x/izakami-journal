@@ -292,3 +292,13 @@ The owner ran the current Concept/Playbook management UI locally and confirmed t
 - [ ] Implement and verify dynamic Trade references and downstream analytics/dashboard/import-export behavior.
 
 Phase 05 remains open. Do not begin treating the owner smoke confirmation as closure of the entire phase.
+
+### Phase 05 keyboard tab interaction refinement — 2026-11-25
+
+- [x] Code-review the catalog tablist against expected keyboard interaction patterns.
+- [x] Implement roving tabIndex and ArrowLeft/ArrowUp, ArrowRight/ArrowDown, Home, and End navigation for Concept/Playbook tabs.
+- [x] Add component-level interaction coverage for focus movement, selected state, and tabIndex behavior.
+- [ ] Confirm the new frontend test and all CI jobs pass.
+- [ ] Continue the broader keyboard, screen-reader, contrast, focus, and responsive review.
+
+The implementation is present on sakai-rihito; automated validation is pending. This does not close the Phase 05 accessibility acceptance gate.
