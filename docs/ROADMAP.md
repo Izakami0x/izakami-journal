@@ -23,8 +23,10 @@
 - [x] Confirm repository access and permissions.
 - [x] Verify repository baseline (empty repository; default branch `main`).
 - [x] Inspect source workbook sheet structure and key domain definitions.
+- [x] Create initial source-of-truth documentation and design asset folders.
+- [x] Transcribe first-pass Trade Log and Playbooks formula behavior.
 - [ ] Obtain and inspect the owner's existing UI draft.
-- [ ] Complete workbook-to-feature mapping, including formula-level details and filter exceptions.
+- [ ] Complete Dashboard formula/filter mapping and validation-list/conditional-formatting audit.
 - [ ] Resolve architecture decisions with evidence from UI draft and product requirements.
 - [ ] Implement in phase order; update this roadmap and progress log after every meaningful step.
 
