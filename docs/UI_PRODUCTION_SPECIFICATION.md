@@ -180,3 +180,18 @@ CI validation is pending. This corrects the DOM relationship and stylesheet wiri
 A separate `--control-border` token now provides at least 3:1 contrast against the light and dark control surfaces. It is used for Settings/catalog form controls and relevant secondary/utility controls and Concept-selection boundaries. Decorative separators and card outlines continue to use the lighter `--line` token to preserve hierarchy. The regression suite checks the token contrast and confirms Settings/catalog field selectors use it.
 
 CI validation is pending. This is not a full audit of every border or non-text element; final rendered-state review remains required.
+
+
+## 2026-11-25 — CI verification and test-harness corrections
+
+**Verified commit:** `550fde1c9cd15155f9047970b8b098d0cdaa35c8` on `sakai-rihito`  
+**GitHub Actions run:** [45613119020](https://github.com/Izakami0x/izakami-journal/actions/runs/45613119020) — **success**, all four jobs completed successfully.
+
+- Ubuntu backend: Ruff passed; pytest **38 passed**.
+- Arch Linux userspace-container backend: Ruff passed; pytest **38 passed**. This is not native Arch desktop validation.
+- Windows Server backend: Ruff passed; pytest **37 passed, 1 skipped** (the existing platform-specific skip).
+- Frontend: ESLint, TypeScript, Vitest **17 passed across 3 files**, Vite production build, Playwright **4 passed**, npm audit **0 vulnerabilities**.
+
+The first run on the contrast/tabpanel changes failed because the new test used a Node URL that Vitest transformed to a non-file URL. Two follow-up attempts exposed a TypeScript declaration issue and then duplicate text queries caused by the now-mounted hidden tabpanel. The next run exposed the same duplicate-query assumption in two Playwright smoke checks. These were corrected by reading the stylesheet from the Vitest package working directory and scoping Concept assertions to the active tabpanel, with the asynchronous catalog load awaited before querying it. The final run above verifies the corrected implementation and smoke tests together.
+
+This run verifies the branch head at the stated commit. It does not constitute a full WCAG audit, screen-reader sign-off, native Arch desktop test, or packaged Windows launcher test. Phase 05 remains open.

@@ -5,6 +5,7 @@ All notable user-visible changes will be recorded here. Documentation-only basel
 ## Unreleased
 
 ### Frontend
+- Corrected Vitest and Playwright assertions to scope Concept queries to the active tabpanel; final GitHub Actions run 45613119020 passed all four jobs (17 Vitest, 4 Playwright, 0 npm audit vulnerabilities).
 - Improved interactive control-boundary contrast with a separate light/dark `--control-border` token and automated threshold checks (CI pending).
 - Kept both catalog tabpanel targets mounted and hid the inactive panel natively so each tab's `aria-controls` relationship remains valid.
 - Applied the dedicated focus-ring token to catalog form controls and added selector/tabpanel regression assertions (CI pending).
@@ -26,3 +27,18 @@ All notable user-visible changes will be recorded here. Documentation-only basel
 - Established the project README and source-of-truth documentation structure.
 - Added mandatory AI context, workbook mapping, scope controls, roadmap, decision register, architecture/data-model planning, validation and calculation contracts, and test strategy.
 - Added baseline progress and test evidence.
+
+
+## 2026-11-25 — CI verification and test-harness corrections
+
+**Verified commit:** `550fde1c9cd15155f9047970b8b098d0cdaa35c8` on `sakai-rihito`  
+**GitHub Actions run:** [45613119020](https://github.com/Izakami0x/izakami-journal/actions/runs/45613119020) — **success**, all four jobs completed successfully.
+
+- Ubuntu backend: Ruff passed; pytest **38 passed**.
+- Arch Linux userspace-container backend: Ruff passed; pytest **38 passed**. This is not native Arch desktop validation.
+- Windows Server backend: Ruff passed; pytest **37 passed, 1 skipped** (the existing platform-specific skip).
+- Frontend: ESLint, TypeScript, Vitest **17 passed across 3 files**, Vite production build, Playwright **4 passed**, npm audit **0 vulnerabilities**.
+
+The first run on the contrast/tabpanel changes failed because the new test used a Node URL that Vitest transformed to a non-file URL. Two follow-up attempts exposed a TypeScript declaration issue and then duplicate text queries caused by the now-mounted hidden tabpanel. The next run exposed the same duplicate-query assumption in two Playwright smoke checks. These were corrected by reading the stylesheet from the Vitest package working directory and scoping Concept assertions to the active tabpanel, with the asynchronous catalog load awaited before querying it. The final run above verifies the corrected implementation and smoke tests together.
+
+This run verifies the branch head at the stated commit. It does not constitute a full WCAG audit, screen-reader sign-off, native Arch desktop test, or packaged Windows launcher test. Phase 05 remains open.

@@ -672,3 +672,18 @@ The same pass corrected the remaining catalog form-control focus selector to use
 A broader non-text contrast check found the prior shared border color `#e4e6e9` too faint to reliably identify light-theme form-control boundaries against white surfaces. A separate theme-aware `--control-border` token now provides at least 3:1 contrast against the control surface: light `#858d97` on white measures 3.36:1; dark `#69727d` on `#22262b` measures 3.12:1. It is applied to Settings and catalog inputs/selects/textareas/search fields and the visible boundaries of secondary/utility controls, concept options, and fieldset grouping. Decorative separators and card borders retain the lighter `--line` token. Settings remove-button hover now uses the current theme accent rather than a hardcoded light-theme gold.
 
 Vitest now checks the control-border threshold against each theme's surface and verifies the Settings/catalog field selectors use the token. Commits: `00836a0e6c7e501f5a448c7eda24d6c7619e4b5b` and `5bcb68b77e2e1891c26bfa078002c839344d73b9` on `sakai-rihito`. CI validation remains pending. This is targeted token/control coverage, not a complete non-text contrast audit or final UI sign-off.
+
+
+## 2026-11-25 — CI verification and test-harness corrections
+
+**Verified commit:** `550fde1c9cd15155f9047970b8b098d0cdaa35c8` on `sakai-rihito`  
+**GitHub Actions run:** [45613119020](https://github.com/Izakami0x/izakami-journal/actions/runs/45613119020) — **success**, all four jobs completed successfully.
+
+- Ubuntu backend: Ruff passed; pytest **38 passed**.
+- Arch Linux userspace-container backend: Ruff passed; pytest **38 passed**. This is not native Arch desktop validation.
+- Windows Server backend: Ruff passed; pytest **37 passed, 1 skipped** (the existing platform-specific skip).
+- Frontend: ESLint, TypeScript, Vitest **17 passed across 3 files**, Vite production build, Playwright **4 passed**, npm audit **0 vulnerabilities**.
+
+The first run on the contrast/tabpanel changes failed because the new test used a Node URL that Vitest transformed to a non-file URL. Two follow-up attempts exposed a TypeScript declaration issue and then duplicate text queries caused by the now-mounted hidden tabpanel. The next run exposed the same duplicate-query assumption in two Playwright smoke checks. These were corrected by reading the stylesheet from the Vitest package working directory and scoping Concept assertions to the active tabpanel, with the asynchronous catalog load awaited before querying it. The final run above verifies the corrected implementation and smoke tests together.
+
+This run verifies the branch head at the stated commit. It does not constitute a full WCAG audit, screen-reader sign-off, native Arch desktop test, or packaged Windows launcher test. Phase 05 remains open.
