@@ -77,7 +77,7 @@ describe("PlaybooksPage", () => {
     render(<PlaybooksPage />);
     await screen.findByRole("heading", { name: "All concepts" });
 
-    fireEvent.click(screen.getAllByRole("button", { name: "EDIT" })[0]);
+    fireEvent.click(screen.getByRole("button", { name: "Edit Concept One" }));
     fireEvent.change(screen.getByLabelText("Display name"), { target: { value: "Renamed concept" } });
     fireEvent.click(screen.getByRole("button", { name: "SAVE CONCEPT" }));
 
