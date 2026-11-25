@@ -1,6 +1,6 @@
 # Architecture
 
-**Status:** Core stack, local database, backup encryption direction, merge-cancellation policy, and clean initial journal approved. Supported OS and remaining implementation details pending.  
+**Status:** Core stack, local database, backup format and integrity direction, merge-cancellation policy, and clean initial journal approved. Supported OS and remaining implementation details pending.  
 **Purpose:** Record architecture requirements and evaluate options before implementation.
 
 ## 1. Constraints from the product and inspected UI
@@ -88,7 +88,7 @@ The selected architecture must define:
 
 ## 8. Architecture approval gate
 
-The owner has approved the core stack and local-first architecture in section 9. Do not reopen those choices without a demonstrated technical blocker and explicit owner approval. Implementation remains gated on completing independent calculation verification and specifying remaining details such as charting, OS packaging, canonical import comparison, encryption parameters, and safe backup recovery. Date/time and Decimal/display policies are approved in D-020.
+The owner has approved the core stack and local-first architecture in section 9. Do not reopen those choices without a demonstrated technical blocker and explicit owner approval. Implementation remains gated on completing independent calculation verification and specifying remaining details such as charting, OS packaging, canonical import comparison, integrity checksum/container details, and safe backup recovery. Date/time and Decimal/display policies are approved in D-020.
 
 ## 9. Approved implementation architecture
 
@@ -119,12 +119,12 @@ IndexedDB/localStorage would simplify deployment, but the approved product needs
 - Validate Host and Origin headers, use strict same-origin policy, and protect state-changing requests against CSRF and cross-origin browser requests. CORS must not be treated as the sole security boundary.
 - Store database files in the current OS user's application-data directory with restrictive filesystem permissions.
 - Do not claim SQLite is encrypted by default. Prefer OS full-disk/device encryption for the local database; document that anyone with access to the logged-in OS account may be able to access it.
-- Make exported backup files password-encrypted by default, using vetted authenticated encryption and a memory-hard password key derivation function. Never implement cryptography manually. Final algorithm, library, password recovery warning, and file format require approval and dependency review.
+- Exported `.izj` backups are unencrypted and require no password (D-023). Include an integrity checksum to detect accidental corruption, but do not describe it as authentication or tamper protection. Warn that anyone obtaining the file may read its contents.
 - Do not store passwords or encryption keys in the repository or logs.
 
-### 9.4 Approved portable backup direction
+### 9.4 Approved portable backup direction (D-023)
 
-Use a versioned .izj file, implemented as a documented container with a manifest (format identifier, schema version, app/export version, creation timestamp, record counts, encryption metadata), a canonical JSON payload (settings, concepts, playbooks, trades, UUIDs, trade order, and evidence URLs), and integrity verification before import writes. Password-based authenticated encryption is approved. The concrete cryptographic library, algorithm parameters, container encoding, and password UX still require technical review and documentation before implementation. Apply strict size/count limits and reject malformed, unsupported, or suspicious archives.
+Use a versioned `.izj` file, implemented as a documented container with a manifest (format identifier, schema version, app/export version, creation timestamp, record counts, and integrity metadata) and a canonical JSON payload (settings, concepts, playbooks, trades, UUIDs, trade order, and evidence URLs). Backups are unencrypted and require no password. Include a standard integrity checksum (for example SHA-256) and verify it before import writes. A checksum detects accidental corruption but does not authenticate the publisher or prevent deliberate tampering if an attacker can alter both payload and checksum. Clearly warn that anyone obtaining the backup can read its contents. Apply strict size/count limits and reject malformed, unsupported, or suspicious files.
 
 The import pipeline parses and validates the complete file before opening a write transaction. Full restore creates and verifies a pre-restore safety backup before replacement. Merge stages UUID comparisons and conflict choices, then applies all selected changes in one transaction. If validation fails, the owner cancels, or any write fails, the destination remains unchanged. Unknown newer schema versions are rejected safely rather than guessed.
 
@@ -161,7 +161,7 @@ Package the frontend as static assets and run the Python service locally. Provid
 ### 9.9 Remaining owner and engineering decisions
 
 1. Confirm supported operating system(s) and packaging expectations. Owner is undecided; do not assume Windows, Linux, or cross-platform support until clarified.
-2. Finalize the encryption library, parameters, backup container encoding, password UX, and recovery warnings through technical review.
+2. Finalize the unencrypted container encoding, checksum representation, and recovery warnings through technical review.
 3. Resolve the schema-level implementation gates listed in `IMPORT_EXPORT_CONFIGURATION_MERGE.md` (D-022); trade-record canonicalization is approved by D-021.
 4. Implement and test the approved duplicate-UUID behavior: equivalent duplicates collapse and are reported; conflicting duplicates reject the entire import before writes.
 5. Specify and test safety-backup storage, verification, retention, and recovery.
