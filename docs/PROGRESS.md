@@ -127,7 +127,7 @@ Every meaningful action must be recorded here. Entries describe observed work an
 - Re-read current AI context, architecture, decision register, roadmap, progress log, product specification, and conceptual schema before proceeding.
 - Recommended React + TypeScript + Vite frontend; Python + FastAPI local backend; SQLite persistence; SQLAlchemy 2/Alembic migrations; Decimal-based Python domain calculations; pytest and frontend/browser test tooling.
 - Recommended same-origin local serving with loopback-only binding, Host/Origin validation, CSRF protections, and no hosted account, cloud sync, telemetry, or third-party analytics.
-- Recommended a versioned .izj backup container with canonical JSON payload, integrity checks, and password-based authenticated encryption. Recommended OS full-disk encryption as the local database protection baseline, while explicitly documenting that SQLite is not encrypted by default.
+- Historical recommendation (superseded by D-023): initially proposed password-based authenticated encryption for versioned `.izj` backups. The owner later explicitly declined file encryption and passwords; see D-023 below. OS full-disk encryption remains the local database protection baseline; SQLite is not encrypted by default.
 - Specified proposed transactional import behavior: stage and validate before writes; resolve conflicts before committing; cancel the whole merge if any conflict remains unresolved; reject internally inconsistent duplicate UUIDs; verify a pre-restore safety backup before full restore.
 - Compared browser-only IndexedDB, desktop wrappers, hosted databases, and heavier service architectures against the approved local-only constraints.
 - Kept all technology and operational recommendations marked as proposals, not owner-approved decisions.
@@ -148,7 +148,7 @@ Every meaningful action must be recorded here. Entries describe observed work an
 ### Owner approvals
 - Approved React + TypeScript + Vite frontend; Python + FastAPI backend; SQLite; SQLAlchemy 2 + Alembic; Decimal-based Python domain calculations; pytest, Vitest/Testing Library, and Playwright testing stack.
 - Approved OS full-disk/device encryption as the local database protection baseline. Documentation must not imply SQLite is encrypted by default.
-- Approved versioned .izj manual backup direction with password-based authenticated encryption and integrity validation. Concrete crypto library, parameters, and password UX remain subject to technical review.
+- Historical decision (superseded by D-023): versioned `.izj` manual backups were initially approved with password-based authenticated encryption. The owner later superseded this encryption requirement; see D-023 below.
 - Approved cancelling the entire merge without partial writes if any conflict remains unresolved.
 - Approved starting with a clean, empty journal. No automatic migration of workbook sample/partial rows.
 - Supported OS and packaging/installer target remain undecided.
