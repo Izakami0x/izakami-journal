@@ -455,3 +455,17 @@ No test outcome was inferred from a planned check. Platform limitations remain u
 **Test correction history:** Run [45597194259](https://github.com/Izakami0x/izakami-journal/actions/runs/45597194259) failed Ruff due to a 101-character test function signature. The signature was wrapped; the succeeding run above passed.
 
 **Known gaps:** Active-only filters are ready for future Trade selectors, but Trade APIs/forms and historical Trade-reference behavior have not been implemented.
+
+
+## 2026-11-25 — Catalog tab/panel accessibility semantics CI
+
+**Tested commit:** `e5a65b5742b40e717adc67f4efd3a510a164dec5` on `sakai-rihito`.  
+**CI run:** [45597962559](https://github.com/Izakami0x/izakami-journal/actions/runs/45597962559) — all four jobs passed.
+
+- Ubuntu backend: Ruff passed; pytest reported **38 passed**.
+- Windows Server 2022 backend/ACL job passed.
+- Arch Linux userspace-container backend job passed; this is not native Arch desktop verification.
+- Frontend: ESLint, TypeScript, Vitest (**15 passed**), Vite build, npm audit, and Playwright (**4 passed**) passed.
+- The Concept and Playbook tabs now expose explicit `aria-controls` links to labelled `tabpanel` containers. Vitest asserts the active tab/panel association.
+
+**Known gaps:** No full screen-reader audit has been run. The browser checks cover keyboard activation and semantic associations but do not replace manual accessibility review.
