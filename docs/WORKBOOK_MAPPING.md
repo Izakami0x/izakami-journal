@@ -120,4 +120,8 @@ Sections:
 ## Source inspection caveat
 
 This mapping records sheet structure and workbook-described behavior. Before implementing the calculation engine, extract and document exact formulas, named ranges, validation lists, and dashboard filter formulas into the calculation and validation specifications. Do not infer formula details from labels alone.
-\n\n## Application extensions approved by D-025\n\nThe workbook's 16 concept columns and 10 playbook rows are baseline definitions, not application capacity limits. The application supports unbounded Concepts and Playbooks using immutable identities. Additional concepts must be available for playbook configuration and trade presence marking; additional playbooks must be available for trade assignment and dashboard filters/performance. Analytics must be generated dynamically over all configured entities. The source workbook's fixed row/column ranges are implementation details of Excel, not application constraints.\n
+
+
+## Application extensions approved by D-025
+
+The workbook's 16 concept columns and 10 playbook rows are baseline definitions, not application capacity limits. The application supports unbounded Concepts and Playbooks using immutable identities. Additional concepts must be available for playbook configuration and trade presence marking; additional playbooks must be available for trade assignment and dashboard filters/performance. Analytics must be generated dynamically over all configured entities. The source workbook's fixed row/column ranges are implementation details of Excel, not application constraints.
