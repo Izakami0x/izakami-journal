@@ -81,7 +81,7 @@ jobs:
       - name: Inspect inherited Windows data-directory ACL
         shell: pwsh
         run: |
-          $dataDir = Join-Path $env:LOCALAPPDATA "Izakami Journal"
+          $dataDir = Join-Path $env:LOCALAPPDATA "IzakamiJournal"
           if (-not (Test-Path -LiteralPath $dataDir -PathType Container)) {
             throw "Expected application data directory was not created: $dataDir"
           }
