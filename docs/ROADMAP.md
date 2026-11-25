@@ -28,7 +28,8 @@
 - [x] Locate and inspect `design/WebUI/` (HTML, JS, CSS).
 - [x] Review the supplied evidence-layout reference and record Entry/Exit side-by-side requirement.
 - [x] Run a JavaScript syntax check on the prototype.
-- [ ] Complete Dashboard formula/filter mapping and validation-list/conditional-formatting audit.
+- [x] Complete Dashboard formula/filter mapping and exposed validation-list/conditional-formatting/chart inventory (see `WORKBOOK_DASHBOARD_AUDIT.md`).
+- [ ] Resolve Dashboard formula/wording quirks and build independent calculation reference test vectors.
 - [x] Record owner's preference for private local-first operation (no hosted account/cloud sync by default).
 - [x] Confirm application access is restricted to the main computer (loopback-only; no LAN access).
 - [x] Confirm manual export/import is required for owner-controlled transfer and restoration on other devices; no automatic synchronization.
