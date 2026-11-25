@@ -372,9 +372,13 @@ Expected:
 - Dashboard displays numeric 0 when fewer than 2 included trades or sample standard deviation is zero.
 - Do not unify the Dashboard and Playbooks display behavior.
 
-### V-ST-04 — Verdict gate
+### V-ST-04 — Verdict gate and signed/absolute t-stat distinction
 
-At the configured minimum sample size (default 30), the workbook verdict additionally requires positive average R and profit factor > 1, or the workbook's non-numeric no-loss PF state. A t-stat ≥ 2 changes the positive verdict wording only after those gates pass. Below minimum sample, return the workbook's “Too early” state. UI explanation must follow D-018: a rule-of-thumb indicator, not proof of a genuine edge.
+At the configured minimum sample size (default 30), the workbook verdict additionally requires positive average R and profit factor > 1, or the workbook's non-numeric no-loss PF state. Below minimum sample, return the workbook's “Too early” state.
+
+**Parity hold:** the formula audit transcribes the Playbook verdict comparison as `AG >= 2`, while D-018 requires the explanatory rule-of-thumb to be described using **absolute t-stat ≥ 2**. These are not equivalent if AG is signed. Before implementation, verify the exact source formulas for AG and AH and preserve the workbook's exact verdict branch. Do not replace the workbook comparison with `ABS(AG) >= 2` without owner approval. Keep the D-018 explanation distinct from the exact workbook verdict if source verification confirms they differ.
+
+Add a negative-mean fixture after the exact AG formula is rechecked: use a sample with t-stat = -2 and verify separately (1) the workbook verdict result and (2) whether the absolute-value explanatory indicator is met. The expected verdict must be copied from the verified source formula, not inferred from this note. UI explanation must follow D-018 and must not imply proof of a genuine edge.
 
 ## 8. Dashboard filter and aggregation regression set
 
@@ -395,7 +399,7 @@ The workbook's formulas and display quirks remain authoritative. Any proposed co
 
 ## 10. Test execution status
 
-These vectors are authored specifications, not executed tests. No production calculation module or automated test harness exists yet. Mark each vector as implemented and passing only after a test runs against the production domain engine and its result is recorded in `TEST_RESULTS.md`.
+These vectors are authored specifications, not executed tests. No production calculation module or automated test harness exists yet. The signed-versus-absolute t-stat discrepancy recorded in `WORKBOOK_FORMULA_AUDIT.md` must be resolved against the exact source formulas before the verdict fixture is finalized. Mark each vector as implemented and passing only after a test runs against the production domain engine and its result is recorded in `TEST_RESULTS.md`.
 
 
 ## 11. Approved presentation for excursion diagnostics (D-019)
