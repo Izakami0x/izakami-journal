@@ -77,9 +77,9 @@ Detailed formulas and edge cases are maintained in `CALCULATIONS_AND_FORMULAS.md
 
 ## 5. User experience requirements
 
-The owner-provided UI draft is in `design/WebUI/`; its source and discrepancies are documented in `UI_DRAFT_AUDIT.md`. The draft is a visual/interaction reference, not a replacement for workbook rules.
+The owner-approved visual foundation is the Edge Ledger draft in `design/WebUI/`. Its source review and discrepancies are documented in `UI_DRAFT_AUDIT.md`; the production requirements and approved refinements are in `UI_PRODUCTION_SPECIFICATION.md`. Approval covers visual direction and information architecture only, not prototype behavior or code.
 
-Preserve these useful design decisions:
+Preserve these approved design decisions:
 - Compact, clear dashboard with filters and KPI hierarchy.
 - Journal split view with trade list and selected trade editor.
 - Distinct visual states for positive, negative, warnings, and neutral data.
@@ -87,10 +87,10 @@ Preserve these useful design decisions:
 - Entry and Exit evidence side by side on desktop in whole-page mode, stacked on narrow screens.
 - Responsive navigation and light/dark appearance.
 
-Correct all workbook mismatches before production. Do not carry over synthetic demo trades, invented playbooks, extra concept fields, incomplete calculations, or in-memory-only state.
+Apply the approved refinements: collapsible dashboard groups; explicit validation feedback in the journal; separate Concept and Playbook management; categorized Settings; keyboard accessibility; and a local/system font stack with no external font request. Correct all workbook mismatches before production. Do not carry over synthetic demo trades, invented playbooks, extra concept fields, incomplete calculations, unsafe HTML insertion, or in-memory-only state.
 
-The workbook specifies evidence hyperlink fields. The prototype's pasted/dropped embedded-image storage is not automatically part of the product scope; persistent image attachments require explicit approval.
+The workbook specifies evidence hyperlink fields. The prototype's pasted/dropped embedded-image storage is not part of the approved product scope; persistent image attachments require a separate explicit scope decision.
 
 ## 6. Remaining product and delivery decisions
 
-The core local-first architecture, stack, backup/recovery format, import/merge behavior, Decimal/date-time rules, unbounded Concepts/Playbooks model, and archive-only lifecycle (D-026) are approved. Remaining owner decisions include supported operating systems/packaging (Q-005) and final UI-draft approvals (Q-002). Chart-library selection is an implementation choice constrained to the workbook's eight existing charts; it must not introduce new metrics or data sources.
+The core local-first architecture, stack, backup/recovery format, import/merge behavior, Decimal/date-time rules, unbounded Concepts/Playbooks model, and archive-only lifecycle (D-026) are approved. Remaining owner decisions include supported operating systems/packaging (Q-005) while the visual-foundation portion of Q-002 is resolved by owner approval. Final visual review of the running production build remains a release/design verification gate. Chart-library selection is an implementation choice constrained to the workbook's eight existing charts; it must not introduce new metrics or data sources.
