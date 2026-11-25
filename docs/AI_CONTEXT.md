@@ -626,3 +626,12 @@ Use active-only reads as the source for future Trade selection controls. Use def
 CI run [45597305673](https://github.com/Izakami0x/izakami-journal/actions/runs/45597305673) passed all four jobs at tested commit `5051f98eb9a6ded2aba2c4a87d116d03c6d29e30`: backend Ruff + pytest (38 passed), frontend Vitest (15 passed), Playwright (4 passed), lint/typecheck/build/npm audit, Windows Server 2022 backend/ACL, and Arch userspace-container backend. The Ruff issue in the preceding run was a long test signature, corrected before this green run.
 
 This makes the active/historical catalog distinction explicit for Phase 06 Trade selectors but does not complete Trade integration or Phase 05's full exit criterion.
+
+
+## 40. Catalog tab/panel accessibility semantics — 2026-11-25
+
+The Concept and Playbook tabs now have stable IDs and explicit `aria-controls` references to the active labelled `tabpanel`. Vitest asserts the tab/panel association. This complements entity-specific action labels, compact-sidebar navigation labels, and the 390px keyboard smoke test.
+
+CI run [45597962559](https://github.com/Izakami0x/izakami-journal/actions/runs/45597962559) passed all four jobs at commit `e5a65b5742b40e717adc67f4efd3a510a164dec5`: backend pytest (38 passed), frontend Vitest (15 passed), Playwright (4 passed), lint/typecheck/build/npm audit, Windows Server backend/ACL, and Arch userspace-container backend.
+
+This remains preliminary accessibility coverage. Do not claim full screen-reader verification or final UI sign-off.
