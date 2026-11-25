@@ -48,17 +48,11 @@ The owner prefers to keep journal data private. Design the default deployment ar
 
 The owner has additionally approved the technology stack and backup/security direction recorded in section 9. Supported operating systems and packaging details remain open.
 
-## 5. Remaining decisions and implementation specifications
+## 5. Remaining implementation choices and owner decisions
 
-- Frontend framework and language.
-- Backend/API approach (if required).
-- Database and migration strategy.
-- Authentication and authorization model.
-- Local database and migration strategy.
-- Deployment and environment configuration for a single-computer, loopback-only runtime.
-- Portable export/import file format and schema versioning; validation; exact conflict comparison and resolution interaction; restore confirmation, safety-backup behavior, and recovery requirements.
-- Decimal arithmetic and date/time libraries.
-- Charting/visualization library, constrained to workbook dashboard outputs.
+Approved: stack, SQLite persistence, local single-user/no-login operation, loopback-only access, OS-level disk-encryption baseline, manual unencrypted `.izj` backup/recovery design, import/merge semantics, Decimal/date-time rules, and unbounded Concepts/Playbooks.
+
+Still open: supported OS and installer/packaging target (Q-005); final confirmation of UI-draft elements (Q-002); Concept/Playbook archive behavior (Q-016); chart-library selection (engineering choice constrained to the workbook's eight charts); and independent formula-parity evidence. Do not reopen approved architecture decisions without a demonstrated blocker and explicit owner approval.
 
 ## 6. Domain design requirements
 
@@ -88,7 +82,7 @@ The selected architecture must define:
 
 ## 8. Architecture approval gate
 
-The owner has approved the core stack and local-first architecture in section 9. Do not reopen those choices without a demonstrated technical blocker and explicit owner approval. Implementation remains gated on completing independent calculation verification and specifying remaining details such as charting, OS packaging, canonical import comparison, integrity checksum/container details, and safe backup recovery. Date/time and Decimal/display policies are approved in D-020.
+The core stack and local-first architecture are approved. The proposed physical SQLite schema is in `DATABASE_SCHEMA.md`; final migration work waits for Q-016 lifecycle confirmation. Backup/recovery, import/merge, configuration canonicalization, and Decimal/date-time policies are specified and approved. Phase 02 remains in progress until supported OS/packaging, Q-002 UI decisions, Q-016 archive behavior, and the remaining technical verification gates are settled. No application implementation or test gate may be marked complete without execution evidence.
 
 ## 9. Approved implementation architecture
 
@@ -160,13 +154,13 @@ Package the frontend as static assets and run the Python service locally. Provid
 
 ### 9.9 Remaining owner and engineering decisions
 
-1. Confirm supported operating system(s) and packaging expectations. Owner is undecided; do not assume Windows, Linux, or cross-platform support until clarified.
-2. Implement and test the approved Q-014/D-024 requirements in `BACKUP_CONTAINER_AND_RECOVERY.md`.
-3. Implement and test the resolved D-025 configuration schema and unbounded Concepts/Playbooks collections; trade-record canonicalization is approved by D-021.
-4. Implement and test the approved duplicate-UUID behavior: equivalent duplicates collapse and are reported; conflicting duplicates reject the entire import before writes.
-5. Specify and test safety-backup storage, verification, retention, and recovery.
-6. Date/time and decimal/rounding specifications are approved in D-020; finish independent calculation parity tests, verify the two MAXIFS/MINIFS compatibility cases at the application-semantics level, and select a charting library constrained to workbook outputs.
-7. Initial journal state: approved clean/empty journal. Do not automatically migrate workbook sample rows or existing trade records.
+1. Confirm supported operating system(s) and packaging expectations. Do not assume Windows, Linux, or cross-platform support.
+2. Resolve Q-016: confirm archive-only removal for Concepts and Playbooks, or specify an alternative that protects historical references.
+3. Resolve Q-002 UI-draft approvals before treating prototype screens/interactions as final.
+4. Complete independent calculation reference vectors and parity tests; verify the two MAXIFS/MINIFS compatibility cases at the application-semantics level.
+5. Select a charting library constrained to the workbook's eight existing charts and exact metrics.
+6. Implement and test the approved D-021 through D-025 import, merge, backup, and dynamic-entity requirements.
+7. D-017 requires a clean, empty trade journal and no automatic import of workbook sample/partial trade rows. Keep configuration initialization distinct from trade-data migration.
 
 ## 10. Owner approvals recorded 2026-11-25
 
