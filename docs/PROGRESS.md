@@ -1117,4 +1117,4 @@ The basic local-running check is satisfied. Remaining Phase 05 work includes tar
 - Added ArrowLeft/ArrowUp and ArrowRight/ArrowDown navigation, plus Home/End shortcuts. Moving between tabs updates focus and selected panel state together.
 - Added a Vitest interaction test for focus, selected state, roving tabIndex, both arrow directions, Home, and End.
 
-Validation is pending for this change. This is a focused keyboard improvement, not full accessibility or screen-reader sign-off. Phase 05 remains open.
+CI run [45601611778](https://github.com/Izakami0x/izakami-journal/actions/runs/45601611778) passed all four jobs at commit 260566fd13190570f5406c8087a2553d14c570e3. Frontend Vitest: **16 passed**; Playwright: **4 passed**; lint, TypeScript, build, and npm audit (**0 vulnerabilities**) passed. Backend, Windows Server 2022 backend/ACL, and Arch userspace-container jobs also passed. The first runs caught an unwired handler (lint failure); attaching the handler corrected it. This is a focused keyboard improvement, not full accessibility or screen-reader sign-off. Phase 05 remains open.
