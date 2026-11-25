@@ -356,3 +356,19 @@ The owner clarified that Windows 10 is the primary development and release targe
 - Subsequent documentation updates are newer than this run and require their own triggered workflow before they can be described as CI-verified.
 
 No test outcome was inferred from a planned check. Platform limitations remain unchanged: Windows Server 2022 is not a Windows 10/11 desktop test; the Arch job is a container test, not native Arch desktop verification.
+
+
+## 2026-11-25 — Phase 05 Concept/Playbook management API CI
+
+**Tested commit:** `bb4c752c62a8fc4917f01756d6d6f9de6bd671f6` on `sakai-rihito`.  
+**CI run:** [45591878049](https://github.com/Izakami0x/izakami-journal/actions/runs/45591878049) — all four jobs passed.
+
+- Ubuntu backend: Ruff passed; pytest reported **33 passed**.
+- Windows Server 2022 backend: Ruff, pytest, and the existing Windows data-directory/ACL checks passed.
+- Arch Linux userspace container: backend checks passed. This is container evidence, not native Arch desktop verification.
+- Frontend: ESLint, TypeScript, Vitest, Vite production build, npm audit, and Playwright browser smoke tests passed.
+- The new API regression suite covers server-generated UUIDs, editable Concept fields and role validation, editable Playbook fields/relationships, archived/unknown/duplicate Concept selection rules, archive/restore behavior, preserved relationships, explicit removal of an archived Concept relationship, missing IDs, empty updates, and complete relationship flags for newly created Playbooks.
+
+**Test correction history:** CI run [45591809790](https://github.com/Izakami0x/izakami-journal/actions/runs/45591809790) failed in the newly added API tests because their database fixture created tables but did not seed the baseline catalog. The fixture was corrected to invoke the idempotent catalog seed before API requests. The succeeding run above includes that correction and passed all jobs.
+
+**Known gaps:** No native Windows 10 API-specific test has been run by the owner yet. The CI Windows runner is Windows Server 2022, not Windows 10/11 desktop. The Arch job is not a native Arch desktop test. Production catalog UI, historical archived indicators, Trade references, large-collection performance, and full D-025 behavior across analytics/import-export remain unimplemented.
