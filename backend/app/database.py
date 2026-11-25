@@ -18,7 +18,7 @@ def get_data_directory() -> Path:
         root = os.environ.get("LOCALAPPDATA")
         if not root:
             raise RuntimeError("LOCALAPPDATA is required for the journal data directory")
-        path = Path(root) / "Izakami Journal"
+        path = Path(root) / "IzakamiJournal"
     else:
         root = os.environ.get("XDG_DATA_HOME")
         base = Path(root).expanduser() if root else Path.home() / ".local" / "share"
