@@ -1,0 +1,117 @@
+# UI Draft Audit — Edge Ledger
+
+**Status:** Inspected; not approved as the production implementation.  
+**Reviewed:** 2026-11-25  
+**Repository location:** `design/WebUI/`  
+**Files:** `index.html`, `app.js`, `style.css`  
+**Related visual reference:** Owner-supplied screenshot showing the 15-minute evidence section and Entry/Exit evidence arranged side by side.
+
+## 1. What was inspected
+
+The repository contains a small, self-contained HTML/CSS/JavaScript prototype:
+- `index.html`: application shell with navigation and main-content mount points.
+- `app.js`: mock data, domain-like calculations, rendering, and delegated interactions.
+- `style.css`: visual system, cards, tables, journal layout, responsive breakpoints, and light/dark themes.
+
+The draft is titled **Edge Ledger** and has five navigation areas:
+1. Dashboard
+2. Journal
+3. Reports
+4. Playbooks
+5. Settings
+
+## 2. Visual direction worth preserving
+
+- Compact desktop application layout with a persistent left navigation.
+- Bottom navigation on narrower screens.
+- Neutral light theme and graphite dark theme, with a restrained blue accent and green/red performance states.
+- Compact KPI cards, grouped panels, tables, filters, and tabbed breakdowns.
+- Journal split view: trade list at left and selected trade editor at right.
+- Clear distinction between positive, negative, warning, and neutral states.
+- Evidence/notes organized by Summary, Weekly/Daily, 4H/1H, M15, Entry, and Exit.
+- In whole-page evidence mode, Entry and Exit are already placed in a two-column layout; the CSS stacks them on narrow screens.
+
+The supplied evidence-layout screenshot reinforces this specific arrangement: M15 evidence and its note appear above the Entry and Exit sections, with Entry and Exit side by side. Preserve this arrangement at suitable desktop widths and stack it on narrow screens.
+
+## 3. Existing prototype behavior
+
+The prototype currently includes:
+- Dashboard filters for playbook, phase, status, and date range.
+- Summary cards, an equity/drawdown visualization, a calendar, adherence comparison, concept contribution, group breakdowns, and a target-test table.
+- A trade list and trade editor with price, size, fees, MAE/MFE, tags, playbook, phase, and status fields.
+- Concept checklist rendering based on the selected playbook.
+- Evidence image paste/drop, notes, and TradingView URL fields.
+- Playbook editing, concept role/input editing, and new playbook/rule controls.
+- Settings controls for selected thresholds and R-only/Currency P/L mode.
+- Light/dark theme switching.
+
+These are prototype interactions only. They do not establish that the workbook-defined feature set is complete or correct.
+
+## 4. Critical differences from the workbook
+
+The source workbook remains authoritative. The following prototype behavior must not be carried into production unchanged.
+
+### 4.1 Mock data and persistence
+- `app.js` generates 38 deterministic synthetic trades at startup.
+- Trade records, settings, playbooks, filters, notes, and pasted evidence exist only in JavaScript memory.
+- Refreshing the page loses changes.
+- There is no database, API, authentication, import, export, backup, or recovery layer.
+- Synthetic trades must be removed from the production application; the initial state must not present fabricated records as user data.
+
+### 4.2 Playbooks and concepts
+- The workbook defines 16 concept slots (C01–C16); the draft's `C` array contains 17 concepts.
+- The draft adds `Entry timeframe` and `Risk per trade (%)` as concepts. These are not workbook concept slots. Risk assumptions belong in Settings; an entry-timeframe concept is not in the supplied 16-concept library.
+- The workbook's C16 is a spare Tag slot; the draft does not preserve that slot.
+- The draft pre-populates a second playbook, `Playbook 2 – Asia Sweep Fade`. The workbook pre-populates only the reversal setup; other playbook rows are blank slots. The second strategy must not be presented as workbook data.
+- The draft's PB01 selected-concept indices omit the CHoCH concept while including the two added concepts. Rebuild playbook defaults from the exact workbook mapping, not from the prototype array.
+- The workbook has ten playbook slots. The prototype does not enforce this limit.
+
+### 4.3 Calculation mismatches
+- The Settings UI allows switching to Currency P/L, but the calculation path still derives R from price movement and displays currency as R × assumed risk.
+- Size, fees/slippage, and instrument multipliers are not used in the Currency P/L calculation.
+- The equity curve and drawdown are calculated in R, not from starting balance and cumulative net currency P/L as in the workbook.
+- The prototype's validity check is effectively limited to entry/stop/exit prices and stop direction. It does not enforce the complete workbook exclusion rules for date, symbol, direction, playbook, date-only values, and Currency-mode size.
+- A playbook with no required rules is assigned adherence 1 in `adh()`; the workbook leaves adherence blank when required-rule count is zero. This needs exact parity treatment.
+- The dashboard/report implementation is partial and does not yet reproduce all workbook KPIs, risk measures, behavior measures, daily/weekly controls, and filter exceptions.
+
+### 4.4 Settings coverage
+- The prototype omits editable instrument multiplier settings.
+- Session hours and mistake tags are displayed as static lists rather than fully configurable workbook settings.
+- It does not implement all workbook settings and their downstream effects.
+- Its symbol selector mixes a small static list with additional hard-coded options; it is not driven by the Settings instrument list.
+
+### 4.5 Evidence model
+- The workbook defines evidence hyperlink fields for Weekly/Daily, 4H/1H, M15, Entry, and Exit.
+- The prototype supports pasted/dropped images stored as in-memory data URLs, plus URL fields.
+- Embedded image storage/paste is not established as a workbook requirement. Treat the evidence screenshot layout as a presentation reference, but do not silently make persistent image-upload storage a new product capability. The implementation should first preserve workbook evidence links; any additional attachment-storage behavior requires explicit scope approval.
+
+## 5. Implementation guidance
+
+1. Preserve the draft's visual direction and information architecture where they support the workbook.
+2. Rebuild domain state and calculations from the workbook specification; do not port mock calculations as the source of truth.
+3. Remove generated sample trades and the invented PB02 seed.
+4. Restore exactly 16 concept slots and the workbook's initial role mapping.
+5. Implement all ten playbook slots without inventing strategies in blank slots.
+6. Drive settings, lists, multipliers, and sessions from persisted Settings data.
+7. Implement R-only and Currency P/L as separate, tested calculation paths.
+8. Preserve the workbook's distinction between invalid/excluded rows and warning-only rows.
+9. Reconcile each dashboard section with the formula audit, especially filter exceptions and order-sensitive equity/drawdown/streak calculations.
+10. Keep Entry and Exit evidence side by side on desktop in the whole-page evidence view, stacking responsively on narrow screens.
+11. Keep the prototype in `design/WebUI/` as a reference until a production UI is implemented and verified. Do not treat it as production application code.
+
+## 6. Verification performed
+
+| Check | Result | Notes |
+|---|---|---|
+| Repository tree inspection | PASS | Confirmed the three files under `design/WebUI/`. |
+| Source review | PASS | Read all three files. |
+| JavaScript syntax check | PASS | `node --check design/WebUI/app.js` equivalent was run against the retrieved prototype file. |
+| Browser rendering | NOT RUN | No browser-based runtime test was performed in this review. |
+| Interaction testing | NOT RUN | Controls were reviewed statically; no end-to-end behavior test was run. |
+| Workbook parity | FAIL / NOT IMPLEMENTED | The discrepancies above mean the draft is not a parity implementation. |
+
+A passing JavaScript syntax check only confirms parse validity. It does not prove the prototype runs correctly in a browser, persists data, or matches the workbook.
+
+## 7. Approval status
+
+The draft is a useful visual and interaction reference, not a signed-off production specification. Its visual structure can guide the production UI. Any behavior that conflicts with the workbook must be corrected, and any genuinely new capability must be separately approved before implementation.
