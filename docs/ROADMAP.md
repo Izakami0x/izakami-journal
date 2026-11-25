@@ -47,9 +47,9 @@
 - [x] Resolve D-022 schema-level implementation gates through D-025: symbol normalization; editable/invariant attributes; session stable IDs; mistake-tag normalization. Owner explicitly approved unbounded Concepts and Playbooks; C01–C16 and PB01–PB10 are baseline IDs, not caps.
 - [x] Resolve Q-014: owner approved all 11 backup container/recovery recommendations as D-024; `BACKUP_CONTAINER_AND_RECOVERY.md` is normative.
 - [ ] Implement and test D-024: canonical `.izj` serialization/checksum, strict validation, verified safety copies, transactional Full Restore, retention, and recovery.
-- [ ] Resolve supported OS/installer target (Q-005), spreadsheet-engine compatibility verification for the two `_xlfn` formulas, independent calculation parity tests, and signed-versus-absolute t-stat source-formula reconciliation (D-018; see `WORKBOOK_FORMULA_AUDIT.md`). Concept/Playbook lifecycle Q-016 is resolved by D-026; the owner-approved UI visual direction resolves the design-direction portion of Q-002, while final running-build visual review remains pending.
+- [x] Resolve supported OS targets (D-028): Arch Linux primary, Windows 11 supported baseline, and Windows 10 compatibility. [ ] Select installer/package format (Q-005). [ ] Complete spreadsheet-engine compatibility verification for the two `_xlfn` formulas, independent calculation parity tests, and signed-versus-absolute t-stat source-formula reconciliation (D-018; see `WORKBOOK_FORMULA_AUDIT.md`). Concept/Playbook lifecycle Q-016 is resolved by D-026; the owner-approved UI visual direction resolves the design-direction portion of Q-002, while final running-build visual review remains pending.
 - [ ] Implement and regression-test D-021 canonical trade comparison, duplicate UUID validation, conflict review, and all-or-nothing merge.
-- [ ] Begin application foundation only after Phase 00–02 exit criteria are evidenced; the physical schema is specified, while supported OS/packaging, UI approval, and independent formula verification remain open.
+- [ ] Begin application foundation only after Phase 00–02 exit criteria are evidenced; the physical schema, supported OS targets (D-028), and UI visual foundation are specified/approved, while packaging and independent formula verification remain open.
 
 ## Gate policy
 
@@ -87,3 +87,12 @@ Do not start a later phase while a dependency in an earlier phase is unresolved.
 - [x] Identify and document the D-018 absolute-threshold wording versus the transcribed Playbook verdict `AG >= 2` distinction.
 - [ ] Re-open and verify exact source formulas for Playbooks AG/AH and Dashboard J15; resolve whether the verdict's signed/absolute behavior differs from the explanatory indicator.
 - [ ] Add a negative-mean t-stat regression fixture with expected behavior taken from the verified source formula.
+
+
+### Operating-system decision (2026-11-25, D-028)
+
+- [x] Approve Arch Linux as the primary development/release target.
+- [x] Approve Windows 11 as the supported Windows baseline.
+- [x] Include Windows 10 compatibility for the owner's secondary computer, with a clear end-of-support/security warning and platform-specific compatibility testing where practical.
+- [ ] Choose installer/package format and update/distribution approach; this remains separate from OS support and is not approved yet.
+- [ ] Add Arch Linux, Windows 11, and Windows 10 environment results to `TEST_RESULTS.md` when real builds and tests exist. Do not infer cross-platform pass status from documentation approval.
