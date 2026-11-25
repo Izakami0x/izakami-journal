@@ -2,7 +2,7 @@
 
 A trading-playbook research and journaling web application derived from the supplied Excel workbook `Trading_Playbook_Case_Study_Main.xlsx`.
 
-> **Project status (2026-11-25):** Phases 00–03 are closed. Phase 04 (Settings) is in progress. The current implementation includes the React/TypeScript/Vite application shell, FastAPI local service, SQLite/SQLAlchemy persistence with an initial Alembic migration, per-user data-directory handling, Settings API, and a Settings UI. Backend/frontend CI and the current Arch-userspace and Windows Server CI jobs pass on `sakai-rihito`. This is not yet a complete trading journal: Concepts/Playbooks, trade-entry workflows, the production calculation engine, dashboard analytics, backup/import/export, release packaging, and native desktop verification remain outstanding.
+> **Project status (2026-11-25):** Phases 00–04 are closed; Phase 05 (Concepts and Playbooks) is in progress. The current implementation includes the React/TypeScript/Vite application shell, FastAPI local service, SQLite/SQLAlchemy persistence with an initial Alembic migration, per-user data-directory handling, and a Settings API/UI backed by SQLite. Settings defaults, validation, persistence, restart behavior, and migration safety have passing automated evidence. This is not yet a complete trading journal: Concepts/Playbooks, trade-entry workflows, the production calculation engine, dashboard analytics, backup/import/export, and release packaging remain outstanding.
 
 ## Source of truth
 
