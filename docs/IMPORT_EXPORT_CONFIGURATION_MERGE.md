@@ -1,7 +1,7 @@
 # Import/Merge Canonicalization — Configuration Policy
 
-**Status:** Proposal — owner approval required (Q-013, 2026-11-25). No implementation behavior is authorized by this proposal until approved.  
-**Related decisions:** D-007–D-016 (local operation and import modes), D-021 (approved trade-record canonicalization).  
+**Status:** Approved specification (D-022, 2026-11-25). Implementation and regression tests are pending; the schema-level details in section 8 must be resolved before implementation.  
+**Related decisions:** D-007–D-016 (local operation and import modes), D-021 (trade-record canonicalization), D-022 (this configuration Merge policy).  
 **Purpose:** Define how a Merge combines configuration from an encrypted .izj backup with the destination journal without silently replacing user configuration or breaking imported trade references.
 
 ## 1. Design principles
@@ -14,7 +14,7 @@
 - Any unresolved conflict or owner cancellation cancels the entire merge, with no partial writes (D-016).
 - Full restore remains whole-journal replacement after preview, explicit confirmation, and a verified safety backup. It does not use Merge reconciliation rules.
 
-## 2. Proposed configuration scope
+## 2. Approved configuration scope
 
 A normal Merge includes the configuration snapshot carried in the backup:
 - Global Settings values (including starting balance, P/L mode, assumed risk, thresholds, session hours, and other workbook-defined settings).
@@ -25,7 +25,7 @@ A normal Merge includes the configuration snapshot carried in the backup:
 
 No cloud, device synchronization, or external configuration source is involved. UI-only preferences and regenerated/derived values are not journal configuration unless explicitly included in the versioned backup schema.
 
-## 3. Proposed reconciliation rules
+## 3. Approved reconciliation rules
 
 ### 3.1 Global Settings
 
@@ -70,7 +70,7 @@ Treat each persisted setting as an independently comparable field:
 - Do not interpret absence from the import as deletion.
 - If a future list contains structured values or user-defined ordering/meaning that cannot be safely unioned, it requires a separately specified rule before implementation; do not guess.
 
-## 4. Merge preview and conflict resolution
+## 4. Approved Merge preview and conflict resolution
 
 Before any writes, show a preview with counts for:
 - Trade records to add, skip, or resolve.
@@ -82,7 +82,7 @@ For each conflict, show the entity/setting identity, field name, destination val
 
 The owner may cancel at any time. Any unresolved conflict, cancellation, validation error, or write failure cancels the entire merge. Apply all selected trade and configuration changes in one database transaction; verify rollback leaves the destination unchanged.
 
-## 5. Validation and schema compatibility
+## 5. Approved validation and schema compatibility requirements
 
 - Validate the complete backup and migrate supported older schemas to one canonical schema before comparing.
 - Reject unsupported newer schemas; never guess.
@@ -92,7 +92,7 @@ The owner may cancel at any time. Any unresolved conflict, cancellation, validat
 - Treat fixed workbook-defined IDs, slot counts, and role semantics as invariants, not conflict choices.
 - Do not partially import trades when their referenced configuration is invalid or unresolved.
 
-## 6. Full restore remains distinct
+## 6. Approved full-restore separation
 
 Full restore replaces the destination journal with the selected backup's complete supported snapshot, including settings, concepts, playbooks, multipliers, editable lists, trades, and order. It requires:
 1. Complete file validation and preview.
@@ -122,11 +122,11 @@ The detailed backup location, retention, and recovery mechanics remain a separat
 
 ## 8. Explicit unresolved details
 
-This proposal does not decide:
+The following schema-level details remain unresolved and must be specified before implementation:
 - The exact symbol normalization rule for instrument keys.
 - Whether every currently workbook-defined Settings field is editable or fixed.
 - Which concept/playbook attributes are editable versus invariant, beyond stable IDs, slot counts, and role semantics.
 - Stable IDs and normalization for any structured editable list that may be introduced.
 - Backup safety-copy location, retention, verification procedure, and recovery UX.
 
-Resolve these schema-level details during data-model and backup design before implementation. Do not fill gaps by guessing.
+These details are not revoked by D-022; they remain explicit implementation gates. Resolve them during data-model and backup design before implementation. Do not fill gaps by guessing.
