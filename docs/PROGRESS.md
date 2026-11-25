@@ -525,3 +525,8 @@ Every meaningful action must be recorded here. Entries describe observed work an
 ### Verification and limitations
 - Documentation and source-inspection work only. No application code, Alembic migration, API, frontend, or production tests were created or run.
 - The proposed schema is not yet final because Q-016 remains open. Supported OS/packaging and final UI-draft approval also remain open; formula parity work is still required before Phase 02/03 gates can close.
+
+
+### Additional source verification
+- Inspected the two _xlfn formulas directly: Dashboard M13 uses MAXIFS over the filtered included-trade net P/L range; Dashboard J14 uses MINIFS over the same range. The application must implement these semantics independently and include parity vectors; Excel compatibility is not a runtime dependency.
+- Confirmed workbook dropdown values directly from data validation: Phase = Backtest / Forward test; Status = Taken / Missed; Concept Role = Required / Any of / Tag / Veto; P/L mode = R only / Currency P/L.
