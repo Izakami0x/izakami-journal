@@ -115,3 +115,8 @@ Calculation: mean(R) / (sample standard deviation(R) / sqrt(n)). Preserve the wo
 - Playbooks: display blank when fewer than three trades or sample variance is zero.
 
 These differences are intentional compatibility requirements unless the owner later approves a change. Do not unify the two behaviors. In explanatory UI text, describe |t| ≥ 2 as a rule-of-thumb indicator only. It is not proof of a genuine edge and should not be described as proof that results are statistically distinguishable from luck. Keep the workbook's approximately 30+ trade recommendation as sample-size context, not a reliability guarantee.
+
+
+## 11. Independent reference vectors
+
+The hand-calculable fixtures and expected values are specified in [Calculation Reference Vectors](CALCULATION_REFERENCE_VECTORS.md). These are specifications, not executed tests. The Python Decimal engine must be tested against the literal expected outputs before formula parity can be claimed. The vector document also records unresolved precision, rounding, date/time, and fee-input policies that block implementation.
