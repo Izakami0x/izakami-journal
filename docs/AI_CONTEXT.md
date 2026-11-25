@@ -646,6 +646,6 @@ Do not ask the owner to repeat the same basic “does it run?” check unless a 
 
 A code-based accessibility review found that the Concept/Playbook tablist had semantic tab roles and selected-state attributes but did not implement the expected arrow-key and Home/End navigation pattern. The tab controls now use roving tab focus: only the selected tab is in the normal Tab sequence; ArrowLeft/ArrowUp and ArrowRight/ArrowDown move between the two tabs, while Home and End move to the first and last tab. Focus and selected panel state move together.
 
-A Vitest interaction test covers both arrow directions, Home/End, focus movement, selected state, and tabIndex state. Automated validation/CI for this change is pending; do not claim the test passed until a run confirms it.
+A Vitest interaction test covers both arrow directions, Home/End, focus movement, selected state, and tabIndex state. Corrected CI run 45601611778 passed all four jobs at commit 260566fd13190570f5406c8087a2553d14c570e3: backend, Windows Server 2022 backend/ACL, Arch userspace-container backend, and frontend. Frontend reported 16 Vitest tests and 4 Playwright tests passed; lint, type-check, build, and npm audit passed (0 vulnerabilities).
 
 Continue to assess the inactive tab's panel association, screen-reader behavior, contrast, focus visibility, and responsive layouts as separate acceptance checks. Phase 05 remains open.
