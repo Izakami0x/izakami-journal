@@ -93,4 +93,4 @@ The workbook specifies evidence hyperlink fields. The prototype's pasted/dropped
 
 ## 6. Remaining product and delivery decisions
 
-The core local-first architecture, stack, backup/recovery format, import/merge behavior, Decimal/date-time rules, and unbounded Concepts/Playbooks model are approved. Remaining owner decisions include supported operating systems/packaging (Q-005), final UI-draft approvals (Q-002), and lifecycle behavior for removing Concepts and Playbooks (Q-016). Chart-library selection is an implementation choice constrained to the workbook's eight existing charts; it must not introduce new metrics or data sources.
+The core local-first architecture, stack, backup/recovery format, import/merge behavior, Decimal/date-time rules, unbounded Concepts/Playbooks model, and archive-only lifecycle (D-026) are approved. Remaining owner decisions include supported operating systems/packaging (Q-005) and final UI-draft approvals (Q-002). Chart-library selection is an implementation choice constrained to the workbook's eight existing charts; it must not introduce new metrics or data sources.
