@@ -1,9 +1,9 @@
 # Backup Container and Restore Recovery Specification
 
-**Status:** Proposal Q-014 — pending owner approval  
+**Status:** Approved specification — D-024  
 **Date:** 2026-11-25  
 **Scope:** Manual `.izj` export/import, integrity validation, pre-restore safety copies, and recovery.  
-**Authority:** D-008, D-009, D-014, D-015 (superseded as to encryption), D-023, D-021, and D-022. This proposal does not change approved behavior until the owner approves it.
+**Authority:** D-008, D-009, D-014, D-015 (superseded as to encryption), D-023, D-021, and D-022. The owner approved all 11 recommendations as written on 2026-11-25; this document is the normative backup-container and restore-recovery specification.
 
 ## 1. Goals and non-goals
 
@@ -246,9 +246,9 @@ Before manual recovery:
 - Merge all-or-nothing tests remain as specified in D-021/D-022.
 - All restore/recovery tests must run on every supported OS once that scope is decided.
 
-## 12. Owner decisions requested (Q-014)
+## 12. Owner-approved decisions (D-024)
 
-Please approve or amend these recommendations:
+The owner approved all 11 recommendations below as written on 2026-11-25:
 1. **Container:** one uncompressed UTF-8 JSON document with `.izj` extension; no ZIP.
 2. **Checksum:** SHA-256 over canonicalized envelope fields excluding only the integrity object; checksum is corruption detection, not authentication.
 3. **Canonical JSON:** sorted keys, compact separators, UTF-8, no BOM, duplicate-key rejection, finite JSON values only, Decimal values as canonical strings.
@@ -261,4 +261,4 @@ Please approve or amend these recommendations:
 10. **Defensive limits:** initial 100 MiB file limit and maximum JSON nesting depth 64, subject to realistic-volume testing.
 11. **Warnings:** clearly state backups are unencrypted and readable by anyone who obtains them; require explicit Full Restore confirmation after preview and verified safety-copy creation.
 
-Until approved, these are recommendations only. Do not implement or treat them as settled policy.
+D-024 approves all recommendations in this specification. Approval establishes requirements, not implementation or test completion. Implement and verify them against the test gates in section 11.
