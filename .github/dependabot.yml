@@ -1,6 +1,7 @@
 version: 2
 updates:
   - package-ecosystem: npm
+    target-branch: sakai-rihito
     directory: "/frontend"
     schedule:
       interval: weekly
@@ -20,6 +21,7 @@ updates:
           - patch
 
   - package-ecosystem: pip
+    target-branch: sakai-rihito
     directory: "/"
     schedule:
       interval: weekly
@@ -39,6 +41,7 @@ updates:
           - patch
 
   - package-ecosystem: github-actions
+    target-branch: sakai-rihito
     directory: "/"
     schedule:
       interval: weekly
