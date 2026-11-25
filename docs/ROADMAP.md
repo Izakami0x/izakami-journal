@@ -41,7 +41,8 @@
 - [x] Resolve Q-010: D-019 approves preserving excursion formulas G23/J23 and replacing temporal labels with “Losers with MFE ≥1R” and “Winners with MAE ≥0.5R”.
 - [x] Resolve Q-011: owner approved the complete Decimal, lossless persistence, display-only ROUND_HALF_UP, fee/size validation, and separate local date/time policy as D-020 (see DECIMAL_DATE_TIME_POLICY.md).
 - [x] Complete equity/drawdown display-format audit: calculated monetary values use 2 decimals; drawdown percentages use 1 decimal; chart-only equity/percent axes use coarser presentation formats (see DECIMAL_DATE_TIME_POLICY.md and WORKBOOK_DASHBOARD_AUDIT.md).
-- [ ] Resolve remaining details: canonical field comparison, encryption library/parameters, backup verification/recovery, supported OS/installer, spreadsheet-engine compatibility verification for the two `_xlfn` formulas, independent calculation parity tests, and any newly discovered workbook ambiguities.
+- [ ] Obtain owner approval for Q-012 trade-record canonicalization proposal (`IMPORT_EXPORT_CANONICALIZATION.md`); define configuration merge semantics.
+- [ ] Resolve remaining details: encryption library/parameters, backup verification/recovery, supported OS/installer, spreadsheet-engine compatibility verification for the two `_xlfn` formulas, independent calculation parity tests, and any newly discovered workbook ambiguities.
 - [ ] Implement only after the remaining earlier-phase specification and security gates are satisfied. Formula-quirk owner dispositions are complete, but independent parity tests and the remaining architecture/security decisions still gate implementation.
 
 ## Gate policy
