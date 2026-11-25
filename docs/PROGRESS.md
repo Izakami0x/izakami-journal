@@ -2,40 +2,38 @@
 
 Every meaningful action must be recorded here. Entries describe observed work and evidence, not intended work.
 
-## 2026-11-25 — Repository access, documentation baseline, and workbook formula audit
+## 2026-11-25 — Repository access, workbook audit, and UI draft review
 
 ### Completed
-- Confirmed access to private repository `Izakami0x/izakami-journal`.
-- Verified connected GitHub permissions include admin, maintain, push, and pull.
-- Verified default branch is `main`.
-- Confirmed repository was empty at first successful inspection; no existing source code, tests, or UI assets were available to audit.
-- Opened the supplied workbook `Trading_Playbook_Case_Study_Main.xlsx`.
-- Confirmed five sheets and dimensions: Guide 40×3; Dashboard 179×13; Playbooks 18×34; Trade Log 1005×82; Settings 66×4.
-- Added README and documentation structure, including the mandatory AI operating brief, product specification, scope, roadmap, workbook mapping, calculations, validation, architecture/data model, testing, decisions, changelog, and progress log.
-- Created `design/` with `references/`, `screenshots/`, and `assets/` folders for the owner's UI draft and approved assets.
-- Performed first-pass formula transcription for Trade Log calculated columns AM–CD.
-- Inspected Playbooks formulas for required-rule count, per-playbook metrics, t-stat, and verdict behavior.
-- Inspected workbook named ranges and Settings defaults.
-- Added `docs/WORKBOOK_FORMULA_AUDIT.md` with observed formula behavior and remaining audit items.
-- Re-fetched key GitHub files after writes to confirm the documentation is present on the repository.
+- Confirmed access to private repository `Izakami0x/izakami-journal`; default branch is `main`.
+- Inspected the workbook `Trading_Playbook_Case_Study_Main.xlsx`; confirmed five sheets and dimensions: Guide 40×3; Dashboard 179×13; Playbooks 18×34; Trade Log 1005×82; Settings 66×4.
+- Added the initial documentation foundation and `design/` folder structure.
+- Performed a first-pass formula audit of Trade Log calculated columns AM–CD, Playbooks performance formulas, named ranges, and Settings defaults.
+- Added `docs/WORKBOOK_FORMULA_AUDIT.md` and aligned `CALCULATIONS_AND_FORMULAS.md` with observed formula behavior.
+- Located and inspected all files in `design/WebUI/`: `index.html`, `app.js`, and `style.css`.
+- Reviewed the owner-provided evidence-layout screenshot. It shows M15 evidence and note above Entry and Exit evidence, with Entry and Exit side by side.
+- Created `docs/UI_DRAFT_AUDIT.md` documenting the draft's visual direction, existing interactions, workbook mismatches, implementation guidance, and verification status.
+- Updated `AI_CONTEXT.md`, `PRODUCT_SPECIFICATION.md`, `ROADMAP.md`, and design documentation so future sessions know the UI draft exists and how to use it without copying its incorrect business logic.
+- Ran a JavaScript syntax check against the prototype: `node --check` passed.
 
-### Important formula observations
-- In R-only mode, fees/slippage are ignored by the workbook formula.
-- In Currency P/L mode, initial risk amount is stop distance × size × configured value/point; gross P/L is price movement × size × multiplier; fees/slippage are subtracted for net P/L.
-- The dashboard inclusion filter affects cumulative equity, drawdown, and streak calculations.
-- Playbook metrics use date-range inclusion and do not use every dashboard filter.
-- The first-pass audit records the exact distinction between invalid rows and warning-only rows.
+### UI draft findings
+- The prototype is a useful visual/interaction reference with Dashboard, Journal, Reports, Playbooks, and Settings.
+- It generates 38 synthetic trades and stores edits only in memory; it has no persistent data layer.
+- It seeds an invented second playbook and defines 17 concepts instead of the workbook's 16; two concepts are not in the workbook, and the PB01 selection does not match the source configuration.
+- The Currency P/L setting does not switch to the workbook's Currency P/L calculation; fees, size, and multipliers are not used.
+- Its validity rules, settings coverage, and dashboard/report metrics are incomplete relative to the workbook.
+- The whole-page evidence view already places Entry and Exit side by side on desktop and stacks on narrow screens. Preserve this behavior.
+- Pasted/dropped image storage is not specified by the workbook; workbook evidence fields are links. Do not add persistent image storage without owner approval.
+
+### Verification performed
+- GitHub tree inspection confirmed the three UI draft files under `design/WebUI/`.
+- Read all three source files.
+- `node --check` on `app.js`: PASS (syntax only).
+- Browser rendering and interaction tests: NOT RUN.
+- Workbook parity: NOT established; prototype has documented discrepancies.
 
 ### Not yet completed
-- Detailed Dashboard formula/filter mapping.
-- Full data-validation and conditional-formatting audit.
-- Inspection of the owner's existing UI draft.
-- Architecture approval.
-- Application scaffolding or implementation.
-- Calculation parity or application tests.
-
-### Evidence
-- Repository metadata and contents endpoint confirmed private repository, default branch `main`, and initially empty tree.
-- Workbook opened with openpyxl; source file was not modified.
-- GitHub fetch confirmed README, AI_CONTEXT, ROADMAP, PROGRESS, and design README are readable after commit.
-- No application build or test suite exists yet.
+- Formula-by-formula Dashboard filter and metric audit.
+- Full data validation list and conditional formatting audit.
+- Architecture proposal and owner approval of persistence/user-access/deployment assumptions.
+- Production application implementation, database, API, automated tests, or browser tests.
