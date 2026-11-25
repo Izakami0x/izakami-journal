@@ -951,3 +951,28 @@ Phase 04 remains in progress. Keep native development validation distinct from p
 - Owner approved the source-faithful correction to D-031: seed all 16 Concepts and PB01 only; do not seed PB02–PB10 as empty or invented Playbooks.
 - Updated `DECISIONS.md`, `WORKBOOK_MAPPING.md`, `PRODUCT_SPECIFICATION.md`, `DATABASE_SCHEMA.md`, and `ROADMAP.md` on `sakai-rihito`.
 - Phase 05 source-data audit gate is now satisfied. Application implementation is the next task; no Phase 05 application code has yet been implemented or tested.
+
+
+## 2026-11-25 — Phase 05 schema, seed, and read API implementation
+
+### Implemented
+- Added Alembic revision `0002_concepts_playbooks` after `0001_settings`; it creates `concept`, `playbook`, and `playbook_concept` tables without recreating or resetting Settings tables.
+- Added SQLAlchemy models for Concepts, Playbooks, and selected Concept relationships, including stable IDs, editable fields, display order, and archive flags.
+- Added an idempotent startup seed for all 16 verified Concepts and PB01 only. PB01 stores all 16 selection flags, including explicit false values for C10 and C16, so an owner's later unselection is not overwritten by startup.
+- Preserved the PB01 written-rule/checkbox inconsistency exactly as documented in `PHASE_05_SEED_MANIFEST.md`.
+- Added read-only `GET /api/concepts` and `GET /api/playbooks` endpoints.
+- Added backend tests for the source baseline, PB01 relationships, no PB02–PB10 records, idempotent initialization, preserving owner edits, and no Trade table/records introduced by this phase.
+
+### Verification
+- CI run [45587377125](https://github.com/Izakami0x/izakami-journal/actions/runs/45587377125) passed all four jobs: Ubuntu backend, Windows Server backend/data-path checks, Arch userspace container backend, and frontend lint/type/unit/build/audit/Playwright checks.
+- Tested commit: `52d2ae5391970bbdf0e8f714d32173b24c8b894a`.
+- Fetch-back review confirmed the migration, models, seed module, tests, and API changes on `sakai-rihito`.
+
+### Remaining Phase 05 work
+- Concept and Playbook create/edit endpoints and validation.
+- Archive-only actions and archived-entity handling under D-026.
+- Production Concept/Playbook management UI.
+- Dynamic selection/reference behavior for the future Trade journal.
+- Large-collection, API, persistence, and browser regression tests.
+
+Phase 05 remains in progress. Performance outputs remain assigned to Phase 07.
