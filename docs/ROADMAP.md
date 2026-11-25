@@ -234,3 +234,9 @@ This is Ubuntu 24.04 CI evidence. Arch Linux, Windows 11, and Windows 10 data-di
 **Platform limitations:** GitHub's `windows-2022` runner is Windows Server 2022, not Windows 11 or Windows 10 desktop. The Arch job runs the Arch userspace in a container, not on a native Arch installation. Native Arch Linux, Windows 11, and Windows 10 desktop/runtime verification remain pending. The tests do not verify packaged archives or launchers; those remain release-packaging work.
 
 Phase 04 remains in progress. Do not mark D-028 platform support as fully verified from these CI results alone.
+
+## Native Windows development validation — 2026-11-25
+
+A user-run PowerShell validation completed on a native Windows desktop checkout: backend Ruff and pytest (**18 passed, 1 POSIX-only skip**), frontend npm install/audit/lint/type-check/unit tests (**7 passed**)/production build, and local FastAPI smoke tests. Both `/api/health` and `/` returned HTTP 200; PowerShell socket inspection showed the service listening on `127.0.0.1:8000`.
+
+The reported local toolchain was Python 3.15.2, Node.js 26.13.1, and npm 11.20.0. These exceed the CI baseline versions. The Windows edition/build was not recorded. This evidence verifies the reported development workflow on that machine only; it does not verify a packaged Windows release, launchers, Playwright E2E, or Windows 11/10 compatibility as separate OS targets. Phase 04 remains in progress.
