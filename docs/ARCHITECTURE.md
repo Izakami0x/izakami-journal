@@ -142,8 +142,8 @@ The import pipeline parses and validates the complete file before opening a writ
 - Same UUID and canonical equivalent content: skip as already present.
 - Same UUID and different canonical content: show a side-by-side field-level comparison and require an explicit choice of destination or imported version.
 - Cancel at any unresolved conflict: cancel the entire merge, with no partial writes. The owner explicitly approved this behavior.
-- Multiple entries with the same UUID inside one import: proposed handling is to reject the file as ambiguous unless all entries are canonically equivalent, in which case collapse to one and report it. This exact malformed-file policy remains to be finalized.
-- The proposed field-by-field trade comparison and normalization rules are documented in `IMPORT_EXPORT_CANONICALIZATION.md` (Q-012); they are not approved yet. The proposal excludes derived metrics, validation messages, export timestamps, and regenerated metadata, and defines Decimal/date/null/text/status/relationship normalization.
+- Multiple entries with the same UUID inside one import: if all occurrences have canonically equivalent trade content, collapse them to one staged record and report the duplicate count; if any occurrence differs, reject the entire import before destination writes (D-021).
+- The approved field-by-field trade comparison and normalization rules are defined in `IMPORT_EXPORT_CANONICALIZATION.md` (D-021). Compare all persisted user-authored trade fields and stable references; exclude derived metrics, validation messages, export timestamps, and regenerated metadata; apply the documented Decimal/date/null/text/status/relationship normalization and deterministic ordering.
 - Configuration merge semantics for settings, concepts, playbooks, multipliers, and editable lists remain separate and unresolved; do not silently replace destination configuration during Merge.
 - Full restore is replacement, not merge. Preview counts and destination impact; require deliberate confirmation; make a verified safety backup first.
 
@@ -162,8 +162,8 @@ Package the frontend as static assets and run the Python service locally. Provid
 
 1. Confirm supported operating system(s) and packaging expectations. Owner is undecided; do not assume Windows, Linux, or cross-platform support until clarified.
 2. Finalize the encryption library, parameters, backup container encoding, password UX, and recovery warnings through technical review.
-3. Obtain owner approval for trade-record canonicalization proposal Q-012 in `IMPORT_EXPORT_CANONICALIZATION.md`; separately define configuration merge semantics.
-4. Finalize malformed duplicate-UUID behavior under Q-012 (equivalent duplicates collapse; conflicting duplicates are proposed to reject the entire import).
+3. Define configuration merge semantics for settings, concepts, playbooks, multipliers, and editable lists; trade-record canonicalization Q-012 is resolved by D-021.
+4. Implement and test the approved duplicate-UUID behavior: equivalent duplicates collapse and are reported; conflicting duplicates reject the entire import before writes.
 5. Specify and test safety-backup storage, verification, retention, and recovery.
 6. Date/time and decimal/rounding specifications are approved in D-020; finish independent calculation parity tests, verify the two MAXIFS/MINIFS compatibility cases at the application-semantics level, and select a charting library constrained to workbook outputs.
 7. Initial journal state: approved clean/empty journal. Do not automatically migrate workbook sample rows or existing trade records.
@@ -174,5 +174,6 @@ Package the frontend as static assets and run the Python service locally. Provid
 - Approved local protection baseline: OS full-disk/device encryption for the local database. SQLite is not represented as encrypted by default.
 - Approved portable backup direction: versioned .izj file with password-based authenticated encryption and integrity validation. Concrete cryptographic implementation remains subject to technical review.
 - Approved merge cancellation: if any conflict remains unresolved, cancel the entire merge with no partial writes.
+- Approved trade-record canonicalization (D-021): `IMPORT_EXPORT_CANONICALIZATION.md` defines included/excluded fields, normalization, trade ordering, duplicate UUID handling, and required regression tests.
 - Approved initial state: a clean, empty journal. Do not migrate workbook sample/partial rows automatically.
 - Supported OS and installer/packaging target: undecided.
