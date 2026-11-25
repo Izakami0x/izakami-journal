@@ -1,0 +1,98 @@
+# Local API Contracts
+
+**Status:** Implemented contract for Settings and Phase 05 Concept/Playbook catalog APIs.  
+**Date:** 2026-11-25  
+**Authority:** Product requirements and approved decisions D-025, D-026, and D-031.  
+**Runtime:** FastAPI, same-origin local service, loopback-only.
+
+This document records the API behavior implemented in `backend/app/main.py` and `backend/app/catalog.py`. It is not a promise that the corresponding management UI or Trade workflows are complete.
+
+## General behavior
+
+- JSON request/response bodies.
+- The backend is authoritative for validation, identity generation, ordering, persistence, and archive state.
+- Unknown request fields are rejected by the Pydantic input models.
+- Validation failures return HTTP 422; missing Concept/Playbook IDs return HTTP 404.
+- New Concepts and Playbooks receive server-generated UUIDs. Clients cannot choose or mutate an entity ID.
+- Baseline IDs C01–C16 and PB01 remain stable. PB02–PB10 are not seeded because the workbook leaves their definitions blank.
+- There is no fixed Concept or Playbook count limit.
+- There is no permanent-delete endpoint.
+
+## Concepts
+
+### `GET /api/concepts`
+
+Returns all Concepts, including archived records. Each item contains:
+
+- `id`, `name`, `role`, `display_order`, `is_archived`.
+
+The caller must use `is_archived` to distinguish active entries from archived historical references. New selection controls should offer active Concepts by default.
+
+### `POST /api/concepts`
+
+Creates a Concept. Request:
+
+```json
+{
+  "name": "Concept label",
+  "role": "REQUIRED"
+}
+```
+
+Allowed roles are `REQUIRED`, `ANY_OF`, `TAG`, and `VETO`. The name is trimmed and must not be empty. The server assigns a UUID, appends display order after the current maximum, and initializes the Concept as active. Returns HTTP 201 and the created record.
+
+### `PATCH /api/concepts/{concept_id}`
+
+Partially updates `name` and/or `role`. At least one field is required. A supplied name must not be empty; a supplied role must use the supported vocabulary. The ID and display order are not mutable through this endpoint. Archived Concepts may be edited; their identity and references remain unchanged.
+
+### `POST /api/concepts/{concept_id}/archive` and `POST /api/concepts/{concept_id}/restore`
+
+Set the archive flag to true or false. These actions do not delete the Concept or alter any Playbook–Concept relationship. Restoring makes it available for new selections again. Both return the updated Concept record.
+
+## Playbooks
+
+### `GET /api/playbooks`
+
+Returns all Playbooks, including archived records. Each item contains the authored fields, `display_order`, `is_archived`, and `selected_concept_ids`. The selected IDs include existing selected relationships even when their Concept is archived; this is necessary to preserve historical configuration and permit an explicit removal through a later edit.
+
+### `POST /api/playbooks`
+
+Creates a Playbook. Required request field: non-empty `name`. Optional authored text fields default to empty strings:
+
+- `thesis`
+- `instruments_timeframes`
+- `entry_trigger`
+- `stop_loss_rule`
+- `target_exit_rule`
+- `written_rules`
+- `invalidation`
+
+`selected_concept_ids` defaults to an empty list. IDs must be unique and refer to existing, active Concepts. Archived or unknown Concepts are rejected. The server assigns a UUID, appends display order, initializes the Playbook as active, and stores explicit selected/unselected flags for the Concepts that exist at creation time. Returns HTTP 201.
+
+### `PATCH /api/playbooks/{playbook_id}`
+
+Partially updates authored text fields and/or `selected_concept_ids`. At least one field is required. A supplied name must not be empty; supplied text fields cannot be null. If `selected_concept_ids` is omitted, existing relationships are unchanged.
+
+When the relationship list is supplied:
+- Duplicate IDs and unknown IDs are rejected.
+- Active Concepts may be selected.
+- An archived Concept may remain selected only if it was already selected by this same Playbook before the update. This permits unrelated edits without breaking the historical relationship.
+- An archived Concept cannot be newly selected. The owner may remove an existing archived relationship explicitly by omitting its ID from the submitted selection list.
+- Relationship flags are rewritten atomically with the Playbook edit; false selections are retained as explicit false rows for the current Concept collection.
+
+### `POST /api/playbooks/{playbook_id}/archive` and `POST /api/playbooks/{playbook_id}/restore`
+
+Set the archive flag to true or false. These actions preserve the Playbook, all Concept relationships, and its stable ID. Archived Playbooks remain readable for historical references but must be excluded from new Trade Playbook selections by default.
+
+## Archive semantics and future Trade integration
+
+D-026 requires archive-only removal:
+
+- Archived Concepts and Playbooks remain in storage and retain stable identity.
+- Existing Playbook–Concept relationships remain intact when either entity is archived.
+- Archived Concepts remain part of historical Playbook calculations unless the owner explicitly removes the relationship by editing the Playbook.
+- Archived Playbooks and Concepts remain available for historical display with an archived indicator.
+- No hard-delete endpoint is provided.
+- Future Trade selection APIs/UI must exclude archived entities by default while allowing historical records to resolve and display them.
+
+Trade creation, Trade references, calculations, historical UI indicators, and the production Concept/Playbook management UI are not implemented by this API milestone.
