@@ -54,8 +54,10 @@ Create small, hand-verifiable datasets covering:
 - MAE/MFE warnings.
 - Missing time and phase.
 - Consecutive wins/losses and breakeven resets.
-- Multiple dates and weeks.
-- Dashboard filter exceptions.
+- Multiple dates and weeks, including daily win rate by aggregated daily net P/L.
+- Dashboard filter exceptions and filtered MAXIFS/MINIFS-equivalent largest-win/loss calculations.
+- Session classification at each configured local-hour boundary.
+- Recovery factor using the positive maximum-drawdown magnitude.
 - Zero gross loss, zero trades, and zero drawdown edge cases.
 
 ## 4. UI and accessibility checks
