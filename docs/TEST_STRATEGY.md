@@ -103,3 +103,8 @@ Use [CALCULATION_REFERENCE_VECTORS.md](CALCULATION_REFERENCE_VECTORS.md) as the 
 ## 8. Decimal and date/time policy test gate
 
 Use [DECIMAL_DATE_TIME_POLICY.md](DECIMAL_DATE_TIME_POLICY.md) as the approved D-020 specification. Add its boundary cases to Python API/domain tests and import/export round-trip tests: exact extra-precision retention, display-only ROUND_HALF_UP, zero/negative fee boundary, Currency/R-only size boundary, strict date boundary and date-with-time rejection, entry-time boundaries, session-hour boundaries, and date/time round-trip without shifting. These tests are required before policy compliance can be claimed.
+
+
+## 9. Equity and drawdown display regression gate
+
+Preserve the source workbook's separate display formats without rounding internal Decimal values: Trade Log equity/peak/monetary drawdown and Dashboard monetary equity/drawdown values display to 2 decimals; Trade Log and Dashboard drawdown percentages display to 1 decimal. The equity chart feed/axis displays whole numbers, and the drawdown chart axis displays whole percentages (the drawdown feed itself displays 1 decimal). Tests must prove display formatting does not mutate stored values or alter subsequent calculations. See `DECIMAL_DATE_TIME_POLICY.md` and `WORKBOOK_DASHBOARD_AUDIT.md`.
