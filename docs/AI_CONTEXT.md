@@ -587,3 +587,16 @@ A narrow-viewport Playwright test was added for the catalog workspace at 390px: 
 The corrected CI run [45594897172](https://github.com/Izakami0x/izakami-journal/actions/runs/45594897172) passed all four jobs at commit `ee2a8fbc5924f6b6aba3687f562d4ec7a4cfc506`: backend Ruff + pytest (35 passed), frontend Vitest (11 passed), Playwright (4 passed), lint/typecheck/build/npm audit, Windows Server 2022 backend/ACL, and Arch userspace-container backend. The Arch job is not native desktop verification; the Windows runner is not Windows 10/11 desktop verification.
 
 This is smoke coverage, not a full screen-reader audit or final visual sign-off. Keep the final responsive/accessibility review and large-collection usability/performance tests open. Do not mark Phase 05 complete from these checks.
+
+
+## 37. Phase 05 large-collection regression coverage — 2026-11-25
+
+D-025 requires unbounded Concept/Playbook collections and no product-level maximum. Regression coverage now exceeds the workbook baseline:
+
+- Backend tests add 150 UUID Concepts and 150 UUID Playbooks to the 16-Concept/PB01 baseline, then verify GET and complete reorder for 166 Concepts and 151 Playbooks.
+- A backend test verifies a newly created UUID Concept can be selected by a newly created Playbook.
+- Frontend test renders and searches a 150-Concept library and confirms a late-list result is reachable without truncation.
+
+CI run [45595826018](https://github.com/Izakami0x/izakami-journal/actions/runs/45595826018) passed all four jobs at commit `8744c77cab28481a41ee8b23349f12a06351ae2f`: backend Ruff + pytest (37 passed), frontend Vitest (12 passed), Playwright (4 passed), lint/typecheck/build/npm audit, Windows Server 2022 backend/ACL, and Arch userspace-container backend.
+
+This is regression evidence at finite tested sizes, not a product cap, scalability guarantee, or performance benchmark. Do not claim infinite scale or measured performance. Still pending: profiling at larger representative volumes, eliminating fixed-count assumptions in downstream Trade/analytics/dashboard/import-export code, and implementing those workflows. Continue to respect D-025 and D-026.
