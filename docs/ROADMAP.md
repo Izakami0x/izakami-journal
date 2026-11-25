@@ -100,5 +100,5 @@ Do not start a later phase while a dependency in an earlier phase is unresolved.
 - [x] Include Windows 10 compatibility for the owner's secondary computer, with a clear end-of-support/security warning and platform-specific compatibility testing where practical.
 - [x] Approve portable no-installer distribution and no desktop wrapper (D-029).
 - [x] Define per-OS archive formats, bundled Python runtimes, and manual update/distribution policy (D-030).
-- [ ] Build and test release artifacts, launch scripts, database migration safety, and manual update/rollback behavior on Arch Linux, Windows 11, and Windows 10.
+- [ ] Build and test release artifacts, launch scripts, database migration safety, and manual update behavior on Arch Linux, Windows 11, and Windows 10.
 - [ ] Add Arch Linux, Windows 11, and Windows 10 environment results to `TEST_RESULTS.md` when real builds and tests exist. Do not infer cross-platform pass status from documentation approval.
