@@ -87,6 +87,16 @@ describe("PlaybooksPage", () => {
   });
 
   it("keeps theme text, accent, and focus tokens above WCAG contrast thresholds", () => {
+    expect(stylesheet).toContain(
+      "button:focus-visible, a:focus-visible { outline: 2px solid var(--focus-ring);",
+    );
+    expect(stylesheet).toContain(
+      ".settings-field input:focus, .settings-field select:focus { outline: 2px solid var(--focus-ring);",
+    );
+    expect(stylesheet).toContain(
+      ".catalog-field input:focus, .catalog-field select:focus, .catalog-field textarea:focus, .catalog-search input:focus { outline: 2px solid var(--focus-ring);",
+    );
+
     const themes = [
       { selector: ":root", backgrounds: ["#ffffff", "#f4f5f6"] },
       { selector: ".theme-dark", backgrounds: ["#22262b"] },
