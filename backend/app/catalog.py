@@ -54,10 +54,16 @@ BASELINE_PLAYBOOK = {
     "invalidation": "Consolidating market",
     "display_order": 1,
 }
-BASELINE_PLAYBOOK_CONCEPT_IDS = (
-    "C01", "C02", "C03", "C04", "C05", "C06", "C07", "C08", "C09",
-    "C11", "C12", "C13", "C14", "C15",
-)
+BASELINE_PLAYBOOK_SELECTIONS = {
+    **{f"C{number:02d}": True for number in range(1, 10)},
+    "C10": False,
+    "C11": True,
+    "C12": True,
+    "C13": True,
+    "C14": True,
+    "C15": True,
+    "C16": False,
+}
 
 
 def ensure_catalog_defaults(db: Session) -> None:
@@ -82,13 +88,13 @@ def ensure_catalog_defaults(db: Session) -> None:
             updated_at=now,
         ))
     db.flush()
-    for concept_id in BASELINE_PLAYBOOK_CONCEPT_IDS:
+    for concept_id, selected in BASELINE_PLAYBOOK_SELECTIONS.items():
         relation = db.get(PlaybookConcept, ("PB01", concept_id))
         if relation is None:
             db.add(PlaybookConcept(
                 playbook_id="PB01",
                 concept_id=concept_id,
-                selected=True,
+                selected=selected,
             ))
     db.commit()
 
