@@ -2,7 +2,7 @@
 
 **Source:** `Trading_Playbook_Case_Study_Main.xlsx`  
 **Audit date:** 2026-11-25  
-**Status:** First-pass formula transcription from the Trade Log calculated columns and Playbooks output formulas. Dashboard formula-by-formula mapping remains outstanding.
+**Status:** Trade Log and Playbooks formulas transcribed; Dashboard formula/filter/validation/conditional-formatting structural audit completed. Independent calculation parity tests and owner disposition of quirks remain outstanding.
 
 This document records what the workbook formulas actually do. Where formulas contradict a simplified label or prior summary, the formula is authoritative until the owner approves a change.
 
@@ -103,12 +103,17 @@ Named ranges include:
 
 The complete defined-name list is available in the source workbook. This summary is not a replacement for checking exact range references when implementing.
 
-## 4. Remaining audit work
+## 4. Dashboard audit reference
 
-- [ ] Transcribe exact formulas for every Dashboard KPI and table.
-- [ ] Map which Dashboard areas use BN, BM, tl_indate, or all valid rows.
-- [ ] Capture every data validation list and source range.
-- [ ] Capture all conditional formatting thresholds and warning colors.
-- [ ] Audit Playbooks column formulas and labels in full.
-- [ ] Create formula reference fixtures and independently verify each output.
-- [ ] Resolve formula quirks with the owner before changing behavior.
+The complete Dashboard formula-family, filter population, validation, chart, and conditional-formatting audit is in `WORKBOOK_DASHBOARD_AUDIT.md`. It records all 933 Dashboard formulas by section and row family, all 13 exposed validation groups across the workbook, all 41 exposed conditional-formatting ranges, and eight charts.
+
+## 5. Remaining audit and verification work
+
+- [x] Transcribe Dashboard KPI/table formula families and section row ranges.
+- [x] Map which Dashboard areas use BN (`tl_inc`) versus BM (`tl_indate`).
+- [x] Capture exposed data-validation lists and ranges.
+- [x] Capture exposed conditional-formatting ranges and semantic states.
+- [x] Inventory Dashboard charts and their data ranges.
+- [ ] Independently verify formulas and edge cases using test vectors; source workbook formulas were not recalculated in this audit.
+- [ ] Resolve formula/wording quirks with the owner before changing behavior.
+- [ ] Complete exact date/time, decimal precision, and rounding specifications.
