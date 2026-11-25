@@ -201,3 +201,14 @@ D-024 is approved, but do not claim implementation compliance until the tests ar
 - Verify foreign-key enforcement is enabled on every connection and that malformed/dangling references reject the complete staged import before writes.
 - Verify the app starts with no trade records and does not import workbook sample/partial rows.
 - Archive lifecycle (D-026): archiving preserves entity IDs, trade-presence records, Playbook–Concept relationships, and historical analytics; it must not cascade-delete or rewrite references. Archived Concepts are excluded from new Trade and Playbook selections by default; archived Playbooks are excluded from new Trade Playbook selections. Historical views retain the references and show an archived indicator. Archived Concepts continue to affect historical Playbook adherence until the relationship is explicitly edited. No permanent-delete operation is exposed. Test archive persistence/reload, selection filtering, historical display, analytics continuity, and foreign-key integrity.
+
+
+## 16. Cross-platform verification gate (D-028)
+
+Treat operating-system support as three separate verification targets:
+
+- **Arch Linux (primary):** verify clean setup, Python/FastAPI runtime, frontend production assets, loopback-only binding, user-private data directory, SQLite persistence/migrations, launch/runbook, `.izj` export/import, and pre-restore recovery behavior.
+- **Windows 11:** verify the same workflows on a clean supported Windows 11 environment, including path handling, file permissions, process startup/shutdown, browser launch, and backup/restore.
+- **Windows 10 compatibility:** verify the same core workflows where practical and record exact Windows 10 edition/build and any limitations. User-facing documentation must state that Windows 10 reached end of support on 2025-10-14 and compatibility is not a security endorsement.
+
+Record each environment, OS version/build, Python/runtime versions, commit SHA, commands/scenarios, actual outcomes, and limitations independently in `TEST_RESULTS.md`. A pass on one OS does not imply a pass on another. Until each environment is actually tested, its status is Not Run/Not Verified. Installer/package-format tests remain pending until that format is separately selected.
