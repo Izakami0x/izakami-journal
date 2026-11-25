@@ -29,7 +29,7 @@
 - [x] Review the supplied evidence-layout reference and record Entry/Exit side-by-side requirement.
 - [x] Run a JavaScript syntax check on the prototype.
 - [x] Complete Dashboard formula/filter mapping and exposed validation-list/conditional-formatting/chart inventory (see `WORKBOOK_DASHBOARD_AUDIT.md`).
-- [x] Resolve t-stat display and explanatory wording policy (D-018); remaining formula quirks and independent calculation reference test vectors are still open.
+- [x] Resolve t-stat display and explanatory wording policy (D-018); the remaining calculation gate is execution of independent reference vectors and the separate spreadsheet-engine compatibility check.
 - [x] Record owner's preference for private local-first operation (no hosted account/cloud sync by default).
 - [x] Confirm application access is restricted to the main computer (loopback-only; no LAN access).
 - [x] Confirm manual export/import is required for owner-controlled transfer and restoration on other devices; no automatic synchronization.
@@ -67,7 +67,8 @@ Do not start a later phase while a dependency in an earlier phase is unresolved.
 
 ### 2026-11-25 data-model progress
 
-- [x] Replaced the conceptual-only database sketch with a proposed relational SQLite schema in `DATABASE_SCHEMA.md`, aligned with D-013 and D-017 through D-025.
+- [x] Replaced the conceptual-only database sketch with a relational SQLite schema specification in `DATABASE_SCHEMA.md`, aligned with D-013 and D-017 through D-026.
 - [x] Documented immutable identities, unbounded Concepts/Playbooks, explicit trade order, Decimal TEXT storage, dynamic concept presence, evidence links, import/merge invariants, and current-configuration recalculation semantics.
-- [x] Obtain owner approval for Q-016 Concept/Playbook archive behavior (D-026); implement the `is_archived` lifecycle and regression tests before marking the feature complete.
+- [x] Obtain owner approval for Q-016 Concept/Playbook archive behavior (D-026).
+- [ ] Implement the `is_archived` lifecycle and regression tests before marking the feature complete.
 - [ ] Complete Phase 00–02 gates before creating the application foundation.
