@@ -13,6 +13,7 @@ from sqlalchemy.orm import Session
 from .catalog import (
     ConceptCreate,
     ConceptUpdate,
+    EntityOrderInput,
     PlaybookCreate,
     PlaybookUpdate,
     create_concept,
@@ -20,6 +21,8 @@ from .catalog import (
     ensure_catalog_defaults,
     read_concepts,
     read_playbooks,
+    reorder_concepts,
+    reorder_playbooks,
     set_concept_archived,
     set_playbook_archived,
     update_concept,
@@ -77,6 +80,11 @@ def get_concepts(db: Session = Depends(get_db)) -> list[dict]:
     return read_concepts(db)
 
 
+@app.put("/api/concepts/order", tags=["concepts"])
+def put_concept_order(payload: EntityOrderInput, db: Session = Depends(get_db)) -> list[dict]:
+    return _catalog_response(lambda: reorder_concepts(db, payload.ordered_ids))
+
+
 @app.post("/api/concepts", status_code=201, tags=["concepts"])
 def post_concept(payload: ConceptCreate, db: Session = Depends(get_db)) -> dict:
     return _catalog_response(lambda: create_concept(db, payload))
@@ -102,6 +110,11 @@ def restore_concept(concept_id: str, db: Session = Depends(get_db)) -> dict:
 @app.get("/api/playbooks", tags=["playbooks"])
 def get_playbooks(db: Session = Depends(get_db)) -> list[dict]:
     return read_playbooks(db)
+
+
+@app.put("/api/playbooks/order", tags=["playbooks"])
+def put_playbook_order(payload: EntityOrderInput, db: Session = Depends(get_db)) -> list[dict]:
+    return _catalog_response(lambda: reorder_playbooks(db, payload.ordered_ids))
 
 
 @app.post("/api/playbooks", status_code=201, tags=["playbooks"])
