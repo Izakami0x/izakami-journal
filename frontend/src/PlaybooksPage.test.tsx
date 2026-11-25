@@ -69,7 +69,10 @@ describe("PlaybooksPage", () => {
     expect(await screen.findByRole("heading", { name: "All concepts" })).toBeTruthy();
     expect(screen.getByText("Concept One")).toBeTruthy();
     expect(screen.getByText("Archived Concept")).toBeTruthy();
-    expect(screen.getByRole("tab", { name: /CONCEPT LIBRARY/ })).toHaveAttribute("aria-selected", "true");
+    const conceptTab = screen.getByRole("tab", { name: /CONCEPT LIBRARY/ });
+    expect(conceptTab).toHaveAttribute("aria-selected", "true");
+    expect(conceptTab).toHaveAttribute("aria-controls", "concept-library-panel");
+    expect(screen.getByRole("tabpanel")).toHaveAttribute("id", "concept-library-panel");
     expect(screen.getByRole("tab", { name: /PLAYBOOK LIBRARY/ })).toBeTruthy();
   });
 
