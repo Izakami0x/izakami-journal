@@ -232,3 +232,21 @@ Every meaningful action must be recorded here. Entries describe observed work an
 
 ### Next work
 - Continue the remaining formula-quirk and date/time/decimal policy audit, then close the calculation implementation gate before creating the production domain engine.
+
+
+## 2026-11-25 — Dashboard excursion-order wording issue identified
+
+### Audit finding
+- Rechecked Dashboard formulas G23 and J23 against their labels and explanatory text.
+- G23 measures losing trades with recorded MFE whose MFE reached at least 1R; it cannot establish that the favorable excursion happened before the stop/exit.
+- J23 measures winning trades with recorded MAE whose MAE reached at least 0.5R; it cannot establish that the adverse excursion happened before the target/exit.
+- The current labels use “first,” and the stop-quality narrative says “before reversing,” but the workbook stores only MAE/MFE extrema, not event sequence.
+
+### Documentation
+- Added open question Q-010 to `DECISIONS.md`.
+- Updated `WORKBOOK_DASHBOARD_AUDIT.md`, `CALCULATION_REFERENCE_VECTORS.md`, `AI_CONTEXT.md`, and `ROADMAP.md` to record the exact limitation.
+- Recommended owner disposition: preserve the numeric formulas and use neutral labels (“Losers with MFE ≥1R” and “Winners with MAE ≥0.5R”), removing unsupported temporal wording.
+
+### Status
+- No formula or UI behavior changed. Owner approval is required before changing the wording.
+- No application tests were run; this was a read-only source formula audit.
