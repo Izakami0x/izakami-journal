@@ -438,3 +438,20 @@ No test outcome was inferred from a planned check. Platform limitations remain u
 **Test correction history:** CI run [45596546468](https://github.com/Izakami0x/izakami-journal/actions/runs/45596546468) failed TypeScript because a test mock referenced a Playbook type that was not imported into the test module. The mock was narrowed to the request field it actually asserts; the succeeding run above passed all jobs.
 
 **Known gaps:** This is component/browser test coverage, not final manual UI sign-off or a full screen-reader audit. Trade workflows and historical Trade references remain pending.
+
+
+## 2026-11-25 — Phase 05 active-only catalog read filters CI
+
+**Tested commit:** `5051f98eb9a6ded2aba2c4a87d116d03c6d29e30` on `sakai-rihito`.  
+**CI run:** [45597305673](https://github.com/Izakami0x/izakami-journal/actions/runs/45597305673) — all four jobs passed.
+
+- Ubuntu backend: Ruff passed; pytest reported **38 passed**.
+- Windows Server 2022 backend/ACL job passed.
+- Arch Linux userspace-container backend job passed; this is not native Arch desktop verification.
+- Frontend: ESLint, TypeScript, Vitest (**15 passed**), Vite build, npm audit, and Playwright (**4 passed**) passed.
+- Added `GET /api/concepts?active_only=true` and `GET /api/playbooks?active_only=true`. Default reads still include archived entities for management/history; active-only reads omit archived entities.
+- Added a backend regression proving archive state is reflected correctly in both default and active-only reads.
+
+**Test correction history:** Run [45597194259](https://github.com/Izakami0x/izakami-journal/actions/runs/45597194259) failed Ruff due to a 101-character test function signature. The signature was wrapped; the succeeding run above passed.
+
+**Known gaps:** Active-only filters are ready for future Trade selectors, but Trade APIs/forms and historical Trade-reference behavior have not been implemented.
