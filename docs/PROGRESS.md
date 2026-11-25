@@ -632,3 +632,11 @@ Every meaningful action must be recorded here. Entries describe observed work an
 - Production calculation parity tests: NOT RUN; no production calculation engine or test harness exists.
 - Excel/LibreOffice recalculation compatibility for the two `_xlfn.MAXIFS/MINIFS` formulas: NOT RUN.
 - Original workbook was not modified or recalculated.
+
+
+### Additional target-test vector correction (2026-11-25)
+- Re-opened Dashboard target-test formulas (2R row 31): the workbook counts included trades with logged MFE as the denominator, calculates the reach rate at the selected threshold, then computes `P × T − (1 − P) × 1R`.
+- The V-EX-03 input values 2.4R, 1.2R, 2.1R, and 0.5R produce 2/4 reaches at 2R, not 3/4. Corrected the expected probability from 0.75 to 0.5 and expected estimate from 1.25R to 0.5R; retained the original fixture inputs.
+- Corrected V-PL-09 wording to say monetary P/L scales with assumed risk in R-only mode, avoiding confusion with the distinct Currency P/L mode.
+- Updated `WORKBOOK_FORMULA_AUDIT.md`, `CALCULATION_REFERENCE_VECTORS.md`, and `TEST_RESULTS.md`.
+- Independent arithmetic QA was rerun for the corrected target calculation. This remains reference-vector arithmetic review, not production calculation parity.
