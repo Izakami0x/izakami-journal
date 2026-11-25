@@ -10,11 +10,12 @@ A trading-playbook research and journaling web application derived from the supp
 - [Product Specification](docs/PRODUCT_SPECIFICATION.md) — workbook-derived functional requirements.
 - [Scope and Constraints](docs/SCOPE_AND_CONSTRAINTS.md) — strict feature boundaries and non-goals.
 - [Roadmap](docs/ROADMAP.md) — phase gates and completion criteria.
-- [Database Schema](docs/DATABASE_SCHEMA.md) — proposed physical SQLite data model and remaining lifecycle approval.
+- [Database Schema](docs/DATABASE_SCHEMA.md) — approved physical SQLite schema specification, including archive-only Concept/Playbook lifecycle; implementation remains pending.
 - [Progress Log](docs/PROGRESS.md) — dated, evidence-based project history.
 - [Decisions](docs/DECISIONS.md) — approved decisions and unresolved questions.
 - [Workbook Mapping](docs/WORKBOOK_MAPPING.md) — sheet-by-sheet source mapping.
-- [Formula Audit](docs/WORKBOOK_FORMULA_AUDIT.md) — first-pass transcription of workbook formulas.
+- [Formula Audit](docs/WORKBOOK_FORMULA_AUDIT.md) — workbook formula transcription and compatibility notes.
+- [Calculation Reference Vectors](docs/CALCULATION_REFERENCE_VECTORS.md) — hand-derived expected values for future calculation-engine tests; not yet executed.
 - [UI Draft Audit](docs/UI_DRAFT_AUDIT.md) — review of the owner's Edge Ledger prototype and its workbook mismatches.
 
 ## Source workbook
