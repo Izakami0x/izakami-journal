@@ -68,8 +68,8 @@ Do not start a later phase while a dependency in an earlier phase is unresolved.
 
 - [x] Add the initial Concepts/Playbooks persistence schema with stable baseline IDs and UUID-compatible string primary keys; seed the verified baseline without creating blank PB02–PB10 records.
 - [ ] Complete unbounded collection behavior end to end: validate UUID creation and immutable IDs; remove fixed 16/10 assumptions from validation, forms, selection controls, analytics, dashboard tables, and import/export.
-- [ ] Remove fixed 16/10 assumptions from schema, validation, forms, selection controls, analytics, dashboard tables, and import/export.
-- [ ] Ensure new concepts are selectable by trades and playbooks, and new playbooks are selectable by trades.
+- [x] Ensure user-created Concepts can be selected in user-created and existing Playbooks through the catalog API.
+- [ ] Ensure active Concepts and Playbooks are selectable by Trades; archived entities are excluded from new Trade selections while historical references remain resolvable.
 - [ ] Ensure concept contribution and playbook performance outputs dynamically include all entities.
 - [ ] Add large-collection usability/performance tests without introducing a product-level maximum.
 
@@ -79,7 +79,8 @@ Do not start a later phase while a dependency in an earlier phase is unresolved.
 - [x] Replaced the conceptual-only database sketch with a relational SQLite schema specification in `DATABASE_SCHEMA.md`, aligned with D-013 and D-017 through D-026.
 - [x] Documented immutable identities, unbounded Concepts/Playbooks, explicit trade order, Decimal TEXT storage, dynamic concept presence, evidence links, import/merge invariants, and current-configuration recalculation semantics.
 - [x] Obtain owner approval for Q-016 Concept/Playbook archive behavior (D-026).
-- [ ] Implement the `is_archived` lifecycle and regression tests before marking the feature complete.
+- [x] Implement Concept/Playbook archive and restore API actions with regression tests for retained identities and relationships, archived Concept selection rules, and explicit relationship removal.
+- [ ] Implement production UI archive/restore controls and archived indicators for historical references.
 - [x] Complete Phase 00–02 gates before creating the application foundation; all three phases are now closed.
 
 
