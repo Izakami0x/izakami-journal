@@ -76,6 +76,18 @@ def _clean_name(value: str) -> str:
     return cleaned
 
 
+class EntityOrderInput(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    ordered_ids: list[str]
+
+    @field_validator("ordered_ids")
+    @classmethod
+    def unique_ids(cls, value: list[str]) -> list[str]:
+        if len(value) != len(set(value)):
+            raise ValueError("An entity ID may appear only once in an order list.")
+        return value
+
+
 class ConceptCreate(BaseModel):
     model_config = ConfigDict(extra="forbid")
     name: str
@@ -391,3 +403,27 @@ def set_playbook_archived(db: Session, playbook_id: str, archived: bool) -> dict
     db.commit()
     db.refresh(item)
     return next(row for row in read_playbooks(db) if row["id"] == item.id)
+
+
+def reorder_concepts(db: Session, ordered_ids: list[str]) -> list[dict]:
+    items = db.scalars(select(Concept)).all()
+    by_id = {item.id: item for item in items}
+    if len(ordered_ids) != len(items) or set(ordered_ids) != set(by_id):
+        raise ValueError("Concept order must contain every existing Concept ID exactly once.")
+    for order, concept_id in enumerate(ordered_ids, start=1):
+        by_id[concept_id].display_order = order
+        by_id[concept_id].updated_at = datetime.now(UTC).isoformat()
+    db.commit()
+    return read_concepts(db)
+
+
+def reorder_playbooks(db: Session, ordered_ids: list[str]) -> list[dict]:
+    items = db.scalars(select(Playbook)).all()
+    by_id = {item.id: item for item in items}
+    if len(ordered_ids) != len(items) or set(ordered_ids) != set(by_id):
+        raise ValueError("Playbook order must contain every existing Playbook ID exactly once.")
+    for order, playbook_id in enumerate(ordered_ids, start=1):
+        by_id[playbook_id].display_order = order
+        by_id[playbook_id].updated_at = datetime.now(UTC).isoformat()
+    db.commit()
+    return read_playbooks(db)
