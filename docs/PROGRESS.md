@@ -467,3 +467,27 @@ Every meaningful action must be recorded here. Entries describe observed work an
 - Q-014 is pending owner approval. These are recommendations, not approved implementation rules.
 - No application code, schema, or automated tests were changed or run.
 - No supported operating-system assumption was added.
+
+
+## 2026-11-25 — Backup container and restore recovery approved (D-024)
+
+### Owner decision
+- Owner approved all 11 recommendations in Q-014 as written.
+- Recorded D-024 in `DECISIONS.md`; Q-014 is resolved.
+- `BACKUP_CONTAINER_AND_RECOVERY.md` is now the normative approved specification.
+
+### Approved requirements
+- Single uncompressed UTF-8 JSON document with `.izj` extension; no ZIP/archive layer.
+- SHA-256 over canonicalized envelope excluding only the integrity object; canonical JSON rules, duplicate-key rejection, and Decimal strings are specified.
+- Separate format and journal-schema versions; supported older schemas migrate in staging; unsupported newer schemas are rejected.
+- Strict parse, checksum, schema, structural, semantic, and count validation before destination writes.
+- Full Restore stages and previews first, creates and verifies a SQLite online-backup safety copy, then replaces application rows in one SQLite transaction.
+- Safety copies live under the private app-data backup directory; verification includes SQLite integrity, foreign keys, schema/version, and key row-count checks.
+- Retain the latest 10 verified automatic pre-restore copies; never automatically delete manual exports.
+- Recovery preserves unreadable database/sidecar files and requires explicit owner action; never silently initializes an empty journal.
+- Initial defensive limits: 100 MiB file size and JSON nesting depth 64, subject to realistic-volume testing.
+- Explicit warnings state backups are unencrypted/readable by anyone who obtains them; Full Restore requires preview and final confirmation.
+
+### Implementation boundary
+- D-024 approves the design only. No application code or database schema was changed and no automated tests were run.
+- Implementation and test evidence remain pending. Supported OS and installer/packaging target remain undecided.
