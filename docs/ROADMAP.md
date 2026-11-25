@@ -90,6 +90,7 @@ Do not start a later phase while a dependency in an earlier phase is unresolved.
 - [x] Record Dashboard grouping/collapsible sections, Journal validation/editor refinements, separate Concept and Playbook management, categorized Settings, accessibility, and offline/local font requirements in `UI_PRODUCTION_SPECIFICATION.md`.
 - [x] Implement the initial Concept and Playbook management UI: separate libraries, search, create/edit, complete-collection reorder, archive/restore, and archived indicators; connect it to the validated local API.
 - [x] Add frontend component tests and Playwright browser coverage for the catalog, including source-faithful PB01/C10 selection state.
+- [x] Add a narrow-viewport and keyboard interaction browser smoke test; the test exposed and fixed compact-sidebar navigation labels being hidden from accessible names.
 - [ ] Review running production screens at desktop and narrow widths, verify both themes and keyboard/screen-reader behavior, and complete final responsive/accessibility sign-off. Initial CI interaction coverage is not final visual sign-off.
 
 
