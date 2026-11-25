@@ -88,3 +88,34 @@ Every meaningful action must be recorded here. Entries describe observed work an
 ### Verification
 - Documentation changes will be fetched from GitHub after commit.
 - No import/export code or automated tests have been implemented; no feature is being marked complete.
+
+
+## 2026-11-25 — Import identity, conflicts, and deletion policy approved
+
+### Owner decisions
+- Every journal record uses a stable UUID as its identity. The UUID must survive export/import and is the primary merge key.
+- If an imported record has a UUID already present locally:
+  - Equivalent content is treated as an already-present duplicate and is not inserted again.
+  - Different content is a conflict; ask the owner which version to keep. Never silently overwrite.
+- During merge, destination records absent from the import file are kept. Absence is not a deletion instruction; merge does not propagate deletions.
+- Records with different UUIDs remain distinct, even when their trade fields appear similar. Do not guess identity from mutable fields.
+- Full restore remains distinct from merge: it deliberately replaces the destination after preview and explicit confirmation, with safety-backup/recovery safeguards still to be designed.
+
+### Documentation updated
+- Added approved decisions D-010 through D-012 and refined open question Q-003 in `DECISIONS.md`.
+- Updated `ARCHITECTURE.md` with UUID-based merge identity, duplicate handling, ask-on-conflict behavior, non-propagating deletions, and the distinction between merge and full restore.
+- Updated mandatory `AI_CONTEXT.md` so future agents follow the approved rules.
+- Updated `ROADMAP.md`: core merge semantics are resolved; remaining technical and interaction details stay open.
+
+### Remaining implications and design work
+- Define which fields count when comparing same-UUID records for equivalence, including normalization of dates, decimals, optional values, and ordering.
+- Design the conflict prompt to show both versions clearly and let the owner choose the retained version; define whether cancelling a conflict cancels the whole import or leaves it pending. No partial writes are allowed.
+- Decide whether an import can contain multiple records with the same UUID but different content; if so, treat this as an invalid/ambiguous import or present a clear resolution path.
+- Define export schema versioning and forward/backward compatibility.
+- Specify automatic pre-restore safety backup, backup location, verification, and recovery procedure.
+- A merge cannot communicate a deletion to another device. If a record is deleted locally, importing that device's backup elsewhere will not delete the corresponding destination record. This is intentional under the approved keep policy.
+
+### Verification
+- Documentation-only change; no application code or import/export behavior has been implemented.
+- No automated tests were run because there is no application/test harness yet.
+- Repository fetch verification will be performed after the documentation commits.
