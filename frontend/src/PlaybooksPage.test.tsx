@@ -131,7 +131,10 @@ describe("PlaybooksPage", () => {
     expect(conceptTab).toHaveAttribute("aria-selected", "true");
     expect(conceptTab).toHaveAttribute("aria-controls", "concept-library-panel");
     expect(screen.getByRole("tabpanel")).toHaveAttribute("id", "concept-library-panel");
-    expect(screen.getByRole("tab", { name: /PLAYBOOK LIBRARY/ })).toBeTruthy();
+    const playbookTab = screen.getByRole("tab", { name: /PLAYBOOK LIBRARY/ });
+    expect(playbookTab).toHaveAttribute("aria-controls", "playbook-library-panel");
+    expect(screen.getAllByRole("tabpanel", { hidden: true })).toHaveLength(2);
+    expect(document.getElementById("playbook-library-panel")).toHaveAttribute("hidden");
   });
 
   it("supports roving-focus arrow, Home, and End navigation across catalog tabs", async () => {
