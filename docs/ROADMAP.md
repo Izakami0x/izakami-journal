@@ -11,7 +11,7 @@
 | 04 | Settings | Complete | All workbook settings and lists configurable, persisted, validated, and tested |
 | 05 | Playbooks and concepts | Complete | Unbounded Concepts and Playbooks; stable IDs, editable roles/fields, archive lifecycle, and active-versus-historical dynamic references verified. Performance outputs are calculated and verified in Phase 07 |
 | 06 | Trade journal and validation | Complete | Trade CRUD/UI plus workbook-derived record diagnostics: all-statistics exclusions, warning-only conditions, and analysis-specific omissions; deterministic API and field-level UI feedback verified. No trading metrics or statistical aggregates are calculated in this phase |
-| 07 | Calculation engine | Not started | Consume Phase 06 diagnostic classifications; R-only and Currency P/L modes plus all derived metrics, statistical inclusion, and adherence pass reference test vectors |
+| 07 | Calculation engine | In progress | Consume Phase 06 diagnostic classifications; R-only and Currency P/L modes plus all derived metrics, statistical inclusion, and adherence pass reference test vectors |
 | 08 | Dashboard and analytics | Not started | All workbook dashboard sections, filters, and intentional filter exceptions match source |
 | 09 | UI integration and refinement | Design direction approved; implementation not started | Approved visual foundation and refinements implemented, responsive, accessible, workbook-correct, and interaction-tested |
 | 10 | Full verification | Not started | Unit, integration, end-to-end, regression, edge-case, and manual test suites pass |
@@ -527,4 +527,17 @@ These are owner-reported local results, not CI. Exact pass counts, runtime versi
 
 **PASS — Phase 06 is complete.** The formal requirement-by-requirement audit is recorded in `docs/PHASE_06_EXIT_AUDIT.md`. Trade persistence/CRUD, active-only write validation, historical archived references, all workbook-derived diagnostics, deterministic API behavior, Journal UI diagnostic feedback, owner-reported local automated checks, and owner-confirmed PC desktop/theme acceptance meet the roadmap exit criterion.
 
-Phase 07 remains **Not started**. Statistical inclusion, calculations, adherence/D-033 runtime behavior, and Dashboard-facing metrics remain later-phase work. Do not begin Phase 07 or change branches until the owner provides explicit next-phase branch instruction. GitHub Actions remains paused and was not triggered.
+Phase 07 is now authorized and active on `phase-07` following the owner's explicit instruction. The branch was created from the Phase 06 merge commit on `main`. Statistical inclusion, calculations, adherence/D-033 runtime behavior, and workbook-derived metrics are the current Phase 07 scope; Dashboard rendering remains Phase 08. GitHub Actions remains paused and was not triggered.
+
+
+### Phase 07 kickoff and branch setup — 2026-11-27
+
+- [x] Complete and close Phase 06; see `docs/PHASE_06_EXIT_AUDIT.md`.
+- [x] Merge `phase-06` into `main` through PR #9 using a normal merge commit, as explicitly authorized by the owner.
+- [x] Create `phase-07` directly from the updated `main` at merge commit `ce1cc43ed869757d1f3ceef4b582b021d7629a39`.
+- [x] Record `phase-07` as the sole authorized Phase 07 development branch. Do not modify `main`, `phase-06`, or other branches; do not merge, rebase, force-push, or rewrite history during Phase 07. At completion, request explicit owner instruction before a merge or branch change.
+- [ ] Implement the deterministic Python Decimal calculation domain layer and connect statistical inclusion to the Phase 06 diagnostics contract.
+- [ ] Implement and test R-only and Currency P/L calculations, excursion/target metrics, Playbook adherence/performance (including D-033), ordered aggregates, filters, and workbook statistical formulas against the literal reference vectors.
+- [ ] Execute the complete applicable calculation reference-vector suite and record exact Windows 10 commands, environment, commit SHA, results, and limitations in `TEST_RESULTS.md`.
+
+**Implementation has not begun yet.** Branch setup is complete; the first code slice must begin by inspecting existing backend architecture and the full source formula/vector specifications. Do not implement Dashboard rendering in Phase 07; that remains Phase 08. GitHub Actions remains paused.
