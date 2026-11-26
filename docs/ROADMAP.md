@@ -574,3 +574,7 @@ Exact pass counts and runtime versions were not supplied. These are local Window
 ### Phase 07 current implementation slice — 2026-11-27
 
 The first persisted-Trade orchestration slice is authored: Phase 06 exclusions now gate the pure Decimal calculator in Trade responses; warnings remain counted; missing entry time omits only time-of-day analysis; Currency uses current Settings/instrument multipliers and the multiplier-1 fallback; excluded records remain in the journal with a null calculation. API regressions cover the boundary. Owner-run Windows 10 verification is pending. Excursion/target metrics, adherence/D-033, ordered aggregates, and Dashboard work remain outstanding.
+
+## 2026-11-27 — Ruff import-section correction
+
+Ruff's `python -m ruff check backend/app/trades.py --select I --diff` output identified one remaining `I001` issue: an unnecessary blank line separated the `.calculations` and `.models` imports, which belong to the same relative-import section. Removed only that blank line in `backend/app/trades.py` on `phase-07` (commit `8f9da9c981425c5c78ac418bbb4a4d4b346255a3`). This is formatting-only; no runtime behavior changed. The owner has not yet rerun Ruff or pytest against this commit. The editable-install `.pth` warning remains a separate environment warning. GitHub Actions remains paused and was not triggered.
