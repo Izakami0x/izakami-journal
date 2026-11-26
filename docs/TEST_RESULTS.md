@@ -806,3 +806,13 @@ The first run failed because an existing empty-journal test asserted that the Tr
 **Evidence limitation:** Only the reported total (10 passed) was supplied, not the individual console output. The ten assertions are mapped to the script's ten result entries; do not describe this as independently witnessed execution.
 
 **CI limitation:** GitHub Actions verification for the latest Trade reference API slice remains pending because the latest run was blocked before runner assignment by the confirmed billing issue. These manual results do not replace CI evidence. The roadmap CI gate remains open.
+
+
+## 2026-11-26 — Branch-head CI blocked before runner assignment
+
+**Branch / commit:** `sakai-rihito`, `832cf8c0bfab9bf81a0ecc8bbf8f5d1c1036ff24`.  
+**Workflow:** [run 45792271214](https://github.com/Izakami0x/izakami-journal/actions/runs/45792271214), triggered by the documentation commit at the branch head.
+
+All four jobs (frontend, backend, backend-windows, and backend-arch-container) concluded as failed before a runner was assigned. Each job reports `runner_id: 0`, an empty runner name, and no executed steps. No test commands ran and this run provides no pass/fail evidence about the repository code. This matches the previously confirmed GitHub Actions billing block.
+
+**Disposition:** Do not rerun until the owner confirms billing is restored. Do not change workflow configuration to work around the account-level block. The Trade-reference API CI gate remains pending; the earlier owner-run Windows 10 manual results (6/6 API cases and 10/10 isolated archive lifecycle checks) remain separate evidence and do not replace CI.
