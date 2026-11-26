@@ -1501,3 +1501,14 @@ Recorded as approved decision D-033 in `docs/DECISIONS.md` and updated the Trade
 - Frontend (run from `frontend`): `npm run test -- src/PlaybooksPage.test.tsx -t "offers Concepts beyond the workbook baseline in the Playbook selector"` — **1 passed, 13 intentionally skipped**.
 - The backend assertion was corrected to check selected Concept membership rather than assuming the API preserves PATCH request order; the corrected test passed. The frontend test passed after running npm from its package directory.
 - These are focused local automated results, not CI. No production code changed and GitHub Actions was not triggered. Phase 05 remains open because the broader end-to-end unbounded collection requirement, including downstream surfaces, is not fully verified.
+
+
+## 2026-11-26 — D-025 unbounded catalog audit and Playbook UI coverage
+
+- Reviewed current catalog backend, React catalog page, API routes, D-025 requirements, and workbook Dashboard audit on `sakai-rihito` source HEAD `f3d930391d16f28359734a683b9edb88c6edd4f4`.
+- Confirmed current Concept/Playbook creation, selection, and reorder paths do not impose a 16/10 collection cap; new records use server-generated UUIDs; the catalog UI maps full collections and filters search results without a fixed-count slice.
+- The Phase 05 owner-run regressions for adding a custom Concept to an existing Playbook and selecting custom Concept 150 in a 166-Concept Playbook editor both passed on Windows 10 at commit `a8db0c4d5dd06d42be867b42dfce0b01ce9511de`.
+- Identified missing frontend regression coverage for rendering/searching a Playbook catalog above ten entries. Added a 151-Playbook render/search regression in `frontend/src/PlaybooksPage.test.tsx` on commit `f3d930391d16f28359734a683b9edb88c6edd4f4`; owner-run execution is pending.
+- Split the stale roadmap archive item: catalog archive/restore controls and catalog archive labels are implemented; historical Trade-view archive indicators remain Phase 06.
+- Added `docs/UNBOUNDED_CATALOG_AUDIT.md` to document evidence and phase boundaries. Dynamic calculation outputs remain Phase 07, Dashboard/analytics rendering Phase 08, Trade UI Phase 06, and import/export/Merge remain under their dedicated recovery/portability work.
+- This was a source/documentation audit plus one test-only addition. No production behavior changed, no test pass is claimed for the new 151-Playbook frontend regression, and GitHub Actions was not triggered. Phase 05 remains open.
