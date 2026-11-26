@@ -313,6 +313,14 @@ def test_trade_diagnostics_warn_when_playbook_has_no_required_rules(client):
     assert "playbook_has_no_required_rules" in {
         item["code"] for item in trade["diagnostics"]["warnings"]
     }
+    assert trade["adherence"] == {
+        "rules_required": 0,
+        "rules_met": 0,
+        "rule_adherence": None,
+        "veto_count": 0,
+        "extra_concept_count": 1,
+        "plan_followed": False,
+    }
 
 
 def test_trade_diagnostics_cover_stop_equality_and_zero_currency_size(client):
