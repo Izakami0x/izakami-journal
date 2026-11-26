@@ -772,7 +772,7 @@ class DashboardComparisonTrade:
     """One eligible Trade in a date-range-only Dashboard comparison population."""
 
     playbook_id: str
-    phase: str
+    phase: str | None
     status: str
     net_pl: Decimal
     r_multiple: Decimal
@@ -827,8 +827,8 @@ def calculate_dashboard_date_comparisons(
     for item in trades:
         if item.playbook_id not in set(playbook_ids):
             raise ValueError("Every comparison Trade must reference a known Playbook.")
-        if item.phase not in {"BACKTEST", "FORWARD_TEST"}:
-            raise ValueError("Comparison Trade phase must be BACKTEST or FORWARD_TEST.")
+        if item.phase not in {None, "BACKTEST", "FORWARD_TEST"}:
+            raise ValueError("Comparison Trade phase must be BACKTEST, FORWARD_TEST, or None.")
         if item.status not in {"TAKEN", "MISSED"}:
             raise ValueError("Comparison Trade status must be TAKEN or MISSED.")
         if type(item.net_pl) is not Decimal or not item.net_pl.is_finite():
