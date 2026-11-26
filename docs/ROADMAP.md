@@ -89,7 +89,7 @@ See `docs/UNBOUNDED_CATALOG_AUDIT.md` for the source-level audit and explicit ph
 - [x] Obtain owner approval for Q-016 Concept/Playbook archive behavior (D-026).
 - [x] Implement Concept/Playbook archive and restore API actions with regression tests for retained identities and relationships, archived Concept selection rules, and explicit relationship removal.
 - [x] Implement catalog archive/restore controls and archived-state indicators in the Concept/Playbook management UI.
-- [ ] Implement archived indicators in historical Trade views as part of Phase 06 Trade read workflows.
+- [x] Author archived Playbook/Concept indicators in the initial historical Trade list/editor; frontend verification and visual/keyboard acceptance remain pending.
 - [x] Complete Phase 00–02 gates before creating the application foundation; all three phases are now closed.
 
 
@@ -358,7 +358,7 @@ The catalog-side regression coverage includes the owner-run 151-Playbook render/
 - [x] Reject unknown IDs and duplicate Concept references.
 - [x] Add API regressions for selection filtering, rename, reorder, archive, restore, and invalid references.
 - [x] Run the targeted Trade-reference regression suite locally on Windows 10 (5/5 passed); the subsequent full backend suite and Ruff also passed on commit `12886327eecb4af519b89a5c71317cb36467f28f`. GitHub Actions CI is paused by owner direction and is not a current gate.
-- [ ] Implement Trade record create/read/update operations and the Trade UI in Phase 06; do not infer workbook validation from this reference API.
+- [x] Implement Trade CRUD APIs and author the initial Trade Journal UI in Phase 06; do not infer workbook validation from the draft indicator. Frontend verification and final UI refinement remain pending.
 
 
 ### Trade reference acceptance traceability — 2026-11-26
@@ -447,7 +447,7 @@ The API test/lint gate closure does not complete Phase 06. The initial Trade edi
 - [x] Support Trade create (including incomplete drafts) and partial update through the existing POST/PATCH contracts.
 - [x] Render stable journal sequence, search, status, core-field draft indicator, evidence-link inputs, independent Concept-presence tags, and notes.
 - [x] Display archived Playbook and Concept references from historical Trade responses; preserve stable IDs when editing and allow removal/replacement without offering archived items as new selections.
-- [x] Add frontend regression coverage for empty state, draft creation payload, archived-reference retention/indicators, API validation feedback, and Journal navigation.
+- [x] Add frontend regression coverage for empty state, draft creation payload, archived-reference retention/indicators, API validation feedback, Journal navigation, and editor focus restoration.
 - [ ] Run the focused frontend regression: `npm test -- TradePage.test.tsx App.test.tsx` (or the equivalent Vitest command) on the owner's Windows 10 checkout.
 - [ ] Run `npm run lint`, `npm run typecheck`, `npm test`, and `npm run build` locally; record exact output and tested commit. GitHub Actions remains paused.
 - [ ] Complete desktop/narrow-width, light/dark-theme, keyboard, and screen-reader-appropriate review. The initial editor-above-list layout is not yet the approved desktop split view.
