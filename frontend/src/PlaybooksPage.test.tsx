@@ -171,6 +171,37 @@ describe("PlaybooksPage", () => {
     expect(document.getElementById("playbook-library-panel")).toHaveAttribute("hidden");
   });
 
+  it("exposes accessible names and the Concept role guidance as a field description", async () => {
+    render(<PlaybooksPage />);
+    await screen.findByRole("heading", { name: "All concepts" });
+
+    const conceptPanel = screen.getByRole("tabpanel", { name: /CONCEPT LIBRARY/ });
+    expect(within(conceptPanel).getByRole("textbox", { name: "Display name" })).toBeTruthy();
+    const role = within(conceptPanel).getByRole("combobox", { name: "Role" });
+    expect(role).toHaveAttribute("aria-describedby", "concept-role-meaning");
+    expect(document.getElementById("concept-role-meaning")).toHaveTextContent(
+      "Every selected Required concept must be present.",
+    );
+    expect(within(conceptPanel).getByRole("textbox", { name: "Search concepts" })).toBeTruthy();
+
+    fireEvent.click(screen.getByRole("tab", { name: /PLAYBOOK LIBRARY/ }));
+    const playbookPanel = screen.getByRole("tabpanel", { name: /PLAYBOOK LIBRARY/ });
+    for (const name of [
+      "Playbook name",
+      "Thesis",
+      "Instruments / timeframes",
+      "Entry trigger",
+      "Stop-loss rule",
+      "Target / exit rule",
+      "Invalidation",
+      "Written rules",
+    ]) {
+      expect(within(playbookPanel).getByRole("textbox", { name })).toBeTruthy();
+    }
+    expect(within(playbookPanel).getByRole("group", { name: "Concept selection" })).toBeTruthy();
+    expect(within(playbookPanel).getByRole("textbox", { name: "Search playbooks" })).toBeTruthy();
+  });
+
   it("supports roving-focus arrow, Home, and End navigation across catalog tabs", async () => {
     render(<PlaybooksPage />);
     await screen.findByRole("heading", { name: "All concepts" });
