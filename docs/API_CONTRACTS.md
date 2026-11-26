@@ -385,3 +385,8 @@ An array of five rows for the workbook's initial target values 1R, 1.5R, 2R, 3R,
 The target estimate is an optimistic upper-bound guide, not realized-execution expectancy; it assumes target-reaching Trades reached target before stop and all others lost exactly 1R. MFE alone does not establish event ordering. The five target values are current workbook defaults; editable target persistence and UI are not implemented here.
 
 Both additions use the existing full-filter `tl_inc` population and Phase 06 statistical eligibility. Missing entry time does not remove a Trade from these metrics. Implementation and tests are authored. Owner-run Windows 10 calculation tests passed (78/78); the Trade API module had 33 passes and one Decimal string-format assertion failure (`0.0` returned versus `0` expected). The assertion was corrected to match fixed-point Decimal serialization; rerun verification is pending. Dashboard rendering remains Phase 08.
+
+
+## Phase 07 risk/reward and target-test API — owner verification — 2026-11-27
+
+The owner reports the full backend pytest suite passed on Windows 10 PowerShell at exact `phase-07` HEAD `8139f8910213358dbb12afb3ae4a9fdb83b2a326`: **159 passed, 1 skipped, 0 failed**. The expected skip is `backend/tests/test_database_paths.py:72` — POSIX permission semantics only. The full suite covers the risk/reward aggregate response and the five MFE target-test rows, including the corrected Decimal fixed-point expectation. This closes the pytest verification gate for this API extension. Ruff was not reported in this checkpoint and is not claimed. This is local verification, not CI; GitHub Actions remains paused. Remaining Dashboard API families are still outstanding.
