@@ -1660,3 +1660,9 @@ The owner confirmed six PC desktop workflow checks: New Trade opens; Tab navigat
 The owner explicitly scoped the interface to PC. Mobile/narrow-screen compatibility is out of scope and is not a Phase 06 blocker. Light-theme visual acceptance remains unconfirmed. No screen-reader/NVDA result was supplied.
 
 This is owner-confirmed manual evidence, not CI. It does not establish complete workbook statistical eligibility, all warning/exclusion diagnostics, calculations, Dashboard analytics, import/export, or release readiness. Phase 06 remains open pending the light-theme check and a requirement-by-requirement reconciliation of its remaining workbook input validation/warning behavior. GitHub Actions remains paused and was not triggered.
+
+## 2026-11-27 — Light-theme manual acceptance confirmed
+
+The owner confirmed that the Trade Journal works in light theme. The outstanding theme check is closed; dark and light theme acceptance are now owner-confirmed for the current Journal UI slice. No screen-reader/NVDA result was supplied.
+
+This does not close Phase 06 by itself. Remaining phase work must be checked against the workbook-derived Trade requirements and formal exit criteria, especially the boundary between Phase 06 input validation/diagnostics and Phase 07 statistical calculations. Mobile/narrow-screen compatibility is out of scope. GitHub Actions remains paused and was not triggered.
