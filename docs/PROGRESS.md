@@ -1356,3 +1356,12 @@ The initial CI attempt exposed one stale test that asserted the Trade table must
 - Code and test files have been committed to `sakai-rihito`.
 - GitHub Actions verification for the new reference API slice: PENDING. Do not mark the roadmap item complete until the exact branch-head run passes.
 - No Trade records, Trade CRUD API, Trade UI, workbook field validation, or calculations were added.
+
+
+## 2026-11-26 — Repository-managed manual test scripts
+
+- Owner directed that repeatable manual tests be represented by runnable test scripts in the repository, rather than chat-only command snippets.
+- Added `scripts/manual/test_trade_reference_api.ps1`, a Windows PowerShell-compatible, read-only resolver test script. It asserts response content for the happy path and expected HTTP 422 validation for unknown Playbook/Concept IDs, duplicate Concept IDs, and unexpected fields.
+- Documented the standing rule in README, AI_CONTEXT, and TEST_STRATEGY: add a repository script for every repeatable manual-test area; report PASS/FAIL; exit non-zero on failure; document prerequisites and mutation/cleanup behavior; keep manual and CI evidence separate.
+- Recorded the three owner-observed manual outcomes (active trade options, valid resolver references, and unknown Playbook rejection) in TEST_RESULTS. These are owner-run results, not CI results.
+- **Pending:** owner must run the new script on the local Windows 10 environment. Unknown Concept, duplicate Concept, extra-field, and archived-reference scenarios remain unverified. The script has not been represented as executed.
