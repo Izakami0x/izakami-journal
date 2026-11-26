@@ -67,11 +67,11 @@ For every diagnostic:
 
 ## 7. Verification checklist
 
-- [ ] Every exclusion rule has positive and negative tests.
+- [ ] Every exclusion rule has positive and negative tests. The seven missing-core-field exclusions, stop-side/equality exclusion, and Currency-mode Size exclusion have regression coverage; review of the defensive unresolved-Playbook branch remains open.
 - [x] Warnings are proven not to create exclusions (owner-reported passing backend cases include warning-only and MAE/MFE scenarios with no exclusions).
 - [x] Missing time is omitted only from time-of-day analysis (owner-reported passing backend regression).
 - [x] Currency mode missing/zero Size exclusions and R-only optional Size are tested (owner-reported passing backend regression).
-- [ ] Unknown Currency-mode symbol uses multiplier 1 and warns.
+- [x] Unknown Currency-mode symbol uses multiplier 1 and warns; the API regression covers the warning in Currency mode and its absence in R-only mode.
 - [x] No-required-rules and fewer-than-four-evidence conditions are tested (including EXIT exclusion from the four-link count; owner-reported passing backend regression).
 - [x] Exact workbook MAE/MFE warning formulas are verified against Trade Log column AN; strict boundary comparisons have positive/negative regression tests.
 - [x] API list/detail responses return the same deterministic diagnostics (owner-reported passing backend regression gate).
@@ -85,5 +85,7 @@ The owner reports that backend Ruff, the Trade API regression module, and the fu
 
 ### Seven required core-field regression — 2026-11-27
 
-A parameterized API test has been added for each of the seven required core fields. Each case begins with an otherwise complete valid Trade, omits exactly one field, and asserts that the saved record returns only the corresponding `missing_required_*` exclusion. A complete-core-field control case asserts that no missing-required-field exclusion is present. The tests are authored but not yet rerun by the owner. Keep the broad checklist item “Every exclusion rule has positive and negative tests” open until the remaining exclusion rules, including unresolved Playbook reference behavior, are individually reviewed and covered.
+A parameterized API test has been added for each of the seven required core fields. Each case begins with an otherwise complete valid Trade, omits exactly one field, and asserts that the saved record returns only the corresponding `missing_required_*` exclusion. A complete-core-field control case asserts that no missing-required-field exclusion is present. The owner subsequently reported the focused Trade API module, full backend suite, and Ruff all passed. The full suite had one expected Windows skip for the POSIX-only permission test at `backend/tests/test_database_paths.py:72`. This is local owner-reported evidence, not CI; exact counts, runtime versions, and tested HEAD SHA were not supplied.
+
+The broad checklist item “Every exclusion rule has positive and negative tests” remains open only for the defensive `unknown_playbook_reference` classifier branch. Normal API writes reject unknown IDs, and SQLite foreign-key enforcement plus `ON DELETE RESTRICT` prevent an orphaned non-null Playbook reference through supported operations. Decide whether to add a deliberately corrupted-database test for this unreachable defensive state or explicitly exclude it from the supported-state acceptance contract before closing the checklist.
 
