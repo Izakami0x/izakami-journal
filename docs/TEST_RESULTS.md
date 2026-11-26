@@ -1123,3 +1123,21 @@ This successful run supersedes the earlier focused attempt that reported 8 passe
 **Gate outcome:** The focused UI test, frontend lint, type-check, full frontend test suite, and production build gates are closed for the current Trade Journal UI slice under the owner-approved local-first policy.
 
 **Remaining evidence gaps:** manual desktop/narrow-width layout review, light/dark-theme review, keyboard walkthrough, and screen-reader-appropriate review remain pending. This frontend run does not verify backend full-suite coverage, complete workbook statistical eligibility, production calculations, Dashboard analytics, backup/import/export, or packaged release behavior. GitHub Actions remains paused and was not triggered.
+
+## 2026-11-27 — Owner-confirmed Trade Journal desktop manual checks
+
+**Environment:** Owner's PC desktop environment; exact browser, OS build, and application commit were not supplied.  
+**Evidence type:** Owner-confirmed manual results; not CI.
+
+| Scenario | Result |
+|---|---|
+| New Trade opens the editor | **PASS** |
+| Tab navigation moves through the form | **PASS** |
+| Cancel closes the editor | **PASS** |
+| Focus returns to the originating New Trade button | **PASS** |
+| Save an incomplete draft containing Symbol `EURUSD`; verify it appears in the list as a draft | **PASS** |
+| Submit an invalid value; verify visible error feedback and that entered data is not silently discarded | **PASS** |
+
+The desktop split layout was previously reviewed from owner-supplied screenshots. The owner has explicitly scoped the interface to PC; mobile/narrow-screen compatibility is out of scope and is not a Phase 06 gate. Light-theme visual acceptance remains **NOT CONFIRMED**. No screen-reader/NVDA result was supplied.
+
+These checks close the corresponding manual desktop workflow scenarios only. They do not verify the full workbook statistical-eligibility evaluator, all workbook warning/exclusion diagnostics, production calculations, Dashboard analytics, import/export, or release packaging. GitHub Actions remains paused and was not triggered.
