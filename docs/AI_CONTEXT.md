@@ -959,4 +959,4 @@ The owner approved saving incomplete Trade records, matching the source workbook
 - D-020 Decimal/date/time behavior remains binding.
 - Forward migration 0004_trade_drafts relaxes relevant Trade column nullability without rewriting 0003_trade_records. Downgrade refuses while incomplete drafts exist.
 - Persistence does not imply statistical eligibility. The evaluator and calculations must be separately implemented and tested; calculation behavior remains Phase 07.
-- Migration/model/schema regression changes are authored; local execution and Trade API/UI remain pending. Do not claim verification until tests run.
+- Migration/model/schema regression changes are authored. Owner-run Windows 10 verification: `python -m pytest backend/tests/test_trade_schema.py -v` passed (1 passed, 1.37s), and `python -m ruff check backend` passed. The supplied output omitted the tested branch/commit SHA; see `docs/TEST_RESULTS.md`. A follow-up regression for preserving rows across an upgrade from 0003 to 0004 was added after that run and remains NOT RUN. Trade API/UI, full backend-suite verification, and eligibility evaluation remain pending. Do not claim those areas verified.
