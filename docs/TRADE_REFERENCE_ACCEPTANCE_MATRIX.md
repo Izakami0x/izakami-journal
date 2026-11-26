@@ -26,12 +26,12 @@ This matrix separates the reference behavior already implemented from behavior t
 | REF-02 | Historical resolution accepts known Concept/Playbook IDs whether active or archived and returns current labels, roles, order, and archive flags. | `POST /api/trade-references/resolve` implemented. | Owner-run Windows 10 manual API script: 6/6 pass; targeted local regression suite: 5 passed. GitHub Actions is paused by owner direction and is not a current gate. | 05 |
 | REF-03 | Rename or reorder an entity without changing its ID; historical resolution returns the new label/order against the same ID. | Resolver and catalog operations implemented. | Covered by the owner-run targeted backend regression suite (5 passed), including rename/reorder and historical resolution; manual API script also passed. | 05 |
 | REF-04 | Archive/restore preserves entity identity, Trade references, and Playbook–Concept relationships; archive changes new-selection availability only. | Catalog archive/restore APIs and reference options/resolver implemented. | Owner reports 10/10 isolated archive lifecycle checks passed on Windows 10; backend archive/reference regressions and the 44-pass full backend run also passed locally. | 05 |
-| REF-05 | A new Trade write rejects unknown references, archived Playbooks, and archived Concepts even if the historical resolver can resolve them. | No Trade create/update API exists. | Not implemented; must be tested at the write boundary. | 06 |
-| REF-06 | A historical Trade read obtains its stored Playbook/Concept IDs from persistence, resolves those IDs, and displays archived indicators without substituting current active options. | Trade schema exists; no Trade read API or Trade UI exists. | Not implemented; future integration test and UI test required. | 06 |
-| REF-07 | Trade Concept-presence controls offer active Concepts. They are not restricted to the Playbook's selected Concept list: checked Concepts outside that list are valid extra tags. | No Trade editor exists. | Contract derived from workbook behavior; future UI/API tests required. | 06 |
+| REF-05 | A new Trade write rejects unknown references, archived Playbooks, and archived Concepts even if the historical resolver can resolve them. | Trade POST/PATCH services validate newly assigned references against active catalog rows; unchanged archived references on existing Trades may be retained. | Regression tests authored for create and update rejection/retention; awaiting owner-run execution. | 06 |
+| REF-06 | A historical Trade read obtains its stored Playbook/Concept IDs from persistence, resolves those IDs, and displays archived indicators without substituting current active options. | GET Trade list/detail reads persisted IDs and returns current Playbook/Concept labels with archive flags. | API regression authored for archived historical references; awaiting owner-run execution. Historical UI remains pending. | 06 |
+| REF-07 | Trade Concept-presence controls offer active Concepts. They are not restricted to the Playbook's selected Concept list: checked Concepts outside that list are valid extra tags. | Trade write API accepts active Concept IDs independently of Playbook selections; `/api/trade-options` supplies active-only options. | Backend regression authored for extra-tag persistence; Trade editor controls and owner-run API verification remain pending. | 06 |
 | REF-08 | Playbook selection determines which present Concepts are rule-bearing; current Concept roles determine REQUIRED, ANY_OF, TAG, and VETO behavior. | Catalog relationships and role editing exist; no Trade adherence engine exists. | Data model exists; runtime behavior belongs to Phase 07 calculation implementation and tests. | 07 |
 | REF-09 | Archiving a Concept does not remove it from a Playbook relationship or historical calculations; explicit Playbook editing may remove that relationship. | Catalog API preserves selected archived relationships and permits explicit removal. | Backend regression coverage exists; manual lifecycle script verifies archive/restore retention. Full calculation behavior awaits Phase 07. | 05 / 07 |
-| REF-10 | Historical Trade views show current labels and an archived indicator for each archived referenced entity. | Resolver returns the necessary fields; no historical Trade view exists. | Not implemented; future UI test required. | 06 |
+| REF-10 | Historical Trade views show current labels and an archived indicator for each archived referenced entity. | Trade read API returns resolved current labels and `is_archived` flags for persisted references. | API regression authored; historical Trade UI and its visual/interaction test remain pending. | 06 |
 | REF-11 | Adding Concepts does not require a Trade table migration; presence is stored by stable Concept ID and remains unbounded. | Dynamic `trade_concept_presence` schema and unbounded catalog foundations exist. | Schema/FK tests were CI-verified before the current API CI billing block; downstream Trade UI, analytics, and import/export remain unverified. | 05 / 06 / 07+ |
 | REF-12 | Reordering catalog entries changes presentation order only; it must not rewrite Trade identity, Concept presence, or relationship identity. | Stable IDs and catalog reorder APIs exist. | Resolver reorder regression exists; end-to-end Trade persistence behavior awaits Trade CRUD. | 05 / 06 |
 
@@ -56,7 +56,7 @@ This decision settles the product rule only. Phase 07 implementation and regress
 - Combined owner-reported manual checks: 16/16 pass.
 - The detailed archive-script console output was not supplied; the result is recorded as owner-reported summary evidence, not independently observed output.
 - GitHub Actions CI was previously blocked before runner assignment and is now paused by owner direction. Local automated and manual checks are the current verification path; they are not represented as CI.
-- No Trade records, Trade create/read/update API, Trade UI, or production adherence/calculation engine exists yet.
+- Trade create/read/update API services and routes are now authored on `phase-06`, including draft persistence, reference write checks, historical read resolution, and child Concept/evidence persistence. The new API regression file is authored but has not yet been run by the owner. Trade UI and production adherence/calculation engine remain unimplemented.
 
 ## 5. Phase gates and next work
 
@@ -68,11 +68,11 @@ This decision settles the product rule only. Phase 07 implementation and regress
 
 ### Phase 06 — Trade persistence and workflow
 
-- [ ] Implement Trade create/read/update against the existing schema, preserving immutable Trade IDs and explicit sequence.
-- [ ] Enforce active-only references on every new or changed Trade write; do not rely on client filtering or the historical resolver.
-- [ ] Load Trade Concept-presence controls from active Concepts; allow extra tags outside the selected Playbook relationship.
-- [ ] Read historical references from persisted IDs and resolve archived entities for display.
-- [ ] Test archive, rename, reorder, restore, unknown IDs, archived-write rejection, extra tags, and stable references end to end.
+- [x] Implement Trade create/read/update API services/routes against the existing schema, preserving immutable Trade IDs and explicit sequence; run the new owner-local regression file before treating the API slice as verified.
+- [x] Enforce active-only references on every new or changed Trade write; unchanged archived references on existing Trades may be retained. Regression execution remains pending.
+- [x] Implement backend Trade Concept-presence persistence with active-only validation and allow extra tags outside the selected Playbook relationship. Frontend controls remain pending.
+- [x] Read historical references from persisted Trade IDs and resolve archived entities in API responses; frontend display remains pending.
+- [ ] Run Trade CRUD/reference regressions locally, then extend coverage for archive/rename/reorder/restore and stable references across persisted Trade records.
 - [ ] Add historical archived indicators to the Trade UI.
 
 ### Phase 07 — calculations
