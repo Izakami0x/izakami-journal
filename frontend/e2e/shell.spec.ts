@@ -32,8 +32,9 @@ test("keyboard users can skip repeated navigation and focus main content", async
 
   await page.keyboard.press("Tab");
   await expect(skipLink).toBeFocused();
-  const focusedTop = await skipLink.evaluate((element) => element.getBoundingClientRect().top);
-  expect(focusedTop).toBeGreaterThanOrEqual(0);
+  await expect.poll(async () => (
+    skipLink.evaluate((element) => element.getBoundingClientRect().top)
+  )).toBeGreaterThanOrEqual(0);
 
   await page.keyboard.press("Enter");
   await expect(page.locator("#main-content")).toBeFocused();
