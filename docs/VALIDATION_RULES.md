@@ -68,12 +68,17 @@ For every diagnostic:
 ## 7. Verification checklist
 
 - [ ] Every exclusion rule has positive and negative tests.
-- [ ] Warnings are proven not to create exclusions.
-- [ ] Missing time is omitted only from time-of-day analysis.
-- [ ] Currency mode size > 0 and R-only optional size are tested.
+- [x] Warnings are proven not to create exclusions (owner-reported passing backend cases include warning-only and MAE/MFE scenarios with no exclusions).
+- [x] Missing time is omitted only from time-of-day analysis (owner-reported passing backend regression).
+- [x] Currency mode missing/zero Size exclusions and R-only optional Size are tested (owner-reported passing backend regression).
 - [ ] Unknown Currency-mode symbol uses multiplier 1 and warns.
-- [ ] No-required-rules and fewer-than-four-evidence conditions are tested.
+- [x] No-required-rules and fewer-than-four-evidence conditions are tested (including EXIT exclusion from the four-link count; owner-reported passing backend regression).
 - [x] Exact workbook MAE/MFE warning formulas are verified against Trade Log column AN; strict boundary comparisons have positive/negative regression tests.
 - [x] API list/detail responses return the same deterministic diagnostics (owner-reported passing backend regression gate).
 - [x] UI presents diagnostics by field and distinguishes exclusions, warnings, and analysis omissions (owner-reported passing frontend regression gate).
 - [ ] Phase 07 tests prove the calculation engine consumes these classifications correctly.
+
+
+### Verification status update — 2026-11-27
+
+The owner reports that backend Ruff, the Trade API regression module, and the full backend test suite passed after the MAE/MFE implementation. The owner also previously reported the frontend regression, lint, typecheck, full suite, and build passed. This closes the reported execution gate, but does not automatically complete every checklist item: the individual exclusion-rule positive/negative coverage review remains open, and Phase 07 consumption tests remain intentionally deferred. Full transcripts, counts, runtime versions, and tested HEAD SHA were not supplied. Local owner-reported results are not CI.
