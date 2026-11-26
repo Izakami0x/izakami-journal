@@ -518,3 +518,19 @@ Expected:
 ## Phase 07 ordered equity/drawdown/streak — owner verification — 2026-11-27
 
 The owner reports that the requested Windows 10 PowerShell verification passed at exact `phase-07` HEAD `0dfe26cc1c78be3d5585e3761edc2ffa67cbf1c6`: `python -m ruff check backend`, `python -m pytest backend/tests/test_calculations.py -v`, and `python -m pytest backend/tests -v`. The full backend suite reported one expected skip at `backend/tests/test_database_paths.py:72` because that test covers POSIX-only permission semantics; this is expected on Windows and is not a failure. This verifies the ordered equity, running peak, drawdown/drawdown percentage, filtered-row carry-forward, and signed win/loss/break-even streak behavior covered by V-AG-01/V-AG-02 and the added input-validation tests. Exact pass counts and Python/Ruff/pytest versions were not supplied. This is owner-reported local verification, not GitHub Actions CI; CI remains paused and was not triggered. Phase 07 remains in progress; broader aggregate metrics, Dashboard analytics/rendering, backup/import/export, and release packaging remain outstanding.
+
+
+## 15. Phase 07 core aggregate implementation — 2026-11-27
+
+`calculate_trade_aggregates` now has authored backend regressions for the mixed-outcome aggregate fixture and the existing special-state fixtures:
+
+- Mixed outcomes: 5 trades; 2 wins, 2 losses, 1 breakeven; 40% win rate; gross profit 600; gross loss 400; profit factor 1.5; net P/L 200; average R 0.2; average net P/L 40.
+- Profit-factor states: numeric ratio when losses exist; `no losses` when gains exist without losses; en dash when both gross profit and gross loss are zero; numeric zero when only losses exist.
+- Recovery factor: the source fixture has net profit 200 and maximum drawdown magnitude 200, so recovery factor is 1.0.
+- Daily win rate: Monday +80, Tuesday 0, Wednesday -10 produces 1 winning day out of 3 (33.333…%). A zero-P/L day is not a winning day.
+
+The calculator accepts only an already-filtered and statistically eligible population in persisted order. Filtering and eligibility are caller responsibilities. Empty populations return null rates/averages; recovery factor is null when maximum drawdown is zero. The latter is the implementation's undefined-denominator representation and must be reconciled with the exact workbook cell behavior if a zero-drawdown fixture is available.
+
+**Status: AUTHORED; NOT RUN / NOT VERIFIED.** These tests are not evidence of production parity until the owner runs Ruff, the focused calculation module, and the full backend suite.
+
+**Reference-label note:** The document currently reuses V-AG-01/V-AG-02 labels in the original aggregate family and the later ordered-equity section. The authored mixed-outcome and ordered-sequence tests target their respective literal tables; the duplicated labels should be reconciled in a separate documentation cleanup rather than silently renumbered in this implementation slice.
