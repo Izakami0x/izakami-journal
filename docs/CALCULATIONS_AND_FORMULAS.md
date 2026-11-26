@@ -162,3 +162,15 @@ The Trade serialization path now applies the Phase 06 `diagnostics.exclusions` l
 - Current persisted Settings and instrument multipliers are used. Currency mode retains the documented multiplier-1 fallback for unconfigured symbols; R-only ignores size, fees, and multipliers.
 - Calculations are derived during serialization and are not written to the database. Existing incomplete/invalid journal records remain readable and editable.
 - API regression tests are authored for the integration boundary; owner-run verification is pending. This does not complete excursion, adherence, aggregate, or Dashboard calculations.
+
+
+## 15. Phase 07 excursion and target calculation implementation — 2026-11-27
+
+The pure Decimal domain layer now includes:
+
+- MAE (R): Long `max(Entry − MAE price, 0) / risk per unit`; Short `max(MAE price − Entry, 0) / risk per unit`.
+- MFE (R): Long `max(MFE price − Entry, 0) / risk per unit`; Short `max(Entry − MFE price, 0) / risk per unit`.
+- Capture: realized R / MFE R only when both are positive; otherwise unavailable. No temporal ordering is inferred.
+- Target test: eligible population is included Trades with recorded numeric MFE R ≥ 0; reached count uses inclusive MFE R ≥ target; reach probability is reached / eligible; estimated expectancy is `P × target − (1 − P) × 1R`. A target with no eligible MFE population has no result.
+
+Implementation is authored in `backend/app/calculations.py`; literal V-EX tests are authored. Owner execution remains pending. No API serialization or Dashboard integration is claimed.
