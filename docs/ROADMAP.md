@@ -424,14 +424,17 @@ The broad D-025 end-to-end requirement remains open. Trade CRUD/UI and historica
 - [x] Verify that a populated database at `0003_trade_records` retains its existing Trade row values after upgrading through `0004_trade_drafts`; the dedicated regression passed in the owner's follow-up run.
 - [x] Author Trade API create/read/update services/routes with active-only write-boundary reference checks, blank Status/Fees normalization, D-020 input validation, independent child persistence, and core-field draft completeness. Regression tests are authored; owner-run execution is pending.
 - [x] Run `python -m pytest backend/tests/test_trades_api.py -v`; owner supplied output showing all eight Trade API tests passed (8/8). Exact tested commit/environment were not included in the excerpt.
-- [ ] Run `python -m ruff check backend` and resolve any failures before treating the API slice as fully verified.
+- [x] Run `python -m ruff check backend`; owner reported **All checks passed**. Together with the 8/8 passing Trade API tests, the targeted API regression/lint gate is closed under the local-first policy.
 - [ ] Implement Trade editor/list UI and historical archived-reference indicators.
 - [ ] Keep production calculation engine and workbook statistical formulas in Phase 07.
 
 
 #### Trade API test-harness correction — 2026-11-27
 
-The first owner-run attempt failed during test collection because the new API test module omitted `import pytest`; Ruff reported the same undefined name. The import has been added to `backend/tests/test_trades_api.py`. The eight API tests have still not executed. Keep the Phase 06 API verification checklist open until the owner reruns the targeted pytest command and Ruff successfully. See `docs/TEST_RESULTS.md` for the exact failure and environment.
+The first owner-run attempt failed during test collection because the new API test module omitted `import pytest`; Ruff reported the same undefined name. The import has been added to `backend/tests/test_trades_api.py`. That initial failure was superseded: after the import correction, all eight API tests passed and the owner reported backend Ruff **All checks passed**. The targeted API regression/lint gate is closed; see `docs/TEST_RESULTS.md`. See `docs/TEST_RESULTS.md` for the exact failure and environment.
 
 
-The missing-import collection failure is superseded by the subsequent owner-run result: all eight targeted Trade API tests passed after the import correction. Ruff remains pending; see `docs/TEST_RESULTS.md`.
+The missing-import collection failure is superseded by the subsequent owner-run results: all eight targeted Trade API tests passed after the import correction, and backend Ruff reported `All checks passed`. The targeted API regression/lint gate is closed; see `docs/TEST_RESULTS.md`.
+
+
+The API test/lint gate closure does not complete Phase 06. Trade editor/list UI and historical archived-reference indicators remain outstanding. Statistical eligibility and production calculation work remain Phase 07.
