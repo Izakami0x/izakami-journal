@@ -1154,3 +1154,20 @@ The owner explicitly authorized the completed Phase 06 integration and Phase 07 
 - At Phase 07 completion, stop and ask the owner for explicit instructions before merging or changing branches.
 
 Phase 07 is now active as a workstream, but implementation has not yet begun. Its approved scope is to consume Phase 06 diagnostic classifications, implement statistical inclusion and the Decimal calculation engine, calculate workbook-derived trade metrics and Playbook adherence/performance, implement D-033 runtime behavior, and execute the independent calculation reference vectors. Phase 08 Dashboard rendering remains separate. Follow the workbook, D-020, D-018, D-019, D-025, D-026, D-033, and the literal vectors in `CALCULATION_REFERENCE_VECTORS.md`; never derive expected values from production functions. Keep intermediate financial calculations as exact `Decimal`; do not use binary floats or round intermediate values. GitHub Actions remains paused and must not be triggered. Owner-run local Windows 10 checks and any manual acceptance must be recorded separately from CI.
+
+
+## 88. Phase 07 first calculation slice authored — 2026-11-27
+
+The owner authorized Phase 07 development on `phase-07`. The backend architecture and the applicable source formula, D-020, validation, and literal V-PL reference-vector documents were inspected before implementation.
+
+- Added `backend/app/calculations.py`, a pure calculation-domain module with no database, ORM, API, or presentation dependencies.
+- Added `backend/tests/test_calculations.py` with literal expected-value regression cases for V-PL-01 through V-PL-09.
+- Implemented direction-aware risk-per-unit and price movement; R-only risk amount, gross/net P/L and R; Currency-mode risk amount, gross/net P/L and R; Currency multiplier fallback 1; and Win/Loss/BE classification.
+- R-only explicitly ignores Size, Fees/Slippage, and instrument multiplier. Currency mode requires positive Size, non-negative Fees/Slippage, and uses a configured positive multiplier or fallback 1.
+- The module accepts decimal strings and rejects binary-float inputs; it performs no display rounding or persistence.
+- Invalid core calculation inputs (unsupported direction/mode, invalid stop side/equality, non-finite decimals, invalid risk/size/fees/multiplier) raise `ValueError`. Statistical inclusion is not yet connected to Phase 06 diagnostics; callers must not treat this pure function as an eligibility evaluator.
+- No ORM/API/frontend integration, excursion/target metrics, adherence, aggregates, or Dashboard rendering were added in this slice.
+- Verification has **not** been run or reported. Run backend Ruff, the focused calculation tests, and the full backend suite on the owner's Windows 10 environment. GitHub Actions remains paused and must not be triggered.
+- Source implementation commit: `60f127c220821e732eb1354217d3807019be5c2e`. Test implementation commit: `9a130424387cf66e047599cd7078bf1f7c736f9c`.
+
+Continue using only `phase-07`. Do not modify other branches, merge, rebase, force-push, or rewrite history. At Phase 07 completion, stop and request explicit owner instruction before any merge or branch change.
