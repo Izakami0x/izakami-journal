@@ -1739,7 +1739,7 @@ This closes the owner-verification gate for the date-range-only Playbook/Phase/S
 **Evidence type:** Code and regression-test authoring only.  
 **Status:** **NOT RUN / NOT VERIFIED.**
 
-Authored calculation and API regressions for configured instrument rows, fixed Long/Short groups, dynamic Concept present/not-present populations (including archived Concepts), local session-boundary classification, Monday-first weekday grouping, 24 entry-hour rows, combined filter application, nested Decimal serialization, and missing-entry-time omission from time tables only.
+Authored calculation and API regressions for configured instrument rows, fixed Long/Short groups, dynamic Concept present/not-present populations (including archived Concepts), local session-boundary classification, Monday-first weekday grouping, 24 entry-hour rows, combined filter application, nested Decimal serialization, and missing-entry-time omission from session/entry-hour tables while retaining the Trade in weekday analysis.
 
 | Check | Command | Status |
 |---|---|---|
