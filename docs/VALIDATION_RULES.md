@@ -99,3 +99,15 @@ The owner subsequently reported that backend Ruff, the focused Trade API module,
 ### Defensive Playbook regression verification — 2026-11-27
 
 The owner reports `python -m ruff check backend`, `python -m pytest backend/tests/test_trades_api.py -v`, and `python -m pytest backend/tests -v` all passed after the unresolved/resolved classifier regression was added. The full suite had one expected Windows skip at `backend/tests/test_database_paths.py:72` (`POSIX permission semantics only`). This is owner-reported local evidence, not CI; exact counts, versions, working-tree state, and tested SHA were not supplied. The Phase 06 positive/negative exclusion checklist is closed. Phase 07 tests proving calculation-engine consumption remain intentionally pending.
+
+
+
+## Phase 07 calculation-consumption verification
+
+The persisted Trade response consumes Phase 06 diagnostics as follows:
+
+- An empty `diagnostics.exclusions` list permits general-statistics calculation, regardless of warnings.
+- Any exclusion produces `statistical_eligibility.all_statistics = false` and `calculation = null`; the journal record remains readable.
+- A `time_of_day` omission changes only `statistical_eligibility.time_of_day`; it does not suppress the general calculation.
+- Currency mode uses current configured multipliers or the documented fallback of 1. R-only mode ignores size, fees, and multipliers.
+- Regression tests are authored for these API-level cases. Owner-run execution remains pending; this checklist item must not be marked verified until results are supplied.
