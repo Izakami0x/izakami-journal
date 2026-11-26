@@ -98,7 +98,7 @@ GitHub Actions CI is paused by owner direction. CI is not a current delivery gat
 
 ### Phase 05 closure status — 2026-11-26
 
-The Phase 05 catalog/reference-foundation exit audit passed; see `docs/PHASE_05_EXIT_AUDIT.md`. The matrix rows owned by Phase 05 are evidenced under the local-first verification policy. Rows REF-05, REF-06, REF-07, and REF-10 remain Phase 06 Trade workflow requirements; REF-08 and D-033 runtime behavior remain Phase 07 calculation requirements. This matrix does not claim full workbook eligibility, production calculations, or complete UI acceptance.
+The Phase 05 catalog/reference-foundation exit audit passed; see `docs/PHASE_05_EXIT_AUDIT.md`. The matrix rows owned by Phase 05 are evidenced under the local-first verification policy. REF-05 through REF-07 and REF-10 now have implemented backend behavior and an authored initial UI; owner-run API tests passed, while frontend verification and manual UI acceptance remain pending. REF-08 and D-033 runtime behavior remain Phase 07 calculation requirements. This matrix does not claim full workbook eligibility, production calculations, or complete UI acceptance.
 
 
 ## 7. Incomplete Trade draft acceptance (D-034)
