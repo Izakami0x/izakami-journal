@@ -13,8 +13,14 @@ from sqlalchemy import delete, func, select
 from sqlalchemy.orm import Session
 
 from .models import (
-    Concept, EvidenceLink, InstrumentSetting, Playbook, PlaybookConcept,
-    SettingsProfile, Trade, TradeConceptPresence,
+    Concept,
+    EvidenceLink,
+    InstrumentSetting,
+    Playbook,
+    PlaybookConcept,
+    SettingsProfile,
+    Trade,
+    TradeConceptPresence,
 )
 from .settings import decimal_text, symbol_key
 
@@ -323,7 +329,8 @@ def _trade_diagnostics(
         warnings.append(_diagnostic(
             "insufficient_evidence_links",
             "evidence_links",
-            f"{evidence_count} of 4 required evidence links are present (Weekly/Daily, H4/H1, M15, Entry).",
+            f"{evidence_count} of 4 required evidence links are present "
+            "(Weekly/Daily, H4/H1, M15, Entry).",
             "warning",
             "none",
         ))
