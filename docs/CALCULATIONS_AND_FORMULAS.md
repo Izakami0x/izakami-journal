@@ -196,3 +196,8 @@ The pure adherence evaluator and Trade API response are now authored. Per Trade:
 D-033 is implemented by comparing Trade `created_at` to selected Concept `archived_at`. If the Trade was created at or after the archive timestamp, that Concept is omitted from the Trade's active rule set. Trades created before the timestamp retain the selected relationship in historical calculations. Restoring a Concept clears `archived_at`; current-configuration recalculation then includes the relationship for all Trades. Relationships and persisted Trade Concept presence are never rewritten by this calculation.
 
 **Verification:** implementation and tests authored; owner-run Ruff/pytest execution is pending. See `TEST_RESULTS.md`.
+
+
+## Phase 07 adherence and D-033 verification — 2026-11-27
+
+Owner-reported Windows 10 verification passed backend Ruff, focused calculation tests, focused Trade API tests, and the full backend suite at exact `phase-07` HEAD `82f2c1f70efa884fa379e528b96142686c39b9f2`. One expected skip remains for POSIX permission semantics at `backend/tests/test_database_paths.py:72`. The pure adherence evaluator, per-Trade API response, and D-033 archive-interval/restore behavior are locally verified. This is not CI; GitHub Actions remains paused. Ordered aggregates and remaining Phase 07 performance calculations are not implied to be complete.
