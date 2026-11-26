@@ -232,9 +232,12 @@ def test_concept_archive_timestamp_migration_preserves_existing_archive_state(tm
                 "SELECT id, is_archived, archived_at, created_at, updated_at "
                 "FROM concept ORDER BY id"
             )).all()
-            assert rows == [
-                ("C01", 1, None, "created-before", "updated-before"),
-                ("C02", 0, None, "created-before", "updated-before"),
-            ]
+            assert rows[0][0] == "C01"
+            assert rows[0][1] == 1
+            assert rows[0][2] is not None
+            assert rows[0][3:] == ("created-before", "updated-before")
+            assert rows[1] == (
+                "C02", 0, None, "created-before", "updated-before",
+            )
     finally:
         engine.dispose()
