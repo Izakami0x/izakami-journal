@@ -531,6 +531,13 @@ The owner reports that the requested Windows 10 PowerShell verification passed a
 
 The calculator accepts only an already-filtered and statistically eligible population in persisted order. Filtering and eligibility are caller responsibilities. Empty populations return null rates/averages; recovery factor is null when maximum drawdown is zero. The latter is the implementation's undefined-denominator representation and must be reconciled with the exact workbook cell behavior if a zero-drawdown fixture is available.
 
-**Status: AUTHORED; NOT RUN / NOT VERIFIED.** These tests are not evidence of production parity until the owner runs Ruff, the focused calculation module, and the full backend suite.
+**Status: OWNER-VERIFIED LOCALLY — 2026-11-27.** The owner reports all requested tests passed on Windows 10 PowerShell at exact `phase-07` HEAD `bd5bedbf7b19d96d00664a21b599ffcab6643731`, with one expected skip for POSIX-only permission semantics at `backend/tests/test_database_paths.py:72`. The supplied message did not include individual command transcripts, pass counts, or runtime versions. This is local owner-reported evidence, not CI.
 
 **Reference-label note:** The document currently reuses V-AG-01/V-AG-02 labels in the original aggregate family and the later ordered-equity section. The authored mixed-outcome and ordered-sequence tests target their respective literal tables; the duplicated labels should be reconciled in a separate documentation cleanup rather than silently renumbered in this implementation slice.
+
+
+## Phase 07 core aggregate reference tests — owner verification — 2026-11-27
+
+Owner-reported local Windows 10 PowerShell verification at exact `phase-07` HEAD `bd5bedbf7b19d96d00664a21b599ffcab6643731`: the owner reports all requested tests passed. The full backend suite reported one expected skip: `backend/tests/test_database_paths.py:72` — POSIX permission semantics only. This platform-specific skip is expected on Windows and is not a failure. The supplied message did not include individual command transcripts, pass counts, or runtime versions, so those details are not inferred. This is local owner-reported evidence, not GitHub Actions CI; CI remains paused and was not triggered.
+
+The mixed-outcome aggregate fixture, profit-factor special states, recovery-factor fixture, daily win-rate fixture, empty-population behavior, and invalid-input regressions are owner-verified as part of the reported test run. The duplicated V-AG labels between aggregate and ordered-equity sections remain a documentation issue; they have not been silently renumbered here.
