@@ -273,3 +273,8 @@ The pure calculator and API regressions are authored. **Owner-run Ruff and pytes
 ## Latest Phase 07 verification note — 2026-11-27
 
 The owner's latest Windows 10 run of `backend/tests/test_trades_api.py` reported **35 passed, 1 failed**. The single failure was an outdated exact-dictionary assertion in `test_dashboard_aggregates_include_only_eligible_trades_in_journal_order`: the test did not account for the newly added `metrics.date_range_comparisons` response field. The three dedicated date-range comparison API tests passed in that run. The assertion has been updated to remove and minimally validate that independent field before checking the legacy core-metrics payload. This correction is authored but **not yet owner-verified**; do not treat the date-range comparison slice as verified until Ruff, focused tests, and the full backend suite pass at a supplied exact HEAD. GitHub Actions remains paused.
+
+
+## 2026-11-27 — Ruff import-order correction
+
+The owner supplied `python -m ruff check backend` output showing one `I001` import-order error in `backend/app/trades.py`; Ruff identified it as fixable. The import block has been reordered in the latest `phase-07` commit. **The correction is authored but not yet verified by a clean Ruff run.** The editable-install `.pth` warning is unrelated and did not prevent Ruff from reporting the lint result. Do not mark lint or the date-range comparison slice verified until the owner reruns Ruff and the required focused/full pytest commands on the latest exact HEAD.
