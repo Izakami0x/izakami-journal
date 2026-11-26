@@ -180,6 +180,7 @@ export default function TradePage() {
     event.preventDefault();
     setSaving(true); setError(""); setNotice("");
     const isNew = editingId === "new";
+    const incompleteDraft = [draft.trade_date, draft.symbol, draft.direction, draft.playbook_id, draft.entry_price, draft.initial_stop, draft.exit_price].some((value) => !value.trim());
     try {
       await requestJson<Trade>(
         isNew ? "/api/trades" : `/api/trades/${editingId}`,
@@ -190,8 +191,9 @@ export default function TradePage() {
         },
       );
       await loadData();
+      restoreFocusRef.current = true;
       setEditingId(null); setDraft(blankDraft);
-      setNotice(isNew ? "Trade draft saved to the journal." : "Trade updated.");
+      setNotice(isNew ? (incompleteDraft ? "Trade draft saved to the journal." : "Trade saved to the journal.") : "Trade updated.");
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "Trade could not be saved.");
     } finally { setSaving(false); }
@@ -273,7 +275,7 @@ export default function TradePage() {
             </fieldset>
             <label className="trade-field"><span>Notes</span><textarea rows={4} value={draft.notes} onChange={(e) => update("notes", e.target.value)} /></label>
             <div className="trade-form-actions">
-              <button className="trade-primary" type="submit" disabled={saving}>{saving ? "SAVING…" : editingId === "new" ? "SAVE TRADE DRAFT" : "SAVE CHANGES"}</button>
+              <button className="trade-primary" type="submit" disabled={saving}>{saving ? "SAVING…" : editingId === "new" ? "SAVE TRADE" : "SAVE CHANGES"}</button>
               <button className="trade-secondary" type="button" onClick={cancelEdit} disabled={saving}>CANCEL</button>
             </div>
           </form>
