@@ -1301,3 +1301,20 @@ The audit also relies on previously owner-reported frontend results: focused Tra
 - GitHub Actions remains paused and was not triggered.
 
 This is repository-operation evidence, not test evidence. Do not infer that Phase 06 tests were rerun against the merge commit or that Phase 07 has any implementation verification. The Phase 06 owner-reported Windows results remain recorded in their original entries. Phase 07's first code change must add its own tests and record exact local verification evidence.
+
+
+## 2026-11-27 — Phase 07 single-Trade Decimal calculation tests authored
+
+**Branch:** `phase-07`  
+**Evidence type:** Source and test files committed; no execution evidence supplied.
+
+Added `backend/app/calculations.py` and `backend/tests/test_calculations.py`. The test module encodes literal expected values for V-PL-01 through V-PL-09, covering R-only Long/Short winners, full-risk loss, breakeven, Currency Long/Short winners with fees, fees converting gross profit to net loss, unknown-symbol multiplier fallback, and assumed-risk scaling. Additional cases verify R-only ignores Size/Fees/multiplier and reject invalid calculation inputs and binary floats.
+
+| Check | Command | Status |
+|---|---|---|
+| Backend lint | `python -m ruff check backend` | **NOT RUN** |
+| Focused calculation tests | `python -m pytest backend/tests/test_calculations.py -v` | **NOT RUN** |
+| Full backend suite | `python -m pytest backend/tests -v` | **NOT RUN** |
+| GitHub Actions | Not triggered | **PAUSED by owner direction** |
+
+Do not treat authored tests as passing. Record the actual Windows 10 environment, exact outputs/counts, and tested commit SHA after the owner runs the commands. The pure calculation module is not yet integrated with Phase 06 statistical-inclusion diagnostics. No frontend, API, ORM, excursion, adherence, aggregate, or Dashboard work is included in this slice.
