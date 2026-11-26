@@ -17,7 +17,6 @@ from .calculations import (
     calculate_trade_if_eligible,
     is_statistically_eligible,
 )
-
 from .models import (
     Concept,
     EvidenceLink,
