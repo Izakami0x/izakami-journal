@@ -1099,4 +1099,15 @@ The owner reattached the original source workbook. Read-only inspection of `Trad
 - MAE warning: Long when MAE price > MIN(Entry, Exit); Short when MAE price < MAX(Entry, Exit).
 - MFE warning: Long when MFE price < MAX(Entry, Exit); Short when MFE price > MIN(Entry, Exit).
 - Both are strict comparisons; equality at the boundary is accepted. MAE and MFE are evaluated independently and are warning-only. The workbook's AN formula is first-match, while the app diagnostic contract returns all applicable conditions.
-- The source workbook was inspected read-only and was not modified. Implementation and regression coverage are now authored on `phase-06`; owner-run backend/frontend verification for this follow-up is pending. Do not close Phase 06 until those checks pass and the final exit audit is reconciled.
+- The source workbook was inspected read-only and was not modified. Implementation and regression coverage are now authored on `phase-06`; owner-run backend verification for this follow-up has since been reported passed by the owner. Do not close Phase 06 until those checks pass and the final exit audit is reconciled.
+
+
+## 82. MAE/MFE implementation verification reported passed — 2026-11-27
+
+The owner reports that all requested backend checks passed after the source-verified MAE/MFE diagnostic implementation:
+
+- `python -m ruff check backend` — PASS.
+- `python -m pytest backend/tests/test_trades_api.py -v` — PASS.
+- `python -m pytest backend/tests -v` — PASS.
+
+Treat these as owner-reported local results, not CI. The owner did not provide full transcripts, test counts, runtime versions, branch/working-tree state, or the exact tested HEAD SHA; do not infer them. This closes the reported backend test/lint gate for the current Phase 06 changes. Frontend source was not changed by the MAE/MFE follow-up; its earlier local test/lint/typecheck/build gate remains the relevant frontend evidence. The complete Phase 06 exit audit is still required before closing the phase. Do not start Phase 07 or change branches without explicit new owner instruction. GitHub Actions remains paused and was not triggered.
