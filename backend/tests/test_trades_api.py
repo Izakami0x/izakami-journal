@@ -312,3 +312,57 @@ def test_trade_diagnostics_warn_when_playbook_has_no_required_rules(client):
     assert "playbook_has_no_required_rules" in {
         item["code"] for item in trade["diagnostics"]["warnings"]
     }
+
+
+def test_trade_diagnostics_cover_stop_equality_and_zero_currency_size(client):
+    for direction in ("LONG", "SHORT"):
+        equal_stop = client.post("/api/trades", json=complete_trade_payload(
+            direction=direction,
+            initial_stop="1.10",
+        )).json()
+        assert "initial_stop_wrong_side" in {
+            item["code"] for item in equal_stop["diagnostics"]["exclusions"]
+        }
+
+    r_only_without_size = client.post("/api/trades", json=complete_trade_payload(
+        size=None,
+    )).json()
+    assert "currency_size_required" not in {
+        item["code"] for item in r_only_without_size["diagnostics"]["exclusions"]
+    }
+
+    settings = client.get("/api/settings").json()
+    settings["profile"]["pnl_mode"] = "CURRENCY"
+    assert client.put("/api/settings", json=settings).status_code == 200
+    zero_size = client.post("/api/trades", json=complete_trade_payload(
+        size="0",
+    )).json()
+    assert "currency_size_required" in {
+        item["code"] for item in zero_size["diagnostics"]["exclusions"]
+    }
+
+
+def test_trade_diagnostics_are_consistent_across_list_detail_and_patch(client):
+    created = client.post("/api/trades", json=complete_trade_payload(
+        phase=None,
+        entry_time=None,
+    )).json()
+    trade_id = created["id"]
+
+    listed = client.get("/api/trades").json()[0]
+    detailed = client.get(f"/api/trades/{trade_id}").json()
+    assert listed["diagnostics"] == detailed["diagnostics"]
+
+    updated = client.patch(f"/api/trades/{trade_id}", json={
+        "phase": "BACKTEST",
+        "entry_time": "10:15",
+        "evidence_links": {
+            "WEEKLY_DAILY": "https://example.com/w",
+            "H4_H1": "https://example.com/h",
+            "M15": "https://example.com/m",
+            "ENTRY": "https://example.com/e",
+        },
+    }).json()
+    assert updated["diagnostics"]["warnings"] == []
+    assert updated["diagnostics"]["analysis_omissions"] == []
+    assert updated["diagnostics"]["exclusions"] == []
