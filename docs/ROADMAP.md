@@ -94,7 +94,7 @@ Do not start a later phase while a dependency in an earlier phase is unresolved.
 - [x] Add frontend component tests and Playwright browser coverage for the catalog, including source-faithful PB01/C10 selection state.
 - [x] Add a narrow-viewport and keyboard interaction browser smoke test; the test exposed and fixed compact-sidebar navigation labels being hidden from accessible names.
 - [x] Add a keyboard skip-to-main-content link before repeated navigation and browser coverage for focus transfer; verified in CI runs [45735509282](https://github.com/Izakami0x/izakami-journal/actions/runs/45735509282) and [45735789246](https://github.com/Izakami0x/izakami-journal/actions/runs/45735789246).
-- [x] Add an explicit theme-aware keyboard focus indicator to Playbook Concept checkboxes with stylesheet and Playwright coverage (CI pending).
+- [x] Add an explicit theme-aware keyboard focus indicator to Playbook Concept checkboxes with stylesheet and Playwright coverage; verified in CI run [45737880070](https://github.com/Izakami0x/izakami-journal/actions/runs/45737880070).
 - [ ] Review running production screens at desktop and narrow widths, verify both themes and keyboard/screen-reader behavior, and complete final responsive/accessibility sign-off. Initial CI interaction coverage is not final visual sign-off.
 
 

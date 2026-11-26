@@ -1196,6 +1196,6 @@ This targets WCAG 2.2 Success Criterion 2.4.1 (Bypass Blocks) for the repeated n
 - Added a 2px theme-aware `--focus-ring` outline with 3px offset to the Playbook editor's Concept-selection checkboxes when focused via keyboard.
 - Added a stylesheet regression assertion for the selector and token wiring.
 - Added a Playwright test that uses Tab from the Written rules field to reach the first Concept checkbox and verifies its computed focus outline.
-- **Validation status:** implementation and regression coverage are committed to `sakai-rihito`; GitHub Actions validation is pending. No pass is claimed yet.
+- **Validation:** CI run [45737880070](https://github.com/Izakami0x/izakami-journal/actions/runs/45737880070) passed all four jobs at branch-head commit `f46aadfaa5e7084110f64c8a99143dbeb78e1d37`: Ubuntu pytest 38 passed; Arch userspace-container pytest 38 passed; Windows Server pytest 37 passed/1 skipped plus ACL check; frontend 17 Vitest and 6 Playwright passed, with lint/type-check/build and npm audit (0 vulnerabilities) passing.
 
 This closes a small inconsistency in focus styling; it does not establish full keyboard coverage or screen-reader sign-off.
