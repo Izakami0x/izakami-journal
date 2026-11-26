@@ -19,6 +19,15 @@ function Invoke-ApiTestRequest {
         $errorBody = $null
         if ($_.Exception.Response) {
             $statusCode = [int]$_.Exception.Response.StatusCode
+        }
+
+        # Windows PowerShell 5.1 exposes the non-2xx response payload through
+        # ErrorDetails.Message; the underlying WebException response stream may
+        # already be consumed or unavailable through Invoke-WebRequest.
+        if ($_.ErrorDetails -and $_.ErrorDetails.Message) {
+            $errorBody = $_.ErrorDetails.Message
+        }
+        elseif ($_.Exception.Response) {
             try {
                 $stream = $_.Exception.Response.GetResponseStream()
                 if ($stream) {
@@ -28,7 +37,9 @@ function Invoke-ApiTestRequest {
             }
             catch { $errorBody = $_.Exception.Message }
         }
-        else { $errorBody = $_.Exception.Message }
+        else {
+            $errorBody = $_.Exception.Message
+        }
         return [PSCustomObject]@{ StatusCode = $statusCode; Json = $null; ErrorBody = $errorBody }
     }
 }
