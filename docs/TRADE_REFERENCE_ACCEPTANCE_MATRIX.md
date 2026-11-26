@@ -3,7 +3,7 @@
 **Status:** Planning and contract traceability; no new Trade workflow behavior is implemented by this document.  
 **Date:** 2026-11-26  
 **Phase:** 05 — Concepts and Playbooks, with downstream dependencies in Phase 06 and Phase 07  
-**Authority:** Source workbook, approved decisions D-025/D-026/D-031, `API_CONTRACTS.md`, and `DATABASE_SCHEMA.md`.
+**Authority:** Source workbook, approved decisions D-025/D-026/D-031/D-033, `API_CONTRACTS.md`, and `DATABASE_SCHEMA.md`.
 
 This matrix separates the reference behavior already implemented from behavior that cannot be verified until Trade read/write workflows exist. It is an acceptance guide, not evidence of passing tests and not authorization to start Phase 06 before its dependencies are ready.
 
@@ -35,16 +35,19 @@ This matrix separates the reference behavior already implemented from behavior t
 | REF-11 | Adding Concepts does not require a Trade table migration; presence is stored by stable Concept ID and remains unbounded. | Dynamic `trade_concept_presence` schema and unbounded catalog foundations exist. | Schema/FK tests were CI-verified before the current API CI billing block; downstream Trade UI, analytics, and import/export remain unverified. | 05 / 06 / 07+ |
 | REF-12 | Reordering catalog entries changes presentation order only; it must not rewrite Trade identity, Concept presence, or relationship identity. | Stable IDs and catalog reorder APIs exist. | Resolver reorder regression exists; end-to-end Trade persistence behavior awaits Trade CRUD. | 05 / 06 |
 
-## 3. Archived Concept edge case requiring an owner decision
+## 3. Owner decision: archived Concept linked to an active Playbook
 
-D-026 is explicit that archived Concepts are hidden from new Trade selections, existing relationships are retained, and archived Concepts continue to participate in calculations for historical Playbooks that reference them.
+<text>Decision D-033 — Approved 2026-11-26.</text>
 
-One new-entry edge case is not fully specified: an **active Playbook still references an archived Concept**. The new Trade editor must not offer that archived Concept as a selectable presence tag. However, the current decisions do not explicitly settle whether that archived relationship should:
+When an active Playbook still references an archived Concept:
 
-1. continue contributing to the adherence denominator for a newly created Trade using that active Playbook, even though the Concept cannot be newly marked present; or
-2. be excluded from new-Trade adherence until the owner explicitly edits the Playbook to remove the archived relationship.
+- The archived Concept is not offered as a selectable presence tag for a new Trade.
+- The archived Concept is **excluded from the adherence denominator for new Trades** using that Playbook. A new Trade must not be penalized for a Concept it cannot mark present.
+- The Playbook–Concept relationship is retained. The owner must explicitly edit the Playbook to remove the relationship; archiving alone does not rewrite it.
+- If the Concept is restored before a new Trade is created, it becomes active/selectable again and its relationship participates under the normal current-configuration rules.
+- Historical calculations remain governed by D-026 and the workbook's current-configuration semantics: retained archived Concept relationships continue participating in historical Playbook calculations.
 
-Do not choose either behavior by inference. Resolve this with the owner before implementing new-Trade adherence behavior. Historical calculations remain governed by D-026 and current-configuration workbook semantics.
+This decision settles the product rule only. Phase 07 implementation and regression evidence remain pending.
 
 ## 4. Current evidence and blockers
 
@@ -75,7 +78,7 @@ Do not choose either behavior by inference. Resolve this with the owner before i
 ### Phase 07 — calculations
 
 - [ ] Execute adherence, ANY_OF, VETO, TAG, extra-tag, and archived-reference behavior against the independent workbook-derived reference vectors.
-- [ ] Resolve the archived-Concept/new-Trade denominator decision in Section 3 before implementing that edge case.
+- [ ] Implement and test D-033: exclude archived Concepts from the adherence denominator for new Trades until the owner explicitly removes the Playbook relationship or restores the Concept.
 - [ ] Verify current-configuration recalculation for historical Trades; do not add per-Trade configuration snapshots.
 
 Do not mark a row complete because a schema or endpoint exists. Require the owning implementation, automated regression, and recorded evidence.
