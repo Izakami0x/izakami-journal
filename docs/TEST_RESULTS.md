@@ -725,3 +725,19 @@ The final narrow layout uses a fixed, labeled bottom navigation and a dedicated 
 An earlier attempt in CI run [45747830818](https://github.com/Izakami0x/izakami-journal/actions/runs/45747830818) failed because the screenshot locator matched both the visible and hidden tab panels. The selector was scoped to the active visible catalog layout; the corrected exact branch-head run above passed.
 
 The screenshot review covers only the Concept/Playbook workspace at the stated viewport sizes and themes. It is not a full application-wide visual audit, native Windows rendering review, or screen-reader sign-off. Phase 05 remains open.
+
+
+## 2026-11-26 — Catalog accessibility source-review regression
+
+**Implementation commit:** f75f21b501b4c4ea1d8d016ac43b78fcb2707c71 on sakai-rihito.  
+**CI run:** [45749650052](https://github.com/Izakami0x/izakami-journal/actions/runs/45749650052) — **success**, all four jobs completed successfully.
+
+- Ubuntu backend: Ruff passed; pytest **39 passed**.
+- Arch Linux userspace-container backend: Ruff passed; pytest **39 passed**. This is not native Arch desktop validation.
+- Windows Server backend: Ruff passed; pytest **38 passed, 1 skipped** (POSIX-only permission test); Windows application-data ACL check passed.
+- Frontend: ESLint, TypeScript, Vitest **20 passed across 3 files**, Vite production build, Playwright **10 passed**, and npm audit (**0 vulnerabilities**) passed.
+- UI review artifact: **12 PNGs**, artifact ID 15085465033, seven-day retention.
+
+The source review verified catalog control names/labels, tab and tabpanel relationships, status/error roles, and the Concept selection fieldset/legend. The Concept Role select now exposes its explanatory role text through aria-describedby; Vitest asserts the description relationship and accessible names for all Concept/Playbook editor fields and search controls.
+
+This is source-level and automated test evidence only. NVDA was not run. API validation errors remain global alerts rather than field-associated messages; manual assistive-technology testing and uncovered keyboard paths remain outstanding.
