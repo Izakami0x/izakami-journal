@@ -63,7 +63,7 @@ This decision settles the product rule only. Phase 07 implementation and regress
 ### Phase 05 — close catalog/reference foundations
 
 - [x] Run the targeted Trade-reference regression suite locally on Windows 10 (5/5 passed), then run the full backend suite and Ruff on commit `12886327eecb4af519b89a5c71317cb36467f28f` (44 passed, 1 expected Windows skip; Ruff passed). CI is paused by owner direction and is not a current gate.
-- [ ] Complete the remaining Phase 05 manual keyboard review for uncovered catalog paths that materially affect owner workflows. The responsive visual review and synthetic representative-volume benchmark are recorded as complete; benchmark measurements are diagnostic, not a latency pass/fail threshold.
+- [x] Complete the owner-run manual keyboard review for uncovered catalog paths that materially affect owner workflows (Windows 10; owner reports checklist complete with no failure reported; details in `TEST_RESULTS.md`). The responsive visual review and synthetic representative-volume benchmark are also recorded as complete; benchmark measurements are diagnostic, not a latency pass/fail threshold.
 - [ ] Keep historical Trade UI indicators and Trade selection integration marked pending until their owning Trade workflow exists; do not claim these are delivered by the resolver alone.
 
 ### Phase 06 — Trade persistence and workflow
