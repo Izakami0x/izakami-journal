@@ -919,3 +919,27 @@ def test_dashboard_risk_reward_metrics_preserve_empty_denominators():
     assert result.losers_mfe_at_least_1r_pct is None
     assert result.winners_mae_at_least_half_r_pct is None
     assert result.trades_with_both_excursions == 0
+
+
+def test_dashboard_risk_reward_excursion_thresholds_count_only_recorded_values():
+    result = calculate_trade_risk_reward([
+        TradeRiskRewardInput(
+            net_pl=Decimal("10"), r_multiple=Decimal("1"),
+            mae_r=Decimal("0.5"), mfe_r=Decimal("1.2"),
+            capture_pct=Decimal("0.8333333333333333333333333333"),
+        ),
+        TradeRiskRewardInput(
+            net_pl=Decimal("-10"), r_multiple=Decimal("-1"),
+            mae_r=Decimal("1"), mfe_r=Decimal("1"),
+            capture_pct=None,
+        ),
+        TradeRiskRewardInput(
+            net_pl=Decimal("5"), r_multiple=Decimal("0.5"),
+            mae_r=None, mfe_r=None, capture_pct=None,
+        ),
+    ])
+
+    assert result.losers_mfe_at_least_1r_pct == Decimal("1")
+    assert result.winners_mae_at_least_half_r_pct == Decimal("1")
+    assert result.trades_with_both_excursions == 2
+    assert result.eligible_trade_count == 3
