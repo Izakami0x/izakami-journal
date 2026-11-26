@@ -652,7 +652,7 @@ The owner reports that the requested Windows 10 PowerShell verification passed a
 - [x] Add backend regressions for mixed outcomes, profit-factor states, recovery factor, daily win rate, empty population, and invalid inputs.
 - [x] Owner-reported Windows 10 local test verification for the core aggregate calculation at exact HEAD `bd5bedbf7b19d96d00664a21b599ffcab6643731`; one expected POSIX-permission skip was reported. Individual command transcripts and pass counts were not supplied.
 - [x] Integrate the verified aggregate calculator with persisted Trade populations and the full combined Dashboard filter semantics through `GET /api/dashboard/aggregates`; owner-run verification pending.
-- [ ] Implement remaining Dashboard metric families, date-only exception-population tables, and per-entity breakdown aggregations; Dashboard rendering remains Phase 08.
+- [ ] Implement remaining Dashboard metric families and per-entity breakdown aggregations; the date-only Playbook/Phase/Status exception tables are now authored. Dashboard rendering remains Phase 08.
 
 **Status:** core aggregate calculation and its regression tests are owner-verified locally. The function requires its caller to provide only eligible Trades that pass the complete Dashboard filter, in persisted Trade Log order. GitHub Actions remains paused.
 
@@ -671,7 +671,7 @@ Next: integrate the verified pure aggregate calculator with persisted Trade popu
 - [x] Reuse Phase 06 diagnostics/calculation serialization; exclude all-statistics-ineligible Trades and preserve persisted sequence order.
 - [x] Add API regressions for eligibility exclusion, aggregate outputs, inclusive date filtering, all optional filters, and invalid filter input.
 - [x] Owner-run Windows 10 backend Ruff, focused Trade API tests, and full backend suite passed at exact HEAD `39b5ec5fce2e9f28051b8544dd9cdbd32da6feb0` (one expected POSIX-permission skip).
-- [ ] Implement remaining workbook Dashboard metric families and the intentionally date-only Playbook/Phase/Status comparison populations; Dashboard rendering remains Phase 08.
+- [x] Implement the intentionally date-only Playbook/Phase/Status comparison populations. Remaining workbook Dashboard metric families and per-entity breakdowns remain open; Dashboard rendering remains Phase 08.
 
 **Status:** core persisted aggregate API and regression tests are owner-verified locally. GitHub Actions remains paused.
 
@@ -698,7 +698,7 @@ The core persisted aggregate API verification gate is now closed. Phase 07 remai
 - [x] Add the five workbook-default MFE target tests (1R, 1.5R, 2R, 3R, 4R) with eligible/reached counts, reach probability, and optimistic expectancy.
 - [x] Add pure and API regression tests for recorded excursion values, missing-data denominators, threshold boundaries, and target expectancy.
 - [ ] Owner-run Windows 10 backend Ruff, focused calculation tests, focused Trade API tests, and full backend suite.
-- [ ] Implement remaining Dashboard execution/behavior metrics, comparison populations, and per-entity breakdowns; Dashboard rendering remains Phase 08.
+- [ ] Implement remaining per-entity breakdowns; Dashboard rendering remains Phase 08.
 
 **Status:** implementation and regression tests authored on `phase-07`; NOT RUN / NOT VERIFIED. Target rows currently use the workbook's five initial values; user-editable target persistence is not part of this slice. GitHub Actions remains paused.
 
@@ -708,7 +708,7 @@ The core persisted aggregate API verification gate is now closed. Phase 07 remai
 - [x] Owner-run Windows 10 full backend pytest suite passed at exact `phase-07` HEAD `8139f8910213358dbb12afb3ae4a9fdb83b2a326`: **159 passed, 1 skipped, 0 failed**.
 - [x] The expected skip is `backend/tests/test_database_paths.py:72` — POSIX permission semantics only; expected on Windows.
 - [ ] Backend Ruff result for this checkpoint was not supplied; it is not marked passed.
-- [ ] Implement the remaining Dashboard execution/behavior metrics, date-range-only comparison populations, and per-entity breakdowns.
+- [x] Implement date-range-only Playbook/Phase/Status comparison populations. Remaining per-entity breakdowns are open.
 
 The Dashboard risk/reward and target-test API verification gate is closed based on owner-run full-suite pytest evidence. This is local verification, not CI; GitHub Actions remains paused. Dashboard rendering remains Phase 08. Continue only on `phase-07` and preserve the branch-safety rules.
 
@@ -730,7 +730,7 @@ The Dashboard risk/reward and target-test API verification gate is closed based 
 - [x] Owner-run Windows 10 full backend pytest suite passed at exact `phase-07` HEAD `4acd65c3ef5de1a3f4e402b4c59e4bd1eb698f7e`: **161 passed, 1 skipped, 0 failed**.
 - [x] Expected skip: `backend/tests/test_database_paths.py:72` — POSIX permission semantics only; expected on Windows.
 - [x] Backend Ruff clean result subsequently supplied: `python -m ruff check backend` — `All checks passed!` at the same tested code HEAD.
-- [ ] Implement the workbook's date-range-only comparison populations and remaining per-entity breakdowns.
+- [x] Implement the workbook's date-range-only Playbook/Phase/Status comparison populations. Remaining per-entity breakdowns are open.
 - [ ] Dashboard rendering remains Phase 08.
 
 The execution/behaviour API pytest verification gate is closed based on owner-run local evidence. This is not CI; GitHub Actions remains paused. Continue only on `phase-07` and preserve branch-safety rules.
@@ -739,3 +739,18 @@ The execution/behaviour API pytest verification gate is closed based on owner-ru
 ## Phase 07 execution/behaviour verification correction — 2026-11-27
 
 The owner subsequently supplied the clean post-fix Windows 10 PowerShell result at exact tested code HEAD `4acd65c3ef5de1a3f4e402b4c59e4bd1eb698f7e`: `python -m ruff check backend` — **All checks passed!**; `python -m pytest backend/tests -v` — **161 passed, 1 skipped, 0 failed**. The expected skip is `backend/tests/test_database_paths.py:72` (POSIX permission semantics only). This supersedes earlier statements that clean Ruff evidence was unavailable. The only local `backend/app/trades.py` diff was the Ruff import-order correction; the remote branch already contained that exact ordering. The owner discarded the duplicate local diff and pulled the documentation updates with `--ff-only`, confirming a clean local working tree at documentation branch HEAD `f8f13161d785aba9cd9e01d9de4d0bfe563abdca`. Test evidence remains tied to code HEAD `4acd65c3...`, not later code changes. A stale editable-install `.pth` warning referenced a missing legacy source path and did not block either check. These are owner-run Windows 10 results, not CI; GitHub Actions remains paused and was not triggered. Date-range-only comparison populations and per-entity breakdowns remain outstanding; Dashboard rendering remains Phase 08.
+
+
+## Phase 07 date-range-only Dashboard comparison populations — authored 2026-11-27
+
+Implemented the workbook's three intentional filter exceptions in `GET /api/dashboard/aggregates` under `metrics.date_range_comparisons`:
+
+- `playbooks`: one row for every configured Playbook, in display order, including archived historical Playbooks and zero-trade Playbooks. Rows are grouped by immutable Playbook ID; each includes name/archive state, trade count, win rate, net P/L, average P/L, average R, profit factor, average recorded adherence, t-statistic, and workbook verdict.
+- `phases`: fixed Backtest and Forward-test rows.
+- `statuses`: fixed Taken and Missed rows; stored blank status is normalized to Taken.
+
+The comparison input is filtered by the inclusive From/To dates only and then by Phase 06 `all_statistics` eligibility. The selected Playbook, Phase, and Status filters do not affect these three tables. Missing Phase is warning-only: it remains in Playbook and Status comparisons but naturally matches neither Phase row. Missing adherence is omitted from the adherence average, not treated as zero. Empty groups return zero trades and null numeric metrics; Playbooks return the workbook's `No trades yet` verdict.
+
+The Playbook verdict preserves the Playbooks-sheet logic: fewer than `SettingsProfile.min_trades_playbook` trades is `Too early (n/min trades)`; otherwise positive average R plus profit factor greater than 1 (or the workbook's nonnumeric special state) is positive edge, with t-stat >= 2 marked significant. The t-stat uses sample variance and remains unavailable for fewer than three trades or zero variance. Phase/Status rows use `SettingsProfile.min_trades_breakdown` for the `low sample` flag. Decimal values are serialized as fixed-point strings; undefined values are null. All configured Playbooks are included dynamically, consistent with D-025; archived Playbooks remain available for historical calculations under D-026.
+
+The pure calculator and API regressions are authored. **Owner-run Ruff and pytest verification is pending**; GitHub Actions remains paused and was not triggered. This slice does not implement the remaining instrument, direction, concept, session, weekday, or entry-hour breakdowns. Dashboard rendering remains Phase 08.
