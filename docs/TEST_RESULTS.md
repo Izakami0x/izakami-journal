@@ -1358,3 +1358,7 @@ Expected Windows skip: `backend/tests/test_database_paths.py:72` — `POSIX perm
 | GitHub Actions | Not triggered | **PAUSED by owner direction** |
 
 Do not claim this slice verified until the owner supplies local Windows 10 results and the exact tested HEAD SHA. The previously verified pure calculation slice remains separately recorded above. This work does not complete excursion/target metrics, adherence/D-033, aggregates, or Dashboard rendering.
+
+## 2026-11-27 — Ruff import-section correction
+
+Ruff's `python -m ruff check backend/app/trades.py --select I --diff` output identified one remaining `I001` issue: an unnecessary blank line separated the `.calculations` and `.models` imports, which belong to the same relative-import section. Removed only that blank line in `backend/app/trades.py` on `phase-07` (commit `8f9da9c981425c5c78ac418bbb4a4d4b346255a3`). This is formatting-only; no runtime behavior changed. The owner has not yet rerun Ruff or pytest against this commit. The editable-install `.pth` warning remains a separate environment warning. GitHub Actions remains paused and was not triggered.
