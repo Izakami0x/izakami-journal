@@ -369,3 +369,46 @@ def test_trade_diagnostics_are_consistent_across_list_detail_and_patch(client):
     assert "insufficient_evidence_links" not in remaining_warning_codes
     assert updated["diagnostics"]["analysis_omissions"] == []
     assert updated["diagnostics"]["exclusions"] == []
+
+
+
+def test_trade_diagnostics_warn_for_workbook_mae_mfe_inconsistencies_by_direction(client):
+    cases = [
+        ("LONG", "1.10000123456", "1.12", "1.1001", "1.119", "1.09"),
+        ("SHORT", "1.10000123456", "1.09", "1.10", "1.0901", "1.11"),
+    ]
+    for direction, entry, exit_price, mae, mfe, stop in cases:
+        trade = client.post("/api/trades", json=complete_trade_payload(
+            direction=direction,
+            entry_price=entry,
+            exit_price=exit_price,
+            initial_stop=stop,
+            mae_price=mae,
+            mfe_price=mfe,
+        )).json()
+        warning_codes = {item["code"] for item in trade["diagnostics"]["warnings"]}
+        assert "mae_inconsistent_with_entry_exit" in warning_codes
+        assert "mfe_inconsistent_with_entry_exit" in warning_codes
+        assert trade["diagnostics"]["exclusions"] == []
+        assert any(item["field"] == "mae_price" for item in trade["diagnostics"]["warnings"])
+        assert any(item["field"] == "mfe_price" for item in trade["diagnostics"]["warnings"])
+
+
+def test_trade_diagnostics_accept_mae_mfe_interval_boundaries(client):
+    cases = [
+        ("LONG", "1.10000123456", "1.12", "1.10000123456", "1.12", "1.09"),
+        ("SHORT", "1.10000123456", "1.09", "1.10000123456", "1.09", "1.11"),
+    ]
+    for direction, entry, exit_price, mae, mfe, stop in cases:
+        trade = client.post("/api/trades", json=complete_trade_payload(
+            direction=direction,
+            entry_price=entry,
+            exit_price=exit_price,
+            initial_stop=stop,
+            mae_price=mae,
+            mfe_price=mfe,
+        )).json()
+        warning_codes = {item["code"] for item in trade["diagnostics"]["warnings"]}
+        assert "mae_inconsistent_with_entry_exit" not in warning_codes
+        assert "mfe_inconsistent_with_entry_exit" not in warning_codes
+        assert trade["diagnostics"]["exclusions"] == []
