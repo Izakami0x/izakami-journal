@@ -10,7 +10,7 @@
 | 03 | Application foundation | Complete | Reproducible setup, app shell, lint/type checks, test runner, CI/build baseline |
 | 04 | Settings | Complete | All workbook settings and lists configurable, persisted, validated, and tested |
 | 05 | Playbooks and concepts | Complete | Unbounded Concepts and Playbooks; stable IDs, editable roles/fields, archive lifecycle, and active-versus-historical dynamic references verified. Performance outputs are calculated and verified in Phase 07 |
-| 06 | Trade journal and validation | Not started | Workbook input fields, concept marking, status semantics, exclusions, warnings, and evidence links verified |
+| 06 | Trade journal and validation | In progress | Trade CRUD, editor/list UI, workbook input fields, Concept marking, status semantics, exclusions, warnings, and evidence links verified |
 | 07 | Calculation engine | Not started | R-only and Currency P/L modes plus all derived metrics pass reference test vectors |
 | 08 | Dashboard and analytics | Not started | All workbook dashboard sections, filters, and intentional filter exceptions match source |
 | 09 | UI integration and refinement | Design direction approved; implementation not started | Approved visual foundation and refinements implemented, responsive, accessible, workbook-correct, and interaction-tested |
@@ -425,7 +425,7 @@ The broad D-025 end-to-end requirement remains open. Trade CRUD/UI and historica
 - [x] Author Trade API create/read/update services/routes with active-only write-boundary reference checks, blank Status/Fees normalization, D-020 input validation, independent child persistence, and core-field draft completeness. Regression tests are authored; owner-run execution is pending.
 - [x] Run `python -m pytest backend/tests/test_trades_api.py -v`; owner supplied output showing all eight Trade API tests passed (8/8). Exact tested commit/environment were not included in the excerpt.
 - [x] Run `python -m ruff check backend`; owner reported **All checks passed**. Together with the 8/8 passing Trade API tests, the targeted API regression/lint gate is closed under the local-first policy.
-- [ ] Implement Trade editor/list UI and historical archived-reference indicators.
+- [x] Author the initial Trade editor/list UI and historical archived-reference indicators on `phase-06`; frontend tests and manual visual/keyboard acceptance remain pending.
 - [ ] Keep production calculation engine and workbook statistical formulas in Phase 07.
 
 
@@ -438,3 +438,17 @@ The missing-import collection failure is superseded by the subsequent owner-run 
 
 
 The API test/lint gate closure does not complete Phase 06. Trade editor/list UI and historical archived-reference indicators remain outstanding. Statistical eligibility and production calculation work remain Phase 07.
+
+
+### Phase 06 — initial Trade Journal UI implementation — 2026-11-27
+
+- [x] Connect the Journal navigation area to an API-backed Trade editor/list component.
+- [x] Load persisted Trade records, active-only Playbook/Concept options, and configured mistake tags from the existing APIs.
+- [x] Support Trade create (including incomplete drafts) and partial update through the existing POST/PATCH contracts.
+- [x] Render stable journal sequence, search, status, core-field draft indicator, evidence-link inputs, independent Concept-presence tags, and notes.
+- [x] Display archived Playbook and Concept references from historical Trade responses; preserve stable IDs when editing and allow removal/replacement without offering archived items as new selections.
+- [x] Add frontend regression coverage for empty state, draft creation payload, archived-reference retention/indicators, API validation feedback, and Journal navigation.
+- [ ] Run the focused frontend regression: `npm test -- TradePage.test.tsx App.test.tsx` (or the equivalent Vitest command) on the owner's Windows 10 checkout.
+- [ ] Run `npm run lint`, `npm run typecheck`, `npm test`, and `npm run build` locally; record exact output and tested commit. GitHub Actions remains paused.
+- [ ] Complete desktop/narrow-width, light/dark-theme, keyboard, and screen-reader-appropriate review. The initial editor-above-list layout is not yet the approved desktop split view.
+- [ ] Implement remaining workbook-derived field diagnostics/statistical eligibility separately; do not infer them from `draft.is_incomplete`. The full evaluator and calculations remain Phase 07.
