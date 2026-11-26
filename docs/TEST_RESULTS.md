@@ -967,3 +967,11 @@ Both results are tied to the same exact branch-head commit, and the owner confir
 Added a frontend component regression that loads 151 Playbooks, verifies the final entry is rendered and the catalog count is 151, then searches for Playbook 150 and confirms an unrelated Playbook is filtered out. This targets the workbook's ten reserved Playbook IDs without treating them as a UI limit.
 
 **Execution status: NOT RUN.** The test was added after the reviewed source HEAD and has not been executed by the owner. GitHub Actions remains paused. No production application code changed.
+
+
+## 2026-11-26 — Owner-run 151-Playbook frontend regression
+
+- Owner ran the targeted Vitest regression `searches a Playbook library larger than the workbook baseline without truncating results` from the `frontend` package on branch `sakai-rihito`.
+- Result: **1 passed, 14 intentionally skipped** in `src/PlaybooksPage.test.tsx`; test duration 323 ms; total command duration 2.72 s. The test verifies a 151-Playbook library is fully rendered and that searching for Playbook 150 filters unrelated Playbook 149 without truncating the catalog.
+- The supplied output did not include the exact local HEAD SHA or runtime/platform versions; these are not inferred. This is owner-run targeted local automated evidence, not a full frontend suite and not CI.
+- No production code changed. GitHub Actions remains paused and was not triggered. The specific 151-Playbook frontend test-execution gap is closed; Phase 05 remains open because the wider D-025 end-to-end requirement still includes downstream Trade, calculation, Dashboard, and import/export surfaces owned by later phases/workstreams.
