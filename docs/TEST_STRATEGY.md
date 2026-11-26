@@ -349,3 +349,8 @@ For each dataset, record median and nearest-rank p95 elapsed time for `read_conc
 This is diagnostic measurement, not a latency pass/fail test: do not invent a performance threshold from one machine. Compare query-count growth separately from elapsed time. Expected query counts are one SELECT for Concepts and one SELECT for Playbooks when empty / two SELECTs for a non-empty Playbook catalog, independent of catalog size. Record actual output, machine/runtime, exact commit, and any anomalies in `TEST_RESULTS.md`. Run on the owner's primary Windows 10 environment; other OS measurements are separate evidence.
 
 The benchmark measures backend SQLAlchemy read functions and their result materialization only. It does not measure HTTP/network overhead, browser rendering, search interaction, or write-path performance. Do not treat it as a substitute for frontend profiling or the existing query-count regression.
+
+
+## Current verification policy (owner-approved 2026-11-26)
+
+GitHub Actions CI is paused by owner direction. Do not trigger CI, treat a CI-only gate as a blocker, or change workflow files to work around the billing issue unless the owner explicitly revises this policy. Prefer repeatable local automated checks on the owner's primary Windows 10 machine; use documented manual checks where automation is impractical. Keep local automated, owner-run manual, historical CI, and not-run evidence clearly separate. A local pass does not prove hosted-runner behavior or cross-platform compatibility. Never describe local verification as CI. Continue to record the exact environment, command/scenario, result, and tested commit when supplied. The owner may resume CI explicitly later.
