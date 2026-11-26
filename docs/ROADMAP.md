@@ -70,7 +70,7 @@ Do not start a later phase while a dependency in an earlier phase is unresolved.
 - [ ] Complete unbounded collection behavior end to end: validate UUID creation and immutable IDs; remove fixed 16/10 assumptions from validation, forms, selection controls, analytics, dashboard tables, and import/export.
 - [x] Ensure user-created Concepts can be selected in user-created and existing Playbooks through the catalog API.
 - [x] Add active-only Concept and Playbook read filters for future selection controls while preserving default reads for historical display.
-- [ ] Implement Trade reference APIs: active Playbooks/Concepts for new selections; existing archived IDs remain resolvable for historical records and are explicitly labeled in returned references. Migration `0003_trade_records` provides the storage foundation; API and behavior tests remain pending.
+- [x] Implement Trade reference APIs: `GET /api/trade-options` returns active Playbooks/Concepts for new selections; `POST /api/trade-references/resolve` resolves existing IDs including archived records and returns current labels plus archive indicators. Regression tests cover active filtering, rename, reorder, archive, restore, unknown IDs, and duplicate Concept IDs. CI verification is recorded in `TEST_RESULTS.md` before this item is treated as closed.
 - [ ] Ensure concept contribution and playbook performance outputs dynamically include all entities.
 - [x] Add large-collection regression coverage without a product-level maximum: backend reads/reorders 166 Concepts and 151 Playbooks; frontend search covers 150 Concepts.
 - [ ] Benchmark performance at larger representative volumes and verify unbounded behavior in downstream Trade forms, analytics, dashboard outputs, and import/export.
@@ -341,3 +341,14 @@ This run verifies the branch head at the stated commit. It does not constitute a
 - [ ] Complete manual keyboard review only for uncovered catalog paths that materially affect the owner's workflows. NVDA testing is optional and non-gating; automated semantic/name regressions and basic keyboard/focus behavior remain required.
 
 Phase 05 remains open. The next substantive gate is active-versus-historical Concept/Playbook references in Trade workflows, followed by dependent views; NVDA sign-off is not required.
+
+
+### Trade reference API slice — 2026-11-26
+
+- [x] Expose active-only Concept and Playbook options for future Trade creation.
+- [x] Resolve historical Playbook and Concept references by immutable ID, including archived records.
+- [x] Return current labels/roles/order and explicit archived indicators without changing identity.
+- [x] Reject unknown IDs and duplicate Concept references.
+- [x] Add API regressions for selection filtering, rename, reorder, archive, restore, and invalid references.
+- [ ] Complete CI verification and record the exact tested commit/run in `TEST_RESULTS.md`.
+- [ ] Implement Trade record create/read/update operations and the Trade UI in Phase 06; do not infer workbook validation from this reference API.
