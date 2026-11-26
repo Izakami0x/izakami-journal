@@ -315,3 +315,27 @@ D-033 archive interval classification uses the persisted Trade creation timestam
 ## Phase 07 adherence API verification — 2026-11-27
 
 The owner reports backend Ruff, focused calculation tests, focused Trade API tests, and the full backend suite passed on Windows 10 at exact `phase-07` HEAD `82f2c1f70efa884fa379e528b96142686c39b9f2`. The Trade `adherence` response and D-033 Trade-created-at versus Concept-archived-at behavior, including restore recalculation, are locally verified by the reported regression run. One expected full-suite skip is the POSIX-only permission test at `backend/tests/test_database_paths.py:72`. This is owner-reported local evidence, not CI; GitHub Actions remains paused.
+
+
+
+## Phase 07 core Dashboard aggregate API — authored 2026-11-27
+
+### `GET /api/dashboard/aggregates`
+
+Returns the current core aggregate metric set for persisted Trades after applying the workbook's combined Dashboard filter population and Phase 06 statistical eligibility.
+
+Optional query parameters:
+
+| Parameter | Meaning |
+|---|---|
+| `playbook_id` | Stable Playbook ID; omitted means all Playbooks. |
+| `from_date` | Inclusive ISO `YYYY-MM-DD` lower date bound. |
+| `to_date` | Inclusive ISO `YYYY-MM-DD` upper date bound. |
+| `phase` | `BACKTEST` or `FORWARD_TEST`; omitted means all phases. |
+| `status` | `TAKEN` or `MISSED`; omitted means both statuses. |
+
+All supplied filters combine. This matches the workbook's `tl_inc` population for the core profitability/edge, risk/reward, execution/behavior, plan-followed, adherence-band, and mistake-tag-cost sections. From/To are inclusive. Reversed date ranges and unsupported Phase/Status values return HTTP 422. Playbook filtering uses the stable ID, not a mutable display name.
+
+The service queries in ascending persisted Trade `sequence`, reuses the existing Trade serialization path for current Settings, Phase 06 diagnostics, and calculations, and includes only records whose `statistical_eligibility.all_statistics` is true. Warnings and time-of-day-only omissions do not exclude a Trade from this core population. The response contains normalized `filters`, `eligible_trade_count`, and `metrics`. Decimal outputs are strings without display rounding; empty-population rates/averages and undefined recovery factor are null; profit factor retains the workbook's `no losses` and en-dash special states.
+
+This endpoint does not yet implement the workbook's date-range-only Playbook comparison, Phase comparison, or Taken-vs-Missed populations, nor the remaining symbol/direction/concept/session/day/hour breakdowns or Dashboard UI. Those populations must remain separate rather than inheriting the full `tl_inc` filter set. The API implementation and regression tests are authored; owner-run verification is pending. GitHub Actions remains paused.
