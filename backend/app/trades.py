@@ -16,8 +16,12 @@ from .calculations import (
     PlaybookConceptRule,
     TradeAggregateInput,
     TradeCalculationInput,
+    TradeRiskRewardInput,
     calculate_playbook_adherence,
     calculate_trade_aggregates,
+    calculate_trade_risk_reward,
+    calculate_excursions,
+    calculate_target_test,
     calculate_trade_if_eligible,
     is_statistically_eligible,
 )
@@ -733,6 +737,7 @@ def read_dashboard_aggregates(
 
     serialized = _serialize_trades(db, selected_trades)
     aggregate_rows = []
+    risk_reward_rows = []
     for item in serialized:
         if not item["statistical_eligibility"]["all_statistics"]:
             continue
@@ -741,10 +746,27 @@ def read_dashboard_aggregates(
             raise RuntimeError(
                 "An eligible Trade did not produce a calculation for aggregation."
             )
+        net_pl = Decimal(calculation["net_pl"])
+        r_multiple = Decimal(calculation["r_multiple"])
         aggregate_rows.append(TradeAggregateInput(
             trade_date=item["trade_date"],
-            net_pl=Decimal(calculation["net_pl"]),
-            r_multiple=Decimal(calculation["r_multiple"]),
+            net_pl=net_pl,
+            r_multiple=r_multiple,
+        ))
+        excursion = calculate_excursions(
+            direction=item["direction"],
+            entry_price=item["entry_price"],
+            initial_stop=item["initial_stop"],
+            mae_price=item["mae_price"],
+            mfe_price=item["mfe_price"],
+            realized_r=format(r_multiple, "f"),
+        )
+        risk_reward_rows.append(TradeRiskRewardInput(
+            net_pl=net_pl,
+            r_multiple=r_multiple,
+            mae_r=excursion.mae_r,
+            mfe_r=excursion.mfe_r,
+            capture_pct=excursion.capture_pct,
         ))
 
     settings = db.get(SettingsProfile, "default")
@@ -755,6 +777,27 @@ def read_dashboard_aggregates(
         aggregate_rows,
         starting_balance=starting_balance,
     )
+    risk_reward = calculate_trade_risk_reward(risk_reward_rows)
+    mfe_values = [
+        None if item.mfe_r is None else format(item.mfe_r, "f")
+        for item in risk_reward_rows
+    ]
+    target_tests = []
+    for target_r in ("1", "1.5", "2", "3", "4"):
+        target_test = calculate_target_test(mfe_values, target_r)
+        target_tests.append({
+            "target_r": target_r,
+            "eligible_count": 0 if target_test is None else target_test.eligible_count,
+            "reached_count": 0 if target_test is None else target_test.reached_count,
+            "reach_probability": (
+                None if target_test is None
+                else format(target_test.reach_probability, "f")
+            ),
+            "estimated_expectancy_r": (
+                None if target_test is None
+                else format(target_test.estimated_expectancy_r, "f")
+            ),
+        })
 
     def decimal_value(value: Decimal | None) -> str | None:
         return None if value is None else format(value, "f")
@@ -797,5 +840,24 @@ def read_dashboard_aggregates(
             "max_drawdown": decimal_value(metrics.max_drawdown),
             "max_drawdown_pct": decimal_value(metrics.max_drawdown_pct),
             "recovery_factor": decimal_value(metrics.recovery_factor),
+            "risk_reward": {
+                "average_winner_r": decimal_value(risk_reward.average_winner_r),
+                "average_loser_r": decimal_value(risk_reward.average_loser_r),
+                "realized_reward_risk": decimal_value(risk_reward.realized_reward_risk),
+                "average_mae_winners": decimal_value(risk_reward.average_mae_winners),
+                "average_mae_losers": decimal_value(risk_reward.average_mae_losers),
+                "average_mfe_winners": decimal_value(risk_reward.average_mfe_winners),
+                "average_mfe_losers": decimal_value(risk_reward.average_mfe_losers),
+                "winner_capture_pct": decimal_value(risk_reward.winner_capture_pct),
+                "losers_mfe_at_least_1r_pct": decimal_value(
+                    risk_reward.losers_mfe_at_least_1r_pct
+                ),
+                "winners_mae_at_least_half_r_pct": decimal_value(
+                    risk_reward.winners_mae_at_least_half_r_pct
+                ),
+                "trades_with_both_excursions": risk_reward.trades_with_both_excursions,
+                "eligible_trade_count": risk_reward.eligible_trade_count,
+            },
+            "target_tests": target_tests,
         },
     }
