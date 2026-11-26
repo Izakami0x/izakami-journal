@@ -1547,3 +1547,4 @@ Recorded as approved decision D-033 in `docs/DECISIONS.md` and updated the Trade
 - Destination `main` before integration: `e0636d2c04ce61af17ed19b74a7f5eef1d2cc8c1`.
 - GitHub accepted the update with `force=false` and an expected-destination-SHA guard. The branch comparison immediately before integration showed 537 commits ahead and 0 behind.
 - Post-update verification is recorded after the final progress-log commit. No tests were run and GitHub Actions was not triggered; the CI pause remains in force.
+- Post-update comparison confirmed `main` and `sakai-rihito` were identical at `0d5f6eef1c3a39a39ec095b394769f17808ccba8` (0 ahead / 0 behind). The final progress-log-only follow-up is also fast-forwarded to `main`.
