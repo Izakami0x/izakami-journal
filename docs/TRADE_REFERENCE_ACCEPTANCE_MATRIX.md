@@ -124,7 +124,7 @@ The owner confirmed the Trade Journal works in light theme. Combined with the pr
 
 The owner approved the Phase 06/07 split. Phase 06 owns persistence-compatible workbook diagnostics (exclusions, warnings, and analysis-specific omissions) and field-level UI feedback. Phase 07 owns statistical inclusion, calculations, and adherence. The seven-field draft indicator is not the statistical evaluator.
 
-Diagnostic scenarios and exact classifications are specified in `VALIDATION_RULES.md`. One source-verification gap remains: the formula audit does not transcribe the exact MAE/MFE inconsistency comparison. Do not implement that warning until verified against the source workbook. The first API/UI diagnostic slice is now authored: backend regression cases and frontend presentation tests have been added, but no owner-run verification has been supplied. The exact MAE/MFE inconsistency formula remains unverified and unimplemented.
+Diagnostic scenarios and exact classifications are specified in `VALIDATION_RULES.md`. The original workbook's `Trade Log!AN6` MAE/MFE comparison formulas have now been verified, transcribed in `WORKBOOK_FORMULA_AUDIT.md`, and implemented as independent warning diagnostics. Owner reports the initial diagnostic API/UI regression gates passed. The additional backend tests for MAE/MFE direction and strict boundaries are authored; their owner-run verification remains pending.
 
 
 ### Diagnostic verification follow-up — 2026-11-27
