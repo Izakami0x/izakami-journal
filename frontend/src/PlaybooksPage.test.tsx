@@ -433,4 +433,49 @@ describe("PlaybooksPage", () => {
     expect(await screen.findByRole("status")).toHaveTextContent("Concept archived");
   });
 
+
+  it("offers Concepts beyond the workbook baseline in the Playbook selector", async () => {
+    const manyConcepts = Array.from({ length: 166 }, (_, index) => ({
+      id: `custom-${index + 1}`,
+      name: `Custom concept ${index + 1}`,
+      role: "TAG" as const,
+      display_order: index + 1,
+      is_archived: false,
+    }));
+    fetchMock.mockImplementation(async (input, init) => {
+      const url = String(input);
+      if (url === "/api/playbooks" && init?.method === "POST") {
+        const body = JSON.parse(String(init.body)) as { selected_concept_ids: string[] };
+        return jsonResponse({
+          ...initialPlaybooks[0],
+          ...body,
+          id: "new-playbook-uuid",
+          display_order: 1,
+          is_archived: false,
+        }, 201);
+      }
+      if (url === "/api/concepts") return jsonResponse(manyConcepts);
+      if (url === "/api/playbooks") return jsonResponse([]);
+      return jsonResponse({ detail: "Unexpected test request" }, 404);
+    });
+
+    render(<PlaybooksPage />);
+    await screen.findByRole("heading", { name: "All concepts" });
+    fireEvent.click(screen.getByRole("tab", { name: /PLAYBOOK LIBRARY/ }));
+    await screen.findByRole("heading", { name: "All playbooks" });
+    fireEvent.change(screen.getByLabelText("Playbook name"), {
+      target: { value: "Large catalog setup" },
+    });
+    fireEvent.click(await screen.findByRole("checkbox", { name: /Custom concept 166/ }));
+    fireEvent.click(screen.getByRole("button", { name: "CREATE PLAYBOOK" }));
+
+    await waitFor(() => {
+      const createCall = fetchMock.mock.calls.find(
+        ([url, init]) => String(url) === "/api/playbooks" && init?.method === "POST",
+      );
+      expect(createCall).toBeTruthy();
+      expect(JSON.parse(String(createCall?.[1]?.body)).selected_concept_ids).toEqual(["custom-166"]);
+    });
+  });
+
 });
