@@ -71,6 +71,8 @@ Do not start a later phase while a dependency in an earlier phase is unresolved.
 - [x] Ensure user-created Concepts can be selected in user-created and existing Playbooks through the catalog API.
 - [x] Add active-only Concept and Playbook read filters for future selection controls while preserving default reads for historical display.
 - [ ] Implement Trade reference APIs: `GET /api/trade-options` returns active Playbooks/Concepts for new selections; `POST /api/trade-references/resolve` resolves existing IDs including archived records and returns current labels plus archive indicators. Regression tests cover active filtering, rename, reorder, archive, restore, unknown IDs, and duplicate Concept IDs. Code is present; keep this gate open until CI passes and evidence is recorded in `TEST_RESULTS.md`.
+
+  **Manual evidence update (2026-11-26):** the owner reports 6/6 read-only Trade reference API checks and 10/10 isolated archive lifecycle checks passing on Windows 10; see `docs/TEST_RESULTS.md`. The archive lifecycle script exercises archive/filter/history/restore for C01 and PB01 in a temporary SQLite database. This does not satisfy the CI requirement above; keep the API gate unchecked until CI passes on the relevant branch head.
 - [ ] Ensure concept contribution and playbook performance outputs dynamically include all entities.
 - [x] Add large-collection regression coverage without a product-level maximum: backend reads/reorders 166 Concepts and 151 Playbooks; frontend search covers 150 Concepts.
 - [ ] Benchmark performance at larger representative volumes and verify unbounded behavior in downstream Trade forms, analytics, dashboard outputs, and import/export.
