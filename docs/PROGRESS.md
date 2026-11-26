@@ -1432,3 +1432,12 @@ Recorded as approved decision D-033 in `docs/DECISIONS.md` and updated the Trade
 - Query counts remain bounded; the largest Playbook latency is a diagnostic baseline, not a failure. No threshold is approved and no optimization is justified from this run alone.
 - Python also emitted a stale editable-install `.pth` warning for an unrelated `izakami_trade_manager` path. The benchmark nevertheless completed; the unrelated environment warning was not modified.
 - No application code changed and CI was not run. Preserve this Windows 10 measurement as a baseline; investigate only if realistic usage demonstrates a problem.
+
+
+## 2026-11-26 — Local Trade-reference regression verification and CI policy
+
+- Owner approved pausing GitHub Actions CI for the time being. Do not trigger CI or modify workflows to bypass the billing block; prefer local automated checks on the primary Windows 10 PC and manual checks where appropriate. Keep evidence types distinct and retain the limitations of local verification.
+- Owner ran `python -m pytest backend/tests/test_trade_references.py -v` on native Windows 10 with Python 3.15.2 and pytest 8.3.5. Result: **5 passed in 2.12s**.
+- Covered active-only options, historical resolution across rename/reorder/archive/restore, unknown IDs, and duplicate Concept IDs.
+- Exact local checkout HEAD was not included in the supplied output; do not claim an exact tested commit. This is local automated evidence, not CI, and does not represent a full backend/frontend test run.
+- The Trade-reference API regression tests now have local automated verification in addition to the separately recorded owner-run manual API/lifecycle checks. Keep Phase 05/06 acceptance boundaries intact; this test result alone does not close Phase 05 or implement Trade CRUD.
