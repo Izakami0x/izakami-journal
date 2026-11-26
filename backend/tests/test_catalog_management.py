@@ -4,7 +4,7 @@ from uuid import UUID, uuid4
 
 import pytest
 from fastapi.testclient import TestClient
-from sqlalchemy import create_engine, select
+from sqlalchemy import create_engine, event, select
 from sqlalchemy.orm import Session
 from sqlalchemy.pool import StaticPool
 
@@ -360,3 +360,47 @@ def test_active_only_catalog_reads_hide_archived_entities_but_default_reads_pres
     assert all(item["id"] != "C01" for item in active_concepts)
     assert any(item["id"] == new_playbook["id"] and item["is_archived"] for item in all_playbooks)
     assert all(item["id"] != new_playbook["id"] for item in active_playbooks)
+
+def test_playbook_reads_keep_query_count_constant_for_large_collections(
+    catalog_engine, client
+):
+    seed(client)
+    now = datetime.now(UTC).isoformat()
+    extra_playbooks = [
+        Playbook(
+            id=str(uuid4()),
+            name=f"Query-count playbook {index}",
+            thesis="",
+            instruments_timeframes="",
+            entry_trigger="",
+            stop_loss_rule="",
+            target_exit_rule="",
+            written_rules="",
+            invalidation="",
+            display_order=index + 1,
+            is_archived=False,
+            created_at=now,
+            updated_at=now,
+        )
+        for index in range(1, 151)
+    ]
+    with Session(catalog_engine) as db:
+        db.add_all(extra_playbooks)
+        db.commit()
+
+    select_statements = []
+
+    def count_selects(_connection, _cursor, statement, _parameters, _context, _many):
+        if statement.lstrip().upper().startswith("SELECT"):
+            select_statements.append(statement)
+
+    event.listen(catalog_engine, "before_cursor_execute", count_selects)
+    try:
+        response = client.get("/api/playbooks")
+    finally:
+        event.remove(catalog_engine, "before_cursor_execute", count_selects)
+
+    assert response.status_code == 200
+    assert len(response.json()) == 151
+    assert len(select_statements) == 2
+
