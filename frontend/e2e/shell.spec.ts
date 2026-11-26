@@ -140,6 +140,10 @@ test("catalog workspace remains usable on a narrow viewport and by keyboard", as
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
   await page.getByRole("button", { name: /Playbooks/ }).click();
+  await expect(page.locator(".sidebar")).toHaveCSS("position", "fixed");
+  await expect(page.locator(".nav-item").first().locator("span").nth(1)).toBeVisible();
+  await expect(page.getByRole("button", { name: "Dashboard", exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Settings", exact: true })).toBeVisible();
 
   const library = page.locator(".catalog-library").first();
   const editor = page.locator(".catalog-editor").first();
