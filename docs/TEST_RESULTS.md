@@ -1084,6 +1084,6 @@ The Ruff status was supplied without a full console transcript, Ruff version, pl
 | Production build | `npm run build` | **NOT RUN** |
 | Browser E2E / manual responsive and keyboard review | Playwright/manual | **NOT RUN** |
 
-The authored tests cover API-backed initial loading and empty state, incomplete-draft POST payload semantics, archived Playbook/Concept indicators and stable-ID retention on edit, backend validation feedback, and Journal navigation. Authored coverage is not test evidence. GitHub Actions remains paused by owner direction and was not triggered.
+The authored tests cover API-backed initial loading and empty state, incomplete-draft POST payload semantics, archived Playbook/Concept indicators and stable-ID retention on edit, backend validation feedback, Journal navigation, and editor focus transfer/restoration. Authored coverage is not test evidence. GitHub Actions remains paused by owner direction and was not triggered.
 
 **Known limitations:** the current UI stacks the editor above the list rather than implementing the approved desktop split view. It surfaces API validation errors at record level; workbook-derived field diagnostics, statistical eligibility, warning classification, and calculation summaries remain unimplemented. The API's `draft.is_incomplete` field covers only seven core-field omissions and must not be presented as the complete statistical eligibility result.
