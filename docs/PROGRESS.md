@@ -1666,3 +1666,15 @@ This is owner-confirmed manual evidence, not CI. It does not establish complete 
 The owner confirmed that the Trade Journal works in light theme. The outstanding theme check is closed; dark and light theme acceptance are now owner-confirmed for the current Journal UI slice. No screen-reader/NVDA result was supplied.
 
 This does not close Phase 06 by itself. Remaining phase work must be checked against the workbook-derived Trade requirements and formal exit criteria, especially the boundary between Phase 06 input validation/diagnostics and Phase 07 statistical calculations. Mobile/narrow-screen compatibility is out of scope. GitHub Actions remains paused and was not triggered.
+
+
+## 2026-11-27 — Phase 06 / Phase 07 boundary approved
+
+The owner approved the proposed phase boundary following the Phase 06 exit audit.
+
+- Phase 06 owns workbook-faithful record diagnostics: all-statistics exclusions, warning-only conditions, and analysis-specific omissions. Incomplete drafts remain saveable. The API must return all applicable diagnostics, and the Journal UI must present them at field/record level.
+- Phase 06 does not calculate trading metrics, adherence, or statistical aggregates.
+- Phase 07 consumes those classifications and owns statistical inclusion, the Decimal calculation engine, Playbook performance/adherence, and Dashboard-facing metrics.
+- The seven-field draft indicator remains distinct from workbook diagnostics and statistical eligibility.
+- Source-verification gap identified: the workbook formula audit confirms MAE/MFE inconsistency is warning-only but does not record the exact comparison formula. This diagnostic must not be implemented from an inferred rule; verify the original source formula first.
+- No code has been changed and no tests have been run as part of this boundary approval. GitHub Actions remains paused and was not triggered.
