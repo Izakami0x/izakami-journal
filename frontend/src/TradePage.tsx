@@ -1,0 +1,288 @@
+import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
+
+type CatalogReference = { id: string; name: string; role?: string; is_archived: boolean };
+type Trade = {
+  id: string; sequence: number; trade_date: string | null; entry_time: string | null;
+  symbol: string | null; direction: "LONG" | "SHORT" | null; playbook_id: string | null;
+  playbook: CatalogReference | null; phase: "BACKTEST" | "FORWARD_TEST" | null;
+  status: "TAKEN" | "MISSED"; entry_price: string | null; initial_stop: string | null;
+  exit_price: string | null; size: string | null; fees: string; mae_price: string | null;
+  mfe_price: string | null; mistake_tag: string | null; notes: string | null;
+  concept_ids: string[]; concepts: CatalogReference[]; evidence_links: Record<string, string>;
+  draft: { is_incomplete: boolean; missing_required_fields: string[] };
+};
+type Options = { concepts: CatalogReference[]; playbooks: CatalogReference[] };
+type TradeDraft = {
+  trade_date: string; entry_time: string; symbol: string; direction: string; playbook_id: string;
+  phase: string; status: string; entry_price: string; initial_stop: string; exit_price: string;
+  size: string; fees: string; mae_price: string; mfe_price: string; mistake_tag: string;
+  notes: string; concept_ids: string[]; evidence_links: Record<string, string>;
+};
+
+const evidenceFields = [
+  ["WEEKLY_DAILY", "Weekly / Daily"],
+  ["H4_H1", "4H / 1H"],
+  ["M15", "M15"],
+  ["ENTRY", "Entry"],
+  ["EXIT", "Exit"],
+] as const;
+const blankDraft: TradeDraft = {
+  trade_date: "", entry_time: "", symbol: "", direction: "", playbook_id: "",
+  phase: "", status: "TAKEN", entry_price: "", initial_stop: "", exit_price: "",
+  size: "", fees: "0", mae_price: "", mfe_price: "", mistake_tag: "", notes: "",
+  concept_ids: [], evidence_links: {},
+};
+
+async function responseError(response: Response): Promise<string> {
+  try {
+    const body: { detail?: unknown } = await response.json();
+    if (typeof body.detail === "string") return body.detail;
+    if (Array.isArray(body.detail)) return body.detail.map((item) =>
+      typeof item === "object" && item !== null && "msg" in item ? String(item.msg) : "Invalid value",
+    ).join("; ");
+  } catch { /* use status fallback */ }
+  return `Request failed (${response.status}). Please try again.`;
+}
+async function requestJson<T>(url: string, init?: RequestInit): Promise<T> {
+  const response = await fetch(url, init);
+  if (!response.ok) throw new Error(await responseError(response));
+  return (await response.json()) as T;
+}
+function toDraft(trade: Trade): TradeDraft {
+  return {
+    trade_date: trade.trade_date ?? "", entry_time: trade.entry_time ?? "",
+    symbol: trade.symbol ?? "", direction: trade.direction ?? "",
+    playbook_id: trade.playbook_id ?? "", phase: trade.phase ?? "",
+    status: trade.status || "TAKEN", entry_price: trade.entry_price ?? "",
+    initial_stop: trade.initial_stop ?? "", exit_price: trade.exit_price ?? "",
+    size: trade.size ?? "", fees: trade.fees ?? "0", mae_price: trade.mae_price ?? "",
+    mfe_price: trade.mfe_price ?? "", mistake_tag: trade.mistake_tag ?? "",
+    notes: trade.notes ?? "", concept_ids: [...trade.concept_ids],
+    evidence_links: { ...trade.evidence_links },
+  };
+}
+function inputPayload(draft: TradeDraft) {
+  const nullable = (value: string) => value.trim() || null;
+  return {
+    trade_date: nullable(draft.trade_date), entry_time: nullable(draft.entry_time),
+    symbol: nullable(draft.symbol), direction: nullable(draft.direction),
+    playbook_id: nullable(draft.playbook_id), phase: nullable(draft.phase),
+    status: draft.status, entry_price: nullable(draft.entry_price),
+    initial_stop: nullable(draft.initial_stop), exit_price: nullable(draft.exit_price),
+    size: nullable(draft.size), fees: draft.fees.trim() || "0",
+    mae_price: nullable(draft.mae_price), mfe_price: nullable(draft.mfe_price),
+    mistake_tag: nullable(draft.mistake_tag), notes: nullable(draft.notes),
+    concept_ids: draft.concept_ids, evidence_links: Object.fromEntries(
+      Object.entries(draft.evidence_links).filter(([, value]) => value.trim()),
+    ),
+  };
+}
+
+export default function TradePage() {
+  const [trades, setTrades] = useState<Trade[]>([]);
+  const [options, setOptions] = useState<Options>({ concepts: [], playbooks: [] });
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
+  const [search, setSearch] = useState("");
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [draft, setDraft] = useState<TradeDraft>(blankDraft);
+  const symbolRef = useRef<HTMLInputElement>(null);
+
+  async function loadData() {
+    const [nextTrades, nextOptions] = await Promise.all([
+      requestJson<Trade[]>("/api/trades"),
+      requestJson<Options>("/api/trade-options"),
+    ]);
+    setTrades(nextTrades);
+    setOptions(nextOptions);
+  }
+
+  useEffect(() => {
+    let active = true;
+    Promise.all([
+      requestJson<Trade[]>("/api/trades"),
+      requestJson<Options>("/api/trade-options"),
+    ]).then(([nextTrades, nextOptions]) => {
+      if (!active) return;
+      setTrades(nextTrades);
+      setOptions(nextOptions);
+    }).catch((reason: unknown) => {
+      if (active) setError(reason instanceof Error ? reason.message : "Journal could not be loaded.");
+    }).finally(() => { if (active) setLoading(false); });
+    return () => { active = false; };
+  }, []);
+
+  useEffect(() => {
+    if (editingId !== null || editingId === "new") symbolRef.current?.focus();
+  }, [editingId]);
+
+  const filteredTrades = useMemo(() => {
+    const query = search.trim().toLocaleLowerCase();
+    return trades.filter((trade) => !query || [
+      String(trade.sequence), trade.trade_date ?? "", trade.symbol ?? "",
+      trade.direction ?? "", trade.playbook?.name ?? "", trade.playbook_id ?? "",
+      trade.status, trade.phase ?? "",
+    ].some((value) => value.toLocaleLowerCase().includes(query)));
+  }, [search, trades]);
+
+  function startNew() {
+    setEditingId("new"); setDraft({ ...blankDraft, evidence_links: {} });
+    setError(""); setNotice("");
+  }
+  function editTrade(trade: Trade) {
+    setEditingId(trade.id); setDraft(toDraft(trade)); setError(""); setNotice("");
+  }
+  function cancelEdit() {
+    setEditingId(null); setDraft(blankDraft); setError("");
+  }
+  function update<K extends keyof TradeDraft>(key: K, value: TradeDraft[K]) {
+    setDraft((current) => ({ ...current, [key]: value }));
+  }
+  function updateEvidence(key: string, value: string) {
+    setDraft((current) => ({
+      ...current, evidence_links: { ...current.evidence_links, [key]: value },
+    }));
+  }
+  function toggleConcept(id: string, checked: boolean) {
+    setDraft((current) => ({
+      ...current,
+      concept_ids: checked
+        ? [...current.concept_ids, id]
+        : current.concept_ids.filter((item) => item !== id),
+    }));
+  }
+
+  async function saveTrade(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setSaving(true); setError(""); setNotice("");
+    const isNew = editingId === "new";
+    try {
+      await requestJson<Trade>(
+        isNew ? "/api/trades" : `/api/trades/${editingId}`,
+        {
+          method: isNew ? "POST" : "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(inputPayload(draft)),
+        },
+      );
+      await loadData();
+      setEditingId(null); setDraft(blankDraft);
+      setNotice(isNew ? "Trade draft saved to the journal." : "Trade updated.");
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : "Trade could not be saved.");
+    } finally { setSaving(false); }
+  }
+
+  return (
+    <div className="trade-page">
+      <div className="trade-toolbar">
+        <div>
+          <span className="trade-eyebrow">RECORDS / CONTEXT / EXECUTION</span>
+          <p>Record each setup and preserve incomplete entries as drafts. Statistical eligibility is evaluated separately.</p>
+        </div>
+        <button className="trade-primary" type="button" onClick={startNew} disabled={saving}>NEW TRADE</button>
+      </div>
+
+      {error && <div className="trade-feedback trade-feedback-error" role="alert">{error}</div>}
+      {notice && <div className="trade-feedback" role="status">{notice}</div>}
+
+      {editingId !== null && (
+        <section className="trade-card trade-editor" aria-labelledby="trade-editor-title">
+          <div className="trade-card-heading">
+            <div><span>{editingId === "new" ? "NEW JOURNAL ENTRY" : "EDIT / PERSISTED ENTRY"}</span>
+              <h2 id="trade-editor-title">{editingId === "new" ? "Record a trade" : `Trade #${trades.find((item) => item.id === editingId)?.sequence ?? ""}`}</h2>
+            </div>
+            <p>Fields may remain blank while a record is a draft. The server validates inputs and assigns the journal identity.</p>
+          </div>
+          <form onSubmit={saveTrade}>
+            <div className="trade-form-grid">
+              <label className="trade-field"><span>Date</span><input type="date" value={draft.trade_date} onChange={(e) => update("trade_date", e.target.value)} /></label>
+              <label className="trade-field"><span>Entry time (local)</span><input type="time" value={draft.entry_time} onChange={(e) => update("entry_time", e.target.value)} /></label>
+              <label className="trade-field"><span>Symbol</span><input ref={symbolRef} value={draft.symbol} onChange={(e) => update("symbol", e.target.value)} /></label>
+              <label className="trade-field"><span>Direction</span><select value={draft.direction} onChange={(e) => update("direction", e.target.value)}><option value="">Not set</option><option value="LONG">Long</option><option value="SHORT">Short</option></select></label>
+              <label className="trade-field"><span>Playbook</span><select value={draft.playbook_id} onChange={(e) => update("playbook_id", e.target.value)}><option value="">Not set</option>
+                {options.playbooks.map((item) => <option key={item.id} value={item.id}>{item.name} ({item.id})</option>)}
+                {draft.playbook_id && !options.playbooks.some((item) => item.id === draft.playbook_id) && (
+                  <option value={draft.playbook_id}>{trades.find((item) => item.id === editingId)?.playbook?.name ?? draft.playbook_id} — archived historical reference</option>
+                )}
+              </select>
+              {draft.playbook_id && trades.find((item) => item.id === editingId)?.playbook?.is_archived && <small className="trade-archived-note">ARCHIVED — retained from this historical Trade; choose an active Playbook to replace it.</small>}
+              </label>
+              <label className="trade-field"><span>Phase</span><select value={draft.phase} onChange={(e) => update("phase", e.target.value)}><option value="">Not set</option><option value="BACKTEST">Backtest</option><option value="FORWARD_TEST">Forward test</option></select></label>
+              <label className="trade-field"><span>Status</span><select value={draft.status} onChange={(e) => update("status", e.target.value)}><option value="TAKEN">Taken</option><option value="MISSED">Missed</option></select></label>
+              {([
+                ["entry_price", "Entry price"], ["initial_stop", "Initial stop"],
+                ["exit_price", "Exit price"], ["size", "Size"],
+                ["fees", "Fees + slippage"], ["mae_price", "MAE price"], ["mfe_price", "MFE price"],
+              ] as const).map(([key, label]) => (
+                <label className="trade-field" key={key}><span>{label}</span>
+                  <input inputMode="decimal" type="text" value={draft[key]} onChange={(e) => update(key, e.target.value)} />
+                </label>
+              ))}
+              <label className="trade-field"><span>Mistake tag</span><input value={draft.mistake_tag} onChange={(e) => update("mistake_tag", e.target.value)} /></label>
+            </div>
+
+            <fieldset className="trade-concepts">
+              <legend>Concepts present on this Trade</legend>
+              <p>These presence tags are independent of the Playbook's selected Concepts. Archived Concepts already on this historical Trade can be retained or removed, but cannot be newly added.</p>
+              <div className="trade-concept-options">
+                {[...options.concepts, ...((trades.find((item) => item.id === editingId)?.concepts ?? []).filter((item) => item.is_archived))].map((item) => {
+                  const checked = draft.concept_ids.includes(item.id);
+                  const retainedArchived = item.is_archived && checked;
+                  return <label className={item.is_archived ? "trade-concept-option archived" : "trade-concept-option"} key={item.id}>
+                    <input type="checkbox" checked={checked} disabled={item.is_archived && !checked}
+                      onChange={(e) => toggleConcept(item.id, e.target.checked)} />
+                    <span><strong>{item.name}</strong><small>{item.id} · {item.role ?? "Concept"}{item.is_archived ? " · Archived" : ""}</small></span>
+                    {retainedArchived && <span className="trade-archived-label">ARCHIVED</span>}
+                  </label>;
+                })}
+              </div>
+            </fieldset>
+
+            <fieldset className="trade-evidence">
+              <legend>Chart evidence links</legend>
+              <div className="trade-form-grid">
+                {evidenceFields.map(([key, label]) => <label className="trade-field" key={key}>
+                  <span>{label} URL</span><input type="url" value={draft.evidence_links[key] ?? ""} onChange={(e) => updateEvidence(key, e.target.value)} placeholder="https://" />
+                </label>)}
+              </div>
+            </fieldset>
+            <label className="trade-field"><span>Notes</span><textarea rows={4} value={draft.notes} onChange={(e) => update("notes", e.target.value)} /></label>
+            <div className="trade-form-actions">
+              <button className="trade-primary" type="submit" disabled={saving}>{saving ? "SAVING…" : editingId === "new" ? "SAVE TRADE DRAFT" : "SAVE CHANGES"}</button>
+              <button className="trade-secondary" type="button" onClick={cancelEdit} disabled={saving}>CANCEL</button>
+            </div>
+          </form>
+        </section>
+      )}
+
+      <section className="trade-card trade-library" aria-labelledby="trade-list-title">
+        <div className="trade-list-heading">
+          <div><span>JOURNAL / STABLE SEQUENCE</span><h2 id="trade-list-title">Trade records</h2></div>
+          <label className="trade-search"><span className="sr-only">Search trades</span>
+            <input aria-label="Search trades" placeholder="Search journal…" value={search} onChange={(e) => setSearch(e.target.value)} />
+          </label>
+        </div>
+        {loading ? <p className="trade-state">Loading journal…</p> : trades.length === 0 ? (
+          <div className="trade-empty"><strong>No trades recorded yet.</strong><p>Create a Trade entry to begin. Incomplete entries are saved as drafts and are not automatically counted in statistics.</p></div>
+        ) : filteredTrades.length === 0 ? <p className="trade-state">No trades match this search.</p> : (
+          <div className="trade-table-wrap"><table className="trade-table">
+            <thead><tr><th>SEQ</th><th>DATE</th><th>SYMBOL / DIRECTION</th><th>PLAYBOOK</th><th>STATUS</th><th>RECORD</th><th><span className="sr-only">Actions</span></th></tr></thead>
+            <tbody>{filteredTrades.map((trade) => <tr key={trade.id}>
+              <td className="trade-sequence">#{trade.sequence}</td>
+              <td>{trade.trade_date ?? "—"}</td>
+              <td><strong>{trade.symbol ?? "Unspecified"}</strong><small>{trade.direction ?? "Direction not set"}</small></td>
+              <td><strong>{trade.playbook?.name ?? "No Playbook"}</strong><small>{trade.playbook?.id ?? ""}</small>{trade.playbook?.is_archived && <span className="trade-archived-label">ARCHIVED</span>}</td>
+              <td>{trade.status === "MISSED" ? "Missed" : "Taken"}</td>
+              <td>{trade.draft.is_incomplete ? <span className="trade-draft-label">DRAFT · INCOMPLETE</span> : <span className="trade-complete-label">CORE FIELDS PRESENT</span>}</td>
+              <td><button className="trade-row-action" type="button" onClick={() => editTrade(trade)} aria-label={`Edit Trade #${trade.sequence}`}>EDIT</button></td>
+            </tr>)}</tbody>
+          </table></div>
+        )}
+        <p className="trade-list-note">The incomplete indicator reflects only the seven required core fields. It is not the workbook's complete statistical eligibility evaluation. Archived labels identify historical references and do not imply deletion.</p>
+      </section>
+    </div>
+  );
+}
