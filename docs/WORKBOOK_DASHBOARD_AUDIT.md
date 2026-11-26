@@ -264,3 +264,12 @@ The Phase 07 API extension maps the source formulas in Dashboard rows 19–33 in
 ## 17. Phase 07 risk/reward and target-test API — owner verification — 2026-11-27
 
 The API implementation of the workbook risk/reward, MAE/MFE, winner-capture, excursion-threshold, and five default target-test metrics is owner-verified by the full Windows 10 backend pytest suite at exact `phase-07` HEAD `8139f8910213358dbb12afb3ae4a9fdb83b2a326`: **159 passed, 1 skipped, 0 failed**. The expected skip is `backend/tests/test_database_paths.py:72` — POSIX permission semantics only. The Decimal expectancy assertion now matches the API's fixed-point string serialization. This confirms the API regression suite, not Dashboard rendering or editable target persistence. Ruff was not reported for this checkpoint. This is local evidence, not CI; GitHub Actions remains paused.
+
+
+## 18. Phase 07 Dashboard execution and behaviour mapping — authored 2026-11-27
+
+Dashboard rows 36–68 are mapped to `metrics.execution_behavior` in the existing aggregate API. KPI calculations preserve workbook concepts for adherence, plan-followed rate, day win rate, ordered win/loss streaks, days/weeks traded, average/maximum trade frequency, daily/weekly limit breaches, best/worst day, winning/losing days, mistake tags, full screenshot evidence, vetoes, and Backtest/Forward-test counts.
+
+The plan-followed table compares eligible Trades with true vs. false plan-followed state. The adherence table uses the workbook's four bands, including the 0.9999 boundary for 100%. Cost-of-mistakes rows are keyed by configured Settings tags (excluding reserved `None`), not a hard-coded list. The KPI and these three tables use the combined `tl_inc` population and Phase 06 all-statistics eligibility. Date-only comparison populations remain intentionally separate and are not included in this batch.
+
+**Status:** implementation and regression tests authored on `phase-07`; owner-run Ruff and pytest verification pending. Dashboard rendering remains Phase 08.
