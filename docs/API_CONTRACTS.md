@@ -1,11 +1,11 @@
 # Local API Contracts
 
-**Status:** Implemented contract for Settings, Concept/Playbook catalog APIs, and the initial Trade CRUD backend API. 
+**Status:** Implemented contract for Settings, Concept/Playbook catalog APIs, Trade CRUD, and Phase 06 Trade diagnostics. 
 **Date:** 2026-11-25  
 **Authority:** Product requirements and approved decisions D-025, D-026, and D-031.  
 **Runtime:** FastAPI, same-origin local service, loopback-only.
 
-This document records the API behavior implemented in `backend/app/main.py`, `backend/app/catalog.py`, `backend/app/trade_references.py`, and `backend/app/trades.py`. The targeted Trade API regression tests and backend Ruff check passed under owner-run local verification. The initial Trade Journal UI is authored; frontend test execution and visual/keyboard acceptance remain pending. Statistical calculations are not implemented.
+This document records the API behavior implemented in `backend/app/main.py`, `backend/app/catalog.py`, `backend/app/trade_references.py`, and `backend/app/trades.py`. Owner reports the Trade API regression module, full backend test suite, and backend Ruff passed locally after the MAE/MFE diagnostic implementation. The initial Trade Journal UI also passed owner-reported frontend tests, lint, typecheck, build, and manual desktop/theme acceptance. These are local results, not CI. Statistical calculations are not implemented.
 
 ## General behavior
 
@@ -155,7 +155,7 @@ See [Trade Reference Acceptance Matrix](TRADE_REFERENCE_ACCEPTANCE_MATRIX.md) fo
 - Non-empty invalid enum values, malformed values, unknown IDs, and archived IDs supplied for a new/changed Trade are rejected. NULL is permitted for an incomplete draft; it is not a bypass for invalid non-NULL references.
 - Historical reads resolve exact persisted IDs, including archived references, and preserve extra Concept-presence tags outside Playbook selections.
 
-The database migration and model permit incomplete draft persistence. The Trade CRUD API and an initial Journal editor/list UI are now authored. Statistical eligibility and calculations remain pending; frontend verification is not yet complete.
+The database migration and model permit incomplete draft persistence. The Trade CRUD API and initial Journal editor/list UI are implemented. Statistical eligibility and calculations remain Phase 07 work.
 
 
 ## Trade record CRUD API — initial backend slice
@@ -217,9 +217,10 @@ The initial Journal workspace is implemented in `frontend/src/TradePage.tsx` and
 - Active-only Playbook and Concept options come from `/api/trade-options`. An already-persisted archived Playbook/Concept is shown with an archived indicator and retained by stable ID; the user can replace an archived Playbook with an active one or remove an archived Concept tag, but cannot newly select archived entities.
 - Incomplete entries can be saved without fabricated values. The list labels the API's seven-core-field draft indicator and explicitly warns that it is not the complete statistical-eligibility evaluator.
 - Backend validation errors are surfaced without clearing the editor. Search is presentation-only and does not alter backend records or statistics.
-- The UI uses the approved desktop list-left/editor-right split view and stacks editor-first at narrower widths. Manual responsive/theme/keyboard acceptance, full field-level workbook diagnostics, and calculation summary remain outstanding.
+- The UI uses the approved desktop list-left/editor-right split view and stacks editor-first at narrower widths. The owner confirmed desktop workflow, dark/light theme, keyboard navigation, focus restoration, incomplete-draft persistence, and visible validation feedback. Mobile/narrow-screen compatibility is out of scope by owner direction; no NVDA result is claimed.
+- The editor presents saved-record exclusions, warnings, and analysis-specific omissions separately, identifies each affected field/record, and explicitly distinguishes warnings from exclusions.
 
-Frontend regressions in `frontend/src/TradePage.test.tsx` and `frontend/src/App.test.tsx` passed under owner-reported local verification for the initial diagnostic UI slice. The owner reports focused tests, lint, typecheck, full suite, and build passed. The later MAE/MFE change is backend-only; its backend regression/Ruff rerun remains pending.
+Owner reports focused frontend tests, lint, typecheck, the full frontend suite, and production build passed locally. The MAE/MFE follow-up changed backend code only; owner reports the Trade API module, full backend suite, and Ruff passed after that change. These are local owner-reported results, not CI.
 
 
 ## Trade record diagnostics — Phase 06 contract (approved 2026-11-27)
@@ -235,3 +236,8 @@ Each item contains a stable `code`, affected `field` (nullable), user-facing `me
 Diagnostics are informational and must not prevent saving or editing incomplete drafts. The Phase 06 API does not calculate metrics or decide aggregate populations. Phase 07 consumes these classifications and owns statistical inclusion and calculations.
 
 **MAE/MFE diagnostics:** the API emits independent warning diagnostics when the source-workbook comparisons are met: Long MAE > MIN(Entry, Exit); Short MAE < MAX(Entry, Exit); Long MFE < MAX(Entry, Exit); Short MFE > MIN(Entry, Exit). Comparisons are strict, so equality at the boundary is accepted. Each check requires its excursion value, Entry, Exit, and valid direction. These warnings do not create exclusions. See `WORKBOOK_FORMULA_AUDIT.md`.
+
+
+## Phase 06 verification status — 2026-11-27
+
+The owner reports the following local checks passed after the source-verified MAE/MFE diagnostic implementation: backend Ruff, the Trade API regression module, and the full backend test suite. The earlier frontend verification remains applicable because the MAE/MFE follow-up did not change frontend source: focused TradePage/App tests, full frontend suite, lint, typecheck, and production build were reported passed. Manual desktop workflow and both themes were owner-confirmed. Full transcripts, exact counts for the latest backend run, runtime versions, working-tree state, and tested HEAD SHA were not supplied. These results are not CI. The final Phase 06 exit audit remains a separate gate; Phase 07 calculations are not implemented.
