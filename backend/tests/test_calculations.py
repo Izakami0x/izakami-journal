@@ -424,3 +424,205 @@ def test_excursion_prices_must_be_positive(field, message):
     values[field] = "0"
     with pytest.raises(ValueError, match=message):
         calculate_excursions(**values)
+
+
+def test_playbook_adherence_matches_required_any_of_tag_and_veto_vector():
+    from backend.app.calculations import (
+        PlaybookConceptRule,
+        calculate_playbook_adherence,
+    )
+
+    result = calculate_playbook_adherence(
+        selected_concepts=[
+            PlaybookConceptRule("C01", "REQUIRED"),
+            PlaybookConceptRule("C02", "ANY_OF"),
+            PlaybookConceptRule("C03", "ANY_OF"),
+            PlaybookConceptRule("C15", "TAG"),
+            PlaybookConceptRule("C13", "VETO"),
+        ],
+        present_concept_ids={"C01", "C03", "C13", "C15"},
+        mistake_tag=None,
+        follow_threshold="1",
+        trade_created_at="2026-11-27T10:00:00+00:00",
+    )
+
+    assert result.rules_required == 2
+    assert result.rules_met == 2
+    assert result.rule_adherence == Decimal("1")
+    assert result.veto_count == 1
+    assert result.extra_concept_count == 0
+    assert result.plan_followed is False
+
+
+def test_playbook_adherence_any_of_group_counts_once_when_none_present():
+    from backend.app.calculations import (
+        PlaybookConceptRule,
+        calculate_playbook_adherence,
+    )
+
+    result = calculate_playbook_adherence(
+        selected_concepts=[
+            PlaybookConceptRule("C01", "REQUIRED"),
+            PlaybookConceptRule("C02", "ANY_OF"),
+            PlaybookConceptRule("C03", "ANY_OF"),
+        ],
+        present_concept_ids={"C01"},
+        mistake_tag=None,
+        follow_threshold="1",
+        trade_created_at="2026-11-27T10:00:00+00:00",
+    )
+
+    assert result.rules_required == 2
+    assert result.rules_met == 1
+    assert result.rule_adherence == Decimal("0.5")
+    assert result.plan_followed is False
+
+
+def test_playbook_adherence_ignores_tag_and_counts_extra_concepts_separately():
+    from backend.app.calculations import (
+        PlaybookConceptRule,
+        calculate_playbook_adherence,
+    )
+
+    result = calculate_playbook_adherence(
+        selected_concepts=[
+            PlaybookConceptRule("C01", "REQUIRED"),
+            PlaybookConceptRule("C15", "TAG"),
+        ],
+        present_concept_ids={"C01", "C15", "C16"},
+        mistake_tag=None,
+        follow_threshold="1",
+        trade_created_at="2026-11-27T10:00:00+00:00",
+    )
+
+    assert result.rules_required == 1
+    assert result.rules_met == 1
+    assert result.rule_adherence == Decimal("1")
+    assert result.extra_concept_count == 1
+    assert result.plan_followed is True
+
+
+def test_playbook_with_no_required_rules_has_blank_adherence_and_is_not_followed():
+    from backend.app.calculations import (
+        PlaybookConceptRule,
+        calculate_playbook_adherence,
+    )
+
+    result = calculate_playbook_adherence(
+        selected_concepts=[
+            PlaybookConceptRule("C15", "TAG"),
+            PlaybookConceptRule("C13", "VETO"),
+        ],
+        present_concept_ids=set(),
+        mistake_tag=None,
+        follow_threshold="0",
+        trade_created_at="2026-11-27T10:00:00+00:00",
+    )
+
+    assert result.rules_required == 0
+    assert result.rules_met == 0
+    assert result.rule_adherence is None
+    assert result.plan_followed is False
+
+
+@pytest.mark.parametrize("mistake_tag", ["FOMO/chased", "Revenge trade", "Moved stop"])
+def test_mistake_tag_blocks_plan_followed(mistake_tag):
+    from backend.app.calculations import (
+        PlaybookConceptRule,
+        calculate_playbook_adherence,
+    )
+
+    result = calculate_playbook_adherence(
+        selected_concepts=[PlaybookConceptRule("C01", "REQUIRED")],
+        present_concept_ids={"C01"},
+        mistake_tag=mistake_tag,
+        follow_threshold="1",
+        trade_created_at="2026-11-27T10:00:00+00:00",
+    )
+
+    assert result.rule_adherence == Decimal("1")
+    assert result.plan_followed is False
+
+
+def test_archived_required_concept_is_excluded_only_for_trades_in_archive_interval():
+    from backend.app.calculations import (
+        PlaybookConceptRule,
+        calculate_playbook_adherence,
+    )
+
+    selected = [
+        PlaybookConceptRule("C01", "REQUIRED", "2026-11-27T10:00:00+00:00"),
+        PlaybookConceptRule("C02", "REQUIRED"),
+    ]
+    historical = calculate_playbook_adherence(
+        selected_concepts=selected,
+        present_concept_ids={"C02"},
+        mistake_tag=None,
+        follow_threshold="1",
+        trade_created_at="2026-11-27T09:59:59+00:00",
+    )
+    during_archive = calculate_playbook_adherence(
+        selected_concepts=selected,
+        present_concept_ids={"C02"},
+        mistake_tag=None,
+        follow_threshold="1",
+        trade_created_at="2026-11-27T10:00:01+00:00",
+    )
+
+    assert historical.rules_required == 2
+    assert historical.rules_met == 1
+    assert historical.rule_adherence == Decimal("0.5")
+    assert historical.plan_followed is False
+    assert during_archive.rules_required == 1
+    assert during_archive.rules_met == 1
+    assert during_archive.rule_adherence == Decimal("1")
+    assert during_archive.plan_followed is True
+
+
+def test_restored_concept_relationship_participates_again_in_current_configuration():
+    from backend.app.calculations import (
+        PlaybookConceptRule,
+        calculate_playbook_adherence,
+    )
+
+    restored = calculate_playbook_adherence(
+        selected_concepts=[PlaybookConceptRule("C01", "REQUIRED", None)],
+        present_concept_ids=set(),
+        mistake_tag=None,
+        follow_threshold="1",
+        trade_created_at="2026-11-27T10:00:01+00:00",
+    )
+
+    assert restored.rules_required == 1
+    assert restored.rules_met == 0
+    assert restored.rule_adherence == Decimal("0")
+    assert restored.plan_followed is False
+
+
+@pytest.mark.parametrize(
+    ("selected_concepts", "present_concept_ids", "threshold", "created_at"),
+    [
+        ([PlaybookConceptRule("C01", "UNKNOWN")], set(), "1",
+         "2026-11-27T10:00:00+00:00"),
+        ([PlaybookConceptRule("C01", "REQUIRED")], set(), "1.1",
+         "2026-11-27T10:00:00+00:00"),
+        ([PlaybookConceptRule("C01", "REQUIRED")], set(), "1",
+         "2026-11-27T10:00:00"),
+    ],
+)
+def test_playbook_adherence_rejects_invalid_rule_configuration(
+    selected_concepts, present_concept_ids, threshold, created_at
+):
+    from backend.app.calculations import (
+        PlaybookConceptRule,
+        calculate_playbook_adherence,
+    )
+
+    with pytest.raises(ValueError):
+        calculate_playbook_adherence(
+            selected_concepts=selected_concepts,
+            present_concept_ids=present_concept_ids,
+            mistake_tag=None,
+            follow_threshold=threshold,
+            trade_created_at=created_at,
+        )
