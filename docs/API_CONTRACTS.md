@@ -219,7 +219,7 @@ The initial Journal workspace is implemented in `frontend/src/TradePage.tsx` and
 - Backend validation errors are surfaced without clearing the editor. Search is presentation-only and does not alter backend records or statistics.
 - The UI uses the approved desktop list-left/editor-right split view and stacks editor-first at narrower widths. Manual responsive/theme/keyboard acceptance, full field-level workbook diagnostics, and calculation summary remain outstanding.
 
-Frontend regressions are authored in `frontend/src/TradePage.test.tsx` and `frontend/src/App.test.tsx`. They have **NOT RUN** on the owner's Windows 10 checkout as of this documentation update. Do not infer a pass from authored test coverage.
+Frontend regressions in `frontend/src/TradePage.test.tsx` and `frontend/src/App.test.tsx` passed under owner-reported local verification for the initial diagnostic UI slice. The owner reports focused tests, lint, typecheck, full suite, and build passed. The later MAE/MFE change is backend-only; its backend regression/Ruff rerun remains pending.
 
 
 ## Trade record diagnostics — Phase 06 contract (approved 2026-11-27)
@@ -227,7 +227,7 @@ Frontend regressions are authored in `frontend/src/TradePage.test.tsx` and `fron
 Trade list and detail responses expose a deterministic `diagnostics` object derived from the persisted Trade and current Settings/catalog configuration:
 
 - `exclusions`: workbook AM-validity conditions that exclude the record from all statistics (missing required core fields, stop equal/wrong-side, unresolved Playbook, or missing/non-positive Size in Currency mode).
-- `warnings`: non-excluding workbook data-quality conditions (missing Phase, unconfigured Currency-mode symbol with multiplier fallback 1, Playbook with no required rules, and fewer than four evidence links across WEEKLY_DAILY/H4_H1/M15/ENTRY).
+- `warnings`: non-excluding workbook data-quality conditions (missing Phase, unconfigured Currency-mode symbol with multiplier fallback 1, Playbook with no required rules, fewer than four evidence links across WEEKLY_DAILY/H4_H1/M15/ENTRY, and source-verified MAE/MFE inconsistency checks).
 - `analysis_omissions`: conditions that omit a record from one analysis only; missing Entry time omits time-of-day analysis and does not exclude the record elsewhere.
 
 Each item contains a stable `code`, affected `field` (nullable), user-facing `message`, `severity`, and `scope`. Return all applicable items, not just the workbook's first-match Data Check message. Keep the existing `draft` object for backward compatibility; it is not an eligibility result.
