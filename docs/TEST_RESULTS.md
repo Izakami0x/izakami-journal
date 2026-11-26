@@ -618,8 +618,14 @@ This verifies the targeted narrow-layout focus-order path in Chromium CI. It doe
 ## 2026-11-26 — Catalog edit focus-transfer regression
 
 **Implementation branch:** `sakai-rihito`.  
-**Validation status:** GitHub Actions pending for the catalog edit focus-transfer change.
+**Verified commit:** `b91d6d2ec772a005e2527bf20245b207f816e1f0` on `sakai-rihito`.  
+**GitHub Actions:** [45739151754](https://github.com/Izakami0x/izakami-journal/actions/runs/45739151754) — **success**, all four jobs completed successfully.
+
+- Ubuntu backend: Ruff passed; pytest **38 passed**.
+- Arch Linux userspace-container backend: Ruff passed; pytest **38 passed**. This is not native Arch desktop verification.
+- Windows Server backend: Ruff passed; pytest **37 passed, 1 skipped** (the existing POSIX-only permission test); Windows application-data ACL check passed.
+- Frontend: ESLint, TypeScript, Vitest (**18 passed across 3 files**), Vite production build, Playwright (**7 passed**), and npm audit (**0 vulnerabilities**) passed.
 
 The Vitest regression selects Edit for a Concept and a Playbook and checks that focus moves to the corresponding name field. The Playwright test verifies the same browser behavior for the baseline Concept and PB01 Playbook. This guards against leaving keyboard focus on the library action while the editor content changes elsewhere on the page.
 
-Do not mark this as passed until CI completes. Focus restoration after save/cancel and full screen-reader testing remain outstanding.
+This verifies the targeted focus-transfer behavior in Chromium CI. It does not replace manual keyboard testing across all controls, focus restoration after save/cancel, screen-reader testing, native Arch desktop verification, or packaged Windows launcher testing. Phase 05 remains open.
