@@ -158,3 +158,8 @@ The owner reports that backend Ruff, the focused Trade API regression module, an
 ## 12. Defensive unresolved-Playbook classifier regression — 2026-11-27
 
 Added a direct unit-level regression for the defensive `unknown_playbook_reference` classifier branch. The unresolved case passes a non-null Playbook ID with no resolved Playbook object and expects the all-statistics exclusion; the resolved control supplies the matching Playbook object and expects no such exclusion. The fixture otherwise supplies complete core fields, phase/time, R-only size, and all four required evidence links to isolate this branch. It uses in-memory SQLAlchemy objects and does not insert an invalid foreign key into SQLite or weaken constraints. Existing API coverage continues to verify unknown Playbook IDs are rejected on writes. The new regression is authored but owner-run Ruff and backend tests are pending. Do not close the Phase 06 exclusion checklist or phase exit audit until verification is reported.
+
+
+### Defensive Playbook regression verification — 2026-11-27
+
+The owner reports backend Ruff, the focused Trade API module, and the full backend suite passed after adding the unresolved/resolved Playbook classifier regression. One expected Windows skip remains: `backend/tests/test_database_paths.py:72` (`POSIX permission semantics only`). This is local owner-reported evidence, not CI. The test covers the defensive classifier path without corrupting SQLite; API write-boundary rejection remains covered separately. The broad exclusion-coverage checklist is closed; Phase 07 adherence behavior remains deferred.
