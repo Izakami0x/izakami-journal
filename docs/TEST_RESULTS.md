@@ -1289,3 +1289,15 @@ Latest owner-reported backend verification after the defensive unresolved/resolv
 Skip: `backend/tests/test_database_paths.py:72` — `POSIX permission semantics only`. Expected on Windows; not a failure. Exact pass counts, Python/Ruff/pytest versions, working-tree state, and tested local HEAD SHA were not supplied. These are owner-reported local results, not CI. GitHub Actions remains paused and was not triggered.
 
 The audit also relies on previously owner-reported frontend results: focused TradePage/App tests 9/9, full frontend suite 28/28, ESLint, TypeScript type-check, and Vite build passed; owner-confirmed desktop workflow and both themes passed. Phase 07 calculations, Phase 08 analytics, recovery/portability, and release packaging remain outside Phase 06.
+
+
+## 2026-11-27 — Phase 06 integration and Phase 07 branch setup
+
+**Activity:** GitHub branch integration and branch creation only. No application source or test code was changed in this setup step.
+
+- PR #9 (`phase-06` → `main`) was merged successfully using a normal merge commit: `ce1cc43ed869757d1f3ceef4b582b021d7629a39`.
+- `phase-07` was created from the updated `main` at that merge commit.
+- No backend/frontend tests, Ruff, ESLint, type-check, or production build were run as part of this branch setup.
+- GitHub Actions remains paused and was not triggered.
+
+This is repository-operation evidence, not test evidence. Do not infer that Phase 06 tests were rerun against the merge commit or that Phase 07 has any implementation verification. The Phase 06 owner-reported Windows results remain recorded in their original entries. Phase 07's first code change must add its own tests and record exact local verification evidence.
