@@ -1040,6 +1040,6 @@ The owner confirmed the following manual checks for the Trade Journal UI:
 
 The desktop layout was previously reviewed from owner-supplied screenshots. The owner explicitly limits the application interface target to PC; mobile and narrow-screen compatibility are out of scope and must not block Phase 06.
 
-**Still not confirmed:** light-theme visual acceptance. No screen-reader/NVDA test result is supplied; do not infer one.
+**Theme acceptance:** the owner subsequently confirmed that the light theme works. Dark and light theme acceptance is therefore owner-confirmed. No screen-reader/NVDA test result is supplied; do not infer one.
 
 These manual checks supplement, but do not replace, the owner-run local frontend verification recorded above. They do not implement or verify the full workbook statistical-eligibility evaluator, field-level warning diagnostics, production calculations, or Dashboard analytics. Do not close Phase 06 until its complete phase-local exit criteria have been reconciled and evidenced. GitHub Actions remains paused and was not triggered.
