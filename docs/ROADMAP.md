@@ -73,9 +73,9 @@ Do not start a later phase while a dependency in an earlier phase is unresolved.
 - [x] Implement Trade reference APIs: `GET /api/trade-options` returns active Playbooks/Concepts for new selections; `POST /api/trade-references/resolve` resolves existing IDs including archived records and returns current labels plus archive indicators. Regression tests cover active filtering, rename, reorder, archive, restore, unknown IDs, and duplicate Concept IDs. Local Windows 10 verification is recorded in `TEST_RESULTS.md`; GitHub Actions CI is paused by owner direction and is not a current gate.
 
   **Owner-run evidence (2026-11-26):** 6/6 read-only Trade reference API script checks, 10/10 isolated archive lifecycle checks, 5/5 targeted Trade-reference pytest cases, and the full backend suite (44 passed, 1 expected Windows skip) plus Ruff passed locally on commit `12886327eecb4af519b89a5c71317cb36467f28f`. These are local/manual results, not CI. The archive lifecycle script uses temporary SQLite data and does not touch the live journal database.
-- [ ] Ensure concept contribution and playbook performance outputs dynamically include all entities.
+- [ ] Verify dynamic Concept contribution and Playbook performance outputs when the owning analytics/calculation surfaces are implemented; this downstream behavior is not part of the current catalog API benchmark.
 - [x] Add large-collection regression coverage without a product-level maximum: backend reads/reorders 166 Concepts and 151 Playbooks; frontend search covers 150 Concepts.
-- [ ] Benchmark performance at larger representative volumes and verify unbounded behavior in downstream Trade forms, analytics, dashboard outputs, and import/export.
+- [x] Benchmark catalog reads at larger representative synthetic volumes (16/1, 16/151, 250/100, and 500/250 Concepts/Playbooks); the Windows 10 diagnostic output is recorded in `TEST_RESULTS.md`. This does not verify downstream Trade forms, analytics, dashboard outputs, or import/export.
 
 
 ### 2026-11-25 data-model progress
@@ -342,7 +342,7 @@ This run verifies the branch head at the stated commit. It does not constitute a
 - [x] Complete a source-level accessibility review of catalog names, labels, tabs/tabpanels, focus handling, and status/error feedback; associate Concept Role guidance with its select control and add accessible-name regression coverage (CI run [45749650052](https://github.com/Izakami0x/izakami-journal/actions/runs/45749650052)).
 - [ ] Complete manual keyboard review only for uncovered catalog paths that materially affect the owner's workflows. NVDA testing is optional and non-gating; automated semantic/name regressions and basic keyboard/focus behavior remain required.
 
-Phase 05 remains open. The next substantive gate is active-versus-historical Concept/Playbook references in Trade workflows, followed by dependent views; NVDA sign-off is not required.
+Phase 05 remains open. The active-versus-historical reference API foundation is implemented and locally verified. Remaining Phase 05 catalog acceptance includes manual keyboard review of uncovered paths; Trade editor integration and historical Trade UI indicators belong to Phase 06. NVDA sign-off is not required.
 
 
 ### Trade reference API slice — 2026-11-26
@@ -352,7 +352,7 @@ Phase 05 remains open. The next substantive gate is active-versus-historical Con
 - [x] Return current labels/roles/order and explicit archived indicators without changing identity.
 - [x] Reject unknown IDs and duplicate Concept references.
 - [x] Add API regressions for selection filtering, rename, reorder, archive, restore, and invalid references.
-- [x] Run the Trade-reference regression suite locally on Windows 10 (5/5 passed; exact local checkout SHA not supplied). GitHub Actions CI is paused by owner direction and is not a current gate.
+- [x] Run the targeted Trade-reference regression suite locally on Windows 10 (5/5 passed); the subsequent full backend suite and Ruff also passed on commit `12886327eecb4af519b89a5c71317cb36467f28f`. GitHub Actions CI is paused by owner direction and is not a current gate.
 - [ ] Implement Trade record create/read/update operations and the Trade UI in Phase 06; do not infer workbook validation from this reference API.
 
 
@@ -364,12 +364,12 @@ See [Trade Reference Acceptance Matrix](TRADE_REFERENCE_ACCEPTANCE_MATRIX.md) fo
 - [x] Trace existing owner-run manual evidence (6/6 API checks; 10/10 isolated archive lifecycle checks) without treating it as CI.
 - [x] Record that future Trade writes must independently enforce active-only references and that historical reads must resolve persisted IDs and display archive state.
 - [x] Record workbook behavior allowing extra Concept tags outside the selected Playbook relationship.
-- [x] Replace the CI-only check with local Windows 10 verification under the owner-approved policy: `backend/tests/test_trade_references.py` — 5/5 passed (exact local checkout SHA not supplied). Historical billing-block run [45792271214](https://github.com/Izakami0x/izakami-journal/actions/runs/45792271214) remains recorded as a run where no test commands executed; do not rerun CI unless the owner explicitly resumes it.
+- [x] Replace the CI-only check with local Windows 10 verification under the owner-approved policy: targeted Trade-reference tests passed 5/5; the full backend suite passed 44 tests with one expected POSIX-only skip, and Ruff passed on commit `12886327eecb4af519b89a5c71317cb36467f28f`. Historical billing-block run [45792271214](https://github.com/Izakami0x/izakami-journal/actions/runs/45792271214) remains recorded as a run where no test commands executed; do not rerun CI unless the owner explicitly resumes it.
 - [ ] Implement and test Trade write-boundary validation, persisted-reference historical reads, and archived indicators in Phase 06.
 - [x] Resolve the archived-Concept/new-Trade adherence-denominator edge case with the owner (D-033); implement and test the approved exclusion rule in Phase 07.
 - [ ] Execute workbook-derived adherence and archived-reference cases against the production calculation engine in Phase 07.
 
-This documentation pass does not close Phase 05, satisfy the CI gate, or authorize starting Trade CRUD ahead of unresolved dependencies.
+This documentation pass does not close Phase 05 or authorize starting Trade CRUD ahead of its remaining Phase 05 acceptance work.
 
 
 ### Catalog read performance profiling — 2026-11-26
@@ -380,11 +380,11 @@ This documentation pass does not close Phase 05, satisfy the CI gate, or authori
 - [x] Run the benchmark on the owner's primary Windows 10 environment and review the complete output; results and exact environment/commit are recorded in `TEST_RESULTS.md`.
 - [x] Review query-count behavior: Concept reads remained at one SELECT and non-empty Playbook reads at two SELECTs across all four datasets.
 - [ ] Decide whether optimization is justified by representative real-world use; no latency threshold is approved, and the synthetic 500/250 result alone does not trigger optimization.
-- [ ] If optimization is justified later, add a reproducing regression test and verify it when GitHub Actions billing is restored.
+- [ ] If optimization is justified later, add a reproducing regression test and verify it with the owner-approved local-first test process; do not resume CI unless the owner explicitly changes that policy.
 
 The owner-run benchmark completed on Windows 10. The largest synthetic dataset (500 Concepts / 250 Playbooks) measured 84.180 ms median and 114.197 ms p95 for Playbook reads; this is a diagnostic baseline, not a pass/fail result. It measures backend read/materialization only; frontend rendering and HTTP overhead are outside its scope.
 
 
 ### Owner-approved local-first verification policy — 2026-11-26
 
-GitHub Actions CI is paused by owner direction. Do not trigger CI or modify workflow files to bypass billing. Replace CI-only verification steps with equivalent local automated checks on the owner's Windows 10 machine where practical, or documented manual checks where automation is not practical. Record local/manual evidence separately; do not claim it proves hosted-runner or cross-platform behavior. The Trade-reference regression suite was run locally by the owner: 5/5 passed (Python 3.15.2, pytest 8.3.5); exact local checkout SHA was not supplied. This does not by itself close Phase 05.
+GitHub Actions CI is paused by owner direction. Do not trigger CI or modify workflow files to bypass billing. Replace CI-only verification steps with equivalent local automated checks on the owner's Windows 10 machine where practical, or documented manual checks where automation is not practical. Record local/manual evidence separately; do not claim it proves hosted-runner or cross-platform behavior. The targeted Trade-reference regression suite was run locally by the owner: 5/5 passed (Python 3.15.2, pytest 8.3.5; exact SHA for that earlier run was not supplied). The full backend suite (44 passed, 1 expected Windows skip) and Ruff also passed on commit `12886327eecb4af519b89a5c71317cb36467f28f`. This does not by itself close Phase 05.
