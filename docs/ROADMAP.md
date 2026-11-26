@@ -640,3 +640,7 @@ The owner reports that backend Ruff, focused calculation tests, focused Trade AP
 - [ ] Integrate verified sequence outputs into the broader aggregate/filter layer; Dashboard rendering remains Phase 08.
 
 **Status:** authored; not owner-verified. GitHub Actions remains paused.
+
+## Phase 07 ordered equity/drawdown/streak — owner verification — 2026-11-27
+
+The owner reports that the requested Windows 10 PowerShell verification passed at exact `phase-07` HEAD `0dfe26cc1c78be3d5585e3761edc2ffa67cbf1c6`: `python -m ruff check backend`, `python -m pytest backend/tests/test_calculations.py -v`, and `python -m pytest backend/tests -v`. The full backend suite reported one expected skip at `backend/tests/test_database_paths.py:72` because that test covers POSIX-only permission semantics; this is expected on Windows and is not a failure. This verifies the ordered equity, running peak, drawdown/drawdown percentage, filtered-row carry-forward, and signed win/loss/break-even streak behavior covered by V-AG-01/V-AG-02 and the added input-validation tests. Exact pass counts and Python/Ruff/pytest versions were not supplied. This is owner-reported local verification, not GitHub Actions CI; CI remains paused and was not triggered. Phase 07 remains in progress; broader aggregate metrics, Dashboard analytics/rendering, backup/import/export, and release packaging remain outstanding.
