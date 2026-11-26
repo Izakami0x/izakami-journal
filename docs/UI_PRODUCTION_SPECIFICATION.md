@@ -235,3 +235,9 @@ CI run [45738525956](https://github.com/Izakami0x/izakami-journal/actions/runs/4
 When a user activates an entity's Edit action in the Concept or Playbook library, move focus to the corresponding editor's name field after the selected record is loaded into the form. This keeps keyboard focus with the action's result instead of leaving it on a control in the library while the editor changes elsewhere on the page. Vitest and Playwright cover both editor types.
 
 CI run [45739426097](https://github.com/Izakami0x/izakami-journal/actions/runs/45739426097) passed all four jobs, including both Concept and Playbook editor focus-transfer checks. Focus restoration after save/cancel and screen-reader testing remain outside this targeted change.
+
+## 21. Focus after primary workspace navigation — 2026-11-26
+
+When a user activates a primary workspace navigation item and the active page changes, move programmatic focus to the newly rendered page-level H1. The heading must have `tabIndex={-1}` so it is focusable programmatically but does not become an extra stop in sequential keyboard navigation. Preserve `aria-current="page"` on the active navigation button.
+
+Do not move focus on initial page render or when unrelated state such as the color theme changes. This avoids unexpected focus theft while giving client-side navigation a clear destination for keyboard and assistive-technology users. Validate both the component behavior and the rendered browser behavior. This is targeted interaction guidance, not a full screen-reader sign-off.
