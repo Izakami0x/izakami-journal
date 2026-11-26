@@ -618,3 +618,10 @@ Added nullable `concept.archived_at` through Alembic migration `0005_concept_arc
 ## Phase 07 Concept archive timestamp — owner verification — 2026-11-27
 
 The owner reports that all requested tests passed locally on Windows 10 PowerShell at exact `phase-07` HEAD `a98b8029f10a435cff16fd6d417273782f2313fd`. The full backend suite passed with one expected skip: `backend/tests/test_database_paths.py:72` — `POSIX permission semantics only`. The skip is platform-specific and expected on Windows; it is not a failure. This verifies the authored Concept archive timestamp lifecycle and migration-boundary regression tests as part of the reported test run. Exact pass counts and Python/pytest versions were not supplied. This is owner-reported local verification, not GitHub Actions CI; CI remains paused and was not triggered. Backend Ruff was not explicitly reported in this verification message and is not marked passed here. Playbook adherence/D-033 runtime behavior remains outstanding.
+
+
+## Phase 07 adherence / D-033 implementation update — 2026-11-27
+
+Authored the pure adherence evaluator, per-Trade API serialization, and regression tests for the workbook rule roles and D-033 archive interval. The API output includes required-rule count, rules met, nullable adherence, veto count, extra-concept count, and plan-followed. The evaluator uses Trade creation time versus Concept `archived_at`; restore clears the timestamp and current-configuration recalculation reactivates the relationship.
+
+**Status:** implementation and regression tests authored on `phase-07`; owner execution is pending. The latest implementation is not verified by Ruff or pytest yet. GitHub Actions remains paused and was not triggered. The Phase 07 adherence and D-033 roadmap gates remain open until owner-run verification passes. No CI was triggered.
