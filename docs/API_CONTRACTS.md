@@ -251,3 +251,36 @@ The owner reports backend Ruff, the focused Trade API regression module, and the
 ### Phase 06 API acceptance closure — 2026-11-27
 
 The Phase 06 exit audit passed. The Trade CRUD and diagnostic API contract is implemented and covered by owner-reported local backend verification: Ruff, focused Trade API module, and full backend suite passed, with one expected Windows skip for POSIX-only permission semantics. This is not CI; exact pass counts, versions, working-tree state, and tested SHA were not supplied. Phase 07 consumes the diagnostic classifications and owns statistical inclusion and calculations.
+
+
+
+## Phase 07 Trade calculation response extension
+
+Trade create/list/detail/update responses derive calculation output from the persisted Trade, current Settings, and current instrument configuration. No derived calculation fields are accepted in write requests or persisted.
+
+Each Trade response now includes:
+
+```json
+{
+  "statistical_eligibility": {
+    "all_statistics": true,
+    "time_of_day": false
+  },
+  "calculation": {
+    "risk_per_unit": "5",
+    "risk_amount": "200",
+    "gross_pl": "400",
+    "net_pl": "400",
+    "r_multiple": "2",
+    "outcome": "WIN",
+    "value_per_point": null
+  }
+}
+```
+
+- `all_statistics` is based only on an empty Phase 06 `diagnostics.exclusions` list; warnings do not exclude.
+- `time_of_day` also requires that no `time_of_day` analysis omission exists.
+- `calculation` is null for excluded records; the record remains in the journal.
+- All Decimal outputs are exact strings with no display rounding. `value_per_point` is null in R-only mode and the configured/fallback multiplier in Currency mode.
+- The output is recalculated on serialization from current Settings and instrument configuration; it is not persisted.
+- Existing CRUD inputs, stable journal order, draft metadata, and diagnostics remain unchanged. This extension is not an aggregate or Dashboard API.
