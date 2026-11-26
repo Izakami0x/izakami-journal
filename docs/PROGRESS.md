@@ -1365,3 +1365,10 @@ The initial CI attempt exposed one stale test that asserted the Trade table must
 - Documented the standing rule in README, AI_CONTEXT, and TEST_STRATEGY: add a repository script for every repeatable manual-test area; report PASS/FAIL; exit non-zero on failure; document prerequisites and mutation/cleanup behavior; keep manual and CI evidence separate.
 - Recorded the three owner-observed manual outcomes (active trade options, valid resolver references, and unknown Playbook rejection) in TEST_RESULTS. These are owner-run results, not CI results.
 - **Pending:** owner must run the new script on the local Windows 10 environment. Unknown Concept, duplicate Concept, extra-field, and archived-reference scenarios remain unverified. The script has not been represented as executed.
+
+## 2026-11-26 — Trade reference manual coverage update
+
+- Owner ran `scripts/manual/test_trade_reference_api.ps1` on the native Windows 10 environment against the local FastAPI service after the PowerShell HTTP error-body capture correction. All six cases passed: active options baseline, valid resolution, unknown Playbook, unknown Concept, duplicate Concept IDs, and unexpected request field.
+- Added `scripts/manual/test_trade_reference_archive_lifecycle.ps1` in commit `181becd6ae3cce456d403f87fc295b0780f712c0`. It runs against a dedicated temporary SQLite data directory and does not mutate the owner's live journal.
+- Archive lifecycle script execution remains **Not Run** pending owner execution. Do not mark the Phase 05 historical-reference gate complete from script creation or the six read-only API tests.
+- GitHub Actions verification for the latest Trade reference API slice remains pending due the previously confirmed billing block. Manual Windows 10 evidence is not CI evidence.
