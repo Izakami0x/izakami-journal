@@ -121,7 +121,7 @@ export default function TradePage() {
   }, []);
 
   useEffect(() => {
-    if (editingId !== null || editingId === "new") symbolRef.current?.focus();
+    if (editingId !== null) symbolRef.current?.focus();
   }, [editingId]);
 
   const filteredTrades = useMemo(() => {
