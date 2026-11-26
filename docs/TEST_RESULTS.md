@@ -1030,3 +1030,15 @@ The Ruff command emitted the previously observed non-fatal editable-install `.pt
 - Added `backend/tests/test_trades_api.py` for Trade draft creation, complete Trade creation, Decimal precision, Status/Fees defaults, partial updates, Concept-presence and evidence-link replacement, active-only write references, historical archived-reference reads, invalid input, and 404/422 behavior.
 - The test file has **NOT RUN**. It is not evidence of a passing API implementation. Run it on the owner's Windows 10 checkout after syncing `phase-06`; review failures before marking the API slice verified.
 - No CI was triggered. GitHub Actions remains paused by owner direction.
+
+
+## 2026-11-27 — Initial Trade API test attempt and collection fix
+
+**Environment:** Owner's Windows 10 machine; Python 3.15.2; pytest 8.3.5. **Branch:** owner was working in the repository checkout; the supplied output did not include branch or tested HEAD SHA, so neither is inferred.
+
+| Command | Observed result |
+|---|---|
+| `python -m pytest backend/tests/test_trades_api.py -v` | **FAIL during collection — 0 tests collected.** `NameError: name 'pytest' is not defined` at the `@pytest.fixture` decorator. No API test executed. |
+| `python -m ruff check backend` | **FAIL.** Ruff F821: undefined name `pytest` at the same fixture decorator. |
+
+The failure was a missing test-module import, not a demonstrated API implementation failure. Added `import pytest` to `backend/tests/test_trades_api.py` on `phase-06`. **Verification after the correction: PENDING**; rerun both commands before treating the API slice as verified. Both commands also printed a non-fatal editable-install `.pth` warning for a missing external path under `E:\\Downloads\\...\\src`; it is unrelated to the NameError and was not changed. GitHub Actions remains paused and was not triggered.
