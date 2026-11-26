@@ -213,4 +213,11 @@ The application shell now places a "Skip to main content" link before the persis
 
 Playwright checks that the first Tab after page load focuses the skip link and that activating it transfers focus to the main content. This is the selected implementation for WCAG 2.2 Success Criterion 2.4.1 (Bypass Blocks).
 
-CI validation is pending. This targeted browser test does not replace a screen-reader audit or complete keyboard review of all application controls.
+CI run [45735509282](https://github.com/Izakami0x/izakami-journal/actions/runs/45735509282) passed all four jobs, including the first-Tab skip-link focus and Enter-to-main-content Playwright test. This targeted browser test does not replace a screen-reader audit or complete keyboard review of all application controls.
+
+
+## 18. Keyboard focus for Concept selection — 2026-11-26
+
+The Concept-selection checkboxes in the Playbook editor use an explicit 2px solid outline with 3px offset when keyboard-focused. The outline color comes from the theme-aware `--focus-ring` token. A stylesheet regression verifies the selector/token wiring, and Playwright follows normal Tab navigation from the Written rules field to the first Concept checkbox and verifies the computed focus outline.
+
+CI validation is pending. This targeted test does not replace manual keyboard review of every control or a screen-reader audit.
