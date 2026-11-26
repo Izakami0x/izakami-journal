@@ -595,3 +595,16 @@ Added pure Decimal domain functions in `backend/app/calculations.py`:
 - Added literal regressions for V-EX-01, V-EX-02, and V-EX-03 plus missing/zero/negative excursion boundaries and empty target populations.
 
 The new functions remain pure domain logic. They are not yet wired into Trade API serialization, aggregate analytics, or Dashboard presentation. The new tests are authored but have **not** been run by the owner; no Ruff or pytest pass is claimed for this commit. GitHub Actions remains paused and was not triggered. Continue only on `phase-07`; do not modify other branches, merge, rebase, force-push, or rewrite history.
+
+
+## Phase 07 excursion and target-test owner verification — 2026-11-27
+
+The owner reports that all requested checks passed locally on Windows 10 PowerShell at exact branch HEAD `e0d366fc9a2223649f73b6b9b0f3108956cbce10`:
+
+- `python -m ruff check backend` — PASS.
+- `python -m pytest backend/tests/test_calculations.py -v` — PASS.
+- `python -m pytest backend/tests -v` — PASS, with one expected skip.
+
+Expected skip: `backend/tests/test_database_paths.py:72` — POSIX permission semantics only. This is not a failure and is expected on Windows. Exact pass counts and Python/Ruff/pytest versions were not supplied. This is owner-reported local verification, not GitHub Actions CI. GitHub Actions remains paused and was not triggered.
+
+The pure Decimal excursion, capture, and MFE-frequency target-test domain functions and their regression tests are now owner-verified. They are not yet integrated into Trade API serialization, aggregate analytics, or Dashboard presentation. Playbook adherence/D-033 and ordered aggregate metrics remain outstanding. Continue only on `phase-07`; do not modify other branches, merge, rebase, force-push, or rewrite branch history.
