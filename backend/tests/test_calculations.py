@@ -977,6 +977,8 @@ def test_execution_behavior_matches_workbook_kpis_and_comparison_populations():
     )
 
     assert result["kpis"] == {
+        "adherence_target": "0.7",
+        "below_adherence_target": False,
         "average_rule_adherence": "0.7333333333333333333333333333",
         "plan_followed_rate": "0.3333333333333333333333333333",
         "plan_followed_count": 1,
