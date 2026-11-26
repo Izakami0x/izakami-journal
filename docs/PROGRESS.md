@@ -1982,3 +1982,10 @@ The owner supplied Windows 10 PowerShell output at exact authorized `phase-07` H
 Added pure `calculate_execution_behavior` in `backend/app/calculations.py` and integrated its output into the existing aggregate endpoint under `metrics.execution_behavior`. The API reuses the same combined filters and Phase 06 all-statistics eligibility population as the current Dashboard aggregates. It passes persisted Trade sequence order to streak calculation, groups daily activity by trade date and weekly activity by Monday week start, and reads mistake-tag labels plus daily/weekly limits from current Settings.
 
 The response includes the workbook's execution KPIs, plan-followed comparison, four adherence bands, and configured mistake-tag performance. Added pure calculation and API regression tests. **Implementation and tests are authored; owner-run Ruff/pytest verification is pending.** No test pass is claimed. The date-range-only comparison tables and per-entity breakdowns remain outstanding; Dashboard rendering remains Phase 08. GitHub Actions remains paused.
+
+
+## 2026-11-27 — Phase 07 Dashboard execution and behaviour API owner verification
+
+The owner supplied Windows 10 PowerShell verification at exact authorized `phase-07` HEAD `4acd65c3ef5de1a3f4e402b4c59e4bd1eb698f7e`. The full backend suite completed with **161 passed, 1 skipped, 0 failed**. The single skip was `backend/tests/test_database_paths.py:72` — POSIX permission semantics only, expected on Windows. This closes pytest verification for the Dashboard execution/behaviour API extension under `GET /api/dashboard/aggregates`, including its pure calculations and API integration regressions.
+
+The earlier Ruff output identified one fixable import-order issue in `backend/app/trades.py`. The owner was instructed to run `python -m ruff check backend --fix` followed by a clean Ruff check, but no post-fix Ruff output was supplied; lint is therefore not recorded as passed. This is owner-run local pytest evidence, not CI; GitHub Actions remains paused. Date-range-only comparison populations and per-entity breakdowns remain outstanding; Dashboard rendering remains Phase 08.
