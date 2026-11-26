@@ -1960,3 +1960,13 @@ The owner reports that the Windows 10 PowerShell verification passed at exact `p
 Expected skip: `backend/tests/test_database_paths.py:72` — POSIX permission semantics only. This is platform-specific and expected on Windows; it is not a failure. The run verifies the persisted `GET /api/dashboard/aggregates` service/route and its API regressions, including combined filters, statistical eligibility, persisted sequence order, and aggregate outputs. Exact pass counts and Python/Ruff/pytest versions were not supplied. This is owner-reported local verification, not GitHub Actions CI; CI remains paused and was not triggered.
 
 The core persisted aggregate API verification gate is now closed. Phase 07 remains in progress: remaining workbook Dashboard metric families, date-range-only comparison populations, per-entity breakdowns, and related acceptance work remain outstanding; Dashboard rendering remains Phase 08. Continue only on `phase-07`; do not modify other branches, merge, rebase, force-push, or rewrite branch history.
+
+
+
+## 2026-11-27 — Phase 07 Dashboard risk/reward and target-test API authored
+
+Extended `GET /api/dashboard/aggregates` with the workbook's risk/reward and excursion metrics. The implementation derives MAE/MFE in R from recorded prices and the initial stop-risk basis, then calculates average excursion values by outcome, average winner capture, and the exact losing-MFE ≥1R / winning-MAE ≥0.5R ratios. The latter retain the workbook's recorded-excursion denominators and make no event-order claim.
+
+Added the workbook's five default MFE target rows (1R, 1.5R, 2R, 3R, 4R), including MFE-eligible count, reached count, probability, and optimistic target expectancy. The response uses the same fully combined Dashboard filter population and Phase 06 eligibility gate as the core aggregates. Target values are defaults only; editable target persistence/UI remains future work.
+
+Added pure calculation and API regressions for excursion aggregation, missing-data denominators, threshold boundaries, target probabilities, and expectancy. **Verification status: AUTHORED; NOT RUN / NOT VERIFIED.** Backend Ruff, focused calculation tests, focused Trade API tests, and the full backend suite must be run by the owner after pulling the latest `phase-07` HEAD. GitHub Actions remains paused. Dashboard rendering remains Phase 08.
