@@ -910,9 +910,24 @@ def test_dashboard_risk_reward_and_target_tests_use_recorded_mae_mfe(client):
         "eligible_trade_count": 2,
     }
     assert metrics["target_tests"] == [
-        {"target_r":"1","eligible_count":2,"reached_count":1,"reach_probability":"0.5","estimated_expectancy_r":"0"},
-        {"target_r":"1.5","eligible_count":2,"reached_count":1,"reach_probability":"0.5","estimated_expectancy_r":"0.25"},
-        {"target_r":"2","eligible_count":2,"reached_count":1,"reach_probability":"0.5","estimated_expectancy_r":"0.5"},
-        {"target_r":"3","eligible_count":2,"reached_count":0,"reach_probability":"0","estimated_expectancy_r":"-1"},
-        {"target_r":"4","eligible_count":2,"reached_count":0,"reach_probability":"0","estimated_expectancy_r":"-1"},
+        {
+            "target_r": "1", "eligible_count": 2, "reached_count": 1,
+            "reach_probability": "0.5", "estimated_expectancy_r": "0",
+        },
+        {
+            "target_r": "1.5", "eligible_count": 2, "reached_count": 1,
+            "reach_probability": "0.5", "estimated_expectancy_r": "0.25",
+        },
+        {
+            "target_r": "2", "eligible_count": 2, "reached_count": 1,
+            "reach_probability": "0.5", "estimated_expectancy_r": "0.5",
+        },
+        {
+            "target_r": "3", "eligible_count": 2, "reached_count": 0,
+            "reach_probability": "0", "estimated_expectancy_r": "-1",
+        },
+        {
+            "target_r": "4", "eligible_count": 2, "reached_count": 0,
+            "reach_probability": "0", "estimated_expectancy_r": "-1",
+        },
     ]
