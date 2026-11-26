@@ -55,7 +55,7 @@ The owner ran the added frontend regression `searches a Playbook library larger 
 
 The supplied output did not include the exact local HEAD SHA or runtime/platform versions. Do not infer those details. This is targeted owner-run local automated evidence, not a full frontend-suite result or CI. No production code changed and GitHub Actions was not triggered.
 
-This closes the specific Playbook-library-above-ten regression gap. It does not close broad D-025: Trade workflows, calculation outputs, Dashboard/analytics rendering, and import/export/Merge remain assigned to their later phases or dedicated workstream. Perform a formal Phase 05 exit audit against its phase-local criteria before beginning Phase 06.
+This closes the specific Playbook-library-above-ten regression gap. It does not close broad D-025: Trade workflows, calculation outputs, Dashboard/analytics rendering, and import/export/Merge remain assigned to their later phases or dedicated workstream. The formal Phase 05 exit audit subsequently passed; Phase 05 is closed and Phase 06 is eligible to begin under the roadmap gate policy.
 
 
 ## 7. Formal Phase 05 exit decision — 2026-11-26
