@@ -14,8 +14,10 @@ from sqlalchemy.orm import Session
 
 from .calculations import (
     PlaybookConceptRule,
+    TradeAggregateInput,
     TradeCalculationInput,
     calculate_playbook_adherence,
+    calculate_trade_aggregates,
     calculate_trade_if_eligible,
     is_statistically_eligible,
 )
@@ -688,3 +690,112 @@ def update_trade(db: Session, trade_id: str, payload: TradeInput) -> dict:
         db.rollback()
         raise
     return read_trade(db, trade_id)
+
+
+
+def read_dashboard_aggregates(
+    db: Session,
+    *,
+    playbook_id: str | None = None,
+    from_date: date | None = None,
+    to_date: date | None = None,
+    phase: str | None = None,
+    status: str | None = None,
+) -> dict:
+    """Return core Dashboard aggregates for the workbook's full-filter population.
+
+    The workbook's tl_inc population applies date range, Playbook, Phase, and
+    Status filters together, then includes only statistically valid rows.
+    Query predicates preserve the persisted Trade sequence order; statistical
+    eligibility is evaluated using the same diagnostics used by Trade reads.
+    """
+    if from_date is not None and to_date is not None and from_date > to_date:
+        raise ValueError("From date must not be later than To date.")
+    if phase not in {None, "BACKTEST", "FORWARD_TEST"}:
+        raise ValueError("Phase filter must be BACKTEST or FORWARD_TEST.")
+    if status not in {None, "TAKEN", "MISSED"}:
+        raise ValueError("Status filter must be TAKEN or MISSED.")
+    if playbook_id is not None and not playbook_id.strip():
+        raise ValueError("Playbook filter must be a non-empty ID when supplied.")
+
+    statement = select(Trade)
+    if from_date is not None:
+        statement = statement.where(Trade.trade_date >= from_date.isoformat())
+    if to_date is not None:
+        statement = statement.where(Trade.trade_date <= to_date.isoformat())
+    if playbook_id is not None:
+        statement = statement.where(Trade.playbook_id == playbook_id)
+    if phase is not None:
+        statement = statement.where(Trade.phase == phase)
+    if status is not None:
+        statement = statement.where(Trade.status == status)
+    selected_trades = db.scalars(statement.order_by(Trade.sequence)).all()
+
+    serialized = _serialize_trades(db, selected_trades)
+    aggregate_rows = []
+    for item in serialized:
+        if not item["statistical_eligibility"]["all_statistics"]:
+            continue
+        calculation = item["calculation"]
+        if calculation is None:
+            raise RuntimeError(
+                "An eligible Trade did not produce a calculation for aggregation."
+            )
+        aggregate_rows.append(TradeAggregateInput(
+            trade_date=item["trade_date"],
+            net_pl=Decimal(calculation["net_pl"]),
+            r_multiple=Decimal(calculation["r_multiple"]),
+        ))
+
+    settings = db.get(SettingsProfile, "default")
+    starting_balance = (
+        settings.starting_balance if settings is not None else "10000"
+    )
+    metrics = calculate_trade_aggregates(
+        aggregate_rows,
+        starting_balance=starting_balance,
+    )
+
+    def decimal_value(value: Decimal | None) -> str | None:
+        return None if value is None else format(value, "f")
+
+    return {
+        "filters": {
+            "playbook_id": playbook_id,
+            "from_date": None if from_date is None else from_date.isoformat(),
+            "to_date": None if to_date is None else to_date.isoformat(),
+            "phase": phase,
+            "status": status,
+        },
+        "eligible_trade_count": metrics.trade_count,
+        "metrics": {
+            "trade_count": metrics.trade_count,
+            "wins": metrics.wins,
+            "losses": metrics.losses,
+            "breakeven": metrics.breakeven,
+            "win_rate": decimal_value(metrics.win_rate),
+            "gross_profit": decimal_value(metrics.gross_profit),
+            "gross_loss": decimal_value(metrics.gross_loss),
+            "profit_factor": (
+                metrics.profit_factor
+                if isinstance(metrics.profit_factor, str)
+                else format(metrics.profit_factor, "f")
+            ),
+            "net_pl": decimal_value(metrics.net_pl),
+            "average_net_pl": decimal_value(metrics.average_net_pl),
+            "average_r": decimal_value(metrics.average_r),
+            "return_on_starting_balance": decimal_value(
+                metrics.return_on_starting_balance
+            ),
+            "days_traded": metrics.days_traded,
+            "winning_days": metrics.winning_days,
+            "daily_win_rate": decimal_value(metrics.daily_win_rate),
+            "current_equity": decimal_value(metrics.current_equity),
+            "peak_equity": decimal_value(metrics.peak_equity),
+            "current_drawdown": decimal_value(metrics.current_drawdown),
+            "current_drawdown_pct": decimal_value(metrics.current_drawdown_pct),
+            "max_drawdown": decimal_value(metrics.max_drawdown),
+            "max_drawdown_pct": decimal_value(metrics.max_drawdown_pct),
+            "recovery_factor": decimal_value(metrics.recovery_factor),
+        },
+    }
