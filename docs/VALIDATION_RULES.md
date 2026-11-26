@@ -72,6 +72,6 @@ For every diagnostic:
 - [ ] Unknown Currency-mode symbol uses multiplier 1 and warns.
 - [ ] No-required-rules and fewer-than-four-evidence conditions are tested.
 - [x] Exact workbook MAE/MFE warning formulas are verified against Trade Log column AN; strict boundary comparisons have positive/negative regression tests.
-- [ ] API list/detail responses return the same deterministic diagnostics.
-- [ ] UI presents diagnostics by field and distinguishes exclusions, warnings, and analysis omissions.
+- [x] API list/detail responses return the same deterministic diagnostics (owner-reported passing backend regression gate).
+- [x] UI presents diagnostics by field and distinguishes exclusions, warnings, and analysis omissions (owner-reported passing frontend regression gate).
 - [ ] Phase 07 tests prove the calculation engine consumes these classifications correctly.
