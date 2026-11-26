@@ -611,3 +611,83 @@ def test_trade_calculation_api_uses_currency_settings_and_multiplier_fallback(cl
         "outcome": "WIN",
         "value_per_point": "1",
     }
+
+
+def test_trade_api_adherence_applies_d033_archive_interval_and_restore(client):
+    present_without_c01 = ["C02", "C09", "C11", "C12", "C14", "C16"]
+    historical = client.post(
+        "/api/trades",
+        json=complete_trade_payload(
+            concept_ids=present_without_c01,
+            mistake_tag=None,
+        ),
+    )
+    assert historical.status_code == 201, historical.text
+    historical_trade = historical.json()
+    assert historical_trade["adherence"] == {
+        "rules_required": 6,
+        "rules_met": 5,
+        "rule_adherence": "0.8333333333333333333333333333",
+        "veto_count": 0,
+        "extra_concept_count": 1,
+        "plan_followed": False,
+    }
+
+    assert client.post("/api/concepts/C01/archive").status_code == 200
+
+    # A new Trade cannot select archived C01; D-033 removes that rule from
+    # this Trade's denominator without deleting the Playbook relationship.
+    during_archive = client.post(
+        "/api/trades",
+        json=complete_trade_payload(
+            concept_ids=present_without_c01,
+            mistake_tag=None,
+        ),
+    )
+    assert during_archive.status_code == 201, during_archive.text
+    during_archive_trade = during_archive.json()
+    assert during_archive_trade["adherence"] == {
+        "rules_required": 5,
+        "rules_met": 5,
+        "rule_adherence": "1",
+        "veto_count": 0,
+        "extra_concept_count": 1,
+        "plan_followed": True,
+    }
+
+    # Historical records continue using the retained relationship while the
+    # Concept is archived; restoring clears the interval and current config
+    # again applies to every Trade, including one created during the interval.
+    assert client.get(
+        f"/api/trades/{historical_trade['id']}"
+    ).json()["adherence"]["rules_required"] == 6
+    assert client.post("/api/concepts/C01/restore").status_code == 200
+    restored_view = client.get(
+        f"/api/trades/{during_archive_trade['id']}"
+    ).json()["adherence"]
+    assert restored_view["rules_required"] == 6
+    assert restored_view["rules_met"] == 5
+    assert restored_view["rule_adherence"] == "0.8333333333333333333333333333"
+    assert restored_view["plan_followed"] is False
+
+
+def test_trade_api_adherence_plan_followed_requires_no_veto_or_mistake(client):
+    vetoed = client.post(
+        "/api/trades",
+        json=complete_trade_payload(concept_ids=["C01", "C02", "C09", "C11", "C12", "C13", "C14"]),
+    )
+    assert vetoed.status_code == 201, vetoed.text
+    assert vetoed.json()["adherence"]["rule_adherence"] == "1"
+    assert vetoed.json()["adherence"]["veto_count"] == 1
+    assert vetoed.json()["adherence"]["plan_followed"] is False
+
+    mistaken = client.post(
+        "/api/trades",
+        json=complete_trade_payload(
+            concept_ids=["C01", "C02", "C09", "C11", "C12", "C14"],
+            mistake_tag="FOMO/chased",
+        ),
+    )
+    assert mistaken.status_code == 201, mistaken.text
+    assert mistaken.json()["adherence"]["rule_adherence"] == "1"
+    assert mistaken.json()["adherence"]["plan_followed"] is False
