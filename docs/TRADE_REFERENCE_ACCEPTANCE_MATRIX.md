@@ -173,3 +173,8 @@ The owner reports backend Ruff, the focused Trade API module, and the full backe
 ### Phase 06 closure — 2026-11-27
 
 The formal Phase 06 exit audit passed; see `PHASE_06_EXIT_AUDIT.md`. Trade API/UI and diagnostic acceptance requirements owned by Phase 06 are complete under the owner-approved local-first verification policy. REF-08 and D-033 runtime adherence behavior remain Phase 07 work. GitHub Actions remains paused; no CI result is claimed for the latest local checks.
+
+
+## Phase 07 Concept archive interval timestamp — 2026-11-27
+
+Added nullable `concept.archived_at` through Alembic migration `0005_concept_archive_timestamp`. It records the UTC ISO timestamp when a Concept enters its current archived interval; repeated archive requests preserve the original timestamp, and restoring an archived Concept clears it. Existing rows migrate with `archived_at = NULL` because their historical archive time cannot be reconstructed. Concept API reads and archive/restore responses expose the field. This is timestamp infrastructure for D-033; the adherence calculation and historical/new-Trade interval classification remain pending implementation and owner verification. No CI was triggered; continue only on `phase-07`.

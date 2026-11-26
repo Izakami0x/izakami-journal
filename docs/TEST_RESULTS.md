@@ -1402,3 +1402,10 @@ The owner reports that all requested checks passed locally on Windows 10 PowerSh
 Expected skip: `backend/tests/test_database_paths.py:72` — POSIX permission semantics only. This is not a failure and is expected on Windows. Exact pass counts and Python/Ruff/pytest versions were not supplied. This is owner-reported local verification, not GitHub Actions CI. GitHub Actions remains paused and was not triggered.
 
 The pure Decimal excursion, capture, and MFE-frequency target-test domain functions and their regression tests are now owner-verified. They are not yet integrated into Trade API serialization, aggregate analytics, or Dashboard presentation. Playbook adherence/D-033 and ordered aggregate metrics remain outstanding. Continue only on `phase-07`; do not modify other branches, merge, rebase, force-push, or rewrite branch history.
+
+
+## Phase 07 Concept archive interval timestamp — 2026-11-27
+
+Added nullable `concept.archived_at` through Alembic migration `0005_concept_archive_timestamp`. It records the UTC ISO timestamp when a Concept enters its current archived interval; repeated archive requests preserve the original timestamp, and restoring an archived Concept clears it. Existing rows migrate with `archived_at = NULL` because their historical archive time cannot be reconstructed. Concept API reads and archive/restore responses expose the field. This is timestamp infrastructure for D-033; the adherence calculation and historical/new-Trade interval classification remain pending implementation and owner verification. No CI was triggered; continue only on `phase-07`.
+
+Verification status: implementation and regression tests authored; owner execution pending. Required local commands: `python -m ruff check backend`, `python -m pytest backend/tests/test_catalog_management.py -v`, `python -m pytest backend/tests/test_trade_schema.py -v`, and `python -m pytest backend/tests -v`. Do not claim these pass until the owner supplies output and exact tested HEAD. The expected Windows POSIX-permission skip remains unrelated.

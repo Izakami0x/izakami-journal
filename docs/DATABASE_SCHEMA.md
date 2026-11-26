@@ -243,3 +243,8 @@ The `is_archived` columns, archive/restore APIs, and catalog UI are implemented.
 - Concept-presence tags remain independent of Playbook selected Concepts; extra tags are valid.
 - This schema change does not implement the eligibility evaluator or calculations. Calculation behavior remains Phase 07.
 - Migration 0004 is forward-only while incomplete drafts exist; downgrade refuses rather than fabricating values or losing draft data.
+
+
+## Phase 07 Concept archive interval timestamp — 2026-11-27
+
+Added nullable `concept.archived_at` through Alembic migration `0005_concept_archive_timestamp`. It records the UTC ISO timestamp when a Concept enters its current archived interval; repeated archive requests preserve the original timestamp, and restoring an archived Concept clears it. Existing rows migrate with `archived_at = NULL` because their historical archive time cannot be reconstructed. Concept API reads and archive/restore responses expose the field. This is timestamp infrastructure for D-033; the adherence calculation and historical/new-Trade interval classification remain pending implementation and owner verification. No CI was triggered; continue only on `phase-07`.

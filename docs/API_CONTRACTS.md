@@ -284,3 +284,8 @@ Each Trade response now includes:
 - All Decimal outputs are exact strings with no display rounding. `value_per_point` is null in R-only mode and the configured/fallback multiplier in Currency mode.
 - The output is recalculated on serialization from current Settings and instrument configuration; it is not persisted.
 - Existing CRUD inputs, stable journal order, draft metadata, and diagnostics remain unchanged. This extension is not an aggregate or Dashboard API.
+
+
+## Phase 07 Concept archive interval timestamp — 2026-11-27
+
+Added nullable `concept.archived_at` through Alembic migration `0005_concept_archive_timestamp`. It records the UTC ISO timestamp when a Concept enters its current archived interval; repeated archive requests preserve the original timestamp, and restoring an archived Concept clears it. Existing rows migrate with `archived_at = NULL` because their historical archive time cannot be reconstructed. Concept API reads and archive/restore responses expose the field. This is timestamp infrastructure for D-033; the adherence calculation and historical/new-Trade interval classification remain pending implementation and owner verification. No CI was triggered; continue only on `phase-07`.

@@ -196,3 +196,42 @@ def test_trade_draft_migration_preserves_existing_trade_rows(tmp_path):
             )).scalar_one() == 1
     finally:
         engine.dispose()
+
+
+
+def test_concept_archive_timestamp_migration_preserves_existing_archive_state(tmp_path):
+    database_path = tmp_path / "concept-archive-upgrade.sqlite3"
+    root = Path(__file__).resolve().parents[2]
+    config = Config(str(root / "alembic.ini"))
+    config.set_main_option("sqlalchemy.url", f"sqlite:///{database_path.as_posix()}")
+
+    command.upgrade(config, "0004_trade_drafts")
+    engine = make_engine(f"sqlite:///{database_path.as_posix()}")
+    try:
+        with engine.begin() as connection:
+            connection.execute(text(
+                "INSERT INTO concept "
+                "(id, name, role, display_order, is_archived, created_at, updated_at) "
+                "VALUES ('C01', 'Archived legacy concept', 'REQUIRED', 1, 1, "
+                "'created-before', 'updated-before')"
+            ))
+            connection.execute(text(
+                "INSERT INTO concept "
+                "(id, name, role, display_order, is_archived, created_at, updated_at) "
+                "VALUES ('C02', 'Active legacy concept', 'TAG', 2, 0, "
+                "'created-before', 'updated-before')"
+            ))
+
+        command.upgrade(config, "head")
+
+        with engine.connect() as connection:
+            rows = connection.execute(text(
+                "SELECT id, is_archived, archived_at, created_at, updated_at "
+                "FROM concept ORDER BY id"
+            )).all()
+            assert rows == [
+                ("C01", 1, None, "created-before", "updated-before"),
+                ("C02", 0, None, "created-before", "updated-before"),
+            ]
+    finally:
+        engine.dispose()

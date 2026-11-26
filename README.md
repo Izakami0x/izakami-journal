@@ -178,3 +178,8 @@ The new functions remain pure domain logic. They are not yet wired into Trade AP
 ## Phase 07 excursion and target-test verification — 2026-11-27
 
 The owner reports backend Ruff, focused calculation tests, and the full backend suite passed on Windows 10 at exact `phase-07` HEAD `e0d366fc9a2223649f73b6b9b0f3108956cbce10`. One expected skip remains at `backend/tests/test_database_paths.py:72` because it checks POSIX-only permission semantics. This is local owner-reported evidence, not CI; GitHub Actions remains paused. Excursion/capture and MFE-based target-test domain functions are verified, but API integration, Playbook adherence/D-033, aggregates, and Dashboard analytics remain outstanding. This supersedes earlier README statements that the excursion/target tests were awaiting owner execution.
+
+
+## Phase 07 Concept archive interval timestamp — 2026-11-27
+
+Added nullable `concept.archived_at` through Alembic migration `0005_concept_archive_timestamp`. It records the UTC ISO timestamp when a Concept enters its current archived interval; repeated archive requests preserve the original timestamp, and restoring an archived Concept clears it. Existing rows migrate with `archived_at = NULL` because their historical archive time cannot be reconstructed. Concept API reads and archive/restore responses expose the field. This is timestamp infrastructure for D-033; the adherence calculation and historical/new-Trade interval classification remain pending implementation and owner verification. No CI was triggered; continue only on `phase-07`.
