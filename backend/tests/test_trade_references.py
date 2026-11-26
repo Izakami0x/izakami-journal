@@ -50,41 +50,40 @@ def test_trade_options_exclude_archived_concepts_and_playbooks(client):
 
 
 def test_historical_reference_resolution_keeps_archived_ids_and_current_labels(client):
-    test_client = client
-    assert test_client.patch(
-            "/api/concepts/C02", json={"name": "Renamed historical concept"}
+    assert client.patch(
+        "/api/concepts/C02", json={"name": "Renamed historical concept"}
     ).status_code == 200
-    assert test_client.patch(
-            "/api/playbooks/PB01", json={"name": "Renamed historical playbook"}
+    assert client.patch(
+        "/api/playbooks/PB01", json={"name": "Renamed historical playbook"}
     ).status_code == 200
-    assert test_client.post("/api/concepts/C02/archive").status_code == 200
-    assert test_client.post("/api/playbooks/PB01/archive").status_code == 200
+    assert client.post("/api/concepts/C02/archive").status_code == 200
+    assert client.post("/api/playbooks/PB01/archive").status_code == 200
 
-    response = test_client.post(
-            "/api/trade-references/resolve",
-            json={"playbook_id": "PB01", "concept_ids": ["C02", "C01"]},
-        )
+    response = client.post(
+        "/api/trade-references/resolve",
+        json={"playbook_id": "PB01", "concept_ids": ["C02", "C01"]},
+    )
 
     assert response.status_code == 200
     body = response.json()
-        assert body["playbook"] == {
-            "id": "PB01",
-            "name": "Renamed historical playbook",
-            "display_order": 1,
-            "is_archived": True,
-        }
-        assert body["concepts"][0]["id"] == "C02"
-        assert body["concepts"][0]["name"] == "Renamed historical concept"
-        assert body["concepts"][0]["is_archived"] is True
-        assert body["concepts"][1]["id"] == "C01"
-        assert body["concepts"][1]["is_archived"] is False
+    assert body["playbook"] == {
+        "id": "PB01",
+        "name": "Renamed historical playbook",
+        "display_order": 1,
+        "is_archived": True,
+    }
+    assert body["concepts"][0]["id"] == "C02"
+    assert body["concepts"][0]["name"] == "Renamed historical concept"
+    assert body["concepts"][0]["is_archived"] is True
+    assert body["concepts"][1]["id"] == "C01"
+    assert body["concepts"][1]["is_archived"] is False
 
     # Restoring the same records changes availability, not their identities.
-    assert test_client.post("/api/concepts/C02/restore").status_code == 200
-    assert test_client.post("/api/playbooks/PB01/restore").status_code == 200
-    restored = test_client.post(
-            "/api/trade-references/resolve",
-            json={"playbook_id": "PB01", "concept_ids": ["C02"]},
+    assert client.post("/api/concepts/C02/restore").status_code == 200
+    assert client.post("/api/playbooks/PB01/restore").status_code == 200
+    restored = client.post(
+        "/api/trade-references/resolve",
+        json={"playbook_id": "PB01", "concept_ids": ["C02"]},
     ).json()
 
     assert restored["playbook"]["id"] == "PB01"
@@ -107,7 +106,7 @@ def test_reference_resolution_rejects_unknown_ids(client, payload):
 
 def test_reference_resolution_rejects_duplicate_concept_ids(client):
     response = client.post(
-            "/api/trade-references/resolve",
-            json={"playbook_id": "PB01", "concept_ids": ["C01", "C01"]},
-        )
+        "/api/trade-references/resolve",
+        json={"playbook_id": "PB01", "concept_ids": ["C01", "C01"]},
+    )
     assert response.status_code == 422
