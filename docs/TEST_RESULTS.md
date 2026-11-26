@@ -1188,3 +1188,18 @@ The only failure was `test_trade_diagnostics_cover_stop_equality_and_zero_curren
 | `E501` line too long (108 > 100) | Evidence-link warning message | Split the message across adjacent string literals. |
 
 Both changes are formatting-only; no diagnostic logic changed. **Rerun status: PENDING.** The backend diagnostic API module's corrected rerun is also pending. GitHub Actions remains paused and was not triggered.
+
+
+## 2026-11-27 — Owner-reported Phase 06 diagnostic verification
+
+| Check | Owner-reported result | Evidence limitation |
+|---|---|---|
+| Backend Trade diagnostic API regression module | PASS | The owner reported the corrected run passed; full transcript, count, environment details, and tested HEAD SHA were not supplied. |
+| Backend Ruff (python -m ruff check backend) | PASS | The owner reported success; full transcript, Ruff version, environment details, and tested HEAD SHA were not supplied. |
+| Focused frontend TradePage/App tests | PASS | The owner reported all requested frontend checks passed; exact test count and transcript were not supplied. |
+| Frontend ESLint (npm run lint) | PASS | Owner-reported local result; exact runtime versions and tested HEAD SHA were not supplied. |
+| Frontend TypeScript (npm run typecheck) | PASS | Owner-reported local result; exact runtime versions and tested HEAD SHA were not supplied. |
+| Full frontend suite (npm test) | PASS | Owner-reported local result; exact test count and transcript were not supplied. |
+| Frontend production build (npm run build) | PASS | Owner-reported local result; build transcript and tested HEAD SHA were not supplied. |
+
+These are local owner-run results, not CI. GitHub Actions remains paused and was not triggered. The exact source-workbook MAE/MFE inconsistency formula is still unverified; its warning is not implemented. Phase 06 is not closed.
