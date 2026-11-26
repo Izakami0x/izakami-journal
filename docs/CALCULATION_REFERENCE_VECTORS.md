@@ -448,3 +448,21 @@ Additional authored boundary tests cover missing excursions, zero-floor excursio
 ## V-EX execution verification — 2026-11-27
 
 The owner reports backend Ruff, `backend/tests/test_calculations.py`, and the full backend suite passed on Windows 10 at exact `phase-07` HEAD `e0d366fc9a2223649f73b6b9b0f3108956cbce10`. V-EX-01, V-EX-02, V-EX-03 and the authored excursion/target boundary tests are therefore owner-verified locally. The full suite had one expected skip at `backend/tests/test_database_paths.py:72` (POSIX permission semantics only). Exact pass counts and runtime versions were not supplied. This is local verification, not CI; GitHub Actions remains paused and was not triggered. API serialization, aggregates, and Dashboard integration remain pending.
+
+
+## V-PB-06 — Archived Required Concept and D-033 interval
+
+Use a Playbook with two selected REQUIRED Concepts, C01 and C02. C01 receives `archived_at = 2026-11-27T10:00:00+00:00`; C02 remains active. The Trade marks C02 present and C01 absent.
+
+Expected for a Trade created before the timestamp:
+- Required rules = 2; rules met = 1; adherence = 0.5; plan-followed is false at threshold 1.
+
+Expected for a Trade created at or after the timestamp:
+- C01 is omitted from the active rule set under D-033.
+- Required rules = 1; rules met = 1; adherence = 1; plan-followed is true when no veto or mistake tag exists.
+
+## V-PB-07 — Restore returns relationship to current configuration
+
+After restoring C01, its `archived_at` is cleared. Current-configuration recalculation includes C01 again for all Trades, including Trades created during the former archive interval. With C01 absent and C02 present, required rules = 2, rules met = 1, adherence = 0.5, and plan-followed is false at threshold 1.
+
+The pure and API regressions for V-PB-01 through V-PB-07 are authored on `phase-07`; owner execution remains pending. These vectors are not marked verified until the owner reports local test results at an exact commit SHA.
