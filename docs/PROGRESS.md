@@ -1226,6 +1226,6 @@ This makes the result of an Edit action immediately reachable to keyboard users.
 - The effect only runs when the active area changes; initial render and theme toggles do not steal focus. The active navigation button continues to expose `aria-current="page"`.
 - Added component-level and browser-level regression tests for the new focus behavior, including a computed visible-focus-ring assertion.
 - **Test-harness correction:** the first Playwright assertion used an unscoped accessible-name locator that also matched Settings form actions. Scoped it to `.primary-nav`; the application behavior was not the cause of that failure.
-- **Validation:** pending GitHub Actions. No test pass or count is claimed until CI completes.
+- **Validation:** [CI run 45741134145](https://github.com/Izakami0x/izakami-journal/actions/runs/45741134145) passed all four jobs on exact branch-head commit `5b4104a026637f2c284bc979ae5a1bb0e7148c44`. Frontend: ESLint, TypeScript, Vitest (18 tests), Vite build, Playwright (8 tests), and npm audit (0 vulnerabilities) passed. Ubuntu pytest: 38 passed; Arch userspace-container pytest: 38 passed; Windows Server pytest: 37 passed, 1 skipped (POSIX-only permission test), and Windows application-data ACL check passed.
 
 This is targeted single-page navigation focus management, not a screen-reader audit or complete keyboard/accessibility sign-off.

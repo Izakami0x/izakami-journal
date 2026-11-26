@@ -731,4 +731,6 @@ Selecting an Edit action in the Concept or Playbook library now moves keyboard f
 
 When a primary navigation button changes the active workspace, move programmatic focus to the newly rendered page-level H1. This provides a clear destination and reading starting point in the client-side application without making the entire page a live region. Do not move focus on initial render or on theme-only changes. Keep the navigation button's `aria-current="page"` state. The page heading uses `tabIndex={-1}` so it can receive programmatic focus without entering the normal Tab sequence, and `:focus-visible` styling makes the destination visible for keyboard navigation.
 
-Regression coverage belongs in both the application-shell Vitest test and the Playwright shell test. This targeted behavior does not replace manual keyboard or screen-reader testing.
+Regression coverage belongs in both the application-shell Vitest test and the Playwright shell test. **Validation:** [CI run 45741134145](https://github.com/Izakami0x/izakami-journal/actions/runs/45741134145) passed all four jobs on branch-head commit `5b4104a026637f2c284bc979ae5a1bb0e7148c44`. Frontend: ESLint, TypeScript, Vitest (18 tests), Vite build, Playwright (8 tests), and npm audit (0 vulnerabilities) passed. Ubuntu pytest: 38 passed; Arch userspace-container pytest: 38 passed; Windows Server pytest: 37 passed, 1 skipped (POSIX-only permission test), and Windows application-data ACL check passed.
+
+This targeted behavior does not replace manual keyboard or screen-reader testing.

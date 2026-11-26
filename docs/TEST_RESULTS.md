@@ -635,6 +635,10 @@ This verifies the targeted focus-transfer behavior in Chromium CI. It does not r
 - Added an application-shell effect that focuses the destination H1 only when the active workspace changes.
 - Added a Vitest assertion for destination-heading focus and a Playwright regression for primary navigation focus transfer.
 - **Test-harness correction:** an initial Playwright run exposed an ambiguous accessible-name locator because Settings form actions also matched the unscoped query. The assertion now scopes the navigation button to `.primary-nav`.
-- **Validation status:** pending. Record the exact CI run, tested branch-head commit, and actual test counts after the workflow completes. Do not claim success before verification.
+- **Verified:** [GitHub Actions run 45741134145](https://github.com/Izakami0x/izakami-journal/actions/runs/45741134145) passed all four jobs on exact branch-head commit `5b4104a026637f2c284bc979ae5a1bb0e7148c44`.
+- Ubuntu backend: Ruff passed; pytest **38 passed**.
+- Arch Linux userspace-container backend: Ruff passed; pytest **38 passed**. This is not native Arch desktop verification.
+- Windows Server backend: Ruff passed; pytest **37 passed, 1 skipped** (POSIX-only permission test); Windows application-data ACL check passed.
+- Frontend: ESLint, TypeScript, Vitest **18 passed across 3 files**, Vite production build, Playwright **8 passed**, and npm audit **0 vulnerabilities** passed.
 
 This is targeted keyboard focus coverage, not a screen-reader audit or full accessibility sign-off.
