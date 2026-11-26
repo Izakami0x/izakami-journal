@@ -854,6 +854,15 @@ def calculate_dashboard_date_comparisons(
                 "Comparison adherence must be a Decimal from 0 to 1 or None."
             )
 
+    trades_by_playbook = {playbook_id: [] for playbook_id in playbook_ids}
+    trades_by_phase = {"BACKTEST": [], "FORWARD_TEST": []}
+    trades_by_status = {"TAKEN": [], "MISSED": []}
+    for item in trades:
+        trades_by_playbook[item.playbook_id].append(item)
+        if item.phase is not None:
+            trades_by_phase[item.phase].append(item)
+        trades_by_status[item.status].append(item)
+
     def performance(rows: list[DashboardComparisonTrade]) -> dict[str, object]:
         count = len(rows)
         if count == 0:
@@ -921,7 +930,7 @@ def calculate_dashboard_date_comparisons(
     def playbook_row(
         playbook: DashboardComparisonPlaybook,
     ) -> dict[str, object]:
-        rows = [item for item in trades if item.playbook_id == playbook.id]
+        rows = trades_by_playbook[playbook.id]
         metrics = performance(rows)
         count = len(rows)
         t_stat = t_statistic(rows)
@@ -974,7 +983,7 @@ def calculate_dashboard_date_comparisons(
             categorical_row(
                 "phase",
                 phase,
-                [item for item in trades if item.phase == phase],
+                trades_by_phase[phase],
             )
             for phase in ("BACKTEST", "FORWARD_TEST")
         ],
@@ -982,7 +991,7 @@ def calculate_dashboard_date_comparisons(
             categorical_row(
                 "status",
                 status,
-                [item for item in trades if item.status == status],
+                trades_by_status[status],
             )
             for status in ("TAKEN", "MISSED")
         ],
