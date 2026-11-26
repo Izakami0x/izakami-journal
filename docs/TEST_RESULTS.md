@@ -1342,3 +1342,19 @@ Implementation and regression tests are authored on `phase-07` for the pure Phas
 | Full backend suite | `python -m pytest backend/tests -v` | **PASS; 1 expected skip** |
 
 Expected Windows skip: `backend/tests/test_database_paths.py:72` — `POSIX permission semantics only`. This is not a test failure. The local run verifies the pure Decimal single-Trade calculation and diagnostics-driven eligibility slice. It does not verify API/ORM calculation orchestration, analysis-specific omissions, excursions/target metrics, Playbook adherence/D-033, or aggregate statistics. These results are local owner-reported evidence, not CI. GitHub Actions remains paused and was not triggered.
+
+
+
+## 2026-11-27 — Phase 07 persisted-Trade orchestration authored; verification pending
+
+**Branch:** `phase-07`  
+**Implementation:** Trade serialization now consumes Phase 06 diagnostics and derives eligible single-Trade calculations using current Settings and instrument multipliers. Excluded records remain readable with `calculation: null`; warning-only records remain counted; missing entry time omits only time-of-day analysis. Currency fallback multiplier 1 is retained. API regression cases are authored.
+
+| Check | Command | Result |
+|---|---|---|
+| Backend lint | `python -m ruff check backend` | **NOT YET RUN** |
+| Focused Trade API tests | `python -m pytest backend/tests/test_trades_api.py -v` | **NOT YET RUN** |
+| Full backend suite | `python -m pytest backend/tests -v` | **NOT YET RUN** |
+| GitHub Actions | Not triggered | **PAUSED by owner direction** |
+
+Do not claim this slice verified until the owner supplies local Windows 10 results and the exact tested HEAD SHA. The previously verified pure calculation slice remains separately recorded above. This work does not complete excursion/target metrics, adherence/D-033, aggregates, or Dashboard rendering.
