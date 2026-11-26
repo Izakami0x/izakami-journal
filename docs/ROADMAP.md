@@ -557,4 +557,4 @@ Phase 07 is now authorized and active on `phase-07` following the owner's explic
 
 #### Phase 07 tracking clarification — 2026-11-27
 
-The pure diagnostics-driven eligibility predicate is authored and tested in source, but not yet owner-verified. This does not complete end-to-end statistical inclusion: Trade/API orchestration and per-analysis omission handling remain open. The first single-Trade P/L and eligibility tests must pass locally before the next calculation slice is treated as verified.
+The pure diagnostics-driven eligibility predicate and its regression tests are authored in source, but neither has been owner-verified. This does not complete end-to-end statistical inclusion: Trade/API orchestration and per-analysis omission handling remain open. The first single-Trade P/L and eligibility tests must pass locally before the next calculation slice is treated as verified.
