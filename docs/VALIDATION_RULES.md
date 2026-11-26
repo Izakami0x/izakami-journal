@@ -67,7 +67,7 @@ For every diagnostic:
 
 ## 7. Verification checklist
 
-- [ ] Every exclusion rule has positive and negative tests. The seven missing-core-field exclusions, stop-side/equality exclusion, and Currency-mode Size exclusion have regression coverage. A direct positive/negative classifier regression for unresolved versus resolved Playbook references is authored; owner-run verification remains pending.
+- [x] Every exclusion rule has positive and negative tests. The seven missing-core-field exclusions, stop-side/equality exclusion, Currency-mode Size exclusion, and defensive unresolved-versus-resolved Playbook classifier branch have regression coverage. The owner reports Ruff, the focused Trade API module, and the full backend suite passed after the direct classifier regression; the full suite had one expected Windows skip for POSIX-only permission semantics.
 - [x] Warnings are proven not to create exclusions (owner-reported passing backend cases include warning-only and MAE/MFE scenarios with no exclusions).
 - [x] Missing time is omitted only from time-of-day analysis (owner-reported passing backend regression).
 - [x] Currency mode missing/zero Size exclusions and R-only optional Size are tested (owner-reported passing backend regression).
@@ -87,10 +87,15 @@ The owner reports that backend Ruff, the Trade API regression module, and the fu
 
 A parameterized API test has been added for each of the seven required core fields. Each case begins with an otherwise complete valid Trade, omits exactly one field, and asserts that the saved record returns only the corresponding `missing_required_*` exclusion. A complete-core-field control case asserts that no missing-required-field exclusion is present. The owner subsequently reported the focused Trade API module, full backend suite, and Ruff all passed. The full suite had one expected Windows skip for the POSIX-only permission test at `backend/tests/test_database_paths.py:72`. This is local owner-reported evidence, not CI; exact counts, runtime versions, and tested HEAD SHA were not supplied.
 
-The broad checklist item “Every exclusion rule has positive and negative tests” remains open only for the defensive `unknown_playbook_reference` classifier branch. Normal API writes reject unknown IDs, and SQLite foreign-key enforcement plus `ON DELETE RESTRICT` prevent an orphaned non-null Playbook reference through supported operations. Decide whether to add a deliberately corrupted-database test for this unreachable defensive state or explicitly exclude it from the supported-state acceptance contract before closing the checklist.
+The defensive `unknown_playbook_reference` classifier branch is covered directly with in-memory ORM objects for both unresolved and resolved inputs. This avoids corrupting persisted data or bypassing SQLite foreign-key enforcement; normal API writes continue to reject unknown IDs.
 
 
 
 ### Defensive unresolved-Playbook branch regression — 2026-11-27
 
-The direct classifier regression is authored but not yet run. It tests both unresolved and resolved Playbook inputs through `_trade_diagnostics` using in-memory ORM objects; it does not create an invalid persisted foreign key. The existing API regression continues to verify unknown Playbook IDs are rejected at write boundaries. Keep the broad positive/negative exclusion checklist open until owner-run Ruff and backend tests pass.
+The owner subsequently reported that backend Ruff, the focused Trade API module, and the full backend suite passed after this regression. The full suite had one expected Windows skip at `backend/tests/test_database_paths.py:72` because POSIX permission semantics do not apply on Windows. This is owner-reported local evidence, not CI; exact counts, runtime versions, working-tree state, and tested HEAD SHA were not supplied. The broad positive/negative exclusion checklist is closed. Phase 07 consumption tests remain deferred to Phase 07.
+
+
+### Defensive Playbook regression verification — 2026-11-27
+
+The owner reports `python -m ruff check backend`, `python -m pytest backend/tests/test_trades_api.py -v`, and `python -m pytest backend/tests -v` all passed after the unresolved/resolved classifier regression was added. The full suite had one expected Windows skip at `backend/tests/test_database_paths.py:72` (`POSIX permission semantics only`). This is owner-reported local evidence, not CI; exact counts, versions, working-tree state, and tested SHA were not supplied. The Phase 06 positive/negative exclusion checklist is closed. Phase 07 tests proving calculation-engine consumption remain intentionally pending.
