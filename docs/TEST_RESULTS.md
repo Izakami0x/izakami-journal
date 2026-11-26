@@ -741,3 +741,10 @@ The screenshot review covers only the Concept/Playbook workspace at the stated v
 The source review verified catalog control names/labels, tab and tabpanel relationships, status/error roles, and the Concept selection fieldset/legend. The Concept Role select now exposes its explanatory role text through aria-describedby; Vitest asserts the description relationship and accessible names for all Concept/Playbook editor fields and search controls.
 
 This is source-level and automated test evidence only. NVDA was not run. API validation errors remain global alerts rather than field-associated messages; manual assistive-technology testing and uncovered keyboard paths remain outstanding.
+
+
+## 2026-11-26 — Owner-approved NVDA gate removal (documentation decision)
+
+The owner approved removing manual NVDA/screen-reader testing as a Phase 05 exit requirement. NVDA testing is optional and non-gating for this personal-use project. Practical semantic labeling, keyboard operation, visible focus, clear status/error feedback, and automated accessible-name/relationship regressions remain in scope.
+
+No NVDA test was run. This entry records a planning decision, not a test result or application-code change. The latest catalog implementation evidence remains CI run [45749650052](https://github.com/Izakami0x/izakami-journal/actions/runs/45749650052), which passed all four jobs. Phase 05 remains open.
