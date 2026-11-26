@@ -1167,7 +1167,7 @@ The owner authorized Phase 07 development on `phase-07`. The backend architectur
 - The module accepts decimal strings and rejects binary-float inputs; it performs no display rounding or persistence.
 - Invalid core calculation inputs (unsupported direction/mode, invalid stop side/equality, non-finite decimals, invalid risk/size/fees/multiplier) raise `ValueError`. Statistical inclusion is not yet connected to Phase 06 diagnostics; callers must not treat this pure function as an eligibility evaluator.
 - No ORM/API/frontend integration, excursion/target metrics, adherence, aggregates, or Dashboard rendering were added in this slice.
-- Verification has **not** been run or reported. Run backend Ruff, the focused calculation tests, and the full backend suite on the owner's Windows 10 environment. GitHub Actions remains paused and must not be triggered.
+- Owner-run Windows 10 verification was reported passing at branch HEAD `a67c4e665d302a4cf7b1b5913900bfeb62362b9e`: backend Ruff, focused calculation tests, and the full backend suite passed. The full suite had one expected skip for POSIX permission semantics (`backend/tests/test_database_paths.py:72`). Exact pass counts and runtime versions were not supplied. This is local evidence, not CI. GitHub Actions remains paused and must not be triggered.
 - Source implementation commit: `60f127c220821e732eb1354217d3807019be5c2e`. Test implementation commit: `9a130424387cf66e047599cd7078bf1f7c736f9c`.
 
 Continue using only `phase-07`. Do not modify other branches, merge, rebase, force-push, or rewrite history. At Phase 07 completion, stop and request explicit owner instruction before any merge or branch change.
@@ -1180,6 +1180,19 @@ Continue using only `phase-07`. Do not modify other branches, merge, rebase, for
 - Warning-only diagnostics and analysis-specific omissions do not exclude a Trade from general statistics. The predicate deliberately does not use `draft.is_incomplete` or trust the derived `has_exclusions` convenience flag.
 - Added `calculate_trade_if_eligible`, which returns no calculation for excluded Trades and delegates to the pure single-Trade calculation for eligible Trades.
 - Currency gross P/L now uses direction-adjusted movement × Size × multiplier, algebraically equivalent to the audited workbook formula but avoiding an unnecessary repeating division before multiplication.
-- Regression tests are authored for excluded/warning-only/analysis-omission/malformed diagnostics and a repeating-ratio Currency case. No tests or Ruff checks have yet been run for this follow-up.
+- Regression tests for excluded/warning-only/analysis-omission/malformed diagnostics and a repeating-ratio Currency case passed in the owner's Windows 10 run at `a67c4e665d302a4cf7b1b5913900bfeb62362b9e`, together with backend Ruff and the full backend suite. The full suite had one expected POSIX-permission skip. Exact pass counts and runtime versions were not supplied; this is local evidence, not CI.
 - The slice remains pure domain logic; Trade/API serialization integration, time-analysis omission handling, remaining metrics, adherence/D-033, aggregates, and Dashboard rendering remain pending. Dashboard rendering remains Phase 08.
 - Continue using only `phase-07`. Do not modify other branches, merge, rebase, force-push, or rewrite history. GitHub Actions remains paused.
+
+
+## 90. Phase 07 first-slice owner verification — 2026-11-27
+
+The owner reported the following local Windows 10 checks passed against exact branch HEAD `a67c4e665d302a4cf7b1b5913900bfeb62362b9e`:
+
+- `python -m ruff check backend`
+- `python -m pytest backend/tests/test_calculations.py -v`
+- `python -m pytest backend/tests -v`
+
+The full backend suite had one expected skip: `backend/tests/test_database_paths.py:72` — POSIX permission semantics only. Exact pass counts and Python/Ruff/pytest versions were not supplied. These results are owner-reported local verification, not CI. GitHub Actions remains paused and was not triggered. The first single-Trade calculation and diagnostics eligibility slice is locally verified; end-to-end API/ORM orchestration, analysis-specific omission handling, remaining metrics, adherence/D-033, aggregates, and Phase 08 Dashboard remain open.
+
+Continue only on `phase-07`; do not modify other branches, merge, rebase, force-push, or rewrite history.

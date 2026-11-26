@@ -1326,3 +1326,19 @@ Do not treat authored tests as passing. Record the actual Windows 10 environment
 Implementation and regression tests are authored on `phase-07` for the pure Phase 06 diagnostics eligibility gate and the Currency gross P/L direct-product arithmetic. Coverage includes excluded Trades, warning-only Trades, analysis-specific omissions, malformed diagnostic payloads, and a Currency case whose price-movement/risk ratio repeats but whose gross P/L is exactly representable by direct multiplication.
 
 **Verification status: NOT RUN.** No local Ruff or pytest output has been supplied for this slice. The owner must run the focused calculation tests and full backend checks on Windows 10. This is not CI; GitHub Actions remains paused and was not triggered. Do not mark the vectors or Phase 07 calculation gate as passed.
+
+
+## Phase 07 first-slice Windows 10 verification — 2026-11-27
+
+**Tested branch:** `phase-07`  
+**Exact tested HEAD:** `a67c4e665d302a4cf7b1b5913900bfeb62362b9e`  
+**Environment:** Owner-reported Windows 10 PowerShell session  
+**Evidence:** Owner-reported command results in conversation; exact pass counts and Python/Ruff/pytest versions were not supplied.
+
+| Check | Command | Result |
+|---|---|---|
+| Backend lint | `python -m ruff check backend` | **PASS** |
+| Focused calculation tests | `python -m pytest backend/tests/test_calculations.py -v` | **PASS** |
+| Full backend suite | `python -m pytest backend/tests -v` | **PASS; 1 expected skip** |
+
+Expected Windows skip: `backend/tests/test_database_paths.py:72` — `POSIX permission semantics only`. This is not a test failure. The local run verifies the pure Decimal single-Trade calculation and diagnostics-driven eligibility slice. It does not verify API/ORM calculation orchestration, analysis-specific omissions, excursions/target metrics, Playbook adherence/D-033, or aggregate statistics. These results are local owner-reported evidence, not CI. GitHub Actions remains paused and was not triggered.

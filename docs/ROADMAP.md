@@ -547,7 +547,7 @@ Phase 07 is now authorized and active on `phase-07` following the owner's explic
 - [x] Inspect the existing backend architecture, Settings/Trade persistence boundaries, Phase 06 diagnostics contract, D-020, source formulas, and literal V-PL reference vectors.
 - [x] Add a pure Decimal single-Trade calculation module for R-only and Currency P/L.
 - [x] Add literal expected-value regression cases for V-PL-01 through V-PL-09, plus invalid-input and R-only ignored-input cases.
-- [ ] Run backend Ruff, focused calculation tests, and the full backend suite on Windows 10; record actual output and tested SHA.
+- [x] Owner reports backend Ruff, focused calculation tests, and the full backend suite passed on Windows 10 at `a67c4e665d302a4cf7b1b5913900bfeb62362b9e`; full suite had one expected POSIX-permission skip. Exact counts/runtime versions not supplied; local evidence, not CI.
 - [x] Implement the pure calculation-domain eligibility gate using Phase 06 `diagnostics.exclusions`.
 - [ ] Integrate the eligibility gate with Trade/API calculation orchestration and apply analysis-specific omissions.
 - [ ] Implement remaining Phase 07 calculation vectors and metrics.
@@ -557,4 +557,14 @@ Phase 07 is now authorized and active on `phase-07` following the owner's explic
 
 #### Phase 07 tracking clarification — 2026-11-27
 
-The pure diagnostics-driven eligibility predicate and its regression tests are authored in source, but neither has been owner-verified. This does not complete end-to-end statistical inclusion: Trade/API orchestration and per-analysis omission handling remain open. The first single-Trade P/L and eligibility tests must pass locally before the next calculation slice is treated as verified.
+The pure diagnostics-driven eligibility predicate and its regression tests passed in the owner's Windows 10 verification at `a67c4e665d302a4cf7b1b5913900bfeb62362b9e`; full backend suite had one expected POSIX-permission skip. This verifies the pure calculation/eligibility slice only, not end-to-end Trade/API statistical orchestration. This does not complete end-to-end statistical inclusion: Trade/API orchestration and per-analysis omission handling remain open. The first single-Trade P/L and eligibility tests must pass locally before the next calculation slice is treated as verified.
+
+
+#### Phase 07 first-slice verification — 2026-11-27
+
+- [x] Owner-reported Windows 10 backend Ruff passed at `a67c4e665d302a4cf7b1b5913900bfeb62362b9e`.
+- [x] Owner-reported focused calculation tests passed at the same SHA.
+- [x] Owner-reported full backend suite passed at the same SHA with one expected skip: `backend/tests/test_database_paths.py:72` — POSIX permission semantics only.
+- [ ] Continue with end-to-end diagnostics eligibility orchestration and the remaining Phase 07 calculation vectors/metrics.
+
+Exact pass counts and runtime versions were not supplied. These are local Windows 10 results, not CI. GitHub Actions remains paused.

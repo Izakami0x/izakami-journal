@@ -1821,3 +1821,14 @@ Source commit: `60f127c220821e732eb1354217d3807019be5c2e`. Test commit: `9a13042
 Added a pure calculation-domain eligibility gate that consumes the Phase 06 diagnostics contract. Only a non-empty `diagnostics.exclusions` list excludes a Trade from all-statistics calculations; warnings and analysis-specific omissions do not. Added `calculate_trade_if_eligible` so excluded Trades produce no single-Trade calculation while warning-only records remain calculable. The gate rejects malformed diagnostics rather than silently treating them as eligible.
 
 The Currency gross P/L calculation now uses the algebraically equivalent direct product (direction-adjusted movement × Size × multiplier), avoiding a repeating division before multiplication. Added a regression vector for this precision-sensitive case. The Phase 07 API/ORM serialization and analysis-specific time omission integration remain pending. Tests and Ruff are authored but have not been run; owner-run Windows 10 verification is pending. GitHub Actions remains paused and was not triggered.
+
+
+### Phase 07 — first-slice Windows verification — 2026-11-27
+
+The owner reports all requested backend checks passed on Windows 10 at exact branch HEAD `a67c4e665d302a4cf7b1b5913900bfeb62362b9e`:
+
+- `python -m ruff check backend` — PASS
+- `python -m pytest backend/tests/test_calculations.py -v` — PASS
+- `python -m pytest backend/tests -v` — PASS, one expected skip
+
+Expected skip: `backend/tests/test_database_paths.py:72` — POSIX permission semantics only. Exact pass counts and runtime versions were not supplied. This verifies the pure Decimal single-Trade calculation and diagnostics eligibility slice locally; it does not verify API/ORM integration or the remaining Phase 07 metrics. GitHub Actions remains paused and was not triggered.
