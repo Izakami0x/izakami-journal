@@ -1589,3 +1589,12 @@ Recorded as approved decision D-033 in `docs/DECISIONS.md` and updated the Trade
 - The response includes a core-field draft-completeness object. It intentionally does not claim full workbook statistical eligibility; stop-side checks, Currency-mode size eligibility, formula exclusions, warning diagnostics, and calculations remain separate work.
 - Added `backend/tests/test_trades_api.py` with coverage for incomplete drafts, default normalization, Decimal precision, partial updates, child collection replacement, active-only reference writes, historical archived indicators, invalid input, and 404/422 behavior.
 - Updated `docs/API_CONTRACTS.md`, `docs/TRADE_REFERENCE_ACCEPTANCE_MATRIX.md`, and README/AI Context. The code and tests are authored on `phase-06`; the new API test file has **NOT RUN** yet. No tests or Ruff checks were run during this implementation slice. GitHub Actions remains paused and was not triggered.
+
+
+## 2026-11-27 — Trade API test collection fix
+
+- Owner ran `python -m pytest backend/tests/test_trades_api.py -v` on Windows 10 with Python 3.15.2 and pytest 8.3.5. Collection failed before executing tests: `NameError: name 'pytest' is not defined` at the `@pytest.fixture` decorator; **0 tests collected**.
+- Owner ran `python -m ruff check backend`; Ruff reported F821 for the same undefined `pytest` name at line 14.
+- Added the missing `import pytest` to `backend/tests/test_trades_api.py` on `phase-06`. This corrects the test harness only; no API behavior is verified by the failed attempt.
+- The editable-install `.pth` warning references a missing external path and is separate from the test failure. No external environment files were changed.
+- Rerun of the targeted API tests and Ruff is pending. GitHub Actions remains paused and was not triggered.
