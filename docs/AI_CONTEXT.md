@@ -840,4 +840,4 @@ Owner instruction: every repeatable manual-test area must have its test procedur
 - Add/maintain a script as each new repeatable manual test is introduced. Update the relevant documentation and record actual execution evidence, environment, commit, expected/actual results, and limitations in `docs/TEST_RESULTS.md`.
 - When guiding the owner through manual testing, prefer running the repository script over pasting multi-line commands into an interactive PowerShell prompt. Give exact run instructions and review the observed output before recording a pass.
 
-Initial script: `scripts/manual/test_trade_reference_api.ps1`. It currently covers the resolver happy path and validation cases; its first execution by the owner is still pending. This standing rule applies to future manual test areas, not only the Trade reference API.
+Initial script: `scripts/manual/test_trade_reference_api.ps1`. It currently covers the active trade-options baseline, resolver happy path, and validation cases; archive lifecycle coverage and its first execution by the owner are still pending. This standing rule applies to future manual test areas, not only the Trade reference API.
