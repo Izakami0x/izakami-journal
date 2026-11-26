@@ -107,6 +107,7 @@ describe("TradePage", () => {
       }
       if (String(input) === "/api/trades") return jsonResponse([]);
       if (String(input) === "/api/trade-options") return jsonResponse(activeOptions);
+      if (String(input) === "/api/settings") return jsonResponse(settings);
       return jsonResponse({ detail: "Unexpected test request" }, 404);
     });
     render(<TradePage />);
