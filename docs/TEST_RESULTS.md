@@ -1245,3 +1245,15 @@ Added parameterized cases to `backend/tests/test_trades_api.py` for each of the 
 The owner supplied the skip detail: `SKIPPED [1] backend\\tests\\test_database_paths.py:72: POSIX permission semantics only`. This is an expected platform-specific skip on Windows, not a test failure. The Trade API run includes the seven parameterized missing-core-field cases and the complete-field control case.
 
 The owner did not supply full command transcripts, exact pass counts, Python/Ruff/pytest versions, working-tree state, or the exact tested HEAD SHA; none are inferred. This closes the reported owner-run execution gate for the seven-field regression. It does not establish CI or cross-platform behavior. The broader exclusion checklist remains open for review of the defensive unresolved-Playbook diagnostic branch. GitHub Actions remains paused and was not triggered. Phase 06 remains open pending final exit audit; Phase 07 has not started.
+
+
+## 2026-11-27 — Defensive unresolved-Playbook classifier regression authored
+
+**Status: AUTHORED; NOT YET RUN.** Added `test_unresolved_playbook_diagnostic_handles_defensive_missing_reference` to `backend/tests/test_trades_api.py`.
+
+The regression directly invokes `_trade_diagnostics` using in-memory SQLAlchemy model objects and verifies:
+
+- An otherwise complete Trade with a non-null Playbook ID and no resolved Playbook returns exactly the `unknown_playbook_reference` exclusion, with field `playbook_id`, severity `exclusion`, and scope `all_statistics`.
+- Supplying the matching Playbook object removes that exclusion.
+
+The test does not insert an orphaned foreign key into SQLite, disable constraints, or alter production logic. Existing API coverage still verifies unknown Playbook IDs are rejected at create/update boundaries. Run `python -m ruff check backend`, `python -m pytest backend/tests/test_trades_api.py -v`, and `python -m pytest backend/tests -v` on the owner's Windows 10 environment. Record actual results before closing the checklist. GitHub Actions remains paused and was not triggered.
