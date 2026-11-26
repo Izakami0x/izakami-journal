@@ -509,3 +509,105 @@ def test_unresolved_playbook_diagnostic_handles_defensive_missing_reference():
         for item in resolved["warnings"]
     )
 
+
+
+
+def test_trade_calculation_api_includes_warning_only_trade_and_omits_time_analysis(client):
+    response = client.post("/api/trades", json=complete_trade_payload(
+        entry_time=None,
+        phase=None,
+        entry_price="100",
+        initial_stop="95",
+        exit_price="110",
+        size=None,
+        fees="999",
+    ))
+
+    assert response.status_code == 201, response.text
+    trade = response.json()
+    assert trade["diagnostics"]["exclusions"] == []
+    assert trade["diagnostics"]["warnings"]
+    assert trade["statistical_eligibility"] == {
+        "all_statistics": True,
+        "time_of_day": False,
+    }
+    assert trade["calculation"] == {
+        "risk_per_unit": "5",
+        "risk_amount": "200",
+        "gross_pl": "400",
+        "net_pl": "400",
+        "r_multiple": "2",
+        "outcome": "WIN",
+        "value_per_point": None,
+    }
+
+
+def test_trade_calculation_api_excludes_invalid_trade_without_losing_journal_record(client):
+    response = client.post("/api/trades", json=complete_trade_payload(
+        entry_price="100",
+        initial_stop="100",
+        exit_price="110",
+    ))
+
+    assert response.status_code == 201, response.text
+    trade = response.json()
+    assert trade["id"]
+    assert trade["statistical_eligibility"] == {
+        "all_statistics": False,
+        "time_of_day": False,
+    }
+    assert trade["calculation"] is None
+    assert "initial_stop_wrong_side" in {
+        item["code"] for item in trade["diagnostics"]["exclusions"]
+    }
+    assert client.get(f"/api/trades/{trade['id']}").json()["id"] == trade["id"]
+
+
+def test_trade_calculation_api_uses_currency_settings_and_multiplier_fallback(client):
+    settings = client.get("/api/settings").json()
+    settings["profile"]["pnl_mode"] = "CURRENCY"
+    assert client.put("/api/settings", json=settings).status_code == 200
+
+    configured = client.post("/api/trades", json=complete_trade_payload(
+        entry_price="100",
+        initial_stop="95",
+        exit_price="110",
+        size="2",
+        fees="3",
+    ))
+    assert configured.status_code == 201, configured.text
+    configured_trade = configured.json()
+    assert configured_trade["statistical_eligibility"]["all_statistics"] is True
+    assert configured_trade["calculation"] == {
+        "risk_per_unit": "5",
+        "risk_amount": "1000000",
+        "gross_pl": "2000000",
+        "net_pl": "1999997",
+        "r_multiple": "1.999997",
+        "outcome": "WIN",
+        "value_per_point": "100000",
+    }
+
+    fallback = client.post("/api/trades", json=complete_trade_payload(
+        symbol="UNCONFIGURED",
+        entry_price="100",
+        initial_stop="95",
+        exit_price="110",
+        size="2",
+        fees="3",
+    ))
+    assert fallback.status_code == 201, fallback.text
+    fallback_trade = fallback.json()
+    assert "unconfigured_currency_symbol" in {
+        item["code"] for item in fallback_trade["diagnostics"]["warnings"]
+    }
+    assert fallback_trade["statistical_eligibility"]["all_statistics"] is True
+    assert fallback_trade["calculation"] == {
+        "risk_per_unit": "5",
+        "risk_amount": "10",
+        "gross_pl": "20",
+        "net_pl": "17",
+        "r_multiple": "1.7",
+        "outcome": "WIN",
+        "value_per_point": "1",
+    }
