@@ -1797,3 +1797,19 @@ This branch setup did not run application tests, lint, type-check, or builds. Gi
 The Phase 07 workstream is now active. Its initial implementation must follow the Phase 06 diagnostics contract, D-020 exact Decimal policy, source formula audits, and literal expected values in `CALCULATION_REFERENCE_VECTORS.md`. The first implementation step is to inspect the current backend architecture and derive a pure calculation-domain boundary before adding formulas. Phase 07 owns statistical inclusion, R-only/Currency P/L, derived metrics, Playbook adherence/performance, D-033 runtime behavior, and execution of calculation reference vectors. Dashboard rendering remains Phase 08.
 
 Branch safety for this phase: use only `phase-07`; do not modify `main`, `phase-06`, or other branches; do not merge, rebase, force-push, or rewrite history. At Phase 07 completion, stop and request explicit owner instruction before any merge or branch change.
+
+
+## 2026-11-27 — Phase 07 first Decimal calculation slice authored
+
+Inspected the current backend application structure, Settings persistence/defaults, Trade persistence fields, Phase 06 diagnostic contract, D-020 Decimal policy, calculation formulas, and the literal V-PL-01 through V-PL-09 vectors.
+
+Added:
+
+- `backend/app/calculations.py`: a pure, database-independent single-Trade calculation module.
+- `backend/tests/test_calculations.py`: literal expected-value cases for all nine V-PL vectors, plus ignored-input, invalid-input, and float-rejection regressions.
+
+The slice implements R-only and Currency P/L, direction-aware price movement, initial-risk basis, Currency multiplier fallback 1, fees handling in Currency mode, and Win/Loss/BE classification. It does not yet connect statistical inclusion to Phase 06 diagnostics or implement excursions, target tests, adherence, aggregates, or Dashboard behavior.
+
+**Verification status: NOT RUN / NOT VERIFIED.** The code and tests are authored on `phase-07`; owner-run Windows 10 Ruff and pytest output is required. GitHub Actions remains paused and was not triggered.
+
+Source commit: `60f127c220821e732eb1354217d3807019be5c2e`. Test commit: `9a130424387cf66e047599cd7078bf1f7c736f9c`.
