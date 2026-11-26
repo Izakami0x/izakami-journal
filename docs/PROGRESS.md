@@ -1512,3 +1512,11 @@ Recorded as approved decision D-033 in `docs/DECISIONS.md` and updated the Trade
 - Split the stale roadmap archive item: catalog archive/restore controls and catalog archive labels are implemented; historical Trade-view archive indicators remain Phase 06.
 - Added `docs/UNBOUNDED_CATALOG_AUDIT.md` to document evidence and phase boundaries. Dynamic calculation outputs remain Phase 07, Dashboard/analytics rendering Phase 08, Trade UI Phase 06, and import/export/Merge remain under their dedicated recovery/portability work.
 - This was a source/documentation audit plus one test-only addition. No production behavior changed, no test pass is claimed for the new 151-Playbook frontend regression, and GitHub Actions was not triggered. Phase 05 remains open.
+
+
+## 2026-11-26 — Owner-run 151-Playbook frontend regression
+
+- Owner ran the targeted test `searches a Playbook library larger than the workbook baseline without truncating results` from the `frontend` package on `sakai-rihito`.
+- Result: **1 passed, 14 intentionally skipped** in `src/PlaybooksPage.test.tsx`; target test 323 ms, total duration 2.72 s. The regression verifies rendering/searching a 151-Playbook library, including Playbook 150, without truncation.
+- Exact local HEAD SHA and runtime/platform versions were not included in the supplied output. Record this as focused owner-run local automated evidence, not a full frontend-suite result or CI.
+- No production code changed and GitHub Actions was not triggered. The specific pending 151-Playbook test gate is now complete; Phase 05 remains open because D-025's downstream Trade, calculation, Dashboard, and import/export behavior is not yet implemented/verified.
