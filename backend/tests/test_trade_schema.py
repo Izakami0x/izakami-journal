@@ -94,7 +94,7 @@ def test_trade_migration_creates_workbook_reference_schema_and_indexes(tmp_path)
                 "WHERE trade_id = 'trade-1' AND concept_id = 'C01'"
             )).scalar_one() == 1
 
-        with engine.begin() as connection:
+        with engine.connect() as connection:
             with pytest.raises(IntegrityError):
                 connection.execute(text(
                     "INSERT INTO trade "
@@ -104,14 +104,11 @@ def test_trade_migration_creates_workbook_reference_schema_and_indexes(tmp_path)
                     "'missing-playbook', 'BACKTEST', 'TAKEN', '1.1', '1.0', '1.2', "
                     "'0', 'now', 'now')"
                 ))
-                connection.rollback()
 
-        with engine.begin() as connection:
+        with engine.connect() as connection:
             with pytest.raises(IntegrityError):
                 connection.execute(text("DELETE FROM playbook WHERE id = 'PB01'"))
-                connection.rollback()
             with pytest.raises(IntegrityError):
                 connection.execute(text("DELETE FROM concept WHERE id = 'C01'"))
-                connection.rollback()
     finally:
         engine.dispose()
