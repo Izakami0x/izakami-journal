@@ -1606,3 +1606,12 @@ Recorded as approved decision D-033 in `docs/DECISIONS.md` and updated the Trade
 - Coverage shown in the output: incomplete draft create/read; Decimal precision, extra Concept tags, and evidence persistence; partial PATCH and child collection replacement; rejection of unknown/archived new references; historical archived-reference indicators; Decimal/date/time/enum validation; 404/422 behavior; and blank Status/Fees normalization.
 - The supplied excerpt omitted the pytest session summary, command header, environment/platform details, branch/working-tree state, and exact tested HEAD SHA. Record the eight passing cases without attributing an inferred environment or commit.
 - Backend Ruff result is still pending. Do not close the API verification gate until `python -m ruff check backend` is reported. This is owner-run local evidence, not CI. GitHub Actions remains paused and was not triggered.
+
+
+## 2026-11-27 — Trade API test and lint gate passed
+
+- Owner reported `python -m ruff check backend` completed with **All checks passed**.
+- Combined with the previously supplied **8/8 passing** `backend/tests/test_trades_api.py` results, the targeted Trade API regression and backend Ruff gate is closed under the owner-approved local-first policy.
+- The Ruff result was supplied as a concise status only; no command transcript, Ruff version, environment details, branch/working-tree state, or exact tested HEAD SHA accompanied it. No missing details are inferred.
+- Evidence is owner-reported local verification, not GitHub Actions CI. GitHub Actions remains paused and was not triggered.
+- Remaining Phase 06 work: Trade editor/list UI and historical archived-reference indicators. Full statistical eligibility and calculation behavior remain Phase 07.
