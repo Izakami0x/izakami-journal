@@ -452,12 +452,12 @@ The API test/lint gate closure does not complete Phase 06. The initial Trade edi
 - [x] Run `npm run lint`, `npm run typecheck`, `npm test`, and `npm run build` locally — owner-run local results: ESLint passed; TypeScript type-check passed; full suite 4 files / 28 tests passed; Vite production build passed. The supplied output omitted exact tested commit and Node version. GitHub Actions remains paused.
 - [x] Complete owner-confirmed PC desktop workflow checks: New Trade opens; Tab navigation works; Cancel closes the editor and restores focus; an incomplete EURUSD draft saves and appears as a draft; invalid input produces visible feedback without discarding entered data. The desktop layout was previously reviewed from owner-supplied screenshots. Mobile/narrow-screen compatibility is out of scope by owner direction.
 - [x] Light-theme visual acceptance — owner confirmed the light theme works. No screen-reader/NVDA result has been supplied; do not infer one.
-- [ ] Implement remaining workbook-derived field diagnostics/statistical eligibility separately; do not infer them from `draft.is_incomplete`. The full evaluator and calculations remain Phase 07.
+- [x] Implement and verify Phase 06 workbook-derived record diagnostics (all-statistics exclusions, warning-only conditions, and analysis-specific omissions) separately from `draft.is_incomplete`. Full statistical inclusion and calculations remain Phase 07.
 
 
 #### Phase 06 focused frontend test follow-up — 2026-11-27
 
-The first owner-run focused Vitest attempt returned **8 passed / 1 failed** because of an exact mock-argument assertion in the empty-state test. After a test-only correction, the owner reran the focused command successfully (**9/9 passed**), then reported ESLint, TypeScript type-check, the full frontend suite (**28/28 passed**), and the Vite production build all passing. This closes automated frontend verification for the initial Trade Journal UI. The supplied output omitted exact tested commit and Node version. Owner-confirmed PC desktop workflow checks are now recorded above; light-theme visual acceptance remains pending. Mobile/narrow-screen review is out of scope. Do not trigger GitHub Actions.
+The first owner-run focused Vitest attempt returned **8 passed / 1 failed** because of an exact mock-argument assertion in the empty-state test. After a test-only correction, the owner reran the focused command successfully (**9/9 passed**), then reported ESLint, TypeScript type-check, the full frontend suite (**28/28 passed**), and the Vite production build all passing. This closes automated frontend verification for the initial Trade Journal UI. The supplied output omitted exact tested commit and Node version. Owner-confirmed PC desktop workflow checks and both-theme acceptance are recorded above. Mobile/narrow-screen review is out of scope. Do not trigger GitHub Actions.
 
 
 ### Approved Phase 06 / Phase 07 boundary — 2026-11-27
@@ -468,7 +468,7 @@ The owner approved the following division:
 - **Phase 07 owns statistical inclusion and calculations.** Consume the Phase 06 classifications, implement the Decimal calculation engine, apply statistical population rules, and calculate Playbook performance/adherence and Dashboard-facing metrics.
 - The seven-field `draft` indicator remains a persistence/completeness convenience and is not a substitute for diagnostics or statistical eligibility.
 - The exact workbook comparison formula for MAE/MFE inconsistency has been verified from `Trade Log!AN6`, transcribed in `WORKBOOK_FORMULA_AUDIT.md`, and implemented as warning-only diagnostics. Follow-up backend verification was subsequently reported passed.
-- Phase 06 remains open until its diagnostic API/UI and test gates pass. Do not start Phase 07 or change branches without new explicit owner instruction.
+- The diagnostic API/UI and owner-run verification gates are now reported passed. Phase 06 remains open pending the final requirement-by-requirement exit audit and the unresolved defensive Playbook-reference coverage decision. Do not start Phase 07 or change branches without new explicit owner instruction.
 
 
 ### Phase 06 diagnostic verification follow-up — 2026-11-27
