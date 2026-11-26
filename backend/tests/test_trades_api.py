@@ -756,6 +756,8 @@ def test_dashboard_aggregates_include_only_eligible_trades_in_journal_order(clie
     }
     assert result["eligible_trade_count"] == 3
     execution = result["metrics"].pop("execution_behavior")
+    date_range_comparisons = result["metrics"].pop("date_range_comparisons")
+    assert set(date_range_comparisons) == {"playbooks", "phases", "statuses"}
     assert result["metrics"] == {
         "trade_count": 3,
         "wins": 1,
