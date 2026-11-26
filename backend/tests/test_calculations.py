@@ -401,3 +401,26 @@ def test_target_test_returns_none_without_eligible_mfe_and_rejects_invalid_targe
         calculate_target_test(["1"], "0")
     with pytest.raises(ValueError, match="decimal string"):
         calculate_target_test([1.0], "1")
+
+
+
+@pytest.mark.parametrize(
+    ("field", "message"),
+    [
+        ("mae_price", "MAE price must be greater than zero"),
+        ("mfe_price", "MFE price must be greater than zero"),
+    ],
+)
+def test_excursion_prices_must_be_positive(field, message):
+    from backend.app.calculations import calculate_excursions
+
+    values = {
+        "direction": "LONG",
+        "entry_price": "100",
+        "initial_stop": "95",
+        "mae_price": "97",
+        "mfe_price": "112",
+    }
+    values[field] = "0"
+    with pytest.raises(ValueError, match=message):
+        calculate_excursions(**values)
