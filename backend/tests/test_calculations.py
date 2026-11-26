@@ -678,3 +678,71 @@ def test_plan_followed_threshold_is_inclusive():
 
     assert result.rule_adherence == Decimal("0.5")
     assert result.plan_followed is True
+
+
+
+def test_equity_curve_matches_filtered_ordered_reference_vector():
+    from backend.app.calculations import calculate_equity_curve
+
+    points = calculate_equity_curve(
+        starting_balance="1000",
+        net_pl_values=["100", "-40", "999", "-80", "0", "50", "-20"],
+        included=[True, True, False, True, True, True, True],
+    )
+
+    assert [point.equity for point in points] == [
+        Decimal("1100"), Decimal("1060"), Decimal("1060"),
+        Decimal("980"), Decimal("980"), Decimal("1030"), Decimal("1010"),
+    ]
+    assert [point.peak_equity for point in points] == [
+        Decimal("1100"), Decimal("1100"), Decimal("1100"),
+        Decimal("1100"), Decimal("1100"), Decimal("1100"), Decimal("1100"),
+    ]
+    assert [point.drawdown for point in points] == [
+        Decimal("0"), Decimal("-40"), Decimal("-40"),
+        Decimal("-120"), Decimal("-120"), Decimal("-70"), Decimal("-90"),
+    ]
+    assert [point.streak for point in points] == [1, -1, -1, -2, 0, 1, -1]
+    assert points[2].drawdown_pct == Decimal("-40") / Decimal("1100")
+
+
+def test_equity_curve_updates_peak_and_recovers_from_drawdown():
+    from backend.app.calculations import calculate_equity_curve
+
+    points = calculate_equity_curve(
+        starting_balance="1000",
+        net_pl_values=["100", "-50", "100"],
+        included=[True, True, True],
+    )
+
+    assert [point.equity for point in points] == [
+        Decimal("1100"), Decimal("1050"), Decimal("1150"),
+    ]
+    assert [point.peak_equity for point in points] == [
+        Decimal("1100"), Decimal("1100"), Decimal("1150"),
+    ]
+    assert [point.drawdown for point in points] == [
+        Decimal("0"), Decimal("-50"), Decimal("0"),
+    ]
+    assert [point.streak for point in points] == [1, -1, 1]
+
+
+@pytest.mark.parametrize(
+    ("net_pl_values", "included", "starting_balance"),
+    [
+        (["1"], [], "100"),
+        (["1"], [1], "100"),
+        ([None], [True], "100"),
+        (["1"], [False], "0"),
+        (["NaN"], [True], "100"),
+    ],
+)
+def test_equity_curve_rejects_invalid_inputs(net_pl_values, included, starting_balance):
+    from backend.app.calculations import calculate_equity_curve
+
+    with pytest.raises(ValueError):
+        calculate_equity_curve(
+            net_pl_values=net_pl_values,
+            included=included,
+            starting_balance=starting_balance,
+        )
