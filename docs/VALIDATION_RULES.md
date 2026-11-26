@@ -71,7 +71,7 @@ For every diagnostic:
 - [ ] Currency mode size > 0 and R-only optional size are tested.
 - [ ] Unknown Currency-mode symbol uses multiplier 1 and warns.
 - [ ] No-required-rules and fewer-than-four-evidence conditions are tested.
-- [ ] Exact workbook MAE/MFE warning formula is verified before implementation.
+- [x] Exact workbook MAE/MFE warning formulas are verified against Trade Log column AN; strict boundary comparisons have positive/negative regression tests.
 - [ ] API list/detail responses return the same deterministic diagnostics.
 - [ ] UI presents diagnostics by field and distinguishes exclusions, warnings, and analysis omissions.
 - [ ] Phase 07 tests prove the calculation engine consumes these classifications correctly.
