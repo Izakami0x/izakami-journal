@@ -1451,3 +1451,16 @@ Recorded as approved decision D-033 in `docs/DECISIONS.md` and updated the Trade
 - Both commands emitted the unrelated stale editable-install `.pth` warning for the missing `E:\Downloads\izakami_trade_manager_full_mvp\izakami_trade_manager\src` path. It did not prevent either check from completing and was not changed.
 - This is local automated evidence on the exact checkout SHA above, not CI. No workflow was triggered. It does not cover frontend checks, browser workflows, packaging, hosted runners, or other operating systems.
 - Phase 05 remains in progress. The full backend pass and Ruff result strengthen verification but do not close the remaining catalog keyboard acceptance or downstream unbounded behavior gates, and do not authorize starting Phase 06 before Phase 05 exit criteria are met.
+
+
+## 2026-11-26 — Owner-run frontend verification on Windows 10
+
+- Owner ran the targeted stylesheet contrast/focus regression from `frontend` on branch `sakai-rihito`; it passed (1 passed, 12 intentionally skipped by the test-name filter).
+- Owner then ran the complete Vitest suite: **20 passed across 3 files** (App 3, Settings 4, Playbooks 13).
+- `npm run lint` completed without reported ESLint errors or warnings.
+- `npm run typecheck` completed without reported TypeScript errors.
+- `npm run build` succeeded: 31 modules transformed and Vite completed the production build in 951 ms.
+- The owner confirmed tested HEAD `7b3da5fa302130e6702c1b87035d3ce7fe1b4dd5`, branch `sakai-rihito`, and an empty `git status --short`.
+- The targeted regression had failed earlier because the stylesheet assertion compared LF text against Windows CRLF content. The test now normalizes line endings in the in-memory stylesheet before assertions; no CSS token or application styling was changed.
+- These are owner-run local Windows 10 checks, not CI. GitHub Actions remains paused and was not triggered. Playwright/browser E2E, npm audit, packaging, and cross-platform verification are not covered.
+- Phase 05 remains open. These checks verify the current frontend unit/lint/type/build baseline but do not complete the remaining manual keyboard acceptance or downstream reference/dependent-view requirements.
