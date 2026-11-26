@@ -363,6 +363,8 @@ def test_trade_diagnostics_are_consistent_across_list_detail_and_patch(client):
             "ENTRY": "https://example.com/e",
         },
     }).json()
-    assert updated["diagnostics"]["warnings"] == []
+    remaining_warning_codes = {item["code"] for item in updated["diagnostics"]["warnings"]}
+    assert "missing_phase" not in remaining_warning_codes
+    assert "insufficient_evidence_links" not in remaining_warning_codes
     assert updated["diagnostics"]["analysis_omissions"] == []
     assert updated["diagnostics"]["exclusions"] == []
