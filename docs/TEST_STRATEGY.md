@@ -328,7 +328,7 @@ Keep these test boundaries explicit:
 - Trade read tests must load persisted IDs and resolve archived entities with current labels and explicit archive indicators.
 - Trade Concept-presence tests must allow extra tags outside the selected Playbook relationship while applying Playbook membership and current Concept roles only to rule/adherence semantics.
 - Archive/restore tests must prove that identities and relationships remain stable and that archive alone does not remove a Concept from historical Playbook calculations.
-- Do not execute or assert the archived-Concept/new-Trade adherence-denominator case until the owner resolves the open behavior recorded in the matrix.
+- Phase 07 must test D-033: for a new Trade using an active Playbook that still references an archived Concept, exclude that archived Concept from the adherence denominator while retaining the Playbook–Concept relationship. Verify that restoring the Concept makes it selectable and rule-bearing again. Separately verify D-026 historical calculations continue to include retained archived Concept relationships.
 - Calculation cases belong to Phase 07 and must use the independent workbook-derived reference vectors; schema/API existence is not calculation evidence.
 
 The matrix's future-phase rows remain Not Implemented/Not Verified until the owning workflow, regression tests, and evidence exist.
