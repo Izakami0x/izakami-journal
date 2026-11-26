@@ -345,3 +345,22 @@ h1:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 5px; bo
   .trade-form-grid, .trade-concept-options { grid-template-columns: 1fr; }
   .trade-search { width: 100%; }
 }
+
+
+.trade-diagnostics { margin: 0 0 22px; padding: 17px 19px; border: 1px solid var(--line); background: var(--surface); }
+.trade-diagnostics-heading { display: flex; justify-content: space-between; gap: 12px; color: var(--muted); font-size: 9px; letter-spacing: .12em; }
+.trade-diagnostics-heading strong { color: var(--text); }
+.trade-diagnostics-clear, .trade-diagnostics-note { color: var(--muted); font-size: 10px; line-height: 1.6; }
+.trade-diagnostics-note { margin: 13px 0 0; padding-top: 11px; border-top: 1px solid var(--line); }
+.trade-diagnostic-group { margin-top: 15px; padding-left: 12px; border-left: 2px solid var(--line); }
+.trade-diagnostic-group > strong { color: var(--muted); font-size: 9px; letter-spacing: .1em; }
+.trade-diagnostic-exclusion { border-left-color: var(--danger); }
+.trade-diagnostic-warning { border-left-color: var(--accent); }
+.trade-diagnostic-analysis_omission { border-left-color: var(--muted); }
+.trade-diagnostic-group ul { display: grid; gap: 9px; margin: 10px 0 0; padding: 0; list-style: none; }
+.trade-diagnostic-group li { display: grid; grid-template-columns: 130px minmax(0, 1fr); gap: 10px; color: var(--muted); font-size: 10px; line-height: 1.5; }
+.trade-diagnostic-group li > span { color: var(--text); text-transform: capitalize; font-weight: 600; }
+.trade-diagnostic-group li p { margin: 0; }
+.trade-diagnostic-counts { display: flex; flex-wrap: wrap; gap: 5px; color: var(--muted); font-size: 8px; white-space: nowrap; }
+.trade-diagnostic-counts span { padding: 3px 5px; border: 1px solid var(--line); }
+.trade-diagnostic-count-exclusion { border-color: var(--danger) !important; color: var(--danger); }
