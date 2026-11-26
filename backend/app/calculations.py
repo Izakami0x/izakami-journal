@@ -767,6 +767,217 @@ def calculate_trade_aggregates(
     )
 
 
+@dataclass(frozen=True)
+class DashboardComparisonTrade:
+    """One eligible Trade in a date-range-only Dashboard comparison population."""
+
+    playbook_id: str
+    phase: str
+    status: str
+    net_pl: Decimal
+    r_multiple: Decimal
+    adherence: Decimal | None
+
+
+@dataclass(frozen=True)
+class DashboardComparisonPlaybook:
+    """Playbook identity and archive state for a dynamic comparison row."""
+
+    id: str
+    name: str
+    is_archived: bool
+
+
+def calculate_dashboard_date_comparisons(
+    trades: list[DashboardComparisonTrade] | tuple[DashboardComparisonTrade, ...],
+    playbooks: list[DashboardComparisonPlaybook] | tuple[DashboardComparisonPlaybook, ...],
+    *,
+    min_playbook_sample: int = 30,
+    min_breakdown_sample: int = 10,
+) -> dict[str, list[dict[str, object]]]:
+    """Calculate the workbook's date-range-only Playbook, Phase, and Status tables.
+
+    The caller supplies only Trades that pass Phase 06 all-statistics eligibility
+    and the inclusive date range. No Playbook, Phase, or Status Dashboard filter
+    is applied to this population.
+    """
+    if not isinstance(trades, list | tuple) or any(
+        not isinstance(item, DashboardComparisonTrade) for item in trades
+    ):
+        raise ValueError("Trades must be a list or tuple of comparison rows.")
+    if not isinstance(playbooks, list | tuple) or any(
+        not isinstance(item, DashboardComparisonPlaybook) for item in playbooks
+    ):
+        raise ValueError("Playbooks must be a list or tuple of Playbook references.")
+    for value, label in (
+        (min_playbook_sample, "Minimum Playbook sample"),
+        (min_breakdown_sample, "Minimum breakdown sample"),
+    ):
+        if type(value) is not int or value < 1:
+            raise ValueError(f"{label} must be a positive integer.")
+
+    playbook_ids = [item.id for item in playbooks]
+    if any(not value for value in playbook_ids) or len(set(playbook_ids)) != len(playbook_ids):
+        raise ValueError("Playbook IDs must be non-empty and unique.")
+    if any(not item.name for item in playbooks):
+        raise ValueError("Playbook names must be non-empty.")
+    if any(type(item.is_archived) is not bool for item in playbooks):
+        raise ValueError("Playbook archive state must be boolean.")
+
+    for item in trades:
+        if item.playbook_id not in set(playbook_ids):
+            raise ValueError("Every comparison Trade must reference a known Playbook.")
+        if item.phase not in {"BACKTEST", "FORWARD_TEST"}:
+            raise ValueError("Comparison Trade phase must be BACKTEST or FORWARD_TEST.")
+        if item.status not in {"TAKEN", "MISSED"}:
+            raise ValueError("Comparison Trade status must be TAKEN or MISSED.")
+        if type(item.net_pl) is not Decimal or not item.net_pl.is_finite():
+            raise ValueError("Comparison net P/L must be a finite Decimal.")
+        if type(item.r_multiple) is not Decimal or not item.r_multiple.is_finite():
+            raise ValueError("Comparison R multiple must be a finite Decimal.")
+        if item.adherence is not None and (
+            type(item.adherence) is not Decimal
+            or not item.adherence.is_finite()
+            or item.adherence < 0
+            or item.adherence > 1
+        ):
+            raise ValueError("Comparison adherence must be a Decimal from 0 to 1 or None.")
+
+    def performance(rows: list[DashboardComparisonTrade]) -> dict[str, object]:
+        count = len(rows)
+        if count == 0:
+            return {
+                "trades": 0,
+                "win_rate": None,
+                "net_pl": None,
+                "average_pl": None,
+                "average_r": None,
+                "profit_factor": None,
+                "average_adherence": None,
+            }
+        wins = sum(item.net_pl > 0 for item in rows)
+        net_pl = sum((item.net_pl for item in rows), Decimal("0"))
+        gross_profit = sum(
+            (item.net_pl for item in rows if item.net_pl > 0), Decimal("0")
+        )
+        gross_loss = -sum(
+            (item.net_pl for item in rows if item.net_pl < 0), Decimal("0")
+        )
+        if gross_loss > 0:
+            profit_factor: Decimal | str = gross_profit / gross_loss
+        elif gross_profit > 0:
+            profit_factor = "no losses"
+        else:
+            profit_factor = "–"
+        adherence_values = [
+            item.adherence for item in rows if item.adherence is not None
+        ]
+        return {
+            "trades": count,
+            "win_rate": Decimal(wins) / Decimal(count),
+            "net_pl": net_pl,
+            "average_pl": net_pl / Decimal(count),
+            "average_r": sum(
+                (item.r_multiple for item in rows), Decimal("0")
+            ) / Decimal(count),
+            "profit_factor": profit_factor,
+            "average_adherence": (
+                None if not adherence_values else sum(
+                    adherence_values, Decimal("0")
+                ) / Decimal(len(adherence_values))
+            ),
+        }
+
+    def t_statistic(rows: list[DashboardComparisonTrade]) -> Decimal | None:
+        count = len(rows)
+        if count < 3:
+            return None
+        mean_r = sum(
+            (item.r_multiple for item in rows), Decimal("0")
+        ) / Decimal(count)
+        squared_sum = sum(
+            (item.r_multiple * item.r_multiple for item in rows), Decimal("0")
+        )
+        variance = max(
+            Decimal("0"),
+            (squared_sum - Decimal(count) * mean_r * mean_r)
+            / Decimal(count - 1),
+        )
+        if variance == 0:
+            return None
+        return mean_r / (variance.sqrt() / Decimal(count).sqrt())
+
+    def playbook_row(
+        playbook: DashboardComparisonPlaybook,
+    ) -> dict[str, object]:
+        rows = [item for item in trades if item.playbook_id == playbook.id]
+        metrics = performance(rows)
+        count = len(rows)
+        t_stat = t_statistic(rows)
+        if count == 0:
+            verdict = "No trades yet"
+        elif count < min_playbook_sample:
+            verdict = f"Too early ({count}/{min_playbook_sample} trades)"
+        else:
+            profit_factor = metrics["profit_factor"]
+            positive_edge = (
+                metrics["average_r"] > 0
+                and (
+                    isinstance(profit_factor, str)
+                    or profit_factor > 1
+                )
+            )
+            if not positive_edge:
+                verdict = "No edge / negative"
+            elif t_stat is not None and t_stat >= 2:
+                verdict = "Positive edge – significant"
+            else:
+                verdict = "Positive, not yet significant"
+        return {
+            "playbook_id": playbook.id,
+            "name": playbook.name,
+            "is_archived": playbook.is_archived,
+            **metrics,
+            "t_stat": t_stat,
+            "verdict": verdict,
+        }
+
+    def categorical_row(
+        key: str,
+        value: str,
+        rows: list[DashboardComparisonTrade],
+    ) -> dict[str, object]:
+        count = len(rows)
+        return {
+            key: value,
+            **performance(rows),
+            "flag": (
+                "low sample"
+                if 0 < count < min_breakdown_sample else None
+            ),
+        }
+
+    return {
+        "playbooks": [playbook_row(item) for item in playbooks],
+        "phases": [
+            categorical_row(
+                "phase",
+                phase,
+                [item for item in trades if item.phase == phase],
+            )
+            for phase in ("BACKTEST", "FORWARD_TEST")
+        ],
+        "statuses": [
+            categorical_row(
+                "status",
+                status,
+                [item for item in trades if item.status == status],
+            )
+            for status in ("TAKEN", "MISSED")
+        ],
+    }
+
+
 def calculate_execution_behavior(
     trades: list[Mapping[str, object]] | tuple[Mapping[str, object], ...],
     *,
