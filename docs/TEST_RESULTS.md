@@ -1434,3 +1434,22 @@ The owner reports that all requested tests passed, including the Concept archive
 | GitHub Actions | Not triggered | **PAUSED by owner direction** |
 
 Do not infer test or lint success from authored code. The owner should sync the exact latest `phase-07` HEAD, run the commands above on Windows 10, and report the tested SHA and outputs. The expected POSIX-only permission skip may appear on Windows but must be confirmed in actual output.
+
+
+## 2026-11-27 — Phase 07 adherence / D-033 owner verification
+
+**Evidence type:** Owner-reported local Windows 10 PowerShell verification; not GitHub Actions CI.  
+**Branch:** `phase-07`  
+**Exact tested HEAD:** `82f2c1f70efa884fa379e528b96142686c39b9f2`
+
+The owner reports all requested checks passed:
+
+| Check | Command | Result |
+|---|---|---|
+| Backend lint | `python -m ruff check backend` | PASS (owner-reported) |
+| Focused calculation tests | `python -m pytest backend/tests/test_calculations.py -v` | PASS (owner-reported) |
+| Focused Trade API tests | `python -m pytest backend/tests/test_trades_api.py -v` | PASS (owner-reported) |
+| Full backend suite | `python -m pytest backend/tests -v` | PASS (owner-reported), one expected skip |
+| GitHub Actions | Not triggered | PAUSED by owner direction |
+
+Expected skip: `backend/tests/test_database_paths.py:72` — POSIX permission semantics only. This platform-specific test is expected to skip on Windows and is not a failure. Exact pass counts and Python/Ruff/pytest versions were not supplied. These results verify the authored Playbook adherence evaluator, Trade API adherence serialization, and D-033 archive interval/restore regressions included in the reported suite. REF-08 and REF-09 / D-033 runtime acceptance are locally verified. This evidence does not establish hosted CI or cross-platform behavior.
