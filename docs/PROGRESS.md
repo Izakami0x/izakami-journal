@@ -1848,3 +1848,7 @@ Expected skip: `backend/tests/test_database_paths.py:72` — POSIX permission se
 - Authored API regressions for warning-only inclusion with missing-time omission, excluded Trade retention, Currency calculations with a configured multiplier, and unknown-symbol multiplier fallback.
 - **Not yet run by the owner:** backend Ruff, focused Trade API tests, full backend tests. GitHub Actions remains paused and was not triggered.
 - This slice does not implement excursion/target metrics, Playbook adherence/D-033, aggregates, or Dashboard rendering.
+
+## 2026-11-27 — Ruff import-section correction
+
+Ruff's `python -m ruff check backend/app/trades.py --select I --diff` output identified one remaining `I001` issue: an unnecessary blank line separated the `.calculations` and `.models` imports, which belong to the same relative-import section. Removed only that blank line in `backend/app/trades.py` on `phase-07` (commit `8f9da9c981425c5c78ac418bbb4a4d4b346255a3`). This is formatting-only; no runtime behavior changed. The owner has not yet rerun Ruff or pytest against this commit. The editable-install `.pth` warning remains a separate environment warning. GitHub Actions remains paused and was not triggered.
