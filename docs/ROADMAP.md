@@ -452,3 +452,8 @@ The API test/lint gate closure does not complete Phase 06. The initial Trade edi
 - [ ] Run `npm run lint`, `npm run typecheck`, `npm test`, and `npm run build` locally; record exact output and tested commit. GitHub Actions remains paused.
 - [ ] Complete desktop/narrow-width, light/dark-theme, keyboard, and screen-reader-appropriate review. The approved desktop split view and narrow editor-first stack are authored; manual responsive/theme/keyboard acceptance remains pending.
 - [ ] Implement remaining workbook-derived field diagnostics/statistical eligibility separately; do not infer them from `draft.is_incomplete`. The full evaluator and calculations remain Phase 07.
+
+
+#### Phase 06 focused frontend test follow-up — 2026-11-27
+
+The first owner-run focused Vitest attempt returned **8 passed / 1 failed**. The sole failure was an exact mock-argument assertion in the empty-state test: `fetch(url, undefined)` was recorded with two arguments while the test expected only the URL. The test now checks that the endpoint URL was requested without asserting the optional second argument. This is a test-only correction; the application code is unchanged. **Rerun the focused command before checking off the frontend regression gate.** Lint, type-check, full suite, build, and manual responsive/theme/keyboard review remain pending. Do not trigger GitHub Actions.
