@@ -299,7 +299,8 @@ Phase 05 remains open. Do not begin treating the owner smoke confirmation as clo
 - [x] Implement roving tabIndex and ArrowLeft/ArrowUp, ArrowRight/ArrowDown, Home, and End navigation for Concept/Playbook tabs.
 - [x] Add component-level interaction coverage for focus movement, selected state, and tabIndex behavior.
 - [x] Confirm the new frontend test and all CI jobs pass in run [45601611778](https://github.com/Izakami0x/izakami-journal/actions/runs/45601611778): Vitest 16, Playwright 4, lint/typecheck/build/npm audit, backend, Windows Server 2022, and Arch userspace-container jobs passed.
-- [x] Review light/dark theme text, accent, focus, and interactive control-boundary contrast; implement theme-aware tokens and automated threshold regression coverage (CI pending).
+- [x] Review light/dark theme text, accent, focus, and interactive control-boundary contrast; implement theme-aware tokens and automated threshold regression coverage.
+- [x] Extend focus contrast coverage to the actual light/dark sidebar, hover, and active backgrounds; correct low-contrast sidebar/footer utility text (CI pending).
 - [x] Keep both tabpanel targets mounted, hide the inactive panel natively, and test both tab-to-panel associations (CI pending).
 - [ ] Complete remaining keyboard review, screen-reader testing, and responsive visual review across desktop/narrow widths and both themes.
 

@@ -5,6 +5,7 @@ All notable user-visible changes will be recorded here. Documentation-only basel
 ## Unreleased
 
 ### Frontend
+- Extended theme contrast coverage to sidebar focus states, corrected the light-theme focus ring for dark navigation surfaces, and raised contrast for sidebar utility and foundation-footer text (CI pending).
 - Corrected Vitest and Playwright assertions to scope Concept queries to the active tabpanel; final GitHub Actions run 45613119020 passed all four jobs (17 Vitest, 4 Playwright, 0 npm audit vulnerabilities).
 - Improved interactive control-boundary contrast with a separate light/dark `--control-border` token and automated threshold checks (CI pending).
 - Kept both catalog tabpanel targets mounted and hid the inactive panel natively so each tab's `aria-controls` relationship remains valid.

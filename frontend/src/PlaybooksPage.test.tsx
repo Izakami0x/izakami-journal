@@ -106,8 +106,16 @@ describe("PlaybooksPage", () => {
     );
 
     const themes = [
-      { selector: ":root", backgrounds: ["#ffffff", "#f4f5f6"] },
-      { selector: ".theme-dark", backgrounds: ["#22262b"] },
+      {
+        selector: ":root",
+        backgrounds: ["#ffffff", "#f4f5f6"],
+        focusBackgrounds: ["#ffffff", "#f4f5f6", "#202328", "#2b3036", "#30353b"],
+      },
+      {
+        selector: ".theme-dark",
+        backgrounds: ["#22262b"],
+        focusBackgrounds: ["#22262b", "#191c20", "#141619", "#2b3036", "#30353b"],
+      },
     ];
 
     for (const theme of themes) {
@@ -125,12 +133,22 @@ describe("PlaybooksPage", () => {
 
       for (const token of ["--focus-ring", "--accent"]) {
         const indicator = cssToken(theme.selector, token);
-        for (const background of theme.backgrounds) {
+        const backgrounds = token === "--focus-ring" ? theme.focusBackgrounds : theme.backgrounds;
+        for (const background of backgrounds) {
           expect(contrastRatio(indicator, background), `${theme.selector} ${token} on ${background}`)
             .toBeGreaterThanOrEqual(3);
         }
       }
     }
+
+    const sidebarMuted = cssToken(":root", "--sidebar-muted");
+    for (const background of ["#202328", "#141619"]) {
+      expect(contrastRatio(sidebarMuted, background), `sidebar text on ${background}`)
+        .toBeGreaterThanOrEqual(4.5);
+    }
+    expect(stylesheet).toContain(".nav-code { width: 19px; color: var(--sidebar-muted);");
+    expect(stylesheet).toContain(".sidebar-footer small { grid-column: 2; color: var(--sidebar-muted);");
+    expect(stylesheet).toContain(".panel-foot { display: flex; justify-content: space-between; gap: 15px; padding-top: 15px; color: var(--muted);");
   });
 
   it("loads the baseline catalog and presents distinct management tabs", async () => {

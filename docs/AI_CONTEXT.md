@@ -687,3 +687,12 @@ Vitest now checks the control-border threshold against each theme's surface and 
 The first run on the contrast/tabpanel changes failed because the new test used a Node URL that Vitest transformed to a non-file URL. Two follow-up attempts exposed a TypeScript declaration issue and then duplicate text queries caused by the now-mounted hidden tabpanel. The next run exposed the same duplicate-query assumption in two Playwright smoke checks. These were corrected by reading the stylesheet from the Vitest package working directory and scoping Concept assertions to the active tabpanel, with the asynchronous catalog load awaited before querying it. The final run above verifies the corrected implementation and smoke tests together.
 
 This run verifies the branch head at the stated commit. It does not constitute a full WCAG audit, screen-reader sign-off, native Arch desktop test, or packaged Windows launcher test. Phase 05 remains open.
+
+
+## 46. Phase 05 follow-up contrast and focus review — 2026-11-26
+
+A second code-based pass compared focus indicators against the backgrounds where they actually render, including the dark sidebar's normal, hover, and active states. It found that the light-theme focus ring passed on the main content surfaces but fell below the 3:1 non-text threshold against the dark sidebar. It also found that the 8–9px sidebar code/footer text and the foundation-panel footer text were below the 4.5:1 normal-text threshold in the light theme.
+
+The follow-up updates the light-theme focus ring to the existing darker accent, adds a shared high-contrast sidebar text token for the sidebar code and secondary footer line, and uses the theme-aware muted text token for the foundation footer. The Vitest contrast regression now includes light/dark sidebar backgrounds and hover/active states, plus the sidebar text token and selector wiring.
+
+**Validation status:** implementation and test updates are committed to `sakai-rihito`; GitHub Actions validation is pending. Do not claim the new assertions passed until the workflow completes. This is a targeted code-based contrast review, not a complete WCAG audit, rendered-state visual review, screen-reader audit, or Phase 05 closure.

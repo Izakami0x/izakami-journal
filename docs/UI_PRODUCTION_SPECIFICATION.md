@@ -195,3 +195,12 @@ CI validation is pending. This is not a full audit of every border or non-text e
 The first run on the contrast/tabpanel changes failed because the new test used a Node URL that Vitest transformed to a non-file URL. Two follow-up attempts exposed a TypeScript declaration issue and then duplicate text queries caused by the now-mounted hidden tabpanel. The next run exposed the same duplicate-query assumption in two Playwright smoke checks. These were corrected by reading the stylesheet from the Vitest package working directory and scoping Concept assertions to the active tabpanel, with the asynchronous catalog load awaited before querying it. The final run above verifies the corrected implementation and smoke tests together.
 
 This run verifies the branch head at the stated commit. It does not constitute a full WCAG audit, screen-reader sign-off, native Arch desktop test, or packaged Windows launcher test. Phase 05 remains open.
+
+
+## 16. Follow-up sidebar contrast review — 2026-11-26
+
+The follow-up code review found that the prior focus-ring test checked only content surfaces and missed the dark sidebar where primary navigation buttons receive keyboard focus. The light-theme focus ring now uses the darker accent so it reaches at least 3:1 against the light surfaces and the sidebar's normal, hover, and active backgrounds. Dark-theme focus remains tested against its content and sidebar states.
+
+The review also corrected small sidebar navigation-code and secondary-footer text that did not reach 4.5:1, and changed the foundation-panel footer to the theme-aware muted text token. The regression suite now calculates these contrast pairs and verifies the CSS selectors use the intended tokens.
+
+CI validation is pending. This targeted correction does not constitute full rendered-state review, complete keyboard testing of every control, screen-reader testing, or final accessibility sign-off.
