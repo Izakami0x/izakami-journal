@@ -1,6 +1,19 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 
 type CatalogReference = { id: string; name: string; role?: string; is_archived: boolean };
+type TradeDiagnostic = {
+  code: string;
+  field: string | null;
+  message: string;
+  severity: "exclusion" | "warning" | "analysis_omission";
+  scope: string;
+};
+type TradeDiagnostics = {
+  exclusions: TradeDiagnostic[];
+  warnings: TradeDiagnostic[];
+  analysis_omissions: TradeDiagnostic[];
+  has_exclusions: boolean;
+};
 type Trade = {
   id: string; sequence: number; trade_date: string | null; entry_time: string | null;
   symbol: string | null; direction: "LONG" | "SHORT" | null; playbook_id: string | null;
@@ -10,6 +23,7 @@ type Trade = {
   mfe_price: string | null; mistake_tag: string | null; notes: string | null;
   concept_ids: string[]; concepts: CatalogReference[]; evidence_links: Record<string, string>;
   draft: { is_incomplete: boolean; missing_required_fields: string[] };
+  diagnostics: TradeDiagnostics;
 };
 type Options = { concepts: CatalogReference[]; playbooks: CatalogReference[] };
 type JournalSettings = { mistake_tags: string[] };
@@ -220,6 +234,33 @@ export default function TradePage() {
             </div>
             <p>Fields may remain blank while a record is a draft. The server validates inputs and assigns the journal identity.</p>
           </div>
+          {editingId !== "new" && (() => {
+            const selected = trades.find((item) => item.id === editingId);
+            if (!selected) return null;
+            const groups: Array<[string, TradeDiagnostic[], string]> = [
+              ["EXCLUDED FROM ALL STATISTICS", selected.diagnostics.exclusions, "exclusion"],
+              ["WARNINGS — RECORD STILL COUNTED", selected.diagnostics.warnings, "warning"],
+              ["OMITTED FROM SPECIFIC ANALYSIS", selected.diagnostics.analysis_omissions, "analysis_omission"],
+            ];
+            const hasIssues = groups.some(([, items]) => items.length > 0);
+            return <section className="trade-diagnostics" aria-label="Trade diagnostics">
+              <div className="trade-diagnostics-heading">
+                <strong>WORKBOOK DATA CHECK</strong>
+                <span>{selected.diagnostics.has_exclusions ? "EXCLUSIONS PRESENT" : "NO ALL-STATISTICS EXCLUSIONS"}</span>
+              </div>
+              {!hasIssues && <p className="trade-diagnostics-clear">No current workbook input diagnostics.</p>}
+              {groups.map(([label, items, kind]) => items.length > 0 && (
+                <div className={`trade-diagnostic-group trade-diagnostic-${kind}`} key={kind}>
+                  <strong>{label}</strong>
+                  <ul>{items.map((item) => <li key={item.code}>
+                    <span>{item.field ? item.field.replaceAll("_", " ") : "Record"}</span>
+                    <p>{item.message}</p>
+                  </li>)}</ul>
+                </div>
+              ))}
+              <p className="trade-diagnostics-note">These are workbook input/data-quality classifications, not calculated P/L, R, adherence, or final statistical aggregates.</p>
+            </section>;
+          })()}
           <form onSubmit={saveTrade}>
             <div className="trade-form-grid">
               <label className="trade-field"><span>Date</span><input type="date" value={draft.trade_date} onChange={(e) => update("trade_date", e.target.value)} /></label>
@@ -293,7 +334,7 @@ export default function TradePage() {
           <div className="trade-empty"><strong>No trades recorded yet.</strong><p>Create a Trade entry to begin. Incomplete entries are saved as drafts and are not automatically counted in statistics.</p></div>
         ) : filteredTrades.length === 0 ? <p className="trade-state">No trades match this search.</p> : (
           <div className="trade-table-wrap"><table className="trade-table">
-            <thead><tr><th>SEQ</th><th>DATE</th><th>SYMBOL / DIRECTION</th><th>PLAYBOOK</th><th>CONCEPTS PRESENT</th><th>STATUS</th><th>RECORD</th><th><span className="sr-only">Actions</span></th></tr></thead>
+            <thead><tr><th>SEQ</th><th>DATE</th><th>SYMBOL / DIRECTION</th><th>PLAYBOOK</th><th>CONCEPTS PRESENT</th><th>STATUS</th><th>RECORD</th><th>DATA CHECK</th><th><span className="sr-only">Actions</span></th></tr></thead>
             <tbody>{filteredTrades.map((trade) => <tr key={trade.id}>
               <td className="trade-sequence">#{trade.sequence}</td>
               <td>{trade.trade_date ?? "—"}</td>
@@ -302,6 +343,12 @@ export default function TradePage() {
               <td><div className="trade-concept-chips">{trade.concepts.map((concept) => <span className={concept.is_archived ? "trade-concept-chip archived" : "trade-concept-chip"} key={concept.id}>{concept.name}{concept.is_archived ? " · ARCHIVED" : ""}</span>)}</div></td>
               <td>{trade.status === "MISSED" ? "Missed" : "Taken"}</td>
               <td>{trade.draft.is_incomplete ? <span className="trade-draft-label">DRAFT · INCOMPLETE</span> : <span className="trade-complete-label">CORE FIELDS PRESENT</span>}</td>
+              <td><div className="trade-diagnostic-counts">
+                {trade.diagnostics.exclusions.length > 0 && <span className="trade-diagnostic-count-exclusion">{trade.diagnostics.exclusions.length} EXCL.</span>}
+                {trade.diagnostics.warnings.length > 0 && <span>{trade.diagnostics.warnings.length} WARN.</span>}
+                {trade.diagnostics.analysis_omissions.length > 0 && <span>{trade.diagnostics.analysis_omissions.length} OMIT.</span>}
+                {trade.diagnostics.exclusions.length + trade.diagnostics.warnings.length + trade.diagnostics.analysis_omissions.length === 0 && <span>—</span>}
+              </div></td>
               <td><button className="trade-row-action" type="button" onClick={(event) => editTrade(trade, event.currentTarget)} aria-label={`Edit Trade #${trade.sequence}`}>EDIT</button></td>
             </tr>)}</tbody>
           </table></div>
