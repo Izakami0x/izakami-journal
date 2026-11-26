@@ -422,6 +422,7 @@ The broad D-025 end-to-end requirement remains open. Trade CRUD/UI and historica
 - [x] Add forward migration 0004_trade_drafts and update SQLAlchemy nullability for missing workbook input fields.
 - [x] Owner-run Windows 10 targeted schema tests: fresh migration-to-head, populated and incomplete Trade inserts, enum CHECK rejection, Concept-presence retention, foreign-key RESTRICT behavior, and preservation of an existing Trade row across the `0003_trade_records` → `0004_trade_drafts` upgrade (**2 passed**; see `docs/TEST_RESULTS.md`).
 - [x] Verify that a populated database at `0003_trade_records` retains its existing Trade row values after upgrading through `0004_trade_drafts`; the dedicated regression passed in the owner's follow-up run.
-- [ ] Implement Trade API create/read/update with active-only write-boundary reference checks, blank Status/Fees normalization, D-020 input validation, and independent draft/statistical-eligibility status.
+- [x] Author Trade API create/read/update services/routes with active-only write-boundary reference checks, blank Status/Fees normalization, D-020 input validation, independent child persistence, and core-field draft completeness. Regression tests are authored; owner-run execution is pending.
+- [ ] Run `python -m pytest backend/tests/test_trades_api.py -v` and `python -m ruff check backend` on Windows 10; resolve any failures before treating the API slice as verified.
 - [ ] Implement Trade editor/list UI and historical archived-reference indicators.
 - [ ] Keep production calculation engine and workbook statistical formulas in Phase 07.
