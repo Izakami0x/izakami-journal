@@ -103,7 +103,7 @@ D-026 requires archive-only removal:
 - No hard-delete endpoint is provided.
 - Future Trade selection APIs/UI must exclude archived entities by default while allowing historical records to resolve and display them.
 
-Trade creation, Trade references, calculations, historical UI indicators, and the production Concept/Playbook management UI are not implemented by this API milestone.
+Trade creation, calculations, historical UI indicators, and the production Concept/Playbook management UI were not implemented by the original catalog API milestone. The later Trade reference API slice is specified below.
 
 
 ## Trade selection and historical reference resolution
