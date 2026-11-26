@@ -256,7 +256,23 @@ NVDA testing may be used as an additional diagnostic when a specific control or 
 
 Keep the low-cost fundamentals above as required engineering practice: semantic controls, explicit labels and descriptions, keyboard-operable interactions, visible focus, and understandable status/error feedback. Automated accessible-name and relationship regressions remain part of the frontend test suite.
 
-## 20. Owner-workflow acceptance focus
+## 20. Trade persistence and dynamic reference regression gate
+
+Before Trade APIs/UI are treated as implemented, test the `0003_trade_records` schema and its future reference behavior:
+
+- A fresh migrated database contains the Trade, Trade–Concept presence, and evidence-link tables, but still contains zero Trade rows.
+- Trade IDs are immutable UUIDs and `sequence` is unique, positive, and independent of UUID/timestamps.
+- Trade → Playbook and Trade → Concept references use stable IDs, never names or display order.
+- Archived Playbooks/Concepts remain resolvable for existing Trade history; archive state must not cascade-delete or rewrite references.
+- New Trade selection lists include active Playbooks/Concepts only; historical reads resolve archived entities and expose their archived state.
+- Foreign keys reject unknown references and prevent deleting referenced Playbooks/Concepts or silently orphaning Trade history.
+- Concept presence remains dynamic: adding a Concept does not require a Trade table migration; sparse rows represent only checked/present Concepts.
+- Evidence links are limited to the five workbook slots: `WEEKLY_DAILY`, `H4_H1`, `M15`, `ENTRY`, and `EXIT`.
+- Existing Trade sequence/order remains stable when records are later edited or imported; calculation order follows sequence.
+
+The schema foundation alone does not satisfy these API/UI behavior checks. Keep them pending until the corresponding implementation and tests exist.
+
+## 21. Owner-workflow acceptance focus
 
 Prioritize tests that protect the journal's intended use rather than broad compliance exercises:
 
