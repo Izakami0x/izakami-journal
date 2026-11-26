@@ -324,3 +324,12 @@ The earlier keyboard tab-navigation implementation and the current text/focus/co
 The first run on the contrast/tabpanel changes failed because the new test used a Node URL that Vitest transformed to a non-file URL. Two follow-up attempts exposed a TypeScript declaration issue and then duplicate text queries caused by the now-mounted hidden tabpanel. The next run exposed the same duplicate-query assumption in two Playwright smoke checks. These were corrected by reading the stylesheet from the Vitest package working directory and scoping Concept assertions to the active tabpanel, with the asynchronous catalog load awaited before querying it. The final run above verifies the corrected implementation and smoke tests together.
 
 This run verifies the branch head at the stated commit. It does not constitute a full WCAG audit, screen-reader sign-off, native Arch desktop test, or packaged Windows launcher test. Phase 05 remains open.
+
+### Phase 05 — primary navigation accessibility follow-up (2026-11-26)
+
+- [x] Move focus to the new page-level heading when primary workspace navigation changes, without stealing focus on initial render or theme changes.
+- [x] Add Vitest and Playwright regressions for the focus transfer.
+- [ ] Verify the implementation and documentation on the exact branch-head CI run.
+- [ ] Continue remaining keyboard review, screen-reader testing, and responsive visual review across desktop/narrow widths and both themes.
+
+Phase 05 remains open; this targeted navigation behavior is not a substitute for manual assistive-technology review.
