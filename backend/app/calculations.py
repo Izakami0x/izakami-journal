@@ -276,3 +276,119 @@ def calculate_target_test(
         reach_probability=probability,
         estimated_expectancy_r=expectancy,
     )
+
+
+@dataclass(frozen=True)
+class PlaybookConceptRule:
+    """Current selected Playbook–Concept rule and its archive interval."""
+
+    concept_id: str
+    role: str
+    archived_at: str | None = None
+
+
+@dataclass(frozen=True)
+class PlaybookAdherence:
+    """Workbook-derived adherence and plan-followed outputs for one Trade."""
+
+    rules_required: int
+    rules_met: int
+    rule_adherence: Decimal | None
+    veto_count: int
+    extra_concept_count: int
+    plan_followed: bool
+
+
+def _timestamp(value: str, field: str) -> datetime:
+    if not isinstance(value, str):
+        raise ValueError(f"{field} must be an ISO-8601 timestamp string.")
+    try:
+        parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
+    except ValueError:
+        raise ValueError(f"{field} must be a valid ISO-8601 timestamp.") from None
+    if parsed.tzinfo is None or parsed.utcoffset() is None:
+        raise ValueError(f"{field} must include a timezone offset.")
+    return parsed.astimezone(UTC)
+
+
+def calculate_playbook_adherence(
+    *,
+    selected_concepts: tuple[PlaybookConceptRule, ...] | list[PlaybookConceptRule],
+    present_concept_ids: set[str] | frozenset[str],
+    mistake_tag: str | None,
+    follow_threshold: str,
+    trade_created_at: str,
+) -> PlaybookAdherence:
+    """Calculate workbook adherence, veto, extra-tag, and plan-followed values.
+
+    REQUIRED concepts each count once. All selected ANY_OF concepts form one
+    rule. TAG concepts do not affect adherence. Present selected VETO concepts
+    block plan-followed. Concepts archived at or before Trade creation are
+    excluded from that Trade's active rule set (D-033); historical Trades
+    created before the archive timestamp retain the relationship. Restoring a
+    Concept clears archived_at, so the current relationship participates again.
+    """
+    if not isinstance(selected_concepts, (list, tuple)):
+        raise ValueError("Selected Playbook concepts must be a list or tuple.")
+    if not isinstance(present_concept_ids, (set, frozenset)) or any(
+        not isinstance(item, str) or not item for item in present_concept_ids
+    ):
+        raise ValueError("Present Concept IDs must be a set of non-empty strings.")
+    if mistake_tag is not None and not isinstance(mistake_tag, str):
+        raise ValueError("Mistake tag must be a string or None.")
+
+    threshold = _decimal(follow_threshold, "Plan-followed threshold")
+    if threshold < 0 or threshold > 1:
+        raise ValueError("Plan-followed threshold must be between 0 and 1.")
+    created_at = _timestamp(trade_created_at, "Trade created_at")
+
+    all_ids = [item.concept_id for item in selected_concepts]
+    if any(not isinstance(item, PlaybookConceptRule) for item in selected_concepts):
+        raise ValueError("Selected Playbook concepts must use PlaybookConceptRule values.")
+    if any(not isinstance(item, str) or not item for item in all_ids):
+        raise ValueError("Selected Concept IDs must be non-empty strings.")
+    if len(all_ids) != len(set(all_ids)):
+        raise ValueError("Selected Playbook Concept IDs must be unique.")
+
+    allowed_roles = {"REQUIRED", "ANY_OF", "TAG", "VETO"}
+    active_rules = []
+    for item in selected_concepts:
+        if item.role not in allowed_roles:
+            raise ValueError(f"Unsupported Concept role: {item.role}.")
+        if item.archived_at is not None:
+            archived_at = _timestamp(item.archived_at, "Concept archived_at")
+            if created_at >= archived_at:
+                continue
+        active_rules.append(item)
+
+    required = [item for item in active_rules if item.role == "REQUIRED"]
+    any_of = [item for item in active_rules if item.role == "ANY_OF"]
+    veto = [item for item in active_rules if item.role == "VETO"]
+
+    any_of_met = bool(any(item.concept_id in present_concept_ids for item in any_of))
+    rules_required = len(required) + int(bool(any_of))
+    rules_met = sum(item.concept_id in present_concept_ids for item in required)
+    rules_met += int(any_of_met)
+    veto_count = sum(item.concept_id in present_concept_ids for item in veto)
+    selected_ids = {item.concept_id for item in selected_concepts}
+    extra_count = len(present_concept_ids - selected_ids)
+
+    adherence = (
+        None if rules_required == 0
+        else Decimal(rules_met) / Decimal(rules_required)
+    )
+    no_mistake = mistake_tag is None or mistake_tag in {"", "None"}
+    plan_followed = (
+        adherence is not None
+        and adherence >= threshold
+        and veto_count == 0
+        and no_mistake
+    )
+    return PlaybookAdherence(
+        rules_required=rules_required,
+        rules_met=rules_met,
+        rule_adherence=adherence,
+        veto_count=veto_count,
+        extra_concept_count=extra_count,
+        plan_followed=plan_followed,
+    )
