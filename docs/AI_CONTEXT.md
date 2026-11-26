@@ -1083,3 +1083,10 @@ The first owner-run diagnostic API regression run reported 13/14 passing tests. 
 ## 79. Backend Ruff style correction — 2026-11-27
 
 The owner supplied backend Ruff output identifying `I001` import formatting and `E501` line length in `backend/app/trades.py`. Reformatted the `.models` import block one imported name per line and split the evidence-warning message across adjacent string literals. This is a formatting-only production-source change; diagnostic behavior is unchanged. Corrected Ruff and backend test reruns are pending. GitHub Actions remains paused and was not triggered.
+
+
+## 80. Phase 06 diagnostic verification reported — 2026-11-27
+
+The owner reports that the corrected backend diagnostic checks passed (Trade API regression module and backend Ruff) and that all requested frontend diagnostic checks passed (focused TradePage/App tests, ESLint, TypeScript type-check, full frontend suite, and Vite production build). Treat these as owner-reported local results, not CI. The supplied status messages did not include full transcripts, exact environment/runtime versions, test counts, branch/working-tree state, or tested HEAD SHA; do not infer them.
+
+The diagnostic API/UI verification gate is reported passed. The exact source-workbook MAE/MFE inconsistency comparison is still not transcribed or verified, so that warning remains intentionally unimplemented. Phase 06 remains open. Do not start Phase 07 or change branches without explicit new owner instruction. GitHub Actions remains paused and was not triggered.
