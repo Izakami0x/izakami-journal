@@ -1087,3 +1087,20 @@ The Ruff status was supplied without a full console transcript, Ruff version, pl
 The authored tests cover API-backed initial loading and empty state, incomplete-draft POST payload semantics, archived Playbook/Concept indicators and stable-ID retention on edit, backend validation feedback, Journal navigation, and editor focus transfer/restoration. Authored coverage is not test evidence. GitHub Actions remains paused by owner direction and was not triggered.
 
 **Known limitations:** the desktop split view and narrow editor-first stack are authored but have not been manually reviewed. It surfaces API validation errors at record level; workbook-derived field diagnostics, statistical eligibility, warning classification, and calculation summaries remain unimplemented. The API's `draft.is_incomplete` field covers only seven core-field omissions and must not be presented as the complete statistical eligibility result.
+
+
+## 2026-11-27 — Owner-run focused Trade Journal frontend test attempt
+
+**Evidence type:** Owner-supplied local Vitest output; not GitHub Actions CI. The excerpt identifies Vitest 5.1.1 and the Windows-style checkout path, but does not include the full command header, Node version, branch/working-tree state, or exact tested HEAD SHA. These details are not inferred.
+
+| Test file | Result |
+|---|---|
+| `src/App.test.tsx` | **PASS — 4 tests** |
+| `src/TradePage.test.tsx` | **FAIL — 4 passed, 1 failed** |
+| Combined | **8 passed, 1 failed** |
+
+The single failure was `loads the journal from the Trade API and shows an empty state`. The assertion expected `fetchMock` to have been called with only `"/api/trades"`; the component calls `fetch(url, init)`, and Vitest recorded the optional `init` value as a second argument of `undefined`. The endpoint request itself occurred. This was a test assertion mismatch, not evidence of a runtime API failure.
+
+**Correction:** changed the test to assert that `/api/trades` and `/api/trade-options` appear among requested URLs, without depending on the optional RequestInit argument. No application code changed. The corrected focused test rerun is **PENDING**.
+
+**Evidence boundary:** this is a failed first attempt followed by a test-only correction; it is not a passing frontend gate. Frontend lint, type-check, full unit suite, production build, browser E2E, and manual responsive/theme/keyboard review remain pending. GitHub Actions remains paused and was not triggered.
