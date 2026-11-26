@@ -422,11 +422,11 @@ export default function PlaybooksPage() {
               </label>
               <label className="catalog-field">
                 <span>Role</span>
-                <select value={conceptRole} onChange={(event) => setConceptRole(event.target.value as ConceptRole)}>
+                <select aria-describedby="concept-role-meaning" value={conceptRole} onChange={(event) => setConceptRole(event.target.value as ConceptRole)}>
                   {roleOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
                 </select>
               </label>
-              <p className="catalog-role-meaning">
+              <p className="catalog-role-meaning" id="concept-role-meaning">
                 {roleOptions.find((option) => option.value === conceptRole)?.meaning}
               </p>
               <div className="catalog-form-actions">
