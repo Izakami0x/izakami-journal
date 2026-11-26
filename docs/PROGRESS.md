@@ -1225,6 +1225,7 @@ This makes the result of an Edit action immediately reachable to keyboard users.
 - Added page-heading focus transfer when the user changes the active primary workspace.
 - The effect only runs when the active area changes; initial render and theme toggles do not steal focus. The active navigation button continues to expose `aria-current="page"`.
 - Added component-level and browser-level regression tests for the new focus behavior, including a computed visible-focus-ring assertion.
+- **Test-harness correction:** the first Playwright assertion used an unscoped accessible-name locator that also matched Settings form actions. Scoped it to `.primary-nav`; the application behavior was not the cause of that failure.
 - **Validation:** pending GitHub Actions. No test pass or count is claimed until CI completes.
 
 This is targeted single-page navigation focus management, not a screen-reader audit or complete keyboard/accessibility sign-off.
