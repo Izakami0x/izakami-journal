@@ -802,3 +802,15 @@ The owner clarified that Izakami Journal is primarily a personal-use application
 - The current catalog's desktop/narrow and light/dark visual review is recorded separately; this is not a blanket sign-off for future Journal/Dashboard workspaces.
 - Prioritize owner workflows: reliable trade entry; stable Trade → Concept → Playbook references; correct workbook-derived calculations; historical retrieval/review; and data integrity/recovery. Follow the workbook and approved decisions rather than inventing convenience features.
 - Phase 05 remains open for its actual Concept/Playbook requirements, especially active-versus-historical dynamic references and dependent-view behavior. Phase 06 Trade entry and Phase 07 calculation implementation remain subsequent roadmap work.
+
+
+## 58. Trade persistence schema foundation — 2026-11-26
+
+A first persistence-schema slice has been added as Alembic migration `0003_trade_records`, with SQLAlchemy models in `backend/app/models.py`:
+
+- `trade`: immutable string UUID primary key, unique positive explicit sequence, workbook-defined user-authored inputs, stable Playbook FK, and application timestamps.
+- `trade_concept_presence`: composite Trade/Concept identity, sparse checked/present rows, and stable Concept FK.
+- `evidence_link`: at most one URL per Trade and each of the five workbook evidence slots (`WEEKLY_DAILY`, `H4_H1`, `M15`, `ENTRY`, `EXIT`).
+- Lookup indexes support date, Playbook, symbol, phase, status, and Concept breakdown queries. Foreign keys use RESTRICT so referenced Trade history cannot be silently orphaned by deleting a Playbook or Concept.
+
+This is schema groundwork only. It does not add Trade creation/read/update APIs, active selection endpoints, Trade UI, validation behavior, or calculations. A fresh database must still start with zero Trade rows. The Phase 05 dependency remains open until new-selection filtering and historical archived-reference resolution are implemented and tested; the complete Trade journal remains Phase 06 work. The migration and regression test require CI verification before this schema is treated as verified.
