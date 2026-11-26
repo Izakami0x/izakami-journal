@@ -778,6 +778,27 @@ def test_dashboard_aggregates_include_only_eligible_trades_in_journal_order(clie
         "max_drawdown": "200",
         "max_drawdown_pct": "0.01923076923076923076923076923",
         "recovery_factor": "1",
+        "risk_reward": {
+            "average_winner_r": "2",
+            "average_loser_r": "-1",
+            "realized_reward_risk": "2",
+            "average_mae_winners": None,
+            "average_mae_losers": None,
+            "average_mfe_winners": None,
+            "average_mfe_losers": None,
+            "winner_capture_pct": None,
+            "losers_mfe_at_least_1r_pct": None,
+            "winners_mae_at_least_half_r_pct": None,
+            "trades_with_both_excursions": 0,
+            "eligible_trade_count": 3,
+        },
+        "target_tests": [
+            {"target_r":"1","eligible_count":0,"reached_count":0,"reach_probability":None,"estimated_expectancy_r":None},
+            {"target_r":"1.5","eligible_count":0,"reached_count":0,"reach_probability":None,"estimated_expectancy_r":None},
+            {"target_r":"2","eligible_count":0,"reached_count":0,"reach_probability":None,"estimated_expectancy_r":None},
+            {"target_r":"3","eligible_count":0,"reached_count":0,"reach_probability":None,"estimated_expectancy_r":None},
+            {"target_r":"4","eligible_count":0,"reached_count":0,"reach_probability":None,"estimated_expectancy_r":None},
+        ],
     }
 
 
@@ -848,3 +869,50 @@ def test_dashboard_aggregates_reject_reversed_date_range_and_invalid_filters(cli
         params={"phase": "LIVE"},
     )
     assert invalid_phase.status_code == 422
+
+
+def test_dashboard_risk_reward_and_target_tests_use_recorded_mae_mfe(client):
+    winner = client.post("/api/trades", json=complete_trade_payload(
+        trade_date="2026-11-24",
+        entry_price="100",
+        initial_stop="95",
+        exit_price="110",
+        mae_price="98",
+        mfe_price="112",
+    ))
+    loser = client.post("/api/trades", json=complete_trade_payload(
+        trade_date="2026-11-25",
+        entry_price="100",
+        initial_stop="95",
+        exit_price="95",
+        mae_price="94",
+        mfe_price="104",
+    ))
+    assert winner.status_code == 201, winner.text
+    assert loser.status_code == 201, loser.text
+
+    response = client.get("/api/dashboard/aggregates")
+    assert response.status_code == 200, response.text
+    metrics = response.json()["metrics"]
+
+    assert metrics["risk_reward"] == {
+        "average_winner_r": "2",
+        "average_loser_r": "-1",
+        "realized_reward_risk": "2",
+        "average_mae_winners": "0.4",
+        "average_mae_losers": "1.2",
+        "average_mfe_winners": "2.4",
+        "average_mfe_losers": "0.8",
+        "winner_capture_pct": "0.8333333333333333333333333333",
+        "losers_mfe_at_least_1r_pct": "0",
+        "winners_mae_at_least_half_r_pct": "0",
+        "trades_with_both_excursions": 2,
+        "eligible_trade_count": 2,
+    }
+    assert metrics["target_tests"] == [
+        {"target_r":"1","eligible_count":2,"reached_count":1,"reach_probability":"0.5","estimated_expectancy_r":"0.5"},
+        {"target_r":"1.5","eligible_count":2,"reached_count":1,"reach_probability":"0.5","estimated_expectancy_r":"1.0"},
+        {"target_r":"2","eligible_count":2,"reached_count":1,"reach_probability":"0.5","estimated_expectancy_r":"1.5"},
+        {"target_r":"3","eligible_count":2,"reached_count":0,"reach_probability":"0","estimated_expectancy_r":"-1"},
+        {"target_r":"4","eligible_count":2,"reached_count":0,"reach_probability":"0","estimated_expectancy_r":"-1"},
+    ]
