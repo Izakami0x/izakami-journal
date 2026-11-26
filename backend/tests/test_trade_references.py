@@ -33,11 +33,10 @@ def client():
 
 
 def test_trade_options_exclude_archived_concepts_and_playbooks(client):
-    with client as test_client:
-        assert test_client.post("/api/concepts/C02/archive").status_code == 200
-        assert test_client.post("/api/playbooks/PB01/archive").status_code == 200
+    assert client.post("/api/concepts/C02/archive").status_code == 200
+    assert client.post("/api/playbooks/PB01/archive").status_code == 200
 
-        response = test_client.get("/api/trade-options")
+    response = client.get("/api/trade-options")
 
     assert response.status_code == 200
     body = response.json()
@@ -51,23 +50,23 @@ def test_trade_options_exclude_archived_concepts_and_playbooks(client):
 
 
 def test_historical_reference_resolution_keeps_archived_ids_and_current_labels(client):
-    with client as test_client:
-        assert test_client.patch(
+    test_client = client
+    assert test_client.patch(
             "/api/concepts/C02", json={"name": "Renamed historical concept"}
-        ).status_code == 200
-        assert test_client.patch(
+    ).status_code == 200
+    assert test_client.patch(
             "/api/playbooks/PB01", json={"name": "Renamed historical playbook"}
-        ).status_code == 200
-        assert test_client.post("/api/concepts/C02/archive").status_code == 200
-        assert test_client.post("/api/playbooks/PB01/archive").status_code == 200
+    ).status_code == 200
+    assert test_client.post("/api/concepts/C02/archive").status_code == 200
+    assert test_client.post("/api/playbooks/PB01/archive").status_code == 200
 
-        response = test_client.post(
+    response = test_client.post(
             "/api/trade-references/resolve",
             json={"playbook_id": "PB01", "concept_ids": ["C02", "C01"]},
         )
 
-        assert response.status_code == 200
-        body = response.json()
+    assert response.status_code == 200
+    body = response.json()
         assert body["playbook"] == {
             "id": "PB01",
             "name": "Renamed historical playbook",
@@ -80,13 +79,13 @@ def test_historical_reference_resolution_keeps_archived_ids_and_current_labels(c
         assert body["concepts"][1]["id"] == "C01"
         assert body["concepts"][1]["is_archived"] is False
 
-        # Restoring the same records changes availability, not their identities.
-        assert test_client.post("/api/concepts/C02/restore").status_code == 200
-        assert test_client.post("/api/playbooks/PB01/restore").status_code == 200
-        restored = test_client.post(
+    # Restoring the same records changes availability, not their identities.
+    assert test_client.post("/api/concepts/C02/restore").status_code == 200
+    assert test_client.post("/api/playbooks/PB01/restore").status_code == 200
+    restored = test_client.post(
             "/api/trade-references/resolve",
             json={"playbook_id": "PB01", "concept_ids": ["C02"]},
-        ).json()
+    ).json()
 
     assert restored["playbook"]["id"] == "PB01"
     assert restored["playbook"]["is_archived"] is False
@@ -102,14 +101,12 @@ def test_historical_reference_resolution_keeps_archived_ids_and_current_labels(c
     ],
 )
 def test_reference_resolution_rejects_unknown_ids(client, payload):
-    with client as test_client:
-        response = test_client.post("/api/trade-references/resolve", json=payload)
+    response = client.post("/api/trade-references/resolve", json=payload)
     assert response.status_code == 422
 
 
 def test_reference_resolution_rejects_duplicate_concept_ids(client):
-    with client as test_client:
-        response = test_client.post(
+    response = client.post(
             "/api/trade-references/resolve",
             json={"playbook_id": "PB01", "concept_ids": ["C01", "C01"]},
         )
