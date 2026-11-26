@@ -95,3 +95,8 @@ The project owner approved the following complete policy on 2026-11-25. Treat ev
 The owner reports the focused Trade API module, full backend suite, and backend Ruff passed after the latest defensive Playbook classifier regression. Existing Trade API coverage includes lossless decimal input/persistence, date-only and local-time validation, enum normalization, non-negative input constraints, and the Currency-mode Size exclusion. The full backend suite had one expected Windows skip at `backend/tests/test_database_paths.py:72` for POSIX-only permission semantics. This is owner-reported local evidence, not CI; exact test counts, runtime versions, working-tree state, and tested SHA were not supplied.
 
 This does not claim completion of the entire D-020 regression list: display-only ROUND_HALF_UP formatting, calculation precision, session boundary classification, and export/import round-trip behavior remain pending their owning calculation/recovery phases.
+
+
+## 7. Phase 07 calculation implementation note — 2026-11-27
+
+The initial pure single-Trade calculation module uses Python `Decimal` and decimal-string inputs, rejects binary-float inputs, and does not quantize or round intermediate results. It returns unformatted Decimal outputs. Display-only `ROUND_HALF_UP` formatting remains unimplemented and must be added at the presentation boundary without mutating calculation values. The new module's regression tests are authored but have not yet been run; this note does not claim full D-020 compliance.
