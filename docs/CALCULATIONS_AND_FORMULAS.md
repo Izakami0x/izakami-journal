@@ -246,3 +246,8 @@ This is not the complete Dashboard calculation surface. The workbook's Playbook 
 This is not the complete Dashboard calculation surface. The workbook's Playbook comparison, Phase comparison, and Taken-vs-Missed tables intentionally use date-range-only populations and must not inherit the full filter set. Other per-entity breakdowns and metric families also remain separate work. Dashboard rendering remains Phase 08.
 
 **Status:** API/service and regression tests authored; owner-run Ruff/pytest verification pending. See `API_CONTRACTS.md`, `WORKBOOK_DASHBOARD_AUDIT.md`, and `TEST_RESULTS.md`.
+
+
+## 19. Persisted Trade aggregate API verification — 2026-11-27
+
+The persisted Trade integration now has owner-reported Windows 10 verification at exact `phase-07` HEAD `39b5ec5fce2e9f28051b8544dd9cdbd32da6feb0`. Backend Ruff, the focused Trade API test module, and the full backend suite passed; the full suite reported one expected POSIX-only permission skip at `backend/tests/test_database_paths.py:72`. This verifies the service/route's integration of Phase 06 eligibility, combined Dashboard filters, persisted Trade ordering, and the pure aggregate calculator. It does not close the remaining Dashboard metric families, date-only comparison populations, per-entity breakdowns, or frontend rendering. This is local owner-reported evidence, not CI; GitHub Actions remains paused.
