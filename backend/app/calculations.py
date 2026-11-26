@@ -1246,11 +1246,12 @@ class DashboardBreakdownInstrument:
 
 @dataclass(frozen=True)
 class DashboardBreakdownConcept:
-    """Concept identity, label, and workbook role."""
+    """Concept identity, label, role, and archive state."""
 
     id: str
     name: str
     role: str
+    is_archived: bool
 
 
 @dataclass(frozen=True)
@@ -1305,6 +1306,7 @@ def calculate_dashboard_entity_breakdowns(
         or len(set(concept_ids)) != len(concept_ids)
         or any(not item.name for item in concepts)
         or any(item.role not in {"REQUIRED", "ANY_OF", "TAG", "VETO"} for item in concepts)
+        or any(type(item.is_archived) is not bool for item in concepts)
     ):
         raise ValueError("Concepts require unique IDs, names, and valid roles.")
 
@@ -1492,6 +1494,7 @@ def calculate_dashboard_entity_breakdowns(
             "concept_id": concept.id,
             "name": concept.name,
             "role": concept.role,
+            "is_archived": concept.is_archived,
             "label": f"{concept.name} ({concept.role})",
             "present": present,
             "not_present": absent,
