@@ -1585,3 +1585,23 @@ Supply the exact HEAD and complete command output. The expected POSIX-only skip 
 - The editable-install `.pth` warning points to a missing old project path under `E:\\Downloads\\...`; it did not prevent the displayed test modules from collecting/running, but should be cleaned up separately if it persists.
 
 **Status:** The narrow test correction is committed; rerun Ruff, the focused Trade API module, and the full backend suite against the new exact local HEAD before treating this slice as verified. GitHub Actions remains paused and was not triggered.
+
+
+## 2026-11-27 — Dashboard risk/reward and target-test API — full backend verification
+
+**Branch:** `phase-07`  
+**Exact tested HEAD:** `8139f8910213358dbb12afb3ae4a9fdb83b2a326`  
+**Environment:** Windows 10, PowerShell  
+**Evidence:** Owner-supplied full backend pytest output.
+
+Command reported by the owner:
+
+```powershell
+python -m pytest backend/tests -v
+```
+
+**Result:** **159 passed, 1 skipped, 0 failed** in 11.44 seconds.
+
+Expected skip: `backend/tests/test_database_paths.py:72` — POSIX permission semantics only. This is expected on Windows and is not a failure.
+
+The full backend suite includes the corrected risk/reward and target-test API regression, including the fixed-point Decimal string expectation. This closes the pytest verification gate for the Dashboard risk/reward and target-test API slice at the exact HEAD above. The owner did not include a Ruff result in this report; Ruff is not marked passed here. This is local owner-run verification, not GitHub Actions CI. CI remains paused and was not triggered.
