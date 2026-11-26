@@ -1416,3 +1416,21 @@ Verification status: implementation and regression tests authored; owner executi
 **Evidence type:** Owner-reported local Windows 10 PowerShell test results; not GitHub Actions CI. **Tested branch:** `phase-07`. **Exact tested HEAD:** `a98b8029f10a435cff16fd6d417273782f2313fd`.
 
 The owner reports that all requested tests passed, including the Concept archive lifecycle tests, Trade schema/migration tests, and full backend test suite. The full-suite output includes one expected skip: `backend/tests/test_database_paths.py:72` — `POSIX permission semantics only`. This POSIX-specific test is expected to skip on Windows and is not a failure. Exact pass counts and Python/pytest versions were not supplied. Backend Ruff was not explicitly reported in this verification message and is not marked passed. These results verify the authored `archived_at` lifecycle and migration-boundary regression coverage locally; they do not establish CI or cross-platform behavior. GitHub Actions remains paused and was not triggered. Playbook adherence/D-033 runtime behavior remains outstanding.
+
+
+## 2026-11-27 — Phase 07 Playbook adherence / D-033 tests authored
+
+**Branch:** `phase-07`  
+**Implementation:** Added pure adherence calculation and Trade API serialization for workbook REQUIRED, ANY_OF, TAG, VETO, extra-concept, mistake-tag, and plan-followed semantics. D-033 archive interval classification uses Trade `created_at` versus Concept `archived_at`; restoration clears the timestamp and current-configuration reads recalculate accordingly.
+
+**Status: AUTHORED; NOT RUN / NOT VERIFIED.** Added tests for V-PB-01 through V-PB-05 behavior, no-required-rules, threshold and role validation, reserved `None` mistake tag, exact archive-boundary comparison, historical-vs-during-archive classification, restore recalculation, API veto/mistake behavior, and extra concepts.
+
+| Check | Command | Status |
+|---|---|---|
+| Backend lint | `python -m ruff check backend` | **NOT RUN** |
+| Focused pure calculation tests | `python -m pytest backend/tests/test_calculations.py -v` | **NOT RUN** |
+| Focused Trade API tests | `python -m pytest backend/tests/test_trades_api.py -v` | **NOT RUN** |
+| Full backend suite | `python -m pytest backend/tests -v` | **NOT RUN** |
+| GitHub Actions | Not triggered | **PAUSED by owner direction** |
+
+Do not infer test or lint success from authored code. The owner should sync the exact latest `phase-07` HEAD, run the commands above on Windows 10, and report the tested SHA and outputs. The expected POSIX-only permission skip may appear on Windows but must be confirmed in actual output.
