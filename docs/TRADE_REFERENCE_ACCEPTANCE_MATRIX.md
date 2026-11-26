@@ -1,0 +1,81 @@
+# Trade Reference Acceptance Matrix
+
+**Status:** Planning and contract traceability; no new Trade workflow behavior is implemented by this document.  
+**Date:** 2026-11-26  
+**Phase:** 05 — Concepts and Playbooks, with downstream dependencies in Phase 06 and Phase 07  
+**Authority:** Source workbook, approved decisions D-025/D-026/D-031, `API_CONTRACTS.md`, and `DATABASE_SCHEMA.md`.
+
+This matrix separates the reference behavior already implemented from behavior that cannot be verified until Trade read/write workflows exist. It is an acceptance guide, not evidence of passing tests and not authorization to start Phase 06 before its dependencies are ready.
+
+## 1. Contract boundaries
+
+- Stable Concept and Playbook IDs are authoritative. Names and display order are mutable presentation data, never relationship keys.
+- New Trade selection uses active catalog entities only.
+- Historical Trade reads use the IDs actually persisted on that Trade and resolve them even when the referenced entities are archived.
+- Historical resolution returns current names, roles, and display order plus archive state. The workbook uses current configuration for historical calculations; do not introduce snapshots or version history.
+- The historical resolver is not a Trade-write authorization mechanism. A future Trade create/update operation must independently enforce the active-selection policy.
+- A Trade's Concept-presence values are independent of whether a Concept is selected in its Playbook. Concepts present on a Trade but not selected by its Playbook are extra tags; do not reject them merely for not belonging to that Playbook.
+- The Playbook's selected Concept relationships and each Concept's current role determine which selected Concepts contribute to adherence, veto, and descriptive tagging, under the workbook rules.
+- Archiving preserves IDs and relationships. It must not cascade-delete or rewrite Trade references or Playbook–Concept relationships.
+
+## 2. Acceptance matrix
+
+| ID | Scenario / expected behavior | Current implementation | Verification status | Owning phase |
+|---|---|---|---|---|
+| REF-01 | New-Trade options contain active Concepts and active Playbooks only; return stable IDs and current display metadata. | `GET /api/trade-options` implemented. | Owner-run Windows 10 manual API script: pass. CI for this API slice remains pending due billing block. | 05 |
+| REF-02 | Historical resolution accepts known Concept/Playbook IDs whether active or archived and returns current labels, roles, order, and archive flags. | `POST /api/trade-references/resolve` implemented. | Owner-run Windows 10 manual API script: pass. CI for this API slice remains pending. | 05 |
+| REF-03 | Rename or reorder an entity without changing its ID; historical resolution returns the new label/order against the same ID. | Resolver and catalog operations implemented. | Covered by backend regression source; owner-run manual API script covers resolution. Latest API CI evidence remains blocked. | 05 |
+| REF-04 | Archive/restore preserves entity identity, Trade references, and Playbook–Concept relationships; archive changes new-selection availability only. | Catalog archive/restore APIs and reference options/resolver implemented. | Owner reports 10/10 isolated archive lifecycle checks passed on Windows 10. CI for latest reference API slice remains pending. | 05 |
+| REF-05 | A new Trade write rejects unknown references, archived Playbooks, and archived Concepts even if the historical resolver can resolve them. | No Trade create/update API exists. | Not implemented; must be tested at the write boundary. | 06 |
+| REF-06 | A historical Trade read obtains its stored Playbook/Concept IDs from persistence, resolves those IDs, and displays archived indicators without substituting current active options. | Trade schema exists; no Trade read API or Trade UI exists. | Not implemented; future integration test and UI test required. | 06 |
+| REF-07 | Trade Concept-presence controls offer active Concepts. They are not restricted to the Playbook's selected Concept list: checked Concepts outside that list are valid extra tags. | No Trade editor exists. | Contract derived from workbook behavior; future UI/API tests required. | 06 |
+| REF-08 | Playbook selection determines which present Concepts are rule-bearing; current Concept roles determine REQUIRED, ANY_OF, TAG, and VETO behavior. | Catalog relationships and role editing exist; no Trade adherence engine exists. | Data model exists; runtime behavior belongs to Phase 07 calculation implementation and tests. | 07 |
+| REF-09 | Archiving a Concept does not remove it from a Playbook relationship or historical calculations; explicit Playbook editing may remove that relationship. | Catalog API preserves selected archived relationships and permits explicit removal. | Backend regression coverage exists; manual lifecycle script verifies archive/restore retention. Full calculation behavior awaits Phase 07. | 05 / 07 |
+| REF-10 | Historical Trade views show current labels and an archived indicator for each archived referenced entity. | Resolver returns the necessary fields; no historical Trade view exists. | Not implemented; future UI test required. | 06 |
+| REF-11 | Adding Concepts does not require a Trade table migration; presence is stored by stable Concept ID and remains unbounded. | Dynamic `trade_concept_presence` schema and unbounded catalog foundations exist. | Schema/FK tests were CI-verified before the current API CI billing block; downstream Trade UI, analytics, and import/export remain unverified. | 05 / 06 / 07+ |
+| REF-12 | Reordering catalog entries changes presentation order only; it must not rewrite Trade identity, Concept presence, or relationship identity. | Stable IDs and catalog reorder APIs exist. | Resolver reorder regression exists; end-to-end Trade persistence behavior awaits Trade CRUD. | 05 / 06 |
+
+## 3. Archived Concept edge case requiring an owner decision
+
+D-026 is explicit that archived Concepts are hidden from new Trade selections, existing relationships are retained, and archived Concepts continue to participate in calculations for historical Playbooks that reference them.
+
+One new-entry edge case is not fully specified: an **active Playbook still references an archived Concept**. The new Trade editor must not offer that archived Concept as a selectable presence tag. However, the current decisions do not explicitly settle whether that archived relationship should:
+
+1. continue contributing to the adherence denominator for a newly created Trade using that active Playbook, even though the Concept cannot be newly marked present; or
+2. be excluded from new-Trade adherence until the owner explicitly edits the Playbook to remove the archived relationship.
+
+Do not choose either behavior by inference. Resolve this with the owner before implementing new-Trade adherence behavior. Historical calculations remain governed by D-026 and current-configuration workbook semantics.
+
+## 4. Current evidence and blockers
+
+- Trade reference API manual checks: owner-reported 6/6 pass on Windows 10.
+- Isolated archive lifecycle manual checks: owner-reported 10/10 pass on Windows 10.
+- Combined owner-reported manual checks: 16/16 pass.
+- The detailed archive-script console output was not supplied; the result is recorded as owner-reported summary evidence, not independently observed output.
+- The latest Trade reference API CI gate remains open because GitHub Actions was blocked before runner assignment by the confirmed billing issue. Manual evidence does not replace CI.
+- No Trade records, Trade create/read/update API, Trade UI, or production adherence/calculation engine exists yet.
+
+## 5. Phase gates and next work
+
+### Phase 05 — close catalog/reference foundations
+
+- [ ] Obtain a green CI run for the Trade reference API regression suite on the relevant branch head once billing is restored.
+- [ ] Complete remaining Phase 05 catalog acceptance and representative-volume performance checks without treating manual API evidence as CI.
+- [ ] Keep historical Trade UI indicators and Trade selection integration marked pending until their owning Trade workflow exists; do not claim these are delivered by the resolver alone.
+
+### Phase 06 — Trade persistence and workflow
+
+- [ ] Implement Trade create/read/update against the existing schema, preserving immutable Trade IDs and explicit sequence.
+- [ ] Enforce active-only references on every new or changed Trade write; do not rely on client filtering or the historical resolver.
+- [ ] Load Trade Concept-presence controls from active Concepts; allow extra tags outside the selected Playbook relationship.
+- [ ] Read historical references from persisted IDs and resolve archived entities for display.
+- [ ] Test archive, rename, reorder, restore, unknown IDs, archived-write rejection, extra tags, and stable references end to end.
+- [ ] Add historical archived indicators to the Trade UI.
+
+### Phase 07 — calculations
+
+- [ ] Execute adherence, ANY_OF, VETO, TAG, extra-tag, and archived-reference behavior against the independent workbook-derived reference vectors.
+- [ ] Resolve the archived-Concept/new-Trade denominator decision in Section 3 before implementing that edge case.
+- [ ] Verify current-configuration recalculation for historical Trades; do not add per-Trade configuration snapshots.
+
+Do not mark a row complete because a schema or endpoint exists. Require the owning implementation, automated regression, and recorded evidence.
