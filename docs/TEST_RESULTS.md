@@ -975,3 +975,13 @@ Added a frontend component regression that loads 151 Playbooks, verifies the fin
 - Result: **1 passed, 14 intentionally skipped** in `src/PlaybooksPage.test.tsx`; test duration 323 ms; total command duration 2.72 s. The test verifies a 151-Playbook library is fully rendered and that searching for Playbook 150 filters unrelated Playbook 149 without truncating the catalog.
 - The supplied output did not include the exact local HEAD SHA or runtime/platform versions; these are not inferred. This is owner-run targeted local automated evidence, not a full frontend suite and not CI.
 - No production code changed. GitHub Actions remains paused and was not triggered. The specific 151-Playbook frontend test-execution gap is closed; Phase 05 remains open because the wider D-025 end-to-end requirement still includes downstream Trade, calculation, Dashboard, and import/export surfaces owned by later phases/workstreams.
+
+
+## 2026-11-26 — Phase 05 exit audit
+
+- Formal audit: `docs/PHASE_05_EXIT_AUDIT.md`; reviewed branch head `sakai-rihito` at `7871d4377b13ee21f26a201b8ff62e981a0d9dd0`.
+- Decision: **PASS — Phase 05 complete** against its phase-local catalog and reference-foundation criteria.
+- Evidence reconciled: source-faithful 16-Concept/PB01 initialization; UUID identity and editable catalog APIs; archive/restore lifecycle; backend 166-Concept/151-Playbook read/reorder coverage; custom Concept selection in PB01 and the 166-Concept selector; owner-run 151-Playbook frontend render/search regression (1 passed, 14 intentionally skipped); active-only Trade options and historical stable-ID resolver (targeted tests 5 passed; manual API script 6/6; isolated archive lifecycle script 10/10); backend suite 44 passed/1 expected Windows skip and Ruff passed on commit `12886327eecb4af519b89a5c71317cb36467f28f`; representative catalog read profiling; responsive/visual, semantic/accessibility, and keyboard review evidence.
+- The 151-Playbook test output omitted exact local HEAD and runtime/platform versions; the manual keyboard and archive lifecycle summaries also lack an exact tested SHA/full transcript. The frontend full-suite result (20 passed) is from `7b3da5fa302130e6702c1b87035d3ce7fe1b4dd5`; the later 151-Playbook targeted test was run separately. These limitations are explicitly retained; no combined full-suite or exact-commit claim is made.
+- No tests were executed during the documentation audit. No production code changed. GitHub Actions remains paused and was not triggered.
+- Phase 06 may begin under the roadmap gate policy. Broad D-025 remains open for Phase 06 Trade workflows, Phase 07 calculations, Phase 08 Dashboard/analytics, and dedicated recovery/portability work.
