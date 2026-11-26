@@ -1771,3 +1771,12 @@ The owner reports all requested backend checks passed after adding the direct cl
 - `python -m pytest backend/tests -v` — PASS, with one expected Windows skip: `backend/tests/test_database_paths.py:72` (`POSIX permission semantics only`).
 
 This is owner-reported local verification, not GitHub Actions CI. Exact pass counts, runtime versions, working-tree state, and tested HEAD SHA were not supplied and are not inferred. The new classifier test uses in-memory ORM objects; it does not bypass SQLite foreign-key enforcement. Existing API regressions continue to cover rejection of unknown references at the write boundary. The broad Phase 06 diagnostic exclusion-coverage checklist is closed. The full Phase 06 exit audit remains open; Phase 07 has not started. GitHub Actions remains paused and was not triggered.
+
+
+## 2026-11-27 — Phase 06 exit audit passed; phase closed
+
+Completed the requirement-by-requirement Phase 06 audit in `docs/PHASE_06_EXIT_AUDIT.md`. **Decision: PASS — Phase 06 is complete.** The roadmap exit criterion is met: Trade persistence and CRUD, active-only write validation, historical archived-reference handling, workbook-derived exclusions/warnings/analysis omissions, deterministic API responses, Journal UI diagnostic feedback, backend/frontend automated verification, and owner-confirmed PC desktop/theme acceptance are evidenced.
+
+Latest backend verification was owner-reported as passed for `python -m ruff check backend`, `python -m pytest backend/tests/test_trades_api.py -v`, and `python -m pytest backend/tests -v`. The full suite had one expected Windows skip at `backend/tests/test_database_paths.py:72` because POSIX permission semantics are not applicable on Windows. This is owner-reported local evidence, not CI; exact counts, versions, working-tree state, and tested SHA were not supplied. GitHub Actions remains paused and was not triggered.
+
+Phase 07 remains not started and requires explicit owner branch instruction. Calculation engine/statistical inclusion, adherence/D-033 runtime behavior, and Dashboard analytics remain assigned to later phases. No other branch was modified.
