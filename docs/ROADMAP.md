@@ -437,7 +437,7 @@ The first owner-run attempt failed during test collection because the new API te
 The missing-import collection failure is superseded by the subsequent owner-run results: all eight targeted Trade API tests passed after the import correction, and backend Ruff reported `All checks passed`. The targeted API regression/lint gate is closed; see `docs/TEST_RESULTS.md`.
 
 
-The API test/lint gate closure does not complete Phase 06. Trade editor/list UI and historical archived-reference indicators remain outstanding. Statistical eligibility and production calculation work remain Phase 07.
+The API test/lint gate closure does not complete Phase 06. The initial Trade editor/list UI and historical archived-reference indicators are now authored; frontend test execution, visual/keyboard acceptance, and the approved desktop split-view refinement remain outstanding. Statistical eligibility and production calculation work remain Phase 07.
 
 
 ### Phase 06 — initial Trade Journal UI implementation — 2026-11-27
