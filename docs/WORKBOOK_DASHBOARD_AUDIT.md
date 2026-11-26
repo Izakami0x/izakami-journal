@@ -129,7 +129,7 @@ Concept contribution is observational. The “without” group uses `<>TRUE`, wh
 - Day-of-week rows 146–152 use Monday=1 through Sunday=7.
 - Entry-hour rows 156–179 cover all 24 hours.
 - Each table reports trade count, win rate, net P/L, average P/L, average R, profit factor, average adherence, and low-sample flag.
-- Time analysis uses valid, filtered rows with a numeric entry time; missing time is a warning/analysis omission, not general invalidity.
+- Session and entry-hour analysis use valid, filtered rows with a numeric entry time. Day-of-week analysis uses the date-only Trade date and does not require entry time. Missing time is a warning/analysis omission, not general invalidity.
 
 ## 9. Dashboard charts
 
@@ -309,7 +309,7 @@ The authored metrics.per_entity_breakdowns API family maps Dashboard rows 96–1
 - Concept contribution is generated for every current Concept, including archived Concepts. The present side is the Trade's true Concept-presence selection; the not-present side is the complement, matching the workbook's <>TRUE semantics for both false and blank. Each side reports count, win rate, and average R; the difference is present average R minus not-present average R. Flag the row if either side is below MinBreak, including zero. This is observational, not causal.
 - Session rows use the four configured Settings session start hours in ascending order. A Trade belongs to the session with the greatest start hour less than or equal to its local entry hour; exact boundary hours enter the new session.
 - Weekday rows use the date-only Trade date and Monday=1 through Sunday=7. Entry-hour rows cover 0–23.
-- Time tables use only Trades with Phase 06 time_of_day eligibility. A missing entry time is omitted from session, weekday, and entry-hour groups only; it remains in the other breakdowns and the core aggregate population.
+- Session and entry-hour tables use only Trades with Phase 06 time_of_day eligibility. Weekday rows use the date-only Trade date and include all statistically eligible filtered Trades, including those with missing entry time. Missing entry time is omitted from session and entry-hour groups only; it remains in instrument, direction, Concept, weekday, and core populations.
 - Standard instrument/direction/session/weekday/hour rows report trade count, win rate, net P/L, average P/L, average R, profit factor, average recorded adherence, and low-sample flag. Empty groups return zero count and null metrics; non-empty groups below MinBreak are flagged. Concept rows use their separate present/not-present metrics and flag if either side is below MinBreak.
 
 The API implementation and regression tests are authored on phase-07; owner-run Ruff and pytest verification is pending. This mapping does not implement Dashboard rendering (Phase 08).
