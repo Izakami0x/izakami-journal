@@ -104,3 +104,37 @@ D-026 requires archive-only removal:
 - Future Trade selection APIs/UI must exclude archived entities by default while allowing historical records to resolve and display them.
 
 Trade creation, Trade references, calculations, historical UI indicators, and the production Concept/Playbook management UI are not implemented by this API milestone.
+
+
+## Trade selection and historical reference resolution
+
+These endpoints establish the catalog-reference boundary for the future Trade workflow. They do not create, edit, or retrieve Trade records.
+
+### `GET /api/trade-options`
+
+Returns the active catalog entities available when starting a new Trade:
+
+- `concepts`: active Concept `id`, `name`, `role`, `display_order`, and `is_archived`.
+- `playbooks`: active Playbook `id`, `name`, `display_order`, and `is_archived`.
+
+Archived entities are excluded. The endpoint uses stable IDs; display order is presentation metadata only.
+
+### `POST /api/trade-references/resolve`
+
+Resolves the references already stored by a historical Trade, including archived entities. Request:
+
+```json
+{
+  "playbook_id": "PB01",
+  "concept_ids": ["C01", "C02"]
+}
+```
+
+- The Playbook and every Concept are resolved by immutable ID.
+- Archived entities are valid historical references and are returned with `is_archived: true`.
+- Current names, roles, and display-order values are returned; a rename or reorder does not change the stored identity.
+- The Concept response preserves the order of the submitted ID list. It does not imply a product-level concept ordering rule.
+- Unknown IDs and duplicate Concept IDs are rejected with HTTP 422. Unknown Playbook IDs are also rejected with HTTP 422.
+- Extra request fields are rejected.
+
+This resolver is for historical display/reference integrity, not authorization to create a new Trade using archived entities. New Trade creation must validate submitted references against the active selection policy. Trade record APIs, persistence workflows, and UI remain unimplemented.
