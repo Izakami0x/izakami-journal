@@ -240,9 +240,14 @@ Diagnostics are informational and must not prevent saving or editing incomplete 
 
 ## Phase 06 verification status — 2026-11-27
 
-The owner reports the following local checks passed after the defensive unresolved/resolved Playbook classifier regression: backend Ruff, the Trade API regression module, and the full backend test suite, with one expected Windows skip for POSIX-only permission semantics. The earlier frontend verification remains applicable because the MAE/MFE follow-up did not change frontend source: focused TradePage/App tests, full frontend suite, lint, typecheck, and production build were reported passed. Manual desktop workflow and both themes were owner-confirmed. Full transcripts, exact counts for the latest backend run, runtime versions, working-tree state, and tested HEAD SHA were not supplied. These results are not CI. The final Phase 06 exit audit remains a separate gate; Phase 07 calculations are not implemented.
+The owner reports the following local checks passed after the defensive unresolved/resolved Playbook classifier regression: backend Ruff, the Trade API regression module, and the full backend test suite, with one expected Windows skip for POSIX-only permission semantics. The earlier frontend verification remains applicable because the MAE/MFE follow-up did not change frontend source: focused TradePage/App tests, full frontend suite, lint, typecheck, and production build were reported passed. Manual desktop workflow and both themes were owner-confirmed. Full transcripts, exact counts for the latest backend run, runtime versions, working-tree state, and tested HEAD SHA were not supplied. These results are not CI. The formal Phase 06 exit audit subsequently passed; see `PHASE_06_EXIT_AUDIT.md`. Phase 07 calculations are not implemented.
 
 
 ### Defensive Playbook regression verification — 2026-11-27
 
 The owner reports backend Ruff, the focused Trade API regression module, and the full backend suite passed after the direct unresolved/resolved Playbook classifier regression was added. The full suite had one expected Windows skip at `backend/tests/test_database_paths.py:72` (`POSIX permission semantics only`). This is owner-reported local evidence, not CI; exact counts, versions, working-tree state, and tested SHA were not supplied. The Phase 06 diagnostic exclusion-coverage gate is closed. The final Phase 06 exit audit remains separate; Phase 07 calculations are not implemented.
+
+
+### Phase 06 API acceptance closure — 2026-11-27
+
+The Phase 06 exit audit passed. The Trade CRUD and diagnostic API contract is implemented and covered by owner-reported local backend verification: Ruff, focused Trade API module, and full backend suite passed, with one expected Windows skip for POSIX-only permission semantics. This is not CI; exact pass counts, versions, working-tree state, and tested SHA were not supplied. Phase 07 consumes the diagnostic classifications and owns statistical inclusion and calculations.
