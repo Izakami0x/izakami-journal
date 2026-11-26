@@ -1361,7 +1361,7 @@ The initial CI attempt exposed one stale test that asserted the Trade table must
 ## 2026-11-26 — Repository-managed manual test scripts
 
 - Owner directed that repeatable manual tests be represented by runnable test scripts in the repository, rather than chat-only command snippets.
-- Added `scripts/manual/test_trade_reference_api.ps1`, a Windows PowerShell-compatible, read-only resolver test script. It asserts response content for the happy path and expected HTTP 422 validation for unknown Playbook/Concept IDs, duplicate Concept IDs, and unexpected fields.
+- Added `scripts/manual/test_trade_reference_api.ps1`, a Windows PowerShell-compatible, read-only Trade reference API test script. It checks the active-options baseline and asserts response content for the happy path and expected HTTP 422 validation for unknown Playbook/Concept IDs, duplicate Concept IDs, and unexpected fields.
 - Documented the standing rule in README, AI_CONTEXT, and TEST_STRATEGY: add a repository script for every repeatable manual-test area; report PASS/FAIL; exit non-zero on failure; document prerequisites and mutation/cleanup behavior; keep manual and CI evidence separate.
 - Recorded the three owner-observed manual outcomes (active trade options, valid resolver references, and unknown Playbook rejection) in TEST_RESULTS. These are owner-run results, not CI results.
 - **Pending:** owner must run the new script on the local Windows 10 environment. Unknown Concept, duplicate Concept, extra-field, and archived-reference scenarios remain unverified. The script has not been represented as executed.
