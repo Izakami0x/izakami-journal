@@ -1975,3 +1975,10 @@ Added pure calculation and API regressions for excursion aggregation, missing-da
 ## 2026-11-27 — Phase 07 Dashboard risk/reward and target-test API owner verification
 
 The owner supplied Windows 10 PowerShell output at exact authorized `phase-07` HEAD `8139f8910213358dbb12afb3ae4a9fdb83b2a326`. The full backend suite completed with **159 passed, 1 skipped, 0 failed**. The one skip was `backend/tests/test_database_paths.py:72` — POSIX permission semantics only, expected on Windows. The full suite includes the corrected risk/reward and target-test API regression; the earlier Decimal string-format assertion now passes. This closes the pytest verification gate for this API slice. Ruff was not reported in this checkpoint and is not claimed. This is local owner-run evidence, not CI; GitHub Actions remains paused and was not triggered. Remaining Phase 07 execution/behavior metrics, date-range-only comparison populations, and per-entity breakdowns remain outstanding; Dashboard rendering remains Phase 08.
+
+
+## 2026-11-27 — Phase 07 Dashboard execution and behaviour API authored
+
+Added pure `calculate_execution_behavior` in `backend/app/calculations.py` and integrated its output into the existing aggregate endpoint under `metrics.execution_behavior`. The API reuses the same combined filters and Phase 06 all-statistics eligibility population as the current Dashboard aggregates. It passes persisted Trade sequence order to streak calculation, groups daily activity by trade date and weekly activity by Monday week start, and reads mistake-tag labels plus daily/weekly limits from current Settings.
+
+The response includes the workbook's execution KPIs, plan-followed comparison, four adherence bands, and configured mistake-tag performance. Added pure calculation and API regression tests. **Implementation and tests are authored; owner-run Ruff/pytest verification is pending.** No test pass is claimed. The date-range-only comparison tables and per-entity breakdowns remain outstanding; Dashboard rendering remains Phase 08. GitHub Actions remains paused.
