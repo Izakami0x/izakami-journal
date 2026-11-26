@@ -765,3 +765,201 @@ def calculate_trade_aggregates(
         max_drawdown_pct=max_drawdown_pct,
         recovery_factor=recovery_factor,
     )
+
+
+def calculate_execution_behavior(
+    trades: list[Mapping[str, object]] | tuple[Mapping[str, object], ...],
+    *,
+    mistake_tags: list[str] | tuple[str, ...],
+    max_trades_day: int,
+    max_trades_week: int,
+) -> dict[str, object]:
+    """Calculate Dashboard rows 36–68 for an already-filtered eligible population.
+
+    Trade mappings must be in persisted sequence order and contain date,
+    net_pl, r_multiple, adherence, plan_followed, veto_count, evidence_count,
+    phase, and mistake_tag. Missing adherence/plan state stays unavailable.
+    """
+    if not isinstance(trades, list | tuple) or any(
+        not isinstance(item, Mapping) for item in trades
+    ):
+        raise ValueError("Trades must be a list or tuple of mappings.")
+    if type(max_trades_day) is not int or max_trades_day < 1:
+        raise ValueError("Maximum trades per day must be a positive integer.")
+    if type(max_trades_week) is not int or max_trades_week < 1:
+        raise ValueError("Maximum trades per week must be a positive integer.")
+    if not isinstance(mistake_tags, list | tuple) or any(
+        not isinstance(tag, str) or not tag for tag in mistake_tags
+    ):
+        raise ValueError("Mistake tags must be non-empty strings.")
+    if len(set(mistake_tags)) != len(mistake_tags):
+        raise ValueError("Mistake tags must be unique.")
+
+    normalized = []
+    for item in trades:
+        trade_date = item.get("trade_date")
+        if not isinstance(trade_date, str):
+            raise ValueError("Eligible execution rows require an ISO trade date.")
+        try:
+            day = date.fromisoformat(trade_date)
+        except ValueError:
+            raise ValueError("Trade dates must use YYYY-MM-DD.") from None
+        net = item.get("net_pl")
+        r_value = item.get("r_multiple")
+        if not isinstance(net, Decimal) or not net.is_finite():
+            raise ValueError("Net P/L must be a finite Decimal.")
+        if not isinstance(r_value, Decimal) or not r_value.is_finite():
+            raise ValueError("R multiple must be a finite Decimal.")
+        adherence = item.get("adherence")
+        if adherence is not None and (
+            not isinstance(adherence, Decimal) or not adherence.is_finite()
+            or adherence < 0 or adherence > 1
+        ):
+            raise ValueError("Adherence must be a Decimal from 0 to 1 or None.")
+        followed = item.get("plan_followed")
+        if followed is not None and type(followed) is not bool:
+            raise ValueError("Plan-followed must be a boolean or None.")
+        normalized.append({
+            "date": day, "net": net, "r": r_value, "adherence": adherence,
+            "followed": followed, "veto": int(item.get("veto_count", 0)),
+            "evidence": int(item.get("evidence_count", 0)),
+            "phase": item.get("phase"), "tag": item.get("mistake_tag"),
+        })
+
+    def decimal_text(value: Decimal | None) -> str | None:
+        return None if value is None else format(value, "f")
+
+    def profit_factor(rows: list[dict]) -> str:
+        gains = sum((r["net"] for r in rows if r["net"] > 0), Decimal("0"))
+        losses = -sum((r["net"] for r in rows if r["net"] < 0), Decimal("0"))
+        if losses == 0:
+            return "no losses" if gains > 0 else "–"
+        return format(gains / losses, "f")
+
+    def performance(rows: list[dict]) -> dict[str, object]:
+        count = len(rows)
+        if not count:
+            return {
+                "trades": 0, "win_rate": None, "net_pl": None,
+                "average_pl": None, "average_r": None,
+                "profit_factor": None, "average_adherence": None,
+            }
+        wins = sum(row["net"] > 0 for row in rows)
+        adh = [row["adherence"] for row in rows if row["adherence"] is not None]
+        net = sum((row["net"] for row in rows), Decimal("0"))
+        return {
+            "trades": count,
+            "win_rate": format(Decimal(wins) / Decimal(count), "f"),
+            "net_pl": format(net, "f"),
+            "average_pl": format(net / Decimal(count), "f"),
+            "average_r": format(
+                sum((row["r"] for row in rows), Decimal("0")) / Decimal(count), "f"
+            ),
+            "profit_factor": profit_factor(rows),
+            "average_adherence": (
+                None if not adh else format(
+                    sum(adh, Decimal("0")) / Decimal(len(adh)), "f"
+                )
+            ),
+        }
+
+    daily: dict[date, list[dict]] = {}
+    weekly: dict[date, list[dict]] = {}
+    for row in normalized:
+        daily.setdefault(row["date"], []).append(row)
+        week_start = row["date"] - __import__("datetime").timedelta(
+            days=row["date"].weekday()
+        )
+        weekly.setdefault(week_start, []).append(row)
+
+    day_nets = {
+        day: sum((row["net"] for row in rows), Decimal("0"))
+        for day, rows in daily.items()
+    }
+    streak = 0
+    max_win = 0
+    max_loss = 0
+    for row in normalized:
+        if row["net"] > 0:
+            streak = streak + 1 if streak > 0 else 1
+        elif row["net"] < 0:
+            streak = streak - 1 if streak < 0 else -1
+        else:
+            streak = 0
+        max_win = max(max_win, streak)
+        max_loss = max(max_loss, -streak)
+
+    followed_rows = [r for r in normalized if r["followed"] is True]
+    not_followed_rows = [r for r in normalized if r["followed"] is False]
+    bands = (
+        ("100_PERCENT", lambda a: a >= Decimal("0.9999")),
+        ("75_TO_99", lambda a: Decimal("0.75") <= a < Decimal("0.9999")),
+        ("50_TO_74", lambda a: Decimal("0.5") <= a < Decimal("0.75")),
+        ("BELOW_50", lambda a: a < Decimal("0.5")),
+    )
+    band_rows = {
+        name: performance([
+            r for r in normalized
+            if r["adherence"] is not None and predicate(r["adherence"])
+        ])
+        for name, predicate in bands
+    }
+    tag_rows = {
+        tag: performance([r for r in normalized if r["tag"] == tag])
+        for tag in mistake_tags if tag != "None"
+    }
+    count = len(normalized)
+    day_count = len(daily)
+    week_count = len(weekly)
+    return {
+        "kpis": {
+            "average_rule_adherence": decimal_text(
+                None if not (values := [
+                    r["adherence"] for r in normalized if r["adherence"] is not None
+                ]) else sum(values, Decimal("0")) / Decimal(len(values))
+            ),
+            "plan_followed_rate": (
+                None if count == 0 else format(
+                    Decimal(len(followed_rows)) / Decimal(count), "f"
+                )
+            ),
+            "plan_followed_count": len(followed_rows),
+            "day_win_rate": (
+                None if day_count == 0 else format(
+                    Decimal(sum(value > 0 for value in day_nets.values()))
+                    / Decimal(day_count), "f"
+                )
+            ),
+            "max_win_streak": max_win,
+            "max_loss_streak": max_loss,
+            "days_traded": day_count,
+            "weeks_traded": week_count,
+            "average_trades_per_day": (
+                None if day_count == 0 else format(
+                    Decimal(count) / Decimal(day_count), "f"
+                )
+            ),
+            "most_trades_in_one_day": max((len(v) for v in daily.values()), default=0),
+            "most_trades_in_one_week": max((len(v) for v in weekly.values()), default=0),
+            "days_over_daily_limit": sum(len(v) > max_trades_day for v in daily.values()),
+            "weeks_over_weekly_limit": sum(len(v) > max_trades_week for v in weekly.values()),
+            "best_day_net_pl": decimal_text(max(day_nets.values())) if day_nets else None,
+            "worst_day_net_pl": decimal_text(min(day_nets.values())) if day_nets else None,
+            "winning_days": sum(value > 0 for value in day_nets.values()),
+            "losing_days": sum(value < 0 for value in day_nets.values()),
+            "trades_with_mistake_tag": sum(
+                r["tag"] not in (None, "", "None") for r in normalized
+            ),
+            "full_screenshot_evidence_trades": sum(r["evidence"] >= 4 for r in normalized),
+            "trades_with_veto": sum(r["veto"] > 0 for r in normalized),
+            "backtest_trades": sum(r["phase"] == "BACKTEST" for r in normalized),
+            "forward_test_trades": sum(r["phase"] == "FORWARD_TEST" for r in normalized),
+            "current_streak": streak,
+        },
+        "plan_followed_comparison": {
+            "followed": performance(followed_rows),
+            "not_followed": performance(not_followed_rows),
+        },
+        "adherence_bands": band_rows,
+        "mistake_tag_performance": tag_rows,
+    }
