@@ -1627,3 +1627,11 @@ Recorded as approved decision D-033 in `docs/DECISIONS.md` and updated the Trade
 - Added `frontend/src/TradePage.test.tsx` and extended `frontend/src/App.test.tsx` for initial load/empty state, incomplete draft payload, archived reference display/retention, validation feedback, Journal navigation, and focus transfer/restoration for Trade editing.
 - **Verification status:** frontend tests, lint, typecheck, build, browser behavior, and manual responsive/theme/keyboard review have NOT RUN for this UI slice. No pass is inferred from authored tests. GitHub Actions remains paused and was not triggered.
 - **Known UI refinement:** current first iteration stacks the editor above the list; the approved desktop split-view refinement, richer field-level workbook diagnostics, and calculation summary remain outstanding. Calculation/eligibility behavior is not implemented here.
+
+
+## 2026-11-27 — Trade Journal focused frontend test: assertion correction
+
+- Owner supplied the first focused Vitest output for `TradePage.test.tsx` and `App.test.tsx`: **8 passed, 1 failed**. All four App tests passed; four of five TradePage tests passed.
+- The only failure was `loads the journal from the Trade API and shows an empty state`. Its `toHaveBeenCalledWith("/api/trades")` assertion expected one mock argument, but `requestJson` calls `fetch(url, init)`, with the optional `init` value recorded as a second argument of `undefined`.
+- Corrected the test to assert endpoint presence from the recorded request URLs, independent of the optional RequestInit argument. No application code or runtime behavior changed.
+- The focused test rerun is **PENDING**. No frontend lint, type-check, full-suite, build, or manual UI acceptance result is inferred. GitHub Actions remains paused and was not triggered.
