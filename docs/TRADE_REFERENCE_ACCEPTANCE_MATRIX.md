@@ -114,3 +114,7 @@ The Phase 05 catalog/reference-foundation exit audit passed; see `docs/PHASE_05_
 The owner confirmed the initial Journal desktop workflow checks: editor opening, Tab navigation, Cancel/focus restoration, incomplete-draft save, and visible validation feedback without losing entered data. The desktop split layout was previously reviewed from owner-supplied screenshots. Mobile/narrow-screen compatibility is out of scope by owner direction. Light-theme visual acceptance remains unconfirmed.
 
 This evidence closes those manual scenarios only. It does not close workbook warning/exclusion diagnostics or Phase 07 statistical calculations.
+
+### Theme acceptance follow-up — 2026-11-27
+
+The owner confirmed the Trade Journal works in light theme. Combined with the previously reviewed dark theme, both themes are owner-confirmed for the current UI slice. This is manual owner evidence, not CI. No screen-reader/NVDA result was supplied.
