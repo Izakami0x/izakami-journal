@@ -1572,3 +1572,16 @@ python -m pytest backend/tests -v
 ```
 
 Supply the exact HEAD and complete command output. The expected POSIX-only skip at `backend/tests/test_database_paths.py:72` may appear on Windows. Do not infer test success from authored code. GitHub Actions remains paused and must not be triggered.
+
+
+## 2026-11-27 — Dashboard risk/reward and target API partial verification
+
+**Evidence:** Owner-supplied Windows PowerShell output; tested HEAD was not included in the supplied transcript. Python 3.15.2 and pytest 8.3.5 were reported.
+
+- `python -m pytest backend/tests/test_calculations.py -v`: **78 passed**.
+- `python -m pytest backend/tests/test_trades_api.py -v`: **33 passed, 1 failed**.
+- The single failure was `test_dashboard_risk_reward_and_target_tests_use_recorded_mae_mfe`. The API returned the mathematically correct Decimal-formatted string `"0.0"`, while the test expected `"0"`. The serializer uses fixed-point Decimal formatting (`format(value, "f")`); the regression expectation has been corrected to preserve that representation. No production calculation or API behavior was changed for this mismatch.
+- Ruff and the full backend suite were not present in the supplied output and are not marked as run.
+- The editable-install `.pth` warning points to a missing old project path under `E:\\Downloads\\...`; it did not prevent the displayed test modules from collecting/running, but should be cleaned up separately if it persists.
+
+**Status:** The narrow test correction is committed; rerun Ruff, the focused Trade API module, and the full backend suite against the new exact local HEAD before treating this slice as verified. GitHub Actions remains paused and was not triggered.
