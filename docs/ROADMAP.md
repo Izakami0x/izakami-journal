@@ -701,3 +701,13 @@ The core persisted aggregate API verification gate is now closed. Phase 07 remai
 - [ ] Implement remaining Dashboard execution/behavior metrics, comparison populations, and per-entity breakdowns; Dashboard rendering remains Phase 08.
 
 **Status:** implementation and regression tests authored on `phase-07`; NOT RUN / NOT VERIFIED. Target rows currently use the workbook's five initial values; user-editable target persistence is not part of this slice. GitHub Actions remains paused.
+
+
+#### Phase 07 Dashboard risk/reward and target-test API — owner verification — 2026-11-27
+
+- [x] Owner-run Windows 10 full backend pytest suite passed at exact `phase-07` HEAD `8139f8910213358dbb12afb3ae4a9fdb83b2a326`: **159 passed, 1 skipped, 0 failed**.
+- [x] The expected skip is `backend/tests/test_database_paths.py:72` — POSIX permission semantics only; expected on Windows.
+- [ ] Backend Ruff result for this checkpoint was not supplied; it is not marked passed.
+- [ ] Implement the remaining Dashboard execution/behavior metrics, date-range-only comparison populations, and per-entity breakdowns.
+
+The Dashboard risk/reward and target-test API verification gate is closed based on owner-run full-suite pytest evidence. This is local verification, not CI; GitHub Actions remains paused. Dashboard rendering remains Phase 08. Continue only on `phase-07` and preserve the branch-safety rules.
