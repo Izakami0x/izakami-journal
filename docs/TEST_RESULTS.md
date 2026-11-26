@@ -613,3 +613,13 @@ This verifies the targeted keyboard-focus path in Chromium CI. It does not repla
 The 390px Playwright smoke test verifies that the editor is visually stacked before the library, matching their DOM and keyboard order. It also focuses the selected Concept tab and advances with Tab to verify the first editor field receives focus. This guards against CSS-only visual reordering that would make keyboard focus move to controls below the visible content.
 
 This verifies the targeted narrow-layout focus-order path in Chromium CI. It does not replace manual responsive visual review, screen-reader testing, native Arch desktop verification, or packaged Windows launcher testing. Phase 05 remains open.
+
+
+## 2026-11-26 — Catalog edit focus-transfer regression
+
+**Implementation branch:** `sakai-rihito`.  
+**Validation status:** GitHub Actions pending for the catalog edit focus-transfer change.
+
+The Vitest regression selects Edit for a Concept and a Playbook and checks that focus moves to the corresponding name field. The Playwright test verifies the same browser behavior for the baseline Concept and PB01 Playbook. This guards against leaving keyboard focus on the library action while the editor content changes elsewhere on the page.
+
+Do not mark this as passed until CI completes. Focus restoration after save/cancel and full screen-reader testing remain outstanding.
