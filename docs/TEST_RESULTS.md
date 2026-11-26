@@ -775,6 +775,6 @@ The first run failed because an existing empty-journal test asserted that the Tr
 | `POST /api/trade-references/resolve` with PB01 and C01/C02 | HTTP 200; PB01 and Concepts resolved in submitted order with current labels/roles and archive flags | PB01, C01, C02 returned in order; roles REQUIRED; all archive flags false | PASS |
 | Resolver with unknown Playbook `INVALID_PB` | HTTP 422 with unknown Playbook detail | Response detail: `Unknown Playbook ID: INVALID_PB.` | PASS |
 
-**Not yet run:** unknown Concept ID, duplicate Concept ID, extra request field, archived historical-reference resolution, and archived-entity exclusion from active options. The manual script below contains the resolver happy path and first four validation cases, but does not yet cover archive lifecycle.
+**Not yet run:** unknown Concept ID, duplicate Concept ID, extra request field, archived historical-reference resolution, and archived-entity exclusion from active options. The manual script below contains the active trade-options baseline, resolver happy path, and first four validation cases, but does not yet cover archive lifecycle.
 
 **Repository script:** `scripts/manual/test_trade_reference_api.ps1`. Its execution is **Not Run** until it is run against the local service and its output is reviewed. No CI verification is claimed for the latest reference API implementation because the latest GitHub Actions attempt was blocked before runner assignment by the confirmed billing issue.
