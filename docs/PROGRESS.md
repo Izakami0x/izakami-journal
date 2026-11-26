@@ -1909,3 +1909,8 @@ Implemented the pure workbook-derived adherence evaluator and integrated it into
 Added pure calculation tests for V-PB-01 through V-PB-05 semantics, archive interval boundary/restore behavior, and API tests for historical/new Trade classification, veto, mistake tags, extra concepts, and no-rule behavior. The Trade API response now includes an `adherence` object. No Playbook relationships or Trade presence records are mutated by the evaluator.
 
 **Verification status: AUTHORED; NOT RUN.** Ruff, focused calculation tests, focused Trade API tests, and the full backend suite have not yet been run against this implementation. GitHub Actions remains paused and was not triggered. Continue only on `phase-07`; no other branch was modified.
+
+
+## 2026-11-27 — Phase 07 adherence and D-033 owner verification
+
+The owner supplied exact tested HEAD `82f2c1f70efa884fa379e528b96142686c39b9f2` on the authorized `phase-07` branch. The owner reports backend Ruff, focused calculation tests, focused Trade API tests, and the full backend suite passed on Windows 10 PowerShell. The full suite had one expected skip at `backend/tests/test_database_paths.py:72` for POSIX permission semantics. This verifies the authored Playbook adherence and D-033 archive-interval/restore regression coverage locally. Exact pass counts and runtime versions were not supplied. This is local owner-run evidence, not CI; GitHub Actions remains paused and was not triggered. REF-08 and REF-09 / D-033 runtime behavior can be treated as locally verified. Phase 07 remains in progress; ordered aggregates and remaining calculation/performance work are not closed.
