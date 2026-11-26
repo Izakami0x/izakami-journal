@@ -370,3 +370,15 @@ See [Trade Reference Acceptance Matrix](TRADE_REFERENCE_ACCEPTANCE_MATRIX.md) fo
 - [ ] Execute workbook-derived adherence and archived-reference cases against the production calculation engine in Phase 07.
 
 This documentation pass does not close Phase 05, satisfy the CI gate, or authorize starting Trade CRUD ahead of unresolved dependencies.
+
+
+### Catalog read performance profiling — 2026-11-26
+
+- [x] Add an isolated, repeatable diagnostic benchmark for Concept/Playbook read functions at baseline and larger synthetic catalog sizes.
+- [x] Keep benchmark data in temporary SQLite databases; do not use the configured/live journal database.
+- [x] Document measured metrics, environment metadata, expected SELECT query shape, and benchmark limitations.
+- [ ] Run the benchmark on the owner's primary Windows 10 environment and review the complete output.
+- [ ] Decide whether any measured query-count or latency trend justifies optimization; do not invent a latency threshold or optimize from a single unexplained timing.
+- [ ] If optimization is justified, add a reproducing regression test and verify it when GitHub Actions billing is restored.
+
+The benchmark script exists, but profiling is not complete until owner-run output is reviewed. It measures backend read/materialization only; frontend rendering and HTTP overhead are outside its scope.
