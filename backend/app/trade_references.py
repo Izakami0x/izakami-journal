@@ -67,12 +67,14 @@ def resolve_trade_references(
     if playbook is None:
         raise ValueError(f"Unknown Playbook ID: {payload.playbook_id}.")
 
-    concepts_by_id = {
-        item.id: item
-        for item in db.scalars(
-            select(Concept).where(Concept.id.in_(payload.concept_ids))
-        )
-    } if payload.concept_ids else {}
+    concepts_by_id = {}
+    if payload.concept_ids:
+        concepts_by_id = {
+            item.id: item
+            for item in db.scalars(
+                select(Concept).where(Concept.id.in_(payload.concept_ids))
+            )
+        }
     missing = [item for item in payload.concept_ids if item not in concepts_by_id]
     if missing:
         raise ValueError(f"Unknown Concept ID(s): {', '.join(missing)}.")
