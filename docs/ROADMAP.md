@@ -9,7 +9,7 @@
 | 02 | Architecture and data design | Complete | Stack, persistence, domain boundaries, deployment, security, and schema approved |
 | 03 | Application foundation | Complete | Reproducible setup, app shell, lint/type checks, test runner, CI/build baseline |
 | 04 | Settings | Complete | All workbook settings and lists configurable, persisted, validated, and tested |
-| 05 | Playbooks and concepts | In progress | Unbounded Concepts and Playbooks; stable IDs, editable roles/fields, archive lifecycle, and active-versus-historical dynamic references verified. Performance outputs are calculated and verified in Phase 07 |
+| 05 | Playbooks and concepts | Complete | Unbounded Concepts and Playbooks; stable IDs, editable roles/fields, archive lifecycle, and active-versus-historical dynamic references verified. Performance outputs are calculated and verified in Phase 07 |
 | 06 | Trade journal and validation | Not started | Workbook input fields, concept marking, status semantics, exclusions, warnings, and evidence links verified |
 | 07 | Calculation engine | Not started | R-only and Currency P/L modes plus all derived metrics pass reference test vectors |
 | 08 | Dashboard and analytics | Not started | All workbook dashboard sections, filters, and intentional filter exceptions match source |
@@ -289,7 +289,7 @@ The owner clarified that **Windows 10 is the primary development and release tar
 - [x] Verify baseline seed, exact PB01 selected/unselected Concept flags, idempotence, preservation of user edits, and absence of Trade tables/records in CI run [45587377125](https://github.com/Izakami0x/izakami-journal/actions/runs/45587377125).
 - [x] Implement Concept/Playbook create/edit APIs and validation; backend regressions cover UUID identity, field validation, updates, and relationship persistence.
 - [x] Implement D-026 Concept/Playbook archive/restore API and catalog behavior; regressions verify stable identities and retained Playbook–Concept relationships. Trade-reference selection and historical indicators remain pending with the Trade workflow.
-- [x] Build the initial production Concept and Playbook management UI; final visual/accessibility sign-off remains open.
+- [x] Build the production Concept and Playbook management UI and complete the scoped responsive/visual review, semantic/accessibility source review, automated keyboard coverage, and owner-run manual keyboard review. See `docs/PHASE_05_EXIT_AUDIT.md`.
 - [x] Implement and locally verify the Phase 05 active-only Trade reference options and historical stable-ID resolver API foundation. Trade CRUD/UI is Phase 06; calculation outputs are Phase 07; Dashboard/analytics is Phase 08; import/export/Merge remains in its dedicated recovery/portability workstream. The broad D-025 end-to-end requirement remains open across those dependent surfaces.
 - [x] Add API, persistence, archive, large-collection, and component/browser regression coverage for the implemented catalog scope; full Trade browser workflows remain pending.
 
@@ -316,7 +316,7 @@ Phase 05 remains open. Do not begin treating the owner smoke confirmation as clo
 - [x] Extend focus contrast coverage to the actual light/dark sidebar, hover, and active backgrounds; correct low-contrast sidebar/footer utility text; verified in CI run [45734611951](https://github.com/Izakami0x/izakami-journal/actions/runs/45734611951).
 - [x] Keep both tabpanel targets mounted, hide the inactive panel natively, and test both tab-to-panel associations; verified in CI run [45613119020](https://github.com/Izakami0x/izakami-journal/actions/runs/45613119020).
 - [x] Restore focus to the originating Edit action when cancelling Concept and Playbook edits; Vitest regression verified in CI run [45743705271](https://github.com/Izakami0x/izakami-journal/actions/runs/45743705271).
-- [ ] Complete any remaining core-workflow keyboard checks; screen-reader testing is optional and non-gating. Responsive catalog review across desktop/narrow widths and both themes is recorded in the later 2026-11-26 verification entry.
+- [x] Complete the remaining core-workflow keyboard checks through the owner-run Windows 10 manual review recorded in `TEST_RESULTS.md`; screen-reader testing is optional and non-gating.
 
 The earlier keyboard tab-navigation implementation and the current text/focus/control-boundary contrast, tab-panel relationship, and active-panel query refinements are CI-verified at commit `550fde1c9cd15155f9047970b8b098d0cdaa35c8` (run `45613119020`, all four jobs successful). Remaining keyboard, screen-reader, and responsive visual checks are still required; this does not constitute full accessibility sign-off or close the Phase 05 acceptance gate.
 
@@ -407,3 +407,10 @@ GitHub Actions CI is paused by owner direction. Do not trigger CI or modify work
 - [ ] Run Playwright/browser E2E locally if/when the Phase 05 acceptance plan requires it; no browser E2E result is claimed by this verification entry.
 
 These are owner-run local checks, not GitHub Actions CI. CI remains paused by owner direction. The manual keyboard review is recorded complete; the Phase 05 exit decision still requires a formal criteria/evidence audit. Downstream Trade, calculation, Dashboard, and import/export behavior remains outside the catalog regression scope.
+
+
+### Phase 05 exit decision — 2026-11-26
+
+**PASS — Phase 05 is complete.** The formal evidence review is in `docs/PHASE_05_EXIT_AUDIT.md`. Catalog creation/editing, immutable IDs, archive/restore, unbounded Concept/Playbook collections, active-only options, historical stable-ID reference resolution, large-collection regressions, representative read profiling, scoped UI review, and keyboard fundamentals are evidenced under the owner-approved local-first verification policy.
+
+The broad D-025 end-to-end requirement remains open. Trade CRUD/UI and historical indicators are Phase 06; production calculations and dynamic performance outputs are Phase 07; Dashboard/analytics rendering is Phase 08; backup/import/export/Merge remain in the dedicated recovery/portability workstream. These downstream items are not Phase 05 blockers and must not be described as implemented.
