@@ -12,6 +12,7 @@ type Trade = {
   draft: { is_incomplete: boolean; missing_required_fields: string[] };
 };
 type Options = { concepts: CatalogReference[]; playbooks: CatalogReference[] };
+type JournalSettings = { mistake_tags: string[] };
 type TradeDraft = {
   trade_date: string; entry_time: string; symbol: string; direction: string; playbook_id: string;
   phase: string; status: string; entry_price: string; initial_stop: string; exit_price: string;
@@ -81,6 +82,7 @@ function inputPayload(draft: TradeDraft) {
 export default function TradePage() {
   const [trades, setTrades] = useState<Trade[]>([]);
   const [options, setOptions] = useState<Options>({ concepts: [], playbooks: [] });
+  const [mistakeTags, setMistakeTags] = useState<string[]>([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
@@ -91,12 +93,14 @@ export default function TradePage() {
   const symbolRef = useRef<HTMLInputElement>(null);
 
   async function loadData() {
-    const [nextTrades, nextOptions] = await Promise.all([
+    const [nextTrades, nextOptions, settings] = await Promise.all([
       requestJson<Trade[]>("/api/trades"),
       requestJson<Options>("/api/trade-options"),
+      requestJson<JournalSettings>("/api/settings"),
     ]);
     setTrades(nextTrades);
     setOptions(nextOptions);
+    setMistakeTags(settings.mistake_tags);
   }
 
   useEffect(() => {
@@ -104,10 +108,12 @@ export default function TradePage() {
     Promise.all([
       requestJson<Trade[]>("/api/trades"),
       requestJson<Options>("/api/trade-options"),
-    ]).then(([nextTrades, nextOptions]) => {
+      requestJson<JournalSettings>("/api/settings"),
+    ]).then(([nextTrades, nextOptions, settings]) => {
       if (!active) return;
       setTrades(nextTrades);
       setOptions(nextOptions);
+      setMistakeTags(settings.mistake_tags);
     }).catch((reason: unknown) => {
       if (active) setError(reason instanceof Error ? reason.message : "Journal could not be loaded.");
     }).finally(() => { if (active) setLoading(false); });
@@ -221,7 +227,7 @@ export default function TradePage() {
                   <input inputMode="decimal" type="text" value={draft[key]} onChange={(e) => update(key, e.target.value)} />
                 </label>
               ))}
-              <label className="trade-field"><span>Mistake tag</span><input value={draft.mistake_tag} onChange={(e) => update("mistake_tag", e.target.value)} /></label>
+              <label className="trade-field"><span>Mistake tag</span><select value={draft.mistake_tag} onChange={(e) => update("mistake_tag", e.target.value)}><option value="">Not set</option>{mistakeTags.map((tag) => <option key={tag} value={tag}>{tag}</option>)}</select></label>
             </div>
 
             <fieldset className="trade-concepts">
