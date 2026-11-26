@@ -62,8 +62,8 @@ This decision settles the product rule only. Phase 07 implementation and regress
 
 ### Phase 05 — close catalog/reference foundations
 
-- [x] Run the Trade reference API regression suite locally on the owner's Windows 10 machine (5/5 passed; exact local checkout SHA not supplied). CI is paused by owner direction and is not a current gate.
-- [ ] Complete remaining Phase 05 catalog acceptance and representative-volume performance checks without treating manual API evidence as CI.
+- [x] Run the targeted Trade-reference regression suite locally on Windows 10 (5/5 passed), then run the full backend suite and Ruff on commit `12886327eecb4af519b89a5c71317cb36467f28f` (44 passed, 1 expected Windows skip; Ruff passed). CI is paused by owner direction and is not a current gate.
+- [ ] Complete the remaining Phase 05 manual keyboard review for uncovered catalog paths that materially affect owner workflows. The responsive visual review and synthetic representative-volume benchmark are recorded as complete; benchmark measurements are diagnostic, not a latency pass/fail threshold.
 - [ ] Keep historical Trade UI indicators and Trade selection integration marked pending until their owning Trade workflow exists; do not claim these are delivered by the resolver alone.
 
 ### Phase 06 — Trade persistence and workflow
@@ -88,6 +88,9 @@ Do not mark a row complete because a schema or endpoint exists. Require the owni
 
 GitHub Actions CI is paused by owner direction. CI is not a current delivery gate unless the owner explicitly resumes it. Prefer local automated checks on Windows 10 and documented manual checks where appropriate. Local/manual evidence must never be labeled CI and does not prove hosted-runner or cross-platform behavior.
 
-- Trade-reference regression suite: owner-run on Windows 10 with `python -m pytest backend/tests/test_trade_references.py -v`; **5/5 passed in 2.12s** (Python 3.15.2, pytest 8.3.5). Exact local checkout SHA was not supplied.
+- Targeted Trade-reference regression suite: owner-run on Windows 10; **5/5 passed in 2.12s** (Python 3.15.2, pytest 8.3.5). This earlier run's exact checkout SHA was not supplied.
+- Full backend suite: owner-run on Windows 10, commit `12886327eecb4af519b89a5c71317cb36467f28f`; **44 passed, 1 skipped** in 8.09s. The skip is the expected POSIX-only permission test.
+- Backend Ruff: owner-run on the same checkout; **All checks passed** (Ruff version not supplied).
 - Existing manual evidence remains separate: 6/6 API script cases and owner-reported 10/10 isolated archive lifecycle checks.
+- Both latest commands emitted the unrelated stale editable-install `.pth` warning for the missing `izakami_trade_manager` source path; both completed successfully. This warning is not a Journal test/lint failure.
 - The earlier GitHub Actions billing-block runs remain historical evidence only; do not rerun under the current owner policy.
