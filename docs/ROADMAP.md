@@ -96,7 +96,7 @@ Do not start a later phase while a dependency in an earlier phase is unresolved.
 - [x] Add a keyboard skip-to-main-content link before repeated navigation and browser coverage for focus transfer; verified in CI runs [45735509282](https://github.com/Izakami0x/izakami-journal/actions/runs/45735509282) and [45735789246](https://github.com/Izakami0x/izakami-journal/actions/runs/45735789246).
 - [x] Add an explicit theme-aware keyboard focus indicator to Playbook Concept checkboxes with stylesheet and Playwright coverage; verified in CI run [45737880070](https://github.com/Izakami0x/izakami-journal/actions/runs/45737880070).
 - [x] Align the narrow catalog's visual stack with its editor-first DOM/keyboard focus order and verify the 390px sequence; verified in CI run [45738525956](https://github.com/Izakami0x/izakami-journal/actions/runs/45738525956).
-- [x] Move focus into the relevant Concept/Playbook editor after an Edit action, with component and browser regression coverage (CI pending).
+- [x] Move focus into the relevant Concept/Playbook editor after an Edit action, with component and browser regression coverage; verified in CI run [45739151754](https://github.com/Izakami0x/izakami-journal/actions/runs/45739151754).
 - [ ] Review running production screens at desktop and narrow widths, verify both themes and keyboard/screen-reader behavior, and complete final responsive/accessibility sign-off. Initial CI interaction coverage is not final visual sign-off.
 
 
