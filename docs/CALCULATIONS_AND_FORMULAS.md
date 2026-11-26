@@ -279,3 +279,12 @@ All metrics use the same full combined Dashboard filter population and Phase 06 
 ## 21. Dashboard risk/reward and target-test API — owner verification — 2026-11-27
 
 The pure risk/reward aggregation, recorded MAE/MFE denominators, winner capture, excursion-threshold ratios, and five workbook-default MFE target rows are integrated into `GET /api/dashboard/aggregates`. The owner reports the full backend pytest suite passed on Windows 10 at exact `phase-07` HEAD `8139f8910213358dbb12afb3ae4a9fdb83b2a326`: **159 passed, 1 skipped, 0 failed**. The expected skip is the POSIX-only permission test at `backend/tests/test_database_paths.py:72`. The corrected fixed-point Decimal expectancy representation is covered by the passing suite. This is local owner-run verification, not CI; GitHub Actions remains paused. Ruff was not reported for this checkpoint. See `TEST_RESULTS.md`.
+
+
+## 22. Dashboard execution and behaviour metrics — authored 2026-11-27
+
+The new pure `calculate_execution_behavior` function accepts an already-filtered, all-statistics-eligible population in persisted Trade sequence order. It computes execution KPIs, daily/weekly activity, streaks, plan-followed comparison, adherence bands, and mistake-tag performance.
+
+Daily P/L is grouped by ISO trade date; weekly counts use Monday-based week starts. Day win rate is positive-net-P/L days divided by days traded. Daily/weekly over-limit counts use current `SettingsProfile.max_trades_day` and `max_trades_week`. Consecutive win/loss streaks are evaluated in persisted sequence order; break-even resets the streak. Adherence bands use the workbook thresholds: >=0.9999, [0.75,0.9999), [0.5,0.75), and [0,0.5). Plan-followed comparison excludes records with unavailable plan-followed state; adherence bands exclude unavailable adherence. Per-tag rows use the configured Settings mistake-tag list and exclude reserved `None`.
+
+The API passes only Trades already included by the same combined Dashboard filters and Phase 06 all-statistics eligibility used by core metrics. Decimal performance values are serialized as strings; undefined values remain null. Implementation and regression tests are authored; owner-run verification is pending.
