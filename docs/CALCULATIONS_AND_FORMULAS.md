@@ -211,3 +211,20 @@ The pure calculation domain now exposes `calculate_equity_curve`. It consumes ne
 ## Phase 07 ordered equity/drawdown/streak — owner verification — 2026-11-27
 
 The owner reports that the requested Windows 10 PowerShell verification passed at exact `phase-07` HEAD `0dfe26cc1c78be3d5585e3761edc2ffa67cbf1c6`: `python -m ruff check backend`, `python -m pytest backend/tests/test_calculations.py -v`, and `python -m pytest backend/tests -v`. The full backend suite reported one expected skip at `backend/tests/test_database_paths.py:72` because that test covers POSIX-only permission semantics; this is expected on Windows and is not a failure. This verifies the ordered equity, running peak, drawdown/drawdown percentage, filtered-row carry-forward, and signed win/loss/break-even streak behavior covered by V-AG-01/V-AG-02 and the added input-validation tests. Exact pass counts and Python/Ruff/pytest versions were not supplied. This is owner-reported local verification, not GitHub Actions CI; CI remains paused and was not triggered. Phase 07 remains in progress; broader aggregate metrics, Dashboard analytics/rendering, backup/import/export, and release packaging remain outstanding.
+
+
+## 17. Phase 07 core aggregate calculation layer — authored 2026-11-27
+
+The pure Decimal domain now includes `calculate_trade_aggregates` for an already-eligible, fully filtered Trade population supplied in persisted Trade Log order. The caller remains responsible for applying the full Dashboard filter and Phase 06 statistical eligibility; the aggregate function does not filter or sort records.
+
+The result includes:
+- Trade count, wins, losses, and breakeven; win rate uses all included Trades as the denominator, so breakeven is not a win.
+- Gross profit as the sum of positive net P/L, gross loss as the absolute sum of negative net P/L, net P/L, average net P/L, and average R (expectancy in R).
+- Profit factor as a Decimal when gross loss is positive; the workbook text state `no losses` when gross profit is positive and gross loss is zero; an en dash when both gross profit and gross loss are zero.
+- Days traded and daily win rate, based on each day's combined net P/L; a day is winning only when its daily total is positive.
+- Return on starting balance, current equity/peak/drawdown, maximum drawdown amount/percentage, and recovery factor.
+- Empty populations return zero totals and null rates/averages. Recovery factor is null when maximum drawdown is zero because the denominator is undefined.
+
+All financial arithmetic remains Decimal and unrounded. Trade dates must be canonical date-only ISO strings; net P/L and R inputs must be finite Decimal values. Input order is preserved for equity and streak derivation. The function is pure domain logic and is not yet integrated into Trade API aggregation or Dashboard rendering.
+
+**Status:** implementation and reference-vector regression tests authored; owner-run Ruff/pytest verification pending. See `CALCULATION_REFERENCE_VECTORS.md` and `TEST_RESULTS.md`.
