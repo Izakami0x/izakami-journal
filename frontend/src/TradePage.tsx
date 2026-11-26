@@ -91,6 +91,10 @@ export default function TradePage() {
   const [editingId, setEditingId] = useState<string | null>(null);
   const [draft, setDraft] = useState<TradeDraft>(blankDraft);
   const symbolRef = useRef<HTMLInputElement>(null);
+  const searchRef = useRef<HTMLInputElement>(null);
+  const newTradeButtonRef = useRef<HTMLButtonElement>(null);
+  const editTriggerRef = useRef<HTMLButtonElement | null>(null);
+  const restoreFocusRef = useRef(false);
 
   async function loadData() {
     const [nextTrades, nextOptions, settings] = await Promise.all([
@@ -121,7 +125,16 @@ export default function TradePage() {
   }, []);
 
   useEffect(() => {
-    if (editingId !== null) symbolRef.current?.focus();
+    if (editingId !== null) {
+      symbolRef.current?.focus();
+      return;
+    }
+    if (restoreFocusRef.current) {
+      restoreFocusRef.current = false;
+      const trigger = editTriggerRef.current;
+      if (trigger?.isConnected) trigger.focus();
+      else searchRef.current?.focus();
+    }
   }, [editingId]);
 
   const filteredTrades = useMemo(() => {
@@ -134,13 +147,16 @@ export default function TradePage() {
   }, [search, trades]);
 
   function startNew() {
+    editTriggerRef.current = newTradeButtonRef.current;
     setEditingId("new"); setDraft({ ...blankDraft, evidence_links: {} });
     setError(""); setNotice("");
   }
-  function editTrade(trade: Trade) {
+  function editTrade(trade: Trade, trigger: HTMLButtonElement) {
+    editTriggerRef.current = trigger;
     setEditingId(trade.id); setDraft(toDraft(trade)); setError(""); setNotice("");
   }
   function cancelEdit() {
+    restoreFocusRef.current = true;
     setEditingId(null); setDraft(blankDraft); setError("");
   }
   function update<K extends keyof TradeDraft>(key: K, value: TradeDraft[K]) {
@@ -188,7 +204,7 @@ export default function TradePage() {
           <span className="trade-eyebrow">RECORDS / CONTEXT / EXECUTION</span>
           <p>Record each setup and preserve incomplete entries as drafts. Statistical eligibility is evaluated separately.</p>
         </div>
-        <button className="trade-primary" type="button" onClick={startNew} disabled={saving}>NEW TRADE</button>
+        <button ref={newTradeButtonRef} className="trade-primary" type="button" onClick={startNew} disabled={saving}>NEW TRADE</button>
       </div>
 
       {error && <div className="trade-feedback trade-feedback-error" role="alert">{error}</div>}
@@ -268,7 +284,7 @@ export default function TradePage() {
         <div className="trade-list-heading">
           <div><span>JOURNAL / STABLE SEQUENCE</span><h2 id="trade-list-title">Trade records</h2></div>
           <label className="trade-search"><span className="sr-only">Search trades</span>
-            <input aria-label="Search trades" placeholder="Search journal…" value={search} onChange={(e) => setSearch(e.target.value)} />
+            <input ref={searchRef} aria-label="Search trades" placeholder="Search journal…" value={search} onChange={(e) => setSearch(e.target.value)} />
           </label>
         </div>
         {loading ? <p className="trade-state">Loading journal…</p> : trades.length === 0 ? (
@@ -284,7 +300,7 @@ export default function TradePage() {
               <td><div className="trade-concept-chips">{trade.concepts.map((concept) => <span className={concept.is_archived ? "trade-concept-chip archived" : "trade-concept-chip"} key={concept.id}>{concept.name}{concept.is_archived ? " · ARCHIVED" : ""}</span>)}</div></td>
               <td>{trade.status === "MISSED" ? "Missed" : "Taken"}</td>
               <td>{trade.draft.is_incomplete ? <span className="trade-draft-label">DRAFT · INCOMPLETE</span> : <span className="trade-complete-label">CORE FIELDS PRESENT</span>}</td>
-              <td><button className="trade-row-action" type="button" onClick={() => editTrade(trade)} aria-label={`Edit Trade #${trade.sequence}`}>EDIT</button></td>
+              <td><button className="trade-row-action" type="button" onClick={(event) => editTrade(trade, event.currentTarget)} aria-label={`Edit Trade #${trade.sequence}`}>EDIT</button></td>
             </tr>)}</tbody>
           </table></div>
         )}
