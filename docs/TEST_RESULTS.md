@@ -1679,3 +1679,14 @@ python -m pytest backend/tests -v
 **Combined result:** Ruff PASS; pytest **161 passed, 1 skipped, 0 failed**. The expected skip is `backend/tests/test_database_paths.py:72` — POSIX permission semantics only; expected on Windows. This supersedes the earlier record that did not mark Ruff passed. The stale editable-install `.pth` warning referenced a missing legacy source path and did not block either command.
 
 The local `backend/app/trades.py` change was only the import-order correction and matched the already-correct remote file. The owner discarded that duplicate diff, pulled with `git pull --ff-only origin phase-07`, and confirmed a clean working tree at documentation branch HEAD `f8f13161d785aba9cd9e01d9de4d0bfe563abdca`. Verification remains tied to code HEAD `4acd65c3...`; tests were not rerun at the later documentation HEAD. This is local owner-run evidence, not CI. GitHub Actions remains paused and was not triggered.
+
+
+## 2026-11-27 — Date-range-only Dashboard comparisons — tests authored, not run
+
+**Branch:** `phase-07`  
+**Implementation:** `calculate_dashboard_date_comparisons` and `metrics.date_range_comparisons` in `GET /api/dashboard/aggregates`  
+**Status:** authored; owner-run verification pending.
+
+Added pure calculation coverage for Playbook verdict/sample behavior, profit-factor special states, average adherence with missing values, archived/empty Playbooks, Phase and Status grouping, low-sample flags, validation, and warning-only missing Phase. Added API coverage proving the Playbook/Phase/Status filters do not leak into the date-range-only tables, inclusive date limits apply, archived Playbooks remain represented, invalid Trades are excluded, and missing Phase remains in the other applicable populations.
+
+No Ruff or pytest result is claimed for this implementation yet. GitHub Actions remains paused and was not triggered. The owner must run backend Ruff, the focused calculation and Trade API tests, and the full backend suite on Windows 10 and supply the exact tested HEAD.
