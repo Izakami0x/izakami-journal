@@ -792,7 +792,7 @@ Verified in source:
 **Known limitation:** this is a source-level review plus automated DOM/accessibility-semantic assertions. It does not prove how NVDA announces the controls, state changes, or tab transitions on the owner's Windows 10 setup. API validation errors are currently summarized in a global alert rather than associated with individual fields; field-specific error association remains an accessibility gap to assess against actual validation behavior. Manual NVDA testing and manual keyboard review of uncovered paths remain open. Phase 05 remains open.
 
 
-## 57. Owner-approved accessibility and verification priority adjustment — 2026-11-26
+## 57. Owner-approved accessibility and verification priority adjustment (D-032) — 2026-11-26
 
 The owner clarified that Izakami Journal is primarily a personal-use application, not a product being prepared for sale or formal accessibility certification. This instruction supersedes earlier Phase 05 notes that treated manual NVDA/screen-reader testing as a required exit gate.
 
