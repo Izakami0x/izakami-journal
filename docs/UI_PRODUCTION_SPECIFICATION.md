@@ -227,4 +227,4 @@ CI run [45737880070](https://github.com/Izakami0x/izakami-journal/actions/runs/4
 
 At narrow widths, the Concept and Playbook editor remains before its library in both DOM order and visual stacking order. Do not reverse the visual order with CSS alone: keyboard focus must not jump to controls positioned below the currently visible library. The 390px Playwright test checks that the editor appears before the library and that Tab from the selected Concept tab reaches the first editor field.
 
-CI validation is pending. This targeted regression does not replace final responsive visual review or screen-reader testing.
+CI run [45738525956](https://github.com/Izakami0x/izakami-journal/actions/runs/45738525956) passed all four jobs, including the 390px visual-order and keyboard focus-sequence assertions. This targeted regression does not replace final responsive visual review or screen-reader testing.
