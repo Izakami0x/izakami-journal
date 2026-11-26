@@ -8,9 +8,9 @@ from decimal import Decimal
 from urllib.parse import urlsplit
 from uuid import uuid4
 
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 from sqlalchemy import delete, func, select
 from sqlalchemy.orm import Session
-from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from .calculations import (
     TradeCalculationInput,
