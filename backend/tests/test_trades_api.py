@@ -739,6 +739,10 @@ def test_dashboard_aggregates_include_only_eligible_trades_in_journal_order(clie
         response.status_code == 201
         for response in (win, loss, breakeven, invalid)
     )
+    assert win.json()["statistical_eligibility"] == {
+        "all_statistics": True,
+        "time_of_day": False,
+    }
 
     response = client.get("/api/dashboard/aggregates")
     assert response.status_code == 200, response.text
