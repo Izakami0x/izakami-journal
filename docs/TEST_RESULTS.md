@@ -856,3 +856,20 @@ All four jobs (frontend, backend, backend-windows, and backend-arch-container) c
 | Duplicate Concept IDs are rejected | PASS |
 
 **Observed result:** pytest collected 5 tests; **5 passed in 2.12s**. This is owner-run local automated test evidence, not CI. It supplements the separately recorded 6/6 API-script and 10/10 isolated archive-lifecycle manual results. It does not verify the full backend suite, lint, frontend, browser workflows, or hosted runners.
+
+
+## 2026-11-26 — Full backend suite and Ruff on Windows 10
+
+**Environment:** Owner's native Windows 10 development machine; Python 3.15.2; pytest 8.3.5. Ruff version was not included in the supplied output.  
+**Tested checkout:** `sakai-rihito`, commit `12886327eecb4af519b89a5c71317cb36467f28f` (the owner confirmed this HEAD immediately before running these checks).
+
+| Check | Command | Result |
+|---|---|---|
+| Full backend test suite | `python -m pytest backend/tests -v` | **44 passed, 1 skipped** in 8.09s |
+| Backend lint | `python -m ruff check backend` | **PASS** — “All checks passed!” |
+
+The single skipped test is `backend/tests/test_database_paths.py:72`, which checks POSIX-only permission semantics and is expected to skip on Windows. All collected backend tests otherwise passed, including catalog, catalog management, data-directory selection, health, Settings, Trade-reference, and Trade-schema coverage.
+
+**Environment warning:** Both commands emitted a Python editable-install `.pth` warning because an unrelated `izakami_trade_manager` installation points to the missing path `E:\\Downloads\\izakami_trade_manager_full_mvp\\izakami_trade_manager\\src`. The commands completed successfully; this warning is not a Journal test or lint failure. The unrelated installation was not modified.
+
+**Evidence boundary:** This is owner-run local verification, not GitHub Actions CI. It verifies the backend suite and Ruff on the stated Windows 10 checkout only. Frontend lint/type-check/unit tests/build, browser workflows, packaged-runtime checks, hosted runners, and cross-platform behavior were not exercised by these commands. No CI was triggered.
