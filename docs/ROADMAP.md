@@ -578,3 +578,7 @@ The first persisted-Trade orchestration slice is authored: Phase 06 exclusions n
 ## 2026-11-27 — Ruff import-section correction
 
 Ruff's `python -m ruff check backend/app/trades.py --select I --diff` output identified one remaining `I001` issue: an unnecessary blank line separated the `.calculations` and `.models` imports, which belong to the same relative-import section. Removed only that blank line in `backend/app/trades.py` on `phase-07` (commit `8f9da9c981425c5c78ac418bbb4a4d4b346255a3`). This is formatting-only; no runtime behavior changed. The owner has not yet rerun Ruff or pytest against this commit. The editable-install `.pth` warning remains a separate environment warning. GitHub Actions remains paused and was not triggered.
+
+#### Phase 07 persisted-Trade orchestration verification — 2026-11-27
+
+The persisted-Trade calculation orchestration slice is owner-verified locally on Windows 10 at exact `phase-07` HEAD `33ebe7943c62fd707a50a840e21b90817d6672ba`: backend Ruff, focused Trade API tests, and the full backend suite passed. The full suite had one expected skip at `backend/tests/test_database_paths.py:72` (POSIX permission semantics only). This is local owner-reported evidence, not CI; GitHub Actions remains paused. This closes the verification gate for this orchestration slice only. Remaining Phase 07 work includes excursion/target metrics, Playbook adherence/D-033, ordered aggregates, and related calculation vectors. Dashboard rendering remains Phase 08.
