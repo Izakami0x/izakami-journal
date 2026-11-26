@@ -39,14 +39,17 @@ test("keyboard users can skip repeated navigation and focus main content", async
   await expect(page.locator("#main-content")).toBeFocused();
 });
 
-test("changing primary areas moves focus to the new page heading", async ({ page }) => {
+test("changing primary areas moves visible keyboard focus to the new page heading", async ({ page }) => {
   await page.goto("/");
   const settingsNavigation = page.getByRole("button", { name: "Settings" });
-  await settingsNavigation.click();
+  await settingsNavigation.focus();
+  await page.keyboard.press("Enter");
 
   const pageHeading = page.getByRole("heading", { name: "Settings", exact: true });
   await expect(pageHeading).toBeFocused();
   await expect(settingsNavigation).toHaveAttribute("aria-current", "page");
+  await expect(pageHeading).toHaveCSS("outline-width", "2px");
+  await expect(pageHeading).toHaveCSS("outline-style", "solid");
 });
 
 test("keyboard users can see focus on Playbook Concept checkboxes", async ({ page }) => {
