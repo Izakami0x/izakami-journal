@@ -1484,3 +1484,11 @@ Recorded as approved decision D-033 in `docs/DECISIONS.md` and updated the Trade
 - Added a frontend regression using all 16 baseline Concepts plus 150 user-created Concepts (166 total); it selects the final user-created Concept in the Playbook editor and checks the submitted selection.
 - These are test-only changes on `sakai-rihito`; production behavior was not changed.
 - **Verification pending:** neither new test has been run locally yet. The roadmap and test results record the exact targeted verification as pending. No CI was triggered; GitHub Actions remains paused.
+
+
+
+## 2026-11-26 — Concept-selection regression assertion correction
+
+- Owner-run backend regression exposed an order-sensitive assertion: the endpoint returns selected Concept IDs ordered by ID, not by PATCH request order.
+- The API contract does not promise request-order preservation. Updated the test to compare the selected-ID membership as a set after PATCH and after a fresh GET.
+- No production code changed. Corrected test remains unverified pending the owner's rerun; see `docs/TEST_RESULTS.md`.
