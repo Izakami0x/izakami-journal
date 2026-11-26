@@ -352,7 +352,7 @@ Phase 05 remains open. The next substantive gate is active-versus-historical Con
 - [x] Return current labels/roles/order and explicit archived indicators without changing identity.
 - [x] Reject unknown IDs and duplicate Concept references.
 - [x] Add API regressions for selection filtering, rename, reorder, archive, restore, and invalid references.
-- [ ] Complete CI verification and record the exact tested commit/run in `TEST_RESULTS.md`.
+- [x] Run the Trade-reference regression suite locally on Windows 10 (5/5 passed; exact local checkout SHA not supplied). GitHub Actions CI is paused by owner direction and is not a current gate.
 - [ ] Implement Trade record create/read/update operations and the Trade UI in Phase 06; do not infer workbook validation from this reference API.
 
 
@@ -364,7 +364,7 @@ See [Trade Reference Acceptance Matrix](TRADE_REFERENCE_ACCEPTANCE_MATRIX.md) fo
 - [x] Trace existing owner-run manual evidence (6/6 API checks; 10/10 isolated archive lifecycle checks) without treating it as CI.
 - [x] Record that future Trade writes must independently enforce active-only references and that historical reads must resolve persisted IDs and display archive state.
 - [x] Record workbook behavior allowing extra Concept tags outside the selected Playbook relationship.
-- [ ] Obtain a green CI run for the Trade reference API slice once GitHub Actions billing is restored. Latest branch-head attempt: run [45792271214](https://github.com/Izakami0x/izakami-journal/actions/runs/45792271214) on `832cf8c0bfab9bf81a0ecc8bbf8f5d1c1036ff24`; all four jobs failed before runner assignment (`runner_id: 0`, no steps executed), so no code tests ran. Do not rerun until the owner confirms billing is restored.
+- [x] Replace the CI-only check with local Windows 10 verification under the owner-approved policy: `backend/tests/test_trade_references.py` — 5/5 passed (exact local checkout SHA not supplied). Historical billing-block run [45792271214](https://github.com/Izakami0x/izakami-journal/actions/runs/45792271214) remains recorded as a run where no test commands executed; do not rerun CI unless the owner explicitly resumes it.
 - [ ] Implement and test Trade write-boundary validation, persisted-reference historical reads, and archived indicators in Phase 06.
 - [x] Resolve the archived-Concept/new-Trade adherence-denominator edge case with the owner (D-033); implement and test the approved exclusion rule in Phase 07.
 - [ ] Execute workbook-derived adherence and archived-reference cases against the production calculation engine in Phase 07.
@@ -383,3 +383,8 @@ This documentation pass does not close Phase 05, satisfy the CI gate, or authori
 - [ ] If optimization is justified later, add a reproducing regression test and verify it when GitHub Actions billing is restored.
 
 The owner-run benchmark completed on Windows 10. The largest synthetic dataset (500 Concepts / 250 Playbooks) measured 84.180 ms median and 114.197 ms p95 for Playbook reads; this is a diagnostic baseline, not a pass/fail result. It measures backend read/materialization only; frontend rendering and HTTP overhead are outside its scope.
+
+
+### Owner-approved local-first verification policy — 2026-11-26
+
+GitHub Actions CI is paused by owner direction. Do not trigger CI or modify workflow files to bypass billing. Replace CI-only verification steps with equivalent local automated checks on the owner's Windows 10 machine where practical, or documented manual checks where automation is not practical. Record local/manual evidence separately; do not claim it proves hosted-runner or cross-platform behavior. The Trade-reference regression suite was run locally by the owner: 5/5 passed (Python 3.15.2, pytest 8.3.5); exact local checkout SHA was not supplied. This does not by itself close Phase 05.
