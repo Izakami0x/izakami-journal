@@ -487,4 +487,15 @@ The above are owner-reported local checks, not CI. Exact transcripts, counts, ru
 - [x] Reopen the original workbook read-only and transcribe both strict direction-aware comparisons from Trade Log column AN into `WORKBOOK_FORMULA_AUDIT.md`.
 - [x] Implement independent MAE and MFE warning diagnostics in the Phase 06 API; equality at the relevant Entry/Exit boundary is accepted.
 - [x] Add positive/negative backend regression cases for Long and Short directions and exact boundary equality.
-- [ ] Run owner-local backend tests and Ruff, then focused/full frontend checks and build if source changes require them. Do not close Phase 06 before verification and final exit reconciliation.
+- [x] Owner reports backend Ruff, the Trade API regression module, and the full backend test suite passed after the MAE/MFE implementation; see the verification follow-up below. Frontend source was unchanged by that follow-up.
+
+
+#### Phase 06 MAE/MFE verification update — 2026-11-27
+
+- [x] Owner reports `python -m ruff check backend` passed after the MAE/MFE diagnostic implementation.
+- [x] Owner reports `python -m pytest backend/tests/test_trades_api.py -v` passed, including the new Long/Short inconsistency and strict-boundary cases.
+- [x] Owner reports the full `python -m pytest backend/tests -v` suite passed.
+- [x] Complete the owner-run backend verification gate for the current Phase 06 diagnostic changes.
+- [ ] Complete the final Phase 06 exit audit, reconciling every Phase 06 criterion against implementation and recorded evidence. Do not begin Phase 07 until the audit is complete and the owner authorizes the next phase.
+
+These are owner-reported local results, not CI. Full transcripts, counts, runtime versions, branch/working-tree state, and tested HEAD SHA were not supplied. This update supersedes the earlier MAE/MFE follow-up notes that said its backend verification was pending. GitHub Actions remains paused and was not triggered.
