@@ -312,3 +312,7 @@ Each script should:
 - Be documented with exact invocation instructions; actual runs must be recorded in `TEST_RESULTS.md` with date, environment, commit SHA, expected and actual outcomes, and limitations.
 
 Manual scripts are not automatically part of CI and their existence is not evidence of execution. A script's cases remain Not Run until the owner or an authorized test runner executes them. Keep automated CI results and owner-run manual results distinct.
+
+### Trade reference archive lifecycle manual script
+
+`scripts/manual/test_trade_reference_archive_lifecycle.ps1` is a mutating API test, but it must not target the owner's live journal. It launches a separate FastAPI process with a fresh temporary `IZAKAMI_JOURNAL_DATA_DIR`, validates the seeded C01/PB01 relationship, archive filtering and historical resolution for Concept and Playbook references, restores both entities, verifies the isolated baseline, stops the child process, and deletes the temporary directory. It requires the project Python dependencies and a `python` command. The script's existence is not execution evidence; record the owner's actual run and output in `TEST_RESULTS.md`.
