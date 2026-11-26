@@ -294,3 +294,19 @@ Added nullable `concept.archived_at` through Alembic migration `0005_concept_arc
 ## 2026-11-27 — Concept archive timestamp verification
 
 Owner-reported Windows 10 tests passed at `phase-07` HEAD `a98b8029f10a435cff16fd6d417273782f2313fd`, including the Concept archive lifecycle and Trade schema/migration regressions plus the full backend suite. The full suite reports one expected skip for POSIX-only permission semantics (`backend/tests/test_database_paths.py:72`). This verifies the `archived_at` API lifecycle behavior covered by those tests; it does not imply that adherence calculations or D-033 Trade classification are implemented. This is local evidence, not CI.
+
+
+## Phase 07 Trade adherence response — authored 2026-11-27
+
+Trade create/list/detail/update responses now include an `adherence` property when the Playbook reference resolves; it is `null` when no Playbook is assigned or resolved. The object contains:
+
+| Field | Type | Meaning |
+|---|---|---|
+| `rules_required` | integer | Selected Required concepts plus one when one or more active Any-of concepts exist. |
+| `rules_met` | integer | Present selected Required concepts plus one when any active Any-of concept is present. |
+| `rule_adherence` | decimal string or null | Rules met / rules required; null when there are no required rules. |
+| `veto_count` | integer | Present selected Veto concepts in the Trade's active rule set. |
+| `extra_concept_count` | integer | Present concepts not selected by the Playbook. |
+| `plan_followed` | boolean | Threshold met, no veto, and mistake tag blank or `None`. |
+
+D-033 archive interval classification uses the persisted Trade creation timestamp and Concept archive timestamp. This field is derived during serialization and is not persisted. The implementation and regression tests are authored but not owner-verified; no frontend/Dashboard presentation is claimed. GitHub Actions remains paused.
