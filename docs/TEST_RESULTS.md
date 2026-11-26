@@ -1654,3 +1654,28 @@ python -m pytest backend/tests -v
 Ruff status: the preceding `python -m ruff check backend` output identified one fixable import-order issue in `backend/app/trades.py`. A clean post-`--fix` Ruff output was not supplied, so Ruff is not marked passed. The stale editable-install `.pth` warning points to a missing legacy path under `E:\\Downloads\\...`; it is separate from the Ruff finding and did not prevent the command from running.
 
 This is local owner-run verification, not GitHub Actions CI. CI remains paused and was not triggered. The Dashboard execution/behaviour pytest gate is closed; lint confirmation remains open.
+
+
+## 2026-11-27 — Clean Ruff verification correction
+
+**Branch:** `phase-07`  
+**Exact tested code HEAD:** `4acd65c3ef5de1a3f4e402b4c59e4bd1eb698f7e`  
+**Environment:** Windows 10, PowerShell
+
+The owner supplied the clean post-fix command result:
+
+```text
+python -m ruff check backend
+All checks passed!
+```
+
+Together with the full backend suite at the same code HEAD:
+
+```text
+python -m pytest backend/tests -v
+161 passed, 1 skipped in 12.16s
+```
+
+**Combined result:** Ruff PASS; pytest **161 passed, 1 skipped, 0 failed**. The expected skip is `backend/tests/test_database_paths.py:72` — POSIX permission semantics only; expected on Windows. This supersedes the earlier record that did not mark Ruff passed. The stale editable-install `.pth` warning referenced a missing legacy source path and did not block either command.
+
+The local `backend/app/trades.py` change was only the import-order correction and matched the already-correct remote file. The owner discarded that duplicate diff, pulled with `git pull --ff-only origin phase-07`, and confirmed a clean working tree at documentation branch HEAD `f8f13161d785aba9cd9e01d9de4d0bfe563abdca`. Verification remains tied to code HEAD `4acd65c3...`; tests were not rerun at the later documentation HEAD. This is local owner-run evidence, not CI. GitHub Actions remains paused and was not triggered.
