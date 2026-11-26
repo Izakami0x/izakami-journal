@@ -8,6 +8,8 @@ from decimal import Decimal
 from urllib.parse import urlsplit
 from uuid import uuid4
 
+from sqlalchemy import delete, func, select
+from sqlalchemy.orm import Session
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from .calculations import (
@@ -15,8 +17,6 @@ from .calculations import (
     calculate_trade_if_eligible,
     is_statistically_eligible,
 )
-from sqlalchemy import delete, func, select
-from sqlalchemy.orm import Session
 
 from .models import (
     Concept,
