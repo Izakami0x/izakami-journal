@@ -7,7 +7,7 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 from dataclasses import dataclass
-from datetime import UTC, date, datetime
+from datetime import UTC, date, datetime, timedelta
 from decimal import Decimal, InvalidOperation
 from typing import Literal
 
@@ -867,7 +867,7 @@ def calculate_execution_behavior(
     weekly: dict[date, list[dict]] = {}
     for row in normalized:
         daily.setdefault(row["date"], []).append(row)
-        week_start = row["date"] - __import__("datetime").timedelta(
+        week_start = row["date"] - timedelta(
             days=row["date"].weekday()
         )
         weekly.setdefault(week_start, []).append(row)
