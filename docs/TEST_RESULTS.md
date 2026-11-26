@@ -1023,3 +1023,10 @@ The second regression explicitly created a populated database at migration `0003
 The Ruff command emitted the previously observed non-fatal editable-install `.pth` warning for the missing external `izakami_trade_manager` source path. Ruff still completed successfully. The external installation/path was not modified.
 
 **Evidence boundary:** These results cover the two targeted Trade schema/migration tests and backend Ruff lint only. They do not verify the full backend suite, Trade API, Trade UI, statistical eligibility evaluator, migration downgrade behavior, or end-to-end Trade workflows. No CI was triggered; GitHub Actions remains paused by owner direction.
+
+
+## 2026-11-26 — Initial Trade CRUD API regression suite authored
+
+- Added `backend/tests/test_trades_api.py` for Trade draft creation, complete Trade creation, Decimal precision, Status/Fees defaults, partial updates, Concept-presence and evidence-link replacement, active-only write references, historical archived-reference reads, invalid input, and 404/422 behavior.
+- The test file has **NOT RUN**. It is not evidence of a passing API implementation. Run it on the owner's Windows 10 checkout after syncing `phase-06`; review failures before marking the API slice verified.
+- No CI was triggered. GitHub Actions remains paused by owner direction.
