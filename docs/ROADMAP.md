@@ -10,8 +10,8 @@
 | 03 | Application foundation | Complete | Reproducible setup, app shell, lint/type checks, test runner, CI/build baseline |
 | 04 | Settings | Complete | All workbook settings and lists configurable, persisted, validated, and tested |
 | 05 | Playbooks and concepts | Complete | Unbounded Concepts and Playbooks; stable IDs, editable roles/fields, archive lifecycle, and active-versus-historical dynamic references verified. Performance outputs are calculated and verified in Phase 07 |
-| 06 | Trade journal and validation | In progress | Trade CRUD, editor/list UI, workbook input fields, Concept marking, status semantics, exclusions, warnings, and evidence links verified |
-| 07 | Calculation engine | Not started | R-only and Currency P/L modes plus all derived metrics pass reference test vectors |
+| 06 | Trade journal and validation | In progress | Trade CRUD/UI plus workbook-derived record diagnostics: all-statistics exclusions, warning-only conditions, and analysis-specific omissions; deterministic API and field-level UI feedback verified. No trading metrics or statistical aggregates are calculated in this phase |
+| 07 | Calculation engine | Not started | Consume Phase 06 diagnostic classifications; R-only and Currency P/L modes plus all derived metrics, statistical inclusion, and adherence pass reference test vectors |
 | 08 | Dashboard and analytics | Not started | All workbook dashboard sections, filters, and intentional filter exceptions match source |
 | 09 | UI integration and refinement | Design direction approved; implementation not started | Approved visual foundation and refinements implemented, responsive, accessible, workbook-correct, and interaction-tested |
 | 10 | Full verification | Not started | Unit, integration, end-to-end, regression, edge-case, and manual test suites pass |
@@ -458,3 +458,14 @@ The API test/lint gate closure does not complete Phase 06. The initial Trade edi
 #### Phase 06 focused frontend test follow-up — 2026-11-27
 
 The first owner-run focused Vitest attempt returned **8 passed / 1 failed** because of an exact mock-argument assertion in the empty-state test. After a test-only correction, the owner reran the focused command successfully (**9/9 passed**), then reported ESLint, TypeScript type-check, the full frontend suite (**28/28 passed**), and the Vite production build all passing. This closes automated frontend verification for the initial Trade Journal UI. The supplied output omitted exact tested commit and Node version. Owner-confirmed PC desktop workflow checks are now recorded above; light-theme visual acceptance remains pending. Mobile/narrow-screen review is out of scope. Do not trigger GitHub Actions.
+
+
+### Approved Phase 06 / Phase 07 boundary — 2026-11-27
+
+The owner approved the following division:
+
+- **Phase 06 owns input validation and record diagnostics.** Persist incomplete drafts; expose workbook-derived all-statistics exclusions, warning-only conditions, and analysis-specific omissions; return all applicable diagnostics; present them at field/record level in the Journal UI. Do not calculate P/L, R, adherence, or aggregates.
+- **Phase 07 owns statistical inclusion and calculations.** Consume the Phase 06 classifications, implement the Decimal calculation engine, apply statistical population rules, and calculate Playbook performance/adherence and Dashboard-facing metrics.
+- The seven-field `draft` indicator remains a persistence/completeness convenience and is not a substitute for diagnostics or statistical eligibility.
+- The exact workbook comparison formula for MAE/MFE inconsistency is not transcribed in the current formula audit. Keep this diagnostic explicitly pending source verification; do not guess its threshold or direction test.
+- Phase 06 remains open until its diagnostic API/UI and test gates pass. Do not start Phase 07 or change branches without new explicit owner instruction.
