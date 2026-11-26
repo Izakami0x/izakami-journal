@@ -1141,3 +1141,9 @@ This successful run supersedes the earlier focused attempt that reported 8 passe
 The desktop split layout was previously reviewed from owner-supplied screenshots. The owner has explicitly scoped the interface to PC; mobile/narrow-screen compatibility is out of scope and is not a Phase 06 gate. Light-theme visual acceptance remains **NOT CONFIRMED**. No screen-reader/NVDA result was supplied.
 
 These checks close the corresponding manual desktop workflow scenarios only. They do not verify the full workbook statistical-eligibility evaluator, all workbook warning/exclusion diagnostics, production calculations, Dashboard analytics, import/export, or release packaging. GitHub Actions remains paused and was not triggered.
+
+## 2026-11-27 — Owner-confirmed light-theme acceptance
+
+The owner confirmed that the Trade Journal works in light theme. This closes the outstanding light-theme manual acceptance check. Together with the previously recorded dark-theme review and desktop workflow checks, both themes have owner-confirmed acceptance for the current Journal UI slice.
+
+No screen-reader/NVDA result was supplied. This theme confirmation does not verify workbook statistical eligibility, complete field diagnostics, calculations, Dashboard analytics, import/export, or release packaging. Mobile/narrow-screen compatibility remains out of scope by owner direction. GitHub Actions remains paused and was not triggered.
