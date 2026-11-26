@@ -851,3 +851,18 @@ This standing rule applies to future manual test areas, not only the Trade refer
 The owner reported that `scripts/manual/test_trade_reference_archive_lifecycle.ps1` completed with 10 passed and 0 failed on the native Windows 10 environment. The ten script assertions cover isolated backend startup, seeded C01/PB01 baseline and relationship, Concept archive/filter/historical resolution, Playbook archive/filter/historical resolution, restoration, and final isolated-state verification. The script uses a temporary SQLite data directory and does not touch the owner's live journal database. Only the total was provided, not the individual console output; preserve that evidence limitation in `TEST_RESULTS.md`.
 
 This completes the owner-run manual check of the current Trade-reference archive lifecycle API slice, but it does not close Phase 05 or the roadmap's CI-dependent reference API gate. GitHub Actions remains blocked by the previously confirmed billing issue. Manual execution is not CI evidence, and no Trade CRUD, Trade UI, or calculation functionality is implied by these checks.
+
+
+## 62. Trade reference acceptance matrix — 2026-11-26
+
+Added `docs/TRADE_REFERENCE_ACCEPTANCE_MATRIX.md` as the traceable acceptance boundary for the Phase 05 Trade-reference foundation and its Phase 06/07 dependencies.
+
+Important constraints:
+- The active-only `GET /api/trade-options` and historical `POST /api/trade-references/resolve` endpoints are implemented, but the latest API CI gate remains pending because of the confirmed GitHub Actions billing block. Owner-run manual evidence is recorded separately and does not replace CI.
+- The resolver is for historical display/reference integrity only. Future Trade create/update operations must independently reject archived or unknown references; never treat client filtering or the resolver as write authorization.
+- Trade Concept-presence tags are not restricted to a Playbook's selected Concept relationships. Workbook behavior permits checked Concepts outside the Playbook as extra tags. The Playbook relationship and current Concept roles determine rule/adherence semantics.
+- Historical Trade reads must resolve the IDs actually persisted on the Trade and expose archived indicators; the resolver alone does not implement historical Trade reads or UI.
+- D-026 preserves archived Concept relationships and their historical calculation participation. The behavior of an archived Concept still linked to an active Playbook when creating a **new** Trade is not fully settled for adherence-denominator purposes. Obtain explicit owner direction before implementing this calculation edge case; do not infer it.
+- The matrix distinguishes implemented API checks from future Trade workflow, UI, and Phase 07 calculation tests. Do not mark future rows complete from schema or endpoint existence alone.
+
+The matrix is planning/traceability documentation, not evidence that Trade CRUD, Trade UI, or calculation behavior has been implemented. Continue only on `sakai-rihito`; follow the README and this document, and keep roadmap/progress/test evidence synchronized.
