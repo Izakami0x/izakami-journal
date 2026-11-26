@@ -1981,7 +1981,7 @@ The owner supplied Windows 10 PowerShell output at exact authorized `phase-07` H
 
 Added pure `calculate_execution_behavior` in `backend/app/calculations.py` and integrated its output into the existing aggregate endpoint under `metrics.execution_behavior`. The API reuses the same combined filters and Phase 06 all-statistics eligibility population as the current Dashboard aggregates. It passes persisted Trade sequence order to streak calculation, groups daily activity by trade date and weekly activity by Monday week start, and reads mistake-tag labels plus daily/weekly limits from current Settings.
 
-The response includes the workbook's execution KPIs, plan-followed comparison, four adherence bands, and configured mistake-tag performance. Added pure calculation and API regression tests. **Implementation and tests are authored; owner-run Ruff/pytest verification is pending.** No test pass is claimed. The date-range-only comparison tables and per-entity breakdowns remain outstanding; Dashboard rendering remains Phase 08. GitHub Actions remains paused.
+The response includes the workbook's execution KPIs, plan-followed comparison, four adherence bands, and configured mistake-tag performance. Added pure calculation and API regression tests. **Owner verification:** full backend pytest passed at exact `phase-07` HEAD `4acd65c3ef5de1a3f4e402b4c59e4bd1eb698f7e` (161 passed, 1 expected POSIX-only skip). Ruff remains unconfirmed; clean post-fix output was not supplied. No test pass is claimed. The date-range-only comparison tables and per-entity breakdowns remain outstanding; Dashboard rendering remains Phase 08. GitHub Actions remains paused.
 
 
 ## 2026-11-27 — Phase 07 Dashboard execution and behaviour API owner verification
