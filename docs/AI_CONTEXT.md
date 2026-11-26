@@ -975,3 +975,8 @@ The first Trade workflow backend slice is authored on `phase-06`.
 - The returned `draft` object reports missing D-034 core fields only. It is not a complete statistical-eligibility evaluator and must not be treated as one.
 - API contract and Trade Reference Acceptance Matrix were updated. Automated API tests are authored in `backend/tests/test_trades_api.py`, but local execution and Ruff verification are pending.
 - Trade editor/list UI, full workbook eligibility diagnostics, calculation formulas, and dashboard aggregation remain unimplemented. Statistical calculations remain Phase 07.
+
+
+## 71. Trade API test collection correction — 2026-11-27
+
+The owner's first Windows 10 attempt to run `python -m pytest backend/tests/test_trades_api.py -v` collected zero tests because `backend/tests/test_trades_api.py` used `@pytest.fixture` without importing `pytest`. The same undefined name was reported by `python -m ruff check backend`. Added the missing import on `phase-06`. This is a test-harness correction, not evidence that the API implementation passes. The owner must rerun both commands; API behavior remains unverified until then. The reported editable-install `.pth` warning points to a missing external path and is separate from the collection error; it has not been modified. GitHub Actions remains paused and was not triggered.
