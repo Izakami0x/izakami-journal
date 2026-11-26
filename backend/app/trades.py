@@ -817,6 +817,9 @@ def read_dashboard_aggregates(
         mistake_tags=mistake_tags,
         max_trades_day=settings.max_trades_day if settings is not None else 5,
         max_trades_week=settings.max_trades_week if settings is not None else 20,
+        adherence_target=(
+            settings.rule_adherence_target if settings is not None else "0.7"
+        ),
     )
     mfe_values = [
         None if item.mfe_r is None else format(item.mfe_r, "f")
