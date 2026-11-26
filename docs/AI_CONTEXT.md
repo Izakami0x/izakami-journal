@@ -790,3 +790,15 @@ Verified in source:
 **Validation:** CI run [45749650052](https://github.com/Izakami0x/izakami-journal/actions/runs/45749650052) passed all four jobs on implementation commit f75f21b501b4c4ea1d8d016ac43b78fcb2707c71. Frontend: ESLint, TypeScript, 20 Vitest tests across 3 files, Vite production build, 10 Playwright tests, npm audit (0 vulnerabilities), and 12 screenshot artifact upload passed. Ubuntu backend: 39 passed. Arch Linux userspace-container backend: 39 passed. Windows Server backend: 38 passed, 1 POSIX-only test skipped; Windows application-data ACL check passed. Screenshot artifact ID: 15085465033 (seven-day retention).
 
 **Known limitation:** this is a source-level review plus automated DOM/accessibility-semantic assertions. It does not prove how NVDA announces the controls, state changes, or tab transitions on the owner's Windows 10 setup. API validation errors are currently summarized in a global alert rather than associated with individual fields; field-specific error association remains an accessibility gap to assess against actual validation behavior. Manual NVDA testing and manual keyboard review of uncovered paths remain open. Phase 05 remains open.
+
+
+## 57. Owner-approved accessibility and verification priority adjustment — 2026-11-26
+
+The owner clarified that Izakami Journal is primarily a personal-use application, not a product being prepared for sale or formal accessibility certification. This instruction supersedes earlier Phase 05 notes that treated manual NVDA/screen-reader testing as a required exit gate.
+
+- **Manual NVDA/screen-reader testing is optional and non-gating.** Do not schedule it as a prerequisite for Phase 05 completion or routine release verification. It may be used as a diagnostic if a concrete interaction raises a question; never claim it was run unless it was.
+- Keep practical engineering fundamentals: semantic HTML/controls, explicit labels and useful descriptions, keyboard-operable controls, visible focus, and clear status/error feedback.
+- Keep automated accessible-name, semantic-relationship, keyboard, and focus regressions where they protect existing workflows. Do not expand these into a broad compliance project without owner approval.
+- The current catalog's desktop/narrow and light/dark visual review is recorded separately; this is not a blanket sign-off for future Journal/Dashboard workspaces.
+- Prioritize owner workflows: reliable trade entry; stable Trade → Concept → Playbook references; correct workbook-derived calculations; historical retrieval/review; and data integrity/recovery. Follow the workbook and approved decisions rather than inventing convenience features.
+- Phase 05 remains open for its actual Concept/Playbook requirements, especially active-versus-historical dynamic references and dependent-view behavior. Phase 06 Trade entry and Phase 07 calculation implementation remain subsequent roadmap work.
