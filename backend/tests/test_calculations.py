@@ -302,3 +302,102 @@ def test_statistical_eligibility_rejects_malformed_diagnostics(diagnostics):
 
     with pytest.raises(ValueError):
         is_statistically_eligible(diagnostics)
+
+
+
+def test_excursion_metrics_match_literal_long_reference_vector():
+    from backend.app.calculations import calculate_excursions
+
+    result = calculate_excursions(
+        direction="LONG",
+        entry_price="100",
+        initial_stop="95",
+        mae_price="97",
+        mfe_price="112",
+        realized_r="1.97",
+    )
+
+    assert result.mae_r == Decimal("0.6")
+    assert result.mfe_r == Decimal("2.4")
+    assert result.capture_pct == Decimal("1.97") / Decimal("2.4")
+
+
+def test_excursion_metrics_match_literal_short_reference_vector():
+    from backend.app.calculations import calculate_excursions
+
+    result = calculate_excursions(
+        direction="SHORT",
+        entry_price="100",
+        initial_stop="105",
+        mae_price="103",
+        mfe_price="88",
+    )
+
+    assert result.mae_r == Decimal("0.6")
+    assert result.mfe_r == Decimal("2.4")
+    assert result.capture_pct is None
+
+
+def test_excursions_floor_at_zero_and_preserve_missing_values():
+    from backend.app.calculations import calculate_excursions
+
+    result = calculate_excursions(
+        direction="LONG",
+        entry_price="100",
+        initial_stop="95",
+        mae_price="101",
+        mfe_price="99",
+        realized_r="2",
+    )
+
+    assert result.mae_r == Decimal("0")
+    assert result.mfe_r == Decimal("0")
+    assert result.capture_pct is None
+
+    missing = calculate_excursions(
+        direction="LONG",
+        entry_price="100",
+        initial_stop="95",
+        mae_price=None,
+        mfe_price=None,
+    )
+    assert missing.mae_r is None
+    assert missing.mfe_r is None
+    assert missing.capture_pct is None
+
+
+def test_target_test_matches_literal_reference_vector():
+    from backend.app.calculations import calculate_target_test
+
+    result = calculate_target_test(["2.4", "1.2", "2.1", "0.5"], "2")
+
+    assert result is not None
+    assert result.eligible_count == 4
+    assert result.reached_count == 2
+    assert result.reach_probability == Decimal("0.5")
+    assert result.estimated_expectancy_r == Decimal("0.5")
+
+
+def test_target_test_uses_only_recorded_nonnegative_mfe_values():
+    from backend.app.calculations import calculate_target_test
+
+    result = calculate_target_test(
+        ["2", None, "0", "-0.1", "1.5"],
+        "1.5",
+    )
+
+    assert result is not None
+    assert result.eligible_count == 3
+    assert result.reached_count == 2
+    assert result.reach_probability == Decimal("2") / Decimal("3")
+    assert result.estimated_expectancy_r == Decimal("1") / Decimal("2")
+
+
+def test_target_test_returns_none_without_eligible_mfe_and_rejects_invalid_target():
+    from backend.app.calculations import calculate_target_test
+
+    assert calculate_target_test([None, "-1"], "2") is None
+    with pytest.raises(ValueError, match="greater than zero"):
+        calculate_target_test(["1"], "0")
+    with pytest.raises(ValueError, match="decimal string"):
+        calculate_target_test([1.0], "1")
