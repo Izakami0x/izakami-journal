@@ -1714,3 +1714,12 @@ git status --short --branch
 ```
 
 Record the exact HEAD and actual results; do not mark the comparison verification gate complete until all required checks pass.
+
+
+## 2026-11-27 — Backend Ruff attempt and import-order correction
+
+**Environment:** Windows 10, PowerShell; Python 3.15.2.  
+**Command:** `python -m ruff check backend`  
+**Owner-reported result:** **1 error** — `backend/app/trades.py:2:1`, Ruff rule `I001` (import block unsorted or unformatted). Ruff marked the issue fixable. The stale editable-install `.pth` warning referenced a missing legacy source directory and was separate from the lint finding.
+
+The import block was reordered in a follow-up commit on `phase-07`; no runtime logic changed. **Status: correction authored; clean Ruff verification pending.** The supplied transcript did not include `git rev-parse HEAD`, so the exact commit tested by the failing Ruff command is unknown. After pulling the latest branch, rerun Ruff, focused calculation tests, focused Trade API tests, and the full backend suite, then report the exact HEAD and results. GitHub Actions remains paused and was not triggered.
