@@ -174,3 +174,8 @@ The pure Decimal domain layer now includes:
 - Target test: eligible population is included Trades with recorded numeric MFE R ≥ 0; reached count uses inclusive MFE R ≥ target; reach probability is reached / eligible; estimated expectancy is `P × target − (1 − P) × 1R`. A target with no eligible MFE population has no result.
 
 Implementation is authored in `backend/app/calculations.py`; literal V-EX tests are authored. Owner execution remains pending. No API serialization or Dashboard integration is claimed.
+
+
+## Phase 07 excursion and target-test verification — 2026-11-27
+
+Owner-reported Windows 10 local verification passed for backend Ruff, the focused calculation test module, and the full backend suite at `phase-07` HEAD `e0d366fc9a2223649f73b6b9b0f3108956cbce10`. One expected Windows skip: `backend/tests/test_database_paths.py:72` (POSIX permission semantics only). This is not CI; GitHub Actions remains paused. See `TEST_RESULTS.md` for the evidence record. Excursion/target domain functions are verified; API integration, adherence, aggregates, and Dashboard remain pending.
