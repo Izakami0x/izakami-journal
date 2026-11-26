@@ -1203,3 +1203,8 @@ Both changes are formatting-only; no diagnostic logic changed. **Rerun status: P
 | Frontend production build (npm run build) | PASS | Owner-reported local result; build transcript and tested HEAD SHA were not supplied. |
 
 These are local owner-run results, not CI. GitHub Actions remains paused and was not triggered. The exact source-workbook MAE/MFE inconsistency formula is still unverified; its warning is not implemented. Phase 06 is not closed.
+
+
+## 2026-11-27 — MAE/MFE source-formula regression coverage authored
+
+The original workbook was reattached and inspected read-only. The exact source comparisons were verified and documented: Long MAE > MIN(Entry, Exit); Short MAE < MAX(Entry, Exit); Long MFE < MAX(Entry, Exit); Short MFE > MIN(Entry, Exit). Equality at the comparison boundary is accepted. Added backend tests for inconsistent values and boundary-equal values in both directions. **Not yet run by the owner.** Backend Ruff and test results for this follow-up are pending. The source workbook was not modified. GitHub Actions remains paused and was not triggered.
