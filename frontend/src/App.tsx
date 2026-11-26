@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import SettingsPage from "./SettingsPage";
 import PlaybooksPage from "./PlaybooksPage";
 
@@ -23,7 +23,16 @@ const descriptions: Record<AreaId, string> = {
 export default function App() {
   const [activeArea, setActiveArea] = useState<AreaId>("dashboard");
   const [darkMode, setDarkMode] = useState(false);
+  const pageTitleRef = useRef<HTMLHeadingElement>(null);
+  const previousAreaRef = useRef(activeArea);
   const active = areas.find((area) => area.id === activeArea)!;
+
+  useEffect(() => {
+    if (previousAreaRef.current !== activeArea) {
+      previousAreaRef.current = activeArea;
+      pageTitleRef.current?.focus();
+    }
+  }, [activeArea]);
 
   return (
     <div className={darkMode ? "app-shell theme-dark" : "app-shell"}>
@@ -77,7 +86,7 @@ export default function App() {
           <div className="page-kicker">TRADING PLAYBOOK / RESEARCH JOURNAL</div>
           <div className="page-heading-row">
             <div>
-              <h1 id="page-title">{active.label}</h1>
+              <h1 id="page-title" ref={pageTitleRef} tabIndex={-1}>{active.label}</h1>
               <p className="page-description">{descriptions[activeArea]}</p>
             </div>
             <div className="workspace-status">
