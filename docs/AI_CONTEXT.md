@@ -774,3 +774,19 @@ The screenshots are uploaded as a GitHub Actions artifact with a seven-day reten
 **Final validation:** CI run [45748056794](https://github.com/Izakami0x/izakami-journal/actions/runs/45748056794) passed all four jobs on commit `e8290082dd389e678b0b17a2fe2747158d3dc4a4`. Frontend: ESLint, TypeScript, 19 Vitest tests, production build, 10 Playwright tests, and npm audit (0 vulnerabilities) passed. Ubuntu backend: 39 passed. Arch Linux userspace-container backend: 39 passed. Windows Server backend: 38 passed, 1 POSIX-only test skipped; Windows application-data ACL check passed. The 12-image artifact was uploaded successfully. The initial screenshot attempt had a strict-locator failure because both hidden tab panels matched; the test was scoped to the active visible panel and the corrected branch-head run passed.
 
 This is a manual visual review of the captured Concept/Playbook screens at the two stated viewport sizes and themes. It is not a review of every future workspace, a native Windows rendering review, or a screen-reader/accessibility sign-off. Manual screen-reader testing and keyboard review of paths not covered by automation remain open. Phase 05 remains open.
+
+
+## 56. Phase 05 catalog accessibility source review — 2026-11-26
+
+A scoped source-level review inspected the Concept/Playbook React markup, workspace navigation, form controls, status/error feedback, tab semantics, focus behavior, and the existing keyboard E2E workflow.
+
+Verified in source:
+- The workspace has a skip-to-main-content link, a labeled primary navigation, a page-level heading that receives focus after workspace navigation, and a theme toggle with a state-dependent accessible name.
+- The Concept/Playbook switch uses a named tablist, two tabs with aria-selected, roving tab stops, stable aria-controls targets, and two tabpanels labeled by their corresponding tabs. The inactive panel is natively hidden.
+- Concept and Playbook editor fields are wrapped in visible labels; the Concept selection uses a fieldset and legend; list actions use item-specific accessible names.
+- Loading and successful-operation feedback use role=status; failures use role=alert.
+- The Concept Role select now references its explanatory text with aria-describedby="concept-role-meaning". A Vitest regression verifies the description and accessible names of all editor fields and catalog search controls.
+
+**Validation:** CI run [45749650052](https://github.com/Izakami0x/izakami-journal/actions/runs/45749650052) passed all four jobs on implementation commit f75f21b501b4c4ea1d8d016ac43b78fcb2707c71. Frontend: ESLint, TypeScript, 20 Vitest tests across 3 files, Vite production build, 10 Playwright tests, npm audit (0 vulnerabilities), and 12 screenshot artifact upload passed. Ubuntu backend: 39 passed. Arch Linux userspace-container backend: 39 passed. Windows Server backend: 38 passed, 1 POSIX-only test skipped; Windows application-data ACL check passed. Screenshot artifact ID: 15085465033 (seven-day retention).
+
+**Known limitation:** this is a source-level review plus automated DOM/accessibility-semantic assertions. It does not prove how NVDA announces the controls, state changes, or tab transitions on the owner's Windows 10 setup. API validation errors are currently summarized in a global alert rather than associated with individual fields; field-specific error association remains an accessibility gap to assess against actual validation behavior. Manual NVDA testing and manual keyboard review of uncovered paths remain open. Phase 05 remains open.
