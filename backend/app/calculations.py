@@ -329,9 +329,9 @@ def calculate_playbook_adherence(
     created before the archive timestamp retain the relationship. Restoring a
     Concept clears archived_at, so the current relationship participates again.
     """
-    if not isinstance(selected_concepts, (list, tuple)):
+    if not isinstance(selected_concepts, list | tuple):
         raise ValueError("Selected Playbook concepts must be a list or tuple.")
-    if not isinstance(present_concept_ids, (set, frozenset)) or any(
+    if not isinstance(present_concept_ids, set | frozenset) or any(
         not isinstance(item, str) or not item for item in present_concept_ids
     ):
         raise ValueError("Present Concept IDs must be a set of non-empty strings.")
