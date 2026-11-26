@@ -1548,3 +1548,12 @@ Recorded as approved decision D-033 in `docs/DECISIONS.md` and updated the Trade
 - GitHub accepted the update with `force=false` and an expected-destination-SHA guard. The branch comparison immediately before integration showed 537 commits ahead and 0 behind.
 - Post-update verification is recorded after the final progress-log commit. No tests were run and GitHub Actions was not triggered; the CI pause remains in force.
 - Post-update comparison confirmed `main` and `sakai-rihito` were identical at `0d5f6eef1c3a39a39ec095b394769f17808ccba8` (0 ahead / 0 behind). The final progress-log-only follow-up is also fast-forwarded to `main`.
+
+
+## 2026-11-26 — Owner-directed Phase 06 development branch
+
+- The owner explicitly directed that all remaining Phase 06 development use `phase-06` and that `main` must not be touched.
+- Updated the README working rule and `docs/AI_CONTEXT.md` Section 68 to make `phase-06` the sole authorized development branch for the remainder of Phase 06.
+- The earlier one-time `sakai-rihito` → `main` fast-forward integration remains historical only; it does not authorize any further `main` operation.
+- All subsequent repository writes for Phase 06 must target `phase-06` only. Re-read the README and AI Context before each repository change. Do not merge, rebase, force-push, rewrite history, or modify other branches.
+- No application code or tests changed or ran as part of this branch-policy update. GitHub Actions remains paused and was not triggered.
