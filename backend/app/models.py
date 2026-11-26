@@ -80,3 +80,71 @@ class PlaybookConcept(Base):
         String, ForeignKey("concept.id", ondelete="RESTRICT"), primary_key=True
     )
     selected: Mapped[bool] = mapped_column(default=True, nullable=False)
+
+
+class Trade(Base):
+    __tablename__ = "trade"
+    __table_args__ = (
+        CheckConstraint("sequence > 0", name="ck_trade_sequence_positive"),
+        CheckConstraint("direction IN ('LONG', 'SHORT')", name="ck_trade_direction"),
+        CheckConstraint("phase IN ('BACKTEST', 'FORWARD_TEST')", name="ck_trade_phase"),
+        CheckConstraint("status IN ('TAKEN', 'MISSED')", name="ck_trade_status"),
+        Index("ix_trade_trade_date", "trade_date"),
+        Index("ix_trade_playbook_id", "playbook_id"),
+        Index("ix_trade_symbol", "symbol"),
+        Index("ix_trade_phase", "phase"),
+        Index("ix_trade_status", "status"),
+    )
+
+    id: Mapped[str] = mapped_column(String, primary_key=True)
+    sequence: Mapped[int] = mapped_column(Integer, nullable=False, unique=True)
+    trade_date: Mapped[str] = mapped_column(String(10), nullable=False)
+    entry_time: Mapped[str | None] = mapped_column(String(5))
+    symbol: Mapped[str] = mapped_column(Text, nullable=False)
+    direction: Mapped[str] = mapped_column(String(8), nullable=False)
+    playbook_id: Mapped[str] = mapped_column(
+        String, ForeignKey("playbook.id", ondelete="RESTRICT"), nullable=False
+    )
+    phase: Mapped[str] = mapped_column(String(16), nullable=False)
+    status: Mapped[str] = mapped_column(String(8), nullable=False, default="TAKEN")
+    entry_price: Mapped[str] = mapped_column(Text, nullable=False)
+    initial_stop: Mapped[str] = mapped_column(Text, nullable=False)
+    exit_price: Mapped[str] = mapped_column(Text, nullable=False)
+    size: Mapped[str | None] = mapped_column(Text)
+    fees: Mapped[str] = mapped_column(Text, nullable=False, default="0")
+    mae_price: Mapped[str | None] = mapped_column(Text)
+    mfe_price: Mapped[str | None] = mapped_column(Text)
+    mistake_tag: Mapped[str | None] = mapped_column(Text)
+    notes: Mapped[str | None] = mapped_column(Text)
+    created_at: Mapped[str] = mapped_column(String(40), nullable=False)
+    updated_at: Mapped[str] = mapped_column(String(40), nullable=False)
+
+
+class TradeConceptPresence(Base):
+    __tablename__ = "trade_concept_presence"
+    __table_args__ = (
+        Index("ix_trade_concept_presence_concept_id", "concept_id"),
+    )
+
+    trade_id: Mapped[str] = mapped_column(
+        String, ForeignKey("trade.id", ondelete="RESTRICT"), primary_key=True
+    )
+    concept_id: Mapped[str] = mapped_column(
+        String, ForeignKey("concept.id", ondelete="RESTRICT"), primary_key=True
+    )
+    present: Mapped[bool] = mapped_column(default=True, nullable=False)
+
+
+class EvidenceLink(Base):
+    __tablename__ = "evidence_link"
+    trade_id: Mapped[str] = mapped_column(
+        String, ForeignKey("trade.id", ondelete="RESTRICT"), primary_key=True
+    )
+    evidence_type: Mapped[str] = mapped_column(String(16), primary_key=True)
+    url: Mapped[str] = mapped_column(Text, nullable=False)
+    __table_args__ = (
+        CheckConstraint(
+            "evidence_type IN ('WEEKLY_DAILY', 'H4_H1', 'M15', 'ENTRY', 'EXIT')",
+            name="ck_evidence_link_type",
+        ),
+    )
