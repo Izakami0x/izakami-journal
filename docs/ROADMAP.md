@@ -388,3 +388,17 @@ The owner-run benchmark completed on Windows 10. The largest synthetic dataset (
 ### Owner-approved local-first verification policy — 2026-11-26
 
 GitHub Actions CI is paused by owner direction. Do not trigger CI or modify workflow files to bypass billing. Replace CI-only verification steps with equivalent local automated checks on the owner's Windows 10 machine where practical, or documented manual checks where automation is not practical. Record local/manual evidence separately; do not claim it proves hosted-runner or cross-platform behavior. The targeted Trade-reference regression suite was run locally by the owner: 5/5 passed (Python 3.15.2, pytest 8.3.5; exact SHA for that earlier run was not supplied). The full backend suite (44 passed, 1 expected Windows skip) and Ruff also passed on commit `12886327eecb4af519b89a5c71317cb36467f28f`. This does not by itself close Phase 05.
+
+
+### Owner-run frontend verification — 2026-11-26
+
+- [x] Fix the Windows CRLF/LF mismatch in the stylesheet contrast/focus test by normalizing line endings in the test's in-memory source text; do not alter CSS tokens or contrast thresholds.
+- [x] Run the targeted contrast/focus regression on Windows 10: 1 passed (12 other tests skipped by the filter).
+- [x] Run the complete frontend unit suite: 20 passed across 3 files.
+- [x] Run frontend ESLint: passed without reported errors or warnings.
+- [x] Run TypeScript type-check: passed without reported errors.
+- [x] Run the Vite production build: passed; 31 modules transformed.
+- [x] Record exact tested branch/commit and clean working-tree evidence: `sakai-rihito`, `7b3da5fa302130e6702c1b87035d3ce7fe1b4dd5`, no output from `git status --short`.
+- [ ] Run Playwright/browser E2E locally if/when the Phase 05 acceptance plan requires it; no browser E2E result is claimed by this verification entry.
+
+These are owner-run local Windows 10 checks, not GitHub Actions CI. CI remains paused by owner direction. Phase 05 remains open; the checks do not close the remaining manual keyboard acceptance or downstream reference/dependent-view requirements.
