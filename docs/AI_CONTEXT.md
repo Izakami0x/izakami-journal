@@ -1006,3 +1006,11 @@ The first API-backed Trade Journal editor/list slice is authored on the sole aut
 - Regression tests are authored in `frontend/src/TradePage.test.tsx` and `frontend/src/App.test.tsx` for initial load/empty state, draft payload, archived-reference indicators and retention, backend validation feedback, and Journal navigation.
 - **Verification is pending:** no frontend tests, lint, typecheck, build, browser E2E, or manual visual/keyboard checks have been reported for this slice. GitHub Actions remains paused and was not triggered.
 - The editor and list now use the approved desktop split view while stacking editor-first at narrower widths. This layout has not yet had manual responsive/theme/keyboard acceptance. Full field-level workbook diagnostics, the live calculation summary, statistical eligibility, and calculations remain unimplemented; do not infer them from the draft flag. Phase 07 owns production statistical eligibility/calculation behavior.
+
+
+## Current Phase 06 frontend verification note — 2026-11-27
+
+- The owner's first focused Vitest run for `TradePage.test.tsx` and `App.test.tsx` reported **8 passed, 1 failed** (9 total). All four `App.test.tsx` tests passed; four of five `TradePage.test.tsx` tests passed.
+- The sole failure was the empty-state test using `toHaveBeenCalledWith("/api/trades")`, which expected a one-argument mock call. The component's `requestJson(url, init?)` calls `fetch(url, init)`, so the runtime mock records a second argument of `undefined`. This is a test assertion mismatch, not evidence of an application/API defect.
+- Corrected the test to assert that the expected endpoint URLs were requested without coupling to the optional `RequestInit` argument. The correction is on `phase-06`; owner rerun is pending. No application behavior was changed.
+- Do not mark the focused UI test gate passed until the owner supplies a passing rerun. Frontend lint, type-check, full suite, build, and manual UI acceptance remain pending. GitHub Actions remains paused and must not be triggered.
