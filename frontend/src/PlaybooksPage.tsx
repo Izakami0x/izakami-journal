@@ -87,13 +87,37 @@ export default function PlaybooksPage() {
   const [playbookDraft, setPlaybookDraft] = useState<PlaybookDraft>(emptyPlaybook);
   const conceptNameInputRef = useRef<HTMLInputElement>(null);
   const playbookNameInputRef = useRef<HTMLInputElement>(null);
+  const conceptSearchInputRef = useRef<HTMLInputElement>(null);
+  const playbookSearchInputRef = useRef<HTMLInputElement>(null);
+  const conceptEditTriggerRef = useRef<HTMLButtonElement | null>(null);
+  const playbookEditTriggerRef = useRef<HTMLButtonElement | null>(null);
+  const restoreConceptFocusRef = useRef(false);
+  const restorePlaybookFocusRef = useRef(false);
 
   useEffect(() => {
-    if (editingConceptId !== null) conceptNameInputRef.current?.focus();
+    if (editingConceptId !== null) {
+      conceptNameInputRef.current?.focus();
+      return;
+    }
+    if (restoreConceptFocusRef.current) {
+      restoreConceptFocusRef.current = false;
+      const trigger = conceptEditTriggerRef.current;
+      if (trigger?.isConnected) trigger.focus();
+      else conceptSearchInputRef.current?.focus();
+    }
   }, [editingConceptId]);
 
   useEffect(() => {
-    if (editingPlaybookId !== null) playbookNameInputRef.current?.focus();
+    if (editingPlaybookId !== null) {
+      playbookNameInputRef.current?.focus();
+      return;
+    }
+    if (restorePlaybookFocusRef.current) {
+      restorePlaybookFocusRef.current = false;
+      const trigger = playbookEditTriggerRef.current;
+      if (trigger?.isConnected) trigger.focus();
+      else playbookSearchInputRef.current?.focus();
+    }
   }, [editingPlaybookId]);
 
   function handleCatalogTabKeyDown(event: KeyboardEvent<HTMLButtonElement>) {
@@ -163,7 +187,13 @@ export default function PlaybooksPage() {
     setConceptRole("REQUIRED");
   }
 
-  function editConcept(item: Concept) {
+  function cancelConceptEdit() {
+    restoreConceptFocusRef.current = true;
+    resetConceptEditor();
+  }
+
+  function editConcept(item: Concept, trigger: HTMLButtonElement) {
+    conceptEditTriggerRef.current = trigger;
     setEditingConceptId(item.id);
     setConceptName(item.name);
     setConceptRole(item.role);
@@ -242,7 +272,13 @@ export default function PlaybooksPage() {
     setPlaybookDraft(emptyPlaybook);
   }
 
-  function editPlaybook(item: Playbook) {
+  function cancelPlaybookEdit() {
+    restorePlaybookFocusRef.current = true;
+    resetPlaybookEditor();
+  }
+
+  function editPlaybook(item: Playbook, trigger: HTMLButtonElement) {
+    playbookEditTriggerRef.current = trigger;
     setEditingPlaybookId(item.id);
     setPlaybookDraft({
       name: item.name,
@@ -398,7 +434,7 @@ export default function PlaybooksPage() {
                   {saving ? "SAVING…" : editingConceptId ? "SAVE CONCEPT" : "CREATE CONCEPT"}
                 </button>
                 {editingConceptId && <button className="catalog-secondary" type="button"
-                  onClick={resetConceptEditor}>CANCEL</button>}
+                  onClick={cancelConceptEdit}>CANCEL</button>}
               </div>
             </form>
           </section>
@@ -408,7 +444,7 @@ export default function PlaybooksPage() {
               <div><span>IDENTITY / ROLE / STATUS</span><h2 id="concept-list-title">All concepts</h2></div>
               <label className="catalog-search">
                 <span className="sr-only">Search concepts</span>
-                <input aria-label="Search concepts" placeholder="Search concepts…" value={conceptSearch}
+                <input ref={conceptSearchInputRef} aria-label="Search concepts" placeholder="Search concepts…" value={conceptSearch}
                   onChange={(event) => setConceptSearch(event.target.value)} />
               </label>
             </div>
@@ -431,7 +467,7 @@ export default function PlaybooksPage() {
                       <div className="catalog-entity-meta"><code>{item.id}</code><span>{roleOptions.find((role) => role.value === item.role)?.label}</span></div>
                     </div>
                     <div className="catalog-entity-actions">
-                      <button type="button" aria-label={"Edit " + item.name} onClick={() => editConcept(item)} disabled={saving}>EDIT</button>
+                      <button type="button" aria-label={"Edit " + item.name} onClick={(event) => editConcept(item, event.currentTarget)} disabled={saving}>EDIT</button>
                       <button type="button" aria-label={(item.is_archived ? "Restore " : "Archive ") + item.name} onClick={() => toggleConceptArchive(item)} disabled={saving}>
                         {item.is_archived ? "RESTORE" : "ARCHIVE"}
                       </button>
@@ -519,7 +555,7 @@ export default function PlaybooksPage() {
                   {saving ? "SAVING…" : editingPlaybookId ? "SAVE PLAYBOOK" : "CREATE PLAYBOOK"}
                 </button>
                 {editingPlaybookId && <button className="catalog-secondary" type="button"
-                  onClick={resetPlaybookEditor}>CANCEL</button>}
+                  onClick={cancelPlaybookEdit}>CANCEL</button>}
               </div>
             </form>
           </section>
@@ -529,7 +565,7 @@ export default function PlaybooksPage() {
               <div><span>IDENTITY / RULES / STATUS</span><h2 id="playbook-list-title">All playbooks</h2></div>
               <label className="catalog-search">
                 <span className="sr-only">Search playbooks</span>
-                <input aria-label="Search playbooks" placeholder="Search playbooks…" value={playbookSearch}
+                <input ref={playbookSearchInputRef} aria-label="Search playbooks" placeholder="Search playbooks…" value={playbookSearch}
                   onChange={(event) => setPlaybookSearch(event.target.value)} />
               </label>
             </div>
@@ -553,7 +589,7 @@ export default function PlaybooksPage() {
                       {item.thesis && <p className="catalog-entity-summary">{item.thesis}</p>}
                     </div>
                     <div className="catalog-entity-actions">
-                      <button type="button" aria-label={"Edit " + item.name} onClick={() => editPlaybook(item)} disabled={saving}>EDIT</button>
+                      <button type="button" aria-label={"Edit " + item.name} onClick={(event) => editPlaybook(item, event.currentTarget)} disabled={saving}>EDIT</button>
                       <button type="button" aria-label={(item.is_archived ? "Restore " : "Archive ") + item.name} onClick={() => togglePlaybookArchive(item)} disabled={saving}>
                         {item.is_archived ? "RESTORE" : "ARCHIVE"}
                       </button>
