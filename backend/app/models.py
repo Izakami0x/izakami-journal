@@ -132,7 +132,7 @@ class TradeConceptPresence(Base):
     concept_id: Mapped[str] = mapped_column(
         String, ForeignKey("concept.id", ondelete="RESTRICT"), primary_key=True
     )
-    present: Mapped[bool] = mapped_column(default=True, nullable=False)
+    present: Mapped[bool] = mapped_column(default=True, server_default="1", nullable=False)
 
 
 class EvidenceLink(Base):
