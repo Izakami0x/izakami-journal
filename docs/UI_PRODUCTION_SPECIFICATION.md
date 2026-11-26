@@ -51,7 +51,7 @@ Collapsible sections are a presentation behavior only. Collapsing a section must
 
 ## 4. Journal
 
-**Initial implementation status:** `frontend/src/TradePage.tsx` now provides an API-backed Trade list/editor. It currently stacks the editor above the record list; the approved desktop split-view refinement and final responsive/keyboard review remain outstanding. The editor loads Trade records, active Trade options, and configured mistake tags from the local API; it creates drafts and patches existing records. It does not calculate eligibility, P/L, R, adherence, or warnings.
+**Initial implementation status:** `frontend/src/TradePage.tsx` now provides an API-backed Trade list/editor. It uses the approved desktop list-left/editor-right split view and stacks editor-first at narrower widths. Final responsive, theme, and keyboard review remains outstanding. The editor loads Trade records, active Trade options, and configured mistake tags from the local API; it creates drafts and patches existing records. It does not calculate eligibility, P/L, R, adherence, or warnings.
 
 Preserve the split view: trade/setup list on the left and selected-record editor on the right at suitable desktop widths. Narrow layouts may stack the list and editor with clear navigation back to the list.
 
