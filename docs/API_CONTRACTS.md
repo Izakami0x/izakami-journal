@@ -310,3 +310,8 @@ Trade create/list/detail/update responses now include an `adherence` property wh
 | `plan_followed` | boolean | Threshold met, no veto, and mistake tag blank or `None`. |
 
 D-033 archive interval classification uses the persisted Trade creation timestamp and Concept archive timestamp. This field is derived during serialization and is not persisted. The implementation and regression tests are authored but not owner-verified; no frontend/Dashboard presentation is claimed. GitHub Actions remains paused.
+
+
+## Phase 07 adherence API verification — 2026-11-27
+
+The owner reports backend Ruff, focused calculation tests, focused Trade API tests, and the full backend suite passed on Windows 10 at exact `phase-07` HEAD `82f2c1f70efa884fa379e528b96142686c39b9f2`. The Trade `adherence` response and D-033 Trade-created-at versus Concept-archived-at behavior, including restore recalculation, are locally verified by the reported regression run. One expected full-suite skip is the POSIX-only permission test at `backend/tests/test_database_paths.py:72`. This is owner-reported local evidence, not CI; GitHub Actions remains paused.
