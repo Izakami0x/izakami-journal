@@ -1207,4 +1207,19 @@ These are local owner-run results, not CI. GitHub Actions remains paused and was
 
 ## 2026-11-27 — MAE/MFE source-formula regression coverage authored
 
-The original workbook was reattached and inspected read-only. The exact source comparisons were verified and documented: Long MAE > MIN(Entry, Exit); Short MAE < MAX(Entry, Exit); Long MFE < MAX(Entry, Exit); Short MFE > MIN(Entry, Exit). Equality at the comparison boundary is accepted. Added backend tests for inconsistent values and boundary-equal values in both directions. **Not yet run by the owner.** Backend Ruff and test results for this follow-up are pending. The source workbook was not modified. GitHub Actions remains paused and was not triggered.
+The original workbook was reattached and inspected read-only. The exact source comparisons were verified and documented: Long MAE > MIN(Entry, Exit); Short MAE < MAX(Entry, Exit); Long MFE < MAX(Entry, Exit); Short MFE > MIN(Entry, Exit). Equality at the comparison boundary is accepted. Added backend tests for inconsistent values and boundary-equal values in both directions. **Subsequent owner report:** the Trade API module, full backend suite, and backend Ruff all passed; see the latest verification entry below. The source workbook was not modified. GitHub Actions remains paused and was not triggered.
+
+
+## 2026-11-27 — Owner-reported backend verification after MAE/MFE implementation
+
+**Evidence type:** Owner-reported local verification; not GitHub Actions CI. The owner stated that all requested checks passed after the source-verified MAE/MFE warning implementation.
+
+| Check | Command | Result |
+|---|---|---|
+| Backend lint | `python -m ruff check backend` | **PASS** |
+| Trade API regression module | `python -m pytest backend/tests/test_trades_api.py -v` | **PASS** |
+| Full backend test suite | `python -m pytest backend/tests -v` | **PASS** |
+
+The passing Trade API module includes the newly authored Long/Short MAE/MFE inconsistency cases and exact comparison-boundary acceptance cases. The full backend suite is reported passed. The owner did not supply full transcripts, test counts, runtime versions, branch/working-tree state, or the exact tested HEAD SHA; none are inferred. This entry supersedes the earlier statements that MAE/MFE backend verification was pending.
+
+The backend test/lint gate for the current Phase 06 diagnostic changes is reported closed under the owner-approved local-first policy. This is not CI and does not establish hosted-runner or cross-platform behavior. GitHub Actions remains paused and was not triggered. The final Phase 06 exit audit remains outstanding; Phase 07 has not started.
