@@ -1403,3 +1403,12 @@ The owner approved the recommendation for the case where an active Playbook stil
 ### Documentation and status
 
 Recorded as approved decision D-033 in `docs/DECISIONS.md` and updated the Trade Reference Acceptance Matrix, README, AI_CONTEXT, roadmap, and test strategy. This resolves the product-rule question only. No application code, tests, or CI were changed or run. Phase 07 must implement and regression-test the new-Trade denominator exclusion; Phase 05 remains open and the Trade reference API CI gate remains blocked by the existing GitHub Actions billing issue.
+
+
+## 2026-11-26 — Branch-head CI billing-block confirmation
+
+- Inspected workflow run [45792271214](https://github.com/Izakami0x/izakami-journal/actions/runs/45792271214) for branch-head commit `832cf8c0bfab9bf81a0ecc8bbf8f5d1c1036ff24`.
+- All four jobs (frontend, backend, Windows backend, and Arch userspace-container backend) failed before runner assignment: each reports `runner_id: 0`, no runner name, and no executed steps.
+- This run contains no code-test evidence. It confirms the previously reported GitHub Actions billing blocker remains unresolved at this branch head.
+- No rerun was requested or started. CI must remain untouched until the owner confirms billing is restored; do not modify workflow YAML to bypass the blocker.
+- The Trade-reference API CI gate remains open. Manual Windows 10 evidence remains separately recorded and does not substitute for CI.
