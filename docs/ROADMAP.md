@@ -366,7 +366,7 @@ See [Trade Reference Acceptance Matrix](TRADE_REFERENCE_ACCEPTANCE_MATRIX.md) fo
 - [x] Record workbook behavior allowing extra Concept tags outside the selected Playbook relationship.
 - [ ] Obtain a green CI run for the Trade reference API slice once GitHub Actions billing is restored.
 - [ ] Implement and test Trade write-boundary validation, persisted-reference historical reads, and archived indicators in Phase 06.
-- [ ] Resolve the archived-Concept/new-Trade adherence-denominator edge case with the owner before implementing adherence behavior.
+- [x] Resolve the archived-Concept/new-Trade adherence-denominator edge case with the owner (D-033); implement and test the approved exclusion rule in Phase 07.
 - [ ] Execute workbook-derived adherence and archived-reference cases against the production calculation engine in Phase 07.
 
 This documentation pass does not close Phase 05, satisfy the CI gate, or authorize starting Trade CRUD ahead of unresolved dependencies.
