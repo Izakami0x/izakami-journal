@@ -103,7 +103,7 @@ D-026 requires archive-only removal:
 - No hard-delete endpoint is provided.
 - Future Trade selection APIs/UI must exclude archived entities by default while allowing historical records to resolve and display them.
 
-Trade creation, historical reads, and the Trade Journal UI are now implemented in later Phase 06 slices. Calculations remain Phase 07; the initial Trade UI's test and visual/keyboard acceptance remain pending.
+Trade creation, historical reads, and the Trade Journal UI are implemented in Phase 06. Owner-reported focused/full frontend tests, lint, typecheck, build, and PC desktop/theme acceptance passed locally; calculations remain Phase 07.
 
 
 ## Trade selection and historical reference resolution
@@ -137,12 +137,12 @@ Resolves the references already stored by a historical Trade, including archived
 - Unknown IDs and duplicate Concept IDs are rejected with HTTP 422. Unknown Playbook IDs are also rejected with HTTP 422.
 - Extra request fields are rejected.
 
-This resolver is for historical display/reference integrity, not authorization to create a new Trade using archived entities. New Trade creation must validate submitted references against the active selection policy. Trade record APIs and persistence workflows are implemented. The initial Journal UI is authored in `frontend/src/TradePage.tsx`; frontend test execution and visual/keyboard acceptance remain pending.
+This resolver is for historical display/reference integrity, not authorization to create a new Trade using archived entities. New Trade creation must validate submitted references against the active selection policy. Trade record APIs and persistence workflows are implemented. The Journal UI in `frontend/src/TradePage.tsx` has passed owner-reported frontend tests, lint, typecheck, build, and PC desktop/theme acceptance locally.
 
 
 ## Acceptance traceability
 
-See [Trade Reference Acceptance Matrix](TRADE_REFERENCE_ACCEPTANCE_MATRIX.md) for the boundary between the implemented selection/resolution endpoints and the pending Trade create/read/update workflows. In particular, the resolver is not a write authorization mechanism; future Trade writes must validate active references independently. The matrix also records the workbook-defined distinction between Playbook rule relationships and extra Concept tags, plus the owner-approved D-033 rule: an archived Concept retained by an active Playbook is excluded from the adherence denominator for new Trades until restored or explicitly removed from the Playbook. Historical calculations continue to follow D-026. Runtime calculation implementation and regression coverage remain assigned to Phase 07.
+See [Trade Reference Acceptance Matrix](TRADE_REFERENCE_ACCEPTANCE_MATRIX.md) for the boundary between selection/resolution and Trade create/read/update workflows. The resolver is not a write authorization mechanism; Trade writes independently validate active references. The matrix also records the workbook-defined distinction between Playbook rule relationships and extra Concept tags, plus the owner-approved D-033 rule: an archived Concept retained by an active Playbook is excluded from the adherence denominator for new Trades until restored or explicitly removed from the Playbook. Historical calculations continue to follow D-026. Runtime calculation implementation and regression coverage remain assigned to Phase 07.
 
 
 ## Trade draft persistence contract — approved, implementation in progress (D-034)
@@ -240,4 +240,9 @@ Diagnostics are informational and must not prevent saving or editing incomplete 
 
 ## Phase 06 verification status — 2026-11-27
 
-The owner reports the following local checks passed after the source-verified MAE/MFE diagnostic implementation: backend Ruff, the Trade API regression module, and the full backend test suite. The earlier frontend verification remains applicable because the MAE/MFE follow-up did not change frontend source: focused TradePage/App tests, full frontend suite, lint, typecheck, and production build were reported passed. Manual desktop workflow and both themes were owner-confirmed. Full transcripts, exact counts for the latest backend run, runtime versions, working-tree state, and tested HEAD SHA were not supplied. These results are not CI. The final Phase 06 exit audit remains a separate gate; Phase 07 calculations are not implemented.
+The owner reports the following local checks passed after the defensive unresolved/resolved Playbook classifier regression: backend Ruff, the Trade API regression module, and the full backend test suite, with one expected Windows skip for POSIX-only permission semantics. The earlier frontend verification remains applicable because the MAE/MFE follow-up did not change frontend source: focused TradePage/App tests, full frontend suite, lint, typecheck, and production build were reported passed. Manual desktop workflow and both themes were owner-confirmed. Full transcripts, exact counts for the latest backend run, runtime versions, working-tree state, and tested HEAD SHA were not supplied. These results are not CI. The final Phase 06 exit audit remains a separate gate; Phase 07 calculations are not implemented.
+
+
+### Defensive Playbook regression verification — 2026-11-27
+
+The owner reports backend Ruff, the focused Trade API regression module, and the full backend suite passed after the direct unresolved/resolved Playbook classifier regression was added. The full suite had one expected Windows skip at `backend/tests/test_database_paths.py:72` (`POSIX permission semantics only`). This is owner-reported local evidence, not CI; exact counts, versions, working-tree state, and tested SHA were not supplied. The Phase 06 diagnostic exclusion-coverage gate is closed. The final Phase 06 exit audit remains separate; Phase 07 calculations are not implemented.
