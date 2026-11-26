@@ -1183,7 +1183,8 @@ def test_dashboard_date_comparison_playbook_t_stat_verdict_boundaries():
     assert constant["verdict"] == "Positive, not yet significant"
 
 
-def test_dashboard_entity_breakdowns_match_instrument_direction_concept_and_time_rules():
+def test_dashboard_entity_breakdowns_match_instrument_direction_concept_and_time_rules(
+):
     trades = [
         DashboardBreakdownTrade(
             symbol_key="EURUSD",
