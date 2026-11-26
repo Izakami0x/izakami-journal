@@ -1,7 +1,7 @@
 """Pure Decimal calculations for a single closed Trade.
 
 This module deliberately has no database, ORM, API, or presentation dependencies.
-It implements only the source-workbook R-only and Currency P/L formulas.
+It implements source-workbook single-Trade P/L, excursion, capture, and target formulas.
 """
 from __future__ import annotations
 
