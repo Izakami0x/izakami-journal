@@ -160,6 +160,76 @@ def calculate_trade(trade: TradeCalculationInput) -> TradeCalculation:
 
 
 @dataclass(frozen=True)
+class EquityCurvePoint:
+    """Ordered filtered equity, drawdown, and signed streak for one Trade row."""
+
+    equity: Decimal
+    peak_equity: Decimal
+    drawdown: Decimal
+    drawdown_pct: Decimal
+    streak: int
+
+
+def calculate_equity_curve(
+    *,
+    net_pl_values: list[str | None] | tuple[str | None, ...],
+    included: list[bool] | tuple[bool, ...],
+    starting_balance: str,
+) -> tuple[EquityCurvePoint, ...]:
+    """Calculate workbook-ordered equity, peak, drawdown, and streak values.
+
+    Inputs must be in Trade Log sequence order. Only included rows add net P/L
+    and advance the streak. Excluded rows carry forward the prior equity, peak,
+    drawdown, and streak. A break-even included Trade resets the streak to zero.
+    Positive streaks represent consecutive wins; negative streaks represent
+    consecutive losses. All arithmetic remains unrounded.
+    """
+    if not isinstance(net_pl_values, list | tuple):
+        raise ValueError("Net P/L values must be a list or tuple.")
+    if not isinstance(included, list | tuple):
+        raise ValueError("Inclusion flags must be a list or tuple.")
+    if len(net_pl_values) != len(included):
+        raise ValueError("Net P/L values and inclusion flags must have equal lengths.")
+    if any(type(flag) is not bool for flag in included):
+        raise ValueError("Every inclusion flag must be a boolean.")
+
+    balance = _decimal(starting_balance, "Starting balance")
+    if balance <= 0:
+        raise ValueError("Starting balance must be greater than zero.")
+
+    equity = balance
+    peak = balance
+    streak = 0
+    points: list[EquityCurvePoint] = []
+
+    for value, is_included in zip(net_pl_values, included, strict=True):
+        if is_included:
+            if value is None:
+                raise ValueError("Included Trades must have a net P/L value.")
+            net_pl = _decimal(value, "Net P/L")
+            equity += net_pl
+            if net_pl > 0:
+                streak = streak + 1 if streak > 0 else 1
+            elif net_pl < 0:
+                streak = streak - 1 if streak < 0 else -1
+            else:
+                streak = 0
+
+        peak = max(peak, equity)
+        drawdown = equity - peak
+        drawdown_pct = drawdown / peak if peak != 0 else Decimal("0")
+        points.append(EquityCurvePoint(
+            equity=equity,
+            peak_equity=peak,
+            drawdown=drawdown,
+            drawdown_pct=drawdown_pct,
+            streak=streak,
+        ))
+
+    return tuple(points)
+
+
+@dataclass(frozen=True)
 class TradeExcursion:
     """Unrounded MAE/MFE and winner capture values, expressed in R."""
 
