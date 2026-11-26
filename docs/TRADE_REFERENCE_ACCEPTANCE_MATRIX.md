@@ -178,3 +178,8 @@ The formal Phase 06 exit audit passed; see `PHASE_06_EXIT_AUDIT.md`. Trade API/U
 ## Phase 07 Concept archive interval timestamp — 2026-11-27
 
 Added nullable `concept.archived_at` through Alembic migration `0005_concept_archive_timestamp`. It records the UTC ISO timestamp when a Concept enters its current archived interval; repeated archive requests preserve the original timestamp, and restoring an archived Concept clears it. Existing archived Concepts are assigned the migration timestamp as a conservative boundary: existing Trades remain historical, while Trades created after migration are within the known archived interval. Existing active Concepts retain `archived_at = NULL`. Concept API reads and archive/restore responses expose the field. This is timestamp infrastructure for D-033; the adherence calculation and historical/new-Trade interval classification remain pending implementation and owner verification. No CI was triggered; continue only on `phase-07`.
+
+
+## 2026-11-27 — Archive timestamp prerequisite verified
+
+The owner reports all requested tests passed on Windows 10 at `phase-07` HEAD `a98b8029f10a435cff16fd6d417273782f2313fd`, including archive lifecycle, migration/schema, and full backend regression coverage. One expected Windows skip remains for POSIX-only permission semantics (`backend/tests/test_database_paths.py:72`). This locally verifies the timestamp foundation needed for D-033; it does **not** satisfy REF-08 or complete D-033 runtime adherence classification. GitHub Actions remains paused and was not triggered.
