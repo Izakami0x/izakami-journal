@@ -81,6 +81,31 @@ def test_trade_migration_creates_workbook_reference_schema_and_indexes(tmp_path)
                 "VALUES ('trade-1', 'ENTRY', 'https://example.invalid/chart')"
             ))
 
+        # Drafts may preserve partial workbook input without inventing required fields.
+        with engine.begin() as connection:
+            connection.execute(text(
+                "INSERT INTO trade "
+                "(id, sequence, trade_date, entry_time, symbol, direction, playbook_id, "
+                "phase, status, entry_price, initial_stop, exit_price, size, fees, "
+                "mae_price, mfe_price, mistake_tag, notes, created_at, updated_at) "
+                "VALUES ('draft-1', 2, NULL, NULL, NULL, NULL, NULL, NULL, "
+                "'TAKEN', NULL, NULL, NULL, NULL, '0', NULL, NULL, NULL, NULL, 'now', 'now')"
+            ))
+            draft = connection.execute(text(
+                "SELECT trade_date, symbol, direction, playbook_id, phase, status, fees "
+                "FROM trade WHERE id = 'draft-1'"
+            )).one()
+            assert draft == (None, None, None, None, None, "TAKEN", "0")
+
+        # Non-empty enum values remain constrained even though drafts may omit them.
+        with engine.connect() as connection:
+            with pytest.raises(IntegrityError):
+                connection.execute(text(
+                    "INSERT INTO trade "
+                    "(id, sequence, direction, status, fees, created_at, updated_at) "
+                    "VALUES ('bad-direction', 3, 'SIDEWAYS', 'TAKEN', '0', 'now', 'now')"
+                ))
+
         # Archive state affects new-selection policy, not historical FK resolution.
         with engine.begin() as connection:
             assert connection.execute(text(
