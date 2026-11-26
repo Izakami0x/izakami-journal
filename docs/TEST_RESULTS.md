@@ -1730,3 +1730,23 @@ The import block was reordered in a follow-up commit on `phase-07`; no runtime l
 Owner-run Windows 10 PowerShell verification was completed against local code based on exact authorized branch HEAD `74086cfca32a4451ed6e8b6ea57b55c6ab16c65f`. The owner reports that the requested Ruff, focused calculation tests, focused Trade API tests, and full backend test suite all passed. The supplied full-suite summary is **167 passed, 1 skipped, 0 failed** (11.76 seconds). The single expected skip is `backend/tests/test_database_paths.py:72` — POSIX permission semantics only, expected on Windows. The supplied `git status --short --branch` showed only the Ruff-generated import-order change in `backend/app/trades.py`; therefore the test evidence applies to the working tree based on that HEAD with this source-only import correction, not to the pristine commit alone. The correction changes import ordering only and has no runtime behavior impact.
 
 This closes the owner-verification gate for the date-range-only Playbook/Phase/Status comparison populations and their corrected API assertion. Ruff and pytest evidence is owner-run local Windows 10 evidence, not CI. GitHub Actions remains paused and was not triggered. The comparison slice is verified; remaining Phase 07 per-entity breakdowns (instrument, direction, concept, session, weekday, and entry hour) remain outstanding. Dashboard rendering remains Phase 08. Continue only on `phase-07`; do not modify other branches, merge, rebase, force-push, or rewrite branch history.
+
+
+## 2026-11-27 — Phase 07 per-entity Dashboard breakdowns — verification pending
+
+**Branch:** phase-07  
+**Implementation:** calculate_dashboard_entity_breakdowns and metrics.per_entity_breakdowns in GET /api/dashboard/aggregates.  
+**Evidence type:** Code and regression-test authoring only.  
+**Status:** **NOT RUN / NOT VERIFIED.**
+
+Authored calculation and API regressions for configured instrument rows, fixed Long/Short groups, dynamic Concept present/not-present populations (including archived Concepts), local session-boundary classification, Monday-first weekday grouping, 24 entry-hour rows, combined filter application, nested Decimal serialization, and missing-entry-time omission from time tables only.
+
+| Check | Command | Status |
+|---|---|---|
+| Backend lint | python -m ruff check backend | **NOT RUN** |
+| Focused calculation tests | python -m pytest backend/tests/test_calculations.py -v | **NOT RUN** |
+| Focused Trade API tests | python -m pytest backend/tests/test_trades_api.py -v | **NOT RUN** |
+| Full backend suite | python -m pytest backend/tests -v | **NOT RUN** |
+| GitHub Actions | Not triggered | **PAUSED by owner direction** |
+
+The owner should pull the latest phase-07 tip, run the four local checks above on Windows 10, and supply the exact git rev-parse HEAD plus command output. The expected POSIX-only skip at backend/tests/test_database_paths.py:72 may appear on Windows; confirm it in actual output. Do not infer test or lint success from authored code.
