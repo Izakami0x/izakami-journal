@@ -100,6 +100,21 @@ describe("TradePage", () => {
     });
   });
 
+  it("moves focus into the editor and restores it to the originating action on cancel", async () => {
+    fetchMock.mockImplementation(async (input) => {
+      if (String(input) === "/api/trades") return jsonResponse([archivedTrade]);
+      if (String(input) === "/api/trade-options") return jsonResponse(activeOptions);
+      if (String(input) === "/api/settings") return jsonResponse(settings);
+      return jsonResponse({ detail: "Unexpected test request" }, 404);
+    });
+    render(<TradePage />);
+    const edit = await screen.findByRole("button", { name: "Edit Trade #1" });
+    fireEvent.click(edit);
+    await waitFor(() => expect(screen.getByLabelText("Symbol")).toHaveFocus());
+    fireEvent.click(screen.getByRole("button", { name: "CANCEL" }));
+    await waitFor(() => expect(edit).toHaveFocus());
+  });
+
   it("shows backend validation feedback and keeps the editor open", async () => {
     fetchMock.mockImplementation(async (input, init) => {
       if (String(input) === "/api/trades" && init?.method === "POST") {
