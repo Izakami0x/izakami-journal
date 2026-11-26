@@ -13,6 +13,10 @@ from sqlalchemy import delete, func, select
 from sqlalchemy.orm import Session
 
 from .calculations import (
+    DashboardBreakdownConcept,
+    DashboardBreakdownInstrument,
+    DashboardBreakdownSession,
+    DashboardBreakdownTrade,
     DashboardComparisonPlaybook,
     DashboardComparisonTrade,
     PlaybookConceptRule,
@@ -20,6 +24,7 @@ from .calculations import (
     TradeCalculationInput,
     TradeRiskRewardInput,
     calculate_dashboard_date_comparisons,
+    calculate_dashboard_entity_breakdowns,
     calculate_excursions,
     calculate_execution_behavior,
     calculate_playbook_adherence,
@@ -39,6 +44,7 @@ from .models import (
     SettingsProfile,
     Trade,
     TradeConceptPresence,
+    TradingSession,
 )
 from .settings import decimal_text, symbol_key
 
@@ -873,6 +879,65 @@ def read_dashboard_aggregates(
             settings.rule_adherence_target if settings is not None else "0.7"
         ),
     )
+
+    breakdown_rows = []
+    for item in serialized:
+        if not item["statistical_eligibility"]["all_statistics"]:
+            continue
+        adherence = item["adherence"]
+        breakdown_rows.append(DashboardBreakdownTrade(
+            symbol_key=symbol_key(item["symbol"])[0],
+            direction=item["direction"],
+            trade_date=item["trade_date"],
+            entry_time=item["entry_time"],
+            time_of_day_eligible=item["statistical_eligibility"]["time_of_day"],
+            net_pl=Decimal(item["calculation"]["net_pl"]),
+            r_multiple=Decimal(item["calculation"]["r_multiple"]),
+            adherence=(
+                None if adherence is None or adherence["rule_adherence"] is None
+                else Decimal(adherence["rule_adherence"])
+            ),
+            concept_ids=tuple(item["concept_ids"]),
+        ))
+    breakdown_instruments = [
+        DashboardBreakdownInstrument(
+            symbol_key=item.symbol_key,
+            symbol=item.display_symbol,
+        )
+        for item in db.scalars(
+            select(InstrumentSetting).order_by(InstrumentSetting.display_order)
+        ).all()
+    ]
+    breakdown_concepts = [
+        DashboardBreakdownConcept(
+            id=item.id,
+            name=item.name,
+            role=item.role,
+            is_archived=item.is_archived,
+        )
+        for item in db.scalars(
+            select(Concept).order_by(Concept.display_order, Concept.id)
+        ).all()
+    ]
+    breakdown_sessions = [
+        DashboardBreakdownSession(
+            id=item.id,
+            name=item.name,
+            start_hour=item.start_hour,
+        )
+        for item in db.scalars(
+            select(TradingSession).order_by(TradingSession.display_order)
+        ).all()
+    ]
+    entity_breakdowns = calculate_dashboard_entity_breakdowns(
+        breakdown_rows,
+        instruments=breakdown_instruments,
+        concepts=breakdown_concepts,
+        sessions=breakdown_sessions,
+        min_breakdown_sample=(
+            settings.min_trades_breakdown if settings is not None else 10
+        ),
+    )
     mfe_values = [
         None if item.mfe_r is None else format(item.mfe_r, "f")
         for item in risk_reward_rows
@@ -964,6 +1029,10 @@ def read_dashboard_aggregates(
             "date_range_comparisons": {
                 key: [comparison_row(row) for row in rows]
                 for key, rows in date_range_comparisons.items()
+            },
+            "per_entity_breakdowns": {
+                key: [comparison_row(row) for row in rows]
+                for key, rows in entity_breakdowns.items()
             },
         },
     }
