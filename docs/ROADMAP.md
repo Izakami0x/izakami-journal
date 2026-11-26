@@ -100,7 +100,7 @@ Do not start a later phase while a dependency in an earlier phase is unresolved.
 - [x] Align the narrow catalog's visual stack with its editor-first DOM/keyboard focus order and verify the 390px sequence; verified in CI run [45738525956](https://github.com/Izakami0x/izakami-journal/actions/runs/45738525956).
 - [x] Move focus into the relevant Concept/Playbook editor after an Edit action, with component and browser regression coverage; verified in CI runs [45739151754](https://github.com/Izakami0x/izakami-journal/actions/runs/45739151754) and [45739426097](https://github.com/Izakami0x/izakami-journal/actions/runs/45739426097).
 - [x] Review the Concept/Playbook catalog at desktop and narrow widths in both themes; retain the verified keyboard navigation, focus, semantic labeling, and error/status feedback fundamentals. This is a scoped review of the current catalog, not a blanket sign-off for future workspaces.
-- [ ] Complete manual keyboard review only for remaining catalog paths that automated coverage does not exercise and that materially affect the owner's workflows. NVDA/screen-reader testing is optional and is not a Phase 05 exit requirement.
+- [x] Complete the owner-run manual keyboard review of remaining catalog paths that automated coverage does not exercise and that materially affect owner workflows (Windows 10; details in `TEST_RESULTS.md`). NVDA/screen-reader testing is optional and is not a Phase 05 exit requirement.
 
 
 ### Calculation audit follow-up (2026-11-25)
@@ -294,7 +294,7 @@ The owner ran the current Concept/Playbook management UI locally and confirmed t
 
 - [x] Owner ran the current catalog UI and confirmed basic functionality.
 - [x] Complete targeted responsive review across desktop and narrow layouts and both themes; the 1440px/390px catalog screenshots were visually reviewed.
-- [ ] Complete any remaining manual keyboard checks that protect core catalog workflows. A full screen-reader audit is optional and is not a phase gate.
+- [x] Complete the manual keyboard checks that protect core catalog workflows; owner reports all checklist scenarios completed without a reported failure (Windows 10; see `TEST_RESULTS.md`). A full screen-reader audit is optional and is not a phase gate.
 - [x] Keep Playbook catalog relationship reads bounded to at most two SELECT statements independent of collection size; the 151-Playbook query-count regression passed in historical CI run [45744466441](https://github.com/Izakami0x/izakami-journal/actions/runs/45744466441).
 - [x] Profile representative synthetic catalog volumes using the isolated Windows 10 benchmark (16/1, 16/151, 250/100, and 500/250 Concepts/Playbooks); results are diagnostic only and do not establish a latency threshold or require optimization.
 - [ ] Implement and verify dynamic Trade references and downstream analytics/dashboard/import-export behavior.
@@ -340,9 +340,9 @@ This run verifies the branch head at the stated commit. It does not constitute a
 - [x] Replace the numeric-only narrow navigation rail with a labeled fixed bottom navigation; constrain the narrow main workspace to a scrollable viewport above the 68px bar so content is not obscured.
 - [x] Verify the bottom navigation, internal mobile scroll viewport, screenshot artifact, and full test matrix on exact branch-head CI run [45748056794](https://github.com/Izakami0x/izakami-journal/actions/runs/45748056794) — all four jobs passed; 10 Playwright tests passed.
 - [x] Complete a source-level accessibility review of catalog names, labels, tabs/tabpanels, focus handling, and status/error feedback; associate Concept Role guidance with its select control and add accessible-name regression coverage (CI run [45749650052](https://github.com/Izakami0x/izakami-journal/actions/runs/45749650052)).
-- [ ] Complete manual keyboard review only for uncovered catalog paths that materially affect the owner's workflows. NVDA testing is optional and non-gating; automated semantic/name regressions and basic keyboard/focus behavior remain required.
+- [x] Complete the owner-run manual keyboard review of uncovered catalog paths that materially affect owner workflows (Windows 10; details in `TEST_RESULTS.md`). NVDA testing is optional and non-gating; automated semantic/name regressions and basic keyboard/focus behavior remain required.
 
-Phase 05 remains open. The active-versus-historical reference API foundation is implemented and locally verified. Remaining Phase 05 catalog acceptance includes manual keyboard review of uncovered paths; Trade editor integration and historical Trade UI indicators belong to Phase 06. NVDA sign-off is not required.
+Phase 05 remains open. The active-versus-historical reference API foundation is implemented and locally verified. The manual catalog keyboard review is now recorded complete; the end-to-end unbounded-collection requirement and other Phase 05 dependencies remain open. Trade editor integration and historical Trade UI indicators belong to Phase 06. NVDA sign-off is not required.
 
 
 ### Trade reference API slice — 2026-11-26
