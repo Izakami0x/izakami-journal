@@ -1,6 +1,6 @@
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { readFileSync } from "node:fs";
-const stylesheet = readFileSync("src/styles.css", "utf8");
+const stylesheet = readFileSync("src/styles.css", "utf8").replace(/\r\n?/g, "\n");
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import PlaybooksPage from "./PlaybooksPage";
 
