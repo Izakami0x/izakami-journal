@@ -24,14 +24,14 @@ Authority: D-025, `docs/AI_CONTEXT.md`, `docs/WORKBOOK_DASHBOARD_AUDIT.md`, and 
 | Concept search | Existing frontend regression renders 150 custom Concepts and searches the collection | Covered by frontend regression |
 | Playbook selector | Regression renders 16 baseline Concepts plus 150 custom Concepts and selects custom Concept 150 | Owner-run Windows 10 pass on `a8db0c4d5dd06d42be867b42dfce0b01ce9511de` |
 | Large backend catalogs | Existing backend regressions read/reorder 166 Concepts and 151 Playbooks | Recorded in roadmap; diagnostic read benchmark covers up to 500 Concepts / 250 Playbooks |
-| Playbook library above 10 | Current UI maps the full Playbook array, but no frontend regression specifically exercises more than 10 Playbooks | Coverage gap; regression added after this audit on `f3d930391d16f28359734a683b9edb88c6edd4f4`, execution pending |
+| Playbook library above 10 | Frontend regression renders and searches a 151-Playbook library, including Playbook 150 | Owner-run targeted local test passed: 1 passed, 14 intentionally skipped; exact tested HEAD and runtime/platform versions were not supplied |
 | Trade selection | `GET /api/trade-options` returns active catalog choices; historical resolver preserves archived references | API foundation exists; Trade CRUD and Trade UI are not implemented |
 | Analytics / Dashboard | No production calculation engine or Dashboard/analytics UI exists in the current application source | Cannot verify dynamic Concept contribution or Playbook performance yet; retain as downstream work |
 | Import/export and merge | Requirements are specified, but no import/export implementation exists in the current application source | Cannot verify dynamic round-trip behavior; do not claim complete end-to-end D-025 |
 
 ## 3. Phase ownership and sequencing
 
-- **Phase 05 — Concepts and Playbooks:** finish and verify the catalog itself: unbounded persistence, UUID identity, editable roles/fields, archive lifecycle, active-versus-historical reference APIs, complete catalog rendering/search/selection/reordering, and regression coverage above the workbook baseline. The 151-Playbook frontend regression added after the reviewed source HEAD must be run before its coverage item is marked complete.
+- **Phase 05 — Concepts and Playbooks:** finish and verify the catalog itself: unbounded persistence, UUID identity, editable roles/fields, archive lifecycle, active-versus-historical reference APIs, complete catalog rendering/search/selection/reordering, and regression coverage above the workbook baseline. The 151-Playbook frontend regression added after the reviewed source HEAD has now passed in an owner-run targeted local test.
 - **Phase 06 — Trade journal:** implement Trade CRUD and UI, including active-only new-Trade selection of any configured Playbook/Concept and historical resolution of archived references. Do not start Trade CRUD before Phase 05 exit criteria are met.
 - **Phase 07 — Calculation engine:** calculate and verify Concept contribution and Playbook performance using all configured entities and workbook-derived reference vectors.
 - **Phase 08 — Dashboard and analytics:** render dynamic outputs and filters for all configured Playbooks/Concepts; do not reproduce the workbook's ten/16-row display ceilings.
@@ -39,11 +39,20 @@ Authority: D-025, `docs/AI_CONTEXT.md`, `docs/WORKBOOK_DASHBOARD_AUDIT.md`, and 
 
 ## 4. Current gaps and next action
 
-1. Run the new frontend regression for 151 Playbooks on the owner's Windows 10 machine.
-2. If it passes, record the exact tested commit and clean-tree state in `TEST_RESULTS.md`, then update the roadmap coverage item.
+1. The 151-Playbook frontend regression is complete: owner-reported targeted local result is 1 passed, 14 intentionally skipped. The supplied output omitted the exact tested HEAD and runtime/platform versions; these are explicitly left unknown in `TEST_RESULTS.md`.
+2. The catalog-side unbounded Concept/Playbook coverage gap identified by this audit is closed at the targeted regression level. A formal Phase 05 exit audit should now reconcile all phase-local criteria and evidence before any Phase 06 work begins.
 3. Keep the broad D-025 end-to-end requirement open until its dependent Trade, calculation, Dashboard, and import/export surfaces are implemented and verified in their owning workstreams.
 4. Catalog archive/restore controls and catalog archived-state labels are implemented; archived indicators in historical Trade views remain Phase 06 work.
 
 ## 5. Verification boundary
 
 This review inspected source and documentation at the stated branch HEAD. It did not execute tests, run the application, inspect a live database, or verify hosted CI. GitHub Actions remains paused by owner direction. The only new test added as a result of this audit is pending owner-run execution.
+
+
+## 6. Follow-up verification — 2026-11-26
+
+The owner ran the added frontend regression `searches a Playbook library larger than the workbook baseline without truncating results` from the frontend package. Result: **1 passed, 14 intentionally skipped**; target test duration 323 ms and total command duration 2.72 s. The regression exercises a 151-Playbook library, verifies Playbook 151 is rendered, confirms the count is 151, and checks that searching for Playbook 150 filters unrelated Playbook 149.
+
+The supplied output did not include the exact local HEAD SHA or runtime/platform versions. Do not infer those details. This is targeted owner-run local automated evidence, not a full frontend-suite result or CI. No production code changed and GitHub Actions was not triggered.
+
+This closes the specific Playbook-library-above-ten regression gap. It does not close broad D-025: Trade workflows, calculation outputs, Dashboard/analytics rendering, and import/export/Merge remain assigned to their later phases or dedicated workstream. Perform a formal Phase 05 exit audit against its phase-local criteria before beginning Phase 06.
