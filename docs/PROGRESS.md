@@ -1216,6 +1216,6 @@ This targets the relationship between visual and keyboard focus order. Final res
 - Selecting Edit on a Concept now moves focus to its Display name field after the editor updates.
 - Selecting Edit on a Playbook now moves focus to its Playbook name field after the editor updates.
 - Added a Vitest interaction regression for both editor focus transfers and a Playwright browser test for the baseline Concept and PB01 Playbook.
-- **Validation:** CI run [45739151754](https://github.com/Izakami0x/izakami-journal/actions/runs/45739151754) passed all four jobs at branch-head commit `b91d6d2ec772a005e2527bf20245b207f816e1f0`: Ubuntu pytest 38 passed; Arch userspace-container pytest 38 passed; Windows Server pytest 37 passed/1 skipped plus ACL check; frontend 18 Vitest and 7 Playwright passed, with lint/type-check/build and npm audit (0 vulnerabilities) passing.
+- **Validation:** CI run [45739426097](https://github.com/Izakami0x/izakami-journal/actions/runs/45739426097) passed all four jobs at branch-head commit `67a66d102f09ec7bd6f8cbceba885c260bf3d6a4`: Ubuntu pytest 38 passed; Arch userspace-container pytest 38 passed; Windows Server pytest 37 passed/1 skipped plus ACL check; frontend 18 Vitest and 7 Playwright passed, with lint/type-check/build and npm audit (0 vulnerabilities) passing.
 
 This makes the result of an Edit action immediately reachable to keyboard users. Focus restoration after save/cancel and screen-reader testing remain part of the broader review.
