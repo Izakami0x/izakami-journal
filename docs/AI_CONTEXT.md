@@ -729,6 +729,6 @@ Selecting an Edit action in the Concept or Playbook library now moves keyboard f
 
 ## 51. Focus management after primary workspace navigation — 2026-11-26
 
-When a primary navigation button changes the active workspace, move programmatic focus to the newly rendered page-level H1. This provides a clear destination and reading starting point in the client-side application without making the entire page a live region. Do not move focus on initial render or on theme-only changes. Keep the navigation button's `aria-current="page"` state. The page heading uses `tabIndex={-1}` so it can receive programmatic focus without entering the normal Tab sequence.
+When a primary navigation button changes the active workspace, move programmatic focus to the newly rendered page-level H1. This provides a clear destination and reading starting point in the client-side application without making the entire page a live region. Do not move focus on initial render or on theme-only changes. Keep the navigation button's `aria-current="page"` state. The page heading uses `tabIndex={-1}` so it can receive programmatic focus without entering the normal Tab sequence, and `:focus-visible` styling makes the destination visible for keyboard navigation.
 
 Regression coverage belongs in both the application-shell Vitest test and the Playwright shell test. This targeted behavior does not replace manual keyboard or screen-reader testing.
