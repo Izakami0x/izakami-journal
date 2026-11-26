@@ -1945,3 +1945,18 @@ The pure Decimal `calculate_trade_aggregates` implementation and its regression 
 Added `GET /api/dashboard/aggregates` and the `read_dashboard_aggregates` service. The endpoint accepts optional stable Playbook ID, inclusive From/To dates, Phase, and Status filters. All supplied filters combine for the core `tl_inc` population, matching the source workbook's Dashboard note that core profitability/edge, risk/reward, execution/behavior, plan-followed, adherence-band, and mistake-tag-cost metrics use the complete active filter set. Selected Trades remain in ascending persisted journal sequence. Existing serialization derives Phase 06 diagnostics and current-setting calculations; only Trades with no all-statistics exclusions are passed to `calculate_trade_aggregates`. The response includes filter echoes, eligible trade count, and core aggregate values as exact Decimal strings (or null where undefined/empty).
 
 Added API regression tests for mixed wins/losses/breakeven, invalid-record exclusion, equity/drawdown and recovery outputs, inclusive date range, combined Playbook/Phase/Status filters, and invalid filter inputs. **Verification status: AUTHORED; NOT RUN / NOT VERIFIED.** No Dashboard frontend, date-only exception tables, or remaining metric families are claimed. GitHub Actions remains paused. Continue only on `phase-07`.
+
+
+## 2026-11-27 — Phase 07 persisted Trade aggregate API owner verification
+
+## Phase 07 persisted Trade aggregate API — owner verification — 2026-11-27
+
+The owner reports that the Windows 10 PowerShell verification passed at exact `phase-07` HEAD `39b5ec5fce2e9f28051b8544dd9cdbd32da6feb0`:
+
+- `python -m ruff check backend` — PASS.
+- `python -m pytest backend/tests/test_trades_api.py -v` — PASS.
+- `python -m pytest backend/tests -v` — PASS, with one expected skip.
+
+Expected skip: `backend/tests/test_database_paths.py:72` — POSIX permission semantics only. This is platform-specific and expected on Windows; it is not a failure. The run verifies the persisted `GET /api/dashboard/aggregates` service/route and its API regressions, including combined filters, statistical eligibility, persisted sequence order, and aggregate outputs. Exact pass counts and Python/Ruff/pytest versions were not supplied. This is owner-reported local verification, not GitHub Actions CI; CI remains paused and was not triggered.
+
+The core persisted aggregate API verification gate is now closed. Phase 07 remains in progress: remaining workbook Dashboard metric families, date-range-only comparison populations, per-entity breakdowns, and related acceptance work remain outstanding; Dashboard rendering remains Phase 08. Continue only on `phase-07`; do not modify other branches, merge, rebase, force-push, or rewrite branch history.
