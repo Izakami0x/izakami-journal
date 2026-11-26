@@ -602,8 +602,14 @@ This verifies the targeted keyboard-focus path in Chromium CI. It does not repla
 ## 2026-11-26 — Narrow catalog focus-order regression
 
 **Implementation branch:** `sakai-rihito`.  
-**Validation status:** GitHub Actions pending for the narrow-layout focus-order change.
+**Verified commit:** `544627c5044876d7a5020aad0702e968e730078a` on `sakai-rihito`.  
+**GitHub Actions:** [45738525956](https://github.com/Izakami0x/izakami-journal/actions/runs/45738525956) — **success**, all four jobs completed successfully.
 
-The 390px Playwright smoke test now verifies that the editor is visually stacked before the library, matching their DOM and keyboard order. It also focuses the selected Concept tab and advances with Tab to verify the first editor field receives focus. This guards against CSS-only visual reordering that would make keyboard focus move to controls below the visible content.
+- Ubuntu backend: Ruff passed; pytest **38 passed**.
+- Arch Linux userspace-container backend: Ruff passed; pytest **38 passed**. This is not native Arch desktop verification.
+- Windows Server backend: Ruff passed; pytest **37 passed, 1 skipped** (the existing POSIX-only permission test); Windows application-data ACL check passed.
+- Frontend: ESLint, TypeScript, Vitest (**17 passed across 3 files**), Vite production build, Playwright (**6 passed**), and npm audit (**0 vulnerabilities**) passed.
 
-Do not mark this as passed until CI completes. Final responsive visual review and screen-reader testing remain outstanding.
+The 390px Playwright smoke test verifies that the editor is visually stacked before the library, matching their DOM and keyboard order. It also focuses the selected Concept tab and advances with Tab to verify the first editor field receives focus. This guards against CSS-only visual reordering that would make keyboard focus move to controls below the visible content.
+
+This verifies the targeted narrow-layout focus-order path in Chromium CI. It does not replace manual responsive visual review, screen-reader testing, native Arch desktop verification, or packaged Windows launcher testing. Phase 05 remains open.
