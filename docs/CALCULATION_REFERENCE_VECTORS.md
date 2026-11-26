@@ -541,3 +541,37 @@ The calculator accepts only an already-filtered and statistically eligible popul
 Owner-reported local Windows 10 PowerShell verification at exact `phase-07` HEAD `bd5bedbf7b19d96d00664a21b599ffcab6643731`: the owner reports all requested tests passed. The full backend suite reported one expected skip: `backend/tests/test_database_paths.py:72` — POSIX permission semantics only. This platform-specific skip is expected on Windows and is not a failure. The supplied message did not include individual command transcripts, pass counts, or runtime versions, so those details are not inferred. This is local owner-reported evidence, not GitHub Actions CI; CI remains paused and was not triggered.
 
 The mixed-outcome aggregate fixture, profit-factor special states, recovery-factor fixture, daily win-rate fixture, empty-population behavior, and invalid-input regressions are owner-verified as part of the reported test run. The duplicated V-AG labels between aggregate and ordered-equity sections remain a documentation issue; they have not been silently renumbered here.
+
+
+
+## Phase 07 Dashboard risk/reward and target-test literal vector — authored 2026-11-27
+
+Input population (already eligible and fully filtered, in persisted sequence order):
+
+| Trade | Net P/L | Realized R | MAE R | MFE R | Capture |
+|---|---:|---:|---:|---:|---:|
+| Winner | 400 | 2 | 0.4 | 2.4 | 2 / 2.4 |
+| Loser | -200 | -1 | 1.2 | 0.8 | n/a |
+| Breakeven | 0 | 0 | missing | missing | n/a |
+
+Expected risk/reward outputs:
+- Average winner R = 2; average loser R = -1; realized reward/risk = 2.
+- Average winner MAE = 0.4R; average loser MAE = 1.2R.
+- Average winner MFE = 2.4R; average loser MFE = 0.8R.
+- Winner capture = 0.8333333333333333333333333333.
+- Losing Trades with MFE >=1R = 0 / 1 = 0.
+- Winning Trades with MAE >=0.5R = 0 / 1 = 0.
+- Trades with both excursions = 2 of 3.
+
+Expected target tests (two Trades have recorded MFE):
+| Target | Eligible | Reached | Probability | Optimistic expectancy |
+|---:|---:|---:|---:|---:|
+| 1R | 2 | 1 | 0.5 | 0 |
+| 1.5R | 2 | 1 | 0.5 | 0.25 |
+| 2R | 2 | 1 | 0.5 | 0.5 |
+| 3R | 2 | 0 | 0 | -1 |
+| 4R | 2 | 0 | 0 | -1 |
+
+The target formula is P(reach) × target − (1 − P(reach)) × 1R. It is optimistic and makes no claim that MFE reached target before stop/exit.
+
+**Status: AUTHORED; NOT RUN / NOT VERIFIED.** The pure/API regression tests are awaiting owner-run Windows 10 verification. This vector is separate from the already owner-verified core aggregate vector.
