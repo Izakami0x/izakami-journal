@@ -1301,7 +1301,7 @@ This review is not an NVDA or assistive-technology sign-off. API validation erro
 
 ### Owner decision
 
-The owner approved removing manual NVDA/screen-reader testing from Phase 05 exit requirements. The project is primarily for personal use; it is not being prepared for sale or formal accessibility certification.
+The owner approved decision D-032: remove manual NVDA/screen-reader testing from Phase 05 exit requirements. The project is primarily for personal use; it is not being prepared for sale or formal accessibility certification.
 
 ### Documentation and scope adjustment
 
