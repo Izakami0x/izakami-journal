@@ -112,3 +112,6 @@ GitHub Actions CI is paused by owner direction. Do not trigger CI, treat a CI-on
 ## Phase 06 diagnostic boundary
 
 The owner approved a Phase 06/07 split: Phase 06 implements workbook-derived record diagnostics (all-statistics exclusions, warning-only conditions, and analysis-specific omissions) while preserving incomplete drafts; Phase 07 consumes those classifications for statistical inclusion and calculations. The first diagnostic API/UI implementation is authored on `phase-06`; owner-run verification is pending. The exact workbook MAE/MFE inconsistency formula remains pending source verification. See `docs/VALIDATION_RULES.md`, `docs/API_CONTRACTS.md`, and `docs/ROADMAP.md`.
+
+
+The first owner-run diagnostic regression run found one test-fixture mismatch (13/14 passed): the equality test compared Entry `1.10000123456` with Stop `1.10`, which are unequal. The test now supplies Entry and Stop as `1.10`; production validation was unchanged. The corrected test rerun is pending. See `docs/TEST_RESULTS.md`.
