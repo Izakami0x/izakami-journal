@@ -723,3 +723,14 @@ The Dashboard risk/reward and target-test API verification gate is closed based 
 - [ ] Resolve any test/lint failures before proceeding.
 
 **Authored scope:** execution KPIs, plan-followed vs. not-followed performance, four adherence bands, and performance by configured mistake tag. The workbook's date-range-only comparison tables and per-entity breakdowns remain separate outstanding work. Dashboard rendering remains Phase 08. GitHub Actions remains paused.
+
+
+#### Phase 07 Dashboard execution and behaviour API — owner verification — 2026-11-27
+
+- [x] Owner-run Windows 10 full backend pytest suite passed at exact `phase-07` HEAD `4acd65c3ef5de1a3f4e402b4c59e4bd1eb698f7e`: **161 passed, 1 skipped, 0 failed**.
+- [x] Expected skip: `backend/tests/test_database_paths.py:72` — POSIX permission semantics only; expected on Windows.
+- [ ] Backend Ruff clean result was not supplied after the reported import-order finding; do not mark lint passed.
+- [ ] Implement the workbook's date-range-only comparison populations and remaining per-entity breakdowns.
+- [ ] Dashboard rendering remains Phase 08.
+
+The execution/behaviour API pytest verification gate is closed based on owner-run local evidence. This is not CI; GitHub Actions remains paused. Continue only on `phase-07` and preserve branch-safety rules.
