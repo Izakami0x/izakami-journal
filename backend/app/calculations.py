@@ -7,7 +7,7 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 from dataclasses import dataclass
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 from decimal import Decimal, InvalidOperation
 from typing import Literal
 
@@ -462,4 +462,187 @@ def calculate_playbook_adherence(
         veto_count=veto_count,
         extra_concept_count=extra_count,
         plan_followed=plan_followed,
+    )
+
+
+
+@dataclass(frozen=True)
+class TradeAggregateInput:
+    """One eligible, fully filtered Trade in persisted Trade Log order."""
+
+    trade_date: str
+    net_pl: Decimal
+    r_multiple: Decimal
+
+
+@dataclass(frozen=True)
+class TradeAggregateMetrics:
+    """Unrounded aggregate metrics for one already-filtered Trade population."""
+
+    trade_count: int
+    wins: int
+    losses: int
+    breakeven: int
+    win_rate: Decimal | None
+    gross_profit: Decimal
+    gross_loss: Decimal
+    profit_factor: Decimal | Literal["no losses", "–"]
+    net_pl: Decimal
+    average_net_pl: Decimal | None
+    average_r: Decimal | None
+    return_on_starting_balance: Decimal
+    days_traded: int
+    winning_days: int
+    daily_win_rate: Decimal | None
+    current_equity: Decimal
+    peak_equity: Decimal
+    current_drawdown: Decimal
+    current_drawdown_pct: Decimal
+    max_drawdown: Decimal
+    max_drawdown_pct: Decimal
+    recovery_factor: Decimal | None
+
+
+def calculate_trade_aggregates(
+    trades: list[TradeAggregateInput] | tuple[TradeAggregateInput, ...],
+    *,
+    starting_balance: str,
+) -> TradeAggregateMetrics:
+    """Aggregate an already-eligible, fully filtered population without rounding.
+
+    The caller supplies only Trades that pass the complete Dashboard filter and
+    Phase 06 statistical eligibility, in persisted Trade Log order. This
+    function does not apply filters, sort rows, or infer eligibility.
+
+    Trade outcomes and gross profit/loss are based on net P/L. Break-even Trades
+    remain in the win-rate denominator but are not wins. Daily win rate counts
+    days whose combined net P/L is positive. Recovery factor is unavailable
+    when maximum drawdown is zero because its denominator is undefined.
+    """
+    if not isinstance(trades, list | tuple):
+        raise ValueError("Trades must be a list or tuple.")
+    if any(not isinstance(item, TradeAggregateInput) for item in trades):
+        raise ValueError("Every aggregate row must be a TradeAggregateInput.")
+
+    balance = _decimal(starting_balance, "Starting balance")
+    if balance <= 0:
+        raise ValueError("Starting balance must be greater than zero.")
+
+    daily_net: dict[date, Decimal] = {}
+    net_pl_values: list[str] = []
+    wins = losses = breakeven = 0
+    gross_profit = Decimal("0")
+    gross_loss = Decimal("0")
+    total_net_pl = Decimal("0")
+    total_r = Decimal("0")
+
+    for trade in trades:
+        if not isinstance(trade.trade_date, str):
+            raise ValueError("Trade date must be a date-only ISO string.")
+        try:
+            parsed_date = date.fromisoformat(trade.trade_date)
+        except ValueError:
+            raise ValueError("Trade date must be a valid date-only ISO string.") from None
+        if parsed_date.isoformat() != trade.trade_date:
+            raise ValueError("Trade date must use canonical YYYY-MM-DD format.")
+        if type(trade.net_pl) is not Decimal or not trade.net_pl.is_finite():
+            raise ValueError("Net P/L must be a finite Decimal value.")
+        if type(trade.r_multiple) is not Decimal or not trade.r_multiple.is_finite():
+            raise ValueError("R multiple must be a finite Decimal value.")
+
+        net_pl = trade.net_pl
+        total_net_pl += net_pl
+        total_r += trade.r_multiple
+        net_pl_values.append(str(net_pl))
+        daily_net[parsed_date] = daily_net.get(parsed_date, Decimal("0")) + net_pl
+
+        if net_pl > 0:
+            wins += 1
+            gross_profit += net_pl
+        elif net_pl < 0:
+            losses += 1
+            gross_loss += abs(net_pl)
+        else:
+            breakeven += 1
+
+    trade_count = len(trades)
+    win_rate = (
+        None if trade_count == 0
+        else Decimal(wins) / Decimal(trade_count)
+    )
+    average_net_pl = (
+        None if trade_count == 0
+        else total_net_pl / Decimal(trade_count)
+    )
+    average_r = (
+        None if trade_count == 0
+        else total_r / Decimal(trade_count)
+    )
+    if gross_loss > 0:
+        profit_factor: Decimal | Literal["no losses", "–"] = (
+            gross_profit / gross_loss
+        )
+    elif gross_profit > 0:
+        profit_factor = "no losses"
+    else:
+        profit_factor = "–"
+
+    days_traded = len(daily_net)
+    winning_days = sum(value > 0 for value in daily_net.values())
+    daily_win_rate = (
+        None if days_traded == 0
+        else Decimal(winning_days) / Decimal(days_traded)
+    )
+
+    curve = calculate_equity_curve(
+        net_pl_values=net_pl_values,
+        included=[True] * trade_count,
+        starting_balance=starting_balance,
+    )
+    if curve:
+        last_point = curve[-1]
+        current_equity = last_point.equity
+        peak_equity = last_point.peak_equity
+        current_drawdown = last_point.drawdown
+        current_drawdown_pct = last_point.drawdown_pct
+        max_drawdown = max(
+            (max(-point.drawdown, Decimal("0")) for point in curve),
+            default=Decimal("0"),
+        )
+        max_drawdown_pct = max(
+            (max(-point.drawdown_pct, Decimal("0")) for point in curve),
+            default=Decimal("0"),
+        )
+    else:
+        current_equity = peak_equity = balance
+        current_drawdown = current_drawdown_pct = Decimal("0")
+        max_drawdown = max_drawdown_pct = Decimal("0")
+
+    recovery_factor = (
+        None if max_drawdown == 0
+        else total_net_pl / max_drawdown
+    )
+    return TradeAggregateMetrics(
+        trade_count=trade_count,
+        wins=wins,
+        losses=losses,
+        breakeven=breakeven,
+        win_rate=win_rate,
+        gross_profit=gross_profit,
+        gross_loss=gross_loss,
+        profit_factor=profit_factor,
+        net_pl=total_net_pl,
+        average_net_pl=average_net_pl,
+        average_r=average_r,
+        return_on_starting_balance=total_net_pl / balance,
+        days_traded=days_traded,
+        winning_days=winning_days,
+        daily_win_rate=daily_win_rate,
+        current_equity=current_equity,
+        peak_equity=peak_equity,
+        current_drawdown=current_drawdown,
+        current_drawdown_pct=current_drawdown_pct,
+        max_drawdown=max_drawdown,
+        max_drawdown_pct=max_drawdown_pct,
+        recovery_factor=recovery_factor,
     )
