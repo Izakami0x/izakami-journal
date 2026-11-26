@@ -1073,6 +1073,12 @@ def test_dashboard_date_comparisons_keep_missing_phase_in_date_population(client
 def test_dashboard_per_entity_breakdowns_apply_combined_filters_and_time_eligibility(
     client,
 ):
+    other_playbook = client.post(
+        "/api/playbooks", json={"name": "Other breakdown playbook"}
+    )
+    assert other_playbook.status_code == 201, other_playbook.text
+    other_playbook_id = other_playbook.json()["id"]
+
     first = client.post(
         "/api/trades",
         json=complete_trade_payload(
@@ -1095,6 +1101,7 @@ def test_dashboard_per_entity_breakdowns_apply_combined_filters_and_time_eligibi
             entry_time="07:00",
             symbol="XAUUSD",
             direction="SHORT",
+            playbook_id=other_playbook_id,
             entry_price="100",
             initial_stop="105",
             exit_price="110",
@@ -1130,6 +1137,7 @@ def test_dashboard_per_entity_breakdowns_apply_combined_filters_and_time_eligibi
     response = client.get(
         "/api/dashboard/aggregates",
         params={
+            "playbook_id": "PB01",
             "from_date": "2026-11-23",
             "to_date": "2026-11-25",
             "phase": "BACKTEST",
