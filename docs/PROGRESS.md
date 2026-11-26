@@ -1186,6 +1186,16 @@ This remains targeted contrast/focus coverage. It does not complete a full WCAG 
 - The link is visually hidden until focused, then appears using theme-aware surface/text/focus tokens; its target is the focusable main-content section.
 - The reveal transition is enabled only when reduced motion is not requested.
 - Added a Playwright keyboard test that verifies the first Tab reaches the link and Enter moves focus to main content.
-- **Validation status:** GitHub Actions pending. No pass is claimed yet.
+- **Validation:** CI run [45735509282](https://github.com/Izakami0x/izakami-journal/actions/runs/45735509282) passed all four jobs at implementation commit `e0179e5a19d322260708446e6d624430c1e083c6`; the documentation-only branch-head run [45735789246](https://github.com/Izakami0x/izakami-journal/actions/runs/45735789246) also passed all four jobs. Frontend results: 17 Vitest and 5 Playwright tests passed.
 
 This targets WCAG 2.2 Success Criterion 2.4.1 (Bypass Blocks) for the repeated navigation shell. It does not constitute a complete keyboard or screen-reader audit.
+
+
+## 2026-11-26 — Explicit keyboard focus for Concept checkboxes
+
+- Added a 2px theme-aware `--focus-ring` outline with 3px offset to the Playbook editor's Concept-selection checkboxes when focused via keyboard.
+- Added a stylesheet regression assertion for the selector and token wiring.
+- Added a Playwright test that uses Tab from the Written rules field to reach the first Concept checkbox and verifies its computed focus outline.
+- **Validation status:** implementation and regression coverage are committed to `sakai-rihito`; GitHub Actions validation is pending. No pass is claimed yet.
+
+This closes a small inconsistency in focus styling; it does not establish full keyboard coverage or screen-reader sign-off.

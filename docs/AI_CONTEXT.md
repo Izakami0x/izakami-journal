@@ -704,4 +704,11 @@ The shell's persistent sidebar and header previously had no direct keyboard path
 
 Added a Playwright test that starts at page load, tabs to the skip link, activates it, and verifies focus reaches the main content. This implements the W3C WCAG 2.2 Bypass Blocks pattern for repeated navigation.
 
-**Validation status:** implementation and regression coverage are committed to `sakai-rihito`; GitHub Actions validation is pending. Do not claim a pass until the workflow completes. This is a targeted keyboard-navigation improvement, not a screen-reader audit or final accessibility sign-off.
+**Validation:** CI run [45735509282](https://github.com/Izakami0x/izakami-journal/actions/runs/45735509282) passed all four jobs at implementation commit `e0179e5a19d322260708446e6d624430c1e083c6`; the subsequent documentation-only branch-head run [45735789246](https://github.com/Izakami0x/izakami-journal/actions/runs/45735789246) also passed all four jobs. Frontend coverage included 17 Vitest and 5 Playwright tests. This is a targeted keyboard-navigation improvement, not a screen-reader audit or final accessibility sign-off.
+
+
+## 48. Keyboard focus for Concept selection checkboxes — 2026-11-26
+
+The Concept-selection checkboxes in the Playbook editor now have an explicit `:focus-visible` outline using the shared theme-aware `--focus-ring` token, rather than relying only on the browser's default checkbox focus treatment. The indicator is 2px solid with a 3px offset. The stylesheet regression checks the exact selector/token wiring, and Playwright verifies normal Tab navigation from the Written rules field to the first Concept checkbox and inspects its computed focus outline.
+
+**Validation status:** implementation and regression coverage are committed to `sakai-rihito`; GitHub Actions validation is pending. This is a targeted focus-visibility improvement, not complete keyboard testing of every control or screen-reader sign-off.
