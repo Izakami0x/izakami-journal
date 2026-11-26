@@ -209,6 +209,8 @@ def calculate_excursions(
     mae_r = None
     if mae_price is not None:
         mae = _decimal(mae_price, "MAE price")
+        if mae <= 0:
+            raise ValueError("MAE price must be greater than zero.")
         adverse_distance = (
             entry - mae if direction == "LONG" else mae - entry
         )
@@ -217,6 +219,8 @@ def calculate_excursions(
     mfe_r = None
     if mfe_price is not None:
         mfe = _decimal(mfe_price, "MFE price")
+        if mfe <= 0:
+            raise ValueError("MFE price must be greater than zero.")
         favorable_distance = (
             mfe - entry if direction == "LONG" else entry - mfe
         )
