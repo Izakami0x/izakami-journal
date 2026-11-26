@@ -617,10 +617,7 @@ def test_restored_concept_relationship_participates_again_in_current_configurati
 def test_playbook_adherence_rejects_invalid_rule_configuration(
     selected_concepts, present_concept_ids, threshold, created_at
 ):
-    from backend.app.calculations import (
-        PlaybookConceptRule,
-        calculate_playbook_adherence,
-    )
+    from backend.app.calculations import calculate_playbook_adherence
 
     with pytest.raises(ValueError):
         calculate_playbook_adherence(
