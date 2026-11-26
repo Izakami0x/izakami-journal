@@ -1744,3 +1744,14 @@ Added a parameterized regression in `backend/tests/test_trades_api.py` for the s
 
 The tests are authored on `phase-06`. Owner-run Ruff and backend test reruns are pending. The broad exclusion-coverage audit remains open for other exclusion rules, particularly unresolved persisted Playbook references. GitHub Actions remains paused and was not triggered.
 
+
+
+## 2026-11-27 — Seven-field exclusion regression verification reported passed
+
+The owner reports that all requested backend checks passed after adding the seven required-core-field regression cases:
+
+- `python -m ruff check backend` — PASS.
+- `python -m pytest backend/tests/test_trades_api.py -v` — PASS.
+- `python -m pytest backend/tests -v` — PASS, with one expected skip at `backend/tests/test_database_paths.py:72` because POSIX permission semantics are not applicable on Windows.
+
+This is owner-reported local verification, not GitHub Actions CI. The owner did not supply full transcripts, exact test counts, runtime versions, working-tree state, or tested HEAD SHA; none are inferred. The seven-field regression execution gate is reported passed. The broader exclusion-coverage review remains open for the defensive unresolved-Playbook diagnostic branch. Normal API writes reject unknown Playbook IDs, and SQLite foreign-key enforcement with `ON DELETE RESTRICT` prevents orphaned non-null Playbook references through supported application operations. Phase 06 remains open pending the remaining exclusion review and formal exit audit. Phase 07 has not started. GitHub Actions remains paused and was not triggered.
