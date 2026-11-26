@@ -1780,3 +1780,20 @@ Completed the requirement-by-requirement Phase 06 audit in `docs/PHASE_06_EXIT_A
 Latest backend verification was owner-reported as passed for `python -m ruff check backend`, `python -m pytest backend/tests/test_trades_api.py -v`, and `python -m pytest backend/tests -v`. The full suite had one expected Windows skip at `backend/tests/test_database_paths.py:72` because POSIX permission semantics are not applicable on Windows. This is owner-reported local evidence, not CI; exact counts, versions, working-tree state, and tested SHA were not supplied. GitHub Actions remains paused and was not triggered.
 
 Phase 07 remains not started and requires explicit owner branch instruction. Calculation engine/statistical inclusion, adherence/D-033 runtime behavior, and Dashboard analytics remain assigned to later phases. No other branch was modified.
+
+
+## 2026-11-27 — Phase 06 integrated; Phase 07 branch initialized
+
+The owner explicitly authorized integrating the completed Phase 06 branch into `main` and creating a dedicated Phase 07 branch.
+
+- Compared `main` and `phase-06`: `phase-06` was 231 commits ahead and 0 behind `main`; the merge base was the existing `main` head. The comparison contained 26 changed files.
+- Opened [PR #9 — Merge Phase 06](https://github.com/Izakami0x/izakami-journal/pull/9) targeting `main`.
+- Merged PR #9 with the normal GitHub merge method. GitHub reported success; merge commit: `ce1cc43ed869757d1f3ceef4b582b021d7629a39`.
+- Verified `main` pointed to that merge commit, then created `phase-07` directly from `main` at the same SHA.
+- Current Phase 07 development branch is `phase-07`. No Phase 07 production code has been changed yet.
+
+This branch setup did not run application tests, lint, type-check, or builds. GitHub Actions remains paused and was not triggered. Phase 06's previously recorded owner-reported Windows verification remains separate and was not rerun as part of the merge.
+
+The Phase 07 workstream is now active. Its initial implementation must follow the Phase 06 diagnostics contract, D-020 exact Decimal policy, source formula audits, and literal expected values in `CALCULATION_REFERENCE_VECTORS.md`. The first implementation step is to inspect the current backend architecture and derive a pure calculation-domain boundary before adding formulas. Phase 07 owns statistical inclusion, R-only/Currency P/L, derived metrics, Playbook adherence/performance, D-033 runtime behavior, and execution of calculation reference vectors. Dashboard rendering remains Phase 08.
+
+Branch safety for this phase: use only `phase-07`; do not modify `main`, `phase-06`, or other branches; do not merge, rebase, force-push, or rewrite history. At Phase 07 completion, stop and request explicit owner instruction before any merge or branch change.
