@@ -406,7 +406,7 @@ GitHub Actions CI is paused by owner direction. Do not trigger CI or modify work
 - [x] Record exact tested branch/commit and clean working-tree evidence: `sakai-rihito`, `7b3da5fa302130e6702c1b87035d3ce7fe1b4dd5`, no output from `git status --short`.
 - [ ] Run Playwright/browser E2E locally if/when the Phase 05 acceptance plan requires it; no browser E2E result is claimed by this verification entry.
 
-These are owner-run local checks, not GitHub Actions CI. CI remains paused by owner direction. The manual keyboard review is recorded complete; the Phase 05 exit decision still requires a formal criteria/evidence audit. Downstream Trade, calculation, Dashboard, and import/export behavior remains outside the catalog regression scope.
+These are owner-run local checks, not GitHub Actions CI. CI remains paused by owner direction. The manual keyboard review is recorded complete, and the subsequent formal Phase 05 exit audit passed (see `docs/PHASE_05_EXIT_AUDIT.md`). Downstream Trade, calculation, Dashboard, and import/export behavior remains outside the catalog regression scope.
 
 
 ### Phase 05 exit decision — 2026-11-26
