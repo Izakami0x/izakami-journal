@@ -939,4 +939,21 @@ The owner ran the new backend regression and reported a failure because the test
 
 Corrected the regression to compare selected IDs as a set, both immediately after PATCH and after a fresh GET. This preserves the actual acceptance condition—both Concepts are selected and persisted—without asserting an undocumented list order. No production code or ordering behavior was changed.
 
-**Verification status:** The owner's first run failed on the order-sensitive assertion. The corrected test has **not yet been rerun**. Await a fresh owner-run result on Windows 10 before recording a pass. GitHub Actions remains paused.
+**Verification status (superseded):** The owner's first run failed on the order-sensitive assertion. The corrected test was subsequently rerun successfully on Windows 10; see the `2026-11-26 — Owner-run unbounded Concept-selection regressions` entry below. GitHub Actions remains paused.
+
+
+## 2026-11-26 — Owner-run unbounded Concept-selection regressions
+
+**Environment:** Owner's native Windows 10 development machine.  
+**Branch / tested commit:** `sakai-rihito`, `a8db0c4d5dd06d42be867b42dfce0b01ce9511de`.  
+**Working tree:** Owner reported no output from `git status --short` (clean).  
+**Evidence type:** Owner-run local automated tests; not GitHub Actions CI.
+
+| Regression | Command / working directory | Result |
+|---|---|---|
+| Add a user-created Concept to existing Playbook PB01 and verify the relationship persists | Repository root: `python -m pytest backend/tests/test_catalog_management.py -k "new_concept_is_selectable_in_an_existing_playbook" -v` | **PASS — 1 passed, 17 deselected** (1.61s) |
+| Select a user-created Concept beyond the 16-item workbook baseline in the 166-Concept Playbook selector | `frontend`: `npm run test -- src/PlaybooksPage.test.tsx -t "offers Concepts beyond the workbook baseline in the Playbook selector"` | **PASS — 1 passed, 13 intentionally skipped** (test 723ms; Vitest file 6.05s) |
+
+The backend regression initially exposed an order-sensitive test assertion. The test was corrected to assert selected-ID membership rather than an undocumented request order; the corrected test passed in the run above. The frontend command was first attempted from the repository root and npm reported that no root `package.json` exists; rerunning from `frontend` executed the test successfully. Neither event indicates a product-code failure.
+
+Both results are tied to the same exact branch-head commit, and the owner confirmed a clean working tree. The tests verify these two focused selection paths only; they do not establish complete end-to-end unbounded behavior across all forms, analytics, dashboard tables, or import/export. No production code changed for this verification, no CI was triggered, and GitHub Actions remains paused. Phase 05 remains open.
