@@ -26,6 +26,9 @@ def test_trade_migration_creates_workbook_reference_schema_and_indexes(tmp_path)
             "evidence_link",
         }.issubset(set(inspector.get_table_names()))
 
+        concept_columns = {column["name"] for column in inspector.get_columns("concept")}
+        assert "archived_at" in concept_columns
+
         trade_columns = {column["name"] for column in inspector.get_columns("trade")}
         assert trade_columns == {
             "id", "sequence", "trade_date", "entry_time", "symbol", "direction",

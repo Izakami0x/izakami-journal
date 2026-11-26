@@ -99,6 +99,9 @@ def test_concept_archive_and_restore_preserve_identity_and_playbook_relationship
     first_archived_at = archived.json()["archived_at"]
     assert first_archived_at
     assert client.get("/api/concepts").json()[0]["archived_at"] == first_archived_at
+    repeated_archive = client.post("/api/concepts/C01/archive")
+    assert repeated_archive.status_code == 200
+    assert repeated_archive.json()["archived_at"] == first_archived_at
     after = client.get("/api/playbooks").json()[0]
     assert "C01" in after["selected_concept_ids"]
 
