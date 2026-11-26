@@ -200,7 +200,7 @@ export default function TradePage() {
   }
 
   return (
-    <div className="trade-page">
+    <div className={editingId !== null ? "trade-page is-editing" : "trade-page"}>
       <div className="trade-toolbar">
         <div>
           <span className="trade-eyebrow">RECORDS / CONTEXT / EXECUTION</span>
