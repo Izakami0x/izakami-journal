@@ -12,11 +12,14 @@ describe("application shell", () => {
     expect(screen.getByText("NO JOURNAL DATA HAS BEEN CREATED")).toBeTruthy();
   });
 
-  it("changes the active area without inventing records", () => {
+  it("changes the active area without inventing records and moves focus to its heading", () => {
     render(<App />);
-    fireEvent.click(screen.getByRole("button", { name: /Journal/ }));
-    expect(screen.getByRole("heading", { name: "Journal" })).toBeTruthy();
-    expect(screen.getByRole("button", { name: /Journal/ }).getAttribute("aria-current")).toBe("page");
+    const journalNavigation = screen.getByRole("button", { name: /Journal/ });
+    fireEvent.click(journalNavigation);
+    const pageHeading = screen.getByRole("heading", { name: "Journal" });
+    expect(pageHeading).toBeTruthy();
+    expect(journalNavigation.getAttribute("aria-current")).toBe("page");
+    expect(document.activeElement).toBe(pageHeading);
     expect(screen.getByText("NO JOURNAL DATA HAS BEEN CREATED")).toBeTruthy();
   });
 
