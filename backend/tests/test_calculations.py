@@ -1147,3 +1147,32 @@ def test_dashboard_date_comparisons_keep_missing_phase_in_other_populations():
     assert result["playbooks"][0]["trades"] == 1
     assert [row["trades"] for row in result["phases"]] == [0, 0]
     assert result["statuses"][0]["trades"] == 1
+
+
+def test_dashboard_date_comparison_playbook_t_stat_verdict_boundaries():
+    playbook = DashboardComparisonPlaybook("pb-1", "Primary", False)
+    strong_rows = [
+        DashboardComparisonTrade(
+            "pb-1", "BACKTEST", "TAKEN",
+            Decimal(str(value * 10)), Decimal(str(value)), None,
+        )
+        for value in (1, 2, 3)
+    ]
+    strong = calculate_dashboard_date_comparisons(
+        strong_rows, [playbook], min_playbook_sample=3
+    )["playbooks"][0]
+    assert strong["t_stat"] >= Decimal("2")
+    assert strong["verdict"] == "Positive edge – significant"
+
+    constant_rows = [
+        DashboardComparisonTrade(
+            "pb-1", "BACKTEST", "TAKEN",
+            Decimal("10"), Decimal("1"), None,
+        )
+        for _ in range(3)
+    ]
+    constant = calculate_dashboard_date_comparisons(
+        constant_rows, [playbook], min_playbook_sample=3
+    )["playbooks"][0]
+    assert constant["t_stat"] is None
+    assert constant["verdict"] == "Positive, not yet significant"
