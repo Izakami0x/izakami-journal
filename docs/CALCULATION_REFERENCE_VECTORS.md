@@ -465,4 +465,9 @@ Expected for a Trade created at or after the timestamp:
 
 After restoring C01, its `archived_at` is cleared. Current-configuration recalculation includes C01 again for all Trades, including Trades created during the former archive interval. With C01 absent and C02 present, required rules = 2, rules met = 1, adherence = 0.5, and plan-followed is false at threshold 1.
 
-The pure and API regressions for V-PB-01 through V-PB-07 are authored on `phase-07`; owner execution remains pending. These vectors are not marked verified until the owner reports local test results at an exact commit SHA.
+The pure and API regressions for V-PB-01 through V-PB-07 are owner-verified locally on Windows 10 at exact `phase-07` HEAD `82f2c1f70efa884fa379e528b96142686c39b9f2`; see the verification entry below.
+
+
+## V-PB and D-033 execution verification — 2026-11-27
+
+The owner reports backend Ruff, focused calculation tests, focused Trade API tests, and the full backend suite passed on Windows 10 at exact `phase-07` HEAD `82f2c1f70efa884fa379e528b96142686c39b9f2`. This locally verifies the authored REQUIRED/ANY_OF/TAG/VETO, extra-concept, mistake-tag, threshold, no-required-rule, archive-boundary, and restore regression cases for V-PB-01 through V-PB-07. The full suite had one expected skip at `backend/tests/test_database_paths.py:72` (POSIX permission semantics only). Exact pass counts and runtime versions were not supplied. This is local evidence, not CI; GitHub Actions remains paused.
