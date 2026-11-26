@@ -782,10 +782,27 @@ The first run failed because an existing empty-journal test asserted that the Tr
 
 **CI limitation:** GitHub Actions verification for the latest Trade reference API implementation remains pending because the latest run was blocked before runner assignment by the confirmed billing issue. Manual results do not replace CI evidence.
 
-## 2026-11-26 — Isolated Trade reference archive lifecycle script added
+## 2026-11-26 — Owner-run isolated Trade reference archive lifecycle checks
 
-- Added `scripts/manual/test_trade_reference_archive_lifecycle.ps1` in commit `181becd6ae3cce456d403f87fc295b0780f712c0` on `sakai-rihito`.
-- The script launches its own FastAPI process with a temporary `IZAKAMI_JOURNAL_DATA_DIR` and fresh SQLite database. It does not connect to the owner's running backend or live journal database.
-- Planned assertions cover the seeded C01/PB01 relationship; active-only filtering after archiving C01 and PB01; retention of PB01's selected C01 relationship; historical resolution with one or both references archived; restore behavior; and final isolated-baseline verification.
-- Cleanup stops the isolated backend and deletes the temporary directory.
-- **Execution status: NOT RUN.** The script has been committed but has not yet been executed by the owner. No pass is claimed for archive lifecycle manual coverage. CI status remains separate and unchanged.
+**Environment:** Owner's native Windows 10 development environment.  
+**Branch / tested branch-head commit:** `sakai-rihito`, `d2521824c9bf800967882b64a2d5074ba971997e` (archive script introduced in commit `181becd6ae3cce456d403f87fc295b0780f712c0`).  
+**Execution:** Owner ran `.\scripts\manual\test_trade_reference_archive_lifecycle.ps1` and reported **10 passed**. The owner supplied the total only; individual console lines were not provided. Results below are therefore recorded as owner-reported script summary, not independently observed output.
+
+| Script assertion | Expected behavior | Owner-reported result |
+|---|---|---|
+| Isolated backend startup | Separate FastAPI process starts with a temporary `IZAKAMI_JOURNAL_DATA_DIR` | PASS |
+| Isolated source-faithful baseline | Seeded C01 and PB01 are active and PB01 retains its C01 relationship | PASS |
+| Concept archive action | C01 archive endpoint returns `is_archived=true` | PASS |
+| Archived Concept filtering and relationship retention | C01 remains readable as archived, is excluded from active choices, and remains selected by PB01 | PASS |
+| Historical resolution of archived Concept | Resolver returns archived C01 while PB01 is active | PASS |
+| Playbook archive action | PB01 archive endpoint returns `is_archived=true` | PASS |
+| Archived Playbook filtering and relationship retention | PB01 remains readable as archived, is excluded from active choices, and retains its C01 relationship | PASS |
+| Historical resolution when both references are archived | Resolver returns PB01 and C01 with `is_archived=true` | PASS |
+| Restore returns references to active selection | Restored C01/PB01 reappear in active options and resolver flags return to false | PASS |
+| Restore isolated baseline state | Final isolated state verifies C01/PB01 active and relationship retained | PASS |
+
+**Owner-reported summary:** 10 passed, 0 failed. The script uses a temporary SQLite database, then stops its isolated backend and removes the temporary directory. The owner's live journal database is not used by the script.
+
+**Evidence limitation:** Only the reported total (10 passed) was supplied, not the individual console output. The ten assertions are mapped to the script's ten result entries; do not describe this as independently witnessed execution.
+
+**CI limitation:** GitHub Actions verification for the latest Trade reference API slice remains pending because the latest run was blocked before runner assignment by the confirmed billing issue. These manual results do not replace CI evidence. The roadmap CI gate remains open.
