@@ -704,10 +704,11 @@ def test_trade_api_adherence_plan_followed_requires_no_veto_or_mistake(client):
 def test_dashboard_aggregates_include_only_eligible_trades_in_journal_order(client):
     win = client.post("/api/trades", json=complete_trade_payload(
         trade_date="2026-11-24",
+        entry_time=None,
         entry_price="100",
         initial_stop="95",
         exit_price="110",
-        phase="BACKTEST",
+        phase=None,
         status="TAKEN",
     ))
     loss = client.post("/api/trades", json=complete_trade_payload(
@@ -779,11 +780,10 @@ def test_dashboard_aggregates_include_only_eligible_trades_in_journal_order(clie
 def test_dashboard_aggregates_apply_inclusive_date_playbook_phase_and_status_filters(client):
     client.post("/api/trades", json=complete_trade_payload(
         trade_date="2026-11-24",
-        entry_time=None,
         entry_price="100",
         initial_stop="95",
         exit_price="110",
-        phase=None,
+        phase="BACKTEST",
         status="TAKEN",
     ))
     client.post("/api/trades", json=complete_trade_payload(
