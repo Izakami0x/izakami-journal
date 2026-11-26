@@ -443,3 +443,8 @@ The following literal vectors now have corresponding authored backend tests in `
 - V-EX-03: Four-trade MFE-frequency target test at 2R.
 
 Additional authored boundary tests cover missing excursions, zero-floor excursions, target equality, numeric MFE denominator selection, empty eligible populations, and invalid target/input types. These tests have not yet been executed by the owner. This does not establish production calculation parity. Aggregate, adherence, filter, and statistical vector families remain pending.
+
+
+## V-EX execution verification — 2026-11-27
+
+The owner reports backend Ruff, `backend/tests/test_calculations.py`, and the full backend suite passed on Windows 10 at exact `phase-07` HEAD `e0d366fc9a2223649f73b6b9b0f3108956cbce10`. V-EX-01, V-EX-02, V-EX-03 and the authored excursion/target boundary tests are therefore owner-verified locally. The full suite had one expected skip at `backend/tests/test_database_paths.py:72` (POSIX permission semantics only). Exact pass counts and runtime versions were not supplied. This is local verification, not CI; GitHub Actions remains paused and was not triggered. API serialization, aggregates, and Dashboard integration remain pending.
