@@ -651,7 +651,8 @@ The owner reports that the requested Windows 10 PowerShell verification passed a
 - [x] Author pure Decimal aggregate calculations for counts, win rate, gross/net P/L, profit factor special states, average net P/L, average R, return on starting balance, daily win rate, equity/drawdown, and recovery factor.
 - [x] Add backend regressions for mixed outcomes, profit-factor states, recovery factor, daily win rate, empty population, and invalid inputs.
 - [x] Owner-reported Windows 10 local test verification for the core aggregate calculation at exact HEAD `bd5bedbf7b19d96d00664a21b599ffcab6643731`; one expected POSIX-permission skip was reported. Individual command transcripts and pass counts were not supplied.
-- [ ] Integrate the verified aggregate calculator with persisted Trade populations and full Dashboard filter semantics; Dashboard rendering remains Phase 08.
+- [x] Integrate the verified aggregate calculator with persisted Trade populations and the full combined Dashboard filter semantics through `GET /api/dashboard/aggregates`; owner-run verification pending.
+- [ ] Implement remaining Dashboard metric families, date-only exception-population tables, and per-entity breakdown aggregations; Dashboard rendering remains Phase 08.
 
 **Status:** core aggregate calculation and its regression tests are owner-verified locally. The function requires its caller to provide only eligible Trades that pass the complete Dashboard filter, in persisted Trade Log order. GitHub Actions remains paused.
 
@@ -661,3 +662,15 @@ The owner reports that the requested Windows 10 PowerShell verification passed a
 Owner-reported local Windows 10 PowerShell verification at exact `phase-07` HEAD `bd5bedbf7b19d96d00664a21b599ffcab6643731`: the owner reports all requested tests passed. The full backend suite reported one expected skip: `backend/tests/test_database_paths.py:72` — POSIX permission semantics only. This platform-specific skip is expected on Windows and is not a failure. The supplied message did not include individual command transcripts, pass counts, or runtime versions, so those details are not inferred. This is local owner-reported evidence, not GitHub Actions CI; CI remains paused and was not triggered.
 
 Next: integrate the verified pure aggregate calculator with persisted Trade populations, applying Phase 06 statistical eligibility and the exact workbook Dashboard filter population before aggregation. Keep Dashboard rendering in Phase 08. Continue only on `phase-07`.
+
+
+## Phase 07 persisted Trade aggregate API — authored 2026-11-27
+
+- [x] Add `GET /api/dashboard/aggregates` for the core aggregate metric set.
+- [x] Apply inclusive date range and optional Playbook, Phase, and Status filters together, matching the workbook's `tl_inc` population.
+- [x] Reuse Phase 06 diagnostics/calculation serialization; exclude all-statistics-ineligible Trades and preserve persisted sequence order.
+- [x] Add API regressions for eligibility exclusion, aggregate outputs, inclusive date filtering, all optional filters, and invalid filter input.
+- [ ] Owner-run Windows 10 backend Ruff, focused Trade API tests, and full backend suite.
+- [ ] Implement remaining workbook Dashboard metric families and the intentionally date-only Playbook/Phase/Status comparison populations; Dashboard rendering remains Phase 08.
+
+**Status:** API implementation and tests authored on `phase-07`; NOT RUN / NOT VERIFIED. GitHub Actions remains paused. Do not mark the integration gate complete until owner-run checks pass and exact tested HEAD is recorded.
