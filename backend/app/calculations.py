@@ -1219,3 +1219,330 @@ def calculate_execution_behavior(
         "adherence_bands": band_rows,
         "mistake_tag_performance": tag_rows,
     }
+
+
+@dataclass(frozen=True)
+class DashboardBreakdownTrade:
+    """One eligible Trade for the combined-filter Dashboard breakdowns."""
+
+    symbol_key: str
+    direction: str
+    trade_date: str
+    entry_time: str | None
+    time_of_day_eligible: bool
+    net_pl: Decimal
+    r_multiple: Decimal
+    adherence: Decimal | None
+    concept_ids: tuple[str, ...]
+
+
+@dataclass(frozen=True)
+class DashboardBreakdownInstrument:
+    """Configured instrument identity and display label."""
+
+    symbol_key: str
+    symbol: str
+
+
+@dataclass(frozen=True)
+class DashboardBreakdownConcept:
+    """Concept identity, label, and workbook role."""
+
+    id: str
+    name: str
+    role: str
+
+
+@dataclass(frozen=True)
+class DashboardBreakdownSession:
+    """Configured local-time session boundary."""
+
+    id: str
+    name: str
+    start_hour: int
+
+
+def calculate_dashboard_entity_breakdowns(
+    trades: list[DashboardBreakdownTrade] | tuple[DashboardBreakdownTrade, ...],
+    *,
+    instruments: list[DashboardBreakdownInstrument] | tuple[DashboardBreakdownInstrument, ...],
+    concepts: list[DashboardBreakdownConcept] | tuple[DashboardBreakdownConcept, ...],
+    sessions: list[DashboardBreakdownSession] | tuple[DashboardBreakdownSession, ...],
+    min_breakdown_sample: int = 10,
+) -> dict[str, list[dict[str, object]]]:
+    """Calculate Dashboard instrument, direction, concept, and time breakdowns.
+
+    The caller supplies the already combined date/Playbook/Phase/Status filter
+    population after Phase 06 all-statistics eligibility. Time tables apply the
+    narrower time-of-day eligibility flag; missing entry time does not remove a
+    Trade from the other breakdowns. Session classification uses local entry
+    hour and the configured ascending Settings start hours.
+    """
+    for values, label, expected_type in (
+        (trades, "Trades", DashboardBreakdownTrade),
+        (instruments, "Instruments", DashboardBreakdownInstrument),
+        (concepts, "Concepts", DashboardBreakdownConcept),
+        (sessions, "Sessions", DashboardBreakdownSession),
+    ):
+        if not isinstance(values, list | tuple) or any(
+            not isinstance(item, expected_type) for item in values
+        ):
+            raise ValueError(f"{label} must be a list or tuple of valid rows.")
+    if type(min_breakdown_sample) is not int or min_breakdown_sample < 1:
+        raise ValueError("Minimum breakdown sample must be a positive integer.")
+
+    instrument_keys = [item.symbol_key for item in instruments]
+    if (
+        any(not value for value in instrument_keys)
+        or len(set(instrument_keys)) != len(instrument_keys)
+        or any(not item.symbol for item in instruments)
+    ):
+        raise ValueError("Instrument keys must be non-empty and unique with labels.")
+
+    concept_ids = [item.id for item in concepts]
+    if (
+        any(not value for value in concept_ids)
+        or len(set(concept_ids)) != len(concept_ids)
+        or any(not item.name for item in concepts)
+        or any(item.role not in {"REQUIRED", "ANY_OF", "TAG", "VETO"} for item in concepts)
+    ):
+        raise ValueError("Concepts require unique IDs, names, and valid roles.")
+
+    session_ids = [item.id for item in sessions]
+    session_hours = [item.start_hour for item in sessions]
+    if (
+        len(sessions) != 4
+        or any(not value for value in session_ids)
+        or len(set(session_ids)) != len(session_ids)
+        or any(not item.name for item in sessions)
+        or session_hours[0] != 0
+        or any(
+            type(hour) is not int or hour < 0 or hour > 23
+            for hour in session_hours
+        )
+        or any(left >= right for left, right in zip(session_hours, session_hours[1:]))
+    ):
+        raise ValueError(
+            "Sessions must have four unique IDs, names, and ascending hours starting at 0."
+        )
+
+    known_concepts = set(concept_ids)
+    for item in trades:
+        if not item.symbol_key:
+            raise ValueError("Breakdown Trades require a non-empty instrument key.")
+        if item.direction not in {"LONG", "SHORT"}:
+            raise ValueError("Breakdown Trade direction must be LONG or SHORT.")
+        if not isinstance(item.trade_date, str):
+            raise ValueError("Breakdown Trades require an ISO trade date.")
+        try:
+            parsed_date = date.fromisoformat(item.trade_date)
+        except ValueError:
+            raise ValueError("Breakdown Trade dates must use YYYY-MM-DD.") from None
+        if parsed_date.isoformat() != item.trade_date:
+            raise ValueError("Breakdown Trade dates must be date-only ISO values.")
+        if type(item.time_of_day_eligible) is not bool:
+            raise ValueError("Time-of-day eligibility must be boolean.")
+        if item.entry_time is None:
+            if item.time_of_day_eligible:
+                raise ValueError("A time-eligible Trade must have an entry time.")
+        else:
+            if (
+                not isinstance(item.entry_time, str)
+                or len(item.entry_time) != 5
+                or item.entry_time[2] != ":"
+                or not item.entry_time[:2].isdigit()
+                or not item.entry_time[3:].isdigit()
+            ):
+                raise ValueError("Entry time must use HH:MM.")
+            hour, minute = int(item.entry_time[:2]), int(item.entry_time[3:])
+            if hour > 23 or minute > 59:
+                raise ValueError("Entry time must be a valid local HH:MM value.")
+        if type(item.net_pl) is not Decimal or not item.net_pl.is_finite():
+            raise ValueError("Breakdown net P/L must be a finite Decimal.")
+        if type(item.r_multiple) is not Decimal or not item.r_multiple.is_finite():
+            raise ValueError("Breakdown R multiple must be a finite Decimal.")
+        if item.adherence is not None and (
+            type(item.adherence) is not Decimal
+            or not item.adherence.is_finite()
+            or item.adherence < 0
+            or item.adherence > 1
+        ):
+            raise ValueError("Breakdown adherence must be a Decimal from 0 to 1 or None.")
+        if (
+            not isinstance(item.concept_ids, tuple)
+            or any(not isinstance(value, str) or not value for value in item.concept_ids)
+            or len(set(item.concept_ids)) != len(item.concept_ids)
+            or not set(item.concept_ids).issubset(known_concepts)
+        ):
+            raise ValueError("Trade Concept IDs must be unique configured Concept IDs.")
+
+    def performance(rows: list[DashboardBreakdownTrade]) -> dict[str, object]:
+        count = len(rows)
+        if count == 0:
+            return {
+                "trades": 0,
+                "win_rate": None,
+                "net_pl": None,
+                "average_pl": None,
+                "average_r": None,
+                "profit_factor": None,
+                "average_adherence": None,
+            }
+        wins = sum(item.net_pl > 0 for item in rows)
+        net_pl = sum((item.net_pl for item in rows), Decimal("0"))
+        gross_profit = sum(
+            (item.net_pl for item in rows if item.net_pl > 0), Decimal("0")
+        )
+        gross_loss = -sum(
+            (item.net_pl for item in rows if item.net_pl < 0), Decimal("0")
+        )
+        if gross_loss > 0:
+            profit_factor: Decimal | str = gross_profit / gross_loss
+        elif gross_profit > 0:
+            profit_factor = "no losses"
+        else:
+            profit_factor = "–"
+        adherence_values = [
+            item.adherence for item in rows if item.adherence is not None
+        ]
+        return {
+            "trades": count,
+            "win_rate": Decimal(wins) / Decimal(count),
+            "net_pl": net_pl,
+            "average_pl": net_pl / Decimal(count),
+            "average_r": sum(
+                (item.r_multiple for item in rows), Decimal("0")
+            ) / Decimal(count),
+            "profit_factor": profit_factor,
+            "average_adherence": (
+                None if not adherence_values else sum(
+                    adherence_values, Decimal("0")
+                ) / Decimal(len(adherence_values))
+            ),
+        }
+
+    def categorical_row(
+        key: str,
+        value: object,
+        rows: list[DashboardBreakdownTrade],
+        **identity: object,
+    ) -> dict[str, object]:
+        count = len(rows)
+        return {
+            key: value,
+            **identity,
+            **performance(rows),
+            "flag": (
+                "low sample"
+                if 0 < count < min_breakdown_sample else None
+            ),
+        }
+
+    instrument_groups = {key: [] for key in instrument_keys}
+    direction_groups = {"LONG": [], "SHORT": []}
+    session_groups = {item.id: [] for item in sessions}
+    weekday_groups = {index: [] for index in range(7)}
+    hour_groups = {index: [] for index in range(24)}
+    concept_present = {concept_id: [] for concept_id in concept_ids}
+    concept_absent = {concept_id: [] for concept_id in concept_ids}
+
+    for item in trades:
+        if item.symbol_key in instrument_groups:
+            instrument_groups[item.symbol_key].append(item)
+        direction_groups[item.direction].append(item)
+        for concept_id in concept_ids:
+            target = (
+                concept_present[concept_id]
+                if concept_id in item.concept_ids
+                else concept_absent[concept_id]
+            )
+            target.append(item)
+        if item.time_of_day_eligible:
+            hour = int(item.entry_time[:2])
+            session = sessions[0]
+            for candidate in sessions:
+                if candidate.start_hour > hour:
+                    break
+                session = candidate
+            session_groups[session.id].append(item)
+            hour_groups[hour].append(item)
+            weekday_groups[date.fromisoformat(item.trade_date).weekday()].append(item)
+
+    def concept_population(rows: list[DashboardBreakdownTrade]) -> dict[str, object]:
+        count = len(rows)
+        if count == 0:
+            return {"trades": 0, "win_rate": None, "average_r": None}
+        return {
+            "trades": count,
+            "win_rate": Decimal(sum(item.net_pl > 0 for item in rows)) / Decimal(count),
+            "average_r": sum(
+                (item.r_multiple for item in rows), Decimal("0")
+            ) / Decimal(count),
+        }
+
+    concept_rows = []
+    for concept in concepts:
+        present = concept_population(concept_present[concept.id])
+        absent = concept_population(concept_absent[concept.id])
+        present_average = present["average_r"]
+        absent_average = absent["average_r"]
+        present_count = present["trades"]
+        absent_count = absent["trades"]
+        concept_rows.append({
+            "concept_id": concept.id,
+            "name": concept.name,
+            "role": concept.role,
+            "label": f"{concept.name} ({concept.role})",
+            "present": present,
+            "not_present": absent,
+            "average_r_difference": (
+                None
+                if present_average is None or absent_average is None
+                else present_average - absent_average
+            ),
+            "flag": (
+                "low sample"
+                if (
+                    present_count < min_breakdown_sample
+                    or absent_count < min_breakdown_sample
+                )
+                else None
+            ),
+        })
+
+    weekday_names = (
+        "Monday", "Tuesday", "Wednesday", "Thursday",
+        "Friday", "Saturday", "Sunday",
+    )
+    return {
+        "instruments": [
+            categorical_row(
+                "symbol", item.symbol, instrument_groups[item.symbol_key],
+                symbol_key=item.symbol_key,
+            )
+            for item in instruments
+        ],
+        "directions": [
+            categorical_row("direction", direction, direction_groups[direction])
+            for direction in ("LONG", "SHORT")
+        ],
+        "concepts": concept_rows,
+        "sessions": [
+            categorical_row(
+                "session", item.name, session_groups[item.id], session_id=item.id,
+                start_hour=item.start_hour,
+            )
+            for item in sessions
+        ],
+        "weekdays": [
+            categorical_row(
+                "weekday", weekday_names[index], weekday_groups[index],
+                weekday_number=index + 1,
+            )
+            for index in range(7)
+        ],
+        "entry_hours": [
+            categorical_row("hour", hour, hour_groups[hour])
+            for hour in range(24)
+        ],
+    }
