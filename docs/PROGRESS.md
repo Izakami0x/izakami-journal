@@ -1900,3 +1900,12 @@ Added nullable `concept.archived_at` through Alembic migration `0005_concept_arc
 ## Phase 07 Concept archive timestamp — owner verification — 2026-11-27
 
 The owner reports that all requested tests passed locally on Windows 10 PowerShell at exact `phase-07` HEAD `a98b8029f10a435cff16fd6d417273782f2313fd`. The full backend suite passed with one expected skip: `backend/tests/test_database_paths.py:72` — `POSIX permission semantics only`. The skip is platform-specific and expected on Windows; it is not a failure. This verifies the authored Concept archive timestamp lifecycle and migration-boundary regression tests as part of the reported test run. Exact pass counts and Python/pytest versions were not supplied. This is owner-reported local verification, not GitHub Actions CI; CI remains paused and was not triggered. Backend Ruff was not explicitly reported in this verification message and is not marked passed here. Playbook adherence/D-033 runtime behavior remains outstanding.
+
+
+## 2026-11-27 — Phase 07 Playbook adherence and D-033 authored
+
+Implemented the pure workbook-derived adherence evaluator and integrated it into Trade serialization. The evaluator handles REQUIRED concepts, the single ANY_OF group, TAG, VETO, extra concepts, mistake-tag blocking, configurable plan-followed threshold, and the no-required-rules blank state. D-033 is applied per Trade by comparing `Trade.created_at` with selected Concepts' `archived_at` timestamps. Historical Trades before the archive boundary retain the relationship; Trades created at/after it exclude the archived Concept from the active rule set. Restoring clears the interval timestamp and current-configuration recalculation re-includes the relationship.
+
+Added pure calculation tests for V-PB-01 through V-PB-05 semantics, archive interval boundary/restore behavior, and API tests for historical/new Trade classification, veto, mistake tags, extra concepts, and no-rule behavior. The Trade API response now includes an `adherence` object. No Playbook relationships or Trade presence records are mutated by the evaluator.
+
+**Verification status: AUTHORED; NOT RUN.** Ruff, focused calculation tests, focused Trade API tests, and the full backend suite have not yet been run against this implementation. GitHub Actions remains paused and was not triggered. Continue only on `phase-07`; no other branch was modified.
