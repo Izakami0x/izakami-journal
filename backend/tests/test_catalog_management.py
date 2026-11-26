@@ -282,8 +282,9 @@ def test_new_concept_is_selectable_in_an_existing_playbook(client):
 
     assert updated_playbook.status_code == 200
     assert updated_playbook.json()["id"] == "PB01"
-    assert updated_playbook.json()["selected_concept_ids"] == ["C01", concept_id]
-    assert concept_id in client.get("/api/playbooks").json()[0]["selected_concept_ids"]
+    assert set(updated_playbook.json()["selected_concept_ids"]) == {"C01", concept_id}
+    reread_selected_ids = client.get("/api/playbooks").json()[0]["selected_concept_ids"]
+    assert set(reread_selected_ids) == {"C01", concept_id}
 
 
 def test_new_concept_is_selectable_in_a_new_playbook(client):
