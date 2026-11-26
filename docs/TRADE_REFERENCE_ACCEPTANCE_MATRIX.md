@@ -129,7 +129,7 @@ Diagnostic scenarios and exact classifications are specified in `VALIDATION_RULE
 
 ### Diagnostic verification follow-up — 2026-11-27
 
-The owner reports the corrected backend diagnostic API tests and Ruff passed, and all requested frontend diagnostic checks passed (focused TradePage/App tests, lint, typecheck, full suite, and build). These are local owner-reported results, not CI; exact transcripts, counts, runtime versions, and tested HEAD SHA were not supplied. The API/UI diagnostic test gate is reported passed. The exact source-workbook MAE/MFE inconsistency comparison remains unverified and unimplemented, so Phase 06 is still open.
+The owner reports the corrected backend diagnostic API tests and Ruff passed, and all requested frontend diagnostic checks passed (focused TradePage/App tests, lint, typecheck, full suite, and build). These are local owner-reported results, not CI; exact transcripts, counts, runtime versions, and tested HEAD SHA were not supplied. The initial API/UI diagnostic gate is reported passed. The MAE/MFE formula is now source-verified and implemented; its additional backend tests and Ruff rerun remain pending.
 
 
 ### MAE/MFE source formula verification — 2026-11-27
