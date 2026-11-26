@@ -427,3 +427,19 @@ The comparison input is filtered by the inclusive From/To dates only and then by
 The Playbook verdict preserves the Playbooks-sheet logic: fewer than `SettingsProfile.min_trades_playbook` trades is `Too early (n/min trades)`; otherwise positive average R plus profit factor greater than 1 (or the workbook's nonnumeric special state) is positive edge, with t-stat >= 2 marked significant. The t-stat uses sample variance and remains unavailable for fewer than three trades or zero variance. Phase/Status rows use `SettingsProfile.min_trades_breakdown` for the `low sample` flag. Decimal values are serialized as fixed-point strings; undefined values are null. All configured Playbooks are included dynamically, consistent with D-025; archived Playbooks remain available for historical calculations under D-026.
 
 The pure calculator and API regressions are authored. **Owner-run Ruff and pytest verification is pending**; GitHub Actions remains paused and was not triggered. This slice does not implement the remaining instrument, direction, concept, session, weekday, or entry-hour breakdowns. Dashboard rendering remains Phase 08.
+
+
+## Phase 07 per-entity Dashboard breakdown API — authored 2026-11-27
+
+GET /api/dashboard/aggregates now has an authored metrics.per_entity_breakdowns response family with six collections:
+
+- instruments: one row per configured Settings instrument, in Settings display order, including zero-trade rows. Rows contain symbol/key and the standard performance metrics: trade count, win rate, net P/L, average P/L, average R, profit factor, average recorded adherence, and low-sample flag. Symbols not present in Settings are not given a configured-instrument row.
+- directions: fixed LONG and SHORT rows with the same performance metrics.
+- concepts: one row for every configured Concept, including archived Concepts. Each row compares present against not_present (the workbook's not-TRUE complement, including absent/false selections), reporting count, win rate, and average R for each side plus average_r_difference (present minus not-present). Role, archive state, and a low-sample flag are included. The comparison is observational, not causal.
+- sessions: configured Settings sessions, classified by the last configured start hour less than or equal to the local entry hour.
+- weekdays: fixed Monday-through-Sunday rows, using the Trade's date-only calendar date.
+- entry_hours: fixed hour rows 0–23.
+
+All six collections use the combined inclusive date/Playbook/Phase/Status filter population and Phase 06 all_statistics eligibility. Session, weekday, and entry-hour collections additionally use the Phase 06 time_of_day eligibility flag; missing entry time therefore omits a Trade from those time tables only, not from instrument, direction, concept, or core metrics. Session boundaries use the recorded local wall-clock hour with no UTC conversion. Configured instruments, Concepts, and Sessions are read dynamically from current Settings/catalog data; archived Concepts remain included for historical analysis under D-026. Standard empty groups return zero trades and null numeric metrics. Generic low-sample flags apply to non-empty groups below min_trades_breakdown; Concept rows are flagged when either side is below that threshold, including an empty side. Decimal values, including nested Concept metrics, are serialized as fixed-point strings; undefined values are null.
+
+Pure calculation and API regression tests are authored. **Owner-run Ruff and pytest verification is pending** at the current phase-07 tip. GitHub Actions remains paused and was not triggered. Dashboard rendering remains Phase 08.
