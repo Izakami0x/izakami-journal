@@ -97,6 +97,9 @@ describe("PlaybooksPage", () => {
     expect(stylesheet).toContain(
       ".catalog-field input:focus, .catalog-field select:focus, .catalog-field textarea:focus, .catalog-search input:focus { outline: 2px solid var(--focus-ring);",
     );
+    expect(stylesheet).toContain(
+      '.catalog-concept-option input[type="checkbox"]:focus-visible {\n  outline: 2px solid var(--focus-ring);\n  outline-offset: 3px;\n}',
+    );
 
     expect(stylesheet).toContain(
       ".settings-field input, .settings-field select { width: 100%; min-width: 0; height: 38px; padding: 0 10px; border: 1px solid var(--control-border);",
