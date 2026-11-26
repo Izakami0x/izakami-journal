@@ -1441,3 +1441,13 @@ Recorded as approved decision D-033 in `docs/DECISIONS.md` and updated the Trade
 - Covered active-only options, historical resolution across rename/reorder/archive/restore, unknown IDs, and duplicate Concept IDs.
 - Exact local checkout HEAD was not included in the supplied output; do not claim an exact tested commit. This is local automated evidence, not CI, and does not represent a full backend/frontend test run.
 - The Trade-reference API regression tests now have local automated verification in addition to the separately recorded owner-run manual API/lifecycle checks. Keep Phase 05/06 acceptance boundaries intact; this test result alone does not close Phase 05 or implement Trade CRUD.
+
+
+## 2026-11-26 — Full backend and Ruff verification on Windows 10
+
+- Owner synchronized the local `sakai-rihito` checkout; `git pull --ff-only origin sakai-rihito` reported “Already up to date” and `git rev-parse HEAD` returned `12886327eecb4af519b89a5c71317cb36467f28f`.
+- Owner ran `python -m pytest backend/tests -v`: **44 passed, 1 skipped** in 8.09s on Windows 10, Python 3.15.2, pytest 8.3.5. The sole skip is the POSIX-only permission-semantics test at `backend/tests/test_database_paths.py:72`.
+- Owner ran `python -m ruff check backend`: **PASS**, output “All checks passed!” (Ruff version not supplied).
+- Both commands emitted the unrelated stale editable-install `.pth` warning for the missing `E:\\Downloads\\izakami_trade_manager_full_mvp\\izakami_trade_manager\\src` path. It did not prevent either check from completing and was not changed.
+- This is local automated evidence on the exact checkout SHA above, not CI. No workflow was triggered. It does not cover frontend checks, browser workflows, packaging, hosted runners, or other operating systems.
+- Phase 05 remains in progress. The full backend pass and Ruff result strengthen verification but do not close the remaining catalog keyboard acceptance or downstream unbounded behavior gates, and do not authorize starting Phase 06 before Phase 05 exit criteria are met.
