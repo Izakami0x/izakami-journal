@@ -4,8 +4,10 @@ import pytest
 
 from backend.app.calculations import (
     PlaybookConceptRule,
+    TradeAggregateInput,
     TradeCalculationInput,
     calculate_trade,
+    calculate_trade_aggregates,
 )
 
 
@@ -746,3 +748,122 @@ def test_equity_curve_rejects_invalid_inputs(net_pl_values, included, starting_b
             included=included,
             starting_balance=starting_balance,
         )
+
+
+
+def _aggregate_trade(net_pl, r_multiple, trade_date="2026-01-01"):
+    return TradeAggregateInput(
+        trade_date=trade_date,
+        net_pl=Decimal(net_pl),
+        r_multiple=Decimal(r_multiple),
+    )
+
+
+def test_trade_aggregates_match_mixed_outcome_reference_vector():
+    trades = [
+        _aggregate_trade("400", "2"),
+        _aggregate_trade("-200", "-1"),
+        _aggregate_trade("0", "0"),
+        _aggregate_trade("200", "1"),
+        _aggregate_trade("-200", "-1"),
+    ]
+
+    result = calculate_trade_aggregates(trades, starting_balance="10000")
+
+    assert result.trade_count == 5
+    assert (result.wins, result.losses, result.breakeven) == (2, 2, 1)
+    assert result.win_rate == Decimal("0.4")
+    assert result.gross_profit == Decimal("600")
+    assert result.gross_loss == Decimal("400")
+    assert result.profit_factor == Decimal("1.5")
+    assert result.net_pl == Decimal("200")
+    assert result.average_r == Decimal("0.2")
+    assert result.average_net_pl == Decimal("40")
+    assert result.return_on_starting_balance == Decimal("0.02")
+
+
+def test_trade_aggregates_calculate_recovery_factor_from_filtered_equity():
+    trades = [
+        _aggregate_trade("400", "2"),
+        _aggregate_trade("-200", "-1"),
+        _aggregate_trade("0", "0"),
+        _aggregate_trade("200", "1"),
+        _aggregate_trade("-200", "-1"),
+    ]
+
+    result = calculate_trade_aggregates(trades, starting_balance="10000")
+
+    assert result.net_pl == Decimal("200")
+    assert result.max_drawdown == Decimal("200")
+    assert result.max_drawdown_pct == Decimal("200") / Decimal("10400")
+    assert result.recovery_factor == Decimal("1")
+    assert result.current_equity == Decimal("10200")
+    assert result.peak_equity == Decimal("10400")
+    assert result.current_drawdown == Decimal("-200")
+
+
+@pytest.mark.parametrize(
+    ("net_values", "expected_profit_factor"),
+    [
+        (["100", "50"], "no losses"),
+        (["0", "0"], "–"),
+        (["-100", "-50"], Decimal("0")),
+        (["100", "-50"], Decimal("2")),
+    ],
+)
+def test_trade_aggregates_preserve_profit_factor_special_states(
+    net_values, expected_profit_factor
+):
+    trades = [_aggregate_trade(value, "0") for value in net_values]
+
+    result = calculate_trade_aggregates(trades, starting_balance="1000")
+
+    assert result.profit_factor == expected_profit_factor
+
+
+def test_trade_aggregates_calculate_daily_win_rate_from_daily_net_pl():
+    trades = [
+        _aggregate_trade("100", "1", "2026-01-05"),
+        _aggregate_trade("-20", "-0.2", "2026-01-05"),
+        _aggregate_trade("50", "0.5", "2026-01-06"),
+        _aggregate_trade("-50", "-0.5", "2026-01-06"),
+        _aggregate_trade("-10", "-0.1", "2026-01-07"),
+    ]
+
+    result = calculate_trade_aggregates(trades, starting_balance="1000")
+
+    assert result.days_traded == 3
+    assert result.winning_days == 1
+    assert result.daily_win_rate == Decimal("1") / Decimal("3")
+
+
+def test_trade_aggregates_empty_population_has_undefined_rates_and_averages():
+    result = calculate_trade_aggregates([], starting_balance="1000")
+
+    assert result.trade_count == 0
+    assert result.wins == result.losses == result.breakeven == 0
+    assert result.win_rate is None
+    assert result.average_r is None
+    assert result.average_net_pl is None
+    assert result.daily_win_rate is None
+    assert result.profit_factor == "–"
+    assert result.net_pl == Decimal("0")
+    assert result.current_equity == Decimal("1000")
+    assert result.max_drawdown == Decimal("0")
+    assert result.recovery_factor is None
+
+
+@pytest.mark.parametrize(
+    ("trades", "starting_balance"),
+    [
+        ([_aggregate_trade("1", "1", "2026-1-1")], "1000"),
+        ([_aggregate_trade("1", "1", "2026-01-01T10:00:00")], "1000"),
+        ([TradeAggregateInput("2026-01-01", 1.0, Decimal("1"))], "1000"),
+        ([TradeAggregateInput("2026-01-01", Decimal("1"), Decimal("NaN"))], "1000"),
+        ([], "0"),
+        ([], "NaN"),
+    ],
+)
+def test_trade_aggregates_reject_invalid_inputs(trades, starting_balance):
+    with pytest.raises(ValueError):
+        calculate_trade_aggregates(trades, starting_balance=starting_balance)
