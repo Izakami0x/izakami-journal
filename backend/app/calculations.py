@@ -906,7 +906,7 @@ def calculate_execution_behavior(
     }
     tag_rows = {
         tag: performance([r for r in normalized if r["tag"] == tag])
-        for tag in mistake_tags if tag != "None"
+        for tag in mistake_tags
     }
     count = len(normalized)
     day_count = len(daily)
