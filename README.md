@@ -114,15 +114,15 @@ GitHub Actions CI is paused by owner direction. Do not trigger CI, treat a CI-on
 The owner approved a Phase 06/07 split: Phase 06 implements workbook-derived record diagnostics (all-statistics exclusions, warning-only conditions, and analysis-specific omissions) while preserving incomplete drafts; Phase 07 consumes those classifications for statistical inclusion and calculations. The diagnostic API/UI implementation is authored on `phase-06`. Owner reports the backend and frontend diagnostic verification gates passed. The exact workbook MAE/MFE comparison formulas have since been verified from `Trade Log!AN6` and implemented as warning diagnostics; follow-up backend verification has since been reported passed by the owner. See `docs/VALIDATION_RULES.md`, `docs/API_CONTRACTS.md`, and `docs/ROADMAP.md`.
 
 
-The first owner-run diagnostic regression run found one test-fixture mismatch (13/14 passed): the equality test compared Entry `1.10000123456` with Stop `1.10`, which are unequal. The test now supplies Entry and Stop as `1.10`; production validation was unchanged. The corrected test rerun is pending. See `docs/TEST_RESULTS.md`.
+The first owner-run diagnostic regression run found one test-fixture mismatch (13/14 passed): the equality test compared Entry `1.10000123456` with Stop `1.10`, which are unequal. The test now supplies Entry and Stop as `1.10`; production validation was unchanged. The corrected test rerun subsequently passed; see `docs/TEST_RESULTS.md`. See `docs/TEST_RESULTS.md`.
 
 
-The owner-run backend Ruff check for the diagnostic slice identified two style issues in `backend/app/trades.py`: import formatting and one overlong diagnostic message line. Both were corrected without changing behavior. The corrected Ruff rerun and diagnostic API rerun are pending; see `docs/TEST_RESULTS.md`.
+The owner-run backend Ruff check for the diagnostic slice identified two style issues in `backend/app/trades.py`: import formatting and one overlong diagnostic message line. Both were corrected without changing behavior. The corrected Ruff and diagnostic API reruns subsequently passed; see `docs/TEST_RESULTS.md`.
 
 
 ## Phase 06 diagnostic verification update — 2026-11-27
 
-The owner reports that the corrected backend diagnostic checks passed (Trade API regression module and backend Ruff) and that all requested frontend diagnostic checks passed (focused TradePage/App tests, lint, typecheck, full test suite, and production build). These are owner-reported local results, not GitHub Actions CI; exact transcripts, environment versions, and tested HEAD SHA were not supplied. The source-workbook MAE/MFE comparisons are now verified and implementation is authored. Owner-run verification for this follow-up remains pending; Phase 06 remains open pending that gate and final exit reconciliation.
+The owner reports that the corrected backend diagnostic checks passed (Trade API regression module and backend Ruff) and that all requested frontend diagnostic checks passed (focused TradePage/App tests, lint, typecheck, full test suite, and production build). These are owner-reported local results, not GitHub Actions CI; exact transcripts, environment versions, and tested HEAD SHA were not supplied. The source-workbook MAE/MFE comparisons are now verified and implementation is authored. Backend verification for this follow-up was subsequently reported passed; see the later verification entries. Phase 06 remains open pending final exit reconciliation.
 
 
 ## MAE/MFE source formula verified — 2026-11-27
@@ -136,5 +136,10 @@ The owner reports that all requested backend checks passed after the source-veri
 
 ## Missing-core-field exclusion regression follow-up — 2026-11-27
 
-Added a parameterized Trade API regression for each of the seven workbook-required core fields (date, symbol, direction, Playbook, Entry, initial stop, Exit). Each case saves an otherwise complete Trade with exactly one of those fields absent and asserts that exactly the corresponding `missing_required_*` diagnostic appears. A complete-core-field control case asserts that no missing-required-field exclusion appears. The new tests are authored on `phase-06`; owner-run Ruff and backend test reruns are pending. Phase 06 remains open. GitHub Actions remains paused and was not triggered.
+Added a parameterized Trade API regression for each of the seven workbook-required core fields (date, symbol, direction, Playbook, Entry, initial stop, Exit). Each case saves an otherwise complete Trade with exactly one of those fields absent and asserts that exactly the corresponding `missing_required_*` diagnostic appears. A complete-core-field control case asserts that no missing-required-field exclusion appears. The owner subsequently reported that backend Ruff, the focused Trade API module, and the full backend suite all passed after adding these cases. The full suite had one expected Windows skip: `backend/tests/test_database_paths.py:72`, because POSIX permission semantics do not apply on Windows. Exact test counts, runtime versions, branch/working-tree state, and tested HEAD SHA were not supplied. This is local owner-run evidence, not CI. Phase 06 remains open for the final exclusion-coverage and exit audit. GitHub Actions remains paused and was not triggered.
 
+
+
+## Phase 06 seven-field regression verification — 2026-11-27
+
+The owner reports backend Ruff, the focused Trade API regression module, and the full backend suite all passed after adding the seven missing-core-field regression cases. The full suite had one expected Windows skip at `backend/tests/test_database_paths.py:72` because it checks POSIX-only permission semantics. This is owner-reported local verification, not CI; exact counts, runtime versions, working-tree state, and tested HEAD SHA were not supplied. The seven-field regression execution gate is reported passed. The final exclusion-coverage review remains open for the defensive unresolved-Playbook branch, and Phase 06 remains open pending its formal exit audit. GitHub Actions remains paused and was not triggered.
