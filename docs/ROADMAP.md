@@ -469,3 +469,14 @@ The owner approved the following division:
 - The seven-field `draft` indicator remains a persistence/completeness convenience and is not a substitute for diagnostics or statistical eligibility.
 - The exact workbook comparison formula for MAE/MFE inconsistency is not transcribed in the current formula audit. Keep this diagnostic explicitly pending source verification; do not guess its threshold or direction test.
 - Phase 06 remains open until its diagnostic API/UI and test gates pass. Do not start Phase 07 or change branches without new explicit owner instruction.
+
+
+### Phase 06 diagnostic verification follow-up — 2026-11-27
+
+- [x] Owner reports the corrected backend Trade diagnostic API regression run passed.
+- [x] Owner reports backend Ruff passed after the import-formatting and line-length corrections.
+- [x] Owner reports focused TradePage/App frontend tests, ESLint, TypeScript type-check, the full frontend suite, and the production build all passed for the diagnostic UI slice.
+- [ ] Verify the exact source-workbook MAE/MFE inconsistency comparison and implement its warning without inference; the original source formula is not transcribed in the current formula audit.
+- [ ] Complete the Phase 06 exit audit after the MAE/MFE source gap is resolved. Phase 07 remains not started.
+
+The above are owner-reported local checks, not CI. Exact transcripts, counts, runtime versions, and tested HEAD SHA were not supplied. GitHub Actions remains paused and was not triggered.
