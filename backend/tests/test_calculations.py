@@ -3,6 +3,10 @@ from decimal import Decimal
 import pytest
 
 from backend.app.calculations import (
+    DashboardBreakdownConcept,
+    DashboardBreakdownInstrument,
+    DashboardBreakdownSession,
+    DashboardBreakdownTrade,
     DashboardComparisonPlaybook,
     DashboardComparisonTrade,
     PlaybookConceptRule,
@@ -10,6 +14,7 @@ from backend.app.calculations import (
     TradeCalculationInput,
     TradeRiskRewardInput,
     calculate_dashboard_date_comparisons,
+    calculate_dashboard_entity_breakdowns,
     calculate_execution_behavior,
     calculate_trade,
     calculate_trade_aggregates,
@@ -1176,3 +1181,132 @@ def test_dashboard_date_comparison_playbook_t_stat_verdict_boundaries():
     )["playbooks"][0]
     assert constant["t_stat"] is None
     assert constant["verdict"] == "Positive, not yet significant"
+
+
+def test_dashboard_entity_breakdowns_match_instrument_direction_concept_and_time_rules():
+    trades = [
+        DashboardBreakdownTrade(
+            symbol_key="EURUSD",
+            direction="LONG",
+            trade_date="2026-11-23",
+            entry_time="06:59",
+            time_of_day_eligible=True,
+            net_pl=Decimal("20"),
+            r_multiple=Decimal("1"),
+            adherence=Decimal("1"),
+            concept_ids=("C01",),
+        ),
+        DashboardBreakdownTrade(
+            symbol_key="XAUUSD",
+            direction="SHORT",
+            trade_date="2026-11-24",
+            entry_time="07:00",
+            time_of_day_eligible=True,
+            net_pl=Decimal("-10"),
+            r_multiple=Decimal("-0.5"),
+            adherence=Decimal("0.5"),
+            concept_ids=("C02",),
+        ),
+        DashboardBreakdownTrade(
+            symbol_key="EURUSD",
+            direction="LONG",
+            trade_date="2026-11-25",
+            entry_time=None,
+            time_of_day_eligible=False,
+            net_pl=Decimal("0"),
+            r_multiple=Decimal("0"),
+            adherence=None,
+            concept_ids=(),
+        ),
+    ]
+    result = calculate_dashboard_entity_breakdowns(
+        trades,
+        instruments=[
+            DashboardBreakdownInstrument("EURUSD", "EURUSD"),
+            DashboardBreakdownInstrument("XAUUSD", "XAUUSD"),
+            DashboardBreakdownInstrument("GBPUSD", "GBPUSD"),
+        ],
+        concepts=[
+            DashboardBreakdownConcept("C01", "Structure", "REQUIRED", False),
+            DashboardBreakdownConcept("C02", "Liquidity", "ANY_OF", False),
+            DashboardBreakdownConcept("C03", "Archived tag", "TAG", True),
+        ],
+        sessions=[
+            DashboardBreakdownSession("SESSION01", "Asia", 0),
+            DashboardBreakdownSession("SESSION02", "London", 7),
+            DashboardBreakdownSession("SESSION03", "New York", 13),
+            DashboardBreakdownSession("SESSION04", "After-hours", 21),
+        ],
+        min_breakdown_sample=2,
+    )
+
+    eurusd = result["instruments"][0]
+    assert eurusd["trades"] == 2
+    assert eurusd["net_pl"] == Decimal("20")
+    assert eurusd["win_rate"] == Decimal("0.5")
+    assert eurusd["profit_factor"] == "no losses"
+    assert eurusd["average_adherence"] == Decimal("1")
+    assert eurusd["flag"] is None
+    assert result["instruments"][1]["trades"] == 1
+    assert result["instruments"][1]["profit_factor"] == Decimal("0")
+    assert result["instruments"][1]["flag"] == "low sample"
+    assert result["instruments"][2]["trades"] == 0
+    assert result["instruments"][2]["net_pl"] is None
+
+    assert [row["trades"] for row in result["directions"]] == [2, 1]
+    assert result["directions"][0]["direction"] == "LONG"
+    assert result["directions"][1]["direction"] == "SHORT"
+
+    structure = result["concepts"][0]
+    assert structure["is_archived"] is False
+    assert structure["present"] == {
+        "trades": 1, "win_rate": Decimal("1"), "average_r": Decimal("1"),
+    }
+    assert structure["not_present"] == {
+        "trades": 2, "win_rate": Decimal("0"), "average_r": Decimal("-0.25"),
+    }
+    assert structure["average_r_difference"] == Decimal("1.25")
+    assert structure["flag"] == "low sample"
+
+    archived = result["concepts"][2]
+    assert archived["is_archived"] is True
+    assert archived["present"]["trades"] == 0
+    assert archived["not_present"]["trades"] == 3
+    assert archived["average_r_difference"] is None
+    assert archived["flag"] == "low sample"
+
+    assert [row["trades"] for row in result["sessions"]] == [1, 1, 0, 0]
+    assert result["sessions"][0]["session"] == "Asia"
+    assert result["sessions"][1]["session"] == "London"
+    assert [row["trades"] for row in result["weekdays"]] == [1, 1, 0, 0, 0, 0, 0]
+    assert result["weekdays"][0]["weekday_number"] == 1
+    assert result["weekdays"][1]["weekday"] == "Tuesday"
+    assert result["entry_hours"][6]["trades"] == 1
+    assert result["entry_hours"][7]["trades"] == 1
+    assert result["entry_hours"][8]["trades"] == 0
+
+
+def test_dashboard_entity_breakdowns_validate_session_boundaries_and_sample():
+    instruments = [DashboardBreakdownInstrument("EURUSD", "EURUSD")]
+    concepts = [DashboardBreakdownConcept("C01", "Structure", "REQUIRED", False)]
+    valid_sessions = [
+        DashboardBreakdownSession("SESSION01", "Asia", 0),
+        DashboardBreakdownSession("SESSION02", "London", 7),
+        DashboardBreakdownSession("SESSION03", "New York", 13),
+        DashboardBreakdownSession("SESSION04", "After-hours", 21),
+    ]
+    with pytest.raises(ValueError, match="positive integer"):
+        calculate_dashboard_entity_breakdowns(
+            [], instruments=instruments, concepts=concepts,
+            sessions=valid_sessions, min_breakdown_sample=0,
+        )
+    with pytest.raises(ValueError, match="ascending hours"):
+        calculate_dashboard_entity_breakdowns(
+            [], instruments=instruments, concepts=concepts,
+            sessions=[
+                DashboardBreakdownSession("SESSION01", "Asia", 0),
+                DashboardBreakdownSession("SESSION02", "London", 13),
+                DashboardBreakdownSession("SESSION03", "New York", 7),
+                DashboardBreakdownSession("SESSION04", "After-hours", 21),
+            ],
+        )
