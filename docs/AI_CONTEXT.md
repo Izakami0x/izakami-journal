@@ -1014,3 +1014,15 @@ The first API-backed Trade Journal editor/list slice is authored on the sole aut
 - The sole failure was the empty-state test using `toHaveBeenCalledWith("/api/trades")`, which expected a one-argument mock call. The component's `requestJson(url, init?)` calls `fetch(url, init)`, so the runtime mock records a second argument of `undefined`. This is a test assertion mismatch, not evidence of an application/API defect.
 - Corrected the test to assert that the expected endpoint URLs were requested without coupling to the optional `RequestInit` argument. The correction is on `phase-06`; owner rerun is pending. No application behavior was changed.
 - Do not mark the focused UI test gate passed until the owner supplies a passing rerun. Frontend lint, type-check, full suite, build, and manual UI acceptance remain pending. GitHub Actions remains paused and must not be triggered.
+
+
+## Current Phase 06 frontend verification update — 2026-11-27
+
+- Owner supplied a successful local Windows PowerShell run from `C:\\Users\\Izakami\\dev\\izakami-journal\\frontend` using Vitest 5.1.1.
+- Focused command `npm test -- TradePage.test.tsx App.test.tsx`: **2 test files passed; 9 tests passed** (App 4/4, TradePage 5/5).
+- `npm run lint`: **PASS** (ESLint exited successfully).
+- `npm run typecheck`: **PASS** (TypeScript `tsc -b --pretty` exited successfully).
+- Full `npm test`: **4 test files passed; 28 tests passed** (App 4, SettingsPage 4, TradePage 5, PlaybooksPage 15).
+- `npm run build`: **PASS**; Vite transformed 32 modules and emitted the production assets.
+- This successful run supersedes the earlier 8/9 first attempt and closes the automated frontend verification gate for the current Trade Journal UI slice under the local-first policy. The supplied output did not include Node version, exact branch/working-tree state, or tested HEAD SHA; do not infer them.
+- This does not close manual desktop/narrow-width, light/dark-theme, keyboard, or screen-reader-appropriate review. It also does not implement statistical eligibility, workbook field diagnostics, calculations, or Dashboard analytics. GitHub Actions remains paused and was not triggered.
