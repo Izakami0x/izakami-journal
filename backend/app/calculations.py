@@ -342,9 +342,9 @@ def calculate_playbook_adherence(
         raise ValueError("Plan-followed threshold must be between 0 and 1.")
     created_at = _timestamp(trade_created_at, "Trade created_at")
 
-    all_ids = [item.concept_id for item in selected_concepts]
     if any(not isinstance(item, PlaybookConceptRule) for item in selected_concepts):
         raise ValueError("Selected Playbook concepts must use PlaybookConceptRule values.")
+    all_ids = [item.concept_id for item in selected_concepts]
     if any(not isinstance(item, str) or not item for item in all_ids):
         raise ValueError("Selected Concept IDs must be non-empty strings.")
     if len(all_ids) != len(set(all_ids)):
