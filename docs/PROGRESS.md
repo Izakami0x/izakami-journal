@@ -1678,3 +1678,17 @@ The owner approved the proposed phase boundary following the Phase 06 exit audit
 - The seven-field draft indicator remains distinct from workbook diagnostics and statistical eligibility.
 - Source-verification gap identified: the workbook formula audit confirms MAE/MFE inconsistency is warning-only but does not record the exact comparison formula. This diagnostic must not be implemented from an inferred rule; verify the original source formula first.
 - No code has been changed and no tests have been run as part of this boundary approval. GitHub Actions remains paused and was not triggered.
+
+
+## 2026-11-27 — Initial Phase 06 Trade diagnostics authored
+
+**Branch:** `phase-06` only.
+
+- Added a deterministic Trade diagnostic classifier to the API serializer. It returns all applicable exclusions, warnings, and analysis-specific omissions based on current persisted Trade data and current Settings/catalog configuration.
+- Exclusions implemented: missing core fields, direction-sensitive stop equality/wrong-side, and Currency-mode missing/non-positive Size.
+- Warnings implemented: missing Phase, unconfigured Currency-mode symbol, no selected Required/Any-of Playbook rules, and fewer than four Q:T evidence links. EXIT is not counted.
+- Analysis omission implemented: missing Entry time affects time-of-day analysis only.
+- Added Journal list diagnostic counts and selected-record detail groups for exclusions, warnings, and analysis omissions.
+- Added backend and frontend regression tests. **These tests have not yet been run by the owner.** No Ruff, frontend lint/typecheck/build result is claimed.
+- MAE/MFE inconsistency warning intentionally remains unimplemented pending verification of its exact source formula.
+- No Phase 07 calculation code was started. GitHub Actions remains paused and was not triggered.
