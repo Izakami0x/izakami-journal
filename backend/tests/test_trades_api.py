@@ -927,7 +927,7 @@ def test_dashboard_risk_reward_and_target_tests_use_recorded_mae_mfe(client):
     assert metrics["target_tests"] == [
         {
             "target_r": "1", "eligible_count": 2, "reached_count": 1,
-            "reach_probability": "0.5", "estimated_expectancy_r": "0",
+            "reach_probability": "0.5", "estimated_expectancy_r": "0.0",
         },
         {
             "target_r": "1.5", "eligible_count": 2, "reached_count": 1,
