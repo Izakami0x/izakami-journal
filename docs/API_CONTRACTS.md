@@ -5,7 +5,7 @@
 **Authority:** Product requirements and approved decisions D-025, D-026, and D-031.  
 **Runtime:** FastAPI, same-origin local service, loopback-only.
 
-This document records the API behavior implemented in `backend/app/main.py`, `backend/app/catalog.py`, `backend/app/trade_references.py`, and `backend/app/trades.py`. The Trade API regression tests are authored but await owner-run execution; the Trade UI and statistical calculations are not complete.
+This document records the API behavior implemented in `backend/app/main.py`, `backend/app/catalog.py`, `backend/app/trade_references.py`, and `backend/app/trades.py`. The targeted Trade API regression tests and backend Ruff check passed under owner-run local verification. The initial Trade Journal UI is authored; frontend test execution and visual/keyboard acceptance remain pending. Statistical calculations are not implemented.
 
 ## General behavior
 
@@ -103,7 +103,7 @@ D-026 requires archive-only removal:
 - No hard-delete endpoint is provided.
 - Future Trade selection APIs/UI must exclude archived entities by default while allowing historical records to resolve and display them.
 
-Trade creation, calculations, historical UI indicators, and the production Concept/Playbook management UI were not implemented by the original catalog API milestone. The later Trade reference API slice is specified below.
+Trade creation, historical reads, and the Trade Journal UI are now implemented in later Phase 06 slices. Calculations remain Phase 07; the initial Trade UI's test and visual/keyboard acceptance remain pending.
 
 
 ## Trade selection and historical reference resolution
@@ -137,7 +137,7 @@ Resolves the references already stored by a historical Trade, including archived
 - Unknown IDs and duplicate Concept IDs are rejected with HTTP 422. Unknown Playbook IDs are also rejected with HTTP 422.
 - Extra request fields are rejected.
 
-This resolver is for historical display/reference integrity, not authorization to create a new Trade using archived entities. New Trade creation must validate submitted references against the active selection policy. Trade record APIs, persistence workflows, and UI remain unimplemented.
+This resolver is for historical display/reference integrity, not authorization to create a new Trade using archived entities. New Trade creation must validate submitted references against the active selection policy. Trade record APIs and persistence workflows are implemented. The initial Journal UI is authored in `frontend/src/TradePage.tsx`; frontend test execution and visual/keyboard acceptance remain pending.
 
 
 ## Acceptance traceability
@@ -155,7 +155,7 @@ See [Trade Reference Acceptance Matrix](TRADE_REFERENCE_ACCEPTANCE_MATRIX.md) fo
 - Non-empty invalid enum values, malformed values, unknown IDs, and archived IDs supplied for a new/changed Trade are rejected. NULL is permitted for an incomplete draft; it is not a bypass for invalid non-NULL references.
 - Historical reads resolve exact persisted IDs, including archived references, and preserve extra Concept-presence tags outside Playbook selections.
 
-The database migration and model permit incomplete draft persistence. The initial Trade CRUD API slice is now implemented as documented below. Statistical calculations and the Trade UI remain pending.
+The database migration and model permit incomplete draft persistence. The Trade CRUD API and an initial Journal editor/list UI are now authored. Statistical eligibility and calculations remain pending; frontend verification is not yet complete.
 
 
 ## Trade record CRUD API — initial backend slice
@@ -207,3 +207,16 @@ For newly assigned or changed references, the write boundary rejects unknown IDs
 - Direction, Phase, and Status accept only the supported enum values (case-normalized); blank Status becomes `TAKEN`. Blank Phase remains NULL and is warning-only under the workbook.
 - Unknown request fields, malformed evidence URLs, duplicate Concept IDs, invalid enums, and malformed numeric/date/time values are rejected with HTTP 422.
 - This API slice does not implement statistical eligibility evaluation, calculation formulas, or dashboard aggregation. Those remain separately scoped and tested work.
+
+
+## Trade Journal UI — initial implementation
+
+The initial Journal workspace is implemented in `frontend/src/TradePage.tsx` and mounted from the Journal navigation area. It consumes `GET /api/trades`, `GET /api/trade-options`, and `GET /api/settings`; writes new entries with `POST /api/trades`; and edits persisted entries with `PATCH /api/trades/{trade_id}`.
+
+- The editor covers workbook input fields, configured mistake tags, independent Concept-presence checkboxes, and the five evidence-link slots.
+- Active-only Playbook and Concept options come from `/api/trade-options`. An already-persisted archived Playbook/Concept is shown with an archived indicator and retained by stable ID; the user can replace an archived Playbook with an active one or remove an archived Concept tag, but cannot newly select archived entities.
+- Incomplete entries can be saved without fabricated values. The list labels the API's seven-core-field draft indicator and explicitly warns that it is not the complete statistical-eligibility evaluator.
+- Backend validation errors are surfaced without clearing the editor. Search is presentation-only and does not alter backend records or statistics.
+- The first UI iteration stacks the editor above the list. The approved split-view refinement, full field-level workbook diagnostics, calculation summary, and complete keyboard/visual acceptance remain outstanding.
+
+Frontend regressions are authored in `frontend/src/TradePage.test.tsx` and `frontend/src/App.test.tsx`. They have **NOT RUN** on the owner's Windows 10 checkout as of this documentation update. Do not infer a pass from authored test coverage.
