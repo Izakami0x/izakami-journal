@@ -1206,6 +1206,6 @@ This closes a small inconsistency in focus styling; it does not establish full k
 - Removed the CSS-only narrow-layout reversal that visually placed the library above the editor while DOM/keyboard order remained editor-first.
 - The stacked layout now follows the existing editor-first DOM order at narrow widths.
 - Updated the 390px Playwright regression to assert editor-before-library visual order and that Tab from the selected Concept tab reaches the first editor field.
-- **Validation status:** implementation and regression coverage are committed to `sakai-rihito`; GitHub Actions validation is pending. No pass is claimed yet.
+- **Validation:** CI run [45738525956](https://github.com/Izakami0x/izakami-journal/actions/runs/45738525956) passed all four jobs at branch-head commit `544627c5044876d7a5020aad0702e968e730078a`: Ubuntu pytest 38 passed; Arch userspace-container pytest 38 passed; Windows Server pytest 37 passed/1 skipped plus ACL check; frontend 17 Vitest and 6 Playwright passed, with lint/type-check/build and npm audit (0 vulnerabilities) passing.
 
 This targets the relationship between visual and keyboard focus order. Final responsive visual review and screen-reader testing remain outstanding.
