@@ -894,3 +894,25 @@ The targeted contrast/focus test initially exposed a Windows stylesheet line-end
 The production build emitted `dist/index.html` (0.55 kB; 0.33 kB gzip), CSS (17.71 kB; 3.93 kB gzip), and JavaScript (220.46 kB; 66.61 kB gzip). No build warning or error appeared in the supplied output.
 
 **Evidence boundary:** These are owner-run local automated checks on the stated Windows 10 checkout, not GitHub Actions CI. CI remains paused by owner direction and was not triggered. No Playwright/browser E2E, npm audit, packaged-runtime, hosted-runner, or cross-platform verification is implied. The clean Git working tree confirms the tested checkout had no reported uncommitted changes after the checks.
+
+
+
+## 2026-11-26 — Owner-run manual catalog keyboard review (Windows 10)
+
+**Environment:** Owner's native Windows 10 machine.  
+**Branch:** `sakai-rihito`.  
+**Tested commit:** Exact local `git rev-parse HEAD` was not supplied; this manual review is not attributed to a specific commit.
+
+The owner completed the manual catalog keyboard checklist and authorized recording it as complete. No failure or unexpected focus behavior was reported. The review covered:
+
+- Concept editor: forward/backward Tab order, visible focus, and required-name validation focus.
+- Playbook editor: keyboard-only opening and field navigation, Concept selection, Space-key checkbox toggling, and visible checkbox focus.
+- Catalog tabs and workspace navigation: arrow-key movement, Home/End, Enter/Space activation, visible focus, and focus transfer to the destination heading.
+- Catalog actions: keyboard access to ordering controls, reorder behavior, Edit/cancel focus restoration, and archive/restore.
+- Search: empty-result and cleared-search behavior for both Concepts and Playbooks.
+- Theme/workspace navigation: keyboard theme switching, focus visibility, keyboard-only workspace changes, and destination focus.
+- Skip navigation: skip link visibility on initial Tab and Enter transfer to main content.
+
+**Result:** Owner-reported manual checklist completion; no failure was reported. This is manual owner evidence, not automated browser/E2E evidence or CI. The exact tested commit and detailed per-step console/log output were not supplied. NVDA/screen-reader testing was not performed and remains optional.
+
+**Disposition:** Mark the Phase 05 manual catalog keyboard-review item complete. Do not close Phase 05: the end-to-end unbounded-collection requirement remains open, and downstream Trade workflow/calculation behavior remains assigned to Phases 06 and 07. GitHub Actions remains paused and was not triggered.
