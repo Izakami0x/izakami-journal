@@ -816,3 +816,14 @@ The first run failed because an existing empty-journal test asserted that the Tr
 All four jobs (frontend, backend, backend-windows, and backend-arch-container) concluded as failed before a runner was assigned. Each job reports `runner_id: 0`, an empty runner name, and no executed steps. No test commands ran and this run provides no pass/fail evidence about the repository code. This matches the previously confirmed GitHub Actions billing block.
 
 **Disposition:** Do not rerun until the owner confirms billing is restored. Do not change workflow configuration to work around the account-level block. The Trade-reference API CI gate remains pending; the earlier owner-run Windows 10 manual results (6/6 API cases and 10/10 isolated archive lifecycle checks) remain separate evidence and do not replace CI.
+
+
+## 2026-11-26 — Catalog read benchmark harness added (NOT RUN)
+
+**Script:** `scripts/benchmarks/benchmark_catalog_reads.py`  
+**Branch / implementation commit:** `sakai-rihito`, `138bdebdc376b23c99509b9be68a3a8a5a5a26fe`.  
+**Status:** NOT RUN. No benchmark timings or measured query counts are available.
+
+The script is designed to seed temporary SQLite databases at 16/1, 16/151, 250/100, and 500/250 Concept/Playbook sizes; measure `read_concepts` and `read_playbooks`; and report median/p95 timings, result counts, SELECT counts, and runtime/platform metadata. It performs three warmups and 15 measured repetitions by default. Temporary databases are removed on exit; the configured/live journal database is not used.
+
+**Next evidence required:** run from the repository root on the owner's primary Windows 10 environment using `python scripts/benchmarks/benchmark_catalog_reads.py`, then record the full output, exact branch commit, Windows build, Python version, and SQLAlchemy version. This diagnostic benchmark has no approved latency threshold and does not measure HTTP or frontend rendering. Do not record it as passed until the owner supplies actual output and it is reviewed.
