@@ -711,3 +711,15 @@ The core persisted aggregate API verification gate is now closed. Phase 07 remai
 - [ ] Implement the remaining Dashboard execution/behavior metrics, date-range-only comparison populations, and per-entity breakdowns.
 
 The Dashboard risk/reward and target-test API verification gate is closed based on owner-run full-suite pytest evidence. This is local verification, not CI; GitHub Actions remains paused. Dashboard rendering remains Phase 08. Continue only on `phase-07` and preserve the branch-safety rules.
+
+
+#### Phase 07 Dashboard execution and behaviour API — authored 2026-11-27
+
+- [x] Add pure execution/behaviour aggregation for the workbook's Dashboard rows 36–68.
+- [x] Integrate the response under `GET /api/dashboard/aggregates` using the existing combined filter and all-statistics eligibility population.
+- [x] Use persisted Settings for mistake-tag labels and daily/weekly trade limits.
+- [x] Add pure calculation and API regression coverage.
+- [ ] Owner-run Ruff, focused calculation tests, focused Trade API tests, and full backend suite at exact branch HEAD.
+- [ ] Resolve any test/lint failures before proceeding.
+
+**Authored scope:** execution KPIs, plan-followed vs. not-followed performance, four adherence bands, and performance by configured mistake tag. The workbook's date-range-only comparison tables and per-entity breakdowns remain separate outstanding work. Dashboard rendering remains Phase 08. GitHub Actions remains paused.
