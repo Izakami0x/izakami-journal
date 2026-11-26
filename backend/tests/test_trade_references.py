@@ -56,6 +56,16 @@ def test_historical_reference_resolution_keeps_archived_ids_and_current_labels(c
     assert client.patch(
         "/api/playbooks/PB01", json={"name": "Renamed historical playbook"}
     ).status_code == 200
+    second_playbook = client.post(
+        "/api/playbooks", json={"name": "Temporary ordering fixture"}
+    ).json()
+    concept_order = [f"C{number:02d}" for number in range(16, 0, -1)]
+    assert client.put("/api/concepts/order", json={"ordered_ids": concept_order}).status_code == 200
+    assert client.put(
+        "/api/playbooks/order",
+        json={"ordered_ids": [second_playbook["id"], "PB01"]},
+    ).status_code == 200
+
     assert client.post("/api/concepts/C02/archive").status_code == 200
     assert client.post("/api/playbooks/PB01/archive").status_code == 200
 
@@ -69,14 +79,16 @@ def test_historical_reference_resolution_keeps_archived_ids_and_current_labels(c
     assert body["playbook"] == {
         "id": "PB01",
         "name": "Renamed historical playbook",
-        "display_order": 1,
+        "display_order": 2,
         "is_archived": True,
     }
     assert body["concepts"][0]["id"] == "C02"
     assert body["concepts"][0]["name"] == "Renamed historical concept"
     assert body["concepts"][0]["is_archived"] is True
+    assert body["concepts"][0]["display_order"] == 15
     assert body["concepts"][1]["id"] == "C01"
     assert body["concepts"][1]["is_archived"] is False
+    assert body["concepts"][1]["display_order"] == 16
 
     # Restoring the same records changes availability, not their identities.
     assert client.post("/api/concepts/C02/restore").status_code == 200
