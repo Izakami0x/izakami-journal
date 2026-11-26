@@ -1196,3 +1196,16 @@ The owner reported the following local Windows 10 checks passed against exact br
 The full backend suite had one expected skip: `backend/tests/test_database_paths.py:72` — POSIX permission semantics only. Exact pass counts and Python/Ruff/pytest versions were not supplied. These results are owner-reported local verification, not CI. GitHub Actions remains paused and was not triggered. The first single-Trade calculation and diagnostics eligibility slice is locally verified; end-to-end API/ORM orchestration, analysis-specific omission handling, remaining metrics, adherence/D-033, aggregates, and Phase 08 Dashboard remain open.
 
 Continue only on `phase-07`; do not modify other branches, merge, rebase, force-push, or rewrite history.
+
+
+
+## 91. Phase 07 persisted-Trade calculation orchestration authored — 2026-11-27
+
+- The Phase 07 Trade serialization path now consumes the existing Phase 06 diagnostics for every persisted Trade returned by create, list, detail, and update operations.
+- Responses expose `statistical_eligibility.all_statistics` and `statistical_eligibility.time_of_day`. The first is true only when the diagnostics `exclusions` list is empty. The time-of-day flag additionally requires no `time_of_day` analysis omission.
+- Responses expose a `calculation` object for eligible Trades and `null` for excluded Trades. The object contains exact Decimal strings for risk per unit, 1R risk amount, gross/net P/L, R multiple, outcome, and value-per-point (null in R-only mode).
+- Settings are read from the persisted default Settings profile. Currency calculations use the current configured instrument multiplier; an unconfigured symbol follows the existing warning and multiplier-1 fallback. R-only continues to ignore Size, Fees/Slippage, and instrument multipliers.
+- Warning-only conditions do not block calculations. Missing entry time blocks only time-of-day inclusion. Excluded drafts/Trades remain persisted and readable, with no calculation.
+- This is serialization-time calculation from current Settings/catalog configuration; no derived values are persisted. Existing Trade CRUD request fields and journal ordering are unchanged.
+- API regression tests were authored for R-only warning-only inclusion/time omission, excluded-record retention, Currency configured multiplier, and unknown-symbol fallback. **Owner-run Ruff and pytest verification is pending.** Do not claim this orchestration slice passed tests until the owner supplies Windows 10 results.
+- GitHub Actions remains paused and was not triggered. Continue only on `phase-07`; do not modify other branches, merge, rebase, force-push, or rewrite history.
