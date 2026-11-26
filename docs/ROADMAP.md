@@ -426,3 +426,8 @@ The broad D-025 end-to-end requirement remains open. Trade CRUD/UI and historica
 - [ ] Run `python -m pytest backend/tests/test_trades_api.py -v` and `python -m ruff check backend` on Windows 10; resolve any failures before treating the API slice as verified.
 - [ ] Implement Trade editor/list UI and historical archived-reference indicators.
 - [ ] Keep production calculation engine and workbook statistical formulas in Phase 07.
+
+
+#### Trade API test-harness correction — 2026-11-27
+
+The first owner-run attempt failed during test collection because the new API test module omitted `import pytest`; Ruff reported the same undefined name. The import has been added to `backend/tests/test_trades_api.py`. The eight API tests have still not executed. Keep the Phase 06 API verification checklist open until the owner reruns the targeted pytest command and Ruff successfully. See `docs/TEST_RESULTS.md` for the exact failure and environment.
