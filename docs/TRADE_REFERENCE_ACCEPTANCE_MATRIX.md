@@ -1,11 +1,11 @@
 # Trade Reference Acceptance Matrix
 
-**Status:** Planning and contract traceability; no new Trade workflow behavior is implemented by this document.  
+**Status (2026-11-27):** Acceptance traceability for implemented Trade APIs and the initial Journal UI. Owner-reported local backend/frontend verification and PC desktop/theme acceptance are recorded below; Phase 07 calculation behaviors remain pending.  
 **Date:** 2026-11-26  
 **Phase:** 05 — Concepts and Playbooks, with downstream dependencies in Phase 06 and Phase 07  
 **Authority:** Source workbook, approved decisions D-025/D-026/D-031/D-033, `API_CONTRACTS.md`, and `DATABASE_SCHEMA.md`.
 
-This matrix separates the reference behavior already implemented from behavior that cannot be verified until Trade read/write workflows exist. It is an acceptance guide, not evidence of passing tests and not authorization to start Phase 06 before its dependencies are ready.
+This matrix separates implemented backend/API behavior, verified local/owner-confirmed acceptance, and later-phase calculation behavior. Local results are not GitHub Actions CI.
 
 ## 1. Contract boundaries
 
@@ -26,14 +26,14 @@ This matrix separates the reference behavior already implemented from behavior t
 | REF-02 | Historical resolution accepts known Concept/Playbook IDs whether active or archived and returns current labels, roles, order, and archive flags. | `POST /api/trade-references/resolve` implemented. | Owner-run Windows 10 manual API script: 6/6 pass; targeted local regression suite: 5 passed. GitHub Actions is paused by owner direction and is not a current gate. | 05 |
 | REF-03 | Rename or reorder an entity without changing its ID; historical resolution returns the new label/order against the same ID. | Resolver and catalog operations implemented. | Covered by the owner-run targeted backend regression suite (5 passed), including rename/reorder and historical resolution; manual API script also passed. | 05 |
 | REF-04 | Archive/restore preserves entity identity, Trade references, and Playbook–Concept relationships; archive changes new-selection availability only. | Catalog archive/restore APIs and reference options/resolver implemented. | Owner reports 10/10 isolated archive lifecycle checks passed on Windows 10; backend archive/reference regressions and the 44-pass full backend run also passed locally. | 05 |
-| REF-05 | A new Trade write rejects unknown references, archived Playbooks, and archived Concepts even if the historical resolver can resolve them. | No Trade create/update API exists. | Not implemented; must be tested at the write boundary. | 06 |
-| REF-06 | A historical Trade read obtains its stored Playbook/Concept IDs from persistence, resolves those IDs, and displays archived indicators without substituting current active options. | Trade schema exists; no Trade read API or Trade UI exists. | Not implemented; future integration test and UI test required. | 06 |
-| REF-07 | Trade Concept-presence controls offer active Concepts. They are not restricted to the Playbook's selected Concept list: checked Concepts outside that list are valid extra tags. | No Trade editor exists. | Contract derived from workbook behavior; future UI/API tests required. | 06 |
+| REF-05 | A new Trade write rejects unknown references, archived Playbooks, and archived Concepts even if the historical resolver can resolve them. | Trade POST/PATCH services validate newly assigned references against active catalog rows; unchanged archived references on existing Trades may be retained. | Owner-run Trade API suite: 8/8 passed; backend Ruff passed. This covers the targeted create/update rejection and retention cases. | 06 |
+| REF-06 | A historical Trade read obtains its stored Playbook/Concept IDs from persistence, resolves those IDs, and displays archived indicators without substituting current active options. | GET Trade list/detail reads persisted IDs and returns current Playbook/Concept labels with archive flags. | Owner-reported Trade API module and full backend suite passed. Journal list/editor renders archived Playbook and Concept indicators; focused/full frontend tests, lint/typecheck/build, and owner-confirmed desktop/theme checks passed locally. | 06 |
+| REF-07 | Trade Concept-presence controls offer active Concepts. They are not restricted to the Playbook's selected Concept list: checked Concepts outside that list are valid extra tags. | Trade write API accepts active Concept IDs independently of Playbook selections; `/api/trade-options` supplies active-only options. | Owner-reported Trade API module and full backend suite passed, including extra-tag persistence. The editor offers active Concepts and allows retained archived tags to be removed; focused/full frontend tests, lint/typecheck/build passed locally. | 06 |
 | REF-08 | Playbook selection determines which present Concepts are rule-bearing; current Concept roles determine REQUIRED, ANY_OF, TAG, and VETO behavior. | Catalog relationships and role editing exist; no Trade adherence engine exists. | Data model exists; runtime behavior belongs to Phase 07 calculation implementation and tests. | 07 |
 | REF-09 | Archiving a Concept does not remove it from a Playbook relationship or historical calculations; explicit Playbook editing may remove that relationship. | Catalog API preserves selected archived relationships and permits explicit removal. | Backend regression coverage exists; manual lifecycle script verifies archive/restore retention. Full calculation behavior awaits Phase 07. | 05 / 07 |
-| REF-10 | Historical Trade views show current labels and an archived indicator for each archived referenced entity. | Resolver returns the necessary fields; no historical Trade view exists. | Not implemented; future UI test required. | 06 |
-| REF-11 | Adding Concepts does not require a Trade table migration; presence is stored by stable Concept ID and remains unbounded. | Dynamic `trade_concept_presence` schema and unbounded catalog foundations exist. | Schema/FK tests were CI-verified before the current API CI billing block; downstream Trade UI, analytics, and import/export remain unverified. | 05 / 06 / 07+ |
-| REF-12 | Reordering catalog entries changes presentation order only; it must not rewrite Trade identity, Concept presence, or relationship identity. | Stable IDs and catalog reorder APIs exist. | Resolver reorder regression exists; end-to-end Trade persistence behavior awaits Trade CRUD. | 05 / 06 |
+| REF-10 | Historical Trade views show current labels and an archived indicator for each archived referenced entity. | Trade read API returns resolved current labels and `is_archived` flags for persisted references. | Owner-run API suite: 8/8 passed. Historical list/editor indicators are implemented; frontend focused/full tests, lint/typecheck/build and owner-confirmed PC desktop keyboard/focus workflow plus both-theme acceptance passed locally. | 06 |
+| REF-11 | Adding Concepts does not require a Trade table migration; presence is stored by stable Concept ID and remains unbounded. | Dynamic `trade_concept_presence` schema and unbounded catalog foundations exist. | Schema/FK tests were verified in earlier CI; Trade UI and presence persistence are now implemented and locally verified. Analytics and import/export remain assigned to later phases. | 05 / 06 / 07+ |
+| REF-12 | Reordering catalog entries changes presentation order only; it must not rewrite Trade identity, Concept presence, or relationship identity. | Stable IDs and catalog reorder APIs exist. | Trade CRUD persists stable IDs and resolves current labels independently of display order; owner-reported Trade API tests passed. Analytics/import/export integration remains later-phase work. | 05 / 06 |
 
 ## 3. Owner decision: archived Concept linked to an active Playbook
 
@@ -56,7 +56,7 @@ This decision settles the product rule only. Phase 07 implementation and regress
 - Combined owner-reported manual checks: 16/16 pass.
 - The detailed archive-script console output was not supplied; the result is recorded as owner-reported summary evidence, not independently observed output.
 - GitHub Actions CI was previously blocked before runner assignment and is now paused by owner direction. Local automated and manual checks are the current verification path; they are not represented as CI.
-- No Trade records, Trade create/read/update API, Trade UI, or production adherence/calculation engine exists yet.
+- Trade create/read/update API services and routes are implemented on `phase-06`, including draft persistence, reference write checks, historical read resolution, and child Concept/evidence persistence. Owner-reported local backend verification covers the Trade API module, backend Ruff, and full backend suite; the latest rerun after the seven-field regression passed with one expected Windows skip for POSIX-only permission semantics. Frontend focused/full tests, lint, typecheck, and build were previously reported passed locally. Owner-confirmed desktop checks cover editor opening, Tab navigation, Cancel/focus restoration, incomplete-draft save, visible validation feedback, and both dark/light themes. Mobile/narrow-screen review is out of scope. Phase 06 diagnostics are implemented; Phase 07 statistical inclusion and production calculations remain unimplemented.
 
 ## 5. Phase gates and next work
 
@@ -68,12 +68,12 @@ This decision settles the product rule only. Phase 07 implementation and regress
 
 ### Phase 06 — Trade persistence and workflow
 
-- [ ] Implement Trade create/read/update against the existing schema, preserving immutable Trade IDs and explicit sequence.
-- [ ] Enforce active-only references on every new or changed Trade write; do not rely on client filtering or the historical resolver.
-- [ ] Load Trade Concept-presence controls from active Concepts; allow extra tags outside the selected Playbook relationship.
-- [ ] Read historical references from persisted IDs and resolve archived entities for display.
-- [ ] Test archive, rename, reorder, restore, unknown IDs, archived-write rejection, extra tags, and stable references end to end.
-- [ ] Add historical archived indicators to the Trade UI.
+- [x] Implement Trade create/read/update API services/routes against the existing schema, preserving immutable Trade IDs and explicit sequence; owner reports 8/8 targeted API tests passed and backend Ruff passed.
+- [x] Enforce active-only references on every new or changed Trade write; unchanged archived references on existing Trades may be retained. Owner-run API regression and Ruff gate passed.
+- [x] Implement backend Trade Concept-presence persistence with active-only validation and allow extra tags outside the selected Playbook relationship. Frontend controls and local frontend verification passed.
+- [x] Read historical references from persisted Trade IDs and resolve archived entities in API responses; initial UI display is authored.
+- [x] Run targeted Trade CRUD API regressions locally (8/8 passed) and backend Ruff (All checks passed); broader archive/rename/reorder/restore lifecycle coverage across persisted Trade records remains a follow-up.
+- [x] Implement historical archived Playbook and Concept indicators in the Trade list/editor; frontend tests and owner-confirmed PC desktop/theme acceptance passed locally.
 
 ### Phase 07 — calculations
 
@@ -98,4 +98,78 @@ GitHub Actions CI is paused by owner direction. CI is not a current delivery gat
 
 ### Phase 05 closure status — 2026-11-26
 
-The Phase 05 catalog/reference-foundation exit audit passed; see `docs/PHASE_05_EXIT_AUDIT.md`. The matrix rows owned by Phase 05 are evidenced under the local-first verification policy. Rows REF-05, REF-06, REF-07, and REF-10 remain Phase 06 Trade workflow requirements; REF-08 and D-033 runtime behavior remain Phase 07 calculation requirements. This matrix does not claim Trade CRUD, Trade UI, or production calculations exist.
+The Phase 05 catalog/reference-foundation exit audit passed; see `docs/PHASE_05_EXIT_AUDIT.md`. Phase 06 Trade CRUD, active-only writes, historical archived-reference display, Concept-presence persistence, and initial Journal UI have passed owner-reported local backend/frontend verification and PC desktop/theme acceptance. REF-08 and D-033 runtime behavior remain Phase 07 calculation requirements. This matrix does not claim full workbook eligibility, production calculations, or complete UI acceptance.
+
+
+## 7. Incomplete Trade draft acceptance (D-034)
+
+- Incomplete Trade rows are retained with NULL values rather than fabricated placeholders.
+- Date, symbol, direction, Playbook, entry price, initial stop, and exit price are required for statistical eligibility; missing any one excludes the row from statistics.
+- Missing Phase is warning-only. Blank Status is Taken; blank Fees/Slippage is zero.
+- Draft eligibility is distinct from persistence. No saved row is automatically treated as statistically valid.
+- New/changed writes reject supplied unknown or archived references. NULL Playbook is allowed only for an incomplete draft; extra Concept tags outside Playbook selections remain valid.
+
+## 8. Phase 06 desktop manual acceptance update — 2026-11-27
+
+The owner confirmed the initial Journal desktop workflow checks: editor opening, Tab navigation, Cancel/focus restoration, incomplete-draft save, and visible validation feedback without losing entered data. The desktop split layout was previously reviewed from owner-supplied screenshots. Mobile/narrow-screen compatibility is out of scope by owner direction. Both dark and light theme acceptance are owner-confirmed.
+
+This evidence closes those manual scenarios only. It does not close workbook warning/exclusion diagnostics or Phase 07 statistical calculations.
+
+### Theme acceptance follow-up — 2026-11-27
+
+The owner confirmed the Trade Journal works in light theme. Combined with the previously reviewed dark theme, both themes are owner-confirmed for the current UI slice. This is manual owner evidence, not CI. No screen-reader/NVDA result was supplied.
+
+
+## 9. Phase 06 diagnostic and Phase 07 calculation boundary — 2026-11-27
+
+The owner approved the Phase 06/07 split. Phase 06 owns persistence-compatible workbook diagnostics (exclusions, warnings, and analysis-specific omissions) and field-level UI feedback. Phase 07 owns statistical inclusion, calculations, and adherence. The seven-field draft indicator is not the statistical evaluator.
+
+Diagnostic scenarios and exact classifications are specified in `VALIDATION_RULES.md`. The original workbook's `Trade Log!AN6` MAE/MFE comparison formulas have now been verified, transcribed in `WORKBOOK_FORMULA_AUDIT.md`, and implemented as independent warning diagnostics. Owner reports the initial diagnostic API/UI regression gates passed. The additional backend tests for MAE/MFE direction and strict boundaries were subsequently reported passed; see Section 10.
+
+
+### Diagnostic verification follow-up — 2026-11-27
+
+The owner reports the corrected backend diagnostic API tests and Ruff passed, and all requested frontend diagnostic checks passed (focused TradePage/App tests, lint, typecheck, full suite, and build). These are local owner-reported results, not CI; exact transcripts, counts, runtime versions, and tested HEAD SHA were not supplied. The initial API/UI diagnostic gate is reported passed. The MAE/MFE formula is now source-verified and implemented; its additional backend tests and Ruff rerun were subsequently reported passed, as recorded in Section 10.
+
+
+### MAE/MFE source formula verification — 2026-11-27
+
+The original workbook's Trade Log `AN` formula was inspected read-only. Exact strict comparisons and equality behavior are documented in `WORKBOOK_FORMULA_AUDIT.md` and `VALIDATION_RULES.md`. Independent MAE/MFE warning implementation and Long/Short boundary tests are authored on `phase-06`. Owner-run backend verification has since been reported passed; see Section 10. Phase 06 remains open pending final exit audit.
+
+
+## 10. Phase 06 MAE/MFE backend verification follow-up — 2026-11-27
+
+The owner reports that all requested backend checks passed after the source-verified MAE/MFE warning diagnostics were implemented:
+
+- `python -m ruff check backend` — PASS.
+- `python -m pytest backend/tests/test_trades_api.py -v` — PASS, including the Long/Short MAE/MFE warning and strict-boundary cases.
+- `python -m pytest backend/tests -v` — PASS.
+
+These are owner-reported local results, not CI. Full transcripts, test counts, runtime versions, branch/working-tree state, and tested HEAD SHA were not supplied. This supersedes the earlier notes in Sections 9 and its follow-ups that described MAE/MFE verification as pending. The Phase 06 backend diagnostic verification gate is reported passed. The frontend source was not changed by this MAE/MFE follow-up; earlier frontend local verification and owner-confirmed desktop/theme acceptance remain the applicable evidence.
+
+This does not itself close Phase 06. A final exit audit must still reconcile every Phase 06 requirement and evidence item. Statistical inclusion, production calculations, adherence, and Dashboard analytics remain later-phase work. GitHub Actions remains paused and was not triggered.
+
+
+## 11. Seven required-core-field regression verification — 2026-11-27
+
+The owner reports that backend Ruff, the focused Trade API regression module, and the full backend suite passed after the seven missing-core-field cases and complete-field control were added. The full suite had one expected Windows skip at `backend/tests/test_database_paths.py:72` because the test exercises POSIX-only permission semantics. Exact test counts, runtime versions, working-tree state, and tested HEAD SHA were not supplied. This is local owner-reported evidence, not CI. The defensive unresolved-Playbook diagnostic branch remains under review; normal API writes reject unknown IDs, and the database's restrictive foreign key prevents orphaned non-null references through supported operations. Phase 06 remains open pending the final exclusion-coverage decision and exit audit.
+
+
+## 12. Defensive unresolved-Playbook classifier regression — 2026-11-27
+
+Added a direct unit-level regression for the defensive `unknown_playbook_reference` classifier branch. The unresolved case passes a non-null Playbook ID with no resolved Playbook object and expects the all-statistics exclusion; the resolved control supplies the matching Playbook object and expects no such exclusion. The fixture otherwise supplies complete core fields, phase/time, R-only size, and all four required evidence links to isolate this branch. It uses in-memory SQLAlchemy objects and does not insert an invalid foreign key into SQLite or weaken constraints. Existing API coverage continues to verify unknown Playbook IDs are rejected on writes. The new regression is authored but owner-run Ruff and backend tests are pending. Do not close the Phase 06 exclusion checklist or phase exit audit until verification is reported.
+
+
+### Defensive Playbook regression verification — 2026-11-27
+
+The owner reports backend Ruff, the focused Trade API module, and the full backend suite passed after adding the unresolved/resolved Playbook classifier regression. One expected Windows skip remains: `backend/tests/test_database_paths.py:72` (`POSIX permission semantics only`). This is local owner-reported evidence, not CI. The test covers the defensive classifier path without corrupting SQLite; API write-boundary rejection remains covered separately. The broad exclusion-coverage checklist is closed; Phase 07 adherence behavior remains deferred.
+
+
+### Latest defensive Playbook regression verification — 2026-11-27
+
+The owner reports backend Ruff, the focused Trade API module, and the full backend suite passed after adding the direct unresolved/resolved Playbook classifier regression. The full suite had one expected Windows skip at `backend/tests/test_database_paths.py:72` (`POSIX permission semantics only`). This is owner-reported local evidence, not CI; exact counts, runtime versions, working-tree state, and tested SHA were not supplied. The Phase 06 exclusion-coverage checklist is closed. The full Phase 06 exit audit remains separate; Phase 07 adherence/calculation behavior is deferred.
+
+
+### Phase 06 closure — 2026-11-27
+
+The formal Phase 06 exit audit passed; see `PHASE_06_EXIT_AUDIT.md`. Trade API/UI and diagnostic acceptance requirements owned by Phase 06 are complete under the owner-approved local-first verification policy. REF-08 and D-033 runtime adherence behavior remain Phase 07 work. GitHub Actions remains paused; no CI result is claimed for the latest local checks.

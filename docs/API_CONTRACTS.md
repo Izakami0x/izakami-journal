@@ -1,11 +1,11 @@
 # Local API Contracts
 
-**Status:** Implemented contract for Settings and Phase 05 Concept/Playbook catalog APIs.  
+**Status:** Implemented contract for Settings, Concept/Playbook catalog APIs, Trade CRUD, and Phase 06 Trade diagnostics. 
 **Date:** 2026-11-25  
 **Authority:** Product requirements and approved decisions D-025, D-026, and D-031.  
 **Runtime:** FastAPI, same-origin local service, loopback-only.
 
-This document records the API behavior implemented in `backend/app/main.py` and `backend/app/catalog.py`. It is not a promise that the corresponding management UI or Trade workflows are complete.
+This document records the API behavior implemented in `backend/app/main.py`, `backend/app/catalog.py`, `backend/app/trade_references.py`, and `backend/app/trades.py`. Owner reports the Trade API regression module, full backend test suite, and backend Ruff passed locally after the MAE/MFE diagnostic implementation. The initial Trade Journal UI also passed owner-reported frontend tests, lint, typecheck, build, and manual desktop/theme acceptance. These are local results, not CI. Statistical calculations are not implemented.
 
 ## General behavior
 
@@ -103,7 +103,7 @@ D-026 requires archive-only removal:
 - No hard-delete endpoint is provided.
 - Future Trade selection APIs/UI must exclude archived entities by default while allowing historical records to resolve and display them.
 
-Trade creation, calculations, historical UI indicators, and the production Concept/Playbook management UI were not implemented by the original catalog API milestone. The later Trade reference API slice is specified below.
+Trade creation, historical reads, and the Trade Journal UI are implemented in Phase 06. Owner-reported focused/full frontend tests, lint, typecheck, build, and PC desktop/theme acceptance passed locally; calculations remain Phase 07.
 
 
 ## Trade selection and historical reference resolution
@@ -137,9 +137,117 @@ Resolves the references already stored by a historical Trade, including archived
 - Unknown IDs and duplicate Concept IDs are rejected with HTTP 422. Unknown Playbook IDs are also rejected with HTTP 422.
 - Extra request fields are rejected.
 
-This resolver is for historical display/reference integrity, not authorization to create a new Trade using archived entities. New Trade creation must validate submitted references against the active selection policy. Trade record APIs, persistence workflows, and UI remain unimplemented.
+This resolver is for historical display/reference integrity, not authorization to create a new Trade using archived entities. New Trade creation must validate submitted references against the active selection policy. Trade record APIs and persistence workflows are implemented. The Journal UI in `frontend/src/TradePage.tsx` has passed owner-reported frontend tests, lint, typecheck, build, and PC desktop/theme acceptance locally.
 
 
 ## Acceptance traceability
 
-See [Trade Reference Acceptance Matrix](TRADE_REFERENCE_ACCEPTANCE_MATRIX.md) for the boundary between the implemented selection/resolution endpoints and the pending Trade create/read/update workflows. In particular, the resolver is not a write authorization mechanism; future Trade writes must validate active references independently. The matrix also records the workbook-defined distinction between Playbook rule relationships and extra Concept tags, plus the owner-approved D-033 rule: an archived Concept retained by an active Playbook is excluded from the adherence denominator for new Trades until restored or explicitly removed from the Playbook. Historical calculations continue to follow D-026. Runtime calculation implementation and regression coverage remain assigned to Phase 07.
+See [Trade Reference Acceptance Matrix](TRADE_REFERENCE_ACCEPTANCE_MATRIX.md) for the boundary between selection/resolution and Trade create/read/update workflows. The resolver is not a write authorization mechanism; Trade writes independently validate active references. The matrix also records the workbook-defined distinction between Playbook rule relationships and extra Concept tags, plus the owner-approved D-033 rule: an archived Concept retained by an active Playbook is excluded from the adherence denominator for new Trades until restored or explicitly removed from the Playbook. Historical calculations continue to follow D-026. Runtime calculation implementation and regression coverage remain assigned to Phase 07.
+
+
+## Trade draft persistence contract — approved, implementation in progress (D-034)
+
+- Missing trade date, symbol, direction, Playbook, entry price, initial stop, exit price, or Phase may be stored as NULL in an incomplete draft. Do not substitute fake values.
+- A record missing any of the seven workbook-required-for-statistics core fields (date, symbol, direction, Playbook, entry, initial stop, exit) is excluded from statistics. Eligibility must be derived independently of database nullability.
+- Missing Phase is warning-only and does not independently exclude an otherwise complete record.
+- Blank Status defaults to TAKEN; blank Fees/Slippage defaults to decimal 0.
+- D-020 remains binding: dates are date-only and later than 2000-01-01; decimal values are JSON strings parsed losslessly as Decimal; fees are non-negative; entry time is separate local wall-clock time.
+- Non-empty invalid enum values, malformed values, unknown IDs, and archived IDs supplied for a new/changed Trade are rejected. NULL is permitted for an incomplete draft; it is not a bypass for invalid non-NULL references.
+- Historical reads resolve exact persisted IDs, including archived references, and preserve extra Concept-presence tags outside Playbook selections.
+
+The database migration and model permit incomplete draft persistence. The Trade CRUD API and initial Journal editor/list UI are implemented. Statistical eligibility and calculations remain Phase 07 work.
+
+
+## Trade record CRUD API — initial backend slice
+
+The following endpoints persist Trade rows and their independent Concept-presence and evidence-link children. They do not calculate P/L, R, adherence, warnings, or workbook statistics.
+
+### `POST /api/trades`
+
+Creates a Trade or an incomplete draft. The request accepts the workbook input fields:
+
+- `trade_date`, `entry_time`, `symbol`, `direction`, `playbook_id`, `phase`, and `status`.
+- `entry_price`, `initial_stop`, `exit_price`, `size`, `fees`, `mae_price`, and `mfe_price`.
+- `mistake_tag` and `notes`.
+- `concept_ids`: IDs of Concepts marked present on this Trade. This list is independent of the selected Concept relationships on the Playbook; extra tags are valid.
+- `evidence_links`: object keyed by `WEEKLY_DAILY`, `H4_H1`, `M15`, `ENTRY`, or `EXIT`, with HTTP(S) URL string values.
+
+The server assigns an immutable UUID and the next positive journal sequence. A missing/blank Status becomes `TAKEN`; missing/blank Fees becomes decimal string `"0"`. Optional and workbook-incomplete inputs are stored as SQL NULL; no placeholder values are fabricated. A NULL Playbook is permitted for a draft.
+
+### `GET /api/trades` and `GET /api/trades/{trade_id}`
+
+List returns records in ascending stable journal sequence. Detail returns one persisted record; an unknown ID returns HTTP 404.
+
+Responses include the stored Trade fields, `concept_ids`, resolved `concepts` and `playbook` metadata, `evidence_links`, and:
+
+```json
+{
+  "draft": {
+    "is_incomplete": true,
+    "missing_required_fields": ["date", "symbol", "direction", "playbook", "entry_price", "initial_stop", "exit_price"]
+  }
+}
+```
+
+The draft indicator reports only whether the seven D-034 core fields are missing. It is **not** a full workbook statistical-eligibility result. Stop-side validity, Currency P/L size requirements, all formula exclusions, warning diagnostics, and calculations must not be inferred from `draft.is_incomplete`.
+
+Historical reads resolve the IDs actually persisted on the Trade and return current catalog labels plus `is_archived` flags. Archived references remain readable. A missing Playbook on an incomplete draft is returned as `null`.
+
+### `PATCH /api/trades/{trade_id}`
+
+Updates only supplied scalar fields. Omitted fields remain unchanged. If `concept_ids` is supplied, it replaces the complete presence-tag collection; if `evidence_links` is supplied, it replaces the complete evidence-link collection. Explicit empty arrays/objects clear those collections. Unknown Trade IDs return HTTP 404.
+
+For newly assigned or changed references, the write boundary rejects unknown IDs and archived Concepts/Playbooks with HTTP 422. Existing archived references may remain attached to an existing Trade and are allowed when an update leaves those references unchanged. Concept-presence tags are not constrained by the Playbook's selected Concepts.
+
+### Input validation boundary
+
+- Decimal fields must be JSON strings. Values are canonicalized losslessly using the shared Decimal policy; no binary float conversion or display rounding occurs.
+- Entry/stop/exit and size must be non-negative when supplied; Fees must be non-negative; MAE/MFE must be greater than zero when supplied.
+- Date must be date-only ISO `YYYY-MM-DD` and strictly later than 2000-01-01. Entry time is separate local `HH:MM`; no UTC conversion occurs.
+- Direction, Phase, and Status accept only the supported enum values (case-normalized); blank Status becomes `TAKEN`. Blank Phase remains NULL and is warning-only under the workbook.
+- Unknown request fields, malformed evidence URLs, duplicate Concept IDs, invalid enums, and malformed numeric/date/time values are rejected with HTTP 422.
+- This API slice does not implement statistical eligibility evaluation, calculation formulas, or dashboard aggregation. Those remain separately scoped and tested work.
+
+
+## Trade Journal UI — initial implementation
+
+The initial Journal workspace is implemented in `frontend/src/TradePage.tsx` and mounted from the Journal navigation area. It consumes `GET /api/trades`, `GET /api/trade-options`, and `GET /api/settings`; writes new entries with `POST /api/trades`; and edits persisted entries with `PATCH /api/trades/{trade_id}`.
+
+- The editor covers workbook input fields, configured mistake tags, independent Concept-presence checkboxes, and the five evidence-link slots.
+- Active-only Playbook and Concept options come from `/api/trade-options`. An already-persisted archived Playbook/Concept is shown with an archived indicator and retained by stable ID; the user can replace an archived Playbook with an active one or remove an archived Concept tag, but cannot newly select archived entities.
+- Incomplete entries can be saved without fabricated values. The list labels the API's seven-core-field draft indicator and explicitly warns that it is not the complete statistical-eligibility evaluator.
+- Backend validation errors are surfaced without clearing the editor. Search is presentation-only and does not alter backend records or statistics.
+- The UI uses the approved desktop list-left/editor-right split view and stacks editor-first at narrower widths. The owner confirmed desktop workflow, dark/light theme, keyboard navigation, focus restoration, incomplete-draft persistence, and visible validation feedback. Mobile/narrow-screen compatibility is out of scope by owner direction; no NVDA result is claimed.
+- The editor presents saved-record exclusions, warnings, and analysis-specific omissions separately, identifies each affected field/record, and explicitly distinguishes warnings from exclusions.
+
+Owner reports focused frontend tests, lint, typecheck, the full frontend suite, and production build passed locally. The MAE/MFE follow-up changed backend code only; owner reports the Trade API module, full backend suite, and Ruff passed after that change. These are local owner-reported results, not CI.
+
+
+## Trade record diagnostics — Phase 06 contract (approved 2026-11-27)
+
+Trade list and detail responses expose a deterministic `diagnostics` object derived from the persisted Trade and current Settings/catalog configuration:
+
+- `exclusions`: workbook AM-validity conditions that exclude the record from all statistics (missing required core fields, stop equal/wrong-side, unresolved Playbook, or missing/non-positive Size in Currency mode).
+- `warnings`: non-excluding workbook data-quality conditions (missing Phase, unconfigured Currency-mode symbol with multiplier fallback 1, Playbook with no required rules, fewer than four evidence links across WEEKLY_DAILY/H4_H1/M15/ENTRY, and source-verified MAE/MFE inconsistency checks).
+- `analysis_omissions`: conditions that omit a record from one analysis only; missing Entry time omits time-of-day analysis and does not exclude the record elsewhere.
+
+Each item contains a stable `code`, affected `field` (nullable), user-facing `message`, `severity`, and `scope`. Return all applicable items, not just the workbook's first-match Data Check message. Keep the existing `draft` object for backward compatibility; it is not an eligibility result.
+
+Diagnostics are informational and must not prevent saving or editing incomplete drafts. The Phase 06 API does not calculate metrics or decide aggregate populations. Phase 07 consumes these classifications and owns statistical inclusion and calculations.
+
+**MAE/MFE diagnostics:** the API emits independent warning diagnostics when the source-workbook comparisons are met: Long MAE > MIN(Entry, Exit); Short MAE < MAX(Entry, Exit); Long MFE < MAX(Entry, Exit); Short MFE > MIN(Entry, Exit). Comparisons are strict, so equality at the boundary is accepted. Each check requires its excursion value, Entry, Exit, and valid direction. These warnings do not create exclusions. See `WORKBOOK_FORMULA_AUDIT.md`.
+
+
+## Phase 06 verification status — 2026-11-27
+
+The owner reports the following local checks passed after the defensive unresolved/resolved Playbook classifier regression: backend Ruff, the Trade API regression module, and the full backend test suite, with one expected Windows skip for POSIX-only permission semantics. The earlier frontend verification remains applicable because the MAE/MFE follow-up did not change frontend source: focused TradePage/App tests, full frontend suite, lint, typecheck, and production build were reported passed. Manual desktop workflow and both themes were owner-confirmed. Full transcripts, exact counts for the latest backend run, runtime versions, working-tree state, and tested HEAD SHA were not supplied. These results are not CI. The formal Phase 06 exit audit subsequently passed; see `PHASE_06_EXIT_AUDIT.md`. Phase 07 calculations are not implemented.
+
+
+### Defensive Playbook regression verification — 2026-11-27
+
+The owner reports backend Ruff, the focused Trade API regression module, and the full backend suite passed after the direct unresolved/resolved Playbook classifier regression was added. The full suite had one expected Windows skip at `backend/tests/test_database_paths.py:72` (`POSIX permission semantics only`). This is owner-reported local evidence, not CI; exact counts, versions, working-tree state, and tested SHA were not supplied. The Phase 06 diagnostic exclusion-coverage gate is closed. The final Phase 06 exit audit remains separate; Phase 07 calculations are not implemented.
+
+
+### Phase 06 API acceptance closure — 2026-11-27
+
+The Phase 06 exit audit passed. The Trade CRUD and diagnostic API contract is implemented and covered by owner-reported local backend verification: Ruff, focused Trade API module, and full backend suite passed, with one expected Windows skip for POSIX-only permission semantics. This is not CI; exact pass counts, versions, working-tree state, and tested SHA were not supplied. Phase 07 consumes the diagnostic classifications and owns statistical inclusion and calculations.

@@ -1,6 +1,6 @@
 # Decimal, Input Precision, and Date/Time Policy Audit
 
-**Status:** Source workbook audit complete; application policy approved by the owner as D-020 on 2026-11-25. Implementation and regression tests remain pending.  
+**Status:** Source workbook audit complete; application policy approved by the owner as D-020 on 2026-11-25. The Phase 06 Trade API input boundary applies decimal-string, non-negative numeric, date-only, and local-time validation. Owner-reported focused Trade API tests and the full backend suite passed locally, including decimal/date/time contract coverage. Full calculation/display precision behavior and the complete D-020 regression suite remain pending for the calculation and recovery phases.  
 **Source:** `Trading_Playbook_Case_Study_Main.xlsx`, inspected read-only on 2026-11-25. The workbook was not saved or modified.
 
 ## 1. Source workbook facts
@@ -88,3 +88,10 @@ The project owner approved the following complete policy on 2026-11-25. Treat ev
 - Import/export canonical decimal normalization must be aligned with this policy before merge equivalence is implemented.
 - The concrete SQLite column representation and Decimal serialization helpers must implement lossless canonical numeric values; no binary floating-point conversion is permitted at domain/API boundaries.
 
+
+
+## 5. Phase 06 API-boundary verification update — 2026-11-27
+
+The owner reports the focused Trade API module, full backend suite, and backend Ruff passed after the latest defensive Playbook classifier regression. Existing Trade API coverage includes lossless decimal input/persistence, date-only and local-time validation, enum normalization, non-negative input constraints, and the Currency-mode Size exclusion. The full backend suite had one expected Windows skip at `backend/tests/test_database_paths.py:72` for POSIX-only permission semantics. This is owner-reported local evidence, not CI; exact test counts, runtime versions, working-tree state, and tested SHA were not supplied.
+
+This does not claim completion of the entire D-020 regression list: display-only ROUND_HALF_UP formatting, calculation precision, session boundary classification, and export/import round-trip behavior remain pending their owning calculation/recovery phases.

@@ -985,3 +985,307 @@ Added a frontend component regression that loads 151 Playbooks, verifies the fin
 - The 151-Playbook test output omitted exact local HEAD and runtime/platform versions; the manual keyboard and archive lifecycle summaries also lack an exact tested SHA/full transcript. The frontend full-suite result (20 passed) is from `7b3da5fa302130e6702c1b87035d3ce7fe1b4dd5`; the later 151-Playbook targeted test was run separately. These limitations are explicitly retained; no combined full-suite or exact-commit claim is made.
 - No tests were executed during the documentation audit. No production code changed. GitHub Actions remains paused and was not triggered.
 - Phase 06 may begin under the roadmap gate policy. Broad D-025 remains open for Phase 06 Trade workflows, Phase 07 calculations, Phase 08 Dashboard/analytics, and dedicated recovery/portability work.
+
+
+## 2026-11-26 — Owner-run Trade draft schema verification (Windows 10)
+
+**Environment:** Native Windows 10 (platform win32), Python 3.15.2, pytest 8.3.5. Ruff version was not included in the supplied output.  
+**Branch / tested commit:** The supplied console excerpt did not include the branch name or git rev-parse HEAD; no exact commit is inferred.  
+**Evidence type:** Owner-run local automated verification; not GitHub Actions CI.
+
+| Check | Command | Result |
+|---|---|---|
+| Trade schema and draft persistence regression | `python -m pytest backend/tests/test_trade_schema.py -v` | **PASS — 1 passed** (1.37s) |
+| Backend lint | `python -m ruff check backend` | **PASS — All checks passed** |
+
+The schema test upgraded a temporary SQLite database to the current migration head and verified the Trade tables/indexes, a populated Trade row, an incomplete draft with NULL core fields, default Status and Fees values as represented by the schema, rejection of a non-empty invalid Direction, retention of Concept presence, and foreign-key RESTRICT behavior. The output confirms the test completed successfully.
+
+Both commands emitted a Python editable-install .pth warning: an unrelated external izakami_trade_manager source directory at `E:\Downloads\izakami_trade_manager_full_mvp\izakami_trade_manager\src` no longer exists, so the editable-install hook skipped appending that path. The warning did not fail either command. The external installation/path was not modified.
+
+**Follow-up coverage:** After this run, an additional regression was committed to `backend/tests/test_trade_schema.py` to start at migration `0003_trade_records`, insert a populated historical Trade, upgrade through `0004_trade_drafts`, and assert the existing row's values are preserved. That newly added regression has **NOT RUN** yet. Therefore this evidence does not yet verify preservation of rows that existed before migration 0004.
+
+**Evidence boundary:** Only the targeted schema test and backend Ruff check were run; the full backend suite, frontend checks, API/UI workflows, and downgrade behavior were not verified by these commands. No CI was triggered. GitHub Actions remains paused by owner direction.
+
+
+## 2026-11-26 — Owner-run Trade draft migration regression verification (Windows 10)
+
+**Environment:** Native Windows 10 PowerShell. Python/pytest versions were not included in this follow-up output. Ruff version was not supplied.  
+**Branch / tested commit:** The supplied output did not include the branch name or exact HEAD SHA; no commit is inferred.  
+**Evidence type:** Owner-run local automated verification; not GitHub Actions CI.
+
+| Check | Command | Result |
+|---|---|---|
+| Trade schema and migration regressions | `python -m pytest backend/tests/test_trade_schema.py -v` | **PASS — 2 passed**; both `test_trade_migration_creates_workbook_reference_schema_and_indexes` and `test_trade_draft_migration_preserves_existing_trade_rows` passed. |
+| Backend lint | `python -m ruff check backend` | **PASS — All checks passed.** |
+
+The second regression explicitly created a populated database at migration `0003_trade_records`, inserted an existing Trade row, upgraded through the draft migration, and verified the pre-existing row's persisted values were preserved. This closes the previously outstanding local migration-preservation regression.
+
+The Ruff command emitted the previously observed non-fatal editable-install `.pth` warning for the missing external `izakami_trade_manager` source path. Ruff still completed successfully. The external installation/path was not modified.
+
+**Evidence boundary:** These results cover the two targeted Trade schema/migration tests and backend Ruff lint only. They do not verify the full backend suite, Trade API, Trade UI, statistical eligibility evaluator, migration downgrade behavior, or end-to-end Trade workflows. No CI was triggered; GitHub Actions remains paused by owner direction.
+
+
+## 2026-11-26 — Initial Trade CRUD API regression suite authored
+
+- Added `backend/tests/test_trades_api.py` for Trade draft creation, complete Trade creation, Decimal precision, Status/Fees defaults, partial updates, Concept-presence and evidence-link replacement, active-only write references, historical archived-reference reads, invalid input, and 404/422 behavior.
+- The test file has **NOT RUN**. It is not evidence of a passing API implementation. Run it on the owner's Windows 10 checkout after syncing `phase-06`; review failures before marking the API slice verified.
+- No CI was triggered. GitHub Actions remains paused by owner direction.
+
+
+## 2026-11-27 — Initial Trade API test attempt and collection fix
+
+**Environment:** Owner's Windows 10 machine; Python 3.15.2; pytest 8.3.5. **Branch:** owner was working in the repository checkout; the supplied output did not include branch or tested HEAD SHA, so neither is inferred.
+
+| Command | Observed result |
+|---|---|
+| `python -m pytest backend/tests/test_trades_api.py -v` | **FAIL during collection — 0 tests collected.** `NameError: name 'pytest' is not defined` at the `@pytest.fixture` decorator. No API test executed. |
+| `python -m ruff check backend` | **FAIL.** Ruff F821: undefined name `pytest` at the same fixture decorator. |
+
+The failure was a missing test-module import, not a demonstrated API implementation failure. Added `import pytest` to `backend/tests/test_trades_api.py` on `phase-06`. **Verification after the correction: PENDING**; rerun both commands before treating the API slice as verified. Both commands also printed a non-fatal editable-install `.pth` warning for a missing external path under `E:\\Downloads\\...\\src`; it is unrelated to the NameError and was not changed. GitHub Actions remains paused and was not triggered.
+
+
+## 2026-11-27 — Owner-run Trade API regression tests after import fix
+
+**Evidence type:** Owner-supplied local test output; not GitHub Actions CI. The supplied excerpt contains the eight individual test results but omits the pytest session header/summary, platform/runtime details, branch/working-tree state, and exact tested commit SHA. These details are not inferred.
+
+| Test | Result |
+|---|---|
+| `test_create_incomplete_trade_persists_as_draft_and_is_readable` | **PASS** |
+| `test_create_trade_preserves_decimal_precision_extra_concepts_and_evidence` | **PASS** |
+| `test_patch_updates_only_supplied_fields_and_replaces_child_collections` | **PASS** |
+| `test_create_and_patch_reject_unknown_or_archived_new_references` | **PASS** |
+| `test_historical_trade_read_keeps_archived_reference_indicators` | **PASS** |
+| `test_trade_input_enforces_decimal_date_time_and_enum_contract` | **PASS** |
+| `test_trade_not_found_returns_404_and_unknown_fields_are_rejected` | **PASS** |
+| `test_blank_status_and_fees_normalize_to_workbook_defaults` | **PASS** |
+
+**Result: 8/8 targeted Trade API tests passed.** This closes the test-execution gap for the authored API regression module, but does not establish full backend-suite coverage, Trade UI behavior, full statistical eligibility, calculations, or end-to-end workflow completion. The separate `python -m ruff check backend` result remains pending; the API verification gate stays open until that result is supplied. GitHub Actions remains paused and was not triggered.
+
+
+## 2026-11-27 — Trade API lint verification completed
+
+The owner subsequently reported the result of `python -m ruff check backend`: **All checks passed**. Together with the eight individually reported passing cases in the preceding entry, the targeted Trade API test module and backend Ruff check both pass under owner-run local verification.
+
+The Ruff status was supplied without a full console transcript, Ruff version, platform/runtime details, branch/working-tree state, or exact tested commit SHA; none are inferred. These results are local evidence, not CI. GitHub Actions remains paused and was not triggered.
+
+**Gate outcome:** The targeted Trade API regression/lint verification gate is closed. This does not verify the full backend suite, Trade UI, complete workbook statistical eligibility, production calculations, Dashboard/analytics, or end-to-end application workflows.
+
+
+## 2026-11-27 — Initial Trade Journal UI authored (verification pending)
+
+**Branch:** `phase-06`. **Implementation status:** source and regression tests authored; no frontend command has been reported as run for this slice.
+
+| Check | Command | Result |
+|---|---|---|
+| Focused Trade Journal UI tests | `npm test -- TradePage.test.tsx App.test.tsx` | **NOT RUN** |
+| Frontend lint | `npm run lint` | **NOT RUN** |
+| TypeScript type-check | `npm run typecheck` | **NOT RUN** |
+| Full frontend unit suite | `npm test` | **NOT RUN** |
+| Production build | `npm run build` | **NOT RUN** |
+| Browser E2E / manual responsive and keyboard review | Playwright/manual | **NOT RUN** |
+
+The authored tests cover API-backed initial loading and empty state, incomplete-draft POST payload semantics, archived Playbook/Concept indicators and stable-ID retention on edit, backend validation feedback, Journal navigation, and editor focus transfer/restoration. Authored coverage is not test evidence. GitHub Actions remains paused by owner direction and was not triggered.
+
+**Known limitations:** the desktop split view and narrow editor-first stack are authored but have not been manually reviewed. It surfaces API validation errors at record level; workbook-derived field diagnostics, statistical eligibility, warning classification, and calculation summaries remain unimplemented. The API's `draft.is_incomplete` field covers only seven core-field omissions and must not be presented as the complete statistical eligibility result.
+
+
+## 2026-11-27 — Owner-run focused Trade Journal frontend test attempt
+
+**Evidence type:** Owner-supplied local Vitest output; not GitHub Actions CI. The excerpt identifies Vitest 5.1.1 and the Windows-style checkout path, but does not include the full command header, Node version, branch/working-tree state, or exact tested HEAD SHA. These details are not inferred.
+
+| Test file | Result |
+|---|---|
+| `src/App.test.tsx` | **PASS — 4 tests** |
+| `src/TradePage.test.tsx` | **FAIL — 4 passed, 1 failed** |
+| Combined | **8 passed, 1 failed** |
+
+The single failure was `loads the journal from the Trade API and shows an empty state`. The assertion expected `fetchMock` to have been called with only `"/api/trades"`; the component calls `fetch(url, init)`, and Vitest recorded the optional `init` value as a second argument of `undefined`. The endpoint request itself occurred. This was a test assertion mismatch, not evidence of a runtime API failure.
+
+**Correction:** changed the test to assert that `/api/trades` and `/api/trade-options` appear among requested URLs, without depending on the optional RequestInit argument. No application code changed. The corrected focused test rerun is **PENDING**.
+
+**Evidence boundary:** this is a failed first attempt followed by a test-only correction; it is not a passing frontend gate. Frontend lint, type-check, full unit suite, production build, browser E2E, and manual responsive/theme/keyboard review remain pending. GitHub Actions remains paused and was not triggered.
+
+
+## 2026-11-27 — Owner-run Trade Journal frontend verification passed
+
+**Environment:** Owner-supplied Windows PowerShell output from `C:\\Users\\Izakami\\dev\\izakami-journal\\frontend`; Vitest 5.1.1. Node version, exact branch/working-tree state, and tested HEAD SHA were not included and are not inferred. **Evidence type:** local automated verification, not GitHub Actions CI.
+
+| Check | Command | Result |
+|---|---|---|
+| Focused Trade Journal and App tests | `npm test -- TradePage.test.tsx App.test.tsx` | **PASS — 2 files passed, 9 tests passed** (App 4; TradePage 5) |
+| Frontend lint | `npm run lint` | **PASS — ESLint exited successfully** |
+| TypeScript type-check | `npm run typecheck` | **PASS — tsc -b --pretty exited successfully** |
+| Full frontend unit suite | `npm test` | **PASS — 4 files passed, 28 tests passed** (App 4; SettingsPage 4; TradePage 5; PlaybooksPage 15) |
+| Production build | `npm run build` | **PASS — Vite transformed 32 modules and completed the build successfully** |
+
+This successful run supersedes the earlier focused attempt that reported 8 passed / 1 failed. The sole earlier failure was the test's one-argument fetch-mock assertion; after correcting it to check requested endpoint URLs, the focused rerun passed 9/9. No application runtime code was changed for that correction.
+
+**Gate outcome:** The focused UI test, frontend lint, type-check, full frontend test suite, and production build gates are closed for the current Trade Journal UI slice under the owner-approved local-first policy.
+
+**Remaining evidence gaps:** manual desktop/narrow-width layout review, light/dark-theme review, keyboard walkthrough, and screen-reader-appropriate review remain pending. This frontend run does not verify backend full-suite coverage, complete workbook statistical eligibility, production calculations, Dashboard analytics, backup/import/export, or packaged release behavior. GitHub Actions remains paused and was not triggered.
+
+## 2026-11-27 — Owner-confirmed Trade Journal desktop manual checks
+
+**Environment:** Owner's PC desktop environment; exact browser, OS build, and application commit were not supplied.  
+**Evidence type:** Owner-confirmed manual results; not CI.
+
+| Scenario | Result |
+|---|---|
+| New Trade opens the editor | **PASS** |
+| Tab navigation moves through the form | **PASS** |
+| Cancel closes the editor | **PASS** |
+| Focus returns to the originating New Trade button | **PASS** |
+| Save an incomplete draft containing Symbol `EURUSD`; verify it appears in the list as a draft | **PASS** |
+| Submit an invalid value; verify visible error feedback and that entered data is not silently discarded | **PASS** |
+
+The desktop split layout was previously reviewed from owner-supplied screenshots. The owner has explicitly scoped the interface to PC; mobile/narrow-screen compatibility is out of scope and is not a Phase 06 gate. Light-theme visual acceptance remains **NOT CONFIRMED**. No screen-reader/NVDA result was supplied.
+
+These checks close the corresponding manual desktop workflow scenarios only. They do not verify the full workbook statistical-eligibility evaluator, all workbook warning/exclusion diagnostics, production calculations, Dashboard analytics, import/export, or release packaging. GitHub Actions remains paused and was not triggered.
+
+## 2026-11-27 — Owner-confirmed light-theme acceptance
+
+The owner confirmed that the Trade Journal works in light theme. This closes the outstanding light-theme manual acceptance check. Together with the previously recorded dark-theme review and desktop workflow checks, both themes have owner-confirmed acceptance for the current Journal UI slice.
+
+No screen-reader/NVDA result was supplied. This theme confirmation does not verify workbook statistical eligibility, complete field diagnostics, calculations, Dashboard analytics, import/export, or release packaging. Mobile/narrow-screen compatibility remains out of scope by owner direction. GitHub Actions remains paused and was not triggered.
+
+
+## 2026-11-27 — Phase 06 diagnostic boundary planning
+
+The owner approved moving workbook-derived record validation and data-quality diagnostics into Phase 06, while keeping statistical inclusion and all trading calculations in Phase 07. The current API/UI does not yet implement this diagnostic contract. No tests were run for this planning update. GitHub Actions remains paused and was not triggered.
+
+The exact workbook MAE/MFE inconsistency comparison formula is not present in the current formula audit. That one warning remains blocked on source verification and must not be implemented by inference.
+
+
+## 2026-11-27 — Phase 06 diagnostic slice authored; verification pending
+
+The first diagnostic implementation and regression coverage are authored on `phase-06`. Backend responses now classify workbook exclusions, warning-only conditions, and the missing-entry-time analysis omission. The Journal list/editor displays those classifications separately. See `VALIDATION_RULES.md` and `API_CONTRACTS.md` for the current contract.
+
+**Not run / not verified:** backend pytest, backend Ruff, frontend Vitest, ESLint, TypeScript type-check, and Vite build for this diagnostic slice. No test pass is claimed. GitHub Actions remains paused and was not triggered.
+
+The exact MAE/MFE inconsistency formula remains unverified and that warning is intentionally not implemented. Phase 06 is not closed; Phase 07 has not started.
+
+
+## 2026-11-27 — Owner-run diagnostic API test attempt and fixture correction
+
+**Environment:** Windows (`win32`), Python 3.15.2, pytest 8.3.5. **Evidence type:** owner-supplied local automated test output; not CI. The supplied output did not include the tested HEAD SHA.
+
+| Check | Command | Result |
+|---|---|---|
+| Trade API regression module including diagnostics | `python -m pytest backend/tests/test_trades_api.py -v` | **13 passed, 1 failed** |
+
+The only failure was `test_trade_diagnostics_cover_stop_equality_and_zero_currency_size`. The shared helper set Entry to `1.10000123456`, while the test set Initial Stop to `1.10`; these values are not equal. The diagnostic comparison correctly did not emit `initial_stop_wrong_side` for that record. Corrected the test to explicitly set Entry and Initial Stop to `1.10` for both Long and Short cases. No production code changed.
+
+**Corrected rerun: NOT YET RUN.** Backend Ruff and frontend diagnostic checks are also still awaiting the owner's output. GitHub Actions remains paused and was not triggered.
+
+
+## 2026-11-27 — Owner-run backend Ruff attempt and source formatting correction
+
+**Evidence type:** owner-supplied local Ruff output; not CI. The output identifies two findings in `backend/app/trades.py`:
+
+| Finding | Location | Correction |
+|---|---|---|
+| `I001` import block is un-sorted or un-formatted | Import block at line 2 | Reformatted the relative `.models` import with one name per line. |
+| `E501` line too long (108 > 100) | Evidence-link warning message | Split the message across adjacent string literals. |
+
+Both changes are formatting-only; no diagnostic logic changed. **Rerun status: PENDING.** The backend diagnostic API module's corrected rerun is also pending. GitHub Actions remains paused and was not triggered.
+
+
+## 2026-11-27 — Owner-reported Phase 06 diagnostic verification
+
+| Check | Owner-reported result | Evidence limitation |
+|---|---|---|
+| Backend Trade diagnostic API regression module | PASS | The owner reported the corrected run passed; full transcript, count, environment details, and tested HEAD SHA were not supplied. |
+| Backend Ruff (python -m ruff check backend) | PASS | The owner reported success; full transcript, Ruff version, environment details, and tested HEAD SHA were not supplied. |
+| Focused frontend TradePage/App tests | PASS | The owner reported all requested frontend checks passed; exact test count and transcript were not supplied. |
+| Frontend ESLint (npm run lint) | PASS | Owner-reported local result; exact runtime versions and tested HEAD SHA were not supplied. |
+| Frontend TypeScript (npm run typecheck) | PASS | Owner-reported local result; exact runtime versions and tested HEAD SHA were not supplied. |
+| Full frontend suite (npm test) | PASS | Owner-reported local result; exact test count and transcript were not supplied. |
+| Frontend production build (npm run build) | PASS | Owner-reported local result; build transcript and tested HEAD SHA were not supplied. |
+
+These are local owner-run results, not CI. GitHub Actions remains paused and was not triggered. The exact source-workbook MAE/MFE inconsistency formula is still unverified; its warning is not implemented. Phase 06 is not closed.
+
+
+## 2026-11-27 — MAE/MFE source-formula regression coverage authored
+
+The original workbook was reattached and inspected read-only. The exact source comparisons were verified and documented: Long MAE > MIN(Entry, Exit); Short MAE < MAX(Entry, Exit); Long MFE < MAX(Entry, Exit); Short MFE > MIN(Entry, Exit). Equality at the comparison boundary is accepted. Added backend tests for inconsistent values and boundary-equal values in both directions. **Subsequent owner report:** the Trade API module, full backend suite, and backend Ruff all passed; see the latest verification entry below. The source workbook was not modified. GitHub Actions remains paused and was not triggered.
+
+
+## 2026-11-27 — Owner-reported backend verification after MAE/MFE implementation
+
+**Evidence type:** Owner-reported local verification; not GitHub Actions CI. The owner stated that all requested checks passed after the source-verified MAE/MFE warning implementation.
+
+| Check | Command | Result |
+|---|---|---|
+| Backend lint | `python -m ruff check backend` | **PASS** |
+| Trade API regression module | `python -m pytest backend/tests/test_trades_api.py -v` | **PASS** |
+| Full backend test suite | `python -m pytest backend/tests -v` | **PASS** |
+
+The passing Trade API module includes the newly authored Long/Short MAE/MFE inconsistency cases and exact comparison-boundary acceptance cases. The full backend suite is reported passed. The owner did not supply full transcripts, test counts, runtime versions, branch/working-tree state, or the exact tested HEAD SHA; none are inferred. This entry supersedes the earlier statements that MAE/MFE backend verification was pending.
+
+The backend test/lint gate for the current Phase 06 diagnostic changes is reported closed under the owner-approved local-first policy. This is not CI and does not establish hosted-runner or cross-platform behavior. GitHub Actions remains paused and was not triggered. The final Phase 06 exit audit remains outstanding; Phase 07 has not started.
+
+## 2026-11-27 — Seven required core-field regression authored
+
+Added parameterized cases to `backend/tests/test_trades_api.py` for each of the seven required statistical-core fields: date, symbol, direction, Playbook, Entry price, initial stop, and Exit price. Each case uses an otherwise complete payload, omits exactly one field, verifies the draft is persisted with HTTP 201, and asserts exactly the corresponding `missing_required_*` exclusion. A complete-payload control case verifies no missing-required-field exclusion is emitted.
+
+**Status: AUTHORED; NOT YET RUN.** The owner must run backend Ruff, the focused Trade API module, and the full backend test suite. The broader checklist item for every exclusion rule remains open pending review/coverage of other exclusion conditions, including unresolved persisted Playbook reference behavior. GitHub Actions remains paused and was not triggered.
+
+
+
+## 2026-11-27 — Owner-reported backend verification after seven-field exclusion regression
+
+**Evidence type:** Owner-reported local verification on the owner's Windows environment; not GitHub Actions CI.
+
+| Check | Command | Owner-reported result |
+|---|---|---|
+| Backend lint | `python -m ruff check backend` | **PASS** |
+| Trade API regression module | `python -m pytest backend/tests/test_trades_api.py -v` | **PASS** |
+| Full backend test suite | `python -m pytest backend/tests -v` | **PASS; 1 skipped** |
+
+The owner supplied the skip detail: `SKIPPED [1] backend\\tests\\test_database_paths.py:72: POSIX permission semantics only`. This is an expected platform-specific skip on Windows, not a test failure. The Trade API run includes the seven parameterized missing-core-field cases and the complete-field control case.
+
+The owner did not supply full command transcripts, exact pass counts, Python/Ruff/pytest versions, working-tree state, or the exact tested HEAD SHA; none are inferred. This closes the reported owner-run execution gate for the seven-field regression. It does not establish CI or cross-platform behavior. The broader exclusion checklist remains open for review of the defensive unresolved-Playbook diagnostic branch. GitHub Actions remains paused and was not triggered. Phase 06 remains open pending final exit audit; Phase 07 has not started.
+
+
+## 2026-11-27 — Defensive unresolved-Playbook classifier regression authored
+
+**Status: AUTHORED; NOT YET RUN.** Added `test_unresolved_playbook_diagnostic_handles_defensive_missing_reference` to `backend/tests/test_trades_api.py`.
+
+The regression directly invokes `_trade_diagnostics` using in-memory SQLAlchemy model objects and verifies:
+
+- An otherwise complete Trade with a non-null Playbook ID and no resolved Playbook returns exactly the `unknown_playbook_reference` exclusion, with field `playbook_id`, severity `exclusion`, and scope `all_statistics`.
+- Supplying the matching Playbook object removes that exclusion.
+
+The test does not insert an orphaned foreign key into SQLite, disable constraints, or alter production logic. Existing API coverage still verifies unknown Playbook IDs are rejected at create/update boundaries. Run `python -m ruff check backend`, `python -m pytest backend/tests/test_trades_api.py -v`, and `python -m pytest backend/tests -v` on the owner's Windows 10 environment. Record actual results before closing the checklist. GitHub Actions remains paused and was not triggered.
+
+
+## 2026-11-27 — Owner-reported verification after defensive Playbook classifier regression
+
+**Evidence type:** Owner-reported local Windows verification; not GitHub Actions CI.
+
+| Check | Command | Result |
+|---|---|---|
+| Backend lint | `python -m ruff check backend` | **PASS** |
+| Focused Trade API regression | `python -m pytest backend/tests/test_trades_api.py -v` | **PASS** |
+| Full backend suite | `python -m pytest backend/tests -v` | **PASS; 1 expected skip** |
+
+The owner supplied the skip detail: `SKIPPED [1] backend\\tests\\test_database_paths.py:72: POSIX permission semantics only`. This is expected on the Windows target and is not a test failure. The focused module includes the direct defensive classifier regression for unresolved and resolved Playbook references, in addition to the existing API write-boundary rejection coverage.
+
+The owner did not supply full command transcripts, exact pass counts, Python/Ruff/pytest versions, working-tree state, or the tested HEAD SHA; none are inferred. This closes the owner-reported local execution gate for the defensive Playbook regression and the broad Phase 06 exclusion-coverage checklist. It does not establish GitHub Actions or cross-platform behavior. GitHub Actions remains paused and was not triggered. The full Phase 06 exit audit remains outstanding; Phase 07 has not started.
+
+
+## 2026-11-27 — Phase 06 exit audit evidence and closure
+
+The formal audit in `docs/PHASE_06_EXIT_AUDIT.md` reviewed the Phase 06 roadmap criterion and its evidence. Decision: **PASS — Phase 06 complete.**
+
+Latest owner-reported backend verification after the defensive unresolved/resolved Playbook regression:
+
+| Check | Command | Result |
+|---|---|---|
+| Backend lint | `python -m ruff check backend` | **PASS** |
+| Focused Trade API module | `python -m pytest backend/tests/test_trades_api.py -v` | **PASS** |
+| Full backend suite | `python -m pytest backend/tests -v` | **PASS; 1 expected skip** |
+
+Skip: `backend/tests/test_database_paths.py:72` — `POSIX permission semantics only`. Expected on Windows; not a failure. Exact pass counts, Python/Ruff/pytest versions, working-tree state, and tested local HEAD SHA were not supplied. These are owner-reported local results, not CI. GitHub Actions remains paused and was not triggered.
+
+The audit also relies on previously owner-reported frontend results: focused TradePage/App tests 9/9, full frontend suite 28/28, ESLint, TypeScript type-check, and Vite build passed; owner-confirmed desktop workflow and both themes passed. Phase 07 calculations, Phase 08 analytics, recovery/portability, and release packaging remain outside Phase 06.

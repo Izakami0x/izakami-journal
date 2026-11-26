@@ -1,0 +1,511 @@
+# ruff: noqa: I001
+
+import pytest
+from fastapi.testclient import TestClient
+from sqlalchemy import create_engine, event
+from sqlalchemy.orm import Session
+from sqlalchemy.pool import StaticPool
+
+from backend.app.catalog import ensure_catalog_defaults
+from backend.app.database import get_db
+from backend.app.main import app
+from backend.app.models import Base, Playbook, Trade
+from backend.app.settings import ensure_defaults
+from backend.app.trades import _trade_diagnostics
+
+
+@pytest.fixture
+def client():
+    engine = create_engine(
+        "sqlite://",
+        connect_args={"check_same_thread": False},
+        poolclass=StaticPool,
+    )
+
+    @event.listens_for(engine, "connect")
+    def enable_foreign_keys(connection, _record):
+        cursor = connection.cursor()
+        cursor.execute("PRAGMA foreign_keys=ON")
+        cursor.close()
+
+    Base.metadata.create_all(engine)
+    with Session(engine) as db:
+        ensure_defaults(db)
+        ensure_catalog_defaults(db)
+
+    def override_db():
+        with Session(engine) as session:
+            yield session
+
+    app.dependency_overrides[get_db] = override_db
+    try:
+        yield TestClient(app)
+    finally:
+        app.dependency_overrides.clear()
+        engine.dispose()
+
+
+def complete_trade_payload(**overrides):
+    payload = {
+        "trade_date": "2026-11-26",
+        "entry_time": "09:30",
+        "symbol": "EURUSD",
+        "direction": "LONG",
+        "playbook_id": "PB01",
+        "phase": "BACKTEST",
+        "status": "TAKEN",
+        "entry_price": "1.10000123456",
+        "initial_stop": "1.09",
+        "exit_price": "1.12",
+        "size": "0.123456789",
+        "fees": "0.10",
+        "concept_ids": ["C16"],
+        "evidence_links": {"ENTRY": "https://example.com/entry"},
+    }
+    payload.update(overrides)
+    return payload
+
+
+def test_create_incomplete_trade_persists_as_draft_and_is_readable(client):
+    response = client.post("/api/trades", json={})
+
+    assert response.status_code == 201, response.text
+    trade = response.json()
+    assert trade["sequence"] == 1
+    assert trade["trade_date"] is None
+    assert trade["direction"] is None
+    assert trade["playbook_id"] is None
+    assert trade["status"] == "TAKEN"
+    assert trade["fees"] == "0"
+    assert trade["draft"] == {
+        "is_incomplete": True,
+        "missing_required_fields": [
+            "date", "symbol", "direction", "playbook", "entry_price",
+            "initial_stop", "exit_price",
+        ],
+    }
+
+    detail = client.get(f"/api/trades/{trade['id']}")
+    assert detail.status_code == 200
+    assert detail.json() == trade
+    assert client.get("/api/trades").json() == [trade]
+
+
+def test_create_trade_preserves_decimal_precision_extra_concepts_and_evidence(client):
+    response = client.post("/api/trades", json=complete_trade_payload(
+        status=" missed ",
+        phase=None,
+        fees="0.100000",
+    ))
+
+    assert response.status_code == 201, response.text
+    trade = response.json()
+    assert trade["status"] == "MISSED"
+    assert trade["phase"] is None
+    assert trade["entry_price"] == "1.10000123456"
+    assert trade["size"] == "0.123456789"
+    assert trade["fees"] == "0.1"
+    assert trade["concept_ids"] == ["C16"]
+    assert trade["concepts"][0]["id"] == "C16"
+    assert trade["evidence_links"] == {
+        "ENTRY": "https://example.com/entry",
+    }
+    assert trade["draft"]["is_incomplete"] is False
+
+
+def test_patch_updates_only_supplied_fields_and_replaces_child_collections(client):
+    created = client.post("/api/trades", json=complete_trade_payload()).json()
+
+    response = client.patch(
+        f"/api/trades/{created['id']}",
+        json={
+            "notes": "Updated review",
+            "concept_ids": ["C01", "C16"],
+            "evidence_links": {"EXIT": "https://example.com/exit"},
+        },
+    )
+
+    assert response.status_code == 200, response.text
+    updated = response.json()
+    assert updated["notes"] == "Updated review"
+    assert updated["trade_date"] == "2026-11-26"
+    assert updated["entry_price"] == "1.10000123456"
+    assert updated["concept_ids"] == ["C01", "C16"]
+    assert updated["evidence_links"] == {
+        "EXIT": "https://example.com/exit",
+    }
+
+
+def test_create_and_patch_reject_unknown_or_archived_new_references(client):
+    assert client.post("/api/concepts/C02/archive").status_code == 200
+    assert client.post("/api/playbooks/PB01/archive").status_code == 200
+
+    archived_playbook = client.post(
+        "/api/trades", json={"playbook_id": "PB01"}
+    )
+    archived_concept = client.post(
+        "/api/trades", json={"concept_ids": ["C02"]}
+    )
+    unknown_playbook = client.post(
+        "/api/trades", json={"playbook_id": "missing"}
+    )
+    unknown_concept = client.post(
+        "/api/trades", json={"concept_ids": ["missing"]}
+    )
+    assert archived_playbook.status_code == 422
+    assert archived_concept.status_code == 422
+    assert unknown_playbook.status_code == 422
+    assert unknown_concept.status_code == 422
+
+    created = client.post("/api/trades", json={}).json()
+    rejected = client.patch(
+        f"/api/trades/{created['id']}",
+        json={"playbook_id": "PB01"},
+    )
+    assert rejected.status_code == 422
+
+
+def test_historical_trade_read_keeps_archived_reference_indicators(client):
+    created = client.post("/api/trades", json=complete_trade_payload()).json()
+    assert client.post("/api/concepts/C16/archive").status_code == 200
+    assert client.post("/api/playbooks/PB01/archive").status_code == 200
+
+    response = client.get(f"/api/trades/{created['id']}")
+
+    assert response.status_code == 200
+    trade = response.json()
+    assert trade["playbook"]["id"] == "PB01"
+    assert trade["playbook"]["is_archived"] is True
+    assert trade["concepts"][0]["id"] == "C16"
+    assert trade["concepts"][0]["is_archived"] is True
+
+    # An edit that leaves historical references untouched remains valid.
+    updated = client.patch(
+        f"/api/trades/{created['id']}",
+        json={"notes": "Historical record"},
+    )
+    assert updated.status_code == 200
+    assert updated.json()["playbook"]["is_archived"] is True
+    assert updated.json()["concepts"][0]["is_archived"] is True
+
+
+def test_trade_input_enforces_decimal_date_time_and_enum_contract(client):
+    invalid_payloads = [
+        {"entry_price": 1.25},
+        {"fees": "-0.01"},
+        {"mae_price": "0"},
+        {"trade_date": "2000-01-01"},
+        {"trade_date": "2026-11-26T09:30:00"},
+        {"entry_time": "24:00"},
+        {"direction": "SIDEWAYS"},
+        {"phase": "LIVE"},
+        {"status": "PENDING"},
+        {"evidence_links": {"ENTRY": "file:///local/chart.png"}},
+        {"evidence_links": {"UNKNOWN": "https://example.com"}},
+    ]
+
+    for payload in invalid_payloads:
+        response = client.post("/api/trades", json=payload)
+        assert response.status_code == 422, (payload, response.text)
+
+
+def test_trade_not_found_returns_404_and_unknown_fields_are_rejected(client):
+    assert client.get("/api/trades/missing").status_code == 404
+    assert client.patch("/api/trades/missing", json={"notes": "x"}).status_code == 404
+    assert client.post("/api/trades", json={"unrecognized": "value"}).status_code == 422
+
+
+def test_blank_status_and_fees_normalize_to_workbook_defaults(client):
+    response = client.post("/api/trades", json={"status": "", "fees": ""})
+
+    assert response.status_code == 201, response.text
+    assert response.json()["status"] == "TAKEN"
+    assert response.json()["fees"] == "0"
+
+
+def test_trade_diagnostics_distinguish_exclusions_warnings_and_analysis_omissions(client):
+    response = client.post("/api/trades", json={})
+    assert response.status_code == 201, response.text
+    diagnostics = response.json()["diagnostics"]
+
+    assert {item["field"] for item in diagnostics["exclusions"]} == {
+        "trade_date", "symbol", "direction", "playbook_id",
+        "entry_price", "initial_stop", "exit_price",
+    }
+    assert diagnostics["has_exclusions"] is True
+    assert [item["code"] for item in diagnostics["warnings"]] == [
+        "missing_phase", "insufficient_evidence_links",
+    ]
+    assert diagnostics["analysis_omissions"][0]["scope"] == "time_of_day"
+    assert all(item["severity"] == "exclusion" for item in diagnostics["exclusions"])
+
+
+def test_trade_diagnostics_apply_directional_stop_and_currency_size_rules(client):
+    long_wrong = client.post("/api/trades", json=complete_trade_payload(
+        initial_stop="1.11",
+    )).json()
+    assert "initial_stop_wrong_side" in {
+        item["code"] for item in long_wrong["diagnostics"]["exclusions"]
+    }
+
+    short_wrong = client.post("/api/trades", json=complete_trade_payload(
+        direction="SHORT", initial_stop="1.09",
+    )).json()
+    assert "initial_stop_wrong_side" in {
+        item["code"] for item in short_wrong["diagnostics"]["exclusions"]
+    }
+
+    settings = client.get("/api/settings").json()
+    settings["profile"]["pnl_mode"] = "CURRENCY"
+    assert client.put("/api/settings", json=settings).status_code == 200
+    missing_size = client.post("/api/trades", json=complete_trade_payload(
+        size=None,
+    )).json()
+    assert "currency_size_required" in {
+        item["code"] for item in missing_size["diagnostics"]["exclusions"]
+    }
+
+
+def test_trade_diagnostics_warn_without_excluding_for_quality_conditions(client):
+    trade = client.post("/api/trades", json=complete_trade_payload(
+        entry_time=None,
+        phase=None,
+        symbol="UNCONFIGURED",
+        evidence_links={"EXIT": "https://example.com/exit"},
+    )).json()
+    diagnostics = trade["diagnostics"]
+    assert diagnostics["exclusions"] == []
+    warning_codes = {item["code"] for item in diagnostics["warnings"]}
+    assert warning_codes == {"missing_phase", "insufficient_evidence_links"}
+    assert [item["code"] for item in diagnostics["analysis_omissions"]] == [
+        "missing_entry_time",
+    ]
+
+    settings = client.get("/api/settings").json()
+    settings["profile"]["pnl_mode"] = "CURRENCY"
+    assert client.put("/api/settings", json=settings).status_code == 200
+    currency_trade = client.post("/api/trades", json=complete_trade_payload(
+        symbol="UNCONFIGURED",
+        evidence_links={
+            "WEEKLY_DAILY": "https://example.com/w",
+            "H4_H1": "https://example.com/h",
+            "M15": "https://example.com/m",
+            "ENTRY": "https://example.com/e",
+            "EXIT": "https://example.com/x",
+        },
+    )).json()
+    assert currency_trade["diagnostics"]["exclusions"] == []
+    assert "unconfigured_currency_symbol" in {
+        item["code"] for item in currency_trade["diagnostics"]["warnings"]
+    }
+    assert "insufficient_evidence_links" not in {
+        item["code"] for item in currency_trade["diagnostics"]["warnings"]
+    }
+
+
+def test_trade_diagnostics_warn_when_playbook_has_no_required_rules(client):
+    created = client.post("/api/playbooks", json={"name": "No required rules"})
+    assert created.status_code == 201, created.text
+    playbook_id = created.json()["id"]
+    trade = client.post("/api/trades", json=complete_trade_payload(
+        playbook_id=playbook_id,
+    )).json()
+    assert "playbook_has_no_required_rules" in {
+        item["code"] for item in trade["diagnostics"]["warnings"]
+    }
+
+
+def test_trade_diagnostics_cover_stop_equality_and_zero_currency_size(client):
+    for direction in ("LONG", "SHORT"):
+        equal_stop = client.post("/api/trades", json=complete_trade_payload(
+            direction=direction,
+            entry_price="1.10",
+            initial_stop="1.10",
+        )).json()
+        assert "initial_stop_wrong_side" in {
+            item["code"] for item in equal_stop["diagnostics"]["exclusions"]
+        }
+
+    r_only_without_size = client.post("/api/trades", json=complete_trade_payload(
+        size=None,
+    )).json()
+    assert "currency_size_required" not in {
+        item["code"] for item in r_only_without_size["diagnostics"]["exclusions"]
+    }
+
+    settings = client.get("/api/settings").json()
+    settings["profile"]["pnl_mode"] = "CURRENCY"
+    assert client.put("/api/settings", json=settings).status_code == 200
+    zero_size = client.post("/api/trades", json=complete_trade_payload(
+        size="0",
+    )).json()
+    assert "currency_size_required" in {
+        item["code"] for item in zero_size["diagnostics"]["exclusions"]
+    }
+
+
+def test_trade_diagnostics_are_consistent_across_list_detail_and_patch(client):
+    created = client.post("/api/trades", json=complete_trade_payload(
+        phase=None,
+        entry_time=None,
+    )).json()
+    trade_id = created["id"]
+
+    listed = client.get("/api/trades").json()[0]
+    detailed = client.get(f"/api/trades/{trade_id}").json()
+    assert listed["diagnostics"] == detailed["diagnostics"]
+
+    updated = client.patch(f"/api/trades/{trade_id}", json={
+        "phase": "BACKTEST",
+        "entry_time": "10:15",
+        "evidence_links": {
+            "WEEKLY_DAILY": "https://example.com/w",
+            "H4_H1": "https://example.com/h",
+            "M15": "https://example.com/m",
+            "ENTRY": "https://example.com/e",
+        },
+    }).json()
+    remaining_warning_codes = {item["code"] for item in updated["diagnostics"]["warnings"]}
+    assert "missing_phase" not in remaining_warning_codes
+    assert "insufficient_evidence_links" not in remaining_warning_codes
+    assert updated["diagnostics"]["analysis_omissions"] == []
+    assert updated["diagnostics"]["exclusions"] == []
+
+
+
+def test_trade_diagnostics_warn_for_workbook_mae_mfe_inconsistencies_by_direction(client):
+    cases = [
+        ("LONG", "1.10000123456", "1.12", "1.1001", "1.119", "1.09"),
+        ("SHORT", "1.10000123456", "1.09", "1.10", "1.0901", "1.11"),
+    ]
+    for direction, entry, exit_price, mae, mfe, stop in cases:
+        trade = client.post("/api/trades", json=complete_trade_payload(
+            direction=direction,
+            entry_price=entry,
+            exit_price=exit_price,
+            initial_stop=stop,
+            mae_price=mae,
+            mfe_price=mfe,
+        )).json()
+        warning_codes = {item["code"] for item in trade["diagnostics"]["warnings"]}
+        assert "mae_inconsistent_with_entry_exit" in warning_codes
+        assert "mfe_inconsistent_with_entry_exit" in warning_codes
+        assert trade["diagnostics"]["exclusions"] == []
+        assert any(item["field"] == "mae_price" for item in trade["diagnostics"]["warnings"])
+        assert any(item["field"] == "mfe_price" for item in trade["diagnostics"]["warnings"])
+
+
+def test_trade_diagnostics_accept_mae_mfe_interval_boundaries(client):
+    cases = [
+        ("LONG", "1.10000123456", "1.12", "1.10000123456", "1.12", "1.09"),
+        ("SHORT", "1.10000123456", "1.09", "1.10000123456", "1.09", "1.11"),
+    ]
+    for direction, entry, exit_price, mae, mfe, stop in cases:
+        trade = client.post("/api/trades", json=complete_trade_payload(
+            direction=direction,
+            entry_price=entry,
+            exit_price=exit_price,
+            initial_stop=stop,
+            mae_price=mae,
+            mfe_price=mfe,
+        )).json()
+        warning_codes = {item["code"] for item in trade["diagnostics"]["warnings"]}
+        assert "mae_inconsistent_with_entry_exit" not in warning_codes
+        assert "mfe_inconsistent_with_entry_exit" not in warning_codes
+        assert trade["diagnostics"]["exclusions"] == []
+
+@pytest.mark.parametrize(
+    ("field", "diagnostic_code"),
+    [
+        ("trade_date", "missing_required_trade_date"),
+        ("symbol", "missing_required_symbol"),
+        ("direction", "missing_required_direction"),
+        ("playbook_id", "missing_required_playbook_id"),
+        ("entry_price", "missing_required_entry_price"),
+        ("initial_stop", "missing_required_initial_stop"),
+        ("exit_price", "missing_required_exit_price"),
+    ],
+)
+def test_each_missing_core_field_independently_excludes_trade(
+    client, field, diagnostic_code,
+):
+    response = client.post(
+        "/api/trades",
+        json=complete_trade_payload(**{field: None}),
+    )
+
+    assert response.status_code == 201, response.text
+    diagnostics = response.json()["diagnostics"]
+    missing_field_codes = {
+        item["code"]
+        for item in diagnostics["exclusions"]
+        if item["code"].startswith("missing_required_")
+    }
+    assert missing_field_codes == {diagnostic_code}
+    assert diagnostics["has_exclusions"] is True
+
+
+def test_complete_core_fields_do_not_trigger_missing_field_exclusions(client):
+    response = client.post("/api/trades", json=complete_trade_payload())
+
+    assert response.status_code == 201, response.text
+    diagnostics = response.json()["diagnostics"]
+    assert not [
+        item for item in diagnostics["exclusions"]
+        if item["code"].startswith("missing_required_")
+    ]
+
+def test_unresolved_playbook_diagnostic_handles_defensive_missing_reference():
+    evidence_links = {
+        "WEEKLY_DAILY": "https://example.com/weekly",
+        "H4_H1": "https://example.com/h4",
+        "M15": "https://example.com/m15",
+        "ENTRY": "https://example.com/entry",
+    }
+    trade = Trade(
+        trade_date="2026-11-26",
+        entry_time="09:30",
+        symbol="EURUSD",
+        direction="LONG",
+        playbook_id="missing-playbook",
+        phase="BACKTEST",
+        entry_price="1.10",
+        initial_stop="1.09",
+        exit_price="1.12",
+        size="1",
+    )
+
+    unresolved = _trade_diagnostics(
+        trade=trade,
+        playbook=None,
+        required_rule_counts={},
+        pnl_mode="R_ONLY",
+        instrument_keys=set(),
+        evidence_links=evidence_links,
+    )
+
+    assert unresolved["exclusions"] == [{
+        "code": "unknown_playbook_reference",
+        "field": "playbook_id",
+        "message": "The referenced Playbook could not be resolved.",
+        "severity": "exclusion",
+        "scope": "all_statistics",
+    }]
+    assert unresolved["has_exclusions"] is True
+
+    resolved = _trade_diagnostics(
+        trade=trade,
+        playbook=Playbook(id="missing-playbook"),
+        required_rule_counts={"missing-playbook": 1},
+        pnl_mode="R_ONLY",
+        instrument_keys=set(),
+        evidence_links=evidence_links,
+    )
+
+    assert resolved["exclusions"] == []
+    assert resolved["has_exclusions"] is False
+    assert all(
+        item["code"] != "unknown_playbook_reference"
+        for item in resolved["warnings"]
+    )
+

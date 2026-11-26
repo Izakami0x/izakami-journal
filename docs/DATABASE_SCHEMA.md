@@ -1,10 +1,10 @@
 # Data Model and Database Schema
 
 **Status:** Physical schema specification based on approved D-007 through D-026 and the source workbook.  
-**Implementation status (2026-11-26):** Settings tables (`0001_settings`) and Concept, Playbook, and Playbook–Concept tables (`0002_concepts_playbooks`) are implemented. The 16 Concepts and PB01 baseline are seeded idempotently at startup. Concept/Playbook create/edit/archive/restore APIs, validation, and lifecycle regression tests are implemented and CI-verified. The initial production catalog management UI is implemented and CI-verified, including archived status indicators within the Concept and Playbook libraries. Final responsive/accessibility review and archived indicators for historical Trade references remain pending. Trade, Trade–Concept presence, and evidence-link tables are now represented by SQLAlchemy models and Alembic migration `0003_trade_records`, with schema/FK regression coverage verified in CI run [45755535878](https://github.com/Izakami0x/izakami-journal/actions/runs/45755535878). Active-only Trade selection options and stable-ID historical reference resolution (including archived indicators) are implemented as API groundwork. Trade record creation/read APIs, Trade UI, and actual Trade rows remain unimplemented.  
+**Implementation status (2026-11-27):** Settings tables (`0001_settings`), Concept/Playbook tables (`0002_concepts_playbooks`), and Trade/Trade–Concept presence/evidence tables (`0003_trade_records`, with draft nullability in `0004_trade_drafts`) are implemented. The baseline Concepts and PB01 are seeded idempotently. Catalog APIs/UI, Trade CRUD APIs, active-only write-boundary validation, historical archived-reference resolution, and the initial API-backed Trade Journal UI are implemented. Phase 06 diagnostics (all-statistics exclusions, warnings, and analysis-specific omissions) are implemented and covered by owner-reported local backend/frontend verification. Owner-reported Windows backend Ruff, focused Trade API tests, and full backend suite passed; the full suite had one expected POSIX-only permission skip. Frontend tests, lint, typecheck, build, and PC desktop/theme acceptance were previously owner-confirmed locally. GitHub Actions remains paused; these are not CI results. Statistical calculations and Dashboard analytics remain later phases.  
 **Technology:** SQLite + SQLAlchemy 2 + Alembic.
 
-This document defines the intended relational model across the product. The physical schema includes Settings (`0001_settings`), Concepts/Playbooks (`0002_concepts_playbooks`), and Trade/Trade–Concept presence/evidence links (`0003_trade_records`). Trade APIs, UI, and domain validation remain pending.
+This document defines the intended relational model across the product. The physical schema includes Settings (`0001_settings`), Concepts/Playbooks (`0002_concepts_playbooks`), and Trade/Trade–Concept presence/evidence links (`0003_trade_records`), with incomplete-draft support in `0004_trade_drafts`. Trade CRUD, reference validation, diagnostics, and the initial Journal UI are implemented. Statistical inclusion and calculations remain Phase 07.
 
 ### First-run baseline seed (D-031)
 
@@ -128,16 +128,16 @@ A playbook can select any number of existing Concepts. Validate all references a
 |---|---|---|
 | id | TEXT PK | UUID; immutable and preserved in backups |
 | sequence | INTEGER UNIQUE | Explicit log order; positive and deterministic |
-| trade_date | TEXT | ISO date only; later than 2000-01-01 |
+| trade_date | TEXT NULL | ISO date only when supplied; later than 2000-01-01. NULL is allowed for an incomplete draft. |
 | entry_time | TEXT NULL | Local wall-clock HH:MM; no timezone conversion |
-| symbol | TEXT | User-entered symbol text |
-| direction | TEXT | `LONG` or `SHORT` |
-| playbook_id | TEXT FK | References `playbook.id`; no name-based relationship |
-| phase | TEXT | `BACKTEST` or `FORWARD_TEST` |
+| symbol | TEXT NULL | User-entered symbol text when supplied; NULL is allowed for an incomplete draft. |
+| direction | TEXT NULL | `LONG` or `SHORT` when supplied; NULL is allowed for an incomplete draft. Non-NULL values remain enum-constrained. |
+| playbook_id | TEXT NULL FK | References `playbook.id` when supplied; NULL is allowed for an incomplete draft. Non-NULL values must resolve to an active Playbook at the Trade write boundary. |
+| phase | TEXT NULL | `BACKTEST` or `FORWARD_TEST` when supplied; missing Phase is warning-only and does not exclude the row from statistics. |
 | status | TEXT | `TAKEN` or `MISSED`; blank input normalizes to `TAKEN` |
-| entry_price | TEXT | Canonical Decimal |
-| initial_stop | TEXT | Canonical Decimal; immutable 1R basis for calculations |
-| exit_price | TEXT | Canonical Decimal |
+| entry_price | TEXT NULL | Canonical Decimal when supplied; NULL is allowed for an incomplete draft. |
+| initial_stop | TEXT NULL | Canonical Decimal when supplied; NULL is allowed for an incomplete draft. |
+| exit_price | TEXT NULL | Canonical Decimal when supplied; NULL is allowed for an incomplete draft. |
 | size | TEXT NULL | Canonical Decimal; required and >0 in Currency mode |
 | fees | TEXT | Canonical Decimal; >=0 |
 | mae_price | TEXT NULL | Canonical Decimal |
@@ -221,7 +221,7 @@ The owner approved archive-only removal for both Concepts and Playbooks. Archivi
 - Historical analytics continue to include valid trades and their archived Playbook/Concept references under the workbook's current-configuration calculation semantics.
 - No permanent-delete action is exposed in the initial product. Foreign-key and relationship protections remain in force.
 
-The `is_archived` columns and archive/restore API behavior are implemented. API regression tests verify that archiving preserves IDs and existing relationships, archived Concepts cannot be newly selected, and an already-selected archived Concept can be retained or explicitly removed through a Playbook edit. Production UI affordances, historical indicators, and Trade selection integration remain pending.
+The `is_archived` columns, archive/restore APIs, and catalog UI are implemented. API regression tests verify that archiving preserves IDs and existing relationships, archived Concepts cannot be newly selected, and an already-selected archived Concept can be retained or explicitly removed through a Playbook edit. Trade selection integration, historical archived indicators, and Trade-presence persistence are also implemented and covered by Phase 06 API/UI regressions.
 
 ## 8. Implementation gates not settled by this schema
 
@@ -231,3 +231,15 @@ The `is_archived` columns and archive/restore API behavior are implemented. API 
 - Exact Phase values are Backtest and Forward test; Status values are Taken and Missed. These are workbook validation lists, not Settings-managed lists.
 - D-017 and D-031 require a zero-trade initial journal with the complete workbook baseline configuration seeded on first run: Settings, four Sessions, mistake tags, Concepts C01–C16, and the only populated Playbook PB01 with its source-defined fields and selected Concept relationships. PB02–PB10 are blank reserved IDs, not Playbook records. No sample/partial Trade Log rows are imported. 'Empty journal' means no trade history, not an empty configuration library. Seed content must be verified against the authoritative workbook before implementation.
 
+
+
+### Incomplete Trade drafts (D-034)
+
+- Trade records may be saved while incomplete. Missing date, symbol, direction, Playbook, entry price, initial stop, and exit price are stored as SQL NULL; do not invent placeholders.
+- Those seven fields are required for statistical eligibility. A row missing any one is excluded from statistics until completed.
+- Missing Phase is warning-only and does not independently exclude an otherwise complete row.
+- Blank Status normalizes to TAKEN; blank Fees/Slippage normalizes to Decimal zero.
+- NULL Playbook is permitted for an incomplete draft. Any supplied unknown or archived Playbook/Concept reference remains invalid at the Trade write boundary.
+- Concept-presence tags remain independent of Playbook selected Concepts; extra tags are valid.
+- This schema change does not implement the eligibility evaluator or calculations. Calculation behavior remains Phase 07.
+- Migration 0004 is forward-only while incomplete drafts exist; downgrade refuses rather than fabricating values or losing draft data.

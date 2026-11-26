@@ -81,6 +81,34 @@ def test_trade_migration_creates_workbook_reference_schema_and_indexes(tmp_path)
                 "VALUES ('trade-1', 'ENTRY', 'https://example.invalid/chart')"
             ))
 
+        # Drafts may preserve partial workbook input without inventing required fields.
+        with engine.begin() as connection:
+            connection.execute(text(
+                "INSERT INTO trade "
+                "(id, sequence, trade_date, entry_time, symbol, direction, playbook_id, "
+                "phase, status, entry_price, initial_stop, exit_price, size, fees, "
+                "mae_price, mfe_price, mistake_tag, notes, created_at, updated_at) "
+                "VALUES ('draft-1', 2, NULL, NULL, NULL, NULL, NULL, NULL, "
+                "'TAKEN', NULL, NULL, NULL, NULL, '0', NULL, NULL, NULL, NULL, 'now', 'now')"
+            ))
+            draft = connection.execute(text(
+                "SELECT trade_date, symbol, direction, playbook_id, phase, status, fees "
+                "FROM trade WHERE id = 'draft-1'"
+            )).one()
+            assert draft == (None, None, None, None, None, "TAKEN", "0")
+            assert connection.execute(text(
+                "SELECT count(*) FROM trade WHERE id = 'trade-1'"
+            )).scalar_one() == 1
+
+        # Non-empty enum values remain constrained even though drafts may omit them.
+        with engine.connect() as connection:
+            with pytest.raises(IntegrityError):
+                connection.execute(text(
+                    "INSERT INTO trade "
+                    "(id, sequence, direction, status, fees, created_at, updated_at) "
+                    "VALUES ('bad-direction', 3, 'SIDEWAYS', 'TAKEN', '0', 'now', 'now')"
+                ))
+
         # Archive state affects new-selection policy, not historical FK resolution.
         with engine.begin() as connection:
             assert connection.execute(text(
@@ -100,7 +128,7 @@ def test_trade_migration_creates_workbook_reference_schema_and_indexes(tmp_path)
                     "INSERT INTO trade "
                     "(id, sequence, trade_date, symbol, direction, playbook_id, phase, "
                     "status, entry_price, initial_stop, exit_price, fees, created_at, updated_at) "
-                    "VALUES ('trade-2', 2, '2026-11-27', 'EURUSD', 'LONG', "
+                    "VALUES ('trade-2', 3, '2026-11-27', 'EURUSD', 'LONG', "
                     "'missing-playbook', 'BACKTEST', 'TAKEN', '1.1', '1.0', '1.2', "
                     "'0', 'now', 'now')"
                 ))
@@ -110,5 +138,61 @@ def test_trade_migration_creates_workbook_reference_schema_and_indexes(tmp_path)
                 connection.execute(text("DELETE FROM playbook WHERE id = 'PB01'"))
             with pytest.raises(IntegrityError):
                 connection.execute(text("DELETE FROM concept WHERE id = 'C01'"))
+    finally:
+        engine.dispose()
+
+
+
+def test_trade_draft_migration_preserves_existing_trade_rows(tmp_path):
+    database_path = tmp_path / "trade-draft-upgrade.sqlite3"
+    root = Path(__file__).resolve().parents[2]
+    config = Config(str(root / "alembic.ini"))
+    config.set_main_option("sqlalchemy.url", f"sqlite:///{database_path.as_posix()}")
+
+    # Start from the pre-draft schema and persist a complete historical row.
+    command.upgrade(config, "0003_trade_records")
+    engine = make_engine(f"sqlite:///{database_path.as_posix()}")
+    try:
+        with engine.begin() as connection:
+            connection.execute(text(
+                "INSERT INTO concept "
+                "(id, name, role, display_order, is_archived, created_at, updated_at) "
+                "VALUES ('C01', 'Concept', 'REQUIRED', 1, 0, 'before', 'before')"
+            ))
+            connection.execute(text(
+                "INSERT INTO playbook "
+                "(id, name, thesis, instruments_timeframes, entry_trigger, "
+                "stop_loss_rule, target_exit_rule, written_rules, invalidation, "
+                "display_order, is_archived, created_at, updated_at) "
+                "VALUES ('PB01', 'Playbook', '', '', '', '', '', '', '', 1, 0, "
+                "'before', 'before')"
+            ))
+            connection.execute(text(
+                "INSERT INTO trade "
+                "(id, sequence, trade_date, entry_time, symbol, direction, playbook_id, "
+                "phase, status, entry_price, initial_stop, exit_price, size, fees, "
+                "mae_price, mfe_price, mistake_tag, notes, created_at, updated_at) "
+                "VALUES ('existing-trade', 1, '2026-11-26', '09:30', 'EURUSD', "
+                "'LONG', 'PB01', 'BACKTEST', 'TAKEN', '1.1', '1.0', '1.2', "
+                "'2', '0.5', NULL, NULL, NULL, 'existing history', 'before', 'before')"
+            ))
+
+        # Apply only the forward draft migration to the populated database.
+        command.upgrade(config, "head")
+
+        with engine.connect() as connection:
+            preserved = connection.execute(text(
+                "SELECT id, sequence, trade_date, symbol, direction, playbook_id, "
+                "phase, status, entry_price, initial_stop, exit_price, size, fees, "
+                "notes, created_at, updated_at FROM trade WHERE id = 'existing-trade'"
+            )).one()
+            assert preserved == (
+                "existing-trade", 1, "2026-11-26", "EURUSD", "LONG", "PB01",
+                "BACKTEST", "TAKEN", "1.1", "1.0", "1.2", "2", "0.5",
+                "existing history", "before", "before",
+            )
+            assert connection.execute(text(
+                "SELECT count(*) FROM trade"
+            )).scalar_one() == 1
     finally:
         engine.dispose()

@@ -178,3 +178,13 @@ The two source-workbook compatibility markers are Dashboard `M13` (`=_xlfn.MAXIF
 3. The original workbook was not saved or modified. SHA-256 of the source file: `986240746d8ae2f9e00ba07da037938f90f5f033d47fa71a9d79552bd83eeb5a`.
 
 **Result:** PASS for the two formula forms in LibreOffice Calc 25.2.3.2. **Not tested:** Microsoft Excel 365. This narrow compatibility check does not establish full workbook fidelity across spreadsheet applications; the openpyxl audit already records unsupported Excel validation/conditional-formatting extensions. Production reference-vector parity remains a Phase 07 test and must execute against the implemented Decimal engine.
+
+
+## 8. Trade Log MAE/MFE inconsistency warning source verification — 2026-11-27
+
+The original source workbook `Trading_Playbook_Case_Study_Main.xlsx` was reopened read-only. The Data check formula in `Trade Log!AN6` (copied through AN1005 with row-relative references) contains two nested warning conditions after the preceding row-validity checks:
+
+- **MAE inconsistency:** `AND(ISNUMBER(N6),IF(E6="Long",N6>MIN(I6,K6),N6<MAX(I6,K6)))`. In field terms: Long warns when MAE price is strictly greater than the lower of Entry and Exit; Short warns when MAE price is strictly less than the higher of Entry and Exit.
+- **MFE inconsistency:** `AND(ISNUMBER(O6),IF(E6="Long",O6<MAX(I6,K6),O6>MIN(I6,K6)))`. In field terms: Long warns when MFE price is strictly less than the higher of Entry and Exit; Short warns when MFE price is strictly greater than the lower of Entry and Exit.
+
+The inequalities are strict: equality at the relevant boundary is not flagged. The formula checks MAE and MFE independently. The surrounding Data check formula reports only the first applicable message, but the application diagnostic contract returns all applicable diagnostics. The API therefore evaluates each warning independently when its excursion price, Entry, Exit, and valid direction are available; it does not suppress one warning because another diagnostic exists. Both conditions are warning-only and do not alter the workbook AM validity result. The source workbook was not modified.

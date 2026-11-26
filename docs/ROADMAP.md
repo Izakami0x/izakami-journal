@@ -10,8 +10,8 @@
 | 03 | Application foundation | Complete | Reproducible setup, app shell, lint/type checks, test runner, CI/build baseline |
 | 04 | Settings | Complete | All workbook settings and lists configurable, persisted, validated, and tested |
 | 05 | Playbooks and concepts | Complete | Unbounded Concepts and Playbooks; stable IDs, editable roles/fields, archive lifecycle, and active-versus-historical dynamic references verified. Performance outputs are calculated and verified in Phase 07 |
-| 06 | Trade journal and validation | Not started | Workbook input fields, concept marking, status semantics, exclusions, warnings, and evidence links verified |
-| 07 | Calculation engine | Not started | R-only and Currency P/L modes plus all derived metrics pass reference test vectors |
+| 06 | Trade journal and validation | Complete | Trade CRUD/UI plus workbook-derived record diagnostics: all-statistics exclusions, warning-only conditions, and analysis-specific omissions; deterministic API and field-level UI feedback verified. No trading metrics or statistical aggregates are calculated in this phase |
+| 07 | Calculation engine | Not started | Consume Phase 06 diagnostic classifications; R-only and Currency P/L modes plus all derived metrics, statistical inclusion, and adherence pass reference test vectors |
 | 08 | Dashboard and analytics | Not started | All workbook dashboard sections, filters, and intentional filter exceptions match source |
 | 09 | UI integration and refinement | Design direction approved; implementation not started | Approved visual foundation and refinements implemented, responsive, accessible, workbook-correct, and interaction-tested |
 | 10 | Full verification | Not started | Unit, integration, end-to-end, regression, edge-case, and manual test suites pass |
@@ -89,7 +89,7 @@ See `docs/UNBOUNDED_CATALOG_AUDIT.md` for the source-level audit and explicit ph
 - [x] Obtain owner approval for Q-016 Concept/Playbook archive behavior (D-026).
 - [x] Implement Concept/Playbook archive and restore API actions with regression tests for retained identities and relationships, archived Concept selection rules, and explicit relationship removal.
 - [x] Implement catalog archive/restore controls and archived-state indicators in the Concept/Playbook management UI.
-- [ ] Implement archived indicators in historical Trade views as part of Phase 06 Trade read workflows.
+- [x] Author archived Playbook/Concept indicators in the initial historical Trade list/editor; frontend verification and visual/keyboard acceptance remain pending.
 - [x] Complete Phase 00–02 gates before creating the application foundation; all three phases are now closed.
 
 
@@ -358,7 +358,7 @@ The catalog-side regression coverage includes the owner-run 151-Playbook render/
 - [x] Reject unknown IDs and duplicate Concept references.
 - [x] Add API regressions for selection filtering, rename, reorder, archive, restore, and invalid references.
 - [x] Run the targeted Trade-reference regression suite locally on Windows 10 (5/5 passed); the subsequent full backend suite and Ruff also passed on commit `12886327eecb4af519b89a5c71317cb36467f28f`. GitHub Actions CI is paused by owner direction and is not a current gate.
-- [ ] Implement Trade record create/read/update operations and the Trade UI in Phase 06; do not infer workbook validation from this reference API.
+- [x] Implement Trade CRUD APIs and author the initial Trade Journal UI in Phase 06; do not infer workbook validation from the draft indicator. Frontend verification and final UI refinement remain pending.
 
 
 ### Trade reference acceptance traceability — 2026-11-26
@@ -414,3 +414,117 @@ These are owner-run local checks, not GitHub Actions CI. CI remains paused by ow
 **PASS — Phase 05 is complete.** The formal evidence review is in `docs/PHASE_05_EXIT_AUDIT.md`. Catalog creation/editing, immutable IDs, archive/restore, unbounded Concept/Playbook collections, active-only options, historical stable-ID reference resolution, large-collection regressions, representative read profiling, scoped UI review, and keyboard fundamentals are evidenced under the owner-approved local-first verification policy.
 
 The broad D-025 end-to-end requirement remains open. Trade CRUD/UI and historical indicators are Phase 06; production calculations and dynamic performance outputs are Phase 07; Dashboard/analytics rendering is Phase 08; backup/import/export/Merge remain in the dedicated recovery/portability workstream. These downstream items are not Phase 05 blockers and must not be described as implemented.
+
+
+### Phase 06 — approved draft persistence contract (2026-11-26)
+
+- [x] Approve D-034: incomplete Trade records may be saved as drafts, matching the workbook.
+- [x] Add forward migration 0004_trade_drafts and update SQLAlchemy nullability for missing workbook input fields.
+- [x] Owner-run Windows 10 targeted schema tests: fresh migration-to-head, populated and incomplete Trade inserts, enum CHECK rejection, Concept-presence retention, foreign-key RESTRICT behavior, and preservation of an existing Trade row across the `0003_trade_records` → `0004_trade_drafts` upgrade (**2 passed**; see `docs/TEST_RESULTS.md`).
+- [x] Verify that a populated database at `0003_trade_records` retains its existing Trade row values after upgrading through `0004_trade_drafts`; the dedicated regression passed in the owner's follow-up run.
+- [x] Author Trade API create/read/update services/routes with active-only write-boundary reference checks, blank Status/Fees normalization, D-020 input validation, independent child persistence, and core-field draft completeness. Regression tests are authored; owner-run execution is pending.
+- [x] Run `python -m pytest backend/tests/test_trades_api.py -v`; owner supplied output showing all eight Trade API tests passed (8/8). Exact tested commit/environment were not included in the excerpt.
+- [x] Run `python -m ruff check backend`; owner reported **All checks passed**. Together with the 8/8 passing Trade API tests, the targeted API regression/lint gate is closed under the local-first policy.
+- [x] Author the initial Trade editor/list UI and historical archived-reference indicators on `phase-06`; frontend tests and manual visual/keyboard acceptance remain pending.
+- [ ] Keep production calculation engine and workbook statistical formulas in Phase 07.
+
+
+#### Trade API test-harness correction — 2026-11-27
+
+The first owner-run attempt failed during test collection because the new API test module omitted `import pytest`; Ruff reported the same undefined name. The import has been added to `backend/tests/test_trades_api.py`. That initial failure was superseded: after the import correction, all eight API tests passed and the owner reported backend Ruff **All checks passed**. The targeted API regression/lint gate is closed; see `docs/TEST_RESULTS.md`. See `docs/TEST_RESULTS.md` for the exact failure and environment.
+
+
+The missing-import collection failure is superseded by the subsequent owner-run results: all eight targeted Trade API tests passed after the import correction, and backend Ruff reported `All checks passed`. The targeted API regression/lint gate is closed; see `docs/TEST_RESULTS.md`.
+
+
+The API test/lint gate closure does not complete Phase 06. The initial Trade editor/list UI and historical archived-reference indicators are now authored; frontend test execution, visual/keyboard acceptance, and the approved desktop split-view refinement remain outstanding. Statistical eligibility and production calculation work remain Phase 07.
+
+
+### Phase 06 — initial Trade Journal UI implementation — 2026-11-27
+
+- [x] Connect the Journal navigation area to an API-backed Trade editor/list component.
+- [x] Load persisted Trade records, active-only Playbook/Concept options, and configured mistake tags from the existing APIs.
+- [x] Support Trade create (including incomplete drafts) and partial update through the existing POST/PATCH contracts.
+- [x] Render stable journal sequence, search, status, core-field draft indicator, evidence-link inputs, independent Concept-presence tags, and notes.
+- [x] Display archived Playbook and Concept references from historical Trade responses; preserve stable IDs when editing and allow removal/replacement without offering archived items as new selections.
+- [x] Add frontend regression coverage for empty state, draft creation payload, archived-reference retention/indicators, API validation feedback, Journal navigation, and editor focus restoration.
+- [x] Run the focused frontend regression: `npm test -- TradePage.test.tsx App.test.tsx` — owner-run local result: 2 files, 9 tests passed.
+- [x] Run `npm run lint`, `npm run typecheck`, `npm test`, and `npm run build` locally — owner-run local results: ESLint passed; TypeScript type-check passed; full suite 4 files / 28 tests passed; Vite production build passed. The supplied output omitted exact tested commit and Node version. GitHub Actions remains paused.
+- [x] Complete owner-confirmed PC desktop workflow checks: New Trade opens; Tab navigation works; Cancel closes the editor and restores focus; an incomplete EURUSD draft saves and appears as a draft; invalid input produces visible feedback without discarding entered data. The desktop layout was previously reviewed from owner-supplied screenshots. Mobile/narrow-screen compatibility is out of scope by owner direction.
+- [x] Light-theme visual acceptance — owner confirmed the light theme works. No screen-reader/NVDA result has been supplied; do not infer one.
+- [x] Implement and verify Phase 06 workbook-derived record diagnostics (all-statistics exclusions, warning-only conditions, and analysis-specific omissions) separately from `draft.is_incomplete`. Full statistical inclusion and calculations remain Phase 07.
+
+
+#### Phase 06 focused frontend test follow-up — 2026-11-27
+
+The first owner-run focused Vitest attempt returned **8 passed / 1 failed** because of an exact mock-argument assertion in the empty-state test. After a test-only correction, the owner reran the focused command successfully (**9/9 passed**), then reported ESLint, TypeScript type-check, the full frontend suite (**28/28 passed**), and the Vite production build all passing. This closes automated frontend verification for the initial Trade Journal UI. The supplied output omitted exact tested commit and Node version. Owner-confirmed PC desktop workflow checks and both-theme acceptance are recorded above. Mobile/narrow-screen review is out of scope. Do not trigger GitHub Actions.
+
+
+### Approved Phase 06 / Phase 07 boundary — 2026-11-27
+
+The owner approved the following division:
+
+- **Phase 06 owns input validation and record diagnostics.** Persist incomplete drafts; expose workbook-derived all-statistics exclusions, warning-only conditions, and analysis-specific omissions; return all applicable diagnostics; present them at field/record level in the Journal UI. Do not calculate P/L, R, adherence, or aggregates.
+- **Phase 07 owns statistical inclusion and calculations.** Consume the Phase 06 classifications, implement the Decimal calculation engine, apply statistical population rules, and calculate Playbook performance/adherence and Dashboard-facing metrics.
+- The seven-field `draft` indicator remains a persistence/completeness convenience and is not a substitute for diagnostics or statistical eligibility.
+- The exact workbook comparison formula for MAE/MFE inconsistency has been verified from `Trade Log!AN6`, transcribed in `WORKBOOK_FORMULA_AUDIT.md`, and implemented as warning-only diagnostics. Follow-up backend verification was subsequently reported passed.
+- The diagnostic API/UI and owner-run verification gates are now reported passed. Phase 06 remains open pending the final requirement-by-requirement exit audit and the unresolved defensive Playbook-reference coverage decision. Do not start Phase 07 or change branches without new explicit owner instruction.
+
+
+### Phase 06 diagnostic verification follow-up — 2026-11-27
+
+- [x] Owner reports the corrected backend Trade diagnostic API regression run passed.
+- [x] Owner reports backend Ruff passed after the import-formatting and line-length corrections.
+- [x] Owner reports focused TradePage/App frontend tests, ESLint, TypeScript type-check, the full frontend suite, and the production build all passed for the diagnostic UI slice.
+- [x] Verify the exact source-workbook MAE/MFE inconsistency comparisons and implement warning diagnostics with strict boundary behavior; owner-run backend verification was subsequently reported passed.
+- [x] Resolve the MAE/MFE source-formula gap and verify its implementation. The separate final Phase 06 exit audit remains open; Phase 07 remains not started.
+
+The above are owner-reported local checks, not CI. Exact transcripts, counts, runtime versions, and tested HEAD SHA were not supplied. GitHub Actions remains paused and was not triggered.
+
+
+#### MAE/MFE source verification and implementation — 2026-11-27
+
+- [x] Reopen the original workbook read-only and transcribe both strict direction-aware comparisons from Trade Log column AN into `WORKBOOK_FORMULA_AUDIT.md`.
+- [x] Implement independent MAE and MFE warning diagnostics in the Phase 06 API; equality at the relevant Entry/Exit boundary is accepted.
+- [x] Add positive/negative backend regression cases for Long and Short directions and exact boundary equality.
+- [x] Owner reports backend Ruff, the Trade API regression module, and the full backend test suite passed after the MAE/MFE implementation; see the verification follow-up below. Frontend source was unchanged by that follow-up.
+
+
+#### Phase 06 MAE/MFE verification update — 2026-11-27
+
+- [x] Owner reports `python -m ruff check backend` passed after the MAE/MFE diagnostic implementation.
+- [x] Owner reports `python -m pytest backend/tests/test_trades_api.py -v` passed, including the new Long/Short inconsistency and strict-boundary cases.
+- [x] Owner reports the full `python -m pytest backend/tests -v` suite passed.
+- [x] Complete the owner-run backend verification gate for the current Phase 06 diagnostic changes.
+- [ ] Complete the final Phase 06 exit audit, reconciling every Phase 06 criterion against implementation and recorded evidence. Do not begin Phase 07 until the audit is complete and the owner authorizes the next phase.
+
+These are owner-reported local results, not CI. Full transcripts, counts, runtime versions, branch/working-tree state, and tested HEAD SHA were not supplied. This update supersedes the earlier MAE/MFE follow-up notes that said its backend verification was pending. GitHub Actions remains paused and was not triggered.
+
+#### Seven required core-field exclusion regression — 2026-11-27
+
+- [x] Add parameterized API cases for each of the seven missing required fields, using an otherwise complete Trade payload.
+- [x] Add a complete-core-field control case proving no missing-required-field exclusion is emitted when all seven are present.
+- [x] Owner reports backend Ruff, the focused Trade API module, and the full backend suite passed after the new cases were added. The full suite had one expected Windows skip at `backend/tests/test_database_paths.py:72` for POSIX-only permission semantics. Exact counts, runtime versions, working-tree state, and tested HEAD SHA were not supplied; this is local owner-reported evidence, not CI.
+- [x] Review the defensive unresolved persisted-Playbook diagnostic branch. Added a direct classifier regression for both unresolved and resolved references without corrupting SQLite or weakening foreign-key enforcement. The existing API regression continues to prove unknown Playbook IDs are rejected at the write boundary.
+- [x] Owner reports backend Ruff, the focused Trade API module, and the full backend suite passed after this regression; one expected Windows skip is `backend/tests/test_database_paths.py:72` (POSIX permission semantics only). This is local owner-reported evidence, not CI.
+
+The seven-field and defensive unresolved/resolved Playbook regression execution gates are reported passed. The broad exclusion-coverage checklist is closed. The final Phase 06 exit audit subsequently passed; see `docs/PHASE_06_EXIT_AUDIT.md`. GitHub Actions remains paused and was not triggered.
+
+
+
+#### Defensive unresolved-Playbook regression verification — 2026-11-27
+
+- [x] Owner reports `python -m ruff check backend` passed after the direct classifier regression.
+- [x] Owner reports `python -m pytest backend/tests/test_trades_api.py -v` passed, including unresolved and resolved Playbook classifier cases.
+- [x] Owner reports `python -m pytest backend/tests -v` passed with one expected Windows skip: `backend/tests/test_database_paths.py:72` (`POSIX permission semantics only`).
+- [x] Close the Phase 06 diagnostic exclusion-coverage checklist; all supported exclusion conditions have positive/negative coverage, including the defensive unresolved-Playbook classifier branch.
+- [x] Complete the final Phase 06 exit audit against all phase-local requirements; see `docs/PHASE_06_EXIT_AUDIT.md`. Phase 06 is closed. Phase 07 remains not started and requires explicit owner branch instruction.
+
+These are owner-reported local results, not CI. Exact pass counts, runtime versions, working-tree state, and tested HEAD SHA were not supplied. GitHub Actions remains paused and was not triggered.
+
+
+### Phase 06 closure — 2026-11-27
+
+**PASS — Phase 06 is complete.** The formal requirement-by-requirement audit is recorded in `docs/PHASE_06_EXIT_AUDIT.md`. Trade persistence/CRUD, active-only write validation, historical archived references, all workbook-derived diagnostics, deterministic API behavior, Journal UI diagnostic feedback, owner-reported local automated checks, and owner-confirmed PC desktop/theme acceptance meet the roadmap exit criterion.
+
+Phase 07 remains **Not started**. Statistical inclusion, calculations, adherence/D-033 runtime behavior, and Dashboard-facing metrics remain later-phase work. Do not begin Phase 07 or change branches until the owner provides explicit next-phase branch instruction. GitHub Actions remains paused and was not triggered.

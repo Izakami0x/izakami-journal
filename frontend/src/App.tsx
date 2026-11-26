@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import SettingsPage from "./SettingsPage";
 import PlaybooksPage from "./PlaybooksPage";
+import TradePage from "./TradePage";
 
 const areas = [
   { id: "dashboard", label: "Dashboard", code: "01" },
@@ -98,6 +99,8 @@ export default function App() {
             <SettingsPage />
           ) : activeArea === "playbooks" ? (
             <PlaybooksPage />
+          ) : activeArea === "journal" ? (
+            <TradePage />
           ) : (
             <div className="foundation-panel">
               <div className="panel-index">FOUNDATION / 00{active.code}</div>

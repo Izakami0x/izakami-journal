@@ -1,0 +1,609 @@
+"""Trade record CRUD, workbook-faithful draft handling, and reference validation."""
+from __future__ import annotations
+
+import re
+import unicodedata
+from datetime import UTC, date, datetime
+from decimal import Decimal
+from urllib.parse import urlsplit
+from uuid import uuid4
+
+from pydantic import BaseModel, ConfigDict, Field, field_validator
+from sqlalchemy import delete, func, select
+from sqlalchemy.orm import Session
+
+from .models import (
+    Concept,
+    EvidenceLink,
+    InstrumentSetting,
+    Playbook,
+    PlaybookConcept,
+    SettingsProfile,
+    Trade,
+    TradeConceptPresence,
+)
+from .settings import decimal_text, symbol_key
+
+_REQUIRED_FOR_CORE_COMPLETENESS = (
+    ("trade_date", "date"),
+    ("symbol", "symbol"),
+    ("direction", "direction"),
+    ("playbook_id", "playbook"),
+    ("entry_price", "entry_price"),
+    ("initial_stop", "initial_stop"),
+    ("exit_price", "exit_price"),
+)
+_DIRECTIONS = {"LONG", "SHORT"}
+_PHASES = {"BACKTEST", "FORWARD_TEST"}
+_STATUSES = {"TAKEN", "MISSED"}
+_EVIDENCE_TYPES = {"WEEKLY_DAILY", "H4_H1", "M15", "ENTRY", "EXIT"}
+_DECIMAL_FIELDS = (
+    "entry_price", "initial_stop", "exit_price", "size", "fees", "mae_price", "mfe_price"
+)
+
+
+class TradeInput(BaseModel):
+    """Shared create/PATCH payload. Omitted PATCH fields remain unchanged."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    trade_date: str | None = None
+    entry_time: str | None = None
+    symbol: str | None = None
+    direction: str | None = None
+    playbook_id: str | None = None
+    phase: str | None = None
+    status: str | None = "TAKEN"
+    entry_price: str | None = None
+    initial_stop: str | None = None
+    exit_price: str | None = None
+    size: str | None = None
+    fees: str | None = "0"
+    mae_price: str | None = None
+    mfe_price: str | None = None
+    mistake_tag: str | None = None
+    notes: str | None = None
+    concept_ids: list[str] = Field(default_factory=list)
+    evidence_links: dict[str, str] = Field(default_factory=dict)
+
+    @field_validator(
+        "trade_date", "entry_time", "symbol", "playbook_id", "mistake_tag", "notes",
+        mode="before",
+    )
+    @classmethod
+    def normalize_optional_text(cls, value):
+        if value is None:
+            return None
+        if not isinstance(value, str):
+            raise ValueError("Text fields must be strings.")
+        normalized = unicodedata.normalize("NFC", value).strip()
+        return normalized or None
+
+    @field_validator("trade_date")
+    @classmethod
+    def valid_trade_date(cls, value: str | None) -> str | None:
+        if value is None:
+            return None
+        if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", value):
+            raise ValueError("Trade date must be a date-only YYYY-MM-DD string.")
+        parsed = date.fromisoformat(value)
+        if parsed <= date(2000, 1, 1):
+            raise ValueError("Trade date must be later than 2000-01-01.")
+        return parsed.isoformat()
+
+    @field_validator("entry_time")
+    @classmethod
+    def valid_entry_time(cls, value: str | None) -> str | None:
+        if value is None:
+            return None
+        if not re.fullmatch(r"(?:[01]\d|2[0-3]):[0-5]\d", value):
+            raise ValueError("Entry time must use 24-hour HH:MM local wall-clock format.")
+        return value
+
+    @field_validator("direction", "phase", "status", mode="before")
+    @classmethod
+    def normalize_enums(cls, value, info):
+        if value is None:
+            return "TAKEN" if info.field_name == "status" else None
+        if not isinstance(value, str):
+            raise ValueError(f"{info.field_name} must be a string.")
+        normalized = value.strip().upper()
+        if not normalized:
+            return "TAKEN" if info.field_name == "status" else None
+        allowed = {
+            "direction": _DIRECTIONS,
+            "phase": _PHASES,
+            "status": _STATUSES,
+        }[info.field_name]
+        if normalized not in allowed:
+            raise ValueError(f"Invalid {info.field_name}: {value}.")
+        return normalized
+
+    @field_validator(*_DECIMAL_FIELDS, mode="before")
+    @classmethod
+    def valid_decimal_strings(cls, value, info):
+        if value is None:
+            return "0" if info.field_name == "fees" else None
+        if not isinstance(value, str):
+            raise ValueError(f"{info.field_name} must be supplied as a decimal JSON string.")
+        raw = value.strip()
+        if not raw:
+            return "0" if info.field_name == "fees" else None
+        normalized = decimal_text(raw)
+        number = Decimal(normalized)
+        if info.field_name in {"mae_price", "mfe_price"}:
+            if number <= 0:
+                raise ValueError(f"{info.field_name} must be greater than zero.")
+        elif number < 0:
+            raise ValueError(f"{info.field_name} cannot be negative.")
+        return normalized
+
+    @field_validator("concept_ids", mode="before")
+    @classmethod
+    def valid_concept_ids(cls, value):
+        if value is None:
+            return []
+        if not isinstance(value, list) or any(
+            not isinstance(item, str) or not item.strip() for item in value
+        ):
+            raise ValueError("concept_ids must be a list of non-empty string IDs.")
+        normalized = [item.strip() for item in value]
+        if len(normalized) != len(set(normalized)):
+            raise ValueError("Concept references must not contain duplicate IDs.")
+        return normalized
+
+    @field_validator("evidence_links", mode="before")
+    @classmethod
+    def valid_evidence_links(cls, value):
+        if value is None:
+            return {}
+        if not isinstance(value, dict):
+            raise ValueError("evidence_links must be an object keyed by evidence type.")
+        result = {}
+        for evidence_type, raw_url in value.items():
+            if evidence_type not in _EVIDENCE_TYPES:
+                raise ValueError(f"Unknown evidence type: {evidence_type}.")
+            if not isinstance(raw_url, str):
+                raise ValueError("Evidence URLs must be strings.")
+            url = raw_url.strip()
+            if not url:
+                continue
+            parsed = urlsplit(url)
+            if parsed.scheme not in {"http", "https"} or not parsed.netloc:
+                raise ValueError(f"Evidence URL for {evidence_type} must be an HTTP(S) URL.")
+            result[evidence_type] = url
+        return result
+
+
+def _active_reference_check(
+    db: Session,
+    playbook_id: str | None,
+    concept_ids: list[str],
+    *,
+    retained_playbook_id: str | None = None,
+    retained_concept_ids: set[str] | None = None,
+) -> None:
+    retained_concepts = retained_concept_ids or set()
+    if playbook_id is not None:
+        playbook = db.get(Playbook, playbook_id)
+        if playbook is None:
+            raise ValueError(f"Unknown Playbook ID: {playbook_id}.")
+        if playbook.is_archived and playbook_id != retained_playbook_id:
+            raise ValueError(f"Archived Playbook cannot be newly selected: {playbook_id}.")
+
+    concepts = {
+        item.id: item
+        for item in db.scalars(select(Concept).where(Concept.id.in_(concept_ids)))
+    } if concept_ids else {}
+    missing = [concept_id for concept_id in concept_ids if concept_id not in concepts]
+    if missing:
+        raise ValueError(f"Unknown Concept ID(s): {', '.join(missing)}.")
+    archived_new = [
+        concept_id for concept_id in concept_ids
+        if concepts[concept_id].is_archived and concept_id not in retained_concepts
+    ]
+    if archived_new:
+        raise ValueError(
+            "Archived Concepts cannot be newly selected: " + ", ".join(archived_new)
+        )
+
+
+
+def _diagnostic(
+    code: str,
+    field: str | None,
+    message: str,
+    severity: str,
+    scope: str,
+) -> dict:
+    return {
+        "code": code,
+        "field": field,
+        "message": message,
+        "severity": severity,
+        "scope": scope,
+    }
+
+
+def _trade_diagnostics(
+    trade: Trade,
+    playbook: Playbook | None,
+    required_rule_counts: dict[str, int],
+    pnl_mode: str,
+    instrument_keys: set[str],
+    evidence_links: dict[str, str],
+) -> dict:
+    """Classify workbook input-quality conditions without calculating metrics."""
+    exclusions = []
+    warnings = []
+    analysis_omissions = []
+
+    for field, label in _REQUIRED_FOR_CORE_COMPLETENESS:
+        if getattr(trade, field) is None:
+            exclusions.append(_diagnostic(
+                f"missing_required_{field}",
+                field,
+                f"{label.replace('_', ' ').capitalize()} is required for statistical inclusion.",
+                "exclusion",
+                "all_statistics",
+            ))
+
+    if trade.playbook_id is not None and playbook is None:
+        exclusions.append(_diagnostic(
+            "unknown_playbook_reference",
+            "playbook_id",
+            "The referenced Playbook could not be resolved.",
+            "exclusion",
+            "all_statistics",
+        ))
+
+    if trade.entry_price is not None and trade.initial_stop is not None and trade.direction:
+        entry = Decimal(trade.entry_price)
+        stop = Decimal(trade.initial_stop)
+        wrong_side = (
+            stop >= entry if trade.direction == "LONG" else stop <= entry
+        )
+        if wrong_side:
+            exclusions.append(_diagnostic(
+                "initial_stop_wrong_side",
+                "initial_stop",
+                (
+                    "For a Long Trade, the initial stop must be below Entry."
+                    if trade.direction == "LONG"
+                    else "For a Short Trade, the initial stop must be above Entry."
+                ),
+                "exclusion",
+                "all_statistics",
+            ))
+
+    if pnl_mode == "CURRENCY" and (
+        trade.size is None or Decimal(trade.size) <= 0
+    ):
+        exclusions.append(_diagnostic(
+            "currency_size_required",
+            "size",
+            "Size must be greater than zero in Currency P/L mode.",
+            "exclusion",
+            "all_statistics",
+        ))
+
+    if (
+        trade.mae_price is not None
+        and trade.entry_price is not None
+        and trade.exit_price is not None
+        and trade.direction in ("LONG", "SHORT")
+    ):
+        mae = Decimal(trade.mae_price)
+        entry = Decimal(trade.entry_price)
+        exit_price = Decimal(trade.exit_price)
+        mae_inconsistent = (
+            mae > min(entry, exit_price)
+            if trade.direction == "LONG"
+            else mae < max(entry, exit_price)
+        )
+        if mae_inconsistent:
+            warnings.append(_diagnostic(
+                "mae_inconsistent_with_entry_exit",
+                "mae_price",
+                "MAE price is inconsistent with the Trade direction and Entry/Exit interval.",
+                "warning",
+                "none",
+            ))
+
+    if (
+        trade.mfe_price is not None
+        and trade.entry_price is not None
+        and trade.exit_price is not None
+        and trade.direction in ("LONG", "SHORT")
+    ):
+        mfe = Decimal(trade.mfe_price)
+        entry = Decimal(trade.entry_price)
+        exit_price = Decimal(trade.exit_price)
+        mfe_inconsistent = (
+            mfe < max(entry, exit_price)
+            if trade.direction == "LONG"
+            else mfe > min(entry, exit_price)
+        )
+        if mfe_inconsistent:
+            warnings.append(_diagnostic(
+                "mfe_inconsistent_with_entry_exit",
+                "mfe_price",
+                "MFE price is inconsistent with the Trade direction and Entry/Exit interval.",
+                "warning",
+                "none",
+            ))
+
+    if trade.phase is None:
+        warnings.append(_diagnostic(
+            "missing_phase",
+            "phase",
+            "Phase is not set. This is a warning and does not exclude the Trade.",
+            "warning",
+            "none",
+        ))
+
+    if (
+        pnl_mode == "CURRENCY"
+        and trade.symbol is not None
+        and symbol_key(trade.symbol)[0] not in instrument_keys
+    ):
+        warnings.append(_diagnostic(
+            "unconfigured_currency_symbol",
+            "symbol",
+            "This symbol is not configured. The workbook uses a value-per-point multiplier of 1.",
+            "warning",
+            "none",
+        ))
+
+    if (
+        playbook is not None
+        and required_rule_counts.get(playbook.id, 0) == 0
+    ):
+        warnings.append(_diagnostic(
+            "playbook_has_no_required_rules",
+            "playbook_id",
+            "This Playbook has no selected Required or Any-of rules.",
+            "warning",
+            "none",
+        ))
+
+    evidence_count = sum(
+        1 for key in ("WEEKLY_DAILY", "H4_H1", "M15", "ENTRY")
+        if evidence_links.get(key)
+    )
+    if evidence_count < 4:
+        warnings.append(_diagnostic(
+            "insufficient_evidence_links",
+            "evidence_links",
+            f"{evidence_count} of 4 required evidence links are present "
+            "(Weekly/Daily, H4/H1, M15, Entry).",
+            "warning",
+            "none",
+        ))
+
+    if trade.entry_time is None:
+        analysis_omissions.append(_diagnostic(
+            "missing_entry_time",
+            "entry_time",
+            "Entry time is missing; this Trade is omitted from time-of-day analysis only.",
+            "analysis_omission",
+            "time_of_day",
+        ))
+
+    return {
+        "exclusions": exclusions,
+        "warnings": warnings,
+        "analysis_omissions": analysis_omissions,
+        "has_exclusions": bool(exclusions),
+    }
+
+
+def _serialize_trades(db: Session, trades: list[Trade]) -> list[dict]:
+    if not trades:
+        return []
+    trade_ids = [item.id for item in trades]
+    playbook_ids = {item.playbook_id for item in trades if item.playbook_id is not None}
+    playbooks = {
+        item.id: item
+        for item in db.scalars(select(Playbook).where(Playbook.id.in_(playbook_ids)))
+    } if playbook_ids else {}
+
+    presence_rows = db.execute(
+        select(TradeConceptPresence, Concept)
+        .join(Concept, Concept.id == TradeConceptPresence.concept_id)
+        .where(TradeConceptPresence.trade_id.in_(trade_ids))
+        .order_by(TradeConceptPresence.trade_id, Concept.display_order, Concept.id)
+    ).all()
+    concepts_by_trade: dict[str, list[dict]] = {trade_id: [] for trade_id in trade_ids}
+    for presence, concept in presence_rows:
+        if presence.present:
+            concepts_by_trade[presence.trade_id].append({
+                "id": concept.id,
+                "name": concept.name,
+                "role": concept.role,
+                "display_order": concept.display_order,
+                "is_archived": concept.is_archived,
+            })
+
+    evidence_rows = db.scalars(
+        select(EvidenceLink).where(EvidenceLink.trade_id.in_(trade_ids))
+    ).all()
+    evidence_by_trade: dict[str, dict[str, str]] = {trade_id: {} for trade_id in trade_ids}
+    for item in evidence_rows:
+        evidence_by_trade[item.trade_id][item.evidence_type] = item.url
+
+    settings = db.get(SettingsProfile, "default")
+    pnl_mode = settings.pnl_mode if settings is not None else "R_ONLY"
+    instrument_keys = {
+        item.symbol_key for item in db.scalars(select(InstrumentSetting)).all()
+    }
+    required_rule_counts = {playbook_id: 0 for playbook_id in playbook_ids}
+    rule_rows = db.execute(
+        select(PlaybookConcept.playbook_id, Concept.role)
+        .join(Concept, Concept.id == PlaybookConcept.concept_id)
+        .where(
+            PlaybookConcept.playbook_id.in_(playbook_ids),
+            PlaybookConcept.selected.is_(True),
+            Concept.role.in_(("REQUIRED", "ANY_OF")),
+        )
+    ).all() if playbook_ids else []
+    any_of_playbooks = set()
+    for playbook_id, role in rule_rows:
+        if role == "REQUIRED":
+            required_rule_counts[playbook_id] += 1
+        elif role == "ANY_OF":
+            any_of_playbooks.add(playbook_id)
+    for playbook_id in any_of_playbooks:
+        required_rule_counts[playbook_id] += 1
+
+    results = []
+    for trade in trades:
+        playbook = playbooks.get(trade.playbook_id)
+        concepts = concepts_by_trade[trade.id]
+        missing_fields = [
+            label for field, label in _REQUIRED_FOR_CORE_COMPLETENESS
+            if getattr(trade, field) is None
+        ]
+        results.append({
+            "id": trade.id,
+            "sequence": trade.sequence,
+            "trade_date": trade.trade_date,
+            "entry_time": trade.entry_time,
+            "symbol": trade.symbol,
+            "direction": trade.direction,
+            "playbook_id": trade.playbook_id,
+            "playbook": None if playbook is None else {
+                "id": playbook.id,
+                "name": playbook.name,
+                "display_order": playbook.display_order,
+                "is_archived": playbook.is_archived,
+            },
+            "phase": trade.phase,
+            "status": trade.status,
+            "entry_price": trade.entry_price,
+            "initial_stop": trade.initial_stop,
+            "exit_price": trade.exit_price,
+            "size": trade.size,
+            "fees": trade.fees,
+            "mae_price": trade.mae_price,
+            "mfe_price": trade.mfe_price,
+            "mistake_tag": trade.mistake_tag,
+            "notes": trade.notes,
+            "concept_ids": [item["id"] for item in concepts],
+            "concepts": concepts,
+            "evidence_links": evidence_by_trade[trade.id],
+            "diagnostics": _trade_diagnostics(
+                trade, playbook, required_rule_counts, pnl_mode, instrument_keys,
+                evidence_by_trade[trade.id],
+            ),
+            "draft": {
+                "is_incomplete": bool(missing_fields),
+                "missing_required_fields": missing_fields,
+            },
+            "created_at": trade.created_at,
+            "updated_at": trade.updated_at,
+        })
+    return results
+
+
+def list_trades(db: Session) -> list[dict]:
+    trades = db.scalars(select(Trade).order_by(Trade.sequence)).all()
+    return _serialize_trades(db, trades)
+
+
+def read_trade(db: Session, trade_id: str) -> dict:
+    trade = db.get(Trade, trade_id)
+    if trade is None:
+        raise KeyError(f"Trade '{trade_id}' was not found.")
+    return _serialize_trades(db, [trade])[0]
+
+
+def create_trade(db: Session, payload: TradeInput) -> dict:
+    values = payload.model_dump(exclude={"concept_ids", "evidence_links"})
+    concept_ids = payload.concept_ids
+    evidence_links = payload.evidence_links
+    _active_reference_check(db, values.get("playbook_id"), concept_ids)
+
+    sequence = (db.scalar(select(func.max(Trade.sequence))) or 0) + 1
+    now = datetime.now(UTC).isoformat()
+    values["status"] = values.get("status") or "TAKEN"
+    values["fees"] = values.get("fees") or "0"
+    trade = Trade(
+        id=str(uuid4()),
+        sequence=sequence,
+        **values,
+        created_at=now,
+        updated_at=now,
+    )
+    try:
+        db.add(trade)
+        db.flush()
+        db.add_all([
+            TradeConceptPresence(trade_id=trade.id, concept_id=concept_id, present=True)
+            for concept_id in concept_ids
+        ])
+        db.add_all([
+            EvidenceLink(trade_id=trade.id, evidence_type=evidence_type, url=url)
+            for evidence_type, url in evidence_links.items()
+        ])
+        db.commit()
+    except Exception:
+        db.rollback()
+        raise
+    return read_trade(db, trade.id)
+
+
+def update_trade(db: Session, trade_id: str, payload: TradeInput) -> dict:
+    trade = db.get(Trade, trade_id)
+    if trade is None:
+        raise KeyError(f"Trade '{trade_id}' was not found.")
+
+    values = payload.model_dump(
+        exclude={"concept_ids", "evidence_links"}, exclude_unset=True
+    )
+    existing_concept_ids = set(db.scalars(
+        select(TradeConceptPresence.concept_id).where(
+            TradeConceptPresence.trade_id == trade_id,
+            TradeConceptPresence.present.is_(True),
+        )
+    ).all())
+
+    if "playbook_id" in values:
+        _active_reference_check(
+            db,
+            values["playbook_id"],
+            [],
+            retained_playbook_id=trade.playbook_id,
+        )
+    if "concept_ids" in payload.model_fields_set:
+        _active_reference_check(
+            db,
+            trade.playbook_id,
+            payload.concept_ids,
+            retained_playbook_id=trade.playbook_id,
+            retained_concept_ids=existing_concept_ids,
+        )
+
+    try:
+        for field, value in values.items():
+            setattr(trade, field, value)
+        if "concept_ids" in payload.model_fields_set:
+            db.execute(delete(TradeConceptPresence).where(
+                TradeConceptPresence.trade_id == trade_id
+            ))
+            db.add_all([
+                TradeConceptPresence(trade_id=trade_id, concept_id=concept_id, present=True)
+                for concept_id in payload.concept_ids
+            ])
+        if "evidence_links" in payload.model_fields_set:
+            db.execute(delete(EvidenceLink).where(EvidenceLink.trade_id == trade_id))
+            db.add_all([
+                EvidenceLink(trade_id=trade_id, evidence_type=evidence_type, url=url)
+                for evidence_type, url in payload.evidence_links.items()
+            ])
+        trade.updated_at = datetime.now(UTC).isoformat()
+        db.commit()
+    except Exception:
+        db.rollback()
+        raise
+    return read_trade(db, trade_id)

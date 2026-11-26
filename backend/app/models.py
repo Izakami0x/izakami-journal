@@ -98,18 +98,18 @@ class Trade(Base):
 
     id: Mapped[str] = mapped_column(String, primary_key=True)
     sequence: Mapped[int] = mapped_column(Integer, nullable=False, unique=True)
-    trade_date: Mapped[str] = mapped_column(String(10), nullable=False)
+    trade_date: Mapped[str | None] = mapped_column(String(10))
     entry_time: Mapped[str | None] = mapped_column(String(5))
-    symbol: Mapped[str] = mapped_column(Text, nullable=False)
-    direction: Mapped[str] = mapped_column(String(8), nullable=False)
-    playbook_id: Mapped[str] = mapped_column(
-        String, ForeignKey("playbook.id", ondelete="RESTRICT"), nullable=False
+    symbol: Mapped[str | None] = mapped_column(Text)
+    direction: Mapped[str | None] = mapped_column(String(8))
+    playbook_id: Mapped[str | None] = mapped_column(
+        String, ForeignKey("playbook.id", ondelete="RESTRICT"), nullable=True
     )
-    phase: Mapped[str] = mapped_column(String(16), nullable=False)
+    phase: Mapped[str | None] = mapped_column(String(16))
     status: Mapped[str] = mapped_column(String(8), nullable=False, default="TAKEN")
-    entry_price: Mapped[str] = mapped_column(Text, nullable=False)
-    initial_stop: Mapped[str] = mapped_column(Text, nullable=False)
-    exit_price: Mapped[str] = mapped_column(Text, nullable=False)
+    entry_price: Mapped[str | None] = mapped_column(Text)
+    initial_stop: Mapped[str | None] = mapped_column(Text)
+    exit_price: Mapped[str | None] = mapped_column(Text)
     size: Mapped[str | None] = mapped_column(Text)
     fees: Mapped[str] = mapped_column(Text, nullable=False, default="0")
     mae_price: Mapped[str | None] = mapped_column(Text)
