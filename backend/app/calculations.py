@@ -1464,6 +1464,7 @@ def calculate_dashboard_entity_breakdowns(
         direction_groups[item.direction].append(item)
         for concept_id in item.concept_ids:
             concept_present[concept_id].append(item)
+        weekday_groups[date.fromisoformat(item.trade_date).weekday()].append(item)
         if item.time_of_day_eligible:
             hour = int(item.entry_time[:2])
             session = sessions[0]
@@ -1473,7 +1474,6 @@ def calculate_dashboard_entity_breakdowns(
                 session = candidate
             session_groups[session.id].append(item)
             hour_groups[hour].append(item)
-            weekday_groups[date.fromisoformat(item.trade_date).weekday()].append(item)
 
     total_trade_count = len(trades)
     total_wins = sum(item.net_pl > 0 for item in trades)
