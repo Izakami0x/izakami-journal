@@ -1230,3 +1230,18 @@ Added parameterized cases to `backend/tests/test_trades_api.py` for each of the 
 
 **Status: AUTHORED; NOT YET RUN.** The owner must run backend Ruff, the focused Trade API module, and the full backend test suite. The broader checklist item for every exclusion rule remains open pending review/coverage of other exclusion conditions, including unresolved persisted Playbook reference behavior. GitHub Actions remains paused and was not triggered.
 
+
+
+## 2026-11-27 — Owner-reported backend verification after seven-field exclusion regression
+
+**Evidence type:** Owner-reported local verification on the owner's Windows environment; not GitHub Actions CI.
+
+| Check | Command | Owner-reported result |
+|---|---|---|
+| Backend lint | `python -m ruff check backend` | **PASS** |
+| Trade API regression module | `python -m pytest backend/tests/test_trades_api.py -v` | **PASS** |
+| Full backend test suite | `python -m pytest backend/tests -v` | **PASS; 1 skipped** |
+
+The owner supplied the skip detail: `SKIPPED [1] backend\\tests\\test_database_paths.py:72: POSIX permission semantics only`. This is an expected platform-specific skip on Windows, not a test failure. The Trade API run includes the seven parameterized missing-core-field cases and the complete-field control case.
+
+The owner did not supply full command transcripts, exact pass counts, Python/Ruff/pytest versions, working-tree state, or the exact tested HEAD SHA; none are inferred. This closes the reported owner-run execution gate for the seven-field regression. It does not establish CI or cross-platform behavior. The broader exclusion checklist remains open for review of the defensive unresolved-Playbook diagnostic branch. GitHub Actions remains paused and was not triggered. Phase 06 remains open pending final exit audit; Phase 07 has not started.
