@@ -551,3 +551,18 @@ This is targeted control-boundary coverage, not a complete WCAG non-text contras
 The first run on the contrast/tabpanel changes failed because the new test used a Node URL that Vitest transformed to a non-file URL. Two follow-up attempts exposed a TypeScript declaration issue and then duplicate text queries caused by the now-mounted hidden tabpanel. The next run exposed the same duplicate-query assumption in two Playwright smoke checks. These were corrected by reading the stylesheet from the Vitest package working directory and scoping Concept assertions to the active tabpanel, with the asynchronous catalog load awaited before querying it. The final run above verifies the corrected implementation and smoke tests together.
 
 This run verifies the branch head at the stated commit. It does not constitute a full WCAG audit, screen-reader sign-off, native Arch desktop test, or packaged Windows launcher test. Phase 05 remains open.
+
+
+## 2026-11-26 — Sidebar focus and utility-text contrast regression
+
+**Tested commit:** `02157fd7ffdb0d01c2d477365cbcc8bda5c2b5af` on `sakai-rihito`.  
+**GitHub Actions run:** [45734611951](https://github.com/Izakami0x/izakami-journal/actions/runs/45734611951) — **success**, all four jobs completed successfully.
+
+- Ubuntu backend: Ruff passed; pytest **38 passed**.
+- Arch Linux userspace-container backend: Ruff passed; pytest **38 passed**. This is not native Arch desktop verification.
+- Windows Server backend: Ruff passed; pytest **37 passed, 1 skipped** (the existing POSIX-only permission test); Windows application-data ACL check passed.
+- Frontend: ESLint, TypeScript, Vitest (**17 passed across 3 files**), Vite production build, Playwright (**4 passed**), and npm audit (**0 vulnerabilities**) passed.
+
+The added Vitest assertions calculate focus-ring contrast against light/dark content surfaces and the sidebar's normal, hover, and active backgrounds. They also verify the shared sidebar-muted token and the theme-aware foundation-panel footer text selectors. The change corrected a light-theme focus ring that fell below 3:1 on the dark sidebar, and small utility text that fell below 4.5:1 in the light theme.
+
+This is targeted code-based contrast coverage. It is not a full WCAG audit, a manual rendered-state review across desktop/narrow widths, a screen-reader test, native Arch desktop verification, or a packaged Windows launcher test. Phase 05 remains open.

@@ -1126,7 +1126,7 @@ CI run [45601611778](https://github.com/Izakami0x/izakami-journal/actions/runs/4
 - Added theme-aware muted/subtle/error/code tokens, a distinct focus-ring token, and higher-contrast accent values for both themes.
 - Removed the archived-row opacity reduction so archived names and actions do not lose contrast; the explicit archived label remains.
 - Added a Vitest regression that checks normal text at 4.5:1 and focus/accent indicators at 3:1 against the actual light and dark theme backgrounds.
-- **Validation status:** pending CI. No passing test result is claimed yet.
+- **Validation:** CI run [45613119020](https://github.com/Izakami0x/izakami-journal/actions/runs/45613119020) passed all four jobs, including the theme-token contrast regression.
 
 This is targeted token-level contrast coverage, not a full WCAG or screen-reader audit. Phase 05 remains open.
 
@@ -1137,7 +1137,7 @@ This is targeted token-level contrast coverage, not a full WCAG or screen-reader
 - Expanded the contrast regression to assert that keyboard focus rules for buttons/links, Settings fields, and catalog fields actually reference the focus-ring token.
 - Kept both Concept and Playbook tabpanels mounted with stable IDs; the inactive panel uses the native `hidden` attribute so each tab's `aria-controls` target exists without exposing inactive content.
 - Added a Vitest assertion that both tabpanels exist and the inactive panel is hidden.
-- **Validation status:** pending CI; no passing result is claimed.
+- **Validation:** CI run [45613119020](https://github.com/Izakami0x/izakami-journal/actions/runs/45613119020) passed all four jobs, including the focus-selector and tabpanel relationship regression assertions.
 
 This is targeted semantic and focus-state coverage, not full screen-reader or visual sign-off. Phase 05 remains open.
 
@@ -1149,7 +1149,7 @@ This is targeted semantic and focus-state coverage, not full screen-reader or vi
 - Applied it to Settings/catalog fields and the visible boundaries of relevant secondary, utility, and concept-selection controls; decorative separators retain the lighter `--line` token.
 - Replaced a hardcoded Settings hover accent with the current theme accent.
 - Extended Vitest coverage to check the token's non-text contrast threshold and its use by Settings/catalog fields.
-- **Validation status:** pending CI; no pass is claimed.
+- **Validation:** CI run [45613119020](https://github.com/Izakami0x/izakami-journal/actions/runs/45613119020) passed all four jobs, including the control-boundary contrast assertions.
 
 This is targeted non-text contrast coverage, not a complete audit of all component boundaries or rendered states.
 
@@ -1175,6 +1175,6 @@ This run verifies the branch head at the stated commit. It does not constitute a
 - Found the light focus ring below 3:1 on the dark sidebar and its hover/active backgrounds; changed it to the existing darker light-theme accent, which is intended to maintain at least 3:1 across those states and the light content surfaces.
 - Replaced low-contrast sidebar navigation-code and secondary-footer text with a shared sidebar text token; moved foundation-panel footer text to the theme-aware muted token.
 - Expanded the Vitest regression to calculate focus contrast against light/dark content, sidebar, hover, and active backgrounds, and to verify sidebar/footer token wiring.
-- **Validation status:** GitHub Actions pending. No pass is claimed yet.
+- **Validation:** CI run [45734611951](https://github.com/Izakami0x/izakami-journal/actions/runs/45734611951) passed all four jobs at commit `02157fd7ffdb0d01c2d477365cbcc8bda5c2b5af`: Ubuntu pytest 38 passed; Windows Server pytest 37 passed/1 skipped plus ACL check; Arch userspace-container pytest 38 passed; frontend 17 Vitest/4 Playwright passed with lint, type-check, build, and npm audit (0 vulnerabilities).
 
 This remains targeted contrast/focus coverage. It does not complete a full WCAG audit, screen-reader test, rendered visual review, or Phase 05 exit criteria.

@@ -165,21 +165,21 @@ This is the first catalog UI implementation slice, not final UI sign-off. Remain
 
 A targeted code-based review identified insufficient light-theme contrast in subtle labels, muted text, metadata codes, and the former gold focus accent. The implementation now uses theme-aware contrast tokens for muted/subtle text, error text, metadata codes, accent states, and focus indicators. Keyboard-focused buttons/links and focused form controls use the dedicated focus-ring token. Archived catalog rows retain normal text opacity and communicate archive state through their explicit label.
 
-The regression test asserts at least 4.5:1 for normal-text tokens and 3:1 for focus/accent indicators against the light surface/canvas and dark surface backgrounds. CI validation is pending. This is not a complete audit of every UI color, every component boundary, all rendered states, assistive technology, or screen-reader behavior. Final review across desktop/narrow widths and both themes remains required.
+The regression test asserts at least 4.5:1 for normal-text tokens and 3:1 for focus/accent indicators against the light surface/canvas and dark surface backgrounds. CI validation passed in run [45613119020](https://github.com/Izakami0x/izakami-journal/actions/runs/45613119020). This is not a complete audit of every UI color, every component boundary, all rendered states, assistive technology, or screen-reader behavior. Final review across desktop/narrow widths and both themes remains required.
 
 
 ## 14. Tab-panel association and focus-selector refinement — 2026-11-25
 
 Both Concept and Playbook tabpanels now remain mounted with stable IDs so each tab's `aria-controls` reference resolves to an element. The inactive panel uses the native `hidden` attribute and an explicit CSS hidden rule. The catalog form controls now use the same theme-aware focus-ring token as keyboard-focused buttons and links. Regression coverage checks both panel targets, the inactive hidden state, and focus-token usage by the relevant interactive selectors.
 
-CI validation is pending. This corrects the DOM relationship and stylesheet wiring but does not replace keyboard testing across all controls, manual desktop/narrow visual review, or a screen-reader audit.
+CI validation passed in run [45613119020](https://github.com/Izakami0x/izakami-journal/actions/runs/45613119020). This corrects the DOM relationship and stylesheet wiring but does not replace keyboard testing across all controls, manual desktop/narrow visual review, or a screen-reader audit.
 
 
 ## 15. Interactive control-boundary contrast — 2026-11-25
 
 A separate `--control-border` token now provides at least 3:1 contrast against the light and dark control surfaces. It is used for Settings/catalog form controls and relevant secondary/utility controls and Concept-selection boundaries. Decorative separators and card outlines continue to use the lighter `--line` token to preserve hierarchy. The regression suite checks the token contrast and confirms Settings/catalog field selectors use it.
 
-CI validation is pending. This is not a full audit of every border or non-text element; final rendered-state review remains required.
+CI validation passed in run [45613119020](https://github.com/Izakami0x/izakami-journal/actions/runs/45613119020). This is not a full audit of every border or non-text element; final rendered-state review remains required.
 
 
 ## 2026-11-25 — CI verification and test-harness corrections
@@ -203,4 +203,4 @@ The follow-up code review found that the prior focus-ring test checked only cont
 
 The review also corrected small sidebar navigation-code and secondary-footer text that did not reach 4.5:1, and changed the foundation-panel footer to the theme-aware muted text token. The regression suite now calculates these contrast pairs and verifies the CSS selectors use the intended tokens.
 
-CI validation is pending. This targeted correction does not constitute full rendered-state review, complete keyboard testing of every control, screen-reader testing, or final accessibility sign-off.
+CI run [45734611951](https://github.com/Izakami0x/izakami-journal/actions/runs/45734611951) passed all four jobs, including the expanded contrast regression. This targeted correction does not constitute full rendered-state review, complete keyboard testing of every control, screen-reader testing, or final accessibility sign-off.

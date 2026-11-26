@@ -5,12 +5,12 @@ All notable user-visible changes will be recorded here. Documentation-only basel
 ## Unreleased
 
 ### Frontend
-- Extended theme contrast coverage to sidebar focus states, corrected the light-theme focus ring for dark navigation surfaces, and raised contrast for sidebar utility and foundation-footer text (CI pending).
+- Extended theme contrast coverage to sidebar focus states, corrected the light-theme focus ring for dark navigation surfaces, and raised contrast for sidebar utility and foundation-footer text (CI passed in run [45734611951](https://github.com/Izakami0x/izakami-journal/actions/runs/45734611951)).
 - Corrected Vitest and Playwright assertions to scope Concept queries to the active tabpanel; final GitHub Actions run 45613119020 passed all four jobs (17 Vitest, 4 Playwright, 0 npm audit vulnerabilities).
-- Improved interactive control-boundary contrast with a separate light/dark `--control-border` token and automated threshold checks (CI pending).
+- Improved interactive control-boundary contrast with a separate light/dark `--control-border` token and automated threshold checks (CI passed in run [45613119020](https://github.com/Izakami0x/izakami-journal/actions/runs/45613119020)).
 - Kept both catalog tabpanel targets mounted and hid the inactive panel natively so each tab's `aria-controls` relationship remains valid.
-- Applied the dedicated focus-ring token to catalog form controls and added selector/tabpanel regression assertions (CI pending).
-- Improved light/dark theme text, accent, and keyboard-focus contrast; removed archived-row opacity reduction and added contrast-threshold regression coverage (CI pending).
+- Applied the dedicated focus-ring token to catalog form controls and added selector/tabpanel regression assertions (CI passed in run [45613119020](https://github.com/Izakami0x/izakami-journal/actions/runs/45613119020)).
+- Improved light/dark theme text, accent, and keyboard-focus contrast; removed archived-row opacity reduction and added contrast-threshold regression coverage (CI passed in run [45613119020](https://github.com/Izakami0x/izakami-journal/actions/runs/45613119020)).
 - Added arrow-key, Home, and End keyboard navigation with roving focus for the Concept and Playbook library tabs; CI passed (16 Vitest, 4 Playwright).
 - Added the initial Concept and Playbook management workspace with separate libraries, search, create/edit forms, reorder controls, archive/restore actions, and archived indicators.
 - Added accessible entity-specific action labels and responsive catalog layouts; the owner has run the workspace locally and confirmed basic functionality. Formal visual/accessibility sign-off remains pending.
