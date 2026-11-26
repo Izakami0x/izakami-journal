@@ -173,3 +173,8 @@ Added pure Decimal domain functions in `backend/app/calculations.py`:
 - Added literal regressions for V-EX-01, V-EX-02, and V-EX-03 plus missing/zero/negative excursion boundaries and empty target populations.
 
 The new functions remain pure domain logic. They are not yet wired into Trade API serialization, aggregate analytics, or Dashboard presentation. The new tests are authored but have **not** been run by the owner; no Ruff or pytest pass is claimed for this commit. GitHub Actions remains paused and was not triggered. Continue only on `phase-07`; do not modify other branches, merge, rebase, force-push, or rewrite history.
+
+
+## Phase 07 excursion and target-test verification — 2026-11-27
+
+The owner reports backend Ruff, focused calculation tests, and the full backend suite passed on Windows 10 at exact `phase-07` HEAD `e0d366fc9a2223649f73b6b9b0f3108956cbce10`. One expected skip remains at `backend/tests/test_database_paths.py:72` because it checks POSIX-only permission semantics. This is local owner-reported evidence, not CI; GitHub Actions remains paused. Excursion/capture and MFE-based target-test domain functions are verified, but API integration, Playbook adherence/D-033, aggregates, and Dashboard analytics remain outstanding. This supersedes earlier README statements that the excursion/target tests were awaiting owner execution.
