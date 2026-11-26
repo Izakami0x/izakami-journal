@@ -13,7 +13,15 @@ describe("application shell", () => {
     expect(screen.getByText("NO JOURNAL DATA HAS BEEN CREATED")).toBeTruthy();
   });
 
-  it("changes the active area and moves focus to its heading", () => {
+  it("changes the active area and moves focus to its heading", async () => {
+    vi.stubGlobal("fetch", vi.fn(async (input: RequestInfo | URL) => ({
+      ok: true, status: 200,
+      json: async () => String(input) === "/api/trades"
+        ? []
+        : String(input) === "/api/trade-options"
+          ? { concepts: [], playbooks: [] }
+          : { mistake_tags: ["None"] },
+    }) as Response));
     render(<App />);
     const journalNavigation = screen.getByRole("button", { name: /Journal/ });
     fireEvent.click(journalNavigation);
