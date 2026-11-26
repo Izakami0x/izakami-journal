@@ -82,3 +82,8 @@ For every diagnostic:
 ### Verification status update — 2026-11-27
 
 The owner reports that backend Ruff, the Trade API regression module, and the full backend test suite passed after the MAE/MFE implementation. The owner also previously reported the frontend regression, lint, typecheck, full suite, and build passed. This closes the reported execution gate, but does not automatically complete every checklist item: the individual exclusion-rule positive/negative coverage review remains open, and Phase 07 consumption tests remain intentionally deferred. Full transcripts, counts, runtime versions, and tested HEAD SHA were not supplied. Local owner-reported results are not CI.
+
+### Seven required core-field regression — 2026-11-27
+
+A parameterized API test has been added for each of the seven required core fields. Each case begins with an otherwise complete valid Trade, omits exactly one field, and asserts that the saved record returns only the corresponding `missing_required_*` exclusion. A complete-core-field control case asserts that no missing-required-field exclusion is present. The tests are authored but not yet rerun by the owner. Keep the broad checklist item “Every exclusion rule has positive and negative tests” open until the remaining exclusion rules, including unresolved Playbook reference behavior, are individually reviewed and covered.
+
