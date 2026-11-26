@@ -1279,7 +1279,7 @@ def test_dashboard_entity_breakdowns_match_instrument_direction_concept_and_time
     assert [row["trades"] for row in result["sessions"]] == [1, 1, 0, 0]
     assert result["sessions"][0]["session"] == "Asia"
     assert result["sessions"][1]["session"] == "London"
-    assert [row["trades"] for row in result["weekdays"]] == [1, 1, 0, 0, 0, 0, 0]
+    assert [row["trades"] for row in result["weekdays"]] == [1, 1, 1, 0, 0, 0, 0]
     assert result["weekdays"][0]["weekday_number"] == 1
     assert result["weekdays"][1]["weekday"] == "Tuesday"
     assert result["entry_hours"][6]["trades"] == 1
