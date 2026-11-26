@@ -1389,3 +1389,16 @@ Added pure Decimal domain functions for direction-aware MAE/MFE in R, winner cap
 - `python -m pytest backend/tests -v`
 
 The expected POSIX-only permission skip on Windows remains documented separately; confirm actual output and tested HEAD before recording results.
+
+
+## Phase 07 excursion and target-test owner verification — 2026-11-27
+
+The owner reports that all requested checks passed locally on Windows 10 PowerShell at exact branch HEAD `e0d366fc9a2223649f73b6b9b0f3108956cbce10`:
+
+- `python -m ruff check backend` — PASS.
+- `python -m pytest backend/tests/test_calculations.py -v` — PASS.
+- `python -m pytest backend/tests -v` — PASS, with one expected skip.
+
+Expected skip: `backend/tests/test_database_paths.py:72` — POSIX permission semantics only. This is not a failure and is expected on Windows. Exact pass counts and Python/Ruff/pytest versions were not supplied. This is owner-reported local verification, not GitHub Actions CI. GitHub Actions remains paused and was not triggered.
+
+The pure Decimal excursion, capture, and MFE-frequency target-test domain functions and their regression tests are now owner-verified. They are not yet integrated into Trade API serialization, aggregate analytics, or Dashboard presentation. Playbook adherence/D-033 and ordered aggregate metrics remain outstanding. Continue only on `phase-07`; do not modify other branches, merge, rebase, force-push, or rewrite branch history.
