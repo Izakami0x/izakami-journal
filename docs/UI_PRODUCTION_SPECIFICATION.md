@@ -1,6 +1,6 @@
 # UI Production Specification — Izakami Journal
 
-**Status:** Initial Concept/Playbook UI implemented; owner-confirmed functional smoke check; formal visual/accessibility sign-off pending.  
+**Status:** Concept/Playbook UI implemented; initial Trade Journal editor/list authored and connected to the API; frontend test execution and formal visual/accessibility sign-off pending.  
 **Approved:** 2026-11-25  
 **Reference:** `design/WebUI/` (Edge Ledger prototype)  
 **Related:** `UI_DRAFT_AUDIT.md`, `PRODUCT_SPECIFICATION.md`, `WORKBOOK_MAPPING.md`, `VALIDATION_RULES.md`, `DATABASE_SCHEMA.md`
@@ -51,20 +51,22 @@ Collapsible sections are a presentation behavior only. Collapsing a section must
 
 ## 4. Journal
 
+**Initial implementation status:** `frontend/src/TradePage.tsx` now provides an API-backed Trade list/editor. It currently stacks the editor above the record list; the approved desktop split-view refinement and final responsive/keyboard review remain outstanding. The editor loads Trade records, active Trade options, and configured mistake tags from the local API; it creates drafts and patches existing records. It does not calculate eligibility, P/L, R, adherence, or warnings.
+
 Preserve the split view: trade/setup list on the left and selected-record editor on the right at suitable desktop widths. Narrow layouts may stack the list and editor with clear navigation back to the list.
 
 Group the editor into:
 - Trade identity and classification: date, local entry time, symbol, direction, playbook, phase, status.
 - Prices and sizing: entry, initial stop, exit, size, fees/slippage, MAE, MFE.
 - Live risk/result summary: display backend-calculated values and current validation state. This is a view of authoritative backend results, not an independent frontend calculator.
-- Playbook checklist: dynamically render every selected concept and presence control; handle archived historical references according to D-026.
+- Concept presence: offer active Concepts independently of the Playbook's selected Concept relationship, allowing valid extra tags. Retain an already-persisted archived Concept by stable ID with an archived indicator; permit explicit removal but never new archived selection. The initial UI implements this presence-tag model; the richer Playbook checklist/derived adherence feedback remains dependent on Phase 07.
 - Notes and mistake tag.
 - Evidence links: Weekly/Daily, 4H/1H, M15, Entry, Exit.
 
 Evidence arrangement: Summary/notes and timeframe evidence remain clear; M15 appears above Entry and Exit. Entry and Exit are side by side on desktop in whole-page evidence mode and stack on narrow screens. Evidence fields are links only. Do not persist pasted/dropped image data or add image-attachment storage without separate owner approval.
 
 ### Validation feedback
-- Validate at field and record level with clear explanations.
+- Validate at field and record level with clear explanations. The initial UI currently surfaces backend request errors at record level; full workbook-derived field diagnostics remain pending the Phase 06 eligibility evaluator.
 - Distinguish invalid/excluded records, warning-but-counted records, and analysis-specific omissions.
 - Explain the affected metric scope; do not silently discard data.
 - Preserve entered values when validation fails.
