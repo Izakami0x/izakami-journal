@@ -473,7 +473,7 @@ The pure and API regressions for V-PB-01 through V-PB-07 are owner-verified loca
 The owner reports backend Ruff, focused calculation tests, focused Trade API tests, and the full backend suite passed on Windows 10 at exact `phase-07` HEAD `82f2c1f70efa884fa379e528b96142686c39b9f2`. This locally verifies the authored REQUIRED/ANY_OF/TAG/VETO, extra-concept, mistake-tag, threshold, no-required-rule, archive-boundary, and restore regression cases for V-PB-01 through V-PB-07. The full suite had one expected skip at `backend/tests/test_database_paths.py:72` (POSIX permission semantics only). Exact pass counts and runtime versions were not supplied. This is local evidence, not CI; GitHub Actions remains paused.
 
 
-## 9. Ordered equity, drawdown, and streak vector
+## 14. Ordered equity, drawdown, and streak vector
 
 ### V-AG-01 — Filtered equity and streak sequence
 
