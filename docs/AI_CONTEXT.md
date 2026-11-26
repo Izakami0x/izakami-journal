@@ -826,3 +826,18 @@ The catalog-reference API slice adds:
 - The resolver accepts archived entities only because it is a historical-reference resolver. Future Trade creation must use the active-only selection policy and reject archived references at the write boundary.
 
 This is reference API groundwork only. There are still no Trade create/read/update endpoints, Trade UI, workbook input validation, calculations, or persisted Trade records. The resolver does not itself prove that a submitted reference belongs to an existing Trade; the Trade read layer must call it with references loaded from the stored Trade and presence rows. Verification evidence must be added to `TEST_RESULTS.md` before treating this slice as complete.
+
+
+## 60. Repository-managed manual test scripts — 2026-11-26
+
+Owner instruction: every repeatable manual-test area must have its test procedure represented by a runnable test script committed to this repository. Do not rely on chat-only command snippets as the sole durable test artifact.
+
+- Store manual test scripts under `scripts/manual/`.
+- Windows 10 is the primary target; use Windows PowerShell-compatible `.ps1` scripts for owner-run manual/API smoke tests unless a different format is justified by the test environment.
+- Each script must explain its purpose through its name/output, identify prerequisites and target endpoint/environment, assert expected behavior (not merely that a command executed), print per-test PASS/FAIL results, summarize totals, and exit non-zero on failure.
+- State clearly whether the script is read-only or mutates persistent data. Mutating tests must use isolated/test data where possible and define cleanup/restoration; never leave baseline journal data changed without explicit owner approval.
+- Keep manual scripts separate from automated CI tests unless a later owner-approved change integrates them. Do not imply that a manual script ran because it was created.
+- Add/maintain a script as each new repeatable manual test is introduced. Update the relevant documentation and record actual execution evidence, environment, commit, expected/actual results, and limitations in `docs/TEST_RESULTS.md`.
+- When guiding the owner through manual testing, prefer running the repository script over pasting multi-line commands into an interactive PowerShell prompt. Give exact run instructions and review the observed output before recording a pass.
+
+Initial script: `scripts/manual/test_trade_reference_api.ps1`. It currently covers the resolver happy path and validation cases; its first execution by the owner is still pending. This standing rule applies to future manual test areas, not only the Trade reference API.
