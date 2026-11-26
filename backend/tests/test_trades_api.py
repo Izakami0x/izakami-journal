@@ -1068,3 +1068,105 @@ def test_dashboard_date_comparisons_keep_missing_phase_in_date_population(client
     assert comparisons["playbooks"][0]["trades"] == 1
     assert [row["trades"] for row in comparisons["phases"]] == [0, 0]
     assert comparisons["statuses"][0]["trades"] == 1
+
+
+def test_dashboard_per_entity_breakdowns_apply_combined_filters_and_time_eligibility(client):
+    first = client.post(
+        "/api/trades",
+        json=complete_trade_payload(
+            trade_date="2026-11-23",
+            entry_time="06:59",
+            symbol="EURUSD",
+            direction="LONG",
+            entry_price="100",
+            initial_stop="95",
+            exit_price="110",
+            phase="BACKTEST",
+            status="TAKEN",
+            concept_ids=["C01"],
+        ),
+    )
+    excluded_by_filters = client.post(
+        "/api/trades",
+        json=complete_trade_payload(
+            trade_date="2026-11-24",
+            entry_time="07:00",
+            symbol="XAUUSD",
+            direction="SHORT",
+            entry_price="100",
+            initial_stop="105",
+            exit_price="110",
+            phase="FORWARD_TEST",
+            status="MISSED",
+            concept_ids=["C02"],
+        ),
+    )
+    missing_time = client.post(
+        "/api/trades",
+        json=complete_trade_payload(
+            trade_date="2026-11-25",
+            entry_time=None,
+            symbol="EURUSD",
+            direction="LONG",
+            entry_price="100",
+            initial_stop="95",
+            exit_price="100",
+            phase="BACKTEST",
+            status="TAKEN",
+            concept_ids=[],
+        ),
+    )
+    assert all(
+        response.status_code == 201
+        for response in (first, excluded_by_filters, missing_time)
+    )
+    assert missing_time.json()["statistical_eligibility"] == {
+        "all_statistics": True,
+        "time_of_day": False,
+    }
+
+    response = client.get(
+        "/api/dashboard/aggregates",
+        params={
+            "from_date": "2026-11-23",
+            "to_date": "2026-11-25",
+            "phase": "BACKTEST",
+            "status": "TAKEN",
+        },
+    )
+    assert response.status_code == 200, response.text
+    result = response.json()
+    assert result["eligible_trade_count"] == 2
+    breakdowns = result["metrics"]["per_entity_breakdowns"]
+
+    eurusd = next(row for row in breakdowns["instruments"] if row["symbol"] == "EURUSD")
+    xauusd = next(row for row in breakdowns["instruments"] if row["symbol"] == "XAUUSD")
+    assert eurusd["trades"] == 2
+    assert eurusd["net_pl"] == "400"
+    assert xauusd["trades"] == 0
+    assert xauusd["net_pl"] is None
+
+    assert breakdowns["directions"][0]["direction"] == "LONG"
+    assert breakdowns["directions"][0]["trades"] == 2
+    assert breakdowns["directions"][1]["direction"] == "SHORT"
+    assert breakdowns["directions"][1]["trades"] == 0
+
+    structure = next(
+        row for row in breakdowns["concepts"] if row["concept_id"] == "C01"
+    )
+    assert structure["present"]["trades"] == 1
+    assert structure["present"]["average_r"] == "2"
+    assert structure["not_present"]["trades"] == 1
+    assert structure["not_present"]["average_r"] == "0"
+    assert structure["average_r_difference"] == "2"
+
+    assert breakdowns["sessions"][0]["session"] == "Asia"
+    assert breakdowns["sessions"][0]["trades"] == 1
+    assert breakdowns["sessions"][1]["session"] == "London"
+    assert breakdowns["sessions"][1]["trades"] == 0
+    assert breakdowns["weekdays"][0]["weekday"] == "Monday"
+    assert breakdowns["weekdays"][0]["trades"] == 1
+    assert breakdowns["weekdays"][1]["weekday"] == "Tuesday"
+    assert breakdowns["weekdays"][1]["trades"] == 0
+    assert breakdowns["entry_hours"][6]["trades"] == 1
+    assert breakdowns["entry_hours"][7]["trades"] == 0
