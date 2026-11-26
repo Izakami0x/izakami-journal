@@ -201,3 +201,8 @@ D-033 is implemented by comparing Trade `created_at` to selected Concept `archiv
 ## Phase 07 adherence and D-033 verification — 2026-11-27
 
 Owner-reported Windows 10 verification passed backend Ruff, focused calculation tests, focused Trade API tests, and the full backend suite at exact `phase-07` HEAD `82f2c1f70efa884fa379e528b96142686c39b9f2`. One expected skip remains for POSIX permission semantics at `backend/tests/test_database_paths.py:72`. The pure adherence evaluator, per-Trade API response, and D-033 archive-interval/restore behavior are locally verified. This is not CI; GitHub Actions remains paused. Ordered aggregates and remaining Phase 07 performance calculations are not implied to be complete.
+
+
+## 16. Ordered equity, drawdown, and streak implementation
+
+The pure calculation domain now exposes `calculate_equity_curve`. It consumes net P/L values and full-filter inclusion flags in persisted Trade Log sequence order. Starting from Settings starting balance, included rows add net P/L; excluded rows do not. Peak equity is the running maximum of starting balance and current equity. Monetary drawdown is equity minus peak; drawdown percentage is drawdown divided by peak, with no intermediate rounding. Signed streak is positive for consecutive wins, negative for consecutive losses, and zero for break-even; excluded rows carry the previous streak. Literal vectors V-AG-01 and V-AG-02 specify expected outputs. Owner-run verification is pending; this function is not yet wired to an API aggregate or Dashboard.
