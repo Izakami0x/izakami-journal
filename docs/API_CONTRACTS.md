@@ -143,3 +143,16 @@ This resolver is for historical display/reference integrity, not authorization t
 ## Acceptance traceability
 
 See [Trade Reference Acceptance Matrix](TRADE_REFERENCE_ACCEPTANCE_MATRIX.md) for the boundary between the implemented selection/resolution endpoints and the pending Trade create/read/update workflows. In particular, the resolver is not a write authorization mechanism; future Trade writes must validate active references independently. The matrix also records the workbook-defined distinction between Playbook rule relationships and extra Concept tags, plus the owner-approved D-033 rule: an archived Concept retained by an active Playbook is excluded from the adherence denominator for new Trades until restored or explicitly removed from the Playbook. Historical calculations continue to follow D-026. Runtime calculation implementation and regression coverage remain assigned to Phase 07.
+
+
+## Trade draft persistence contract — approved, implementation in progress (D-034)
+
+- Missing trade date, symbol, direction, Playbook, entry price, initial stop, exit price, or Phase may be stored as NULL in an incomplete draft. Do not substitute fake values.
+- A record missing any of the seven workbook-required-for-statistics core fields (date, symbol, direction, Playbook, entry, initial stop, exit) is excluded from statistics. Eligibility must be derived independently of database nullability.
+- Missing Phase is warning-only and does not independently exclude an otherwise complete record.
+- Blank Status defaults to TAKEN; blank Fees/Slippage defaults to decimal 0.
+- D-020 remains binding: dates are date-only and later than 2000-01-01; decimal values are JSON strings parsed losslessly as Decimal; fees are non-negative; entry time is separate local wall-clock time.
+- Non-empty invalid enum values, malformed values, unknown IDs, and archived IDs supplied for a new/changed Trade are rejected. NULL is permitted for an incomplete draft; it is not a bypass for invalid non-NULL references.
+- Historical reads resolve exact persisted IDs, including archived references, and preserve extra Concept-presence tags outside Playbook selections.
+
+The database migration and model now permit incomplete draft persistence. Trade HTTP endpoints, validation/eligibility evaluation, and UI are not yet implemented; this is the approved contract, not a claim of API completion.
