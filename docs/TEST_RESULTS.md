@@ -840,3 +840,19 @@ All four jobs (frontend, backend, backend-windows, and backend-arch-container) c
 **Separate environment warning:** Python emitted an editable-install `.pth` warning for an unrelated `izakami_trade_manager` source path under `E:\Downloads\izakami_trade_manager_full_mvp\izakami_trade_manager\src` that does not exist. Despite that warning, the benchmark completed and printed all four datasets. This warning is not evidence of a Journal benchmark failure; the stale editable installation was not changed or investigated as part of this run.
 
 **Disposition:** Benchmark execution is recorded as completed, with diagnostic results only. No application code or benchmark logic was changed, no CI was run, and no performance threshold or optimization requirement is inferred. Retain this as the Windows 10 baseline; profile a realistic owner workflow or repeat the benchmark before making a performance change.
+
+
+## 2026-11-26 — Owner-run Trade-reference regression tests (Windows 10)
+
+**Environment:** Native Windows 10 (`win32`), Python 3.15.2, pytest 8.3.5.  
+**Command:** `python -m pytest backend/tests/test_trade_references.py -v`  
+**Tested checkout:** Owner's local `sakai-rihito` checkout; exact local `git rev-parse HEAD` was not included in the supplied output. Do not attribute this run to an exact commit until that SHA is confirmed.
+
+| Test | Result |
+|---|---|
+| Active options exclude archived Concepts and Playbooks | PASS |
+| Historical resolution retains IDs/current labels through rename, reorder, archive, and restore | PASS |
+| Unknown Playbook/Concept IDs are rejected (2 parameter cases) | PASS |
+| Duplicate Concept IDs are rejected | PASS |
+
+**Observed result:** pytest collected 5 tests; **5 passed in 2.12s**. This is owner-run local automated test evidence, not CI. It supplements the separately recorded 6/6 API-script and 10/10 isolated archive-lifecycle manual results. It does not verify the full backend suite, lint, frontend, browser workflows, or hosted runners.
