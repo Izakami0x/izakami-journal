@@ -246,7 +246,7 @@ test("Concept and Playbook catalog workflows are operable using the keyboard alo
   const playbookName = page.getByRole("textbox", { name: "Playbook name" });
   await expect(playbookName).toBeFocused();
 
-  const archivedReference = page.getByRole("checkbox", { name: /CHoCH on m15 at\\/near HTF PD array/ });
+  const archivedReference = page.getByRole("checkbox", { name: /CHoCH on m15/ });
   await tabTo(page, archivedReference);
   await page.keyboard.press("Space");
   await expect(archivedReference).toBeChecked();
