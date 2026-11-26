@@ -118,3 +118,8 @@ The first owner-run diagnostic regression run found one test-fixture mismatch (1
 
 
 The owner-run backend Ruff check for the diagnostic slice identified two style issues in `backend/app/trades.py`: import formatting and one overlong diagnostic message line. Both were corrected without changing behavior. The corrected Ruff rerun and diagnostic API rerun are pending; see `docs/TEST_RESULTS.md`.
+
+
+## Phase 06 diagnostic verification update — 2026-11-27
+
+The owner reports that the corrected backend diagnostic checks passed (Trade API regression module and backend Ruff) and that all requested frontend diagnostic checks passed (focused TradePage/App tests, lint, typecheck, full test suite, and production build). These are owner-reported local results, not GitHub Actions CI; exact transcripts, environment versions, and tested HEAD SHA were not supplied. The exact source-workbook MAE/MFE inconsistency comparison remains unverified and unimplemented. Phase 06 remains open pending that source audit and final exit reconciliation.
