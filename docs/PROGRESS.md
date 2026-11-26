@@ -1635,3 +1635,20 @@ Recorded as approved decision D-033 in `docs/DECISIONS.md` and updated the Trade
 - The only failure was `loads the journal from the Trade API and shows an empty state`. Its `toHaveBeenCalledWith("/api/trades")` assertion expected one mock argument, but `requestJson` calls `fetch(url, init)`, with the optional `init` value recorded as a second argument of `undefined`.
 - Corrected the test to assert endpoint presence from the recorded request URLs, independent of the optional RequestInit argument. No application code or runtime behavior changed.
 - The focused test rerun is **PENDING**. No frontend lint, type-check, full-suite, build, or manual UI acceptance result is inferred. GitHub Actions remains paused and was not triggered.
+
+
+## 2026-11-27 — Owner-run Trade Journal frontend verification passed
+
+**Environment/evidence:** Owner-supplied local Windows PowerShell output from `C:\\Users\\Izakami\\dev\\izakami-journal\\frontend`; Vitest 5.1.1. This is local automated evidence, not GitHub Actions CI. The supplied output did not include Node version, branch/working-tree state, or exact tested HEAD SHA; none are inferred.
+
+| Check | Command | Result |
+|---|---|---|
+| Focused Trade Journal and App regressions | `npm test -- TradePage.test.tsx App.test.tsx` | **PASS — 2 files, 9 tests** (App 4/4; TradePage 5/5) |
+| Frontend lint | `npm run lint` | **PASS — ESLint exited successfully** |
+| TypeScript type-check | `npm run typecheck` | **PASS — tsc -b --pretty exited successfully** |
+| Full frontend unit suite | `npm test` | **PASS — 4 files, 28 tests** (App 4; SettingsPage 4; TradePage 5; PlaybooksPage 15) |
+| Production build | `npm run build` | **PASS — Vite transformed 32 modules and built successfully** |
+
+The focused test result supersedes the earlier 8/9 failed attempt. The previous failure was limited to an exact mock-call argument assertion; after the test-only correction, all focused tests passed. No application code was changed to address that test mismatch.
+
+**Gate outcome:** Automated frontend verification for the initial Trade Journal UI is closed. Manual desktop/narrow-width, light/dark-theme, keyboard, and screen-reader-appropriate review remain outstanding. Statistical eligibility, workbook field diagnostics, calculation engine, and Dashboard analytics are not implemented by this UI slice. GitHub Actions remains paused and was not triggered.
