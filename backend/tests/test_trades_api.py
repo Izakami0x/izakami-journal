@@ -220,3 +220,95 @@ def test_blank_status_and_fees_normalize_to_workbook_defaults(client):
     assert response.status_code == 201, response.text
     assert response.json()["status"] == "TAKEN"
     assert response.json()["fees"] == "0"
+
+
+def test_trade_diagnostics_distinguish_exclusions_warnings_and_analysis_omissions(client):
+    response = client.post("/api/trades", json={})
+    assert response.status_code == 201, response.text
+    diagnostics = response.json()["diagnostics"]
+
+    assert {item["field"] for item in diagnostics["exclusions"]} == {
+        "trade_date", "symbol", "direction", "playbook_id",
+        "entry_price", "initial_stop", "exit_price",
+    }
+    assert diagnostics["has_exclusions"] is True
+    assert [item["code"] for item in diagnostics["warnings"]] == [
+        "missing_phase", "insufficient_evidence_links",
+    ]
+    assert diagnostics["analysis_omissions"][0]["scope"] == "time_of_day"
+    assert all(item["severity"] == "exclusion" for item in diagnostics["exclusions"])
+
+
+def test_trade_diagnostics_apply_directional_stop_and_currency_size_rules(client):
+    long_wrong = client.post("/api/trades", json=complete_trade_payload(
+        initial_stop="1.11",
+    )).json()
+    assert "initial_stop_wrong_side" in {
+        item["code"] for item in long_wrong["diagnostics"]["exclusions"]
+    }
+
+    short_wrong = client.post("/api/trades", json=complete_trade_payload(
+        direction="SHORT", initial_stop="1.09",
+    )).json()
+    assert "initial_stop_wrong_side" in {
+        item["code"] for item in short_wrong["diagnostics"]["exclusions"]
+    }
+
+    settings = client.get("/api/settings").json()
+    settings["profile"]["pnl_mode"] = "CURRENCY"
+    assert client.put("/api/settings", json=settings).status_code == 200
+    missing_size = client.post("/api/trades", json=complete_trade_payload(
+        size=None,
+    )).json()
+    assert "currency_size_required" in {
+        item["code"] for item in missing_size["diagnostics"]["exclusions"]
+    }
+
+
+def test_trade_diagnostics_warn_without_excluding_for_quality_conditions(client):
+    trade = client.post("/api/trades", json=complete_trade_payload(
+        entry_time=None,
+        phase=None,
+        symbol="UNCONFIGURED",
+        evidence_links={"EXIT": "https://example.com/exit"},
+    )).json()
+    diagnostics = trade["diagnostics"]
+    assert diagnostics["exclusions"] == []
+    warning_codes = {item["code"] for item in diagnostics["warnings"]}
+    assert warning_codes == {"missing_phase", "insufficient_evidence_links"}
+    assert [item["code"] for item in diagnostics["analysis_omissions"]] == [
+        "missing_entry_time",
+    ]
+
+    settings = client.get("/api/settings").json()
+    settings["profile"]["pnl_mode"] = "CURRENCY"
+    assert client.put("/api/settings", json=settings).status_code == 200
+    currency_trade = client.post("/api/trades", json=complete_trade_payload(
+        symbol="UNCONFIGURED",
+        evidence_links={
+            "WEEKLY_DAILY": "https://example.com/w",
+            "H4_H1": "https://example.com/h",
+            "M15": "https://example.com/m",
+            "ENTRY": "https://example.com/e",
+            "EXIT": "https://example.com/x",
+        },
+    )).json()
+    assert currency_trade["diagnostics"]["exclusions"] == []
+    assert "unconfigured_currency_symbol" in {
+        item["code"] for item in currency_trade["diagnostics"]["warnings"]
+    }
+    assert "insufficient_evidence_links" not in {
+        item["code"] for item in currency_trade["diagnostics"]["warnings"]
+    }
+
+
+def test_trade_diagnostics_warn_when_playbook_has_no_required_rules(client):
+    created = client.post("/api/playbooks", json={"name": "No required rules"})
+    assert created.status_code == 201, created.text
+    playbook_id = created.json()["id"]
+    trade = client.post("/api/trades", json=complete_trade_payload(
+        playbook_id=playbook_id,
+    )).json()
+    assert "playbook_has_no_required_rules" in {
+        item["code"] for item in trade["diagnostics"]["warnings"]
+    }
