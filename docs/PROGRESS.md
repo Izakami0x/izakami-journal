@@ -1492,3 +1492,12 @@ Recorded as approved decision D-033 in `docs/DECISIONS.md` and updated the Trade
 - Owner-run backend regression exposed an order-sensitive assertion: the endpoint returns selected Concept IDs ordered by ID, not by PATCH request order.
 - The API contract does not promise request-order preservation. Updated the test to compare the selected-ID membership as a set after PATCH and after a fresh GET.
 - No production code changed. Corrected test remains unverified pending the owner's rerun; see `docs/TEST_RESULTS.md`.
+
+
+## 2026-11-26 — Owner-run unbounded Concept-selection regressions
+
+- Verified on the owner's native Windows 10 machine, branch `sakai-rihito`, exact commit `a8db0c4d5dd06d42be867b42dfce0b01ce9511de`; owner confirmed `git status --short` was empty.
+- Backend: `python -m pytest backend/tests/test_catalog_management.py -k "new_concept_is_selectable_in_an_existing_playbook" -v` — **1 passed, 17 deselected**.
+- Frontend (run from `frontend`): `npm run test -- src/PlaybooksPage.test.tsx -t "offers Concepts beyond the workbook baseline in the Playbook selector"` — **1 passed, 13 intentionally skipped**.
+- The backend assertion was corrected to check selected Concept membership rather than assuming the API preserves PATCH request order; the corrected test passed. The frontend test passed after running npm from its package directory.
+- These are focused local automated results, not CI. No production code changed and GitHub Actions was not triggered. Phase 05 remains open because the broader end-to-end unbounded collection requirement, including downstream surfaces, is not fully verified.
