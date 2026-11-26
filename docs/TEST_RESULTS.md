@@ -1104,3 +1104,22 @@ The single failure was `loads the journal from the Trade API and shows an empty 
 **Correction:** changed the test to assert that `/api/trades` and `/api/trade-options` appear among requested URLs, without depending on the optional RequestInit argument. No application code changed. The corrected focused test rerun is **PENDING**.
 
 **Evidence boundary:** this is a failed first attempt followed by a test-only correction; it is not a passing frontend gate. Frontend lint, type-check, full unit suite, production build, browser E2E, and manual responsive/theme/keyboard review remain pending. GitHub Actions remains paused and was not triggered.
+
+
+## 2026-11-27 — Owner-run Trade Journal frontend verification passed
+
+**Environment:** Owner-supplied Windows PowerShell output from `C:\\Users\\Izakami\\dev\\izakami-journal\\frontend`; Vitest 5.1.1. Node version, exact branch/working-tree state, and tested HEAD SHA were not included and are not inferred. **Evidence type:** local automated verification, not GitHub Actions CI.
+
+| Check | Command | Result |
+|---|---|---|
+| Focused Trade Journal and App tests | `npm test -- TradePage.test.tsx App.test.tsx` | **PASS — 2 files passed, 9 tests passed** (App 4; TradePage 5) |
+| Frontend lint | `npm run lint` | **PASS — ESLint exited successfully** |
+| TypeScript type-check | `npm run typecheck` | **PASS — tsc -b --pretty exited successfully** |
+| Full frontend unit suite | `npm test` | **PASS — 4 files passed, 28 tests passed** (App 4; SettingsPage 4; TradePage 5; PlaybooksPage 15) |
+| Production build | `npm run build` | **PASS — Vite transformed 32 modules and completed the build successfully** |
+
+This successful run supersedes the earlier focused attempt that reported 8 passed / 1 failed. The sole earlier failure was the test's one-argument fetch-mock assertion; after correcting it to check requested endpoint URLs, the focused rerun passed 9/9. No application runtime code was changed for that correction.
+
+**Gate outcome:** The focused UI test, frontend lint, type-check, full frontend test suite, and production build gates are closed for the current Trade Journal UI slice under the owner-approved local-first policy.
+
+**Remaining evidence gaps:** manual desktop/narrow-width layout review, light/dark-theme review, keyboard walkthrough, and screen-reader-appropriate review remain pending. This frontend run does not verify backend full-suite coverage, complete workbook statistical eligibility, production calculations, Dashboard analytics, backup/import/export, or packaged release behavior. GitHub Actions remains paused and was not triggered.
