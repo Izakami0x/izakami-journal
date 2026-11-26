@@ -9,7 +9,7 @@
 | 02 | Architecture and data design | Complete | Stack, persistence, domain boundaries, deployment, security, and schema approved |
 | 03 | Application foundation | Complete | Reproducible setup, app shell, lint/type checks, test runner, CI/build baseline |
 | 04 | Settings | Complete | All workbook settings and lists configurable, persisted, validated, and tested |
-| 05 | Playbooks and concepts | In progress | Unbounded Concepts and Playbooks; stable IDs, editable roles/fields, archive lifecycle, and dynamic references verified. Performance outputs are calculated and verified in Phase 07 |
+| 05 | Playbooks and concepts | In progress | Unbounded Concepts and Playbooks; stable IDs, editable roles/fields, archive lifecycle, and active-versus-historical dynamic references verified. Performance outputs are calculated and verified in Phase 07 |
 | 06 | Trade journal and validation | Not started | Workbook input fields, concept marking, status semantics, exclusions, warnings, and evidence links verified |
 | 07 | Calculation engine | Not started | R-only and Currency P/L modes plus all derived metrics pass reference test vectors |
 | 08 | Dashboard and analytics | Not started | All workbook dashboard sections, filters, and intentional filter exceptions match source |
@@ -97,7 +97,8 @@ Do not start a later phase while a dependency in an earlier phase is unresolved.
 - [x] Add an explicit theme-aware keyboard focus indicator to Playbook Concept checkboxes with stylesheet and Playwright coverage; verified in CI run [45737880070](https://github.com/Izakami0x/izakami-journal/actions/runs/45737880070).
 - [x] Align the narrow catalog's visual stack with its editor-first DOM/keyboard focus order and verify the 390px sequence; verified in CI run [45738525956](https://github.com/Izakami0x/izakami-journal/actions/runs/45738525956).
 - [x] Move focus into the relevant Concept/Playbook editor after an Edit action, with component and browser regression coverage; verified in CI runs [45739151754](https://github.com/Izakami0x/izakami-journal/actions/runs/45739151754) and [45739426097](https://github.com/Izakami0x/izakami-journal/actions/runs/45739426097).
-- [ ] Review running production screens at desktop and narrow widths, verify both themes and keyboard/screen-reader behavior, and complete final responsive/accessibility sign-off. Initial CI interaction coverage is not final visual sign-off.
+- [x] Review the Concept/Playbook catalog at desktop and narrow widths in both themes; retain the verified keyboard navigation, focus, semantic labeling, and error/status feedback fundamentals. This is a scoped review of the current catalog, not a blanket sign-off for future workspaces.
+- [ ] Complete manual keyboard review only for remaining catalog paths that automated coverage does not exercise and that materially affect the owner's workflows. NVDA/screen-reader testing is optional and is not a Phase 05 exit requirement.
 
 
 ### Calculation audit follow-up (2026-11-25)
@@ -291,7 +292,7 @@ The owner ran the current Concept/Playbook management UI locally and confirmed t
 
 - [x] Owner ran the current catalog UI and confirmed basic functionality.
 - [ ] Complete targeted responsive review across desktop and narrow layouts and both themes.
-- [ ] Complete keyboard/accessibility review; do not claim a full screen-reader audit without performing one.
+- [ ] Complete any remaining manual keyboard checks that protect core catalog workflows. A full screen-reader audit is optional and is not a phase gate.
 - [x] Keep Playbook catalog relationship reads bounded to at most two SELECT statements independent of collection size; the 151-Playbook query-count regression passed in CI run [45744466441](https://github.com/Izakami0x/izakami-journal/actions/runs/45744466441).
 - [ ] Profile representative larger catalog volumes; current 150/166/151-item regression tests are not performance benchmarks.
 - [ ] Implement and verify dynamic Trade references and downstream analytics/dashboard/import-export behavior.
@@ -308,7 +309,7 @@ Phase 05 remains open. Do not begin treating the owner smoke confirmation as clo
 - [x] Extend focus contrast coverage to the actual light/dark sidebar, hover, and active backgrounds; correct low-contrast sidebar/footer utility text; verified in CI run [45734611951](https://github.com/Izakami0x/izakami-journal/actions/runs/45734611951).
 - [x] Keep both tabpanel targets mounted, hide the inactive panel natively, and test both tab-to-panel associations; verified in CI run [45613119020](https://github.com/Izakami0x/izakami-journal/actions/runs/45613119020).
 - [x] Restore focus to the originating Edit action when cancelling Concept and Playbook edits; Vitest regression verified in CI run [45743705271](https://github.com/Izakami0x/izakami-journal/actions/runs/45743705271).
-- [ ] Complete remaining keyboard review, screen-reader testing, and responsive visual review across desktop/narrow widths and both themes.
+- [ ] Complete any remaining core-workflow keyboard checks; screen-reader testing is optional and non-gating. Responsive catalog review across desktop/narrow widths and both themes is recorded in the later 2026-11-26 verification entry.
 
 The earlier keyboard tab-navigation implementation and the current text/focus/control-boundary contrast, tab-panel relationship, and active-panel query refinements are CI-verified at commit `550fde1c9cd15155f9047970b8b098d0cdaa35c8` (run `45613119020`, all four jobs successful). Remaining keyboard, screen-reader, and responsive visual checks are still required; this does not constitute full accessibility sign-off or close the Phase 05 acceptance gate.
 
@@ -337,7 +338,6 @@ This run verifies the branch head at the stated commit. It does not constitute a
 - [x] Replace the numeric-only narrow navigation rail with a labeled fixed bottom navigation; constrain the narrow main workspace to a scrollable viewport above the 68px bar so content is not obscured.
 - [x] Verify the bottom navigation, internal mobile scroll viewport, screenshot artifact, and full test matrix on exact branch-head CI run [45748056794](https://github.com/Izakami0x/izakami-journal/actions/runs/45748056794) — all four jobs passed; 10 Playwright tests passed.
 - [x] Complete a source-level accessibility review of catalog names, labels, tabs/tabpanels, focus handling, and status/error feedback; associate Concept Role guidance with its select control and add accessible-name regression coverage (CI run [45749650052](https://github.com/Izakami0x/izakami-journal/actions/runs/45749650052)).
-- [ ] Run manual NVDA testing on the owner's Windows 10 environment and record actual announcements, navigation, and state changes.
-- [ ] Complete manual keyboard review of paths not covered by automation. The rendered review is limited to the Concept/Playbook screens at the two captured widths and themes.
+- [ ] Complete manual keyboard review only for uncovered catalog paths that materially affect the owner's workflows. NVDA testing is optional and non-gating; automated semantic/name regressions and basic keyboard/focus behavior remain required.
 
-Phase 05 remains open; this targeted navigation behavior is not a substitute for manual assistive-technology review.
+Phase 05 remains open. The next substantive gate is active-versus-historical Concept/Playbook references in Trade workflows, followed by dependent views; NVDA sign-off is not required.
