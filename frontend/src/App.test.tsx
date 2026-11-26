@@ -23,6 +23,13 @@ describe("application shell", () => {
     expect(screen.getByText("NO JOURNAL DATA HAS BEEN CREATED")).toBeTruthy();
   });
 
+  it("renders the Trade journal when Journal navigation is selected", () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: /Journal/ }));
+    expect(screen.getByRole("heading", { name: "Journal" })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Trade records" })).toBeTruthy();
+  });
+
   it("exposes an accessible theme toggle", () => {
     render(<App />);
     fireEvent.click(screen.getByRole("button", { name: "Switch to dark theme" }));
