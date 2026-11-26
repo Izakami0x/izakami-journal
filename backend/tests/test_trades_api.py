@@ -1050,3 +1050,19 @@ def test_dashboard_date_range_comparisons_ignore_playbook_phase_and_status_filte
     assert comparisons["statuses"][0]["net_pl"] == "200"
     assert comparisons["statuses"][1]["net_pl"] == "0"
     assert all(row["flag"] == "low sample" for row in comparisons["statuses"])
+
+
+def test_dashboard_date_comparisons_keep_missing_phase_in_date_population(client):
+    created = client.post(
+        "/api/trades",
+        json=complete_trade_payload(phase=None, status="TAKEN"),
+    )
+    assert created.status_code == 201, created.text
+    assert created.json()["statistical_eligibility"]["all_statistics"] is True
+
+    response = client.get("/api/dashboard/aggregates")
+    assert response.status_code == 200, response.text
+    comparisons = response.json()["metrics"]["date_range_comparisons"]
+    assert comparisons["playbooks"][0]["trades"] == 1
+    assert [row["trades"] for row in comparisons["phases"]] == [0, 0]
+    assert comparisons["statuses"][0]["trades"] == 1
