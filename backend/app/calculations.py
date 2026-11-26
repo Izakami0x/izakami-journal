@@ -1277,10 +1277,10 @@ def calculate_dashboard_entity_breakdowns(
     """Calculate Dashboard instrument, direction, concept, and time breakdowns.
 
     The caller supplies the already combined date/Playbook/Phase/Status filter
-    population after Phase 06 all-statistics eligibility. Time tables apply the
-    narrower time-of-day eligibility flag; missing entry time does not remove a
-    Trade from the other breakdowns. Session classification uses local entry
-    hour and the configured ascending Settings start hours.
+    population after Phase 06 all-statistics eligibility. Session and entry-
+    hour tables apply the narrower time-of-day eligibility flag; weekday
+    grouping uses the date-only Trade date and does not require entry time.
+    Session classification uses local entry hour and configured start hours.
     """
     for values, label, expected_type in (
         (trades, "Trades", DashboardBreakdownTrade),
