@@ -504,8 +504,8 @@ These are owner-reported local results, not CI. Full transcripts, counts, runtim
 
 - [x] Add parameterized API cases for each of the seven missing required fields, using an otherwise complete Trade payload.
 - [x] Add a complete-core-field control case proving no missing-required-field exclusion is emitted when all seven are present.
-- [ ] Owner-run Ruff and backend Trade API/full-suite rerun for the new cases.
-- [ ] Review remaining exclusion conditions, including unresolved persisted Playbook references, before checking off the broader “every exclusion rule” verification criterion.
+- [x] Owner reports backend Ruff, the focused Trade API module, and the full backend suite passed after the new cases were added. The full suite had one expected Windows skip at `backend/tests/test_database_paths.py:72` for POSIX-only permission semantics. Exact counts, runtime versions, working-tree state, and tested HEAD SHA were not supplied; this is local owner-reported evidence, not CI.
+- [ ] Review the defensive unresolved persisted-Playbook diagnostic branch before checking off the broader “every exclusion rule” verification criterion. Normal API writes reject unknown Playbook IDs, and the Trade foreign key uses `ON DELETE RESTRICT` with SQLite foreign-key enforcement enabled; an orphaned non-null Playbook ID is not reachable through supported application operations.
 
-The tests are authored on `phase-06`; test execution is pending. GitHub Actions remains paused and was not triggered.
+The seven-field regression execution gate is reported passed. The final Phase 06 exclusion-coverage review and exit audit remain open. GitHub Actions remains paused and was not triggered.
 
