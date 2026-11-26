@@ -726,3 +726,9 @@ A responsive-layout review found that the catalog CSS visually placed the librar
 Selecting an Edit action in the Concept or Playbook library now moves keyboard focus to the corresponding name field in the editor. The component uses refs and effects tied to the selected entity ID so focus moves after the editor state renders. Vitest covers both entity types; Playwright verifies the actual browser focus transfer for the baseline Concept and PB01 Playbook.
 
 **Validation:** CI run [45739426097](https://github.com/Izakami0x/izakami-journal/actions/runs/45739426097) passed all four jobs at branch-head commit `67a66d102f09ec7bd6f8cbceba885c260bf3d6a4`. Frontend: 18 Vitest and 7 Playwright tests passed; lint, type-check, production build, and npm audit (0 vulnerabilities) passed. Ubuntu backend pytest: 38 passed; Arch userspace-container pytest: 38 passed; Windows Server pytest: 37 passed, 1 skipped (POSIX-only permission test), with the Windows application-data ACL check passing. This does not replace full keyboard testing of every control or screen-reader sign-off.
+
+## 51. Focus management after primary workspace navigation — 2026-11-26
+
+When a primary navigation button changes the active workspace, move programmatic focus to the newly rendered page-level H1. This provides a clear destination and reading starting point in the client-side application without making the entire page a live region. Do not move focus on initial render or on theme-only changes. Keep the navigation button's `aria-current="page"` state. The page heading uses `tabIndex={-1}` so it can receive programmatic focus without entering the normal Tab sequence.
+
+Regression coverage belongs in both the application-shell Vitest test and the Playwright shell test. This targeted behavior does not replace manual keyboard or screen-reader testing.
