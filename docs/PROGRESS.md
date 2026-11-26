@@ -1271,3 +1271,15 @@ Manual keyboard review of uncovered paths, screen-reader testing, and rendered r
 - Final bottom-navigation verification and screenshots are pending in [CI run 45746989417](https://github.com/Izakami0x/izakami-journal/actions/runs/45746989417) on commit `9302dcc70ec0b1ff09a4028d853e3b961836e201`.
 
 Screen-reader testing and manual keyboard review of uncovered paths remain open. Phase 05 remains open.
+
+
+
+## 2026-11-26 — Final narrow-navigation viewport and screenshot verification
+
+- Visual inspection of the first labeled-bottom-navigation screenshots found that a fixed bar could overlap form fields because the page still scrolled behind it.
+- Updated narrow layout to reserve a 68px bottom-navigation region and make the main workspace its own `calc(100vh - 68px)` scroll viewport. Increased the visible navigation labels to 9px.
+- Expanded screenshot capture from eight to twelve images: four desktop full-page views and eight narrow viewport views (editor and scrolled library) across both catalog tabs and both themes.
+- Corrected the screenshot test to scope the library locator to the active visible tab panel; hidden tab panels remain mounted in the DOM and must not be included in strict locators.
+- **Final validation:** [CI run 45748056794](https://github.com/Izakami0x/izakami-journal/actions/runs/45748056794) passed all four jobs on commit `e8290082dd389e678b0b17a2fe2747158d3dc4a4`: Ubuntu pytest 39 passed; Arch userspace-container pytest 39 passed; Windows Server pytest 38 passed/1 skipped; frontend 19 Vitest and 10 Playwright passed, with lint, type-check, production build, npm audit (0 vulnerabilities), and 12-image artifact upload passing.
+
+The Concept/Playbook catalog visual review at 1440px and 390px in both themes is complete. Manual screen-reader testing and keyboard review of uncovered paths remain open. Phase 05 remains open.

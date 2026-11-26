@@ -705,3 +705,23 @@ This is automated Chromium coverage for the listed workflows, not a complete man
 Manual inspection found the desktop catalog layout and narrow stacked editor/library layout visually consistent at the captured sizes. The numeric-only narrow left navigation was identified as insufficiently self-describing and has since been replaced with a visible-label bottom navigation.
 
 **Follow-up verification:** the bottom-navigation implementation is on commit `9302dcc70ec0b1ff09a4028d853e3b961836e201`; CI run [45746989417](https://github.com/Izakami0x/izakami-journal/actions/runs/45746989417) was in progress when this entry was written. Do not treat the bottom-navigation code or its screenshots as CI-verified until that run completes.
+
+
+
+## 2026-11-26 — Final responsive catalog navigation and screenshot verification
+
+**Implementation branch:** sakai-rihito.  
+**Verified commit:** `e8290082dd389e678b0b17a2fe2747158d3dc4a4`.  
+**GitHub Actions:** [45748056794](https://github.com/Izakami0x/izakami-journal/actions/runs/45748056794) — **success**, all four jobs completed successfully.
+
+- Ubuntu backend: Ruff passed; pytest **39 passed**.
+- Arch Linux userspace-container backend: Ruff passed; pytest **39 passed**. This is not native Arch desktop verification.
+- Windows Server backend: Ruff passed; pytest **38 passed, 1 skipped** (the POSIX-only permission test); Windows application-data ACL check passed.
+- Frontend: ESLint, TypeScript, Vitest (**19 passed across 3 files**), Vite production build, Playwright (**10 passed**), and npm audit (**0 vulnerabilities**) passed.
+- Screenshot artifact: **12 PNGs** — four desktop full-page views at 1440×1000 and eight narrow viewport views at 390×844 (editor/top and scrolled library states), across both catalog tabs and both themes. Artifact ID: `15083907993`; seven-day retention.
+
+The final narrow layout uses a fixed, labeled bottom navigation and a dedicated scrollable main-content viewport above it. This prevents the bottom navigation from covering the editor or library content. The screenshot test asserts the clean 16-Concept baseline and targets the active tab panel only.
+
+An earlier attempt in CI run [45747830818](https://github.com/Izakami0x/izakami-journal/actions/runs/45747830818) failed because the screenshot locator matched both the visible and hidden tab panels. The selector was scoped to the active visible catalog layout; the corrected exact branch-head run above passed.
+
+The screenshot review covers only the Concept/Playbook workspace at the stated viewport sizes and themes. It is not a full application-wide visual audit, native Windows rendering review, or screen-reader sign-off. Phase 05 remains open.

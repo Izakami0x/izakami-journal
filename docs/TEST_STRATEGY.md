@@ -228,9 +228,12 @@ Record each environment, OS version/build, Python/runtime versions, commit SHA, 
 
 ## 18. Rendered catalog review screenshots
 
-- Capture full-page Chromium screenshots for Concept Library and Playbook Library at 1440×1000 and 390×844 in both light and dark themes (eight PNGs total).
+- Capture twelve Chromium PNGs for Concept Library and Playbook Library at 1440×1000 and 390×844 in both light and dark themes.
+- Desktop: full-page screenshot for each library/theme pair (four images).
+- Narrow: viewport screenshot of the editor/top state and a second viewport screenshot after scrolling the main workspace to the library (eight images).
 - Assert the baseline Concept count is 16 and run screenshot capture before E2E scenarios that create test-only catalog records.
 - Upload the PNGs as a seven-day CI artifact, including when the browser test job later fails (use an always-run upload step).
-- Inspect actual rendered screenshots; passing screenshot generation is not itself a visual-quality assertion. Review text clipping, horizontal overflow, control density, responsive stacking, theme contrast, and navigation discoverability.
-- At widths up to 760px, the workspace navigation uses a fixed bottom bar with all five labels visible; desktop retains the persistent left sidebar. Browser coverage checks fixed placement and visible labels.
+- Inspect actual rendered screenshots; passing screenshot generation is not itself a visual-quality assertion. Review text clipping, horizontal overflow, control density, responsive stacking, theme contrast, navigation discoverability, and fixed navigation overlap.
+- At widths up to 760px, use a fixed bottom navigation with all five labels visible. Constrain the main workspace to a scrollable viewport ending above the 68px bar; do not allow content to render behind the bar. Desktop retains the persistent left sidebar.
+- Scope screenshot locators to the active visible tab panel because hidden tab panels remain mounted.
 - Keep screen-reader testing and manual keyboard review separate from screenshot capture.
