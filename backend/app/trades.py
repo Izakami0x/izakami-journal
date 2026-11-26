@@ -797,7 +797,10 @@ def read_dashboard_aggregates(
                 None if adherence is None else adherence["plan_followed"]
             ),
             "veto_count": 0 if adherence is None else adherence["veto_count"],
-            "evidence_count": len(item["evidence_links"]),
+            "evidence_count": sum(
+                key in item["evidence_links"]
+                for key in ("WEEKLY_DAILY", "H4_H1", "M15", "ENTRY")
+            ),
             "phase": item["phase"],
             "mistake_tag": (
                 "None" if item["mistake_tag"] in (None, "", "None")
