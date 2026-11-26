@@ -297,3 +297,18 @@ These checks must remain grounded in the workbook, approved decisions, and the p
 - Reject unknown Playbook IDs, unknown Concept IDs, and duplicate Concept IDs.
 - Keep this resolver separate from Trade creation: future Trade write operations must enforce active-only selection. Do not use the historical resolver as a bypass for archived-entity creation.
 - The resolver currently accepts explicit IDs and does not read a Trade record. Once Trade read APIs exist, they must obtain the stored references from persistence and call the same stable-ID resolution behavior.
+
+
+## 20. Repository-managed manual test scripts
+
+Every repeatable manual-test area must have a runnable, version-controlled script under `scripts/manual/`; chat instructions alone are not the durable test artifact. Prefer Windows PowerShell-compatible `.ps1` scripts for owner-run checks because Windows 10 is the primary target.
+
+Each script should:
+- State prerequisites, target service/URL, and whether it is read-only or mutates persistent data.
+- Assert meaningful expected behavior, including response content where applicable, not only process/HTTP success.
+- Report each case as PASS or FAIL, summarize totals, and return a non-zero process exit code if any assertion fails.
+- Avoid destructive actions against the owner's baseline data. Use isolated test data and explicit cleanup/restoration for any mutating test.
+- Be added or updated as each repeatable manual test area is introduced.
+- Be documented with exact invocation instructions; actual runs must be recorded in `TEST_RESULTS.md` with date, environment, commit SHA, expected and actual outcomes, and limitations.
+
+Manual scripts are not automatically part of CI and their existence is not evidence of execution. A script's cases remain Not Run until the owner or an authorized test runner executes them. Keep automated CI results and owner-run manual results distinct.
