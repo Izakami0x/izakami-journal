@@ -1219,3 +1219,12 @@ This targets the relationship between visual and keyboard focus order. Final res
 - **Validation:** CI run [45739426097](https://github.com/Izakami0x/izakami-journal/actions/runs/45739426097) passed all four jobs at branch-head commit `67a66d102f09ec7bd6f8cbceba885c260bf3d6a4`: Ubuntu pytest 38 passed; Arch userspace-container pytest 38 passed; Windows Server pytest 37 passed/1 skipped plus ACL check; frontend 18 Vitest and 7 Playwright passed, with lint/type-check/build and npm audit (0 vulnerabilities) passing.
 
 This makes the result of an Edit action immediately reachable to keyboard users. Focus restoration after save/cancel and screen-reader testing remain part of the broader review.
+
+## 2026-11-26 — Primary workspace navigation focus management
+
+- Added page-heading focus transfer when the user changes the active primary workspace.
+- The effect only runs when the active area changes; initial render and theme toggles do not steal focus. The active navigation button continues to expose `aria-current="page"`.
+- Added component-level and browser-level regression tests for the new focus behavior.
+- **Validation:** pending GitHub Actions. No test pass or count is claimed until CI completes.
+
+This is targeted single-page navigation focus management, not a screen-reader audit or complete keyboard/accessibility sign-off.
