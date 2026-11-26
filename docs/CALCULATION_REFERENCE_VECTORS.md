@@ -471,3 +471,45 @@ The pure and API regressions for V-PB-01 through V-PB-07 are owner-verified loca
 ## V-PB and D-033 execution verification — 2026-11-27
 
 The owner reports backend Ruff, focused calculation tests, focused Trade API tests, and the full backend suite passed on Windows 10 at exact `phase-07` HEAD `82f2c1f70efa884fa379e528b96142686c39b9f2`. This locally verifies the authored REQUIRED/ANY_OF/TAG/VETO, extra-concept, mistake-tag, threshold, no-required-rule, archive-boundary, and restore regression cases for V-PB-01 through V-PB-07. The full suite had one expected skip at `backend/tests/test_database_paths.py:72` (POSIX permission semantics only). Exact pass counts and runtime versions were not supplied. This is local evidence, not CI; GitHub Actions remains paused.
+
+
+## 9. Ordered equity, drawdown, and streak vector
+
+### V-AG-01 — Filtered equity and streak sequence
+
+Starting balance = 1,000. Supply Trade Log rows in their persisted sequence:
+
+| Row | Net P/L | Included by full Dashboard filter? |
+|---:|---:|---|
+| 1 | +100 | Yes |
+| 2 | -40 | Yes |
+| 3 | +999 | No |
+| 4 | -80 | Yes |
+| 5 | 0 | Yes |
+| 6 | +50 | Yes |
+| 7 | -20 | Yes |
+
+Expected per-row values:
+
+| Row | Equity | Peak equity | Drawdown | Signed streak |
+|---:|---:|---:|---:|---:|
+| 1 | 1,100 | 1,100 | 0 | +1 |
+| 2 | 1,060 | 1,100 | -40 | -1 |
+| 3 | 1,060 | 1,100 | -40 | -1 |
+| 4 | 980 | 1,100 | -120 | -2 |
+| 5 | 980 | 1,100 | -120 | 0 |
+| 6 | 1,030 | 1,100 | -70 | +1 |
+| 7 | 1,010 | 1,100 | -90 | -1 |
+
+The excluded +999 row must not change equity or streak. Its output carries forward the previous equity, peak, drawdown, drawdown percentage, and streak. Drawdown percentage is drawdown / peak equity without intermediate rounding. A break-even included Trade resets the streak to zero. Positive streaks count consecutive wins; negative streaks count consecutive losses.
+
+### V-AG-02 — New peak and recovery
+
+Starting balance = 1,000; included net P/L sequence = +100, -50, +100.
+
+Expected:
+- Equity = 1,100; 1,050; 1,150.
+- Peak equity = 1,100; 1,100; 1,150.
+- Drawdown = 0; -50; 0.
+- Signed streak = +1; -1; +1.
+
