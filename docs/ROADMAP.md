@@ -506,7 +506,18 @@ These are owner-reported local results, not CI. Full transcripts, counts, runtim
 - [x] Add a complete-core-field control case proving no missing-required-field exclusion is emitted when all seven are present.
 - [x] Owner reports backend Ruff, the focused Trade API module, and the full backend suite passed after the new cases were added. The full suite had one expected Windows skip at `backend/tests/test_database_paths.py:72` for POSIX-only permission semantics. Exact counts, runtime versions, working-tree state, and tested HEAD SHA were not supplied; this is local owner-reported evidence, not CI.
 - [x] Review the defensive unresolved persisted-Playbook diagnostic branch. Added a direct classifier regression for both unresolved and resolved references without corrupting SQLite or weakening foreign-key enforcement. The existing API regression continues to prove unknown Playbook IDs are rejected at the write boundary.
-- [ ] Owner-run Ruff, focused Trade API module, and full backend suite after this regression.
+- [x] Owner reports backend Ruff, the focused Trade API module, and the full backend suite passed after this regression; one expected Windows skip is `backend/tests/test_database_paths.py:72` (POSIX permission semantics only). This is local owner-reported evidence, not CI.
 
-The seven-field regression execution gate is reported passed. The defensive Playbook-reference test is authored but not yet run. The final Phase 06 exit audit remains open pending its verification and full requirement reconciliation. GitHub Actions remains paused and was not triggered.
+The seven-field and defensive unresolved/resolved Playbook regression execution gates are reported passed. The broad exclusion-coverage checklist is closed. The final Phase 06 exit audit remains open pending full requirement reconciliation. GitHub Actions remains paused and was not triggered.
 
+
+
+#### Defensive unresolved-Playbook regression verification — 2026-11-27
+
+- [x] Owner reports `python -m ruff check backend` passed after the direct classifier regression.
+- [x] Owner reports `python -m pytest backend/tests/test_trades_api.py -v` passed, including unresolved and resolved Playbook classifier cases.
+- [x] Owner reports `python -m pytest backend/tests -v` passed with one expected Windows skip: `backend/tests/test_database_paths.py:72` (`POSIX permission semantics only`).
+- [x] Close the Phase 06 diagnostic exclusion-coverage checklist; all supported exclusion conditions have positive/negative coverage, including the defensive unresolved-Playbook classifier branch.
+- [ ] Complete the final Phase 06 exit audit against all phase-local requirements. Do not begin Phase 07 until the audit is complete and the owner explicitly authorizes the next phase.
+
+These are owner-reported local results, not CI. Exact pass counts, runtime versions, working-tree state, and tested HEAD SHA were not supplied. GitHub Actions remains paused and was not triggered.
