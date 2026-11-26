@@ -274,3 +274,8 @@ The target-test rows use the workbook's initial values 1R, 1.5R, 2R, 3R, and 4R.
 All metrics use the same full combined Dashboard filter population and Phase 06 all-statistics eligibility as the core aggregate endpoint. Missing entry time is not a general-statistics exclusion. Decimal calculations remain unrounded; API Decimal values are strings or null.
 
 **Status:** implementation and regression tests authored; owner-run Ruff and pytest verification pending. Dashboard presentation remains Phase 08.
+
+
+## 21. Dashboard risk/reward and target-test API — owner verification — 2026-11-27
+
+The pure risk/reward aggregation, recorded MAE/MFE denominators, winner capture, excursion-threshold ratios, and five workbook-default MFE target rows are integrated into `GET /api/dashboard/aggregates`. The owner reports the full backend pytest suite passed on Windows 10 at exact `phase-07` HEAD `8139f8910213358dbb12afb3ae4a9fdb83b2a326`: **159 passed, 1 skipped, 0 failed**. The expected skip is the POSIX-only permission test at `backend/tests/test_database_paths.py:72`. The corrected fixed-point Decimal expectancy representation is covered by the passing suite. This is local owner-run verification, not CI; GitHub Actions remains paused. Ruff was not reported for this checkpoint. See `TEST_RESULTS.md`.
