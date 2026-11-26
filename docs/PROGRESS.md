@@ -1557,3 +1557,13 @@ Recorded as approved decision D-033 in `docs/DECISIONS.md` and updated the Trade
 - The earlier one-time `sakai-rihito` → `main` fast-forward integration remains historical only; it does not authorize any further `main` operation.
 - All subsequent repository writes for Phase 06 must target `phase-06` only. Re-read the README and AI Context before each repository change. Do not merge, rebase, force-push, rewrite history, or modify other branches.
 - No application code or tests changed or ran as part of this branch-policy update. GitHub Actions remains paused and was not triggered.
+
+
+## 2026-11-26 — D-034 incomplete Trade draft persistence approved and schema slice authored
+
+- Owner approved saving incomplete Trade records, matching the workbook's permissive Trade Log input rows, while excluding incomplete rows from statistics until required fields are complete.
+- Recorded D-034: date, symbol, direction, Playbook, entry price, initial stop, and exit price are required for statistical eligibility; missing Phase is warning-only; blank Status normalizes to Taken; blank Fees/Slippage normalizes to zero.
+- Added forward Alembic migration 0004_trade_drafts to relax nullability for the seven core statistical fields plus Phase. Migration 0003_trade_records is unchanged. Downgrade refuses while incomplete drafts exist rather than fabricating values or losing data.
+- Updated SQLAlchemy Trade model annotations/nullability and added a schema regression for inserting a fully incomplete draft and rejecting a non-empty invalid direction.
+- Updated database schema, API contract, Trade acceptance matrix, roadmap, README, and AI Context.
+- Changes are on phase-06 only. No tests or migrations have been executed in this environment; local Windows 10 verification is pending. GitHub Actions remains paused and was not triggered. Trade CRUD APIs, eligibility evaluation, and UI remain unimplemented.
