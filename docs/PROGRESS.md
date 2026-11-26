@@ -1386,3 +1386,20 @@ The matrix records:
 - The archived-Concept/new-Trade adherence-denominator edge case requires explicit owner direction before calculation implementation.
 
 Updated README, API contracts, AI context, roadmap, and test strategy to cross-reference the matrix. This was a documentation-only change: no application code, API behavior, tests, or CI results changed. Phase 05 remains open.
+
+
+## 2026-11-26 — Archived Concept adherence rule for new Trades (D-033)
+
+### Owner decision
+
+The owner approved the recommendation for the case where an active Playbook still references a Concept that has been archived:
+
+- Archived Concepts remain unavailable as presence tags for new Trades.
+- Exclude an archived linked Concept from the adherence denominator for a new Trade using that active Playbook. Do not penalize the user for a Concept that cannot be selected as present.
+- Preserve the Playbook–Concept relationship; archiving does not silently rewrite Playbook configuration. The owner may explicitly remove the relationship by editing the Playbook.
+- If the Concept is restored, it becomes selectable again and participates under the normal current-configuration rules.
+- Historical calculations continue to follow D-026: retained archived Concept relationships continue participating in historical Playbook calculations.
+
+### Documentation and status
+
+Recorded as approved decision D-033 in `docs/DECISIONS.md` and updated the Trade Reference Acceptance Matrix, README, AI_CONTEXT, roadmap, and test strategy. This resolves the product-rule question only. No application code, tests, or CI were changed or run. Phase 07 must implement and regression-test the new-Trade denominator exclusion; Phase 05 remains open and the Trade reference API CI gate remains blocked by the existing GitHub Actions billing issue.
