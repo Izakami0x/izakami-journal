@@ -155,4 +155,55 @@ See [Trade Reference Acceptance Matrix](TRADE_REFERENCE_ACCEPTANCE_MATRIX.md) fo
 - Non-empty invalid enum values, malformed values, unknown IDs, and archived IDs supplied for a new/changed Trade are rejected. NULL is permitted for an incomplete draft; it is not a bypass for invalid non-NULL references.
 - Historical reads resolve exact persisted IDs, including archived references, and preserve extra Concept-presence tags outside Playbook selections.
 
-The database migration and model now permit incomplete draft persistence. Trade HTTP endpoints, validation/eligibility evaluation, and UI are not yet implemented; this is the approved contract, not a claim of API completion.
+The database migration and model permit incomplete draft persistence. The initial Trade CRUD API slice is now implemented as documented below. Statistical calculations and the Trade UI remain pending.
+
+
+## Trade record CRUD API — initial backend slice
+
+The following endpoints persist Trade rows and their independent Concept-presence and evidence-link children. They do not calculate P/L, R, adherence, warnings, or workbook statistics.
+
+### `POST /api/trades`
+
+Creates a Trade or an incomplete draft. The request accepts the workbook input fields:
+
+- `trade_date`, `entry_time`, `symbol`, `direction`, `playbook_id`, `phase`, and `status`.
+- `entry_price`, `initial_stop`, `exit_price`, `size`, `fees`, `mae_price`, and `mfe_price`.
+- `mistake_tag` and `notes`.
+- `concept_ids`: IDs of Concepts marked present on this Trade. This list is independent of the selected Concept relationships on the Playbook; extra tags are valid.
+- `evidence_links`: object keyed by `WEEKLY_DAILY`, `H4_H1`, `M15`, `ENTRY`, or `EXIT`, with HTTP(S) URL string values.
+
+The server assigns an immutable UUID and the next positive journal sequence. A missing/blank Status becomes `TAKEN`; missing/blank Fees becomes decimal string `"0"`. Optional and workbook-incomplete inputs are stored as SQL NULL; no placeholder values are fabricated. A NULL Playbook is permitted for a draft.
+
+### `GET /api/trades` and `GET /api/trades/{trade_id}`
+
+List returns records in ascending stable journal sequence. Detail returns one persisted record; an unknown ID returns HTTP 404.
+
+Responses include the stored Trade fields, `concept_ids`, resolved `concepts` and `playbook` metadata, `evidence_links`, and:
+
+```json
+{
+  "draft": {
+    "is_incomplete": true,
+    "missing_required_fields": ["date", "symbol", "direction", "playbook", "entry_price", "initial_stop", "exit_price"]
+  }
+}
+```
+
+The draft indicator reports only whether the seven D-034 core fields are missing. It is **not** a full workbook statistical-eligibility result. Stop-side validity, Currency P/L size requirements, all formula exclusions, warning diagnostics, and calculations must not be inferred from `draft.is_incomplete`.
+
+Historical reads resolve the IDs actually persisted on the Trade and return current catalog labels plus `is_archived` flags. Archived references remain readable. A missing Playbook on an incomplete draft is returned as `null`.
+
+### `PATCH /api/trades/{trade_id}`
+
+Updates only supplied scalar fields. Omitted fields remain unchanged. If `concept_ids` is supplied, it replaces the complete presence-tag collection; if `evidence_links` is supplied, it replaces the complete evidence-link collection. Explicit empty arrays/objects clear those collections. Unknown Trade IDs return HTTP 404.
+
+For newly assigned or changed references, the write boundary rejects unknown IDs and archived Concepts/Playbooks with HTTP 422. Existing archived references may remain attached to an existing Trade and are allowed when an update leaves those references unchanged. Concept-presence tags are not constrained by the Playbook's selected Concepts.
+
+### Input validation boundary
+
+- Decimal fields must be JSON strings. Values are canonicalized losslessly using the shared Decimal policy; no binary float conversion or display rounding occurs.
+- Entry/stop/exit and size must be non-negative when supplied; Fees must be non-negative; MAE/MFE must be greater than zero when supplied.
+- Date must be date-only ISO `YYYY-MM-DD` and strictly later than 2000-01-01. Entry time is separate local `HH:MM`; no UTC conversion occurs.
+- Direction, Phase, and Status accept only the supported enum values (case-normalized); blank Status becomes `TAKEN`. Blank Phase remains NULL and is warning-only under the workbook.
+- Unknown request fields, malformed evidence URLs, duplicate Concept IDs, invalid enums, and malformed numeric/date/time values are rejected with HTTP 422.
+- This API slice does not implement statistical eligibility evaluation, calculation formulas, or dashboard aggregation. Those remain separately scoped and tested work.
