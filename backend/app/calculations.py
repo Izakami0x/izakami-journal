@@ -445,8 +445,9 @@ def calculate_trade_risk_reward(
     )
     winners_mae_at_least_half_r_pct = (
         None if not winner_mae_denominator
-        else Decimal(sum(value >= Decimal("0.5") for value in winner_mae_denominator))
-        / Decimal(len(winner_mae_denominator))
+        else Decimal(
+            sum(value >= Decimal("0.5") for value in winner_mae_denominator)
+        ) / Decimal(len(winner_mae_denominator))
     )
 
     return TradeRiskRewardMetrics(
