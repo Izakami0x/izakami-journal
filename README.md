@@ -100,3 +100,8 @@ python scripts/benchmarks/benchmark_catalog_reads.py
 ```
 
 It creates and deletes temporary SQLite databases, measures four synthetic catalog sizes, and reports median/p95 read times and SELECT counts. It does not open or modify the configured/live journal database. Use `--repeats 30` for additional measured repetitions. There is no approved latency threshold; review the output rather than treating elapsed time as a pass/fail result. See [Test Strategy](docs/TEST_STRATEGY.md) and [Test Results](docs/TEST_RESULTS.md).
+
+
+## Current verification policy (owner-approved 2026-11-26)
+
+GitHub Actions CI is paused by owner direction. Do not trigger CI, treat a CI-only gate as a blocker, or change workflow files to work around the billing issue unless the owner explicitly revises this policy. Prefer repeatable local automated checks on the owner's primary Windows 10 machine; use documented manual checks where automation is impractical. Keep local automated, owner-run manual, historical CI, and not-run evidence clearly separate. A local pass does not prove hosted-runner behavior or cross-platform compatibility. Never describe local verification as CI. Continue to record the exact environment, command/scenario, result, and tested commit when supplied. The owner may resume CI explicitly later.
