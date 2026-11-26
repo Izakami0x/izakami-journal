@@ -354,3 +354,34 @@ The owner reports that the Windows 10 PowerShell verification passed at exact `p
 Expected skip: `backend/tests/test_database_paths.py:72` — POSIX permission semantics only. This is platform-specific and expected on Windows; it is not a failure. The run verifies the persisted `GET /api/dashboard/aggregates` service/route and its API regressions, including combined filters, statistical eligibility, persisted sequence order, and aggregate outputs. Exact pass counts and Python/Ruff/pytest versions were not supplied. This is owner-reported local verification, not GitHub Actions CI; CI remains paused and was not triggered.
 
 The core persisted aggregate API verification gate is now closed. Phase 07 remains in progress: remaining workbook Dashboard metric families, date-range-only comparison populations, per-entity breakdowns, and related acceptance work remain outstanding; Dashboard rendering remains Phase 08. Continue only on `phase-07`; do not modify other branches, merge, rebase, force-push, or rewrite branch history.
+
+
+
+## Phase 07 Dashboard risk/reward and target-test response extension — authored 2026-11-27
+
+`GET /api/dashboard/aggregates` now adds two properties under `metrics`:
+
+### `risk_reward`
+
+| Field | Type | Meaning |
+|---|---|---|
+| `average_winner_r` | decimal string | Average realized R across all included winning Trades; zero when there are no winners, matching the workbook's IFERROR zero. |
+| `average_loser_r` | decimal string | Average realized R across all included losing Trades; zero when there are no losers. |
+| `realized_reward_risk` | decimal string or null | Average winner R divided by the absolute average loser R; null when the losing average is zero. |
+| `average_mae_winners`, `average_mae_losers` | decimal string or null | Mean recorded MAE R by outcome; only Trades with numeric MAE contribute. |
+| `average_mfe_winners`, `average_mfe_losers` | decimal string or null | Mean recorded MFE R by outcome; only Trades with numeric MFE contribute. |
+| `winner_capture_pct` | decimal string or null | Mean realized-R / MFE-R for winners with both positive values. |
+| `losers_mfe_at_least_1r_pct` | decimal string or null | Losing Trades with MFE R >= 1 divided by losing Trades with recorded MFE R >= 0. |
+| `winners_mae_at_least_half_r_pct` | decimal string or null | Winning Trades with MAE R >= 0.5 divided by winning Trades with recorded MAE R >= 0. |
+| `trades_with_both_excursions` | integer | Included Trades with both MAE and MFE recorded. |
+| `eligible_trade_count` | integer | Size of the fully filtered, all-statistics-eligible population. |
+
+MAE/MFE R is derived from recorded excursion prices using the Trade's initial entry-stop risk distance. Missing values remain unavailable; they are not imputed as zero. The two threshold metrics describe excursion magnitude only and do not establish whether an event happened before exit or stop (D-019).
+
+### `target_tests`
+
+An array of five rows for the workbook's initial target values 1R, 1.5R, 2R, 3R, and 4R. Each row contains `target_r`, `eligible_count` (numeric MFE R >= 0), `reached_count` (MFE R >= target), `reach_probability`, and `estimated_expectancy_r` = `P(reach) × target − (1 − P(reach)) × 1R`. When no included Trade has recorded MFE, counts are zero and probability/expectancy are null.
+
+The target estimate is an optimistic upper-bound guide, not realized-execution expectancy; it assumes target-reaching Trades reached target before stop and all others lost exactly 1R. MFE alone does not establish event ordering. The five target values are current workbook defaults; editable target persistence and UI are not implemented here.
+
+Both additions use the existing full-filter `tl_inc` population and Phase 06 statistical eligibility. Missing entry time does not remove a Trade from these metrics. **Implementation/tests authored; owner-run verification pending.** Dashboard rendering remains Phase 08.
