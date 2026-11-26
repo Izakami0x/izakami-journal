@@ -1272,3 +1272,20 @@ The test does not insert an orphaned foreign key into SQLite, disable constraint
 The owner supplied the skip detail: `SKIPPED [1] backend\\tests\\test_database_paths.py:72: POSIX permission semantics only`. This is expected on the Windows target and is not a test failure. The focused module includes the direct defensive classifier regression for unresolved and resolved Playbook references, in addition to the existing API write-boundary rejection coverage.
 
 The owner did not supply full command transcripts, exact pass counts, Python/Ruff/pytest versions, working-tree state, or the tested HEAD SHA; none are inferred. This closes the owner-reported local execution gate for the defensive Playbook regression and the broad Phase 06 exclusion-coverage checklist. It does not establish GitHub Actions or cross-platform behavior. GitHub Actions remains paused and was not triggered. The full Phase 06 exit audit remains outstanding; Phase 07 has not started.
+
+
+## 2026-11-27 — Phase 06 exit audit evidence and closure
+
+The formal audit in `docs/PHASE_06_EXIT_AUDIT.md` reviewed the Phase 06 roadmap criterion and its evidence. Decision: **PASS — Phase 06 complete.**
+
+Latest owner-reported backend verification after the defensive unresolved/resolved Playbook regression:
+
+| Check | Command | Result |
+|---|---|---|
+| Backend lint | `python -m ruff check backend` | **PASS** |
+| Focused Trade API module | `python -m pytest backend/tests/test_trades_api.py -v` | **PASS** |
+| Full backend suite | `python -m pytest backend/tests -v` | **PASS; 1 expected skip** |
+
+Skip: `backend/tests/test_database_paths.py:72` — `POSIX permission semantics only`. Expected on Windows; not a failure. Exact pass counts, Python/Ruff/pytest versions, working-tree state, and tested local HEAD SHA were not supplied. These are owner-reported local results, not CI. GitHub Actions remains paused and was not triggered.
+
+The audit also relies on previously owner-reported frontend results: focused TradePage/App tests 9/9, full frontend suite 28/28, ESLint, TypeScript type-check, and Vite build passed; owner-confirmed desktop workflow and both themes passed. Phase 07 calculations, Phase 08 analytics, recovery/portability, and release packaging remain outside Phase 06.
