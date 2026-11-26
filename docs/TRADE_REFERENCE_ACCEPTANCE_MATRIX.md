@@ -99,3 +99,12 @@ GitHub Actions CI is paused by owner direction. CI is not a current delivery gat
 ### Phase 05 closure status — 2026-11-26
 
 The Phase 05 catalog/reference-foundation exit audit passed; see `docs/PHASE_05_EXIT_AUDIT.md`. The matrix rows owned by Phase 05 are evidenced under the local-first verification policy. Rows REF-05, REF-06, REF-07, and REF-10 remain Phase 06 Trade workflow requirements; REF-08 and D-033 runtime behavior remain Phase 07 calculation requirements. This matrix does not claim Trade CRUD, Trade UI, or production calculations exist.
+
+
+## 7. Incomplete Trade draft acceptance (D-034)
+
+- Incomplete Trade rows are retained with NULL values rather than fabricated placeholders.
+- Date, symbol, direction, Playbook, entry price, initial stop, and exit price are required for statistical eligibility; missing any one excludes the row from statistics.
+- Missing Phase is warning-only. Blank Status is Taken; blank Fees/Slippage is zero.
+- Draft eligibility is distinct from persistence. No saved row is automatically treated as statistically valid.
+- New/changed writes reject supplied unknown or archived references. NULL Playbook is allowed only for an incomplete draft; extra Concept tags outside Playbook selections remain valid.
