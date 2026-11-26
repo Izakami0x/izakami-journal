@@ -43,8 +43,8 @@ describe("TradePage", () => {
   it("loads the journal from the Trade API and shows an empty state", async () => {
     render(<TradePage />);
     expect(await screen.findByText("No trades recorded yet.")).toBeTruthy();
-    expect(fetchMock).toHaveBeenCalledWith("/api/trades");
-    expect(fetchMock).toHaveBeenCalledWith("/api/trade-options");
+    const requestedUrls = fetchMock.mock.calls.map(([input]) => String(input));
+    expect(requestedUrls).toEqual(expect.arrayContaining(["/api/trades", "/api/trade-options"]));
   });
 
   it("creates and persists an incomplete Trade draft without fabricating required fields", async () => {
