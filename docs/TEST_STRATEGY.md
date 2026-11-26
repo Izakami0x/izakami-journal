@@ -354,3 +354,19 @@ The benchmark measures backend SQLAlchemy read functions and their result materi
 ## Current verification policy (owner-approved 2026-11-26)
 
 GitHub Actions CI is paused by owner direction. Do not trigger CI, treat a CI-only gate as a blocker, or change workflow files to work around the billing issue unless the owner explicitly revises this policy. Prefer repeatable local automated checks on the owner's primary Windows 10 machine; use documented manual checks where automation is impractical. Keep local automated, owner-run manual, historical CI, and not-run evidence clearly separate. A local pass does not prove hosted-runner behavior or cross-platform compatibility. Never describe local verification as CI. Continue to record the exact environment, command/scenario, result, and tested commit when supplied. The owner may resume CI explicitly later.
+
+
+## Phase 06 Trade diagnostic regressions
+
+Add deterministic backend tests for each workbook classification:
+- Missing each of the seven core fields produces an all-statistics exclusion while the draft remains persistable.
+- Long/Short stop-side boundaries, including equality with Entry, are direction-sensitive exclusions.
+- Currency mode requires Size > 0; R-only mode does not.
+- Missing Phase, unconfigured Currency-mode symbol (fallback multiplier 1), no required Playbook rules, and fewer than four Q:T evidence links are warnings only.
+- Missing Entry time is omitted only from time-of-day analysis.
+- EXIT evidence does not count toward the four required evidence slots.
+- Every applicable diagnostic is returned in stable deterministic order in both list and detail responses.
+- PATCH recomputes diagnostics from the resulting persisted record and current Settings/catalog state.
+- The MAE/MFE warning test must wait until the exact source workbook formula is verified; do not write a guessed expectation.
+
+Add frontend regressions for distinct exclusion/warning/analysis-omission presentation, field-level associations, multiple simultaneous diagnostics, retained draft input after failed writes, and refreshed diagnostics after save/edit. Keep these tests separate from Phase 07 metric/calculation tests.
