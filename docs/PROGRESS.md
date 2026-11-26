@@ -2014,3 +2014,8 @@ The pure calculator and API regressions are authored. **Owner-run Ruff and pytes
 ## 2026-11-27 — Dashboard date-range comparison test assertion correction
 
 The owner supplied Windows 10 PowerShell output for `python -m pytest backend/tests/test_trades_api.py -v`: **35 passed, 1 failed**. The only failure was `test_dashboard_aggregates_include_only_eligible_trades_in_journal_order`, whose exact expected `metrics` dictionary did not account for the separately added `metrics.date_range_comparisons` field. The three dedicated date-range comparison API tests passed, including filter independence and missing-Phase semantics. Updated the older assertion to validate the three comparison groups and remove that independent field before comparing the established core metrics. This is a test-only correction; no production calculation or API behavior was changed. The correction has not been owner-run. The supplied transcript did not include the tested HEAD, so no commit is attributed to the failed run. GitHub Actions remains paused and was not triggered. Continue only on `phase-07`.
+
+
+## 2026-11-27 — Backend Ruff import-order correction
+
+The owner supplied a backend Ruff run with one fixable `I001` import-order finding in `backend/app/trades.py`. The import block was reordered on `phase-07`; no runtime behavior changed. The correction is **not yet owner-verified** because no clean post-correction Ruff result has been supplied. The owner must rerun Ruff and the focused calculation, focused Trade API, and full backend pytest commands against the latest exact HEAD before closing the date-range comparison verification gate. GitHub Actions remains paused.
