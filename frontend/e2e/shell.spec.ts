@@ -276,11 +276,10 @@ test("Concept and Playbook catalog workflows are operable using the keyboard alo
   await tabTo(page, moveSecondConceptDown);
   await page.keyboard.press("Enter");
   await expect(page.getByRole("status")).toContainText("Concept order saved.");
-  await expect(page.locator(".catalog-entity-title strong").first(3)).toHaveText([
-    "Bias determined (W/D structure)",
-    "HTF FVG",
-    "HTF Swing",
-  ]);
+  const orderedConcepts = page.locator(".catalog-entity-title strong");
+  await expect(orderedConcepts.nth(0)).toHaveText("Bias determined (W/D structure)");
+  await expect(orderedConcepts.nth(1)).toHaveText("HTF FVG");
+  await expect(orderedConcepts.nth(2)).toHaveText("HTF Swing");
 
   await tabTo(page, conceptTab);
   await page.keyboard.press("ArrowRight");
