@@ -8,7 +8,7 @@ from sqlalchemy.pool import StaticPool
 from backend.app.catalog import ensure_catalog_defaults
 from backend.app.database import get_db
 from backend.app.main import app
-from backend.app.models import Base, Concept, Playbook
+from backend.app.models import Base
 
 
 @pytest.fixture
