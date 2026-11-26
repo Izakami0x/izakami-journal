@@ -126,3 +126,10 @@ The hand-calculable fixtures and expected values are specified in [Calculation R
 ## 12. Approved Decimal, rounding, and date/time policy (D-020)
 
 The owner approved the complete policy in [DECIMAL_DATE_TIME_POLICY.md](DECIMAL_DATE_TIME_POLICY.md) on 2026-11-25. Parse and persist financial values losslessly as Decimal-derived canonical decimal values; never use binary floating point for domain calculations or API numeric inputs. Do not round intermediate calculations. Apply `ROUND_HALF_UP` only to presentation using workbook-equivalent field precision: prices/excursions 2–5 decimals, size 2–4, fees 2, monetary P/L/risk 2, and R 2. Negative fees are invalid; zero is allowed. Currency mode requires size > 0; R-only mode does not. Trade date is date-only ISO and strictly later than 2000-01-01; entry time is a separate local wall-clock value, not UTC-converted. API decimals are JSON strings. See the policy document for boundary tests and remaining display-format audit work.
+
+
+## 8. Phase 07 implementation status — 2026-11-27
+
+The first single-Trade calculation layer is authored in `backend/app/calculations.py`. It implements the formulas in Sections 1–2 using Python `Decimal`, with literal test expectations from V-PL-01 through V-PL-09 in `backend/tests/test_calculations.py`. No intermediate/display rounding is performed.
+
+This is a pure calculation function, not a statistical eligibility evaluator. It does not yet consume the Phase 06 diagnostics response, and it does not implement excursions, target tests, adherence, aggregates, or Dashboard behavior. Tests are authored but have not yet been run; production parity is not established.
