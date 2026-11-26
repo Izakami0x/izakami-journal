@@ -245,3 +245,17 @@ The explanatory language must be more cautious than the current Dashboard wordin
 ## 15. Owner-approved application extension: unbounded Concepts and Playbooks (D-025)
 
 The workbook's fixed ranges describe its original baseline, not the application's capacity. The owner explicitly approved adding concepts and playbooks without a fixed product-level maximum. Preserve C01–C16 and PB01–PB10 as baseline identities where present; new entries use immutable UUIDs. The application must dynamically generate concept contribution rows and playbook performance outputs for all entities, and allow all entities in trade/playbook selectors and filters. Do not treat the workbook's fixed formula ranges, dashboard row count, or slot count as application limits. Use scalable UI presentation (e.g. scrolling/virtualization) as needed without restricting creation. This is an explicit D-003 scope exception recorded in D-025; workbook baseline calculations and role semantics remain authoritative unless separately approved.
+
+
+
+## 16. Phase 07 risk/reward and target-test API implementation mapping — 2026-11-27
+
+The Phase 07 API extension maps the source formulas in Dashboard rows 19–33 into the persisted aggregate response:
+
+- Realized reward/risk and average winner/loser R preserve the outcome-specific average-R formulas.
+- MAE/MFE averages and winner capture use only recorded excursion values. Missing excursion fields are not imputed as zero.
+- The G23/J23 ratios preserve their exact recorded-value denominators and the owner-approved neutral labels from D-019; neither metric claims temporal precedence.
+- The target-test API currently emits the workbook's five initial targets (1R, 1.5R, 2R, 3R, 4R). It preserves the MFE >= 0 eligible denominator, inclusive MFE >= target reach test, and optimistic upper-bound expectancy formula.
+- All of these metrics use the same fully combined `tl_inc` filter population and Phase 06 statistical eligibility as the core aggregates. A missing entry time remains an omission from time-of-day analysis only.
+
+**Implementation status:** API and regression tests authored on `phase-07`; owner-run verification pending. The target values are defaults only in this slice; persistence and UI for editing target values are not yet implemented. Dashboard rendering remains Phase 08.
