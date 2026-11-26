@@ -1,7 +1,7 @@
-"""Pure Decimal calculations for a single closed Trade.
+"""Pure Decimal calculations for Trades and filtered aggregate populations.
 
 This module deliberately has no database, ORM, API, or presentation dependencies.
-It implements source-workbook single-Trade P/L, excursion, capture, and target formulas.
+It implements source-workbook P/L, excursion, adherence, equity, and aggregate formulas.
 """
 from __future__ import annotations
 
