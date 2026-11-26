@@ -13,10 +13,13 @@ from sqlalchemy import delete, func, select
 from sqlalchemy.orm import Session
 
 from .calculations import (
+    DashboardComparisonPlaybook,
+    DashboardComparisonTrade,
     PlaybookConceptRule,
     TradeAggregateInput,
     TradeCalculationInput,
     TradeRiskRewardInput,
+    calculate_dashboard_date_comparisons,
     calculate_execution_behavior,
     calculate_excursions,
     calculate_playbook_adherence,
@@ -738,6 +741,62 @@ def read_dashboard_aggregates(
     selected_trades = db.scalars(statement.order_by(Trade.sequence)).all()
 
     serialized = _serialize_trades(db, selected_trades)
+
+    date_range_statement = select(Trade)
+    if from_date is not None:
+        date_range_statement = date_range_statement.where(
+            Trade.trade_date >= from_date.isoformat()
+        )
+    if to_date is not None:
+        date_range_statement = date_range_statement.where(
+            Trade.trade_date <= to_date.isoformat()
+        )
+    date_range_trades = db.scalars(
+        date_range_statement.order_by(Trade.sequence)
+    ).all()
+    date_range_serialized = _serialize_trades(db, date_range_trades)
+    date_range_comparison_rows = []
+    for item in date_range_serialized:
+        if not item["statistical_eligibility"]["all_statistics"]:
+            continue
+        calculation = item["calculation"]
+        if calculation is None:
+            raise RuntimeError(
+                "An eligible date-range Trade did not produce a calculation."
+            )
+        adherence = item["adherence"]
+        date_range_comparison_rows.append(DashboardComparisonTrade(
+            playbook_id=item["playbook_id"],
+            phase=item["phase"],
+            status=item["status"] or "TAKEN",
+            net_pl=Decimal(calculation["net_pl"]),
+            r_multiple=Decimal(calculation["r_multiple"]),
+            adherence=(
+                None if adherence is None or adherence["rule_adherence"] is None
+                else Decimal(adherence["rule_adherence"])
+            ),
+        ))
+    comparison_playbooks = [
+        DashboardComparisonPlaybook(
+            id=item.id,
+            name=item.name,
+            is_archived=item.is_archived,
+        )
+        for item in db.scalars(
+            select(Playbook).order_by(Playbook.display_order, Playbook.id)
+        ).all()
+    ]
+    settings = db.get(SettingsProfile, "default")
+    date_range_comparisons = calculate_dashboard_date_comparisons(
+        date_range_comparison_rows,
+        comparison_playbooks,
+        min_playbook_sample=(
+            settings.min_trades_playbook if settings is not None else 30
+        ),
+        min_breakdown_sample=(
+            settings.min_trades_breakdown if settings is not None else 10
+        ),
+    )
     aggregate_rows = []
     risk_reward_rows = []
     for item in serialized:
@@ -771,7 +830,6 @@ def read_dashboard_aggregates(
             capture_pct=excursion.capture_pct,
         ))
 
-    settings = db.get(SettingsProfile, "default")
     starting_balance = (
         settings.starting_balance if settings is not None else "10000"
     )
@@ -845,6 +903,12 @@ def read_dashboard_aggregates(
     def decimal_value(value: Decimal | None) -> str | None:
         return None if value is None else format(value, "f")
 
+    def comparison_row(row: dict[str, object]) -> dict[str, object]:
+        return {
+            key: format(value, "f") if isinstance(value, Decimal) else value
+            for key, value in row.items()
+        }
+
     return {
         "filters": {
             "playbook_id": playbook_id,
@@ -903,5 +967,9 @@ def read_dashboard_aggregates(
             },
             "target_tests": target_tests,
             "execution_behavior": execution_behavior,
+            "date_range_comparisons": {
+                key: [comparison_row(row) for row in rows]
+                for key, rows in date_range_comparisons.items()
+            },
         },
     }
