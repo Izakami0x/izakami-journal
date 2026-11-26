@@ -1257,3 +1257,18 @@ The regression directly invokes `_trade_diagnostics` using in-memory SQLAlchemy 
 - Supplying the matching Playbook object removes that exclusion.
 
 The test does not insert an orphaned foreign key into SQLite, disable constraints, or alter production logic. Existing API coverage still verifies unknown Playbook IDs are rejected at create/update boundaries. Run `python -m ruff check backend`, `python -m pytest backend/tests/test_trades_api.py -v`, and `python -m pytest backend/tests -v` on the owner's Windows 10 environment. Record actual results before closing the checklist. GitHub Actions remains paused and was not triggered.
+
+
+## 2026-11-27 — Owner-reported verification after defensive Playbook classifier regression
+
+**Evidence type:** Owner-reported local Windows verification; not GitHub Actions CI.
+
+| Check | Command | Result |
+|---|---|---|
+| Backend lint | `python -m ruff check backend` | **PASS** |
+| Focused Trade API regression | `python -m pytest backend/tests/test_trades_api.py -v` | **PASS** |
+| Full backend suite | `python -m pytest backend/tests -v` | **PASS; 1 expected skip** |
+
+The owner supplied the skip detail: `SKIPPED [1] backend\\tests\\test_database_paths.py:72: POSIX permission semantics only`. This is expected on the Windows target and is not a test failure. The focused module includes the direct defensive classifier regression for unresolved and resolved Playbook references, in addition to the existing API write-boundary rejection coverage.
+
+The owner did not supply full command transcripts, exact pass counts, Python/Ruff/pytest versions, working-tree state, or the tested HEAD SHA; none are inferred. This closes the owner-reported local execution gate for the defensive Playbook regression and the broad Phase 06 exclusion-coverage checklist. It does not establish GitHub Actions or cross-platform behavior. GitHub Actions remains paused and was not triggered. The full Phase 06 exit audit remains outstanding; Phase 07 has not started.
