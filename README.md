@@ -19,7 +19,7 @@ A trading-playbook research and journaling web application derived from the supp
 - [Calculation Reference Vectors](docs/CALCULATION_REFERENCE_VECTORS.md) — hand-derived expected values for future calculation-engine tests; execution against the production engine remains pending.
 - [UI Draft Audit](docs/UI_DRAFT_AUDIT.md) — review of the owner's Edge Ledger prototype, approved visual direction, and required corrections.
 - [UI Production Specification](docs/UI_PRODUCTION_SPECIFICATION.md) — normative production UI layout, interaction, accessibility, and implementation requirements.
-- [API Contracts](docs/API_CONTRACTS.md) — implemented local Settings and Concept/Playbook API behavior and archive semantics.
+- [API Contracts](docs/API_CONTRACTS.md) — implemented local Settings, Concept/Playbook catalog, archive semantics, and Trade-reference API behavior.
 
 ## Development setup
 
