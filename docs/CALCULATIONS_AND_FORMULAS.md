@@ -227,4 +227,4 @@ The result includes:
 
 All financial arithmetic remains Decimal and unrounded. Trade dates must be canonical date-only ISO strings; net P/L and R inputs must be finite Decimal values. Input order is preserved for equity and streak derivation. The function is pure domain logic and is not yet integrated into Trade API aggregation or Dashboard rendering.
 
-**Status:** implementation and reference-vector regression tests authored; owner-run Ruff/pytest verification pending. See `CALCULATION_REFERENCE_VECTORS.md` and `TEST_RESULTS.md`.
+**Status:** implementation and reference-vector regression tests are owner-verified locally on Windows 10 at exact `phase-07` HEAD `bd5bedbf7b19d96d00664a21b599ffcab6643731`; the owner reports all requested tests passed with one expected POSIX-permission skip. Individual command transcripts and pass counts were not supplied. This verifies the pure aggregate calculation layer only; persisted Trade/API integration and Dashboard rendering remain outstanding. See `CALCULATION_REFERENCE_VECTORS.md` and `TEST_RESULTS.md`.
