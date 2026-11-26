@@ -217,8 +217,8 @@ test("capture responsive catalog review screenshots", async ({ page }) => {
     });
 
     if (view.width <= 760) {
-      await page.locator(".catalog-library").scrollIntoViewIfNeeded();
-      await expect(page.locator(".catalog-library")).toBeInViewport();
+      await page.locator(".catalog-layout:not([hidden]) .catalog-library").scrollIntoViewIfNeeded();
+      await expect(page.locator(".catalog-layout:not([hidden]) .catalog-library")).toBeInViewport();
       await page.screenshot({
         path: `test-results/ui-review/${view.name}-library.png`,
         fullPage: false,
