@@ -21,6 +21,7 @@ A trading-playbook research and journaling web application derived from the supp
 - [UI Production Specification](docs/UI_PRODUCTION_SPECIFICATION.md) — normative production UI layout, interaction, accessibility, and implementation requirements.
 - [API Contracts](docs/API_CONTRACTS.md) — implemented local Settings, Concept/Playbook catalog, archive semantics, and Trade-reference API behavior.
 - [Trade Reference Acceptance Matrix](docs/TRADE_REFERENCE_ACCEPTANCE_MATRIX.md) — separates implemented API behavior from pending Trade workflow and calculation acceptance, including the owner-approved archived-Concept/new-Trade adherence rule.
+- [Unbounded Catalog Audit](docs/UNBOUNDED_CATALOG_AUDIT.md) — evidence-based D-025 implementation review and Phase 05/06/07/08 boundaries.
 
 ## Development setup
 
