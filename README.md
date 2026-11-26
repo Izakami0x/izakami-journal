@@ -143,3 +143,8 @@ Added a parameterized Trade API regression for each of the seven workbook-requir
 ## Phase 06 seven-field regression verification — 2026-11-27
 
 The owner reports backend Ruff, the focused Trade API regression module, and the full backend suite all passed after adding the seven missing-core-field regression cases. The full suite had one expected Windows skip at `backend/tests/test_database_paths.py:72` because it checks POSIX-only permission semantics. This is owner-reported local verification, not CI; exact counts, runtime versions, working-tree state, and tested HEAD SHA were not supplied. The seven-field regression execution gate is reported passed. A direct classifier regression for unresolved versus resolved Playbook references has now been authored; owner-run verification remains pending. Phase 06 remains open pending that test gate and its formal exit audit. GitHub Actions remains paused and was not triggered.
+
+
+## Phase 06 verification update — 2026-11-27
+
+The owner reports that backend Ruff, the focused Trade API regression module, and the full backend suite passed after the defensive unresolved/resolved Playbook classifier test was added. The full backend suite had one expected Windows skip at `backend/tests/test_database_paths.py:72` (`POSIX permission semantics only`). This is owner-reported local verification, not GitHub Actions CI; exact pass counts, runtime versions, working-tree state, and tested HEAD SHA were not supplied. The Phase 06 diagnostic exclusion-coverage checklist is closed. The full Phase 06 exit audit remains open; Phase 07 has not started. GitHub Actions remains paused and was not triggered.
