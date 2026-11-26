@@ -720,7 +720,7 @@ The Dashboard risk/reward and target-test API verification gate is closed based 
 - [x] Use persisted Settings for mistake-tag labels and daily/weekly trade limits.
 - [x] Add pure calculation and API regression coverage.
 - [x] Owner-run full backend pytest suite passed at exact `phase-07` HEAD `4acd65c3ef5de1a3f4e402b4c59e4bd1eb698f7e` (161 passed, 1 expected POSIX-only skip).
-- [ ] Confirm a clean backend Ruff run; the post-fix output was not supplied.
+- [x] Confirm clean backend Ruff run — owner reports `python -m ruff check backend`: `All checks passed!` at tested code HEAD `4acd65c3ef5de1a3f4e402b4c59e4bd1eb698f7e`.
 
 **Authored scope:** execution KPIs, plan-followed vs. not-followed performance, four adherence bands, and performance by configured mistake tag. The workbook's date-range-only comparison tables and per-entity breakdowns remain separate outstanding work. Dashboard rendering remains Phase 08. GitHub Actions remains paused.
 
@@ -729,8 +729,13 @@ The Dashboard risk/reward and target-test API verification gate is closed based 
 
 - [x] Owner-run Windows 10 full backend pytest suite passed at exact `phase-07` HEAD `4acd65c3ef5de1a3f4e402b4c59e4bd1eb698f7e`: **161 passed, 1 skipped, 0 failed**.
 - [x] Expected skip: `backend/tests/test_database_paths.py:72` — POSIX permission semantics only; expected on Windows.
-- [ ] Backend Ruff clean result was not supplied after the reported import-order finding; do not mark lint passed.
+- [x] Backend Ruff clean result subsequently supplied: `python -m ruff check backend` — `All checks passed!` at the same tested code HEAD.
 - [ ] Implement the workbook's date-range-only comparison populations and remaining per-entity breakdowns.
 - [ ] Dashboard rendering remains Phase 08.
 
 The execution/behaviour API pytest verification gate is closed based on owner-run local evidence. This is not CI; GitHub Actions remains paused. Continue only on `phase-07` and preserve branch-safety rules.
+
+
+## Phase 07 execution/behaviour verification correction — 2026-11-27
+
+The owner subsequently supplied the clean post-fix Windows 10 PowerShell result at exact tested code HEAD `4acd65c3ef5de1a3f4e402b4c59e4bd1eb698f7e`: `python -m ruff check backend` — **All checks passed!**; `python -m pytest backend/tests -v` — **161 passed, 1 skipped, 0 failed**. The expected skip is `backend/tests/test_database_paths.py:72` (POSIX permission semantics only). This supersedes earlier statements that clean Ruff evidence was unavailable. The only local `backend/app/trades.py` diff was the Ruff import-order correction; the remote branch already contained that exact ordering. The owner discarded the duplicate local diff and pulled the documentation updates with `--ff-only`, confirming a clean local working tree at documentation branch HEAD `f8f13161d785aba9cd9e01d9de4d0bfe563abdca`. Test evidence remains tied to code HEAD `4acd65c3...`, not later code changes. A stale editable-install `.pth` warning referenced a missing legacy source path and did not block either check. These are owner-run Windows 10 results, not CI; GitHub Actions remains paused and was not triggered. Date-range-only comparison populations and per-entity breakdowns remain outstanding; Dashboard rendering remains Phase 08.
