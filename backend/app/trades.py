@@ -439,7 +439,11 @@ def _serialize_trades(db: Session, trades: list[Trade]) -> list[dict]:
             "concept_ids": [item["id"] for item in concepts],
             "concepts": concepts,
             "evidence_links": evidence_by_trade[trade.id],
-            "diagnostics": _trade_diagnostics(\n                trade, playbook, required_rule_counts, pnl_mode, instrument_keys,\n                evidence_by_trade[trade.id],\n            ),\n            "draft": {
+            "diagnostics": _trade_diagnostics(
+                trade, playbook, required_rule_counts, pnl_mode, instrument_keys,
+                evidence_by_trade[trade.id],
+            ),
+            "draft": {
                 "is_incomplete": bool(missing_fields),
                 "missing_required_fields": missing_fields,
             },
