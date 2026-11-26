@@ -37,7 +37,7 @@ This matrix separates the reference behavior already implemented from behavior t
 
 ## 3. Owner decision: archived Concept linked to an active Playbook
 
-<text>Decision D-033 — Approved 2026-11-26.</text>
+**Decision D-033 — Approved 2026-11-26.**
 
 When an active Playbook still references an archived Concept:
 
