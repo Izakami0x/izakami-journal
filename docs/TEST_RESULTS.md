@@ -1060,3 +1060,12 @@ The failure was a missing test-module import, not a demonstrated API implementat
 | `test_blank_status_and_fees_normalize_to_workbook_defaults` | **PASS** |
 
 **Result: 8/8 targeted Trade API tests passed.** This closes the test-execution gap for the authored API regression module, but does not establish full backend-suite coverage, Trade UI behavior, full statistical eligibility, calculations, or end-to-end workflow completion. The separate `python -m ruff check backend` result remains pending; the API verification gate stays open until that result is supplied. GitHub Actions remains paused and was not triggered.
+
+
+## 2026-11-27 — Trade API lint verification completed
+
+The owner subsequently reported the result of `python -m ruff check backend`: **All checks passed**. Together with the eight individually reported passing cases in the preceding entry, the targeted Trade API test module and backend Ruff check both pass under owner-run local verification.
+
+The Ruff status was supplied without a full console transcript, Ruff version, platform/runtime details, branch/working-tree state, or exact tested commit SHA; none are inferred. These results are local evidence, not CI. GitHub Actions remains paused and was not triggered.
+
+**Gate outcome:** The targeted Trade API regression/lint verification gate is closed. This does not verify the full backend suite, Trade UI, complete workbook statistical eligibility, production calculations, Dashboard/analytics, or end-to-end application workflows.
