@@ -630,3 +630,36 @@ def test_playbook_adherence_rejects_invalid_rule_configuration(
             follow_threshold=threshold,
             trade_created_at=created_at,
         )
+
+
+def test_reserved_none_mistake_tag_does_not_block_plan_followed():
+    from backend.app.calculations import calculate_playbook_adherence
+
+    result = calculate_playbook_adherence(
+        selected_concepts=[PlaybookConceptRule("C01", "REQUIRED")],
+        present_concept_ids={"C01"},
+        mistake_tag="None",
+        follow_threshold="1",
+        trade_created_at="2026-11-27T10:00:00+00:00",
+    )
+
+    assert result.plan_followed is True
+
+
+def test_trade_created_at_equal_to_archive_timestamp_is_within_archive_interval():
+    from backend.app.calculations import calculate_playbook_adherence
+
+    result = calculate_playbook_adherence(
+        selected_concepts=[
+            PlaybookConceptRule("C01", "REQUIRED", "2026-11-27T10:00:00+00:00"),
+            PlaybookConceptRule("C02", "REQUIRED"),
+        ],
+        present_concept_ids={"C02"},
+        mistake_tag=None,
+        follow_threshold="1",
+        trade_created_at="2026-11-27T10:00:00+00:00",
+    )
+
+    assert result.rules_required == 1
+    assert result.rules_met == 1
+    assert result.rule_adherence == Decimal("1")
