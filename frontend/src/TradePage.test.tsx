@@ -85,7 +85,7 @@ describe("TradePage", () => {
     expect(await screen.findByRole("option", { name: /archived historical reference/ })).toBeTruthy();
     const archivedConcept = screen.getByRole("checkbox", { name: /Old market structure/ });
     expect(archivedConcept).toBeChecked();
-    expect(archivedConcept).toBeDisabled();
+    expect(archivedConcept).not.toBeDisabled();
 
     fireEvent.click(screen.getByRole("button", { name: "SAVE CHANGES" }));
     await waitFor(() => {
