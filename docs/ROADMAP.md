@@ -630,3 +630,13 @@ Authored the pure adherence evaluator, per-Trade API serialization, and regressi
 ## Phase 07 Playbook adherence and D-033 — owner verification — 2026-11-27
 
 The owner reports that backend Ruff, focused calculation tests, focused Trade API tests, and the full backend test suite passed locally on Windows 10 PowerShell at exact `phase-07` HEAD `82f2c1f70efa884fa379e528b96142686c39b9f2`. The full suite had one expected skip: `backend/tests/test_database_paths.py:72` — POSIX permission semantics only. This is expected on Windows and is not a failure. The reported checks verify the Playbook adherence evaluator, Trade adherence serialization, and D-033 archive-interval/restore behavior covered by the regression tests. Exact pass counts and Python/Ruff/pytest versions were not supplied. This is owner-reported local verification, not GitHub Actions CI; CI remains paused and was not triggered. REF-08 and REF-09 / D-033 runtime acceptance are locally verified; Phase 07 remains in progress because ordered aggregates, broader performance metrics, and other remaining Phase 07 gates are outstanding. Continue only on `phase-07`; do not modify other branches, merge, rebase, force-push, or rewrite branch history.
+
+
+## Phase 07 ordered equity/drawdown/streak slice — 2026-11-27
+
+- [x] Author pure ordered equity, running peak, monetary/percentage drawdown, and signed streak calculation.
+- [x] Add literal vectors V-AG-01 and V-AG-02 and input-validation tests.
+- [ ] Owner-run Windows 10 Ruff, focused calculation tests, and full backend suite.
+- [ ] Integrate verified sequence outputs into the broader aggregate/filter layer; Dashboard rendering remains Phase 08.
+
+**Status:** authored; not owner-verified. GitHub Actions remains paused.
