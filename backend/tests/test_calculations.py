@@ -7,6 +7,7 @@ from backend.app.calculations import (
     TradeAggregateInput,
     TradeCalculationInput,
     TradeRiskRewardInput,
+    calculate_execution_behavior,
     calculate_trade,
     calculate_trade_aggregates,
     calculate_trade_risk_reward,
@@ -943,3 +944,86 @@ def test_dashboard_risk_reward_excursion_thresholds_count_only_recorded_values()
     assert result.winners_mae_at_least_half_r_pct == Decimal("1")
     assert result.trades_with_both_excursions == 2
     assert result.eligible_trade_count == 3
+
+
+
+def test_execution_behavior_matches_workbook_kpis_and_comparison_populations():
+    rows = [
+        {
+            "trade_date": "2026-11-23", "net_pl": Decimal("20"),
+            "r_multiple": Decimal("1"), "adherence": Decimal("1"),
+            "plan_followed": True, "veto_count": 0, "evidence_count": 4,
+            "phase": "BACKTEST", "mistake_tag": None,
+        },
+        {
+            "trade_date": "2026-11-23", "net_pl": Decimal("-10"),
+            "r_multiple": Decimal("-0.5"), "adherence": Decimal("0.8"),
+            "plan_followed": False, "veto_count": 1, "evidence_count": 2,
+            "phase": "FORWARD_TEST", "mistake_tag": "FOMO / chased",
+        },
+        {
+            "trade_date": "2026-11-30", "net_pl": Decimal("30"),
+            "r_multiple": Decimal("1.5"), "adherence": Decimal("0.4"),
+            "plan_followed": False, "veto_count": 0, "evidence_count": 4,
+            "phase": "BACKTEST", "mistake_tag": "FOMO / chased",
+        },
+    ]
+
+    result = calculate_execution_behavior(
+        rows,
+        mistake_tags=["None", "FOMO / chased", "Revenge trade"],
+        max_trades_day=1,
+        max_trades_week=1,
+    )
+
+    assert result["kpis"] == {
+        "average_rule_adherence": "0.7333333333333333333333333333",
+        "plan_followed_rate": "0.3333333333333333333333333333",
+        "plan_followed_count": 1,
+        "day_win_rate": "1",
+        "max_win_streak": 1,
+        "max_loss_streak": 1,
+        "days_traded": 2,
+        "weeks_traded": 2,
+        "average_trades_per_day": "1.5",
+        "most_trades_in_one_day": 2,
+        "most_trades_in_one_week": 2,
+        "days_over_daily_limit": 1,
+        "weeks_over_weekly_limit": 1,
+        "best_day_net_pl": "30",
+        "worst_day_net_pl": "10",
+        "winning_days": 2,
+        "losing_days": 0,
+        "trades_with_mistake_tag": 2,
+        "full_screenshot_evidence_trades": 2,
+        "trades_with_veto": 1,
+        "backtest_trades": 2,
+        "forward_test_trades": 1,
+        "current_streak": 1,
+    }
+    assert result["plan_followed_comparison"]["followed"]["trades"] == 1
+    assert result["plan_followed_comparison"]["not_followed"]["trades"] == 2
+    assert result["adherence_bands"]["100_PERCENT"]["trades"] == 1
+    assert result["adherence_bands"]["75_TO_99"]["trades"] == 1
+    assert result["adherence_bands"]["BELOW_50"]["trades"] == 1
+    assert result["mistake_tag_performance"]["FOMO / chased"]["trades"] == 2
+    assert result["mistake_tag_performance"]["Revenge trade"]["trades"] == 0
+
+
+def test_execution_behavior_preserves_empty_populations_and_rejects_invalid_limits():
+    result = calculate_execution_behavior(
+        [],
+        mistake_tags=["None"],
+        max_trades_day=5,
+        max_trades_week=20,
+    )
+    assert result["kpis"]["average_rule_adherence"] is None
+    assert result["kpis"]["plan_followed_rate"] is None
+    assert result["kpis"]["day_win_rate"] is None
+    assert result["kpis"]["days_traded"] == 0
+    assert result["plan_followed_comparison"]["followed"]["trades"] == 0
+
+    with pytest.raises(ValueError, match="positive integer"):
+        calculate_execution_behavior(
+            [], mistake_tags=["None"], max_trades_day=0, max_trades_week=20
+        )
