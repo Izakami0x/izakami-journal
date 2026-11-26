@@ -1,6 +1,6 @@
 # Phase 05 Exit Audit — Concepts and Playbooks
 
-**Decision:** <strong>PASS — Phase 05 is complete</strong>  
+**Decision:** PASS — Phase 05 is complete  
 **Audit date:** 2026-11-26  
 **Branch:** `sakai-rihito`  
 **Reviewed branch head:** `7871d4377b13ee21f26a201b8ff62e981a0d9dd0`  
