@@ -1605,3 +1605,31 @@ python -m pytest backend/tests -v
 Expected skip: `backend/tests/test_database_paths.py:72` — POSIX permission semantics only. This is expected on Windows and is not a failure.
 
 The full backend suite includes the corrected risk/reward and target-test API regression, including the fixed-point Decimal string expectation. This closes the pytest verification gate for the Dashboard risk/reward and target-test API slice at the exact HEAD above. The owner did not include a Ruff result in this report; Ruff is not marked passed here. This is local owner-run verification, not GitHub Actions CI. CI remains paused and was not triggered.
+
+
+## 2026-11-27 — Dashboard execution and behaviour API — authored, not run
+
+**Branch:** `phase-07`  
+**Evidence type:** Implementation and regression-test authoring only.  
+**Status:** **NOT RUN / NOT VERIFIED.**
+
+Added the execution/behaviour extension under `GET /api/dashboard/aggregates` and pure regression coverage for:
+- Adherence, plan-followed, day-win, streak, daily/weekly activity and over-limit KPIs.
+- Plan-followed vs. not-followed performance.
+- Four workbook adherence bands.
+- Configured mistake-tag performance, including configured tags with no matching Trades.
+- API integration into the existing combined-filter, all-statistics-eligible population.
+
+Owner-run Windows 10 PowerShell verification is required after pulling the latest `phase-07` tip:
+
+```powershell
+git status --short
+git pull --ff-only origin phase-07
+git rev-parse HEAD
+python -m ruff check backend
+python -m pytest backend/tests/test_calculations.py -v
+python -m pytest backend/tests/test_trades_api.py -v
+python -m pytest backend/tests -v
+```
+
+Supply the exact HEAD and complete output. The expected Windows skip at `backend/tests/test_database_paths.py:72` is POSIX permission semantics only. GitHub Actions remains paused and must not be triggered.
