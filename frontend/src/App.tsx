@@ -27,6 +27,7 @@ export default function App() {
 
   return (
     <div className={darkMode ? "app-shell theme-dark" : "app-shell"}>
+      <a className="skip-link" href="#main-content">Skip to main content</a>
       <aside className="sidebar">
         <a className="brand" href="/" aria-label="Izakami Journal home">
           <span className="brand-mark" aria-hidden="true">I.</span>
@@ -72,7 +73,7 @@ export default function App() {
             {darkMode ? "LIGHT" : "DARK"}
           </button>
         </header>
-        <section className="page-content" aria-labelledby="page-title">
+        <section className="page-content" id="main-content" tabIndex={-1} aria-labelledby="page-title">
           <div className="page-kicker">TRADING PLAYBOOK / RESEARCH JOURNAL</div>
           <div className="page-heading-row">
             <div>

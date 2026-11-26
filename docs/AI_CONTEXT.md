@@ -696,3 +696,12 @@ A second code-based pass compared focus indicators against the backgrounds where
 The follow-up updates the light-theme focus ring to the existing darker accent, adds a shared high-contrast sidebar text token for the sidebar code and secondary footer line, and uses the theme-aware muted text token for the foundation footer. The Vitest contrast regression now includes light/dark sidebar backgrounds and hover/active states, plus the sidebar text token and selector wiring.
 
 **Validation:** CI run [45734611951](https://github.com/Izakami0x/izakami-journal/actions/runs/45734611951) passed all four jobs at commit `02157fd7ffdb0d01c2d477365cbcc8bda5c2b5af`. Ubuntu pytest: 38 passed; Windows Server pytest: 37 passed, 1 skipped, with ACL check passed; Arch userspace-container pytest: 38 passed; frontend: 17 Vitest and 4 Playwright tests passed, lint/type-check/build passed, npm audit found 0 vulnerabilities. This is a targeted code-based contrast review, not a complete WCAG audit, rendered-state visual review, screen-reader audit, or Phase 05 closure.
+
+
+## 47. Persistent-navigation bypass link — 2026-11-26
+
+The shell's persistent sidebar and header previously had no direct keyboard path to the main content. Added a first-in-order "Skip to main content" link, visually hidden until focused, with a focusable main-content target. The link uses the existing theme-aware surface, text, and focus tokens and respects reduced-motion preferences.
+
+Added a Playwright test that starts at page load, tabs to the skip link, activates it, and verifies focus reaches the main content. This implements the W3C WCAG 2.2 Bypass Blocks pattern for repeated navigation.
+
+**Validation status:** implementation and regression coverage are committed to `sakai-rihito`; GitHub Actions validation is pending. Do not claim a pass until the workflow completes. This is a targeted keyboard-navigation improvement, not a screen-reader audit or final accessibility sign-off.

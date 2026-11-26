@@ -1178,3 +1178,14 @@ This run verifies the branch head at the stated commit. It does not constitute a
 - **Validation:** CI run [45734611951](https://github.com/Izakami0x/izakami-journal/actions/runs/45734611951) passed all four jobs at commit `02157fd7ffdb0d01c2d477365cbcc8bda5c2b5af`: Ubuntu pytest 38 passed; Windows Server pytest 37 passed/1 skipped plus ACL check; Arch userspace-container pytest 38 passed; frontend 17 Vitest/4 Playwright passed with lint, type-check, build, and npm audit (0 vulnerabilities).
 
 This remains targeted contrast/focus coverage. It does not complete a full WCAG audit, screen-reader test, rendered visual review, or Phase 05 exit criteria.
+
+
+## 2026-11-26 — Keyboard skip-to-main-content navigation
+
+- Added a first-in-order "Skip to main content" link before the persistent sidebar/navigation.
+- The link is visually hidden until focused, then appears using theme-aware surface/text/focus tokens; its target is the focusable main-content section.
+- The reveal transition is enabled only when reduced motion is not requested.
+- Added a Playwright keyboard test that verifies the first Tab reaches the link and Enter moves focus to main content.
+- **Validation status:** GitHub Actions pending. No pass is claimed yet.
+
+This targets WCAG 2.2 Success Criterion 2.4.1 (Bypass Blocks) for the repeated navigation shell. It does not constitute a complete keyboard or screen-reader audit.

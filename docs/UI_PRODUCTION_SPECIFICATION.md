@@ -111,6 +111,7 @@ All workbook-defined editable settings must persist in SQLite and drive backend 
 ## 8. Interaction and accessibility
 
 - All core flows must be keyboard-operable.
+- Provide a first-in-order skip link so keyboard users can bypass the persistent primary navigation and reach the main content directly.
 - Provide visible focus states and logical tab order.
 - Use semantic headings, buttons, inputs, labels, and table structures.
 - Associate validation messages with their fields and announce important state changes accessibly.
@@ -204,3 +205,12 @@ The follow-up code review found that the prior focus-ring test checked only cont
 The review also corrected small sidebar navigation-code and secondary-footer text that did not reach 4.5:1, and changed the foundation-panel footer to the theme-aware muted text token. The regression suite now calculates these contrast pairs and verifies the CSS selectors use the intended tokens.
 
 CI run [45734611951](https://github.com/Izakami0x/izakami-journal/actions/runs/45734611951) passed all four jobs, including the expanded contrast regression. This targeted correction does not constitute full rendered-state review, complete keyboard testing of every control, screen-reader testing, or final accessibility sign-off.
+
+
+## 17. Skip repeated navigation — 2026-11-26
+
+The application shell now places a "Skip to main content" link before the persistent sidebar. It is visually hidden when not focused, becomes visible on keyboard focus, and targets the main content section with programmatic focus support. Its surface, text, and focus styling use the existing theme tokens; the reveal transition is disabled when the user requests reduced motion.
+
+Playwright checks that the first Tab after page load focuses the skip link and that activating it transfers focus to the main content. This is the selected implementation for WCAG 2.2 Success Criterion 2.4.1 (Bypass Blocks).
+
+CI validation is pending. This targeted browser test does not replace a screen-reader audit or complete keyboard review of all application controls.

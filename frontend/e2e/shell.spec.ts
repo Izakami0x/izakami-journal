@@ -26,6 +26,19 @@ test("serves the production shell and API from one local origin", async ({ page 
 });
 
 
+test("keyboard users can skip repeated navigation and focus main content", async ({ page }) => {
+  await page.goto("/");
+  const skipLink = page.getByRole("link", { name: "Skip to main content" });
+
+  await page.keyboard.press("Tab");
+  await expect(skipLink).toBeFocused();
+  const focusedTop = await skipLink.evaluate((element) => element.getBoundingClientRect().top);
+  expect(focusedTop).toBeGreaterThanOrEqual(0);
+
+  await page.keyboard.press("Enter");
+  await expect(page.locator("#main-content")).toBeFocused();
+});
+
 test("loads, saves, and reloads persisted Settings from the local API", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("button", { name: /Settings/ }).click();
