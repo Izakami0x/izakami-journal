@@ -1372,3 +1372,8 @@ The pure calculator and API regressions are authored. **Owner-run Ruff and pytes
 
 
 This entry supersedes earlier Phase 07 status lines that described the Playbook/Phase/Status date-range-only tables as unimplemented. It does not supersede the outstanding per-entity breakdown or Dashboard-rendering work.
+
+
+## 2026-11-27 verification handoff — Dashboard date-range comparison assertion
+
+The owner supplied Windows 10 output for `python -m pytest backend/tests/test_trades_api.py -v`: **35 passed, 1 failed**. The failure is in `test_dashboard_aggregates_include_only_eligible_trades_in_journal_order`; its exact `metrics` dictionary assertion predates `metrics.date_range_comparisons`. The endpoint now returns that additional independent metric family. The dedicated API tests for filter-independent date-range comparisons and missing-Phase population semantics passed in the same run. The test has been corrected to pop the date-range comparison field, assert its three expected groups (`playbooks`, `phases`, `statuses`), and then retain the original exact assertion for core metrics. This is a test-only correction; production behavior was not changed. **The correction has not been run by the owner.** Require Ruff, focused calculation tests, focused Trade API tests, and the full backend suite at an exact `phase-07` HEAD before recording verification. The supplied run did not include `git rev-parse HEAD`; do not infer the tested commit. The stale editable-install `.pth` warning did not block pytest. GitHub Actions remains paused and must not be triggered. Continue only on `phase-07`; do not modify any other branch, merge, rebase, force-push, or rewrite branch history.
