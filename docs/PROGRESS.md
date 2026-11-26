@@ -1699,3 +1699,8 @@ The owner approved the proposed phase boundary following the Phase 06 exit audit
 The owner-run diagnostic API test module collected 14 tests and reported **13 passed, 1 failed**. The failure was isolated to the stop-equality test fixture: it used Entry `1.10000123456` from the shared payload and Initial Stop `1.10`, so the values were not equal. The implementation's Decimal comparison correctly did not flag the record. Updated the test payload to set Entry and Initial Stop both to `1.10` for each direction. This changes test data only; production code and the workbook-derived stop rule are unchanged.
 
 **Corrected rerun: PENDING.** Do not mark the diagnostic API gate passed until rerun evidence is supplied. The supplied environment was Windows (`win32`), Python 3.15.2, pytest 8.3.5. The output did not include the tested commit SHA. GitHub Actions remains paused and was not triggered.
+
+
+## 2026-11-27 — Backend Ruff style correction
+
+Owner-run `python -m ruff check backend` reported two findings in `backend/app/trades.py`: `I001` import block formatting and `E501` line length (108 characters). Corrected the import formatting and split the diagnostic message literal across lines. No logic or API behavior changed. The corrected Ruff run and diagnostic API test rerun have not yet been supplied. GitHub Actions remains paused and was not triggered.
