@@ -929,3 +929,18 @@ The owner explicitly authorized integrating `sakai-rihito` into `main` after the
 - Verify the resulting `main` ref points to the exact integrated source commit and re-compare the branches after the update.
 - This is not permission to continue development on `main`, change other branches, or repeat this integration in the future. Continue normal project work only on `sakai-rihito`; obtain explicit owner authorization for any later exception.
 - Record the actual source SHA, destination SHA, resulting SHA, method, and verification outcome in `docs/PROGRESS.md`. Do not claim tests or CI passed unless they were actually run.
+
+
+## 68. Owner-directed Phase 06 branch restriction — 2026-11-26
+
+The owner explicitly directed that all remaining Phase 06 development use **`phase-06` only**, and that **`main` must not be touched**.
+
+- `phase-06` is the sole authorized development branch for the remainder of Phase 06.
+- Do not modify `main` in any way. Do not merge, rebase, force-push, rewrite branch history, or modify any other branch.
+- This current owner instruction supersedes earlier instructions naming `sakai-rihito` as the sole development branch, but only for the remainder of Phase 06.
+- The earlier one-time `sakai-rihito` → `main` fast-forward integration is historical and does not grant permission for any new `main` operation.
+- Before each repository change, re-read the current README and this AI Context from `phase-06`; verify the target branch is exactly `phase-06`.
+- At the end of Phase 06, stop and request a new explicit owner instruction before changing branches or beginning work in another phase.
+- GitHub Actions remains paused. Do not trigger CI or change workflows unless the owner explicitly revises that policy.
+
+This is a branch-safety instruction, not approval to bypass any other scope, test, documentation, or workbook-source requirements.
