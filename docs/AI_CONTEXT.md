@@ -1078,3 +1078,8 @@ The first Phase 06 diagnostic slice is authored on `phase-06`.
 ## 78. Stop-equality diagnostic test fixture correction — 2026-11-27
 
 The first owner-run diagnostic API regression run reported 13/14 passing tests. The only failure was a test-data mismatch: the shared fixture's Entry was `1.10000123456`, while the equality test set Initial Stop to `1.10`. These values are unequal, so the diagnostic implementation correctly emitted no stop-side exclusion. Updated the test to set both Entry and Initial Stop to `1.10` for both Long and Short cases. No production validation code changed. The corrected test has not yet been rerun; do not claim the diagnostic backend gate passes until the owner supplies a passing rerun. GitHub Actions remains paused and was not triggered.
+
+
+## 79. Backend Ruff style correction — 2026-11-27
+
+The owner supplied backend Ruff output identifying `I001` import formatting and `E501` line length in `backend/app/trades.py`. Reformatted the `.models` import block one imported name per line and split the evidence-warning message across adjacent string literals. This is a formatting-only production-source change; diagnostic behavior is unchanged. Corrected Ruff and backend test reruns are pending. GitHub Actions remains paused and was not triggered.
