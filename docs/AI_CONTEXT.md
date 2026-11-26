@@ -1058,3 +1058,18 @@ The owner approved the phase boundary after the Phase 06 exit audit:
 - Missing Entry time is an analysis-specific omission for time-of-day analysis only.
 - The workbook formula audit says MAE/MFE inconsistency is warning-only but does not transcribe its exact comparison formula. Verify the source formula before implementing this diagnostic; do not infer or invent it.
 - Keep Phase 06 open until its diagnostics API/UI and regression gates are evidenced. Do not start Phase 07 or change branches without a new explicit owner instruction.
+
+
+## 77. Phase 06 Trade diagnostic implementation authored — 2026-11-27
+
+The first Phase 06 diagnostic slice is authored on `phase-06`.
+
+- `backend/app/trades.py` now derives diagnostics during Trade list/detail serialization using current Settings, instrument configuration, Playbook–Concept selections, and persisted evidence links.
+- Implemented exclusions: missing seven workbook-required core fields; direction-sensitive initial-stop equality/wrong-side; missing or non-positive Size in Currency mode.
+- Implemented warnings: missing Phase; unconfigured Currency-mode symbol (documented multiplier fallback 1); Playbook with no selected REQUIRED/ANY_OF rule contribution; fewer than four Q:T evidence links. EXIT does not count.
+- Implemented analysis omission: missing Entry time omits time-of-day analysis only.
+- The response retains the existing `draft` object and adds `diagnostics.exclusions`, `diagnostics.warnings`, `diagnostics.analysis_omissions`, and `diagnostics.has_exclusions`. No P/L, R, adherence, or aggregate calculations are performed.
+- `frontend/src/TradePage.tsx` presents diagnostic counts in the journal list and separates exclusions, warnings, and analysis omissions in the selected Trade editor. CSS and frontend presentation tests were added.
+- Backend API regression cases were added for the diagnostic classifications, directional stop rules, Currency/R-only size behavior, evidence counting, no-required-rule warning, and list/detail/PATCH recomputation.
+- **Verification is pending.** No owner-run backend tests, Ruff, frontend tests, lint, type-check, or build result has been supplied for this implementation. GitHub Actions remains paused and was not triggered.
+- Exact MAE/MFE inconsistency formula remains unverified and is intentionally not implemented. Do not claim the complete workbook warning set is finished.
