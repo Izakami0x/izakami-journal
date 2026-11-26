@@ -81,4 +81,8 @@ The original reference files are preserved in [design/WebUI](design/WebUI/). The
 6. Do not overwrite or modify the original source workbook.
 7. Work only on the `sakai-rihito` branch. Never merge, rebase, force-push, rewrite branch history, or modify another branch.
 
-See [Roadmap](docs/ROADMAP.md) for the controlled delivery sequence.
+## Manual testing
+
+Repository-managed manual test scripts live under `scripts/manual/`. Add or update a runnable script for each repeatable manual-test area; use Windows PowerShell-compatible `.ps1` scripts for the primary Windows 10 environment. Scripts should assert expected status codes and response content, print clear PASS/FAIL results, return a non-zero exit code on failure, and state whether they mutate data. Record actual manual-test evidence and limitations in [Test Results](docs/TEST_RESULTS.md); never mark a script or scenario passed until it has actually been run.
+
+See [Test Strategy](docs/TEST_STRATEGY.md) for the manual-test script convention and [Roadmap](docs/ROADMAP.md) for the controlled delivery sequence.
