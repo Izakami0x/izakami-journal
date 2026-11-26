@@ -364,7 +364,7 @@ See [Trade Reference Acceptance Matrix](TRADE_REFERENCE_ACCEPTANCE_MATRIX.md) fo
 - [x] Trace existing owner-run manual evidence (6/6 API checks; 10/10 isolated archive lifecycle checks) without treating it as CI.
 - [x] Record that future Trade writes must independently enforce active-only references and that historical reads must resolve persisted IDs and display archive state.
 - [x] Record workbook behavior allowing extra Concept tags outside the selected Playbook relationship.
-- [ ] Obtain a green CI run for the Trade reference API slice once GitHub Actions billing is restored.
+- [ ] Obtain a green CI run for the Trade reference API slice once GitHub Actions billing is restored. Latest branch-head attempt: run [45792271214](https://github.com/Izakami0x/izakami-journal/actions/runs/45792271214) on `832cf8c0bfab9bf81a0ecc8bbf8f5d1c1036ff24`; all four jobs failed before runner assignment (`runner_id: 0`, no steps executed), so no code tests ran. Do not rerun until the owner confirms billing is restored.
 - [ ] Implement and test Trade write-boundary validation, persisted-reference historical reads, and archived indicators in Phase 06.
 - [x] Resolve the archived-Concept/new-Trade adherence-denominator edge case with the owner (D-033); implement and test the approved exclusion rule in Phase 07.
 - [ ] Execute workbook-derived adherence and archived-reference cases against the production calculation engine in Phase 07.
