@@ -1182,5 +1182,7 @@ def test_dashboard_per_entity_breakdowns_apply_combined_filters_and_time_eligibi
     assert breakdowns["weekdays"][0]["trades"] == 1
     assert breakdowns["weekdays"][1]["weekday"] == "Tuesday"
     assert breakdowns["weekdays"][1]["trades"] == 0
+    assert breakdowns["weekdays"][2]["weekday"] == "Wednesday"
+    assert breakdowns["weekdays"][2]["trades"] == 1
     assert breakdowns["entry_hours"][6]["trades"] == 1
     assert breakdowns["entry_hours"][7]["trades"] == 0
