@@ -597,3 +597,13 @@ This verifies the keyboard bypass path in Chromium CI. It does not replace manua
 The added Playwright test opens the Playbook library, focuses the Written rules field, advances with Tab to the first Concept checkbox, and verifies that the checkbox receives a 2px solid theme-aware focus outline with a 3px offset. The Vitest stylesheet regression verifies that the selector uses the shared `--focus-ring` token.
 
 This verifies the targeted keyboard-focus path in Chromium CI. It does not replace manual keyboard testing across all controls, screen-reader testing, native Arch desktop verification, or packaged Windows launcher testing. Phase 05 remains open.
+
+
+## 2026-11-26 — Narrow catalog focus-order regression
+
+**Implementation branch:** `sakai-rihito`.  
+**Validation status:** GitHub Actions pending for the narrow-layout focus-order change.
+
+The 390px Playwright smoke test now verifies that the editor is visually stacked before the library, matching their DOM and keyboard order. It also focuses the selected Concept tab and advances with Tab to verify the first editor field receives focus. This guards against CSS-only visual reordering that would make keyboard focus move to controls below the visible content.
+
+Do not mark this as passed until CI completes. Final responsive visual review and screen-reader testing remain outstanding.
