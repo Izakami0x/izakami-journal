@@ -960,3 +960,18 @@ The owner approved saving incomplete Trade records, matching the source workbook
 - Forward migration 0004_trade_drafts relaxes relevant Trade column nullability without rewriting 0003_trade_records. Downgrade refuses while incomplete drafts exist.
 - Persistence does not imply statistical eligibility. The evaluator and calculations must be separately implemented and tested; calculation behavior remains Phase 07.
 - Migration/model/schema regression changes are authored. Owner-run Windows 10 verification: `python -m pytest backend/tests/test_trade_schema.py -v` passed (**2 passed**), including the regression that upgrades a populated `0003_trade_records` database through `0004_trade_drafts` and verifies the existing Trade row is preserved. `python -m ruff check backend` also passed (**All checks passed**). The supplied follow-up output omitted the tested branch/commit SHA and runtime versions; see `docs/TEST_RESULTS.md`. The migration-preservation upgrade-path gate is closed for the tested case. Trade API/UI, full backend-suite verification, statistical eligibility evaluation, and downgrade behavior remain pending. Do not claim those areas verified.
+- Initial Trade CRUD backend services/routes are now authored in `backend/app/trades.py` and `backend/app/main.py`: POST create (including incomplete drafts), GET list/detail with persisted historical reference resolution and archived flags, and PATCH partial updates. The API validates newly assigned references against active catalogs, persists independent Concept-presence tags and evidence links, applies D-020 Decimal/date/time input rules, and returns a core-field draft-completeness indicator. Regression coverage is authored in `backend/tests/test_trades_api.py` but has NOT RUN yet. Do not claim the API slice verified until owner-run tests and Ruff pass.
+
+
+## 70. Initial Trade CRUD API implementation authored — 2026-11-26
+
+The first Trade workflow backend slice is authored on `phase-06`.
+
+- `POST /api/trades` creates complete records or incomplete drafts with server-assigned immutable UUID and journal sequence.
+- `GET /api/trades` and `GET /api/trades/{trade_id}` read persisted Trade fields, Concept-presence tags, evidence links, and current Playbook/Concept labels plus archived indicators.
+- `PATCH /api/trades/{trade_id}` updates supplied scalar fields only; supplied `concept_ids` and `evidence_links` replace their respective child collections.
+- New/changed references are checked against active Concepts/Playbooks. Existing archived references may remain on an existing Trade when unchanged. Extra Concept tags outside Playbook selections are allowed.
+- Decimal inputs are JSON strings and use the shared lossless canonicalizer. Date/time and enum validation follow D-020 and the workbook input contract. Evidence links are restricted to the five workbook slots and HTTP(S) URLs.
+- The returned `draft` object reports missing D-034 core fields only. It is not a complete statistical-eligibility evaluator and must not be treated as one.
+- API contract and Trade Reference Acceptance Matrix were updated. Automated API tests are authored in `backend/tests/test_trades_api.py`, but local execution and Ruff verification are pending.
+- Trade editor/list UI, full workbook eligibility diagnostics, calculation formulas, and dashboard aggregation remain unimplemented. Statistical calculations remain Phase 07.
