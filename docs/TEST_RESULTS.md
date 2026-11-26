@@ -1005,3 +1005,21 @@ Both commands emitted a Python editable-install .pth warning: an unrelated exter
 **Follow-up coverage:** After this run, an additional regression was committed to `backend/tests/test_trade_schema.py` to start at migration `0003_trade_records`, insert a populated historical Trade, upgrade through `0004_trade_drafts`, and assert the existing row's values are preserved. That newly added regression has **NOT RUN** yet. Therefore this evidence does not yet verify preservation of rows that existed before migration 0004.
 
 **Evidence boundary:** Only the targeted schema test and backend Ruff check were run; the full backend suite, frontend checks, API/UI workflows, and downgrade behavior were not verified by these commands. No CI was triggered. GitHub Actions remains paused by owner direction.
+
+
+## 2026-11-26 — Owner-run Trade draft migration regression verification (Windows 10)
+
+**Environment:** Native Windows 10 PowerShell. Python/pytest versions were not included in this follow-up output. Ruff version was not supplied.  
+**Branch / tested commit:** The supplied output did not include the branch name or exact HEAD SHA; no commit is inferred.  
+**Evidence type:** Owner-run local automated verification; not GitHub Actions CI.
+
+| Check | Command | Result |
+|---|---|---|
+| Trade schema and migration regressions | `python -m pytest backend/tests/test_trade_schema.py -v` | **PASS — 2 passed**; both `test_trade_migration_creates_workbook_reference_schema_and_indexes` and `test_trade_draft_migration_preserves_existing_trade_rows` passed. |
+| Backend lint | `python -m ruff check backend` | **PASS — All checks passed.** |
+
+The second regression explicitly created a populated database at migration `0003_trade_records`, inserted an existing Trade row, upgraded through the draft migration, and verified the pre-existing row's persisted values were preserved. This closes the previously outstanding local migration-preservation regression.
+
+The Ruff command emitted the previously observed non-fatal editable-install `.pth` warning for the missing external `izakami_trade_manager` source path. Ruff still completed successfully. The external installation/path was not modified.
+
+**Evidence boundary:** These results cover the two targeted Trade schema/migration tests and backend Ruff lint only. They do not verify the full backend suite, Trade API, Trade UI, statistical eligibility evaluator, migration downgrade behavior, or end-to-end Trade workflows. No CI was triggered; GitHub Actions remains paused by owner direction.
