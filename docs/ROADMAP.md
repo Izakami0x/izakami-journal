@@ -536,7 +536,7 @@ Phase 07 is now authorized and active on `phase-07` following the owner's explic
 - [x] Merge `phase-06` into `main` through PR #9 using a normal merge commit, as explicitly authorized by the owner.
 - [x] Create `phase-07` directly from the updated `main` at merge commit `ce1cc43ed869757d1f3ceef4b582b021d7629a39`.
 - [x] Record `phase-07` as the sole authorized Phase 07 development branch. Do not modify `main`, `phase-06`, or other branches; do not merge, rebase, force-push, or rewrite history during Phase 07. At completion, request explicit owner instruction before a merge or branch change.
-- [ ] Implement the deterministic Python Decimal calculation domain layer and connect statistical inclusion to the Phase 06 diagnostics contract.
+- [x] Author the initial pure Python Decimal single-Trade calculation layer and diagnostics-driven statistical-eligibility gate. Owner-run verification remains pending.
 - [ ] Implement and test R-only and Currency P/L calculations, excursion/target metrics, Playbook adherence/performance (including D-033), ordered aggregates, filters, and workbook statistical formulas against the literal reference vectors.
 - [ ] Execute the complete applicable calculation reference-vector suite and record exact Windows 10 commands, environment, commit SHA, results, and limitations in `TEST_RESULTS.md`.
 
@@ -548,7 +548,13 @@ Phase 07 is now authorized and active on `phase-07` following the owner's explic
 - [x] Add a pure Decimal single-Trade calculation module for R-only and Currency P/L.
 - [x] Add literal expected-value regression cases for V-PL-01 through V-PL-09, plus invalid-input and R-only ignored-input cases.
 - [ ] Run backend Ruff, focused calculation tests, and the full backend suite on Windows 10; record actual output and tested SHA.
-- [ ] Connect calculation eligibility to Phase 06 diagnostic classifications.
+- [x] Implement the pure calculation-domain eligibility gate using Phase 06 `diagnostics.exclusions`.
+- [ ] Integrate the eligibility gate with Trade/API calculation orchestration and apply analysis-specific omissions.
 - [ ] Implement remaining Phase 07 calculation vectors and metrics.
 
  The backend architecture and source formula/vector specifications have been inspected. The first pure Decimal single-Trade calculation slice (R-only and Currency P/L) and its V-PL-01 through V-PL-09 regression tests are authored. Statistical-inclusion integration, the remaining metrics, and all verification gates remain open. Do not implement Dashboard rendering in Phase 07; that remains Phase 08. GitHub Actions remains paused.
+
+
+#### Phase 07 tracking clarification — 2026-11-27
+
+The pure diagnostics-driven eligibility predicate is authored and tested in source, but not yet owner-verified. This does not complete end-to-end statistical inclusion: Trade/API orchestration and per-analysis omission handling remain open. The first single-Trade P/L and eligibility tests must pass locally before the next calculation slice is treated as verified.

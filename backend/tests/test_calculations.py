@@ -193,7 +193,6 @@ def test_binary_float_inputs_are_rejected():
         )
 
 
-
 @pytest.mark.parametrize(
     ("diagnostics", "expected"),
     [
