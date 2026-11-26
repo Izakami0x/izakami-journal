@@ -1147,3 +1147,10 @@ These checks close the corresponding manual desktop workflow scenarios only. The
 The owner confirmed that the Trade Journal works in light theme. This closes the outstanding light-theme manual acceptance check. Together with the previously recorded dark-theme review and desktop workflow checks, both themes have owner-confirmed acceptance for the current Journal UI slice.
 
 No screen-reader/NVDA result was supplied. This theme confirmation does not verify workbook statistical eligibility, complete field diagnostics, calculations, Dashboard analytics, import/export, or release packaging. Mobile/narrow-screen compatibility remains out of scope by owner direction. GitHub Actions remains paused and was not triggered.
+
+
+## 2026-11-27 — Phase 06 diagnostic boundary planning
+
+The owner approved moving workbook-derived record validation and data-quality diagnostics into Phase 06, while keeping statistical inclusion and all trading calculations in Phase 07. The current API/UI does not yet implement this diagnostic contract. No tests were run for this planning update. GitHub Actions remains paused and was not triggered.
+
+The exact workbook MAE/MFE inconsistency comparison formula is not present in the current formula audit. That one warning remains blocked on source verification and must not be implemented by inference.
