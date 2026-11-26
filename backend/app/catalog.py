@@ -242,14 +242,24 @@ def read_playbooks(db: Session, active_only: bool = False) -> list[dict]:
     statement = select(Playbook)
     if active_only:
         statement = statement.where(Playbook.is_archived.is_(False))
-    playbooks = db.scalars(statement.order_by(Playbook.display_order, Playbook.id))
+    playbooks = db.scalars(
+        statement.order_by(Playbook.display_order, Playbook.id)
+    ).all()
+    selected_by_playbook = {item.id: [] for item in playbooks}
+    if selected_by_playbook:
+        selections = db.execute(
+            select(PlaybookConcept.playbook_id, PlaybookConcept.concept_id)
+            .where(
+                PlaybookConcept.playbook_id.in_(selected_by_playbook),
+                PlaybookConcept.selected.is_(True),
+            )
+            .order_by(PlaybookConcept.playbook_id, PlaybookConcept.concept_id)
+        ).all()
+        for playbook_id, concept_id in selections:
+            selected_by_playbook[playbook_id].append(concept_id)
+
     result = []
     for item in playbooks:
-        selected = db.scalars(
-            select(PlaybookConcept.concept_id)
-            .where(PlaybookConcept.playbook_id == item.id, PlaybookConcept.selected.is_(True))
-            .order_by(PlaybookConcept.concept_id)
-        ).all()
         result.append({
             "id": item.id,
             "name": item.name,
@@ -262,7 +272,7 @@ def read_playbooks(db: Session, active_only: bool = False) -> list[dict]:
             "invalidation": item.invalidation,
             "display_order": item.display_order,
             "is_archived": item.is_archived,
-            "selected_concept_ids": selected,
+            "selected_concept_ids": selected_by_playbook[item.id],
         })
     return result
 
