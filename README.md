@@ -133,3 +133,8 @@ The owner reattached the source workbook and the exact Trade Log `AN` formulas f
 ## Phase 06 backend verification follow-up — 2026-11-27
 
 The owner reports that all requested backend checks passed after the source-verified MAE/MFE warning implementation: `python -m ruff check backend`, `python -m pytest backend/tests/test_trades_api.py -v`, and the full `python -m pytest backend/tests -v` suite. This is owner-reported local verification, not GitHub Actions CI. The owner did not provide full transcripts, test counts, runtime versions, branch/working-tree state, or the exact tested HEAD SHA; none are inferred. This supersedes the earlier pending-verification notes for the MAE/MFE follow-up. Phase 06 still requires a final requirement-by-requirement exit audit; Phase 07 has not started. GitHub Actions remains paused and was not triggered.
+
+## Missing-core-field exclusion regression follow-up — 2026-11-27
+
+Added a parameterized Trade API regression for each of the seven workbook-required core fields (date, symbol, direction, Playbook, Entry, initial stop, Exit). Each case saves an otherwise complete Trade with exactly one of those fields absent and asserts that exactly the corresponding `missing_required_*` diagnostic appears. A complete-core-field control case asserts that no missing-required-field exclusion appears. The new tests are authored on `phase-06`; owner-run Ruff and backend test reruns are pending. Phase 06 remains open. GitHub Actions remains paused and was not triggered.
+
