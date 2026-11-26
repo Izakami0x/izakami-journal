@@ -33,7 +33,9 @@ These conditions are diagnostics on persisted records, not reasons to reject an 
 - Symbol not configured in Settings while P/L mode is `CURRENCY`; retain the workbook fallback multiplier of 1. Do not warn for this condition in `R_ONLY` mode.
 - Playbook has no selected REQUIRED or ANY_OF rule contribution (ANY_OF groups count as one required rule).
 - Fewer than four evidence links across `WEEKLY_DAILY`, `H4_H1`, `M15`, and `ENTRY`. `EXIT` is not part of this count.
-- MAE/MFE inconsistent with the Trade direction and Entry. **The workbook formula audit confirms this is warning-only but does not transcribe the exact comparison formula. Do not implement or claim this diagnostic until the source formula is verified.** This is an explicit unresolved source-verification item, not permission to invent a threshold.
+- MAE price inconsistent with Entry/Exit interval and direction: for Long, `MAE price > MIN(Entry, Exit)`; for Short, `MAE price < MAX(Entry, Exit)`.
+- MFE price inconsistent with Entry/Exit interval and direction: for Long, `MFE price < MAX(Entry, Exit)`; for Short, `MFE price > MIN(Entry, Exit)`.
+- These are strict comparisons. Equality with the relevant interval boundary is accepted. Evaluate each warning only when its excursion price, Entry, Exit, and a valid direction are present. These warnings do not independently exclude a Trade.
 
 Warnings do not change the record's statistical inclusion classification. Phase 07 remains responsible for actual aggregation.
 
