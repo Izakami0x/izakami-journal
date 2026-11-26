@@ -719,8 +719,8 @@ The Dashboard risk/reward and target-test API verification gate is closed based 
 - [x] Integrate the response under `GET /api/dashboard/aggregates` using the existing combined filter and all-statistics eligibility population.
 - [x] Use persisted Settings for mistake-tag labels and daily/weekly trade limits.
 - [x] Add pure calculation and API regression coverage.
-- [ ] Owner-run Ruff, focused calculation tests, focused Trade API tests, and full backend suite at exact branch HEAD.
-- [ ] Resolve any test/lint failures before proceeding.
+- [x] Owner-run full backend pytest suite passed at exact `phase-07` HEAD `4acd65c3ef5de1a3f4e402b4c59e4bd1eb698f7e` (161 passed, 1 expected POSIX-only skip).
+- [ ] Confirm a clean backend Ruff run; the post-fix output was not supplied.
 
 **Authored scope:** execution KPIs, plan-followed vs. not-followed performance, four adherence bands, and performance by configured mistake tag. The workbook's date-range-only comparison tables and per-entity breakdowns remain separate outstanding work. Dashboard rendering remains Phase 08. GitHub Actions remains paused.
 
