@@ -35,6 +35,7 @@ from .trade_references import (
     read_trade_options,
     resolve_trade_references,
 )
+from .trades import TradeInput, create_trade, list_trades, read_trade, update_trade
 
 
 @asynccontextmanager
@@ -156,6 +157,32 @@ def post_trade_reference_resolution(
 ) -> dict:
     """Resolve existing Trade references, retaining archived entities for history."""
     return _catalog_response(lambda: resolve_trade_references(db, payload))
+
+
+@app.get("/api/trades", tags=["trades"])
+def get_trades(db: Session = Depends(get_db)) -> list[dict]:
+    """Return Trade records in their stable journal sequence."""
+    return list_trades(db)
+
+
+@app.post("/api/trades", status_code=201, tags=["trades"])
+def post_trade(payload: TradeInput, db: Session = Depends(get_db)) -> dict:
+    """Create a Trade or an incomplete draft."""
+    return _catalog_response(lambda: create_trade(db, payload))
+
+
+@app.get("/api/trades/{trade_id}", tags=["trades"])
+def get_trade(trade_id: str, db: Session = Depends(get_db)) -> dict:
+    """Read a persisted Trade and resolve its historical catalog references."""
+    return _catalog_response(lambda: read_trade(db, trade_id))
+
+
+@app.patch("/api/trades/{trade_id}", tags=["trades"])
+def patch_trade(
+    trade_id: str, payload: TradeInput, db: Session = Depends(get_db)
+) -> dict:
+    """Update only supplied Trade fields and optionally replace child collections."""
+    return _catalog_response(lambda: update_trade(db, trade_id, payload))
 
 
 @app.get("/api/settings", tags=["settings"])
