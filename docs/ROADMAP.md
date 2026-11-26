@@ -467,7 +467,7 @@ The owner approved the following division:
 - **Phase 06 owns input validation and record diagnostics.** Persist incomplete drafts; expose workbook-derived all-statistics exclusions, warning-only conditions, and analysis-specific omissions; return all applicable diagnostics; present them at field/record level in the Journal UI. Do not calculate P/L, R, adherence, or aggregates.
 - **Phase 07 owns statistical inclusion and calculations.** Consume the Phase 06 classifications, implement the Decimal calculation engine, apply statistical population rules, and calculate Playbook performance/adherence and Dashboard-facing metrics.
 - The seven-field `draft` indicator remains a persistence/completeness convenience and is not a substitute for diagnostics or statistical eligibility.
-- The exact workbook comparison formula for MAE/MFE inconsistency is not transcribed in the current formula audit. Keep this diagnostic explicitly pending source verification; do not guess its threshold or direction test.
+- The exact workbook comparison formula for MAE/MFE inconsistency has been verified from `Trade Log!AN6`, transcribed in `WORKBOOK_FORMULA_AUDIT.md`, and implemented as warning-only diagnostics. Follow-up backend verification remains pending.
 - Phase 06 remains open until its diagnostic API/UI and test gates pass. Do not start Phase 07 or change branches without new explicit owner instruction.
 
 
