@@ -9,8 +9,9 @@ from sqlalchemy.pool import StaticPool
 from backend.app.catalog import ensure_catalog_defaults
 from backend.app.database import get_db
 from backend.app.main import app
-from backend.app.models import Base
+from backend.app.models import Base, Playbook, Trade
 from backend.app.settings import ensure_defaults
+from backend.app.trades import _trade_diagnostics
 
 
 @pytest.fixture
@@ -453,4 +454,58 @@ def test_complete_core_fields_do_not_trigger_missing_field_exclusions(client):
         item for item in diagnostics["exclusions"]
         if item["code"].startswith("missing_required_")
     ]
+
+def test_unresolved_playbook_diagnostic_handles_defensive_missing_reference():
+    evidence_links = {
+        "WEEKLY_DAILY": "https://example.com/weekly",
+        "H4_H1": "https://example.com/h4",
+        "M15": "https://example.com/m15",
+        "ENTRY": "https://example.com/entry",
+    }
+    trade = Trade(
+        trade_date="2026-11-26",
+        entry_time="09:30",
+        symbol="EURUSD",
+        direction="LONG",
+        playbook_id="missing-playbook",
+        phase="BACKTEST",
+        entry_price="1.10",
+        initial_stop="1.09",
+        exit_price="1.12",
+        size="1",
+    )
+
+    unresolved = _trade_diagnostics(
+        trade=trade,
+        playbook=None,
+        required_rule_counts={},
+        pnl_mode="R_ONLY",
+        instrument_keys=set(),
+        evidence_links=evidence_links,
+    )
+
+    assert unresolved["exclusions"] == [{
+        "code": "unknown_playbook_reference",
+        "field": "playbook_id",
+        "message": "The referenced Playbook could not be resolved.",
+        "severity": "exclusion",
+        "scope": "all_statistics",
+    }]
+    assert unresolved["has_exclusions"] is True
+
+    resolved = _trade_diagnostics(
+        trade=trade,
+        playbook=Playbook(id="missing-playbook"),
+        required_rule_counts={"missing-playbook": 1},
+        pnl_mode="R_ONLY",
+        instrument_keys=set(),
+        evidence_links=evidence_links,
+    )
+
+    assert resolved["exclusions"] == []
+    assert resolved["has_exclusions"] is False
+    assert all(
+        item["code"] != "unknown_playbook_reference"
+        for item in resolved["warnings"]
+    )
 
