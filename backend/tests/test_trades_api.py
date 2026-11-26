@@ -1070,7 +1070,9 @@ def test_dashboard_date_comparisons_keep_missing_phase_in_date_population(client
     assert comparisons["statuses"][0]["trades"] == 1
 
 
-def test_dashboard_per_entity_breakdowns_apply_combined_filters_and_time_eligibility(client):
+def test_dashboard_per_entity_breakdowns_apply_combined_filters_and_time_eligibility(
+    client,
+):
     first = client.post(
         "/api/trades",
         json=complete_trade_payload(
