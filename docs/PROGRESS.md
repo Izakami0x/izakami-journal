@@ -1539,3 +1539,11 @@ Recorded as approved decision D-033 in `docs/DECISIONS.md` and updated the Trade
 - Updated the README branch rule and added AI Context Section 67 to document the one-time exception, require expected-ref checks, prohibit CI triggering, and retain `sakai-rihito` as the sole development branch afterward.
 - This entry records authorization and pre-integration state only. The integration itself is not yet recorded as complete; append its exact source/destination/result SHAs and post-update verification after it occurs.
 - GitHub Actions remains paused. No tests were run and no CI was triggered for these documentation-only policy updates.
+
+## 2026-11-26 — One-time fast-forward integration completed
+
+- Integrated `sakai-rihito` into `main` using a fast-forward-only ref update, with no merge commit, rebase, force-push, or history rewrite.
+- Source branch commit at integration: `eeab1634c07a084048481cb0357d0b80b9cb0622`.
+- Destination `main` before integration: `e0636d2c04ce61af17ed19b74a7f5eef1d2cc8c1`.
+- GitHub accepted the update with `force=false` and an expected-destination-SHA guard. The branch comparison immediately before integration showed 537 commits ahead and 0 behind.
+- Post-update verification is recorded after the final progress-log commit. No tests were run and GitHub Actions was not triggered; the CI pause remains in force.
