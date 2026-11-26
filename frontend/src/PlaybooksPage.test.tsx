@@ -201,6 +201,19 @@ describe("PlaybooksPage", () => {
     expect(conceptTab).toHaveAttribute("aria-selected", "true");
   });
 
+  it("moves focus into the matching editor when a Concept or Playbook is selected for editing", async () => {
+    render(<PlaybooksPage />);
+    await screen.findByRole("heading", { name: "All concepts" });
+
+    fireEvent.click(screen.getByRole("button", { name: "Edit Concept One" }));
+    await waitFor(() => expect(screen.getByLabelText("Display name")).toHaveFocus());
+
+    fireEvent.click(screen.getByRole("tab", { name: /PLAYBOOK LIBRARY/ }));
+    await screen.findByRole("heading", { name: "All playbooks" });
+    fireEvent.click(screen.getByRole("button", { name: "Edit Baseline Playbook" }));
+    await waitFor(() => expect(screen.getByLabelText("Playbook name")).toHaveFocus());
+  });
+
   it("edits a Concept through the API and reloads persisted catalog data", async () => {
     render(<PlaybooksPage />);
     await screen.findByRole("heading", { name: "All concepts" });

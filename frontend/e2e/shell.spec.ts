@@ -66,6 +66,18 @@ test("keyboard users can see focus on Playbook Concept checkboxes", async ({ pag
   });
 });
 
+test("editing catalog entities moves keyboard focus into the editor", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: /Playbooks/ }).click();
+
+  await page.getByRole("button", { name: "Edit Bias determined (W/D structure)" }).click();
+  await expect(page.getByRole("textbox", { name: "Display name" })).toBeFocused();
+
+  await page.getByRole("tab", { name: /PLAYBOOK LIBRARY/ }).click();
+  await page.getByRole("button", { name: "Edit Playbook 1 - Reversal Setup" }).click();
+  await expect(page.getByRole("textbox", { name: "Playbook name" })).toBeFocused();
+});
+
 test("loads, saves, and reloads persisted Settings from the local API", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("button", { name: /Settings/ }).click();

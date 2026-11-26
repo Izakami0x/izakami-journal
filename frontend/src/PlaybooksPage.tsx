@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type FormEvent, type KeyboardEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 
 type ConceptRole = "REQUIRED" | "ANY_OF" | "TAG" | "VETO";
 
@@ -85,6 +85,16 @@ export default function PlaybooksPage() {
   const [conceptRole, setConceptRole] = useState<ConceptRole>("REQUIRED");
   const [editingPlaybookId, setEditingPlaybookId] = useState<string | null>(null);
   const [playbookDraft, setPlaybookDraft] = useState<PlaybookDraft>(emptyPlaybook);
+  const conceptNameInputRef = useRef<HTMLInputElement>(null);
+  const playbookNameInputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (editingConceptId !== null) conceptNameInputRef.current?.focus();
+  }, [editingConceptId]);
+
+  useEffect(() => {
+    if (editingPlaybookId !== null) playbookNameInputRef.current?.focus();
+  }, [editingPlaybookId]);
 
   function handleCatalogTabKeyDown(event: KeyboardEvent<HTMLButtonElement>) {
     const nextTab = event.key === "ArrowRight" || event.key === "ArrowDown"
@@ -371,7 +381,7 @@ export default function PlaybooksPage() {
             <form onSubmit={saveConcept}>
               <label className="catalog-field">
                 <span>Display name</span>
-                <input required value={conceptName} onChange={(event) => setConceptName(event.target.value)}
+                <input ref={conceptNameInputRef} required value={conceptName} onChange={(event) => setConceptName(event.target.value)}
                   placeholder="e.g. Liquidity sweep" />
               </label>
               <label className="catalog-field">
@@ -445,7 +455,7 @@ export default function PlaybooksPage() {
             <form onSubmit={savePlaybook}>
               <label className="catalog-field">
                 <span>Playbook name</span>
-                <input required value={playbookDraft.name}
+                <input ref={playbookNameInputRef} required value={playbookDraft.name}
                   onChange={(event) => updatePlaybookField("name", event.target.value)}
                   placeholder="e.g. Reversal setup" />
               </label>
