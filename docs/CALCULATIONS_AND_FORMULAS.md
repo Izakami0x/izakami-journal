@@ -149,3 +149,16 @@ or trust the derived `has_exclusions` convenience boolean.
 delegates to the pure single-Trade calculator otherwise. The Trade/API
 serialization layer is not changed by this domain-only slice. Per-analysis
 omissions still need to be applied by the relevant time/session analysis.
+
+
+
+## 14. Persisted Trade calculation orchestration — Phase 07
+
+The Trade serialization path now applies the Phase 06 `diagnostics.exclusions` list through the pure eligibility gate before invoking the Decimal single-Trade calculator.
+
+- `statistical_eligibility.all_statistics` is true exactly when the exclusions list is empty. Warnings do not affect this decision.
+- `statistical_eligibility.time_of_day` additionally requires that the diagnostics contain no `time_of_day` analysis omission. Missing entry time therefore affects only that analysis.
+- `calculation` is null for an excluded record. Eligible records expose exact Decimal strings for risk per unit, risk amount, gross P/L, net P/L, R multiple, outcome, and value-per-point. R-only value-per-point is null.
+- Current persisted Settings and instrument multipliers are used. Currency mode retains the documented multiplier-1 fallback for unconfigured symbols; R-only ignores size, fees, and multipliers.
+- Calculations are derived during serialization and are not written to the database. Existing incomplete/invalid journal records remain readable and editable.
+- API regression tests are authored for the integration boundary; owner-run verification is pending. This does not complete excursion, adherence, aggregate, or Dashboard calculations.
