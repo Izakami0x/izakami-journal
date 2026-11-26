@@ -1,67 +1,77 @@
 # Validation Rules
 
-## 1. Validation outcomes
+**Authority:** Source workbook, D-020, D-034, and the approved Phase 06/07 boundary (2026-11-27).
 
-The app must distinguish three outcomes:
+## 1. Diagnostic contract
 
-1. **Invalid / excluded:** row does not contribute to statistics.
-2. **Warning / counted:** row contributes, but has a quality issue or a metric-specific omission.
-3. **Analysis omission:** row may count generally but is excluded from a particular analysis (for example, missing entry time excludes it from time-of-day analysis).
+The Trade API must return record-level diagnostics without preventing incomplete draft persistence. Diagnostics are not trading metrics and do not calculate P/L, R, adherence, or statistical aggregates.
 
-Do not collapse these into one generic invalid state.
+Each diagnostic item has:
+- `code`: stable machine-readable identifier.
+- `field`: affected Trade field, or null for a record-level condition.
+- `message`: concise user-facing explanation.
+- `severity`: `exclusion`, `warning`, or `analysis_omission`.
+- `scope`: `all_statistics`, a named analysis such as `time_of_day`, or `none`.
 
-## 2. Exclusion rules from the workbook
+The response groups items into `exclusions`, `warnings`, and `analysis_omissions`. Do not infer full statistical eligibility from draft completeness or diagnostic status. Phase 07 consumes these classifications and owns statistical inclusion and all calculations.
 
-A record is excluded from statistics when any of the following applies:
-- Date is missing.
-- Symbol is missing.
-- Direction is missing.
-- Playbook is missing.
-- Entry price is missing.
-- Initial stop is missing.
-- Exit price is missing.
+## 2. Exclusion rules (workbook AM validity)
+
+A saved record is excluded from all statistics when any applies:
+- Missing date, symbol, direction, Playbook, entry price, initial stop, or exit price.
 - Stop equals entry.
-- Stop is on the wrong side of entry for direction.
-- Playbook is unknown.
-- Date contains a time component where a date-only value is required.
-- Size is missing while P/L mode is Currency P/L.
+- Long: initial stop is greater than or equal to entry.
+- Short: initial stop is less than or equal to entry.
+- Playbook reference cannot be resolved.
+- Size is missing or not greater than zero while Settings P/L mode is `CURRENCY`.
 
-## 3. Warning rules (counted)
+These conditions are diagnostics on persisted records, not reasons to reject an incomplete draft. Malformed supplied values, unsupported enums, invalid date/time strings, negative numeric inputs, and unknown/archived newly assigned references remain rejected by the API input/write boundary.
 
-Flag, but do not exclude, records with:
-- Inconsistent MAE/MFE.
-- Missing phase.
-- Missing entry time (also omit from time-of-day analysis).
-- Symbol not configured in Settings; use multiplier 1 in Currency mode.
-- Playbook with no required rules.
-- Missing screenshot/evidence links.
+## 3. Warning rules (do not independently exclude)
 
-## 4. Domain-specific checks
+- Missing Phase.
+- Symbol not configured in Settings while P/L mode is `CURRENCY`; retain the workbook fallback multiplier of 1. Do not warn for this condition in `R_ONLY` mode.
+- Playbook has no selected REQUIRED or ANY_OF rule contribution (ANY_OF groups count as one required rule).
+- Fewer than four evidence links across `WEEKLY_DAILY`, `H4_H1`, `M15`, and `ENTRY`. `EXIT` is not part of this count.
+- MAE/MFE inconsistent with the Trade direction and Entry. **The workbook formula audit confirms this is warning-only but does not transcribe the exact comparison formula. Do not implement or claim this diagnostic until the source formula is verified.** This is an explicit unresolved source-verification item, not permission to invent a threshold.
 
-- Direction allowed values: Long / Short.
-- Status allowed values: Taken / Missed; blank defaults to Taken.
-- Phase is selected from workbook-defined list; inspect exact validation source before coding.
-- Mistake tag list is Settings-driven.
-- Initial stop is immutable historical risk basis for the trade's R calculation.
-- Price fields must be numeric and valid for the selected instrument; exact precision policy remains an architecture/domain decision.
-- Concept selections are boolean presence flags; do not assume unselected means unknown.
+Warnings do not change the record's statistical inclusion classification. Phase 07 remains responsible for actual aggregation.
 
-## 5. User feedback requirements
+## 4. Analysis-specific omission
 
-For each invalid or warning state:
+- Missing Entry time omits the record from time-of-day analysis only. It does not exclude the record from other statistics. Surface the omission distinctly from all-statistics exclusions.
+
+## 5. Existing input and persistence rules
+
+- Direction: `LONG` or `SHORT`.
+- Status: `TAKEN` or `MISSED`; blank defaults to `TAKEN`.
+- Phase: `BACKTEST` or `FORWARD_TEST`; blank is warning-only.
+- Mistake tag is Settings-driven.
+- Date is date-only ISO and strictly later than 2000-01-01.
+- Entry time is separate local wall-clock `HH:MM`; never convert through UTC.
+- Decimal inputs are JSON strings and persisted losslessly; no binary float conversion or intermediate rounding.
+- Entry/stop/exit and size allow zero at the input boundary; Fees must be non-negative; MAE/MFE inputs, when supplied, must be greater than zero.
+- Concept presence is independent of Playbook membership; extra tags remain valid.
+- Archived/unknown references cannot be newly assigned. Existing archived historical references may remain unchanged.
+
+## 6. User feedback requirements
+
+For every diagnostic:
 - Identify the affected field/record.
-- Explain why it is invalid or flagged.
-- Explain whether it is excluded from all statistics or only a specific analysis.
-- Avoid silently dropping records.
-- Preserve the entered data so the user can correct it.
+- Explain the condition and whether it excludes all statistics, affects one analysis, or is warning-only.
+- Preserve entered values so the owner can correct them.
+- Return all applicable diagnostics, not only the first matching issue.
+- Do not conflate API request rejection with a saved record's workbook diagnostic state.
 
-## 6. Verification checklist
+## 7. Verification checklist
 
-- [ ] Each exclusion rule has a positive and negative test.
-- [ ] Warning-only rows are proven to remain in aggregate metrics.
-- [ ] Missing time is omitted only from time analyses.
-- [ ] Unknown instrument multiplier behavior matches workbook.
-- [ ] Blank status behaves as Taken.
-- [ ] Invalid stop side is direction-sensitive.
-- [ ] Date-only validation is tested across time zones.
-- [ ] Currency mode requires size; R-only mode does not.
+- [ ] Every exclusion rule has positive and negative tests.
+- [ ] Warnings are proven not to create exclusions.
+- [ ] Missing time is omitted only from time-of-day analysis.
+- [ ] Currency mode size > 0 and R-only optional size are tested.
+- [ ] Unknown Currency-mode symbol uses multiplier 1 and warns.
+- [ ] No-required-rules and fewer-than-four-evidence conditions are tested.
+- [ ] Exact workbook MAE/MFE warning formula is verified before implementation.
+- [ ] API list/detail responses return the same deterministic diagnostics.
+- [ ] UI presents diagnostics by field and distinguishes exclusions, warnings, and analysis omissions.
+- [ ] Phase 07 tests prove the calculation engine consumes these classifications correctly.
