@@ -273,3 +273,8 @@ Dashboard rows 36–68 are mapped to `metrics.execution_behavior` in the existin
 The plan-followed table compares eligible Trades with true vs. false plan-followed state. The adherence table uses the workbook's four bands, including the 0.9999 boundary for 100%. Cost-of-mistakes rows are keyed by configured Settings tags (excluding reserved `None`), not a hard-coded list. The KPI and these three tables use the combined `tl_inc` population and Phase 06 all-statistics eligibility. Date-only comparison populations remain intentionally separate and are not included in this batch.
 
 **Status:** implementation and regression tests authored on `phase-07`; owner-run Ruff and pytest verification pending. Dashboard rendering remains Phase 08.
+
+
+## 19. Phase 07 execution and behaviour API — owner verification — 2026-11-27
+
+The Dashboard rows 36–68 execution/behaviour API mapping is owner-verified by the full Windows 10 backend pytest suite at exact `phase-07` HEAD `4acd65c3ef5de1a3f4e402b4c59e4bd1eb698f7e`: **161 passed, 1 skipped, 0 failed**. The expected skip is `backend/tests/test_database_paths.py:72` — POSIX permission semantics only. The verified scope is the API/calculation implementation and automated backend regressions, not Dashboard rendering or the still-outstanding date-range-only comparison populations and per-entity breakdowns. Ruff is not marked passed because a clean post-fix output was not supplied. This is local owner-run evidence, not CI; GitHub Actions remains paused.
