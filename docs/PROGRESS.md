@@ -1475,3 +1475,12 @@ Recorded as approved decision D-033 in `docs/DECISIONS.md` and updated the Trade
 - Marked the remaining manual catalog keyboard-review items complete in the roadmap and Trade Reference Acceptance Matrix.
 - Phase 05 remains in progress. The end-to-end unbounded-collection requirement remains open; Trade editor integration and historical Trade UI indicators belong to Phase 06, and calculation behavior belongs to Phase 07. No Phase 06 work is authorized by this manual-review result.
 - GitHub Actions remains paused by owner direction; no workflow was triggered.
+
+
+
+## 2026-11-26 — Unbounded Concept-selection regression coverage added
+
+- Added a backend regression for adding a newly created Concept to the existing baseline Playbook PB01, including stable Playbook identity and persisted relationship checks.
+- Added a frontend regression using all 16 baseline Concepts plus 150 user-created Concepts (166 total); it selects the final user-created Concept in the Playbook editor and checks the submitted selection.
+- These are test-only changes on `sakai-rihito`; production behavior was not changed.
+- **Verification pending:** neither new test has been run locally yet. The roadmap and test results record the exact targeted verification as pending. No CI was triggered; GitHub Actions remains paused.
