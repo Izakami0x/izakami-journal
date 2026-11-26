@@ -1502,3 +1502,30 @@ Report the exact HEAD and complete command results. The expected POSIX-only perm
 Owner-reported local Windows 10 PowerShell verification at exact `phase-07` HEAD `bd5bedbf7b19d96d00664a21b599ffcab6643731`: the owner reports all requested tests passed. The full backend suite reported one expected skip: `backend/tests/test_database_paths.py:72` — POSIX permission semantics only. This platform-specific skip is expected on Windows and is not a failure. The supplied message did not include individual command transcripts, pass counts, or runtime versions, so those details are not inferred. This is local owner-reported evidence, not GitHub Actions CI; CI remains paused and was not triggered.
 
 The verification applies to the pure core aggregate calculation implementation and its regression tests authored before this HEAD. The supplied message did not enumerate commands, pass counts, or tool versions; do not infer them. No hosted CI result is claimed.
+
+
+## Phase 07 persisted Trade aggregate API — tests authored, execution pending — 2026-11-27
+
+**Branch:** `phase-07`  
+**Evidence type:** Implementation and regression-test authoring only.  
+**Status:** NOT RUN / NOT VERIFIED.
+
+Added API tests in `backend/tests/test_trades_api.py` for:
+- Aggregate inclusion of valid Trades and exclusion of a Trade with a Phase 06 all-statistics diagnostic.
+- Win/loss/breakeven counts, win rate, gross/net P/L, profit factor, average R/net P/L, return on starting balance, daily win rate, current/peak equity, drawdown, maximum drawdown, and recovery factor.
+- Inclusive From/To dates and combined Playbook ID, Phase, and Status filters.
+- Reversed date range and unsupported Phase rejection.
+
+The implementation reuses the already owner-verified pure aggregate calculator, but the new API/service/route/tests have not been run by the owner. Do not infer Ruff or pytest success from code inspection. GitHub Actions remains paused and was not triggered.
+
+Owner-run Windows 10 PowerShell verification to perform after pulling the latest `phase-07` branch:
+
+```powershell
+git pull --ff-only origin phase-07
+git rev-parse HEAD
+python -m ruff check backend
+python -m pytest backend/tests/test_trades_api.py -v
+python -m pytest backend/tests -v
+```
+
+Report exact HEAD and command output. The expected POSIX-only skip at `backend/tests/test_database_paths.py:72` may appear on Windows; record only what the actual run reports.
