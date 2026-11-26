@@ -1,0 +1,97 @@
+"""Trade selection and historical reference resolution.
+
+This module deliberately does not create or mutate Trade records. It provides
+active catalog options for new selections and stable-ID resolution for history.
+"""
+from pydantic import BaseModel, ConfigDict, Field, field_validator
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from .models import Concept, Playbook
+
+
+class TradeReferenceResolutionInput(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    playbook_id: str = Field(min_length=1)
+    concept_ids: list[str] = Field(default_factory=list)
+
+    @field_validator("concept_ids")
+    @classmethod
+    def unique_concept_ids(cls, value: list[str]) -> list[str]:
+        if len(value) != len(set(value)):
+            raise ValueError("Concept references must not contain duplicate IDs.")
+        return value
+
+
+def read_trade_options(db: Session) -> dict:
+    """Return active Concepts and Playbooks offered for a new Trade."""
+    concepts = db.scalars(
+        select(Concept)
+        .where(Concept.is_archived.is_(False))
+        .order_by(Concept.display_order, Concept.id)
+    ).all()
+    playbooks = db.scalars(
+        select(Playbook)
+        .where(Playbook.is_archived.is_(False))
+        .order_by(Playbook.display_order, Playbook.id)
+    ).all()
+    return {
+        "concepts": [
+            {
+                "id": item.id,
+                "name": item.name,
+                "role": item.role,
+                "display_order": item.display_order,
+                "is_archived": item.is_archived,
+            }
+            for item in concepts
+        ],
+        "playbooks": [
+            {
+                "id": item.id,
+                "name": item.name,
+                "display_order": item.display_order,
+                "is_archived": item.is_archived,
+            }
+            for item in playbooks
+        ],
+    }
+
+
+def resolve_trade_references(
+    db: Session, payload: TradeReferenceResolutionInput
+) -> dict:
+    """Resolve persisted historical references by immutable ID, including archived rows."""
+    playbook = db.get(Playbook, payload.playbook_id)
+    if playbook is None:
+        raise ValueError(f"Unknown Playbook ID: {payload.playbook_id}.")
+
+    concepts_by_id = {
+        item.id: item
+        for item in db.scalars(
+            select(Concept).where(Concept.id.in_(payload.concept_ids))
+        )
+    } if payload.concept_ids else {}
+    missing = [item for item in payload.concept_ids if item not in concepts_by_id]
+    if missing:
+        raise ValueError(f"Unknown Concept ID(s): {', '.join(missing)}.")
+
+    return {
+        "playbook": {
+            "id": playbook.id,
+            "name": playbook.name,
+            "display_order": playbook.display_order,
+            "is_archived": playbook.is_archived,
+        },
+        "concepts": [
+            {
+                "id": concept_id,
+                "name": concepts_by_id[concept_id].name,
+                "role": concepts_by_id[concept_id].role,
+                "display_order": concepts_by_id[concept_id].display_order,
+                "is_archived": concepts_by_id[concept_id].is_archived,
+            }
+            for concept_id in payload.concept_ids
+        ],
+    }
