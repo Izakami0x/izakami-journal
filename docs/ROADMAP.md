@@ -448,12 +448,12 @@ The API test/lint gate closure does not complete Phase 06. The initial Trade edi
 - [x] Render stable journal sequence, search, status, core-field draft indicator, evidence-link inputs, independent Concept-presence tags, and notes.
 - [x] Display archived Playbook and Concept references from historical Trade responses; preserve stable IDs when editing and allow removal/replacement without offering archived items as new selections.
 - [x] Add frontend regression coverage for empty state, draft creation payload, archived-reference retention/indicators, API validation feedback, Journal navigation, and editor focus restoration.
-- [ ] Run the focused frontend regression: `npm test -- TradePage.test.tsx App.test.tsx` (or the equivalent Vitest command) on the owner's Windows 10 checkout.
-- [ ] Run `npm run lint`, `npm run typecheck`, `npm test`, and `npm run build` locally; record exact output and tested commit. GitHub Actions remains paused.
+- [x] Run the focused frontend regression: `npm test -- TradePage.test.tsx App.test.tsx` — owner-run local result: 2 files, 9 tests passed.
+- [x] Run `npm run lint`, `npm run typecheck`, `npm test`, and `npm run build` locally — owner-run local results: ESLint passed; TypeScript type-check passed; full suite 4 files / 28 tests passed; Vite production build passed. The supplied output omitted exact tested commit and Node version. GitHub Actions remains paused.
 - [ ] Complete desktop/narrow-width, light/dark-theme, keyboard, and screen-reader-appropriate review. The approved desktop split view and narrow editor-first stack are authored; manual responsive/theme/keyboard acceptance remains pending.
 - [ ] Implement remaining workbook-derived field diagnostics/statistical eligibility separately; do not infer them from `draft.is_incomplete`. The full evaluator and calculations remain Phase 07.
 
 
 #### Phase 06 focused frontend test follow-up — 2026-11-27
 
-The first owner-run focused Vitest attempt returned **8 passed / 1 failed**. The sole failure was an exact mock-argument assertion in the empty-state test: `fetch(url, undefined)` was recorded with two arguments while the test expected only the URL. The test now checks that the endpoint URL was requested without asserting the optional second argument. This is a test-only correction; the application code is unchanged. **Rerun the focused command before checking off the frontend regression gate.** Lint, type-check, full suite, build, and manual responsive/theme/keyboard review remain pending. Do not trigger GitHub Actions.
+The first owner-run focused Vitest attempt returned **8 passed / 1 failed** because of an exact mock-argument assertion in the empty-state test. After a test-only correction, the owner reran the focused command successfully (**9/9 passed**), then reported ESLint, TypeScript type-check, the full frontend suite (**28/28 passed**), and the Vite production build all passing. This closes automated frontend verification for the initial Trade Journal UI. The supplied output omitted exact tested commit and Node version. Manual responsive/theme/keyboard review remains pending. Do not trigger GitHub Actions.
