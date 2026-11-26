@@ -1025,4 +1025,21 @@ The first API-backed Trade Journal editor/list slice is authored on the sole aut
 - Full `npm test`: **4 test files passed; 28 tests passed** (App 4, SettingsPage 4, TradePage 5, PlaybooksPage 15).
 - `npm run build`: **PASS**; Vite transformed 32 modules and emitted the production assets.
 - This successful run supersedes the earlier 8/9 first attempt and closes the automated frontend verification gate for the current Trade Journal UI slice under the local-first policy. The supplied output did not include Node version, exact branch/working-tree state, or tested HEAD SHA; do not infer them.
-- This does not close manual desktop/narrow-width, light/dark-theme, keyboard, or screen-reader-appropriate review. It also does not implement statistical eligibility, workbook field diagnostics, calculations, or Dashboard analytics. GitHub Actions remains paused and was not triggered.
+- This automated run did not itself close manual UI acceptance. Subsequent owner-confirmed desktop checks are recorded in Section 75. Mobile/narrow-screen compatibility is out of scope by owner direction. Light-theme review remains pending. This UI slice does not implement full statistical eligibility, workbook warning diagnostics, calculations, or Dashboard analytics. GitHub Actions remains paused and was not triggered.
+
+## 75. Owner-confirmed Phase 06 desktop manual checks — 2026-11-27
+
+The owner confirmed the following manual checks for the Trade Journal UI:
+
+- New Trade opens the editor.
+- Tab navigation moves through the form.
+- Cancel closes the editor.
+- Focus returns to the originating New Trade button.
+- Saving an incomplete draft containing Symbol `EURUSD` succeeds; the row appears in the Trade list and is marked as a draft.
+- Submitting an invalid value produces visible validation feedback and does not silently discard the entered value.
+
+The desktop layout was previously reviewed from owner-supplied screenshots. The owner explicitly limits the application interface target to PC; mobile and narrow-screen compatibility are out of scope and must not block Phase 06.
+
+**Still not confirmed:** light-theme visual acceptance. No screen-reader/NVDA test result is supplied; do not infer one.
+
+These manual checks supplement, but do not replace, the owner-run local frontend verification recorded above. They do not implement or verify the full workbook statistical-eligibility evaluator, field-level warning diagnostics, production calculations, or Dashboard analytics. Do not close Phase 06 until its complete phase-local exit criteria have been reconciled and evidenced. GitHub Actions remains paused and was not triggered.
