@@ -3,10 +3,13 @@ from decimal import Decimal
 import pytest
 
 from backend.app.calculations import (
+    DashboardComparisonPlaybook,
+    DashboardComparisonTrade,
     PlaybookConceptRule,
     TradeAggregateInput,
     TradeCalculationInput,
     TradeRiskRewardInput,
+    calculate_dashboard_date_comparisons,
     calculate_execution_behavior,
     calculate_trade,
     calculate_trade_aggregates,
@@ -1029,4 +1032,103 @@ def test_execution_behavior_preserves_empty_populations_and_rejects_invalid_limi
     with pytest.raises(ValueError, match="positive integer"):
         calculate_execution_behavior(
             [], mistake_tags=["None"], max_trades_day=0, max_trades_week=20
+        )
+
+
+def test_dashboard_date_comparisons_match_workbook_population_and_verdict_rules():
+    trades = [
+        DashboardComparisonTrade(
+            "pb-1", "BACKTEST", "TAKEN",
+            Decimal("200"), Decimal("2"), Decimal("1"),
+        ),
+        DashboardComparisonTrade(
+            "pb-1", "FORWARD_TEST", "MISSED",
+            Decimal("-100"), Decimal("-1"), None,
+        ),
+        DashboardComparisonTrade(
+            "pb-1", "BACKTEST", "MISSED",
+            Decimal("100"), Decimal("1"), Decimal("0.5"),
+        ),
+        DashboardComparisonTrade(
+            "pb-2", "FORWARD_TEST", "TAKEN",
+            Decimal("-50"), Decimal("-1"), Decimal("0.2"),
+        ),
+    ]
+    playbooks = [
+        DashboardComparisonPlaybook("pb-1", "Primary", False),
+        DashboardComparisonPlaybook("pb-2", "Archived", True),
+        DashboardComparisonPlaybook("pb-3", "Empty", False),
+    ]
+
+    result = calculate_dashboard_date_comparisons(
+        trades,
+        playbooks,
+        min_playbook_sample=3,
+        min_breakdown_sample=3,
+    )
+
+    primary = result["playbooks"][0]
+    assert primary["trades"] == 3
+    assert primary["win_rate"] == Decimal("0.6666666666666666666666666667")
+    assert primary["net_pl"] == Decimal("200")
+    assert primary["average_pl"] == Decimal(
+        "66.66666666666666666666666667"
+    )
+    assert primary["average_r"] == Decimal(
+        "0.6666666666666666666666666667"
+    )
+    assert primary["profit_factor"] == Decimal("3")
+    assert primary["average_adherence"] == Decimal("0.75")
+    assert primary["verdict"] == "Positive, not yet significant"
+    assert primary["t_stat"] is not None
+
+    assert result["playbooks"][1]["is_archived"] is True
+    assert result["playbooks"][1]["verdict"] == "Too early (1/3 trades)"
+    assert result["playbooks"][2]["trades"] == 0
+    assert result["playbooks"][2]["profit_factor"] is None
+    assert result["playbooks"][2]["verdict"] == "No trades yet"
+
+    backtest = result["phases"][0]
+    assert backtest["trades"] == 2
+    assert backtest["net_pl"] == Decimal("300")
+    assert backtest["profit_factor"] == "no losses"
+    assert backtest["average_adherence"] == Decimal("0.75")
+    assert backtest["flag"] == "low sample"
+
+    forward = result["phases"][1]
+    assert forward["trades"] == 2
+    assert forward["net_pl"] == Decimal("-150")
+    assert forward["profit_factor"] == Decimal("0")
+    assert forward["flag"] == "low sample"
+
+    taken = result["statuses"][0]
+    assert taken["trades"] == 2
+    assert taken["net_pl"] == Decimal("150")
+    assert taken["profit_factor"] == Decimal("4")
+    assert taken["flag"] == "low sample"
+
+    missed = result["statuses"][1]
+    assert missed["trades"] == 2
+    assert missed["net_pl"] == Decimal("0")
+    assert missed["profit_factor"] == Decimal("1")
+    assert missed["average_adherence"] == Decimal("0.5")
+
+
+def test_dashboard_date_comparisons_validate_population_and_thresholds():
+    playbooks = [DashboardComparisonPlaybook("pb-1", "Primary", False)]
+    row = DashboardComparisonTrade(
+        "pb-1", "BACKTEST", "TAKEN",
+        Decimal("1"), Decimal("1"), None,
+    )
+    with pytest.raises(ValueError, match="positive integer"):
+        calculate_dashboard_date_comparisons(
+            [row], playbooks, min_playbook_sample=0
+        )
+    with pytest.raises(ValueError, match="known Playbook"):
+        calculate_dashboard_date_comparisons(
+            [DashboardComparisonTrade(
+                "missing", "BACKTEST", "TAKEN",
+                Decimal("1"), Decimal("1"), None,
+            )],
+            playbooks,
         )
