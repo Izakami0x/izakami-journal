@@ -70,9 +70,9 @@ Do not start a later phase while a dependency in an earlier phase is unresolved.
 - [ ] Complete unbounded collection behavior end to end: validate UUID creation and immutable IDs; remove fixed 16/10 assumptions from validation, forms, selection controls, analytics, dashboard tables, and import/export.
 - [x] Ensure user-created Concepts can be selected in user-created and existing Playbooks through the catalog API.
 - [x] Add active-only Concept and Playbook read filters for future selection controls while preserving default reads for historical display.
-- [ ] Implement Trade reference APIs: `GET /api/trade-options` returns active Playbooks/Concepts for new selections; `POST /api/trade-references/resolve` resolves existing IDs including archived records and returns current labels plus archive indicators. Regression tests cover active filtering, rename, reorder, archive, restore, unknown IDs, and duplicate Concept IDs. Code is present; keep this gate open until CI passes and evidence is recorded in `TEST_RESULTS.md`.
+- [x] Implement Trade reference APIs: `GET /api/trade-options` returns active Playbooks/Concepts for new selections; `POST /api/trade-references/resolve` resolves existing IDs including archived records and returns current labels plus archive indicators. Regression tests cover active filtering, rename, reorder, archive, restore, unknown IDs, and duplicate Concept IDs. Local Windows 10 verification is recorded in `TEST_RESULTS.md`; GitHub Actions CI is paused by owner direction and is not a current gate.
 
-  **Manual evidence update (2026-11-26):** the owner reports 6/6 read-only Trade reference API checks and 10/10 isolated archive lifecycle checks passing on Windows 10; see `docs/TEST_RESULTS.md`. The archive lifecycle script exercises archive/filter/history/restore for C01 and PB01 in a temporary SQLite database. This does not satisfy the CI requirement above; keep the API gate unchecked until CI passes on the relevant branch head.
+  **Owner-run evidence (2026-11-26):** 6/6 read-only Trade reference API script checks, 10/10 isolated archive lifecycle checks, 5/5 targeted Trade-reference pytest cases, and the full backend suite (44 passed, 1 expected Windows skip) plus Ruff passed locally on commit `12886327eecb4af519b89a5c71317cb36467f28f`. These are local/manual results, not CI. The archive lifecycle script uses temporary SQLite data and does not touch the live journal database.
 - [ ] Ensure concept contribution and playbook performance outputs dynamically include all entities.
 - [x] Add large-collection regression coverage without a product-level maximum: backend reads/reorders 166 Concepts and 151 Playbooks; frontend search covers 150 Concepts.
 - [ ] Benchmark performance at larger representative volumes and verify unbounded behavior in downstream Trade forms, analytics, dashboard outputs, and import/export.
@@ -293,10 +293,10 @@ The owner clarified that **Windows 10 is the primary development and release tar
 The owner ran the current Concept/Playbook management UI locally and confirmed that it works. Treat the basic owner-run functional smoke check as complete. This is not CI evidence and does not satisfy the broader visual/accessibility exit gate by itself.
 
 - [x] Owner ran the current catalog UI and confirmed basic functionality.
-- [ ] Complete targeted responsive review across desktop and narrow layouts and both themes.
+- [x] Complete targeted responsive review across desktop and narrow layouts and both themes; the 1440px/390px catalog screenshots were visually reviewed.
 - [ ] Complete any remaining manual keyboard checks that protect core catalog workflows. A full screen-reader audit is optional and is not a phase gate.
-- [x] Keep Playbook catalog relationship reads bounded to at most two SELECT statements independent of collection size; the 151-Playbook query-count regression passed in CI run [45744466441](https://github.com/Izakami0x/izakami-journal/actions/runs/45744466441).
-- [ ] Profile representative larger catalog volumes; current 150/166/151-item regression tests are not performance benchmarks.
+- [x] Keep Playbook catalog relationship reads bounded to at most two SELECT statements independent of collection size; the 151-Playbook query-count regression passed in historical CI run [45744466441](https://github.com/Izakami0x/izakami-journal/actions/runs/45744466441).
+- [x] Profile representative synthetic catalog volumes using the isolated Windows 10 benchmark (16/1, 16/151, 250/100, and 500/250 Concepts/Playbooks); results are diagnostic only and do not establish a latency threshold or require optimization.
 - [ ] Implement and verify dynamic Trade references and downstream analytics/dashboard/import-export behavior.
 
 Phase 05 remains open. Do not begin treating the owner smoke confirmation as closure of the entire phase.
