@@ -1760,3 +1760,14 @@ This is owner-reported local verification, not GitHub Actions CI. The owner did 
 ## 2026-11-27 — Defensive unresolved-Playbook classifier regression authored
 
 Added `test_unresolved_playbook_diagnostic_handles_defensive_missing_reference` to `backend/tests/test_trades_api.py`. It exercises both sides of `unknown_playbook_reference` directly through `_trade_diagnostics`: a non-null Playbook ID with no resolved Playbook emits the all-statistics exclusion; supplying the matching Playbook object does not. The fixture otherwise avoids unrelated exclusions/warnings. This is a unit-level defensive-state test using in-memory ORM objects, not a deliberately corrupted database: SQLite foreign-key enforcement and the `ON DELETE RESTRICT` schema remain unchanged. The existing API regression still covers rejection of unknown Playbook IDs at write boundaries. The test is authored on `phase-06`; owner-run Ruff, focused Trade API module, and full backend suite are pending. The broad exclusion verification gate and Phase 06 exit audit remain open until results are supplied. GitHub Actions remains paused and was not triggered.
+
+
+## 2026-11-27 — Defensive unresolved-Playbook regression verification reported passed
+
+The owner reports all requested backend checks passed after adding the direct classifier regression for unresolved and resolved Playbook references:
+
+- `python -m ruff check backend` — PASS.
+- `python -m pytest backend/tests/test_trades_api.py -v` — PASS.
+- `python -m pytest backend/tests -v` — PASS, with one expected Windows skip: `backend/tests/test_database_paths.py:72` (`POSIX permission semantics only`).
+
+This is owner-reported local verification, not GitHub Actions CI. Exact pass counts, runtime versions, working-tree state, and tested HEAD SHA were not supplied and are not inferred. The new classifier test uses in-memory ORM objects; it does not bypass SQLite foreign-key enforcement. Existing API regressions continue to cover rejection of unknown references at the write boundary. The broad Phase 06 diagnostic exclusion-coverage checklist is closed. The full Phase 06 exit audit remains open; Phase 07 has not started. GitHub Actions remains paused and was not triggered.
