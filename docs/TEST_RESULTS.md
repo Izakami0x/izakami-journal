@@ -566,3 +566,18 @@ This run verifies the branch head at the stated commit. It does not constitute a
 The added Vitest assertions calculate focus-ring contrast against light/dark content surfaces and the sidebar's normal, hover, and active backgrounds. They also verify the shared sidebar-muted token and the theme-aware foundation-panel footer text selectors. The change corrected a light-theme focus ring that fell below 3:1 on the dark sidebar, and small utility text that fell below 4.5:1 in the light theme.
 
 This is targeted code-based contrast coverage. It is not a full WCAG audit, a manual rendered-state review across desktop/narrow widths, a screen-reader test, native Arch desktop verification, or a packaged Windows launcher test. Phase 05 remains open.
+
+
+## 2026-11-26 — Keyboard skip-to-main-content regression
+
+**Tested commit:** `e0179e5a19d322260708446e6d624430c1e083c6` on `sakai-rihito`.  
+**GitHub Actions run:** [45735509282](https://github.com/Izakami0x/izakami-journal/actions/runs/45735509282) — **success**, all four jobs completed successfully.
+
+- Ubuntu backend: Ruff passed; pytest **38 passed**.
+- Arch Linux userspace-container backend: Ruff passed; pytest **38 passed**. This is not native Arch desktop verification.
+- Windows Server backend: Ruff passed; pytest **37 passed, 1 skipped** (the existing POSIX-only permission test); Windows application-data ACL check passed.
+- Frontend: ESLint, TypeScript, Vitest (**17 passed across 3 files**), Vite production build, Playwright (**5 passed**), and npm audit (**0 vulnerabilities**) passed.
+
+The new Playwright test verifies that the skip link is the first keyboard stop, becomes visible after focus, and moves focus to the main-content target when activated. The first run exposed a timing assumption in the test because the focus-reveal transition had not completed when the position was measured; the test now waits for the visible position before activation.
+
+This verifies the keyboard bypass path in Chromium CI. It does not replace manual keyboard testing across all controls, screen-reader testing, native Arch desktop verification, or packaged Windows launcher testing. Phase 05 remains open.
