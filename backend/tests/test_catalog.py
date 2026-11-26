@@ -8,7 +8,10 @@ from backend.app.catalog import (
     read_concepts,
     read_playbooks,
 )
-from backend.app.models import Base, Concept, Playbook, PlaybookConcept
+from backend.app.models import (
+    Base, Concept, EvidenceLink, Playbook, PlaybookConcept, Trade,
+    TradeConceptPresence,
+)
 
 
 def make_db():
@@ -78,7 +81,12 @@ def test_baseline_seed_does_not_create_trade_records_or_blank_playbooks():
             assert db.scalar(select(func.count()).select_from(Playbook)) == 1
             assert db.scalar(select(func.count()).select_from(PlaybookConcept)) == 16
             table_names = set(Base.metadata.tables)
-            assert "trade" not in table_names
+            assert {"trade", "trade_concept_presence", "evidence_link"}.issubset(
+                table_names
+            )
+            assert db.scalar(select(func.count()).select_from(Trade)) == 0
+            assert db.scalar(select(func.count()).select_from(TradeConceptPresence)) == 0
+            assert db.scalar(select(func.count()).select_from(EvidenceLink)) == 0
             assert not any(f"PB{number:02d}" in {
                 item["id"] for item in read_playbooks(db)
             } for number in range(2, 11))
