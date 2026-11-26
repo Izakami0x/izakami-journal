@@ -892,3 +892,17 @@ The owner synchronized the Windows 10 checkout to `sakai-rihito` commit `1288632
 Both commands emitted an unrelated editable-install `.pth` warning for a missing `izakami_trade_manager` source path. Both checks completed successfully; the unrelated installation was not modified. These are owner-run local results, not CI. No workflow was triggered. Frontend checks, browser workflows, packaging, hosted runners, and cross-platform verification are not implied. See `docs/TEST_RESULTS.md` and `docs/PROGRESS.md`.
 
 Phase 05 remains open. These backend results do not close the remaining manual keyboard acceptance or downstream unbounded behavior gates, and do not authorize starting Phase 06 before the Phase 05 exit criteria are satisfied.
+
+
+## 65. Owner-run frontend verification — 2026-11-26
+
+The owner verified the frontend on native Windows 10 using branch `sakai-rihito`, exact tested HEAD `7b3da5fa302130e6702c1b87035d3ce7fe1b4dd5`, with an empty `git status --short` after the checks.
+
+- Targeted stylesheet contrast/focus regression: 1 passed; 12 other Playbooks tests were intentionally skipped by the name filter.
+- Full Vitest suite: 20 passed across App (3), Settings (4), and Playbooks (13) test files.
+- ESLint: `npm run lint` completed without reported errors or warnings.
+- TypeScript: `npm run typecheck` completed without reported errors.
+- Production build: `npm run build` succeeded; 31 modules transformed, Vite completed in 951 ms.
+- The targeted test's Windows line-ending failure was fixed by normalizing CRLF/CR to LF in the in-memory stylesheet string read by the test. This does not change application CSS or contrast values.
+- This is owner-run local evidence, not CI. GitHub Actions remains paused and was not triggered. No Playwright/browser E2E, npm audit, packaging, hosted-runner, or cross-platform result is implied.
+- Phase 05 remains open; this verification does not satisfy remaining manual keyboard acceptance or downstream reference/dependent-view requirements.
