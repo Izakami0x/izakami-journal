@@ -540,4 +540,15 @@ Phase 07 is now authorized and active on `phase-07` following the owner's explic
 - [ ] Implement and test R-only and Currency P/L calculations, excursion/target metrics, Playbook adherence/performance (including D-033), ordered aggregates, filters, and workbook statistical formulas against the literal reference vectors.
 - [ ] Execute the complete applicable calculation reference-vector suite and record exact Windows 10 commands, environment, commit SHA, results, and limitations in `TEST_RESULTS.md`.
 
-**Implementation has begun.** The backend architecture and source formula/vector specifications have been inspected. The first pure Decimal single-Trade calculation slice (R-only and Currency P/L) and its V-PL-01 through V-PL-09 regression tests are authored. Statistical-inclusion integration, the remaining metrics, and all verification gates remain open. Do not implement Dashboard rendering in Phase 07; that remains Phase 08. GitHub Actions remains paused.
+**Implementation has begun.** The backend architecture and source formula/vector specifications have been inspected. The first pure Decimal single-Trade calculation slice (R-only and Currency P/L) and its V-PL-01 through V-PL-09 regression tests are authored. Statistical-inclusion integration, the remaining metrics, and all verification gates remain open.
+
+#### Phase 07 first-slice tracking — 2026-11-27
+
+- [x] Inspect the existing backend architecture, Settings/Trade persistence boundaries, Phase 06 diagnostics contract, D-020, source formulas, and literal V-PL reference vectors.
+- [x] Add a pure Decimal single-Trade calculation module for R-only and Currency P/L.
+- [x] Add literal expected-value regression cases for V-PL-01 through V-PL-09, plus invalid-input and R-only ignored-input cases.
+- [ ] Run backend Ruff, focused calculation tests, and the full backend suite on Windows 10; record actual output and tested SHA.
+- [ ] Connect calculation eligibility to Phase 06 diagnostic classifications.
+- [ ] Implement remaining Phase 07 calculation vectors and metrics.
+
+ The backend architecture and source formula/vector specifications have been inspected. The first pure Decimal single-Trade calculation slice (R-only and Currency P/L) and its V-PL-01 through V-PL-09 regression tests are authored. Statistical-inclusion integration, the remaining metrics, and all verification gates remain open. Do not implement Dashboard rendering in Phase 07; that remains Phase 08. GitHub Actions remains paused.
