@@ -56,7 +56,7 @@ This decision settles the product rule only. Phase 07 implementation and regress
 - Combined owner-reported manual checks: 16/16 pass.
 - The detailed archive-script console output was not supplied; the result is recorded as owner-reported summary evidence, not independently observed output.
 - GitHub Actions CI was previously blocked before runner assignment and is now paused by owner direction. Local automated and manual checks are the current verification path; they are not represented as CI.
-- Trade create/read/update API services and routes are implemented on `phase-06`, including draft persistence, reference write checks, historical read resolution, and child Concept/evidence persistence. The owner reported 8/8 Trade API regression tests passed and backend Ruff `All checks passed`. The frontend suite passed 28/28, with lint, typecheck, and build passing locally. Owner-confirmed desktop checks cover editor opening, Tab navigation, Cancel/focus restoration, incomplete-draft save, and visible validation feedback. Mobile/narrow-screen review is out of scope; light-theme review remains unconfirmed. Statistical eligibility and production adherence/calculation remain unimplemented.
+- Trade create/read/update API services and routes are implemented on `phase-06`, including draft persistence, reference write checks, historical read resolution, and child Concept/evidence persistence. Owner-reported local backend verification covers the Trade API module, backend Ruff, and full backend suite; the latest rerun after the seven-field regression passed with one expected Windows skip for POSIX-only permission semantics. Frontend focused/full tests, lint, typecheck, and build were previously reported passed locally. Owner-confirmed desktop checks cover editor opening, Tab navigation, Cancel/focus restoration, incomplete-draft save, visible validation feedback, and both dark/light themes. Mobile/narrow-screen review is out of scope. Phase 06 diagnostics are implemented; Phase 07 statistical inclusion and production calculations remain unimplemented.
 
 ## 5. Phase gates and next work
 
@@ -111,7 +111,7 @@ The Phase 05 catalog/reference-foundation exit audit passed; see `docs/PHASE_05_
 
 ## 8. Phase 06 desktop manual acceptance update — 2026-11-27
 
-The owner confirmed the initial Journal desktop workflow checks: editor opening, Tab navigation, Cancel/focus restoration, incomplete-draft save, and visible validation feedback without losing entered data. The desktop split layout was previously reviewed from owner-supplied screenshots. Mobile/narrow-screen compatibility is out of scope by owner direction. Light-theme visual acceptance remains unconfirmed.
+The owner confirmed the initial Journal desktop workflow checks: editor opening, Tab navigation, Cancel/focus restoration, incomplete-draft save, and visible validation feedback without losing entered data. The desktop split layout was previously reviewed from owner-supplied screenshots. Mobile/narrow-screen compatibility is out of scope by owner direction. Both dark and light theme acceptance are owner-confirmed.
 
 This evidence closes those manual scenarios only. It does not close workbook warning/exclusion diagnostics or Phase 07 statistical calculations.
 
