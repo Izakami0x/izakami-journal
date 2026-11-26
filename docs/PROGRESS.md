@@ -1832,3 +1832,19 @@ The owner reports all requested backend checks passed on Windows 10 at exact bra
 - `python -m pytest backend/tests -v` — PASS, one expected skip
 
 Expected skip: `backend/tests/test_database_paths.py:72` — POSIX permission semantics only. Exact pass counts and runtime versions were not supplied. This verifies the pure Decimal single-Trade calculation and diagnostics eligibility slice locally; it does not verify API/ORM integration or the remaining Phase 07 metrics. GitHub Actions remains paused and was not triggered.
+
+
+
+## 2026-11-27 — Phase 07 persisted-Trade calculation orchestration authored
+
+### Implementation
+- Connected the existing pure Decimal calculation and eligibility functions to persisted Trade serialization. Create, list, detail, and update responses now derive calculations from each stored Trade and current Settings/instrument configuration.
+- Added explicit response eligibility fields for all-statistics and time-of-day analysis. The general eligibility decision uses only Phase 06 `diagnostics.exclusions`; warning-only conditions remain included. Missing entry time affects time-of-day only.
+- Eligible Trades expose exact Decimal strings for risk per unit, risk amount, gross/net P/L, R multiple, outcome, and value-per-point. Excluded Trades expose a null calculation and remain persisted/readable.
+- Currency mode uses the configured symbol multiplier, with the documented fallback of 1 for unconfigured symbols. R-only continues to ignore size, fees, and multipliers.
+- No derived fields are persisted and no CRUD request contract or journal ordering behavior was changed.
+
+### Regression coverage and verification
+- Authored API regressions for warning-only inclusion with missing-time omission, excluded Trade retention, Currency calculations with a configured multiplier, and unknown-symbol multiplier fallback.
+- **Not yet run by the owner:** backend Ruff, focused Trade API tests, full backend tests. GitHub Actions remains paused and was not triggered.
+- This slice does not implement excursion/target metrics, Playbook adherence/D-033, aggregates, or Dashboard rendering.
