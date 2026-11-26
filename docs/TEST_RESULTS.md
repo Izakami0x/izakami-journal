@@ -870,6 +870,6 @@ All four jobs (frontend, backend, backend-windows, and backend-arch-container) c
 
 The single skipped test is `backend/tests/test_database_paths.py:72`, which checks POSIX-only permission semantics and is expected to skip on Windows. All collected backend tests otherwise passed, including catalog, catalog management, data-directory selection, health, Settings, Trade-reference, and Trade-schema coverage.
 
-**Environment warning:** Both commands emitted a Python editable-install `.pth` warning because an unrelated `izakami_trade_manager` installation points to the missing path `E:\\Downloads\\izakami_trade_manager_full_mvp\\izakami_trade_manager\\src`. The commands completed successfully; this warning is not a Journal test or lint failure. The unrelated installation was not modified.
+**Environment warning:** Both commands emitted a Python editable-install `.pth` warning because an unrelated `izakami_trade_manager` installation points to the missing path `E:\Downloads\izakami_trade_manager_full_mvp\izakami_trade_manager\src`. The commands completed successfully; this warning is not a Journal test or lint failure. The unrelated installation was not modified.
 
 **Evidence boundary:** This is owner-run local verification, not GitHub Actions CI. It verifies the backend suite and Ruff on the stated Windows 10 checkout only. Frontend lint/type-check/unit tests/build, browser workflows, packaged-runtime checks, hosted runners, and cross-platform behavior were not exercised by these commands. No CI was triggered.
