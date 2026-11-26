@@ -1,6 +1,6 @@
 # UI Production Specification — Izakami Journal
 
-**Status:** Concept/Playbook UI implemented; initial Trade Journal editor/list authored and connected to the API; frontend test execution and formal visual/accessibility sign-off pending.  
+**Status (2026-11-27):** Concept/Playbook UI and initial API-backed Trade Journal UI implemented. Owner-reported frontend tests, lint, typecheck, build, PC desktop workflow, and dark/light theme acceptance passed locally. Phase 06 workbook diagnostics are displayed by category and affected field. Mobile/narrow-screen compatibility is out of scope by owner direction; no NVDA/screen-reader result is claimed.  
 **Approved:** 2026-11-25  
 **Reference:** `design/WebUI/` (Edge Ledger prototype)  
 **Related:** `UI_DRAFT_AUDIT.md`, `PRODUCT_SPECIFICATION.md`, `WORKBOOK_MAPPING.md`, `VALIDATION_RULES.md`, `DATABASE_SCHEMA.md`
@@ -51,7 +51,7 @@ Collapsible sections are a presentation behavior only. Collapsing a section must
 
 ## 4. Journal
 
-**Initial implementation status:** `frontend/src/TradePage.tsx` now provides an API-backed Trade list/editor. It uses the approved desktop list-left/editor-right split view and stacks editor-first at narrower widths. Final responsive, theme, and keyboard review remains outstanding. The editor loads Trade records, active Trade options, and configured mistake tags from the local API; it creates drafts and patches existing records. It does not calculate eligibility, P/L, R, adherence, or warnings.
+**Phase 06 implementation status:** `frontend/src/TradePage.tsx` provides an API-backed Trade list/editor using the approved desktop list-left/editor-right split view. It loads Trade records, active Trade options, and configured mistake tags; it creates drafts and patches existing records. The owner confirmed PC desktop workflow, keyboard navigation/focus restoration, incomplete-draft persistence, visible request-error retention, and both themes. Owner-reported focused/full frontend tests, lint, typecheck, and production build passed locally. The editor presents saved-record exclusions, warnings, and analysis-specific omissions separately, with the affected field and explanation. It does not calculate P/L, R, adherence, or aggregates; statistical inclusion and calculations remain Phase 07. Mobile/narrow-screen compatibility is out of scope by owner direction.
 
 Preserve the split view: trade/setup list on the left and selected-record editor on the right at suitable desktop widths. Narrow layouts may stack the list and editor with clear navigation back to the list.
 
@@ -66,7 +66,7 @@ Group the editor into:
 Evidence arrangement: Summary/notes and timeframe evidence remain clear; M15 appears above Entry and Exit. Entry and Exit are side by side on desktop in whole-page evidence mode and stack on narrow screens. Evidence fields are links only. Do not persist pasted/dropped image data or add image-attachment storage without separate owner approval.
 
 ### Validation feedback
-- Validate at field and record level with clear explanations. The initial UI currently surfaces backend request errors at record level; full workbook-derived field diagnostics remain pending the Phase 06 eligibility evaluator.
+- Validate at field and record level with clear explanations. The Phase 06 Journal UI presents persisted workbook diagnostics in separate exclusion, warning, and analysis-omission groups, identifies the affected field/record, and explains the impact. API request errors retain the editor and entered values. Statistical inclusion and calculated outcomes remain Phase 07.
 - Distinguish invalid/excluded records, warning-but-counted records, and analysis-specific omissions.
 - Explain the affected metric scope; do not silently discard data.
 - Preserve entered values when validation fails.
@@ -269,3 +269,8 @@ Desktop retains the compact persistent left navigation. At viewport widths of 76
 The application shell is viewport-height constrained at narrow widths. The main workspace is a dedicated scroll container with height `calc(100vh - 68px)` and vertical overflow, so page content ends above the fixed bottom bar rather than passing underneath it. Reserve no extra body scroll region that would duplicate the main scroll area.
 
 The narrow-viewport Playwright regression checks fixed navigation placement, visible labels, and the main workspace scroll container at 390px. The twelve-image visual artifact covers both catalog tabs at 390px (editor/top and scrolled-library states) and 1440px in light and dark themes. Final verification passed in [CI run 45748056794](https://github.com/Izakami0x/izakami-journal/actions/runs/45748056794), including 10 Playwright tests and screenshot artifact upload. This does not replace screen-reader testing or manual keyboard review.
+
+
+## 25. Phase 06 Trade Journal acceptance update — 2026-11-27
+
+The owner reports focused TradePage/App tests, the full frontend suite, ESLint, TypeScript type-check, and Vite production build passed locally. The owner also confirmed the PC desktop workflows (editor opening, Tab navigation, Cancel/focus restoration, incomplete draft save, and visible validation feedback without losing entered values) and both light/dark themes. The diagnostic UI regression verifies that exclusions, warnings, and analysis omissions render as distinct groups. These are local/owner-confirmed results, not CI. Mobile/narrow-screen compatibility is out of scope. No NVDA or other screen-reader test result is supplied; do not infer one. Phase 07 calculations and dashboard metrics are not part of this UI acceptance.
