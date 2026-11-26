@@ -1721,4 +1721,19 @@ Owner-run `python -m ruff check backend` reported two findings in `backend/app/t
 - Verified the exact Data check comparisons in `Trade Log!AN6` and confirmed the row-relative formula is copied through the data range: Long MAE > MIN(Entry, Exit); Short MAE < MAX(Entry, Exit); Long MFE < MAX(Entry, Exit); Short MFE > MIN(Entry, Exit). Equality at each boundary is accepted.
 - Documented the exact formula and its first-match-vs-all-diagnostics distinction in `WORKBOOK_FORMULA_AUDIT.md` and `VALIDATION_RULES.md`.
 - Added independent warning diagnostics for MAE and MFE and backend tests covering both directions and equality boundaries. These checks require numeric excursion, Entry, Exit, and valid direction; they do not create exclusions.
-- **Verification pending:** owner-local backend pytest/Ruff and the frontend verification/build checks for this follow-up have not yet been supplied. Phase 06 remains open; Phase 07 has not started. GitHub Actions remains paused and was not triggered.
+- **Verification follow-up:** the owner subsequently reported backend Ruff, the Trade API module, and the full backend suite all passed; see the latest entry below. Phase 06 remains open; Phase 07 has not started. GitHub Actions remains paused and was not triggered.
+
+
+## 2026-11-27 — Owner reports Phase 06 backend verification passed
+
+The owner reports that all requested backend checks passed after implementing the source-verified MAE/MFE warning diagnostics:
+
+| Check | Command | Owner-reported result |
+|---|---|---|
+| Backend lint | `python -m ruff check backend` | **PASS** |
+| Trade API regression module | `python -m pytest backend/tests/test_trades_api.py -v` | **PASS** |
+| Full backend test suite | `python -m pytest backend/tests -v` | **PASS** |
+
+Evidence type: owner-reported local verification, not GitHub Actions CI. Full command transcripts, test counts, runtime versions, branch/working-tree state, and exact tested HEAD SHA were not supplied and are not inferred. This supersedes the earlier pending-verification notes for the MAE/MFE follow-up. The current backend test/lint gate is reported closed. The frontend source was not changed in this follow-up; its earlier owner-run frontend checks remain the applicable evidence.
+
+**Next gate:** complete the Phase 06 exit audit against all phase-local requirements and update the formal closure decision only if every criterion is evidenced. Phase 07 has not started. GitHub Actions remains paused and was not triggered.
