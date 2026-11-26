@@ -1,6 +1,6 @@
 # ruff: noqa: I001
 """SQLAlchemy models for Settings, Concepts, and Playbooks."""
-from sqlalchemy import ForeignKey, Integer, String, Text
+from sqlalchemy import CheckConstraint, ForeignKey, Index, Integer, String, Text
 
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
