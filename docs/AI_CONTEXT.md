@@ -712,3 +712,10 @@ Added a Playwright test that starts at page load, tabs to the skip link, activat
 The Concept-selection checkboxes in the Playbook editor now have an explicit `:focus-visible` outline using the shared theme-aware `--focus-ring` token, rather than relying only on the browser's default checkbox focus treatment. The indicator is 2px solid with a 3px offset. The stylesheet regression checks the exact selector/token wiring, and Playwright verifies normal Tab navigation from the Written rules field to the first Concept checkbox and inspects its computed focus outline.
 
 **Validation:** CI run [45737880070](https://github.com/Izakami0x/izakami-journal/actions/runs/45737880070) passed all four jobs at branch-head commit `f46aadfaa5e7084110f64c8a99143dbeb78e1d37`. Frontend: 17 Vitest and 6 Playwright tests passed; lint, type-check, production build, and npm audit (0 vulnerabilities) passed. Ubuntu backend pytest: 38 passed; Arch userspace-container pytest: 38 passed; Windows Server pytest: 37 passed, 1 skipped (POSIX-only permission test), with the Windows application-data ACL check passing. This is a targeted focus-visibility improvement, not complete keyboard testing of every control or screen-reader sign-off.
+
+
+## 49. Narrow catalog visual and keyboard focus order — 2026-11-26
+
+A responsive-layout review found that the catalog CSS visually placed the library before the editor below 1050px, while DOM and keyboard focus order remained editor-first. This could cause keyboard focus to move to controls positioned below the visible list. Removed the CSS-only order reversal so the narrow stacked layout follows the existing editor-first DOM and keyboard sequence. The 390px Playwright test now asserts editor-before-library visual order and tabs from the selected Concept tab into the first editor field.
+
+**Validation status:** implementation and regression coverage are committed to `sakai-rihito`; GitHub Actions validation is pending. This is a targeted narrow-layout focus-order correction, not final responsive visual or screen-reader sign-off.
