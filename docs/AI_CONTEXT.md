@@ -1305,3 +1305,15 @@ The owner reports that the Windows 10 PowerShell verification passed at exact `p
 Expected skip: `backend/tests/test_database_paths.py:72` — POSIX permission semantics only. This is platform-specific and expected on Windows; it is not a failure. The run verifies the persisted `GET /api/dashboard/aggregates` service/route and its API regressions, including combined filters, statistical eligibility, persisted sequence order, and aggregate outputs. Exact pass counts and Python/Ruff/pytest versions were not supplied. This is owner-reported local verification, not GitHub Actions CI; CI remains paused and was not triggered.
 
 The core persisted aggregate API verification gate is now closed. Phase 07 remains in progress: remaining workbook Dashboard metric families, date-range-only comparison populations, per-entity breakdowns, and related acceptance work remain outstanding; Dashboard rendering remains Phase 08. Continue only on `phase-07`; do not modify other branches, merge, rebase, force-push, or rewrite branch history.
+
+
+
+## 96. Phase 07 Dashboard risk/reward and target-test API — authored 2026-11-27
+
+Extended `GET /api/dashboard/aggregates` with workbook rows 19–33 analytics. The same combined `tl_inc` filter population and Phase 06 all-statistics eligibility gate are used; missing entry time remains an analysis-only omission and does not remove a Trade from these metrics.
+
+The response's `metrics.risk_reward` includes average winner/loser R, realized reward/risk, average MAE/MFE for winners and losers, average winner capture, losing-trade MFE ≥1R ratio, winning-trade MAE ≥0.5R ratio, count with both excursions recorded, and total eligible Trade count. Recorded MAE/MFE prices are converted to R using each Trade's initial entry-stop risk basis through the existing pure `calculate_excursions` function. The two threshold ratios use their exact workbook denominators (losers with numeric MFE; winners with numeric MAE) and neutral non-temporal meanings; do not claim event order.
+
+The response's `metrics.target_tests` includes the workbook's five initial target rows (1R, 1.5R, 2R, 3R, 4R), eligible numeric-MFE count, reached count, reach probability, and optimistic expectancy `P(reach) × target − (1 − P(reach)) × 1R`. These are current workbook defaults; user-editable target persistence/UI is not implemented in this slice. The estimate is not realized-execution expectancy and does not prove target-before-stop ordering.
+
+Pure calculation and API regression tests have been authored, including missing-data denominators, positive/negative excursion thresholds, empty target populations, and literal target expectancy values. **Status: AUTHORED; NOT RUN / NOT VERIFIED.** Do not claim Ruff or pytest success until the owner supplies Windows 10 output and exact HEAD. GitHub Actions remains paused. Continue only on `phase-07`; Dashboard rendering remains Phase 08.
