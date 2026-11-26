@@ -467,7 +467,7 @@ The owner approved the following division:
 - **Phase 06 owns input validation and record diagnostics.** Persist incomplete drafts; expose workbook-derived all-statistics exclusions, warning-only conditions, and analysis-specific omissions; return all applicable diagnostics; present them at field/record level in the Journal UI. Do not calculate P/L, R, adherence, or aggregates.
 - **Phase 07 owns statistical inclusion and calculations.** Consume the Phase 06 classifications, implement the Decimal calculation engine, apply statistical population rules, and calculate Playbook performance/adherence and Dashboard-facing metrics.
 - The seven-field `draft` indicator remains a persistence/completeness convenience and is not a substitute for diagnostics or statistical eligibility.
-- The exact workbook comparison formula for MAE/MFE inconsistency has been verified from `Trade Log!AN6`, transcribed in `WORKBOOK_FORMULA_AUDIT.md`, and implemented as warning-only diagnostics. Follow-up backend verification remains pending.
+- The exact workbook comparison formula for MAE/MFE inconsistency has been verified from `Trade Log!AN6`, transcribed in `WORKBOOK_FORMULA_AUDIT.md`, and implemented as warning-only diagnostics. Follow-up backend verification was subsequently reported passed.
 - Phase 06 remains open until its diagnostic API/UI and test gates pass. Do not start Phase 07 or change branches without new explicit owner instruction.
 
 
@@ -476,8 +476,8 @@ The owner approved the following division:
 - [x] Owner reports the corrected backend Trade diagnostic API regression run passed.
 - [x] Owner reports backend Ruff passed after the import-formatting and line-length corrections.
 - [x] Owner reports focused TradePage/App frontend tests, ESLint, TypeScript type-check, the full frontend suite, and the production build all passed for the diagnostic UI slice.
-- [x] Verify the exact source-workbook MAE/MFE inconsistency comparisons and implement warning diagnostics with strict boundary behavior; owner-run verification for this follow-up is pending.
-- [ ] Complete the Phase 06 exit audit after the MAE/MFE source gap is resolved. Phase 07 remains not started.
+- [x] Verify the exact source-workbook MAE/MFE inconsistency comparisons and implement warning diagnostics with strict boundary behavior; owner-run backend verification was subsequently reported passed.
+- [x] Resolve the MAE/MFE source-formula gap and verify its implementation. The separate final Phase 06 exit audit remains open; Phase 07 remains not started.
 
 The above are owner-reported local checks, not CI. Exact transcripts, counts, runtime versions, and tested HEAD SHA were not supplied. GitHub Actions remains paused and was not triggered.
 
