@@ -476,7 +476,15 @@ The owner approved the following division:
 - [x] Owner reports the corrected backend Trade diagnostic API regression run passed.
 - [x] Owner reports backend Ruff passed after the import-formatting and line-length corrections.
 - [x] Owner reports focused TradePage/App frontend tests, ESLint, TypeScript type-check, the full frontend suite, and the production build all passed for the diagnostic UI slice.
-- [ ] Verify the exact source-workbook MAE/MFE inconsistency comparison and implement its warning without inference; the original source formula is not transcribed in the current formula audit.
+- [x] Verify the exact source-workbook MAE/MFE inconsistency comparisons and implement warning diagnostics with strict boundary behavior; owner-run verification for this follow-up is pending.
 - [ ] Complete the Phase 06 exit audit after the MAE/MFE source gap is resolved. Phase 07 remains not started.
 
 The above are owner-reported local checks, not CI. Exact transcripts, counts, runtime versions, and tested HEAD SHA were not supplied. GitHub Actions remains paused and was not triggered.
+
+
+#### MAE/MFE source verification and implementation — 2026-11-27
+
+- [x] Reopen the original workbook read-only and transcribe both strict direction-aware comparisons from Trade Log column AN into `WORKBOOK_FORMULA_AUDIT.md`.
+- [x] Implement independent MAE and MFE warning diagnostics in the Phase 06 API; equality at the relevant Entry/Exit boundary is accepted.
+- [x] Add positive/negative backend regression cases for Long and Short directions and exact boundary equality.
+- [ ] Run owner-local backend tests and Ruff, then focused/full frontend checks and build if source changes require them. Do not close Phase 06 before verification and final exit reconciliation.
