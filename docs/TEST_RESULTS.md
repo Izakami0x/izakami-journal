@@ -1042,3 +1042,21 @@ The Ruff command emitted the previously observed non-fatal editable-install `.pt
 | `python -m ruff check backend` | **FAIL.** Ruff F821: undefined name `pytest` at the same fixture decorator. |
 
 The failure was a missing test-module import, not a demonstrated API implementation failure. Added `import pytest` to `backend/tests/test_trades_api.py` on `phase-06`. **Verification after the correction: PENDING**; rerun both commands before treating the API slice as verified. Both commands also printed a non-fatal editable-install `.pth` warning for a missing external path under `E:\\Downloads\\...\\src`; it is unrelated to the NameError and was not changed. GitHub Actions remains paused and was not triggered.
+
+
+## 2026-11-27 — Owner-run Trade API regression tests after import fix
+
+**Evidence type:** Owner-supplied local test output; not GitHub Actions CI. The supplied excerpt contains the eight individual test results but omits the pytest session header/summary, platform/runtime details, branch/working-tree state, and exact tested commit SHA. These details are not inferred.
+
+| Test | Result |
+|---|---|
+| `test_create_incomplete_trade_persists_as_draft_and_is_readable` | **PASS** |
+| `test_create_trade_preserves_decimal_precision_extra_concepts_and_evidence` | **PASS** |
+| `test_patch_updates_only_supplied_fields_and_replaces_child_collections` | **PASS** |
+| `test_create_and_patch_reject_unknown_or_archived_new_references` | **PASS** |
+| `test_historical_trade_read_keeps_archived_reference_indicators` | **PASS** |
+| `test_trade_input_enforces_decimal_date_time_and_enum_contract` | **PASS** |
+| `test_trade_not_found_returns_404_and_unknown_fields_are_rejected` | **PASS** |
+| `test_blank_status_and_fees_normalize_to_workbook_defaults` | **PASS** |
+
+**Result: 8/8 targeted Trade API tests passed.** This closes the test-execution gap for the authored API regression module, but does not establish full backend-suite coverage, Trade UI behavior, full statistical eligibility, calculations, or end-to-end workflow completion. The separate `python -m ruff check backend` result remains pending; the API verification gate stays open until that result is supplied. GitHub Actions remains paused and was not triggered.
