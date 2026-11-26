@@ -79,7 +79,7 @@ See `docs/UNBOUNDED_CATALOG_AUDIT.md` for the source-level audit and explicit ph
 - [x] Add large-collection regression coverage without a product-level maximum: backend reads/reorders 166 Concepts and 151 Playbooks; frontend search covers 150 Concepts.
 - [x] Run the newly added Windows 10 regressions for adding a user-created Concept to an existing Playbook and selecting a user-created Concept beyond the baseline in the 166-item Playbook selector; both targeted tests passed locally on the same clean `sakai-rihito` commit `a8db0c4d5dd06d42be867b42dfce0b01ce9511de` (backend: 1 passed; frontend: 1 passed, 13 intentionally skipped). Exact commands and limitations are recorded in `TEST_RESULTS.md`.
 - [x] Benchmark catalog reads at larger representative synthetic volumes (16/1, 16/151, 250/100, and 500/250 Concepts/Playbooks); the Windows 10 diagnostic output is recorded in `TEST_RESULTS.md`. This does not verify downstream Trade forms, analytics, dashboard outputs, or import/export.
-- [ ] Run the frontend regression for a 151-Playbook catalog (beyond the workbook's ten reserved IDs) and record the owner-run Windows 10 result. Test added on `sakai-rihito` commit `f3d930391d16f28359734a683b9edb88c6edd4f4`; execution pending.
+- [x] Run the frontend regression for a 151-Playbook catalog (beyond the workbook's ten reserved IDs). Owner-run targeted local result: 1 passed, 14 intentionally skipped; exact tested HEAD and runtime/platform versions were not supplied. See `docs/TEST_RESULTS.md`.
 
 
 ### 2026-11-25 data-model progress
