@@ -916,3 +916,17 @@ The owner completed the manual catalog keyboard checklist and authorized recordi
 **Result:** Owner-reported manual checklist completion; no failure was reported. This is manual owner evidence, not automated browser/E2E evidence or CI. The exact tested commit and detailed per-step console/log output were not supplied. NVDA/screen-reader testing was not performed and remains optional.
 
 **Disposition:** Mark the Phase 05 manual catalog keyboard-review item complete. Do not close Phase 05: the end-to-end unbounded-collection requirement remains open, and downstream Trade workflow/calculation behavior remains assigned to Phases 06 and 07. GitHub Actions remains paused and was not triggered.
+
+
+
+## 2026-11-26 — Unbounded Concept-selection regression coverage added
+
+**Branch:** `sakai-rihito`.  
+**Code/test commit:** `41b86f89f4eb65782e88784e58cbc54386f904bf` (the branch head when this entry was prepared; the following documentation commits do not change the tested source files).
+
+Added two focused regressions:
+
+- Backend: create a user-defined Concept, add it to the existing baseline Playbook PB01 through the update API, and verify the stable Playbook ID and persisted selected Concept reference.
+- Frontend: render the 16 baseline Concepts plus 150 user-created Concepts (166 total), select the final user-created Concept in the Playbook editor, and verify it is included in the create request.
+
+**Execution status: NOT RUN.** These tests were added to close a specific coverage gap; no pass is claimed. The owner should synchronize `sakai-rihito` and run the targeted backend and frontend commands recorded in the current handoff. GitHub Actions remains paused and was not triggered. No production application behavior was changed by this test-only update.
