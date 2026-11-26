@@ -980,3 +980,8 @@ The first Trade workflow backend slice is authored on `phase-06`.
 ## 71. Trade API test collection correction — 2026-11-27
 
 The owner's first Windows 10 attempt to run `python -m pytest backend/tests/test_trades_api.py -v` collected zero tests because `backend/tests/test_trades_api.py` used `@pytest.fixture` without importing `pytest`. The same undefined name was reported by `python -m ruff check backend`. Added the missing import on `phase-06`. This is a test-harness correction, not evidence that the API implementation passes. The owner must rerun both commands; API behavior remains unverified until then. The reported editable-install `.pth` warning points to a missing external path and is separate from the collection error; it has not been modified. GitHub Actions remains paused and was not triggered.
+
+
+## 72. Owner-run Trade API regression tests — 2026-11-27
+
+The owner supplied the post-fix test output for `backend/tests/test_trades_api.py`: all eight named tests reported **PASSED** (8/8). Coverage includes incomplete draft persistence/read, Decimal precision and independent Concept/evidence data, partial PATCH and child-collection replacement, rejection of unknown/archived newly assigned references, historical archived indicators, Decimal/date/time/enum validation, 404/422 behavior, and blank Status/Fees defaults. This is owner-reported local test evidence, not CI. The supplied excerpt omitted the pytest session summary, environment/platform details, branch/working-tree state, and exact tested HEAD SHA; do not infer them. The separate `python -m ruff check backend` result has not yet been supplied, so the Phase 06 API verification gate remains open pending Ruff. GitHub Actions remains paused and was not triggered.
