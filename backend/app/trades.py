@@ -17,6 +17,7 @@ from .calculations import (
     TradeAggregateInput,
     TradeCalculationInput,
     TradeRiskRewardInput,
+    calculate_execution_behavior,
     calculate_excursions,
     calculate_playbook_adherence,
     calculate_target_test,
@@ -31,6 +32,7 @@ from .models import (
     InstrumentSetting,
     Playbook,
     PlaybookConcept,
+    MistakeTag,
     SettingsProfile,
     Trade,
     TradeConceptPresence,
@@ -778,6 +780,41 @@ def read_dashboard_aggregates(
         starting_balance=starting_balance,
     )
     risk_reward = calculate_trade_risk_reward(risk_reward_rows)
+    execution_rows = []
+    for item in serialized:
+        if not item["statistical_eligibility"]["all_statistics"]:
+            continue
+        adherence = item["adherence"]
+        execution_rows.append({
+            "trade_date": item["trade_date"],
+            "net_pl": Decimal(item["calculation"]["net_pl"]),
+            "r_multiple": Decimal(item["calculation"]["r_multiple"]),
+            "adherence": (
+                None if adherence is None or adherence["rule_adherence"] is None
+                else Decimal(adherence["rule_adherence"])
+            ),
+            "plan_followed": (
+                None if adherence is None else adherence["plan_followed"]
+            ),
+            "veto_count": 0 if adherence is None else adherence["veto_count"],
+            "evidence_count": len(item["evidence_links"]),
+            "phase": item["phase"],
+            "mistake_tag": (
+                None if item["mistake_tag"] in (None, "", "None")
+                else item["mistake_tag"]
+            ),
+        })
+    mistake_tags = [
+        item.display_value for item in db.scalars(
+            select(MistakeTag).order_by(MistakeTag.display_order)
+        ).all()
+    ]
+    execution_behavior = calculate_execution_behavior(
+        execution_rows,
+        mistake_tags=mistake_tags,
+        max_trades_day=settings.max_trades_day if settings is not None else 5,
+        max_trades_week=settings.max_trades_week if settings is not None else 20,
+    )
     mfe_values = [
         None if item.mfe_r is None else format(item.mfe_r, "f")
         for item in risk_reward_rows
@@ -859,5 +896,6 @@ def read_dashboard_aggregates(
                 "eligible_trade_count": risk_reward.eligible_trade_count,
             },
             "target_tests": target_tests,
+            "execution_behavior": execution_behavior,
         },
     }
