@@ -168,3 +168,8 @@ The owner reports backend Ruff, the focused Trade API module, and the full backe
 ### Latest defensive Playbook regression verification — 2026-11-27
 
 The owner reports backend Ruff, the focused Trade API module, and the full backend suite passed after adding the direct unresolved/resolved Playbook classifier regression. The full suite had one expected Windows skip at `backend/tests/test_database_paths.py:72` (`POSIX permission semantics only`). This is owner-reported local evidence, not CI; exact counts, runtime versions, working-tree state, and tested SHA were not supplied. The Phase 06 exclusion-coverage checklist is closed. The full Phase 06 exit audit remains separate; Phase 07 adherence/calculation behavior is deferred.
+
+
+### Phase 06 closure — 2026-11-27
+
+The formal Phase 06 exit audit passed; see `PHASE_06_EXIT_AUDIT.md`. Trade API/UI and diagnostic acceptance requirements owned by Phase 06 are complete under the owner-approved local-first verification policy. REF-08 and D-033 runtime adherence behavior remain Phase 07 work. GitHub Actions remains paused; no CI result is claimed for the latest local checks.
