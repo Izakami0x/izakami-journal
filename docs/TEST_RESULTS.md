@@ -763,18 +763,29 @@ No NVDA test was run. This entry records a planning decision, not a test result 
 The first run failed because an existing empty-journal test asserted that the Trade table must not exist. The intended invariant is zero Trade rows on a fresh database, not absence of the future schema. The test now verifies that the new tables exist and their Trade/presence/evidence row counts are zero. The corrected backend jobs passed. This is schema verification only; no Trade API/UI or Trade workflow has been implemented.
 
 
-## 2026-11-26 — Owner-run Trade reference API manual smoke checks
+## 2026-11-26 — Owner-run Trade reference API manual checks
 
-**Environment:** Owner's Windows 10 development environment; local FastAPI service at `http://127.0.0.1:8000`.  
-**Implementation branch / baseline:** `sakai-rihito`, commit `33e679451bd6efb462fbb216b215ff23e5eb544b` (the reference API implementation under test).  
-**Execution type:** Interactive owner-run API checks. These results are separate from CI. The PowerShell test script was added afterward and has not yet been executed.
+**Environment:** Owner's native Windows 10 development environment; local FastAPI service at `http://127.0.0.1:8000`.  
+**Branch / tested script commit:** `sakai-rihito`, commit `2604bf7e992ee762dc0ce480896963b970939242`.  
+**Execution:** Owner ran `.\scripts\manual\test_trade_reference_api.ps1` after pulling the corrected PowerShell error-body handling. These are owner-run manual results, separate from CI.
 
 | Scenario | Expected | Observed | Result |
 |---|---|---|---|
-| `GET /api/trade-options` baseline | Active catalog entities; 16 active Concepts and PB01 | C01–C16 returned active in display order; PB01 returned active | PASS |
-| `POST /api/trade-references/resolve` with PB01 and C01/C02 | HTTP 200; PB01 and Concepts resolved in submitted order with current labels/roles and archive flags | PB01, C01, C02 returned in order; roles REQUIRED; all archive flags false | PASS |
-| Resolver with unknown Playbook `INVALID_PB` | HTTP 422 with unknown Playbook detail | Response detail: `Unknown Playbook ID: INVALID_PB.` | PASS |
+| Active Trade options baseline | Baseline C01–C16 and PB01 active; no archived entries returned | 16 Concepts and PB01 returned active | PASS |
+| Valid historical reference resolution | HTTP 200; PB01 and C01/C02 resolved in submitted order with current labels/roles and archive flags | PB01, C01, C02 returned in order; roles REQUIRED; all archive flags false | PASS |
+| Unknown Playbook ID | HTTP 422 with unknown Playbook detail | `Unknown Playbook ID: INVALID_PB.` | PASS |
+| Unknown Concept ID | HTTP 422 with unknown Concept detail | Script assertion passed | PASS |
+| Duplicate Concept IDs | HTTP 422 with duplicate-reference validation detail | Script assertion passed | PASS |
+| Unexpected request field | HTTP 422 | Script assertion passed | PASS |
 
-**Not yet run:** unknown Concept ID, duplicate Concept ID, extra request field, archived historical-reference resolution, and archived-entity exclusion from active options. The manual script below contains the active trade-options baseline, resolver happy path, and first four validation cases, but does not yet cover archive lifecycle.
+**Observed summary:** 6 passed, 0 failed. The first script execution returned HTTP 422 for all three invalid-reference cases but failed to capture their response bodies under Windows PowerShell. The script was corrected to prefer `ErrorDetails.Message`; the owner's subsequent run passed all six assertions. This is a test-harness correction; no application validation behavior was changed.
 
-**Repository script:** `scripts/manual/test_trade_reference_api.ps1`. Its execution is **Not Run** until it is run against the local service and its output is reviewed. No CI verification is claimed for the latest reference API implementation because the latest GitHub Actions attempt was blocked before runner assignment by the confirmed billing issue.
+**CI limitation:** GitHub Actions verification for the latest Trade reference API implementation remains pending because the latest run was blocked before runner assignment by the confirmed billing issue. Manual results do not replace CI evidence.
+
+## 2026-11-26 — Isolated Trade reference archive lifecycle script added
+
+- Added `scripts/manual/test_trade_reference_archive_lifecycle.ps1` in commit `181becd6ae3cce456d403f87fc295b0780f712c0` on `sakai-rihito`.
+- The script launches its own FastAPI process with a temporary `IZAKAMI_JOURNAL_DATA_DIR` and fresh SQLite database. It does not connect to the owner's running backend or live journal database.
+- Planned assertions cover the seeded C01/PB01 relationship; active-only filtering after archiving C01 and PB01; retention of PB01's selected C01 relationship; historical resolution with one or both references archived; restore behavior; and final isolated-baseline verification.
+- Cleanup stops the isolated backend and deletes the temporary directory.
+- **Execution status: NOT RUN.** The script has been committed but has not yet been executed by the owner. No pass is claimed for archive lifecycle manual coverage. CI status remains separate and unchanged.
