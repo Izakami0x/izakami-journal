@@ -179,3 +179,20 @@ Implementation is authored in `backend/app/calculations.py`; literal V-EX tests 
 ## Phase 07 excursion and target-test verification — 2026-11-27
 
 Owner-reported Windows 10 local verification passed for backend Ruff, the focused calculation test module, and the full backend suite at `phase-07` HEAD `e0d366fc9a2223649f73b6b9b0f3108956cbce10`. One expected Windows skip: `backend/tests/test_database_paths.py:72` (POSIX permission semantics only). This is not CI; GitHub Actions remains paused. See `TEST_RESULTS.md` for the evidence record. Excursion/target domain functions are verified; API integration, adherence, aggregates, and Dashboard remain pending.
+
+
+## Phase 07 Playbook adherence and D-033 implementation — 2026-11-27
+
+The pure adherence evaluator and Trade API response are now authored. Per Trade:
+
+- Each selected `REQUIRED` Concept is one required rule.
+- All selected `ANY_OF` Concepts form one rule; it is met when at least one is present.
+- `TAG` Concepts do not affect the denominator or rules met.
+- Present selected `VETO` Concepts increment veto count and prevent plan-followed.
+- Present Concepts outside the Playbook selection increment extra-concept count only.
+- Adherence is rules met / required rules; it is null when there are no required rules.
+- Plan-followed requires non-null adherence at or above the Settings threshold, zero vetoes, and a blank or `None` mistake tag. No-rule Playbooks are not automatically followed.
+
+D-033 is implemented by comparing Trade `created_at` to selected Concept `archived_at`. If the Trade was created at or after the archive timestamp, that Concept is omitted from the Trade's active rule set. Trades created before the timestamp retain the selected relationship in historical calculations. Restoring a Concept clears `archived_at`; current-configuration recalculation then includes the relationship for all Trades. Relationships and persisted Trade Concept presence are never rewritten by this calculation.
+
+**Verification:** implementation and tests authored; owner-run Ruff/pytest execution is pending. See `TEST_RESULTS.md`.
