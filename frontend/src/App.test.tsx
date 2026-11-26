@@ -1,8 +1,9 @@
-import { fireEvent, render, screen } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { afterEach, fireEvent, render, screen } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
 import App from "./App";
 
 describe("application shell", () => {
+  afterEach(() => vi.unstubAllGlobals());
   it("renders the approved primary navigation and an empty foundation state", () => {
     render(<App />);
     expect(screen.getByRole("navigation", { name: "Primary navigation" })).toBeTruthy();
@@ -21,9 +22,18 @@ describe("application shell", () => {
     expect(journalNavigation.getAttribute("aria-current")).toBe("page");
     expect(document.activeElement).toBe(pageHeading);
     expect(screen.getByRole("heading", { name: "Trade records" })).toBeTruthy();
+    expect(await screen.findByText("No trades recorded yet.")).toBeTruthy();
   });
 
-  it("renders the Trade journal when Journal navigation is selected", () => {
+  it("renders the Trade journal when Journal navigation is selected", async () => {
+    vi.stubGlobal("fetch", vi.fn(async (input: RequestInfo | URL) => ({
+      ok: true, status: 200,
+      json: async () => String(input) === "/api/trades"
+        ? []
+        : String(input) === "/api/trade-options"
+          ? { concepts: [], playbooks: [] }
+          : { mistake_tags: ["None"] },
+    }) as Response));
     render(<App />);
     fireEvent.click(screen.getByRole("button", { name: /Journal/ }));
     expect(screen.getByRole("heading", { name: "Journal" })).toBeTruthy();
