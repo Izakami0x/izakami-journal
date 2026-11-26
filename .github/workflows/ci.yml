@@ -66,7 +66,7 @@ jobs:
           CI: "true"
       - name: Upload rendered UI review screenshots
         if: always()
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         with:
           name: ui-review-screenshots-${{ github.sha }}
           path: frontend/test-results/ui-review/*.png
