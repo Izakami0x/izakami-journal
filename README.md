@@ -89,3 +89,14 @@ Repository-managed manual test scripts live under `scripts/manual/`. Add or upda
 Run the Trade reference API checks with `.\scripts\manual\test_trade_reference_api.ps1` while the local backend is running. The archive lifecycle script, `.\scripts\manual\test_trade_reference_archive_lifecycle.ps1`, starts its own FastAPI process against a temporary SQLite data directory, exercises archive/restore behavior, then stops the process and deletes the temporary directory; it does not use the owner's live journal database. It requires the repository Python dependencies to be installed and an available `python` command.
 
 See [Test Strategy](docs/TEST_STRATEGY.md) for the manual-test script convention and [Roadmap](docs/ROADMAP.md) for the controlled delivery sequence.
+
+
+## Catalog read benchmark
+
+A diagnostic benchmark is available for the Concept and Playbook read paths. From the repository root:
+
+```powershell
+python scripts/benchmarks/benchmark_catalog_reads.py
+```
+
+It creates and deletes temporary SQLite databases, measures four synthetic catalog sizes, and reports median/p95 read times and SELECT counts. It does not open or modify the configured/live journal database. Use `--repeats 30` for additional measured repetitions. There is no approved latency threshold; review the output rather than treating elapsed time as a pass/fail result. See [Test Strategy](docs/TEST_STRATEGY.md) and [Test Results](docs/TEST_RESULTS.md).
