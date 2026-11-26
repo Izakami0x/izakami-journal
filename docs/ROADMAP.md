@@ -687,3 +687,17 @@ The owner reports that the Windows 10 PowerShell verification passed at exact `p
 Expected skip: `backend/tests/test_database_paths.py:72` — POSIX permission semantics only. This is platform-specific and expected on Windows; it is not a failure. The run verifies the persisted `GET /api/dashboard/aggregates` service/route and its API regressions, including combined filters, statistical eligibility, persisted sequence order, and aggregate outputs. Exact pass counts and Python/Ruff/pytest versions were not supplied. This is owner-reported local verification, not GitHub Actions CI; CI remains paused and was not triggered.
 
 The core persisted aggregate API verification gate is now closed. Phase 07 remains in progress: remaining workbook Dashboard metric families, date-range-only comparison populations, per-entity breakdowns, and related acceptance work remain outstanding; Dashboard rendering remains Phase 08. Continue only on `phase-07`; do not modify other branches, merge, rebase, force-push, or rewrite branch history.
+
+
+
+## Phase 07 Dashboard risk/reward and target-test API — authored 2026-11-27
+
+- [x] Add pure Decimal aggregation for realized reward/risk, average winner/loser R, winner/loser MAE and MFE, winner capture, and the two workbook excursion-threshold ratios.
+- [x] Preserve the exact workbook denominators for recorded excursion metrics; missing MAE/MFE remains unavailable rather than zero.
+- [x] Integrate the metrics into the persisted Dashboard aggregate endpoint using the same combined filter population and Phase 06 all-statistics eligibility gate.
+- [x] Add the five workbook-default MFE target tests (1R, 1.5R, 2R, 3R, 4R) with eligible/reached counts, reach probability, and optimistic expectancy.
+- [x] Add pure and API regression tests for recorded excursion values, missing-data denominators, threshold boundaries, and target expectancy.
+- [ ] Owner-run Windows 10 backend Ruff, focused calculation tests, focused Trade API tests, and full backend suite.
+- [ ] Implement remaining Dashboard execution/behavior metrics, comparison populations, and per-entity breakdowns; Dashboard rendering remains Phase 08.
+
+**Status:** implementation and regression tests authored on `phase-07`; NOT RUN / NOT VERIFIED. Target rows currently use the workbook's five initial values; user-editable target persistence is not part of this slice. GitHub Actions remains paused.
