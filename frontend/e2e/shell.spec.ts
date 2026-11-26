@@ -116,7 +116,12 @@ test("catalog workspace remains usable on a narrow viewport and by keyboard", as
   const editorBox = await editor.boundingBox();
   expect(libraryBox).not.toBeNull();
   expect(editorBox).not.toBeNull();
-  expect(libraryBox!.y).toBeLessThan(editorBox!.y);
+  expect(editorBox!.y).toBeLessThan(libraryBox!.y);
+
+  const conceptTab = page.getByRole("tab", { name: /CONCEPT LIBRARY/ });
+  await conceptTab.focus();
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("textbox", { name: "Display name" })).toBeFocused();
 
   const search = page.getByRole("textbox", { name: "Search concepts" });
   await search.fill("C01");

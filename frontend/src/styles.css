@@ -227,8 +227,6 @@ h1 { margin: 0; font-size: clamp(30px, 4vw, 43px); font-weight: 550; letter-spac
 .theme-dark .catalog-secondary { color: var(--text); }
 @media (max-width: 1050px) {
   .catalog-layout { grid-template-columns: 1fr; }
-  .catalog-editor { order: 2; }
-  .catalog-library { order: 1; }
 }
 @media (max-width: 600px) {
   .catalog-toolbar { align-items: flex-start; flex-direction: column; }
