@@ -220,4 +220,4 @@ CI run [45735509282](https://github.com/Izakami0x/izakami-journal/actions/runs/4
 
 The Concept-selection checkboxes in the Playbook editor use an explicit 2px solid outline with 3px offset when keyboard-focused. The outline color comes from the theme-aware `--focus-ring` token. A stylesheet regression verifies the selector/token wiring, and Playwright follows normal Tab navigation from the Written rules field to the first Concept checkbox and verifies the computed focus outline.
 
-CI validation is pending. This targeted test does not replace manual keyboard review of every control or a screen-reader audit.
+CI run [45737880070](https://github.com/Izakami0x/izakami-journal/actions/runs/45737880070) passed all four jobs, including the Tab-navigation check and computed checkbox focus outline. This targeted test does not replace manual keyboard review of every control or a screen-reader audit.
