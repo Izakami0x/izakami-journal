@@ -1283,3 +1283,15 @@ Screen-reader testing and manual keyboard review of uncovered paths remain open.
 - **Final validation:** [CI run 45748056794](https://github.com/Izakami0x/izakami-journal/actions/runs/45748056794) passed all four jobs on commit `e8290082dd389e678b0b17a2fe2747158d3dc4a4`: Ubuntu pytest 39 passed; Arch userspace-container pytest 39 passed; Windows Server pytest 38 passed/1 skipped; frontend 19 Vitest and 10 Playwright passed, with lint, type-check, production build, npm audit (0 vulnerabilities), and 12-image artifact upload passing.
 
 The Concept/Playbook catalog visual review at 1440px and 390px in both themes is complete. Manual screen-reader testing and keyboard review of uncovered paths remain open. Phase 05 remains open.
+
+
+## 2026-11-26 — Phase 05 catalog accessibility source review
+
+- Re-read the README and mandatory AI_CONTEXT before work; confirmed branch sakai-rihito at baseline 2196a8381560a7bf14d5aca4725b65cc8e51e788. No other branch was modified.
+- Inspected the Concept/Playbook page and application shell for accessible names, visible/wrapping labels, tablist/tab/tabpanel semantics, fieldset/legend, keyboard focus, loading/success/error feedback, and primary navigation.
+- Added aria-describedby from the Concept Role select to its explanatory role text.
+- Added a Vitest regression covering accessible names for Concept and Playbook fields/search controls, the Concept selection group name, and the Role description relationship.
+- **Validation:** [CI run 45749650052](https://github.com/Izakami0x/izakami-journal/actions/runs/45749650052) passed all four jobs on implementation commit f75f21b501b4c4ea1d8d016ac43b78fcb2707c71: Ubuntu 39 passed; Arch userspace-container 39 passed; Windows Server 38 passed/1 POSIX-only skip with ACL check passed; frontend 20 Vitest and 10 Playwright passed, lint/type-check/build passed, npm audit 0 vulnerabilities, and 12 screenshot artifact upload passed.
+- Screenshot artifact: [12-image UI review artifact](https://github.com/Izakami0x/izakami-journal/actions/runs/45749650052/artifacts/15085465033), seven-day retention.
+
+This review is not an NVDA or assistive-technology sign-off. API validation errors currently appear in a global alert rather than being associated with individual fields. Manual NVDA testing on Windows 10 and keyboard review of uncovered paths remain open; Phase 05 remains open.
