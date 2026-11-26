@@ -125,3 +125,8 @@ This mapping records sheet structure and workbook-described behavior. Before imp
 ## Application extensions approved by D-025
 
 The workbook's 16 concept columns and 10 playbook rows are baseline definitions, not application capacity limits. The application supports unbounded Concepts and Playbooks using immutable identities. Additional concepts must be available for playbook configuration and trade presence marking; additional playbooks must be available for trade assignment and dashboard filters/performance. Analytics must be generated dynamically over all configured entities. The source workbook's fixed row/column ranges are implementation details of Excel, not application constraints.
+
+
+## Phase 07 dynamic breakdown populations
+
+The backend Dashboard API implements the six remaining workbook breakdown families from the combined filtered population (tl_inc) after Phase 06 statistical eligibility. Instrument rows follow the configured Settings symbols; direction is Long/Short; Concept contribution compares each configured Concept's present versus not-present populations; session rows use the configured local-hour boundaries; weekday rows use Monday–Sunday; entry-hour rows cover 0–23. Archived Concepts remain in historical contribution analysis. Missing entry time omits a Trade from session/weekday/hour analysis only. See WORKBOOK_DASHBOARD_AUDIT.md and API_CONTRACTS.md for the response and exact grouping rules.
