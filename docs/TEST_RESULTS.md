@@ -1163,3 +1163,16 @@ The first diagnostic implementation and regression coverage are authored on `pha
 **Not run / not verified:** backend pytest, backend Ruff, frontend Vitest, ESLint, TypeScript type-check, and Vite build for this diagnostic slice. No test pass is claimed. GitHub Actions remains paused and was not triggered.
 
 The exact MAE/MFE inconsistency formula remains unverified and that warning is intentionally not implemented. Phase 06 is not closed; Phase 07 has not started.
+
+
+## 2026-11-27 — Owner-run diagnostic API test attempt and fixture correction
+
+**Environment:** Windows (`win32`), Python 3.15.2, pytest 8.3.5. **Evidence type:** owner-supplied local automated test output; not CI. The supplied output did not include the tested HEAD SHA.
+
+| Check | Command | Result |
+|---|---|---|
+| Trade API regression module including diagnostics | `python -m pytest backend/tests/test_trades_api.py -v` | **13 passed, 1 failed** |
+
+The only failure was `test_trade_diagnostics_cover_stop_equality_and_zero_currency_size`. The shared helper set Entry to `1.10000123456`, while the test set Initial Stop to `1.10`; these values are not equal. The diagnostic comparison correctly did not emit `initial_stop_wrong_side` for that record. Corrected the test to explicitly set Entry and Initial Stop to `1.10` for both Long and Short cases. No production code changed.
+
+**Corrected rerun: NOT YET RUN.** Backend Ruff and frontend diagnostic checks are also still awaiting the owner's output. GitHub Actions remains paused and was not triggered.
