@@ -187,6 +187,7 @@ D-024 is approved, but do not claim implementation compliance until the tests ar
 - Concept contribution analytics and playbook performance outputs include all configured entities, not only the workbook's original 16/10.
 - Merge accepts new entities, preserves destination-only entities, detects same-ID conflicts field by field, and remains all-or-nothing.
 - Exercise large collections for rendering, search, selection, query performance, export size, and backup validation. Any operational safeguards must not be represented as a user-facing entity-count cap.
+- Assert Playbook catalog relationship reads use a bounded number of SQL SELECT statements as the Playbook collection grows; functional collection-size tests alone are not performance evidence.
 
 
 ## 15. Physical SQLite schema regression gate

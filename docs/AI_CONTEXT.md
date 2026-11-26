@@ -742,3 +742,12 @@ Canceling an edit previously removed the focused Cancel button without restoring
 
 A Vitest regression covers both Concept and Playbook cancellation paths. **Validation:** CI run [45743705271](https://github.com/Izakami0x/izakami-journal/actions/runs/45743705271) passed all four jobs on commit 6d9820f2036c3fba184e43864b4ebcdee3d6b3db: frontend 19 Vitest and 8 Playwright tests; Ubuntu backend 38 passed; Arch userspace-container backend 38 passed; Windows Server backend 37 passed and 1 POSIX-only test skipped. Frontend lint, TypeScript, production build, and npm audit (0 vulnerabilities) passed. This is a targeted focus-restoration fix, not full keyboard or screen-reader sign-off.
 
+
+
+## 53. Bounded Playbook catalog relationship reads — 2026-11-26
+
+The Playbook catalog reader previously issued one relationship SELECT for every Playbook (an N+1 query pattern). It now loads the Playbook collection once and fetches all selected Playbook–Concept relationships in one additional query, then groups those rows in memory. For a non-empty catalog, the read path uses at most two SELECT statements regardless of the number of Playbooks; an empty catalog requires only the Playbook SELECT.
+
+A backend regression creates 151 Playbooks, counts SQL SELECT statements for GET /api/playbooks, and asserts exactly two. **Validation:** CI run [45744466441](https://github.com/Izakami0x/izakami-journal/actions/runs/45744466441) passed all four jobs on commit 6daa2c138e5fd3aac395004ba1cba4da8a46383f: Ubuntu backend 39 passed; Arch userspace-container backend 39 passed; Windows Server backend 38 passed and 1 POSIX-only test skipped; frontend 19 Vitest and 8 Playwright passed. Lint, type-check, production build, and npm audit (0 vulnerabilities) passed.
+
+This removes the identified per-Playbook query growth. It is not a substitute for profiling representative larger catalog volumes or measuring frontend rendering performance.

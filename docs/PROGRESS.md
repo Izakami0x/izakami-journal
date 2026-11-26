@@ -1238,3 +1238,12 @@ This is targeted single-page navigation focus management, not a screen-reader au
 - **Validation:** CI run [45743705271](https://github.com/Izakami0x/izakami-journal/actions/runs/45743705271) passed all four jobs on commit 6d9820f2036c3fba184e43864b4ebcdee3d6b3db: Ubuntu pytest 38 passed; Arch userspace-container pytest 38 passed; Windows Server pytest 37 passed/1 skipped (POSIX-only permission test); frontend 19 Vitest and 8 Playwright passed, with lint, type-check, production build, and npm audit (0 vulnerabilities) passing.
 
 This is a targeted keyboard focus-restoration improvement. Full manual keyboard review, screen-reader testing, and responsive visual review remain outstanding.
+
+## 2026-11-26 — Batch Playbook relationship reads
+
+- Replaced the per-Playbook Concept relationship SELECT with one batched query for the complete Playbook collection.
+- Preserved the existing Playbook ordering, selected Concept ID ordering, archived behavior, and API response shape.
+- Added a backend query-count regression that creates 151 Playbooks and asserts GET /api/playbooks executes exactly two SELECT statements.
+- **Validation:** CI run [45744466441](https://github.com/Izakami0x/izakami-journal/actions/runs/45744466441) passed all four jobs: Ubuntu pytest 39 passed; Arch userspace-container pytest 39 passed; Windows Server pytest 38 passed/1 skipped; frontend 19 Vitest and 8 Playwright passed, with lint, type-check, production build, and npm audit (0 vulnerabilities) passing.
+
+This removes the N+1 relationship-read pattern. Representative larger-volume latency and frontend rendering profiling remain outstanding.

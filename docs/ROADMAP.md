@@ -292,6 +292,7 @@ The owner ran the current Concept/Playbook management UI locally and confirmed t
 - [x] Owner ran the current catalog UI and confirmed basic functionality.
 - [ ] Complete targeted responsive review across desktop and narrow layouts and both themes.
 - [ ] Complete keyboard/accessibility review; do not claim a full screen-reader audit without performing one.
+- [x] Keep Playbook catalog relationship reads bounded to at most two SELECT statements independent of collection size; the 151-Playbook query-count regression passed in CI run [45744466441](https://github.com/Izakami0x/izakami-journal/actions/runs/45744466441).
 - [ ] Profile representative larger catalog volumes; current 150/166/151-item regression tests are not performance benchmarks.
 - [ ] Implement and verify dynamic Trade references and downstream analytics/dashboard/import-export behavior.
 
