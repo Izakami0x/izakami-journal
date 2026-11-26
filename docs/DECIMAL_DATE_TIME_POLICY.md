@@ -1,6 +1,6 @@
 # Decimal, Input Precision, and Date/Time Policy Audit
 
-**Status:** Source workbook audit complete; application policy approved by the owner as D-020 on 2026-11-25. Implementation and regression tests remain pending.  
+**Status:** Source workbook audit complete; application policy approved by the owner as D-020 on 2026-11-25. The initial Trade API input boundary now applies decimal-string, non-negative numeric, date-only, and local-time validation; owner-run execution is pending. Full calculation/display precision behavior and the complete D-020 regression suite remain pending.  
 **Source:** `Trading_Playbook_Case_Study_Main.xlsx`, inspected read-only on 2026-11-25. The workbook was not saved or modified.
 
 ## 1. Source workbook facts
