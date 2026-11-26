@@ -67,7 +67,7 @@ For every diagnostic:
 
 ## 7. Verification checklist
 
-- [ ] Every exclusion rule has positive and negative tests. The seven missing-core-field exclusions, stop-side/equality exclusion, and Currency-mode Size exclusion have regression coverage; review of the defensive unresolved-Playbook branch remains open.
+- [ ] Every exclusion rule has positive and negative tests. The seven missing-core-field exclusions, stop-side/equality exclusion, and Currency-mode Size exclusion have regression coverage. A direct positive/negative classifier regression for unresolved versus resolved Playbook references is authored; owner-run verification remains pending.
 - [x] Warnings are proven not to create exclusions (owner-reported passing backend cases include warning-only and MAE/MFE scenarios with no exclusions).
 - [x] Missing time is omitted only from time-of-day analysis (owner-reported passing backend regression).
 - [x] Currency mode missing/zero Size exclusions and R-only optional Size are tested (owner-reported passing backend regression).
@@ -89,3 +89,8 @@ A parameterized API test has been added for each of the seven required core fiel
 
 The broad checklist item “Every exclusion rule has positive and negative tests” remains open only for the defensive `unknown_playbook_reference` classifier branch. Normal API writes reject unknown IDs, and SQLite foreign-key enforcement plus `ON DELETE RESTRICT` prevent an orphaned non-null Playbook reference through supported operations. Decide whether to add a deliberately corrupted-database test for this unreachable defensive state or explicitly exclude it from the supported-state acceptance contract before closing the checklist.
 
+
+
+### Defensive unresolved-Playbook branch regression — 2026-11-27
+
+The direct classifier regression is authored but not yet run. It tests both unresolved and resolved Playbook inputs through `_trade_diagnostics` using in-memory ORM objects; it does not create an invalid persisted foreign key. The existing API regression continues to verify unknown Playbook IDs are rejected at write boundaries. Keep the broad positive/negative exclusion checklist open until owner-run Ruff and backend tests pass.
