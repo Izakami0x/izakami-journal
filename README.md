@@ -111,7 +111,7 @@ GitHub Actions CI is paused by owner direction. Do not trigger CI, treat a CI-on
 
 ## Phase 06 diagnostic boundary
 
-The owner approved a Phase 06/07 split: Phase 06 implements workbook-derived record diagnostics (all-statistics exclusions, warning-only conditions, and analysis-specific omissions) while preserving incomplete drafts; Phase 07 consumes those classifications for statistical inclusion and calculations. The first diagnostic API/UI implementation is authored on `phase-06`; owner-run verification is pending. The exact workbook MAE/MFE inconsistency formula remains pending source verification. See `docs/VALIDATION_RULES.md`, `docs/API_CONTRACTS.md`, and `docs/ROADMAP.md`.
+The owner approved a Phase 06/07 split: Phase 06 implements workbook-derived record diagnostics (all-statistics exclusions, warning-only conditions, and analysis-specific omissions) while preserving incomplete drafts; Phase 07 consumes those classifications for statistical inclusion and calculations. The diagnostic API/UI implementation is authored on `phase-06`. Owner reports the backend and frontend diagnostic verification gates passed. The exact workbook MAE/MFE comparison formulas have since been verified from `Trade Log!AN6` and implemented as warning diagnostics; follow-up backend verification is pending. See `docs/VALIDATION_RULES.md`, `docs/API_CONTRACTS.md`, and `docs/ROADMAP.md`.
 
 
 The first owner-run diagnostic regression run found one test-fixture mismatch (13/14 passed): the equality test compared Entry `1.10000123456` with Stop `1.10`, which are unequal. The test now supplies Entry and Stop as `1.10`; production validation was unchanged. The corrected test rerun is pending. See `docs/TEST_RESULTS.md`.
@@ -122,7 +122,7 @@ The owner-run backend Ruff check for the diagnostic slice identified two style i
 
 ## Phase 06 diagnostic verification update — 2026-11-27
 
-The owner reports that the corrected backend diagnostic checks passed (Trade API regression module and backend Ruff) and that all requested frontend diagnostic checks passed (focused TradePage/App tests, lint, typecheck, full test suite, and production build). These are owner-reported local results, not GitHub Actions CI; exact transcripts, environment versions, and tested HEAD SHA were not supplied. The exact source-workbook MAE/MFE inconsistency comparison remains unverified and unimplemented. Phase 06 remains open pending that source audit and final exit reconciliation.
+The owner reports that the corrected backend diagnostic checks passed (Trade API regression module and backend Ruff) and that all requested frontend diagnostic checks passed (focused TradePage/App tests, lint, typecheck, full test suite, and production build). These are owner-reported local results, not GitHub Actions CI; exact transcripts, environment versions, and tested HEAD SHA were not supplied. The source-workbook MAE/MFE comparisons are now verified and implementation is authored. Owner-run verification for this follow-up remains pending; Phase 06 remains open pending that gate and final exit reconciliation.
 
 
 ## MAE/MFE source formula verified — 2026-11-27
