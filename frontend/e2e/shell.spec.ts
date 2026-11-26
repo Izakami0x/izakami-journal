@@ -1,5 +1,15 @@
 import { expect, test } from "@playwright/test";
 
+async function tabTo(page: import("@playwright/test").Page, target: import("@playwright/test").Locator, maxTabs = 100) {
+  for (let index = 0; index < maxTabs; index += 1) {
+    await page.keyboard.press("Tab");
+    if (await target.evaluate((element) => element === document.activeElement).catch(() => false)) {
+      return;
+    }
+  }
+  throw new Error("Keyboard Tab navigation did not reach the requested control.");
+}
+
 test("serves the production shell and API from one local origin", async ({ page }) => {
   await page.goto("/");
   await expect(
@@ -159,3 +169,100 @@ test("catalog workspace remains usable on a narrow viewport and by keyboard", as
   await page.getByRole("button", { name: "Switch to dark theme" }).click();
   await expect(page.locator(".app-shell")).toHaveClass(/theme-dark/);
 });
+
+test("Concept and Playbook catalog workflows are operable using the keyboard alone", async ({ page }) => {
+  await page.goto("/");
+
+  const playbooksNavigation = page.getByRole("button", { name: "Playbooks", exact: true });
+  await tabTo(page, playbooksNavigation);
+  await page.keyboard.press("Enter");
+  const pageHeading = page.getByRole("heading", { name: "Playbooks", exact: true });
+  await expect(pageHeading).toBeFocused();
+
+  const conceptTab = page.getByRole("tab", { name: /CONCEPT LIBRARY/ });
+  await tabTo(page, conceptTab);
+  await expect(conceptTab).toHaveAttribute("aria-selected", "true");
+  await page.keyboard.press("Tab");
+  const conceptName = page.getByRole("textbox", { name: "Display name" });
+  await expect(conceptName).toBeFocused();
+  await page.keyboard.type("Keyboard QA concept");
+
+  await page.keyboard.press("Tab");
+  const conceptRole = page.getByRole("combobox", { name: "Role" });
+  await expect(conceptRole).toBeFocused();
+  await page.keyboard.press("End");
+  await expect(conceptRole).toHaveValue("VETO");
+  await page.keyboard.press("Tab");
+  const createConcept = page.getByRole("button", { name: "CREATE CONCEPT" });
+  await expect(createConcept).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("status")).toContainText("Concept created.");
+
+  const conceptSearch = page.getByRole("textbox", { name: "Search concepts" });
+  await tabTo(page, conceptSearch);
+  await page.keyboard.type("Keyboard QA concept");
+  const editConcept = page.getByRole("button", { name: "Edit Keyboard QA concept" });
+  await tabTo(page, editConcept);
+  await page.keyboard.press("Enter");
+  await expect(conceptName).toBeFocused();
+  await page.keyboard.press("Control+A");
+  await page.keyboard.type("Discarded keyboard rename");
+
+  const cancelConcept = page.getByRole("button", { name: "CANCEL" });
+  await tabTo(page, cancelConcept);
+  await page.keyboard.press("Enter");
+  await expect(editConcept).toBeFocused();
+
+  const archiveConcept = page.getByRole("button", { name: "Archive Keyboard QA concept" });
+  await tabTo(page, archiveConcept);
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("status")).toContainText("Concept archived");
+  const restoreConcept = page.getByRole("button", { name: "Restore Keyboard QA concept" });
+  await tabTo(page, restoreConcept);
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("status")).toContainText("Concept restored");
+
+  await tabTo(page, conceptSearch);
+  await page.keyboard.press("Control+A");
+  await page.keyboard.press("Backspace");
+  const moveSecondConceptUp = page.getByRole("button", { name: "Move HTF FVG up" });
+  await tabTo(page, moveSecondConceptUp);
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("status")).toContainText("Concept order saved.");
+  const moveFirstConceptDown = page.getByRole("button", { name: "Move Bias determined (W/D structure) down" });
+  await tabTo(page, moveFirstConceptDown);
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("status")).toContainText("Concept order saved.");
+
+  await tabTo(page, conceptTab);
+  await page.keyboard.press("ArrowRight");
+  const playbookTab = page.getByRole("tab", { name: /PLAYBOOK LIBRARY/ });
+  await expect(playbookTab).toBeFocused();
+  await expect(playbookTab).toHaveAttribute("aria-selected", "true");
+
+  const editPlaybook = page.getByRole("button", { name: "Edit Playbook 1 - Reversal Setup" });
+  await tabTo(page, editPlaybook);
+  await page.keyboard.press("Enter");
+  const playbookName = page.getByRole("textbox", { name: "Playbook name" });
+  await expect(playbookName).toBeFocused();
+
+  const archivedReference = page.getByRole("checkbox", { name: /CHoCH on m15 at\\/near HTF PD array/ });
+  await tabTo(page, archivedReference);
+  await page.keyboard.press("Space");
+  await expect(archivedReference).toBeChecked();
+  const cancelPlaybook = page.getByRole("button", { name: "CANCEL" });
+  await tabTo(page, cancelPlaybook);
+  await page.keyboard.press("Enter");
+  await expect(editPlaybook).toBeFocused();
+  await expect(archivedReference).not.toBeChecked();
+
+  const archivePlaybook = page.getByRole("button", { name: "Archive Playbook 1 - Reversal Setup" });
+  await tabTo(page, archivePlaybook);
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("status")).toContainText("Playbook archived");
+  const restorePlaybook = page.getByRole("button", { name: "Restore Playbook 1 - Reversal Setup" });
+  await tabTo(page, restorePlaybook);
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("status")).toContainText("Playbook restored");
+});
+
