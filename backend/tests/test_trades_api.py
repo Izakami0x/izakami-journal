@@ -755,6 +755,7 @@ def test_dashboard_aggregates_include_only_eligible_trades_in_journal_order(clie
         "status": None,
     }
     assert result["eligible_trade_count"] == 3
+    execution = result["metrics"].pop("execution_behavior")
     assert result["metrics"] == {
         "trade_count": 3,
         "wins": 1,
@@ -815,6 +816,15 @@ def test_dashboard_aggregates_include_only_eligible_trades_in_journal_order(clie
             },
         ],
     }
+
+    assert execution["kpis"]["days_traded"] == 2
+    assert execution["kpis"]["weeks_traded"] == 2
+    assert execution["kpis"]["max_win_streak"] == 1
+    assert execution["kpis"]["max_loss_streak"] == 1
+    assert execution["kpis"]["trades_with_veto"] == 0
+    assert execution["plan_followed_comparison"]["followed"]["trades"] == 0
+    assert execution["adherence_bands"]["100_PERCENT"]["trades"] == 0
+    assert execution["mistake_tag_performance"]["FOMO/chased"]["trades"] == 0
 
 
 def test_dashboard_aggregates_apply_inclusive_date_playbook_phase_and_status_filters(client):
