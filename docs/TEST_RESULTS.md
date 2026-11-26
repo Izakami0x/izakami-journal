@@ -1453,3 +1453,8 @@ The owner reports all requested checks passed:
 | GitHub Actions | Not triggered | PAUSED by owner direction |
 
 Expected skip: `backend/tests/test_database_paths.py:72` — POSIX permission semantics only. This platform-specific test is expected to skip on Windows and is not a failure. Exact pass counts and Python/Ruff/pytest versions were not supplied. These results verify the authored Playbook adherence evaluator, Trade API adherence serialization, and D-033 archive interval/restore regressions included in the reported suite. REF-08 and REF-09 / D-033 runtime acceptance are locally verified. This evidence does not establish hosted CI or cross-platform behavior.
+
+
+## Phase 07 ordered equity/drawdown/streak tests authored — 2026-11-27
+
+Added `calculate_equity_curve` and literal regression coverage for V-AG-01 (filtered row carry-forward, cumulative equity, peak, drawdown, percentage, win/loss/BE streak) and V-AG-02 (new peak and recovery), plus input validation. These tests are authored but have not been run by the owner. No test pass is claimed. GitHub Actions remains paused and was not triggered.
