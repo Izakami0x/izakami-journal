@@ -236,7 +236,7 @@ All financial arithmetic remains Decimal and unrounded. Trade dates must be cano
 
 This is not the complete Dashboard calculation surface. The workbook's Playbook comparison, Phase comparison, and Taken-vs-Missed tables intentionally use date-range-only populations and must not inherit the full filter set. Other per-entity breakdowns and metric families also remain separate work. Dashboard rendering remains Phase 08.
 
-**Status:** API/service and regression tests authored; owner-run Ruff/pytest verification pending. See `API_CONTRACTS.md`, `WORKBOOK_DASHBOARD_AUDIT.md`, and `TEST_RESULTS.md`.
+**Status:** API/service and regression tests are owner-verified locally on Windows 10 at exact `phase-07` HEAD `39b5ec5fce2e9f28051b8544dd9cdbd32da6feb0`; backend Ruff, focused Trade API tests, and the full backend suite passed with one expected POSIX-permission skip. See `API_CONTRACTS.md`, `WORKBOOK_DASHBOARD_AUDIT.md`, and `TEST_RESULTS.md`.
 
 
 ## 18. Persisted Trade aggregate API integration — authored 2026-11-27
