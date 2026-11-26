@@ -22,10 +22,10 @@ This matrix separates the reference behavior already implemented from behavior t
 
 | ID | Scenario / expected behavior | Current implementation | Verification status | Owning phase |
 |---|---|---|---|---|
-| REF-01 | New-Trade options contain active Concepts and active Playbooks only; return stable IDs and current display metadata. | `GET /api/trade-options` implemented. | Owner-run Windows 10 manual API script: pass. CI for this API slice remains pending due billing block. | 05 |
-| REF-02 | Historical resolution accepts known Concept/Playbook IDs whether active or archived and returns current labels, roles, order, and archive flags. | `POST /api/trade-references/resolve` implemented. | Owner-run Windows 10 manual API script: pass. CI for this API slice remains pending. | 05 |
-| REF-03 | Rename or reorder an entity without changing its ID; historical resolution returns the new label/order against the same ID. | Resolver and catalog operations implemented. | Covered by backend regression source; owner-run manual API script covers resolution. Latest API CI evidence remains blocked. | 05 |
-| REF-04 | Archive/restore preserves entity identity, Trade references, and Playbook–Concept relationships; archive changes new-selection availability only. | Catalog archive/restore APIs and reference options/resolver implemented. | Owner reports 10/10 isolated archive lifecycle checks passed on Windows 10. CI for latest reference API slice remains pending. | 05 |
+| REF-01 | New-Trade options contain active Concepts and active Playbooks only; return stable IDs and current display metadata. | `GET /api/trade-options` implemented. | Owner-run Windows 10 manual API script: 6/6 pass; targeted local regression suite: 5 passed. GitHub Actions is paused by owner direction and is not a current gate. | 05 |
+| REF-02 | Historical resolution accepts known Concept/Playbook IDs whether active or archived and returns current labels, roles, order, and archive flags. | `POST /api/trade-references/resolve` implemented. | Owner-run Windows 10 manual API script: 6/6 pass; targeted local regression suite: 5 passed. GitHub Actions is paused by owner direction and is not a current gate. | 05 |
+| REF-03 | Rename or reorder an entity without changing its ID; historical resolution returns the new label/order against the same ID. | Resolver and catalog operations implemented. | Covered by the owner-run targeted backend regression suite (5 passed), including rename/reorder and historical resolution; manual API script also passed. | 05 |
+| REF-04 | Archive/restore preserves entity identity, Trade references, and Playbook–Concept relationships; archive changes new-selection availability only. | Catalog archive/restore APIs and reference options/resolver implemented. | Owner reports 10/10 isolated archive lifecycle checks passed on Windows 10; backend archive/reference regressions and the 44-pass full backend run also passed locally. | 05 |
 | REF-05 | A new Trade write rejects unknown references, archived Playbooks, and archived Concepts even if the historical resolver can resolve them. | No Trade create/update API exists. | Not implemented; must be tested at the write boundary. | 06 |
 | REF-06 | A historical Trade read obtains its stored Playbook/Concept IDs from persistence, resolves those IDs, and displays archived indicators without substituting current active options. | Trade schema exists; no Trade read API or Trade UI exists. | Not implemented; future integration test and UI test required. | 06 |
 | REF-07 | Trade Concept-presence controls offer active Concepts. They are not restricted to the Playbook's selected Concept list: checked Concepts outside that list are valid extra tags. | No Trade editor exists. | Contract derived from workbook behavior; future UI/API tests required. | 06 |
@@ -64,7 +64,7 @@ This decision settles the product rule only. Phase 07 implementation and regress
 
 - [x] Run the targeted Trade-reference regression suite locally on Windows 10 (5/5 passed), then run the full backend suite and Ruff on commit `12886327eecb4af519b89a5c71317cb36467f28f` (44 passed, 1 expected Windows skip; Ruff passed). CI is paused by owner direction and is not a current gate.
 - [x] Complete the owner-run manual keyboard review for uncovered catalog paths that materially affect owner workflows (Windows 10; owner reports checklist complete with no failure reported; details in `TEST_RESULTS.md`). The responsive visual review and synthetic representative-volume benchmark are also recorded as complete; benchmark measurements are diagnostic, not a latency pass/fail threshold.
-- [ ] Keep historical Trade UI indicators and Trade selection integration marked pending until their owning Trade workflow exists; do not claim these are delivered by the resolver alone.
+- [x] Confirm historical Trade UI indicators and full Trade selection integration remain Phase 06 work until the owning Trade workflow exists; the Phase 05 resolver is reference groundwork only and is not represented as a Trade workflow.
 
 ### Phase 06 — Trade persistence and workflow
 
@@ -94,3 +94,8 @@ GitHub Actions CI is paused by owner direction. CI is not a current delivery gat
 - Existing manual evidence remains separate: 6/6 API script cases and owner-reported 10/10 isolated archive lifecycle checks.
 - Both latest commands emitted the unrelated stale editable-install `.pth` warning for the missing `izakami_trade_manager` source path; both completed successfully. This warning is not a Journal test/lint failure.
 - The earlier GitHub Actions billing-block runs remain historical evidence only; do not rerun under the current owner policy.
+
+
+### Phase 05 closure status — 2026-11-26
+
+The Phase 05 catalog/reference-foundation exit audit passed; see `docs/PHASE_05_EXIT_AUDIT.md`. The matrix rows owned by Phase 05 are evidenced under the local-first verification policy. Rows REF-05, REF-06, REF-07, and REF-10 remain Phase 06 Trade workflow requirements; REF-08 and D-033 runtime behavior remain Phase 07 calculation requirements. This matrix does not claim Trade CRUD, Trade UI, or production calculations exist.
