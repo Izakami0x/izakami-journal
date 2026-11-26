@@ -944,3 +944,19 @@ The owner explicitly directed that all remaining Phase 06 development use **`pha
 - GitHub Actions remains paused. Do not trigger CI or change workflows unless the owner explicitly revises that policy.
 
 This is a branch-safety instruction, not approval to bypass any other scope, test, documentation, or workbook-source requirements.
+
+
+## 69. Owner-approved incomplete Trade persistence (D-034) — 2026-11-26
+
+The owner approved saving incomplete Trade records, matching the source workbook's permissive Trade Log input rows.
+
+- Missing date, symbol, direction, Playbook, entry price, initial stop, and exit price are SQL NULL, not fabricated placeholder values.
+- Those seven fields are required for statistical eligibility. A row missing any one remains excluded from statistics until completed.
+- Missing Phase is warning-only and does not independently exclude a complete row.
+- Blank Status normalizes to TAKEN; blank Fees/Slippage normalizes to Decimal zero.
+- Supplied non-empty invalid enum values and unknown/archived Playbook or Concept references remain rejected at the Trade write boundary. NULL Playbook is allowed only for an incomplete draft.
+- Concept presence remains independent of Playbook selected Concepts; extra tags are valid.
+- D-020 Decimal/date/time behavior remains binding.
+- Forward migration 0004_trade_drafts relaxes relevant Trade column nullability without rewriting 0003_trade_records. Downgrade refuses while incomplete drafts exist.
+- Persistence does not imply statistical eligibility. The evaluator and calculations must be separately implemented and tested; calculation behavior remains Phase 07.
+- Migration/model/schema regression changes are authored; local execution and Trade API/UI remain pending. Do not claim verification until tests run.
