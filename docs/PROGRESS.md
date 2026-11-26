@@ -1864,3 +1864,16 @@ Ruff's `python -m ruff check backend/app/trades.py --select I --diff` output ide
 | Full backend suite | `python -m pytest backend/tests -v` | **PASS; 1 expected skip** |
 
 Expected Windows skip: `backend\\tests\\test_database_paths.py:72` — `POSIX permission semantics only`. The owner confirmed the local HEAD equals the exact tested SHA above. Exact pass counts and Python/Ruff/pytest versions were not supplied and are not inferred. These results verify the persisted-Trade serialization/calculation orchestration slice and its backend regression suite locally; they are not CI and do not establish cross-platform behavior. GitHub Actions remains paused and was not triggered. This verification supersedes the earlier pending-verification statements for this slice. Excursion/target metrics, Playbook adherence/D-033, ordered aggregates, and Dashboard work remain outstanding.
+
+
+
+## Phase 07 excursion and target metrics authored — 2026-11-27
+
+Added pure Decimal domain functions in `backend/app/calculations.py`:
+
+- `calculate_excursions` calculates direction-aware MAE and MFE in R from the initial stop risk basis, floors adverse/favorable distances at zero, preserves missing excursion inputs as unavailable, and calculates capture only when realized R and MFE are both positive.
+- `calculate_target_test` evaluates recorded non-negative MFE values only, counts a target as reached at the inclusive `MFE >= target` boundary, and returns eligible/reached counts, reach probability, and the workbook's optimistic target expectancy formula.
+- The target estimate is not a realized-execution backtest and does not establish whether a target occurred before a stop or exit.
+- Added literal regressions for V-EX-01, V-EX-02, and V-EX-03 plus missing/zero/negative excursion boundaries and empty target populations.
+
+The new functions remain pure domain logic. They are not yet wired into Trade API serialization, aggregate analytics, or Dashboard presentation. The new tests are authored but have **not** been run by the owner; no Ruff or pytest pass is claimed for this commit. GitHub Actions remains paused and was not triggered. Continue only on `phase-07`; do not modify other branches, merge, rebase, force-push, or rewrite history.
