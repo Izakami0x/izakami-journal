@@ -581,3 +581,13 @@ This is targeted code-based contrast coverage. It is not a full WCAG audit, a ma
 The new Playwright test verifies that the skip link is the first keyboard stop, becomes visible after focus, and moves focus to the main-content target when activated. The first run exposed a timing assumption in the test because the focus-reveal transition had not completed when the position was measured; the test now waits for the visible position before activation.
 
 This verifies the keyboard bypass path in Chromium CI. It does not replace manual keyboard testing across all controls, screen-reader testing, native Arch desktop verification, or packaged Windows launcher testing. Phase 05 remains open.
+
+
+## 2026-11-26 — Concept checkbox keyboard focus regression
+
+**Implementation branch:** `sakai-rihito`.  
+**Validation status:** GitHub Actions pending for the checkbox focus-visible change.
+
+The added Playwright test opens the Playbook library, focuses the Written rules field, advances with Tab to the first Concept checkbox, and verifies the checkbox is focused with a 2px solid theme focus outline and 3px offset. The Vitest stylesheet regression verifies that the selector uses the shared `--focus-ring` token.
+
+Do not treat this as passed until CI completes. It does not replace a full keyboard review, screen-reader testing, native Arch desktop testing, or packaged Windows launcher verification.
