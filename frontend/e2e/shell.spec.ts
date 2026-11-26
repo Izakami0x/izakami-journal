@@ -40,6 +40,32 @@ test("keyboard users can skip repeated navigation and focus main content", async
   await expect(page.locator("#main-content")).toBeFocused();
 });
 
+test("keyboard users can see focus on Playbook Concept checkboxes", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: /Playbooks/ }).click();
+  await page.getByRole("tab", { name: /PLAYBOOK LIBRARY/ }).click();
+
+  const writtenRules = page.getByRole("textbox", { name: "Written rules" });
+  await writtenRules.focus();
+  await page.keyboard.press("Tab");
+
+  const firstConcept = page.locator(".catalog-concept-option input[type='checkbox']").first();
+  await expect(firstConcept).toBeFocused();
+  const focusStyle = await firstConcept.evaluate((element) => {
+    const style = window.getComputedStyle(element);
+    return {
+      outlineWidth: style.outlineWidth,
+      outlineStyle: style.outlineStyle,
+      outlineColor: style.outlineColor,
+    };
+  });
+  expect(focusStyle).toEqual({
+    outlineWidth: "2px",
+    outlineStyle: "solid",
+    outlineColor: "rgb(168, 117, 44)",
+  });
+});
+
 test("loads, saves, and reloads persisted Settings from the local API", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("button", { name: /Settings/ }).click();
