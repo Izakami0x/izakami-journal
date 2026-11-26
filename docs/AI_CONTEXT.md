@@ -875,3 +875,8 @@ The matrix is planning/traceability documentation, not evidence that Trade CRUD,
 Dataset sizes: 16/1, 16/151, 250/100, and 500/250 (Concepts/Playbooks). The script performs three warmups and at least five measured repetitions, reporting median/p95 latency, result counts, SELECT counts, and runtime/platform metadata. No latency threshold is approved; do not declare pass/fail based on elapsed time alone. Expected query shape is one SELECT for Concept reads and at most two for non-empty Playbook reads, independent of catalog size.
 
 The benchmark has not been run merely because the script exists. Record owner-run output and exact environment/commit in `TEST_RESULTS.md`. It measures backend read/materialization only—not HTTP latency, browser rendering, or write performance. Keep the temporary-database isolation and do not alter the user's live journal data.
+
+
+## Current verification policy (owner-approved 2026-11-26)
+
+GitHub Actions CI is paused by owner direction. Do not trigger CI, treat a CI-only gate as a blocker, or change workflow files to work around the billing issue unless the owner explicitly revises this policy. Prefer repeatable local automated checks on the owner's primary Windows 10 machine; use documented manual checks where automation is impractical. Keep local automated, owner-run manual, historical CI, and not-run evidence clearly separate. A local pass does not prove hosted-runner behavior or cross-platform compatibility. Never describe local verification as CI. Continue to record the exact environment, command/scenario, result, and tested commit when supplied. The owner may resume CI explicitly later.
