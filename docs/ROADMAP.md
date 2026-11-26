@@ -568,3 +568,9 @@ The pure diagnostics-driven eligibility predicate and its regression tests passe
 - [ ] Continue with end-to-end diagnostics eligibility orchestration and the remaining Phase 07 calculation vectors/metrics.
 
 Exact pass counts and runtime versions were not supplied. These are local Windows 10 results, not CI. GitHub Actions remains paused.
+
+
+
+### Phase 07 current implementation slice — 2026-11-27
+
+The first persisted-Trade orchestration slice is authored: Phase 06 exclusions now gate the pure Decimal calculator in Trade responses; warnings remain counted; missing entry time omits only time-of-day analysis; Currency uses current Settings/instrument multipliers and the multiplier-1 fallback; excluded records remain in the journal with a null calculation. API regressions cover the boundary. Owner-run Windows 10 verification is pending. Excursion/target metrics, adherence/D-033, ordered aggregates, and Dashboard work remain outstanding.
