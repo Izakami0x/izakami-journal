@@ -1,0 +1,117 @@
+from pathlib import Path
+
+import pytest
+from alembic import command
+from alembic.config import Config
+from sqlalchemy import inspect, text
+from sqlalchemy.exc import IntegrityError
+
+from backend.app.database import make_engine
+
+
+def test_trade_migration_creates_workbook_reference_schema_and_indexes(tmp_path):
+    database_path = tmp_path / "trade-schema.sqlite3"
+    root = Path(__file__).resolve().parents[2]
+    config = Config(str(root / "alembic.ini"))
+    config.set_main_option("sqlalchemy.url", f"sqlite:///{database_path.as_posix()}")
+
+    command.upgrade(config, "head")
+
+    engine = make_engine(f"sqlite:///{database_path.as_posix()}")
+    try:
+        inspector = inspect(engine)
+        assert {
+            "trade",
+            "trade_concept_presence",
+            "evidence_link",
+        }.issubset(set(inspector.get_table_names()))
+
+        trade_columns = {column["name"] for column in inspector.get_columns("trade")}
+        assert trade_columns == {
+            "id", "sequence", "trade_date", "entry_time", "symbol", "direction",
+            "playbook_id", "phase", "status", "entry_price", "initial_stop",
+            "exit_price", "size", "fees", "mae_price", "mfe_price", "mistake_tag",
+            "notes", "created_at", "updated_at",
+        }
+        trade_indexes = {
+            index["name"] for index in inspector.get_indexes("trade")
+        }
+        assert {
+            "ix_trade_trade_date",
+            "ix_trade_playbook_id",
+            "ix_trade_symbol",
+            "ix_trade_phase",
+            "ix_trade_status",
+        }.issubset(trade_indexes)
+        assert {
+            "ix_trade_concept_presence_concept_id"
+        }.issubset({
+            index["name"]
+            for index in inspector.get_indexes("trade_concept_presence")
+        })
+
+        with engine.begin() as connection:
+            connection.execute(text(
+                "INSERT INTO concept "
+                "(id, name, role, display_order, is_archived, created_at, updated_at) "
+                "VALUES ('C01', 'Concept', 'REQUIRED', 1, 1, 'now', 'now')"
+            ))
+            connection.execute(text(
+                "INSERT INTO playbook "
+                "(id, name, thesis, instruments_timeframes, entry_trigger, "
+                "stop_loss_rule, target_exit_rule, written_rules, invalidation, "
+                "display_order, is_archived, created_at, updated_at) "
+                "VALUES ('PB01', 'Playbook', '', '', '', '', '', '', '', 1, 1, 'now', 'now')"
+            ))
+            connection.execute(text(
+                "INSERT INTO trade "
+                "(id, sequence, trade_date, entry_time, symbol, direction, playbook_id, "
+                "phase, status, entry_price, initial_stop, exit_price, size, fees, "
+                "mae_price, mfe_price, mistake_tag, notes, created_at, updated_at) "
+                "VALUES ('trade-1', 1, '2026-11-26', '09:30', 'EURUSD', 'LONG', "
+                "'PB01', 'BACKTEST', 'TAKEN', '1.1', '1.0', '1.2', NULL, '0', "
+                "NULL, NULL, NULL, NULL, 'now', 'now')"
+            ))
+            connection.execute(text(
+                "INSERT INTO trade_concept_presence (trade_id, concept_id, present) "
+                "VALUES ('trade-1', 'C01', 1)"
+            ))
+            connection.execute(text(
+                "INSERT INTO evidence_link (trade_id, evidence_type, url) "
+                "VALUES ('trade-1', 'ENTRY', 'https://example.invalid/chart')"
+            ))
+
+        # Archive state affects new-selection policy, not historical FK resolution.
+        with engine.begin() as connection:
+            assert connection.execute(text(
+                "SELECT is_archived FROM playbook WHERE id = 'PB01'"
+            )).scalar_one() == 1
+            assert connection.execute(text(
+                "SELECT is_archived FROM concept WHERE id = 'C01'"
+            )).scalar_one() == 1
+            assert connection.execute(text(
+                "SELECT count(*) FROM trade_concept_presence "
+                "WHERE trade_id = 'trade-1' AND concept_id = 'C01'"
+            )).scalar_one() == 1
+
+        with engine.begin() as connection:
+            with pytest.raises(IntegrityError):
+                connection.execute(text(
+                    "INSERT INTO trade "
+                    "(id, sequence, trade_date, symbol, direction, playbook_id, phase, "
+                    "status, entry_price, initial_stop, exit_price, fees, created_at, updated_at) "
+                    "VALUES ('trade-2', 2, '2026-11-27', 'EURUSD', 'LONG', "
+                    "'missing-playbook', 'BACKTEST', 'TAKEN', '1.1', '1.0', '1.2', "
+                    "'0', 'now', 'now')"
+                ))
+                connection.rollback()
+
+        with engine.begin() as connection:
+            with pytest.raises(IntegrityError):
+                connection.execute(text("DELETE FROM playbook WHERE id = 'PB01'"))
+                connection.rollback()
+            with pytest.raises(IntegrityError):
+                connection.execute(text("DELETE FROM concept WHERE id = 'C01'"))
+                connection.rollback()
+    finally:
+        engine.dispose()
