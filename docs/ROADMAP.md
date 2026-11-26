@@ -499,3 +499,13 @@ The above are owner-reported local checks, not CI. Exact transcripts, counts, ru
 - [ ] Complete the final Phase 06 exit audit, reconciling every Phase 06 criterion against implementation and recorded evidence. Do not begin Phase 07 until the audit is complete and the owner authorizes the next phase.
 
 These are owner-reported local results, not CI. Full transcripts, counts, runtime versions, branch/working-tree state, and tested HEAD SHA were not supplied. This update supersedes the earlier MAE/MFE follow-up notes that said its backend verification was pending. GitHub Actions remains paused and was not triggered.
+
+#### Seven required core-field exclusion regression — 2026-11-27
+
+- [x] Add parameterized API cases for each of the seven missing required fields, using an otherwise complete Trade payload.
+- [x] Add a complete-core-field control case proving no missing-required-field exclusion is emitted when all seven are present.
+- [ ] Owner-run Ruff and backend Trade API/full-suite rerun for the new cases.
+- [ ] Review remaining exclusion conditions, including unresolved persisted Playbook references, before checking off the broader “every exclusion rule” verification criterion.
+
+The tests are authored on `phase-06`; test execution is pending. GitHub Actions remains paused and was not triggered.
+
