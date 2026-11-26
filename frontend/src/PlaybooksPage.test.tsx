@@ -434,6 +434,35 @@ describe("PlaybooksPage", () => {
   });
 
 
+  it("searches a Playbook library larger than the workbook baseline without truncating results", async () => {
+    const manyPlaybooks = Array.from({ length: 151 }, (_, index) => ({
+      ...initialPlaybooks[0],
+      id: `custom-playbook-${index + 1}`,
+      name: `Custom playbook ${index + 1}`,
+      display_order: index + 1,
+      selected_concept_ids: ["C01"],
+    }));
+    fetchMock.mockImplementation(async (input) => {
+      if (String(input) === "/api/concepts") return jsonResponse(initialConcepts);
+      if (String(input) === "/api/playbooks") return jsonResponse(manyPlaybooks);
+      return jsonResponse({ detail: "Unexpected test request" }, 404);
+    });
+
+    render(<PlaybooksPage />);
+    await screen.findByRole("heading", { name: "All concepts" });
+    fireEvent.click(screen.getByRole("tab", { name: /PLAYBOOK LIBRARY/ }));
+    const playbookPanel = screen.getByRole("tabpanel", { name: /PLAYBOOK LIBRARY/ });
+
+    expect(within(playbookPanel).getByText("Custom playbook 151")).toBeTruthy();
+    expect(screen.getByText("151", { selector: ".catalog-counts strong" })).toBeTruthy();
+
+    fireEvent.change(within(playbookPanel).getByRole("textbox", { name: "Search playbooks" }), {
+      target: { value: "Custom playbook 150" },
+    });
+    expect(within(playbookPanel).getByText("Custom playbook 150")).toBeTruthy();
+    expect(within(playbookPanel).queryByText("Custom playbook 149")).toBeNull();
+  });
+
   it("offers Concepts beyond the workbook baseline in the Playbook selector", async () => {
     const manyConcepts = [
       ...initialConcepts,
