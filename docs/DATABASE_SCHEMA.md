@@ -4,7 +4,7 @@
 **Implementation status (2026-11-26):** Settings tables (`0001_settings`) and Concept, Playbook, and Playbook–Concept tables (`0002_concepts_playbooks`) are implemented. The 16 Concepts and PB01 baseline are seeded idempotently at startup. Concept/Playbook create/edit/archive/restore APIs, validation, and lifecycle regression tests are implemented and CI-verified. The initial production catalog management UI is implemented and CI-verified, including archived status indicators within the Concept and Playbook libraries. Final responsive/accessibility review and archived indicators for historical Trade references remain pending. Trade, Trade–Concept presence, and evidence-link tables are now represented by SQLAlchemy models and Alembic migration `0003_trade_records`, with schema/FK regression coverage. Trade creation/read APIs, active selection filtering, historical reference presentation, and the Trade UI remain unimplemented.  
 **Technology:** SQLite + SQLAlchemy 2 + Alembic.
 
-This document defines the intended relational model across the product. The physical schema currently includes Settings (`0001_settings`) and Concepts, Playbooks, and their selected-Concept relationships (`0002_concepts_playbooks`). Trade, evidence, trade–concept presence, and later tables remain target schema until their implementation phases.
+This document defines the intended relational model across the product. The physical schema includes Settings (`0001_settings`), Concepts/Playbooks (`0002_concepts_playbooks`), and Trade/Trade–Concept presence/evidence links (`0003_trade_records`). Trade APIs, UI, and domain validation remain pending.
 
 ### First-run baseline seed (D-031)
 
