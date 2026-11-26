@@ -1043,3 +1043,18 @@ The desktop layout was previously reviewed from owner-supplied screenshots. The 
 **Theme acceptance:** the owner subsequently confirmed that the light theme works. Dark and light theme acceptance is therefore owner-confirmed. No screen-reader/NVDA test result is supplied; do not infer one.
 
 These manual checks supplement, but do not replace, the owner-run local frontend verification recorded above. They do not implement or verify the full workbook statistical-eligibility evaluator, field-level warning diagnostics, production calculations, or Dashboard analytics. Do not close Phase 06 until its complete phase-local exit criteria have been reconciled and evidenced. GitHub Actions remains paused and was not triggered.
+
+
+## 76. Owner-approved Phase 06 diagnostic / Phase 07 calculation boundary — 2026-11-27
+
+The owner approved the phase boundary after the Phase 06 exit audit:
+
+- Phase 06 implements workbook-derived input validation and deterministic per-record diagnostics: all-statistics exclusions, warning-only conditions, and analysis-specific omissions. It preserves incomplete draft persistence, returns all applicable issues, and presents them at field/record level in the Journal UI.
+- Phase 06 does not calculate P/L, R, adherence, or aggregate statistics.
+- Phase 07 consumes Phase 06 classifications and owns statistical inclusion, Decimal calculations, Playbook performance/adherence, and Dashboard-facing metrics.
+- The existing seven-core-field `draft` indicator is not a full diagnostic or statistical-eligibility result.
+- Exclusions include missing workbook-required core fields, stop equal to/wrong side of entry, unresolved Playbook, and missing/non-positive Size in Currency mode.
+- Warnings include missing Phase, unconfigured Currency-mode symbol (multiplier fallback 1), no required Playbook rules, and fewer than four Q:T evidence links (EXIT is excluded from the count).
+- Missing Entry time is an analysis-specific omission for time-of-day analysis only.
+- The workbook formula audit says MAE/MFE inconsistency is warning-only but does not transcribe its exact comparison formula. Verify the source formula before implementing this diagnostic; do not infer or invent it.
+- Keep Phase 06 open until its diagnostics API/UI and regression gates are evidenced. Do not start Phase 07 or change branches without a new explicit owner instruction.
