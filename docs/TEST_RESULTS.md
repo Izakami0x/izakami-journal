@@ -1542,3 +1542,33 @@ The owner reports that the Windows 10 PowerShell verification passed at exact `p
 Expected skip: `backend/tests/test_database_paths.py:72` — POSIX permission semantics only. This is platform-specific and expected on Windows; it is not a failure. The run verifies the persisted `GET /api/dashboard/aggregates` service/route and its API regressions, including combined filters, statistical eligibility, persisted sequence order, and aggregate outputs. Exact pass counts and Python/Ruff/pytest versions were not supplied. This is owner-reported local verification, not GitHub Actions CI; CI remains paused and was not triggered.
 
 The core persisted aggregate API verification gate is now closed. Phase 07 remains in progress: remaining workbook Dashboard metric families, date-range-only comparison populations, per-entity breakdowns, and related acceptance work remain outstanding; Dashboard rendering remains Phase 08. Continue only on `phase-07`; do not modify other branches, merge, rebase, force-push, or rewrite branch history.
+
+
+
+## Phase 07 Dashboard risk/reward and target-test API — tests authored, execution pending — 2026-11-27
+
+**Branch:** `phase-07`  
+**Evidence type:** Implementation and regression-test authoring only.  
+**Status:** NOT RUN / NOT VERIFIED.
+
+Added pure `calculate_trade_risk_reward` and integrated its results into `GET /api/dashboard/aggregates`. The response now includes average winner/loser R, realized reward/risk, winner/loser MAE and MFE averages, winner capture, the two workbook excursion-threshold ratios, and excursion logging coverage. It also returns the five workbook-default MFE target tests (1R, 1.5R, 2R, 3R, 4R) with MFE-eligible count, reached count, reach probability, and optimistic expectancy.
+
+New tests cover:
+- Outcome-specific average R and MAE/MFE metrics.
+- Winner capture from realized R divided by recorded MFE R.
+- The workbook's exact denominators for losers with recorded MFE and winners with recorded MAE.
+- Missing excursion values, no-data denominators, and both threshold pass/fail cases.
+- Five target rows, inclusive MFE >= target, and literal optimistic expectancy outputs.
+
+Owner-run Windows 10 PowerShell verification after pulling the latest branch:
+
+```powershell
+git pull --ff-only origin phase-07
+git rev-parse HEAD
+python -m ruff check backend
+python -m pytest backend/tests/test_calculations.py -v
+python -m pytest backend/tests/test_trades_api.py -v
+python -m pytest backend/tests -v
+```
+
+Supply the exact HEAD and complete command output. The expected POSIX-only skip at `backend/tests/test_database_paths.py:72` may appear on Windows. Do not infer test success from authored code. GitHub Actions remains paused and must not be triggered.
