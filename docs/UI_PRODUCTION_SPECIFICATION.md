@@ -234,4 +234,4 @@ CI run [45738525956](https://github.com/Izakami0x/izakami-journal/actions/runs/4
 
 When a user activates an entity's Edit action in the Concept or Playbook library, move focus to the corresponding editor's name field after the selected record is loaded into the form. This keeps keyboard focus with the action's result instead of leaving it on a control in the library while the editor changes elsewhere on the page. Vitest and Playwright cover both editor types.
 
-CI validation is pending. Focus restoration after save/cancel and screen-reader testing remain outside this targeted change.
+CI run [45739151754](https://github.com/Izakami0x/izakami-journal/actions/runs/45739151754) passed all four jobs, including both Concept and Playbook editor focus-transfer checks. Focus restoration after save/cancel and screen-reader testing remain outside this targeted change.
