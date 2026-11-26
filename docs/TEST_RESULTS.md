@@ -1069,3 +1069,21 @@ The owner subsequently reported the result of `python -m ruff check backend`: **
 The Ruff status was supplied without a full console transcript, Ruff version, platform/runtime details, branch/working-tree state, or exact tested commit SHA; none are inferred. These results are local evidence, not CI. GitHub Actions remains paused and was not triggered.
 
 **Gate outcome:** The targeted Trade API regression/lint verification gate is closed. This does not verify the full backend suite, Trade UI, complete workbook statistical eligibility, production calculations, Dashboard/analytics, or end-to-end application workflows.
+
+
+## 2026-11-27 — Initial Trade Journal UI authored (verification pending)
+
+**Branch:** `phase-06`. **Implementation status:** source and regression tests authored; no frontend command has been reported as run for this slice.
+
+| Check | Command | Result |
+|---|---|---|
+| Focused Trade Journal UI tests | `npm test -- TradePage.test.tsx App.test.tsx` | **NOT RUN** |
+| Frontend lint | `npm run lint` | **NOT RUN** |
+| TypeScript type-check | `npm run typecheck` | **NOT RUN** |
+| Full frontend unit suite | `npm test` | **NOT RUN** |
+| Production build | `npm run build` | **NOT RUN** |
+| Browser E2E / manual responsive and keyboard review | Playwright/manual | **NOT RUN** |
+
+The authored tests cover API-backed initial loading and empty state, incomplete-draft POST payload semantics, archived Playbook/Concept indicators and stable-ID retention on edit, backend validation feedback, and Journal navigation. Authored coverage is not test evidence. GitHub Actions remains paused by owner direction and was not triggered.
+
+**Known limitations:** the current UI stacks the editor above the list rather than implementing the approved desktop split view. It surfaces API validation errors at record level; workbook-derived field diagnostics, statistical eligibility, warning classification, and calculation summaries remain unimplemented. The API's `draft.is_incomplete` field covers only seven core-field omissions and must not be presented as the complete statistical eligibility result.
