@@ -1,11 +1,11 @@
 # Local API Contracts
 
-**Status:** Implemented contract for Settings and Phase 05 Concept/Playbook catalog APIs.  
+**Status:** Implemented contract for Settings, Concept/Playbook catalog APIs, and the initial Trade CRUD backend API. 
 **Date:** 2026-11-25  
 **Authority:** Product requirements and approved decisions D-025, D-026, and D-031.  
 **Runtime:** FastAPI, same-origin local service, loopback-only.
 
-This document records the API behavior implemented in `backend/app/main.py` and `backend/app/catalog.py`. It is not a promise that the corresponding management UI or Trade workflows are complete.
+This document records the API behavior implemented in `backend/app/main.py`, `backend/app/catalog.py`, `backend/app/trade_references.py`, and `backend/app/trades.py`. The Trade API regression tests are authored but await owner-run execution; the Trade UI and statistical calculations are not complete.
 
 ## General behavior
 
