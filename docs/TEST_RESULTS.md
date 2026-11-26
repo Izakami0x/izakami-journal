@@ -1690,3 +1690,27 @@ The local `backend/app/trades.py` change was only the import-order correction an
 Added pure calculation coverage for Playbook verdict/sample behavior, profit-factor special states, average adherence with missing values, archived/empty Playbooks, Phase and Status grouping, low-sample flags, validation, and warning-only missing Phase. Added API coverage proving the Playbook/Phase/Status filters do not leak into the date-range-only tables, inclusive date limits apply, archived Playbooks remain represented, invalid Trades are excluded, and missing Phase remains in the other applicable populations.
 
 No Ruff or pytest result is claimed for this implementation yet. GitHub Actions remains paused and was not triggered. The owner must run backend Ruff, the focused calculation and Trade API tests, and the full backend suite on Windows 10 and supply the exact tested HEAD.
+
+
+## 2026-11-27 — Dashboard date-range comparison API — first owner test attempt and assertion correction
+
+**Environment:** Windows 10, PowerShell; Python 3.15.2; pytest 8.3.5.  
+**Command:** `python -m pytest backend/tests/test_trades_api.py -v`  
+**Owner-reported result:** **35 passed, 1 failed** (36 collected).
+
+The single failure was `test_dashboard_aggregates_include_only_eligible_trades_in_journal_order`. The test compared the complete `metrics` mapping against a legacy exact dictionary and did not account for the newly implemented `metrics.date_range_comparisons` object. The same run passed `test_dashboard_date_range_comparisons_ignore_playbook_phase_and_status_filters` and `test_dashboard_date_comparisons_keep_missing_phase_in_date_population`. The failure therefore identifies a stale response-shape assertion, not evidence of a date-comparison calculation failure.
+
+Corrected the test to assert that the new object contains exactly `playbooks`, `phases`, and `statuses`, remove that independent object, and preserve the original exact comparison of core metrics. This correction is **AUTHORED; NOT RUN / NOT VERIFIED**. The owner did not include `git rev-parse HEAD` in the supplied transcript, so the tested commit is unknown. The stale editable-install `.pth` warning referenced a missing legacy source directory and did not prevent pytest from running. GitHub Actions remains paused and was not triggered.
+
+Next owner verification after pulling the latest `phase-07` branch:
+
+```powershell
+git rev-parse HEAD
+python -m ruff check backend
+python -m pytest backend/tests/test_calculations.py -v
+python -m pytest backend/tests/test_trades_api.py -v
+python -m pytest backend/tests -v
+git status --short --branch
+```
+
+Record the exact HEAD and actual results; do not mark the comparison verification gate complete until all required checks pass.
