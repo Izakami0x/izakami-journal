@@ -1652,3 +1652,11 @@ Recorded as approved decision D-033 in `docs/DECISIONS.md` and updated the Trade
 The focused test result supersedes the earlier 8/9 failed attempt. The previous failure was limited to an exact mock-call argument assertion; after the test-only correction, all focused tests passed. No application code was changed to address that test mismatch.
 
 **Gate outcome:** Automated frontend verification for the initial Trade Journal UI is closed. Manual desktop/narrow-width, light/dark-theme, keyboard, and screen-reader-appropriate review remain outstanding. Statistical eligibility, workbook field diagnostics, calculation engine, and Dashboard analytics are not implemented by this UI slice. GitHub Actions remains paused and was not triggered.
+
+## 2026-11-27 — Trade Journal desktop manual acceptance follow-up
+
+The owner confirmed six PC desktop workflow checks: New Trade opens; Tab navigation works; Cancel closes the editor; focus returns to the New Trade button; an incomplete draft with Symbol `EURUSD` saves and appears as a draft; and invalid input produces visible feedback without silently discarding entered data. The desktop split layout had previously been reviewed from owner-supplied screenshots.
+
+The owner explicitly scoped the interface to PC. Mobile/narrow-screen compatibility is out of scope and is not a Phase 06 blocker. Light-theme visual acceptance remains unconfirmed. No screen-reader/NVDA result was supplied.
+
+This is owner-confirmed manual evidence, not CI. It does not establish complete workbook statistical eligibility, all warning/exclusion diagnostics, calculations, Dashboard analytics, import/export, or release readiness. Phase 06 remains open pending the light-theme check and a requirement-by-requirement reconciliation of its remaining workbook input validation/warning behavior. GitHub Actions remains paused and was not triggered.
