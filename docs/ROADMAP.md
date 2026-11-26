@@ -414,3 +414,13 @@ These are owner-run local checks, not GitHub Actions CI. CI remains paused by ow
 **PASS — Phase 05 is complete.** The formal evidence review is in `docs/PHASE_05_EXIT_AUDIT.md`. Catalog creation/editing, immutable IDs, archive/restore, unbounded Concept/Playbook collections, active-only options, historical stable-ID reference resolution, large-collection regressions, representative read profiling, scoped UI review, and keyboard fundamentals are evidenced under the owner-approved local-first verification policy.
 
 The broad D-025 end-to-end requirement remains open. Trade CRUD/UI and historical indicators are Phase 06; production calculations and dynamic performance outputs are Phase 07; Dashboard/analytics rendering is Phase 08; backup/import/export/Merge remain in the dedicated recovery/portability workstream. These downstream items are not Phase 05 blockers and must not be described as implemented.
+
+
+### Phase 06 — approved draft persistence contract (2026-11-26)
+
+- [x] Approve D-034: incomplete Trade records may be saved as drafts, matching the workbook.
+- [x] Add forward migration 0004_trade_drafts and update SQLAlchemy nullability for missing workbook input fields.
+- [ ] Verify migration upgrade, preservation of populated Trade rows, draft inserts, enum CHECK constraints, and foreign-key RESTRICT behavior on Windows 10.
+- [ ] Implement Trade API create/read/update with active-only write-boundary reference checks, blank Status/Fees normalization, D-020 input validation, and independent draft/statistical-eligibility status.
+- [ ] Implement Trade editor/list UI and historical archived-reference indicators.
+- [ ] Keep production calculation engine and workbook statistical formulas in Phase 07.
