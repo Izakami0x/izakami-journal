@@ -118,3 +118,10 @@ This evidence closes those manual scenarios only. It does not close workbook war
 ### Theme acceptance follow-up — 2026-11-27
 
 The owner confirmed the Trade Journal works in light theme. Combined with the previously reviewed dark theme, both themes are owner-confirmed for the current UI slice. This is manual owner evidence, not CI. No screen-reader/NVDA result was supplied.
+
+
+## 9. Phase 06 diagnostic and Phase 07 calculation boundary — 2026-11-27
+
+The owner approved the Phase 06/07 split. Phase 06 owns persistence-compatible workbook diagnostics (exclusions, warnings, and analysis-specific omissions) and field-level UI feedback. Phase 07 owns statistical inclusion, calculations, and adherence. The seven-field draft indicator is not the statistical evaluator.
+
+Diagnostic scenarios and exact classifications are specified in `VALIDATION_RULES.md`. One source-verification gap remains: the formula audit does not transcribe the exact MAE/MFE inconsistency comparison. Do not implement that warning until verified against the source workbook. This matrix does not claim diagnostics are implemented or tested.
