@@ -930,3 +930,13 @@ Added two focused regressions:
 - Frontend: render the 16 baseline Concepts plus 150 user-created Concepts (166 total), select the final user-created Concept in the Playbook editor, and verify it is included in the create request.
 
 **Execution status: NOT RUN.** These tests were added to close a specific coverage gap; no pass is claimed. The owner should synchronize `sakai-rihito` and run the targeted backend and frontend commands recorded in the current handoff. GitHub Actions remains paused and was not triggered. No production application behavior was changed by this test-only update.
+
+
+
+## 2026-11-26 — Correct Concept-selection regression assertion
+
+The owner ran the new backend regression and reported a failure because the test expected request order `["C01", new_uuid]`, while the read API returned the same two selected IDs in deterministic Concept-ID order. The implementation's `read_playbooks` query explicitly orders selected relationships by `PlaybookConcept.concept_id`; the API contract does not promise that `selected_concept_ids` preserves request order. The IDs were both present, and the response retained the existing Playbook ID.
+
+Corrected the regression to compare selected IDs as a set, both immediately after PATCH and after a fresh GET. This preserves the actual acceptance condition—both Concepts are selected and persisted—without asserting an undocumented list order. No production code or ordering behavior was changed.
+
+**Verification status:** The owner's first run failed on the order-sensitive assertion. The corrected test has **not yet been rerun**. Await a fresh owner-run result on Windows 10 before recording a pass. GitHub Actions remains paused.
