@@ -41,7 +41,7 @@ test("keyboard users can skip repeated navigation and focus main content", async
 
 test("changing primary areas moves visible keyboard focus to the new page heading", async ({ page }) => {
   await page.goto("/");
-  const settingsNavigation = page.getByRole("button", { name: "Settings" });
+  const settingsNavigation = page.locator(".primary-nav").getByRole("button", { name: "Settings" });
   await settingsNavigation.focus();
   await page.keyboard.press("Enter");
 
