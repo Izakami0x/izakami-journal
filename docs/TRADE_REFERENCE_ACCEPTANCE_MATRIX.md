@@ -134,4 +134,17 @@ The owner reports the corrected backend diagnostic API tests and Ruff passed, an
 
 ### MAE/MFE source formula verification — 2026-11-27
 
-The original workbook's Trade Log `AN` formula was inspected read-only. Exact strict comparisons and equality behavior are documented in `WORKBOOK_FORMULA_AUDIT.md` and `VALIDATION_RULES.md`. Independent MAE/MFE warning implementation and Long/Short boundary tests are authored on `phase-06`. Owner-run verification for this follow-up is pending; Phase 06 remains open.
+The original workbook's Trade Log `AN` formula was inspected read-only. Exact strict comparisons and equality behavior are documented in `WORKBOOK_FORMULA_AUDIT.md` and `VALIDATION_RULES.md`. Independent MAE/MFE warning implementation and Long/Short boundary tests are authored on `phase-06`. Owner-run backend verification has since been reported passed; see Section 10. Phase 06 remains open pending final exit audit.
+
+
+## 10. Phase 06 MAE/MFE backend verification follow-up — 2026-11-27
+
+The owner reports that all requested backend checks passed after the source-verified MAE/MFE warning diagnostics were implemented:
+
+- `python -m ruff check backend` — PASS.
+- `python -m pytest backend/tests/test_trades_api.py -v` — PASS, including the Long/Short MAE/MFE warning and strict-boundary cases.
+- `python -m pytest backend/tests -v` — PASS.
+
+These are owner-reported local results, not CI. Full transcripts, test counts, runtime versions, branch/working-tree state, and tested HEAD SHA were not supplied. This supersedes the earlier notes in Sections 9 and its follow-ups that described MAE/MFE verification as pending. The Phase 06 backend diagnostic verification gate is reported passed. The frontend source was not changed by this MAE/MFE follow-up; earlier frontend local verification and owner-confirmed desktop/theme acceptance remain the applicable evidence.
+
+This does not itself close Phase 06. A final exit audit must still reconcile every Phase 06 requirement and evidence item. Statistical inclusion, production calculations, adherence, and Dashboard analytics remain later-phase work. GitHub Actions remains paused and was not triggered.
