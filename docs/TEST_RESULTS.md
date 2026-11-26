@@ -1490,3 +1490,15 @@ python -m pytest backend/tests -v
 ```
 
 Report the exact HEAD and complete command results. The expected POSIX-only permission skip at `backend/tests/test_database_paths.py:72` may appear on Windows; confirm it in the actual output.
+
+
+## Phase 07 core aggregate calculation — owner verification — 2026-11-27
+
+**Tested branch:** `phase-07`  
+**Exact tested HEAD supplied by owner:** `bd5bedbf7b19d96d00664a21b599ffcab6643731`  
+**Environment:** Windows 10, PowerShell  
+**Result:** Owner reports all requested tests passed.
+
+Owner-reported local Windows 10 PowerShell verification at exact `phase-07` HEAD `bd5bedbf7b19d96d00664a21b599ffcab6643731`: the owner reports all requested tests passed. The full backend suite reported one expected skip: `backend/tests/test_database_paths.py:72` — POSIX permission semantics only. This platform-specific skip is expected on Windows and is not a failure. The supplied message did not include individual command transcripts, pass counts, or runtime versions, so those details are not inferred. This is local owner-reported evidence, not GitHub Actions CI; CI remains paused and was not triggered.
+
+The verification applies to the pure core aggregate calculation implementation and its regression tests authored before this HEAD. The supplied message did not enumerate commands, pass counts, or tool versions; do not infer them. No hosted CI result is claimed.
