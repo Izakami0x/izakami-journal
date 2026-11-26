@@ -748,3 +748,16 @@ This is source-level and automated test evidence only. NVDA was not run. API val
 The owner approved decision D-032: remove manual NVDA/screen-reader testing as a Phase 05 exit requirement. NVDA testing is optional and non-gating for this personal-use project. Practical semantic labeling, keyboard operation, visible focus, clear status/error feedback, and automated accessible-name/relationship regressions remain in scope.
 
 No NVDA test was run. This entry records a planning decision, not a test result or application-code change. The latest catalog implementation evidence remains CI run [45749650052](https://github.com/Izakami0x/izakami-journal/actions/runs/45749650052), which passed all four jobs. Phase 05 remains open.
+
+
+## 2026-11-26 — Trade persistence schema foundation
+
+| Check | Result | Evidence / notes |
+|---|---|---|
+| Alembic migration `0003_trade_records` | PASS | CI run [45755219501](https://github.com/Izakami0x/izakami-journal/actions/runs/45755219501), commit `0fb06839588b52f2539fb4cd44ddb13334e71962`; creates Trade, Trade–Concept presence, and evidence-link tables and indexes |
+| Trade schema/FK regression tests — Ubuntu | PASS | Ruff passed; pytest 40 passed |
+| Trade schema/FK regression tests — Arch Linux userspace container | PASS | Ruff passed; pytest 40 passed; not native Arch desktop verification |
+| Trade schema/FK regression tests — Windows Server | PASS | Ruff passed; pytest 39 passed, 1 POSIX-only skip |
+| Frontend workflow on same CI run | IN PROGRESS at record time | Lint/type-check, Vitest, build, Playwright, and screenshot artifact steps are part of the same workflow; final workflow conclusion must be checked before claiming all CI passed |
+
+The first run failed because an existing empty-journal test asserted that the Trade table must not exist. The intended invariant is zero Trade rows on a fresh database, not absence of the future schema. The test now verifies that the new tables exist and their Trade/presence/evidence row counts are zero. The corrected backend jobs passed. This is schema verification only; no Trade API/UI or Trade workflow has been implemented.
