@@ -328,7 +328,7 @@ This run verifies the branch head at the stated commit. It does not constitute a
 ### Phase 05 — primary navigation accessibility follow-up (2026-11-26)
 
 - [x] Move focus to the new page-level heading when primary workspace navigation changes, without stealing focus on initial render or theme changes.
-- [x] Add Vitest and Playwright regressions for the focus transfer.
+- [x] Add Vitest and Playwright regressions for the focus transfer and visible heading focus ring.
 - [ ] Verify the implementation and documentation on the exact branch-head CI run.
 - [ ] Continue remaining keyboard review, screen-reader testing, and responsive visual review across desktop/narrow widths and both themes.
 
