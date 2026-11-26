@@ -671,7 +671,7 @@ Next: integrate the verified pure aggregate calculator with persisted Trade popu
 - [x] Reuse Phase 06 diagnostics/calculation serialization; exclude all-statistics-ineligible Trades and preserve persisted sequence order.
 - [x] Add API regressions for eligibility exclusion, aggregate outputs, inclusive date filtering, all optional filters, and invalid filter input.
 - [x] Owner-run Windows 10 backend Ruff, focused Trade API tests, and full backend suite passed at exact HEAD `39b5ec5fce2e9f28051b8544dd9cdbd32da6feb0` (one expected POSIX-permission skip).
-- [x] Implement the intentionally date-only Playbook/Phase/Status comparison populations. Remaining workbook Dashboard metric families and per-entity breakdowns remain open; Dashboard rendering remains Phase 08.
+- [ ] Owner-verify the authored date-only Playbook/Phase/Status comparison populations with backend Ruff, focused tests, and the full backend suite. Remaining workbook Dashboard metric families and per-entity breakdowns remain open; Dashboard rendering remains Phase 08.
 
 **Status:** core persisted aggregate API and regression tests are owner-verified locally. GitHub Actions remains paused.
 
@@ -686,7 +686,7 @@ The owner reports that the Windows 10 PowerShell verification passed at exact `p
 
 Expected skip: `backend/tests/test_database_paths.py:72` — POSIX permission semantics only. This is platform-specific and expected on Windows; it is not a failure. The run verifies the persisted `GET /api/dashboard/aggregates` service/route and its API regressions, including combined filters, statistical eligibility, persisted sequence order, and aggregate outputs. Exact pass counts and Python/Ruff/pytest versions were not supplied. This is owner-reported local verification, not GitHub Actions CI; CI remains paused and was not triggered.
 
-The core persisted aggregate API verification gate is now closed. Phase 07 remains in progress: remaining workbook Dashboard metric families, date-range-only comparison populations, per-entity breakdowns, and related acceptance work remain outstanding; Dashboard rendering remains Phase 08. Continue only on `phase-07`; do not modify other branches, merge, rebase, force-push, or rewrite branch history.
+The core persisted aggregate API verification gate is closed. The date-range-only Playbook/Phase/Status comparison implementation and regressions are now authored, with owner-run verification pending. Remaining workbook Dashboard metric families, per-entity breakdowns, and related acceptance work remain outstanding; Dashboard rendering remains Phase 08. Continue only on `phase-07`; do not modify other branches, merge, rebase, force-push, or rewrite branch history.
 
 
 
@@ -708,7 +708,7 @@ The core persisted aggregate API verification gate is now closed. Phase 07 remai
 - [x] Owner-run Windows 10 full backend pytest suite passed at exact `phase-07` HEAD `8139f8910213358dbb12afb3ae4a9fdb83b2a326`: **159 passed, 1 skipped, 0 failed**.
 - [x] The expected skip is `backend/tests/test_database_paths.py:72` — POSIX permission semantics only; expected on Windows.
 - [ ] Backend Ruff result for this checkpoint was not supplied; it is not marked passed.
-- [x] Implement date-range-only Playbook/Phase/Status comparison populations. Remaining per-entity breakdowns are open.
+- [ ] Owner-verify the authored date-range-only Playbook/Phase/Status comparison populations. Remaining per-entity breakdowns are open.
 
 The Dashboard risk/reward and target-test API verification gate is closed based on owner-run full-suite pytest evidence. This is local verification, not CI; GitHub Actions remains paused. Dashboard rendering remains Phase 08. Continue only on `phase-07` and preserve the branch-safety rules.
 
@@ -730,7 +730,7 @@ The Dashboard risk/reward and target-test API verification gate is closed based 
 - [x] Owner-run Windows 10 full backend pytest suite passed at exact `phase-07` HEAD `4acd65c3ef5de1a3f4e402b4c59e4bd1eb698f7e`: **161 passed, 1 skipped, 0 failed**.
 - [x] Expected skip: `backend/tests/test_database_paths.py:72` — POSIX permission semantics only; expected on Windows.
 - [x] Backend Ruff clean result subsequently supplied: `python -m ruff check backend` — `All checks passed!` at the same tested code HEAD.
-- [x] Implement the workbook's date-range-only Playbook/Phase/Status comparison populations. Remaining per-entity breakdowns are open.
+- [ ] Owner-verify the authored workbook date-range-only Playbook/Phase/Status comparison populations. Remaining per-entity breakdowns are open.
 - [ ] Dashboard rendering remains Phase 08.
 
 The execution/behaviour API pytest verification gate is closed based on owner-run local evidence. This is not CI; GitHub Actions remains paused. Continue only on `phase-07` and preserve branch-safety rules.
