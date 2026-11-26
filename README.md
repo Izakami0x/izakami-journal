@@ -82,7 +82,7 @@ The original reference files are preserved in [design/WebUI](design/WebUI/). The
 4. A feature is not complete because code exists. It is complete only after the defined tests pass and evidence is recorded.
 5. Preserve source workbook semantics; document ambiguities instead of guessing.
 6. Do not overwrite or modify the original source workbook.
-7. Work only on the `sakai-rihito` branch. Never merge, rebase, force-push, rewrite branch history, or modify another branch.
+7. Use `sakai-rihito` as the sole development branch. Do not modify another branch or merge, rebase, force-push, or rewrite branch history unless the owner gives explicit, current authorization for a specific integration. The owner authorized a one-time fast-forward integration of `sakai-rihito` into `main` on 2026-11-26; this exception is limited to that integration and does not authorize future work on `main` or any other branch.
 
 ## Manual testing
 
