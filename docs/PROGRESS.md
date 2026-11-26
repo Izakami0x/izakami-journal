@@ -1412,3 +1412,12 @@ Recorded as approved decision D-033 in `docs/DECISIONS.md` and updated the Trade
 - This run contains no code-test evidence. It confirms the previously reported GitHub Actions billing blocker remains unresolved at this branch head.
 - No rerun was requested or started. CI must remain untouched until the owner confirms billing is restored; do not modify workflow YAML to bypass the blocker.
 - The Trade-reference API CI gate remains open. Manual Windows 10 evidence remains separately recorded and does not substitute for CI.
+
+
+## 2026-11-26 — Isolated catalog read benchmark harness
+
+- Added `scripts/benchmarks/benchmark_catalog_reads.py` on `sakai-rihito`.
+- The script creates temporary SQLite databases with deterministic synthetic catalog data at 16/1, 16/151, 250/100, and 500/250 Concept/Playbook sizes. It measures the existing `read_concepts` and `read_playbooks` functions, reporting median/p95 elapsed time, result counts, SELECT counts, and runtime/platform metadata.
+- The script performs warmups and repeated measurements, has no invented latency pass/fail threshold, and deletes its temporary databases on exit. It does not open or mutate the configured/live journal database.
+- Added the benchmark protocol and limitations to `TEST_STRATEGY.md` and `AI_CONTEXT.md`, plus owner run instructions in README and a pending execution item in the roadmap.
+- **Execution status: NOT RUN.** This environment did not execute the repository checkout or benchmark. No timing, query-count, or performance result is claimed. Owner should run it from the repository root on the primary Windows 10 machine and share the complete output for evidence review.
