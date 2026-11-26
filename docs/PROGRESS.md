@@ -1314,3 +1314,29 @@ The owner approved decision D-032: remove manual NVDA/screen-reader testing from
 ### Verification status
 
 This is an owner-approved planning/documentation adjustment only. It does not change application code, make NVDA claims, close Phase 05, or establish any Trade/calculation behavior. The latest catalog source-level implementation and its automated regression remain verified by CI run [45749650052](https://github.com/Izakami0x/izakami-journal/actions/runs/45749650052). The next implementation work must follow the repository roadmap and source workbook.
+
+
+## 2026-11-26 — Trade persistence schema foundation
+
+### Scope
+
+Added the first persistence-schema slice needed for dynamic Trade references, without implementing the Trade-entry workflow or calculation behavior:
+
+- SQLAlchemy models for `trade`, `trade_concept_presence`, and `evidence_link`.
+- Alembic migration `0003_trade_records`, linked after `0002_concepts_playbooks`.
+- Stable UUID Trade identity, unique positive explicit sequence, stable Playbook/Concept foreign keys, and workbook-defined five evidence slots.
+- Indexes for trade date, Playbook, symbol, phase, status, and Concept presence.
+- RESTRICT foreign keys so archived entities remain referenceable and referenced history cannot be deleted by cascading.
+- Regression coverage for migration shape, indexes, archived-reference persistence, invalid foreign keys, and deletion protection.
+- Updated the empty-journal test: the new tables exist on a fresh database, but Trade/presence/evidence row counts remain zero.
+
+### Validation
+
+CI run [45755219501](https://github.com/Izakami0x/izakami-journal/actions/runs/45755219501), tested commit `0fb06839588b52f2539fb4cd44ddb13334e71962`:
+
+- Ubuntu backend: Ruff passed; 40 tests passed.
+- Arch Linux userspace-container backend: Ruff passed; 40 tests passed. This is not native Arch desktop validation.
+- Windows Server backend: Ruff passed; 39 tests passed, 1 POSIX-only test skipped.
+- Frontend lint, type-check, Vitest, build, Playwright, and screenshot artifact job were still running when this progress entry was written. Do not treat the whole workflow as green until its final conclusion is checked.
+
+The initial CI attempt exposed one stale test that asserted the Trade table must not exist. It was corrected to assert that the schema exists but contains zero Trade records. The corrected backend jobs passed. Phase 05 dynamic Trade selection and historical archived-reference APIs/UI remain open; full Trade entry/validation remains Phase 06 work.
