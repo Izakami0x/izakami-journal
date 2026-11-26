@@ -1073,3 +1073,8 @@ The first Phase 06 diagnostic slice is authored on `phase-06`.
 - Backend API regression cases were added for the diagnostic classifications, directional stop rules, Currency/R-only size behavior, evidence counting, no-required-rule warning, and list/detail/PATCH recomputation.
 - **Verification is pending.** No owner-run backend tests, Ruff, frontend tests, lint, type-check, or build result has been supplied for this implementation. GitHub Actions remains paused and was not triggered.
 - Exact MAE/MFE inconsistency formula remains unverified and is intentionally not implemented. Do not claim the complete workbook warning set is finished.
+
+
+## 78. Stop-equality diagnostic test fixture correction — 2026-11-27
+
+The first owner-run diagnostic API regression run reported 13/14 passing tests. The only failure was a test-data mismatch: the shared fixture's Entry was `1.10000123456`, while the equality test set Initial Stop to `1.10`. These values are unequal, so the diagnostic implementation correctly emitted no stop-side exclusion. Updated the test to set both Entry and Initial Stop to `1.10` for both Long and Short cases. No production validation code changed. The corrected test has not yet been rerun; do not claim the diagnostic backend gate passes until the owner supplies a passing rerun. GitHub Actions remains paused and was not triggered.
