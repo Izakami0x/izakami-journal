@@ -1223,3 +1223,10 @@ The original workbook was reattached and inspected read-only. The exact source c
 The passing Trade API module includes the newly authored Long/Short MAE/MFE inconsistency cases and exact comparison-boundary acceptance cases. The full backend suite is reported passed. The owner did not supply full transcripts, test counts, runtime versions, branch/working-tree state, or the exact tested HEAD SHA; none are inferred. This entry supersedes the earlier statements that MAE/MFE backend verification was pending.
 
 The backend test/lint gate for the current Phase 06 diagnostic changes is reported closed under the owner-approved local-first policy. This is not CI and does not establish hosted-runner or cross-platform behavior. GitHub Actions remains paused and was not triggered. The final Phase 06 exit audit remains outstanding; Phase 07 has not started.
+
+## 2026-11-27 — Seven required core-field regression authored
+
+Added parameterized cases to `backend/tests/test_trades_api.py` for each of the seven required statistical-core fields: date, symbol, direction, Playbook, Entry price, initial stop, and Exit price. Each case uses an otherwise complete payload, omits exactly one field, verifies the draft is persisted with HTTP 201, and asserts exactly the corresponding `missing_required_*` exclusion. A complete-payload control case verifies no missing-required-field exclusion is emitted.
+
+**Status: AUTHORED; NOT YET RUN.** The owner must run backend Ruff, the focused Trade API module, and the full backend test suite. The broader checklist item for every exclusion rule remains open pending review/coverage of other exclusion conditions, including unresolved persisted Playbook reference behavior. GitHub Actions remains paused and was not triggered.
+
