@@ -962,10 +962,20 @@ def read_dashboard_aggregates(
     def decimal_value(value: Decimal | None) -> str | None:
         return None if value is None else format(value, "f")
 
+    def comparison_value(value: object) -> object:
+        if isinstance(value, Decimal):
+            return format(value, "f")
+        if isinstance(value, dict):
+            return {
+                key: comparison_value(item) for key, item in value.items()
+            }
+        if isinstance(value, list):
+            return [comparison_value(item) for item in value]
+        return value
+
     def comparison_row(row: dict[str, object]) -> dict[str, object]:
         return {
-            key: format(value, "f") if isinstance(value, Decimal) else value
-            for key, value in row.items()
+            key: comparison_value(value) for key, value in row.items()
         }
 
     return {
