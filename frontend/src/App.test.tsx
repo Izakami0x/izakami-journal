@@ -12,7 +12,7 @@ describe("application shell", () => {
     expect(screen.getByText("NO JOURNAL DATA HAS BEEN CREATED")).toBeTruthy();
   });
 
-  it("changes the active area without inventing records and moves focus to its heading", () => {
+  it("changes the active area and moves focus to its heading", () => {
     render(<App />);
     const journalNavigation = screen.getByRole("button", { name: /Journal/ });
     fireEvent.click(journalNavigation);
@@ -20,7 +20,7 @@ describe("application shell", () => {
     expect(pageHeading).toBeTruthy();
     expect(journalNavigation.getAttribute("aria-current")).toBe("page");
     expect(document.activeElement).toBe(pageHeading);
-    expect(screen.getByText("NO JOURNAL DATA HAS BEEN CREATED")).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Trade records" })).toBeTruthy();
   });
 
   it("renders the Trade journal when Journal navigation is selected", () => {
