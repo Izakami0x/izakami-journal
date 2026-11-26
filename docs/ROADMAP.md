@@ -290,7 +290,7 @@ The owner clarified that **Windows 10 is the primary development and release tar
 - [x] Implement Concept/Playbook create/edit APIs and validation; backend regressions cover UUID identity, field validation, updates, and relationship persistence.
 - [x] Implement D-026 Concept/Playbook archive/restore API and catalog behavior; regressions verify stable identities and retained Playbook–Concept relationships. Trade-reference selection and historical indicators remain pending with the Trade workflow.
 - [x] Build the initial production Concept and Playbook management UI; final visual/accessibility sign-off remains open.
-- [ ] Implement dynamic Trade selection/references and unbounded collection behavior across dependent views and import/export.
+- [x] Implement and locally verify the Phase 05 active-only Trade reference options and historical stable-ID resolver API foundation. Trade CRUD/UI is Phase 06; calculation outputs are Phase 07; Dashboard/analytics is Phase 08; import/export/Merge remains in its dedicated recovery/portability workstream. The broad D-025 end-to-end requirement remains open across those dependent surfaces.
 - [x] Add API, persistence, archive, large-collection, and component/browser regression coverage for the implemented catalog scope; full Trade browser workflows remain pending.
 
 ### Phase 05 owner UI check — 2026-11-25
@@ -347,7 +347,7 @@ This run verifies the branch head at the stated commit. It does not constitute a
 - [x] Complete a source-level accessibility review of catalog names, labels, tabs/tabpanels, focus handling, and status/error feedback; associate Concept Role guidance with its select control and add accessible-name regression coverage (CI run [45749650052](https://github.com/Izakami0x/izakami-journal/actions/runs/45749650052)).
 - [x] Complete the owner-run manual keyboard review of uncovered catalog paths that materially affect owner workflows (Windows 10; details in `TEST_RESULTS.md`). NVDA testing is optional and non-gating; automated semantic/name regressions and basic keyboard/focus behavior remain required.
 
-Phase 05 remains open. The active-versus-historical reference API foundation is implemented and locally verified. The manual catalog keyboard review is now recorded complete; the end-to-end unbounded-collection requirement and other Phase 05 dependencies remain open. Trade editor integration and historical Trade UI indicators belong to Phase 06. NVDA sign-off is not required.
+The catalog-side regression coverage now includes the 151-Playbook render/search case (owner-run targeted local pass). The manual catalog keyboard review and active-versus-historical reference API foundation are also recorded complete. A formal Phase 05 exit audit remains the next gate; do not start Phase 06 until that audit confirms every phase-local criterion. Broad D-025 downstream work remains assigned to Phase 06 Trade workflows, Phase 07 calculations, Phase 08 Dashboard/analytics, and the dedicated import/export/Merge workstream. NVDA sign-off is not required.
 
 
 ### Trade reference API slice — 2026-11-26
@@ -374,7 +374,7 @@ See [Trade Reference Acceptance Matrix](TRADE_REFERENCE_ACCEPTANCE_MATRIX.md) fo
 - [x] Resolve the archived-Concept/new-Trade adherence-denominator edge case with the owner (D-033); implement and test the approved exclusion rule in Phase 07.
 - [ ] Execute workbook-derived adherence and archived-reference cases against the production calculation engine in Phase 07.
 
-This documentation pass does not close Phase 05 or authorize starting Trade CRUD ahead of its remaining Phase 05 acceptance work.
+This documentation pass does not itself close Phase 05 or authorize starting Trade CRUD. Complete a formal Phase 05 exit audit against the phase-local criteria first.
 
 
 ### Catalog read performance profiling — 2026-11-26
@@ -406,4 +406,4 @@ GitHub Actions CI is paused by owner direction. Do not trigger CI or modify work
 - [x] Record exact tested branch/commit and clean working-tree evidence: `sakai-rihito`, `7b3da5fa302130e6702c1b87035d3ce7fe1b4dd5`, no output from `git status --short`.
 - [ ] Run Playwright/browser E2E locally if/when the Phase 05 acceptance plan requires it; no browser E2E result is claimed by this verification entry.
 
-These are owner-run local Windows 10 checks, not GitHub Actions CI. CI remains paused by owner direction. Phase 05 remains open; the checks do not close the remaining manual keyboard acceptance or downstream reference/dependent-view requirements.
+These are owner-run local checks, not GitHub Actions CI. CI remains paused by owner direction. The manual keyboard review is recorded complete; the Phase 05 exit decision still requires a formal criteria/evidence audit. Downstream Trade, calculation, Dashboard, and import/export behavior remains outside the catalog regression scope.
