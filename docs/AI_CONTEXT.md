@@ -880,3 +880,15 @@ The benchmark has not been run merely because the script exists. Record owner-ru
 ## Current verification policy (owner-approved 2026-11-26)
 
 GitHub Actions CI is paused by owner direction. Do not trigger CI, treat a CI-only gate as a blocker, or change workflow files to work around the billing issue unless the owner explicitly revises this policy. Prefer repeatable local automated checks on the owner's primary Windows 10 machine; use documented manual checks where automation is impractical. Keep local automated, owner-run manual, historical CI, and not-run evidence clearly separate. A local pass does not prove hosted-runner behavior or cross-platform compatibility. Never describe local verification as CI. Continue to record the exact environment, command/scenario, result, and tested commit when supplied. The owner may resume CI explicitly later.
+
+
+## 64. Full local backend and lint verification — 2026-11-26
+
+The owner synchronized the Windows 10 checkout to `sakai-rihito` commit `12886327eecb4af519b89a5c71317cb36467f28f`, then ran:
+
+- `python -m pytest backend/tests -v`: **44 passed, 1 skipped** in 8.09 seconds (Windows 10, Python 3.15.2, pytest 8.3.5). The only skip is the POSIX-only permission-semantics test at `backend/tests/test_database_paths.py:72`.
+- `python -m ruff check backend`: **All checks passed** (Ruff version not supplied).
+
+Both commands emitted an unrelated editable-install `.pth` warning for a missing `izakami_trade_manager` source path. Both checks completed successfully; the unrelated installation was not modified. These are owner-run local results, not CI. No workflow was triggered. Frontend checks, browser workflows, packaging, hosted runners, and cross-platform verification are not implied. See `docs/TEST_RESULTS.md` and `docs/PROGRESS.md`.
+
+Phase 05 remains open. These backend results do not close the remaining manual keyboard acceptance or downstream unbounded behavior gates, and do not authorize starting Phase 06 before the Phase 05 exit criteria are satisfied.
