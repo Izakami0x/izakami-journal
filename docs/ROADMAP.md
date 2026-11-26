@@ -336,6 +336,8 @@ This run verifies the branch head at the stated commit. It does not constitute a
 - [x] Capture and visually inspect twelve Chromium screenshots for the Concept and Playbook libraries at 1440px/390px in light/dark themes: desktop full-page views plus narrow editor and scrolled-library viewport views.
 - [x] Replace the numeric-only narrow navigation rail with a labeled fixed bottom navigation; constrain the narrow main workspace to a scrollable viewport above the 68px bar so content is not obscured.
 - [x] Verify the bottom navigation, internal mobile scroll viewport, screenshot artifact, and full test matrix on exact branch-head CI run [45748056794](https://github.com/Izakami0x/izakami-journal/actions/runs/45748056794) — all four jobs passed; 10 Playwright tests passed.
-- [ ] Complete manual keyboard review of paths not covered by automation and screen-reader testing. The rendered review is limited to the Concept/Playbook screens at the two captured widths and themes.
+- [x] Complete a source-level accessibility review of catalog names, labels, tabs/tabpanels, focus handling, and status/error feedback; associate Concept Role guidance with its select control and add accessible-name regression coverage (CI run [45749650052](https://github.com/Izakami0x/izakami-journal/actions/runs/45749650052)).
+- [ ] Run manual NVDA testing on the owner's Windows 10 environment and record actual announcements, navigation, and state changes.
+- [ ] Complete manual keyboard review of paths not covered by automation. The rendered review is limited to the Concept/Playbook screens at the two captured widths and themes.
 
 Phase 05 remains open; this targeted navigation behavior is not a substitute for manual assistive-technology review.
