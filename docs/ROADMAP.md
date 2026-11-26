@@ -650,7 +650,14 @@ The owner reports that the requested Windows 10 PowerShell verification passed a
 
 - [x] Author pure Decimal aggregate calculations for counts, win rate, gross/net P/L, profit factor special states, average net P/L, average R, return on starting balance, daily win rate, equity/drawdown, and recovery factor.
 - [x] Add backend regressions for mixed outcomes, profit-factor states, recovery factor, daily win rate, empty population, and invalid inputs.
-- [ ] Owner-run Windows 10 Ruff, focused calculation tests, and full backend suite.
+- [x] Owner-reported Windows 10 local test verification for the core aggregate calculation at exact HEAD `bd5bedbf7b19d96d00664a21b599ffcab6643731`; one expected POSIX-permission skip was reported. Individual command transcripts and pass counts were not supplied.
 - [ ] Integrate the verified aggregate calculator with persisted Trade populations and full Dashboard filter semantics; Dashboard rendering remains Phase 08.
 
-**Status:** authored; not owner-verified. The function requires its caller to provide only eligible Trades that pass the complete Dashboard filter, in persisted Trade Log order. GitHub Actions remains paused.
+**Status:** core aggregate calculation and its regression tests are owner-verified locally. The function requires its caller to provide only eligible Trades that pass the complete Dashboard filter, in persisted Trade Log order. GitHub Actions remains paused.
+
+
+## Phase 07 core aggregate calculation — owner verification — 2026-11-27
+
+Owner-reported local Windows 10 PowerShell verification at exact `phase-07` HEAD `bd5bedbf7b19d96d00664a21b599ffcab6643731`: the owner reports all requested tests passed. The full backend suite reported one expected skip: `backend/tests/test_database_paths.py:72` — POSIX permission semantics only. This platform-specific skip is expected on Windows and is not a failure. The supplied message did not include individual command transcripts, pass counts, or runtime versions, so those details are not inferred. This is local owner-reported evidence, not GitHub Actions CI; CI remains paused and was not triggered.
+
+Next: integrate the verified pure aggregate calculator with persisted Trade populations, applying Phase 06 statistical eligibility and the exact workbook Dashboard filter population before aggregation. Keep Dashboard rendering in Phase 08. Continue only on `phase-07`.
