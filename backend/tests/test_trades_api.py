@@ -318,6 +318,7 @@ def test_trade_diagnostics_cover_stop_equality_and_zero_currency_size(client):
     for direction in ("LONG", "SHORT"):
         equal_stop = client.post("/api/trades", json=complete_trade_payload(
             direction=direction,
+            entry_price="1.10",
             initial_stop="1.10",
         )).json()
         assert "initial_stop_wrong_side" in {
