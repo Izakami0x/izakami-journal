@@ -70,7 +70,7 @@ Do not start a later phase while a dependency in an earlier phase is unresolved.
 - [ ] Complete unbounded collection behavior end to end: validate UUID creation and immutable IDs; remove fixed 16/10 assumptions from validation, forms, selection controls, analytics, dashboard tables, and import/export.
 - [x] Ensure user-created Concepts can be selected in user-created and existing Playbooks through the catalog API.
 - [x] Add active-only Concept and Playbook read filters for future selection controls while preserving default reads for historical display.
-- [ ] Ensure active Concepts and Playbooks are selectable by Trades; archived entities are excluded from new Trade selections while historical references remain resolvable.
+- [ ] Implement Trade reference APIs: active Playbooks/Concepts for new selections; existing archived IDs remain resolvable for historical records and are explicitly labeled in returned references. Migration `0003_trade_records` provides the storage foundation; API and behavior tests remain pending.
 - [ ] Ensure concept contribution and playbook performance outputs dynamically include all entities.
 - [x] Add large-collection regression coverage without a product-level maximum: backend reads/reorders 166 Concepts and 151 Playbooks; frontend search covers 150 Concepts.
 - [ ] Benchmark performance at larger representative volumes and verify unbounded behavior in downstream Trade forms, analytics, dashboard outputs, and import/export.
