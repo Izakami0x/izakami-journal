@@ -115,3 +115,6 @@ The owner approved a Phase 06/07 split: Phase 06 implements workbook-derived rec
 
 
 The first owner-run diagnostic regression run found one test-fixture mismatch (13/14 passed): the equality test compared Entry `1.10000123456` with Stop `1.10`, which are unequal. The test now supplies Entry and Stop as `1.10`; production validation was unchanged. The corrected test rerun is pending. See `docs/TEST_RESULTS.md`.
+
+
+The owner-run backend Ruff check for the diagnostic slice identified two style issues in `backend/app/trades.py`: import formatting and one overlong diagnostic message line. Both were corrected without changing behavior. The corrected Ruff rerun and diagnostic API rerun are pending; see `docs/TEST_RESULTS.md`.
