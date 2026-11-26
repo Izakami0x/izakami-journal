@@ -52,7 +52,7 @@ describe("TradePage", () => {
     await screen.findByText("No trades recorded yet.");
     fireEvent.click(screen.getByRole("button", { name: "NEW TRADE" }));
     fireEvent.change(screen.getByLabelText("Symbol"), { target: { value: "EURUSD" } });
-    fireEvent.click(screen.getByRole("button", { name: "SAVE TRADE DRAFT" }));
+    fireEvent.click(screen.getByRole("button", { name: "SAVE TRADE" }));
 
     await waitFor(() => {
       const call = fetchMock.mock.calls.find(([url, init]) => String(url) === "/api/trades" && init?.method === "POST");
@@ -129,7 +129,7 @@ describe("TradePage", () => {
     await screen.findByText("No trades recorded yet.");
     fireEvent.click(screen.getByRole("button", { name: "NEW TRADE" }));
     fireEvent.change(screen.getByLabelText("Date"), { target: { value: "2026-11-27" } });
-    fireEvent.click(screen.getByRole("button", { name: "SAVE TRADE DRAFT" }));
+    fireEvent.click(screen.getByRole("button", { name: "SAVE TRADE" }));
     expect(await screen.findByRole("alert")).toHaveTextContent("Invalid trade date.");
     expect(screen.getByRole("heading", { name: "Record a trade" })).toBeTruthy();
   });
