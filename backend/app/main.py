@@ -30,6 +30,11 @@ from .catalog import (
 )
 from .database import DATABASE_PATH, engine, get_db
 from .settings import SettingsInput, ensure_defaults, read_settings, write_settings
+from .trade_references import (
+    TradeReferenceResolutionInput,
+    read_trade_options,
+    resolve_trade_references,
+)
 
 
 @asynccontextmanager
@@ -137,6 +142,20 @@ def archive_playbook(playbook_id: str, db: Session = Depends(get_db)) -> dict:
 @app.post("/api/playbooks/{playbook_id}/restore", tags=["playbooks"])
 def restore_playbook(playbook_id: str, db: Session = Depends(get_db)) -> dict:
     return _catalog_response(lambda: set_playbook_archived(db, playbook_id, False))
+
+
+@app.get("/api/trade-options", tags=["trades"])
+def get_trade_options(db: Session = Depends(get_db)) -> dict:
+    """Return active catalog entities available for a new Trade."""
+    return read_trade_options(db)
+
+
+@app.post("/api/trade-references/resolve", tags=["trades"])
+def post_trade_reference_resolution(
+    payload: TradeReferenceResolutionInput, db: Session = Depends(get_db)
+) -> dict:
+    """Resolve existing Trade references, retaining archived entities for history."""
+    return _catalog_response(lambda: resolve_trade_references(db, payload))
 
 
 @app.get("/api/settings", tags=["settings"])
