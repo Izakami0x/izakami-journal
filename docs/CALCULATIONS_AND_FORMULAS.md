@@ -245,9 +245,32 @@ This is not the complete Dashboard calculation surface. The workbook's Playbook 
 
 This is not the complete Dashboard calculation surface. The workbook's Playbook comparison, Phase comparison, and Taken-vs-Missed tables intentionally use date-range-only populations and must not inherit the full filter set. Other per-entity breakdowns and metric families also remain separate work. Dashboard rendering remains Phase 08.
 
-**Status:** API/service and regression tests authored; owner-run Ruff/pytest verification pending. See `API_CONTRACTS.md`, `WORKBOOK_DASHBOARD_AUDIT.md`, and `TEST_RESULTS.md`.
+**Status:** core persisted aggregate API and regression tests are owner-verified locally on Windows 10 at exact `phase-07` HEAD `39b5ec5fce2e9f28051b8544dd9cdbd32da6feb0`; the subsequent risk/reward and target-test extension is authored and awaits owner-run verification. See `API_CONTRACTS.md`, `WORKBOOK_DASHBOARD_AUDIT.md`, and `TEST_RESULTS.md`.
 
 
 ## 19. Persisted Trade aggregate API verification — 2026-11-27
 
 The persisted Trade integration now has owner-reported Windows 10 verification at exact `phase-07` HEAD `39b5ec5fce2e9f28051b8544dd9cdbd32da6feb0`. Backend Ruff, the focused Trade API test module, and the full backend suite passed; the full suite reported one expected POSIX-only permission skip at `backend/tests/test_database_paths.py:72`. This verifies the service/route's integration of Phase 06 eligibility, combined Dashboard filters, persisted Trade ordering, and the pure aggregate calculator. It does not close the remaining Dashboard metric families, date-only comparison populations, per-entity breakdowns, or frontend rendering. This is local owner-reported evidence, not CI; GitHub Actions remains paused.
+
+
+
+## 20. Dashboard risk/reward, excursion, and target-test metrics — authored 2026-11-27
+
+The persisted aggregate endpoint now composes the existing pure `calculate_excursions` and `calculate_target_test` functions with the new pure `calculate_trade_risk_reward` aggregate.
+
+For each included Trade, MAE and MFE are derived in R from the recorded excursion prices and the absolute Entry-to-initial-Stop distance. The same initial risk basis is used for long and short Trades. Excursion values are floored at zero; missing prices remain null. Winner capture is defined only when realized R and MFE R are both positive, as realized R / MFE R.
+
+The risk/reward aggregate:
+- Uses all included winning/losing Trades for average realized winner/loser R; a missing outcome side produces zero, matching the workbook's IFERROR(...,0) cells.
+- Calculates realized reward/risk as average winner R / absolute average loser R; a zero losing average yields null (the workbook displays an en dash).
+- Averages MAE/MFE only over Trades of the relevant outcome with that excursion recorded.
+- Averages capture only over winners with defined capture.
+- Calculates losing-trade MFE >=1R as count(MFE >=1R) / count(recorded losing MFE >=0R).
+- Calculates winning-trade MAE >=0.5R as count(MAE >=0.5R) / count(recorded winning MAE >=0R).
+- Counts Trades with both excursions recorded.
+
+The target-test rows use the workbook's initial values 1R, 1.5R, 2R, 3R, and 4R. Eligible count is the number of included Trades with recorded MFE R >=0; reached count uses inclusive MFE R >= target; expectancy is P(reach) × target − (1 − P(reach)) × 1R. The output is an optimistic upper-bound guide only, not a realized-execution backtest and not evidence of target-before-stop ordering. Target values are defaults in this slice; editable target persistence/UI remains unimplemented.
+
+All metrics use the same full combined Dashboard filter population and Phase 06 all-statistics eligibility as the core aggregate endpoint. Missing entry time is not a general-statistics exclusion. Decimal calculations remain unrounded; API Decimal values are strings or null.
+
+**Status:** implementation and regression tests authored; owner-run Ruff and pytest verification pending. Dashboard presentation remains Phase 08.
