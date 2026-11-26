@@ -1006,6 +1006,7 @@ def test_execution_behavior_matches_workbook_kpis_and_comparison_populations():
     assert result["adherence_bands"]["100_PERCENT"]["trades"] == 1
     assert result["adherence_bands"]["75_TO_99"]["trades"] == 1
     assert result["adherence_bands"]["BELOW_50"]["trades"] == 1
+    assert result["mistake_tag_performance"]["None"]["trades"] == 1
     assert result["mistake_tag_performance"]["FOMO / chased"]["trades"] == 2
     assert result["mistake_tag_performance"]["Revenge trade"]["trades"] == 0
 
