@@ -1105,8 +1105,8 @@ def test_dashboard_per_entity_breakdowns_apply_combined_filters_and_time_eligibi
             entry_price="100",
             initial_stop="105",
             exit_price="110",
-            phase="FORWARD_TEST",
-            status="MISSED",
+            phase="BACKTEST",
+            status="TAKEN",
             concept_ids=["C02"],
         ),
     )
