@@ -128,16 +128,16 @@ A playbook can select any number of existing Concepts. Validate all references a
 |---|---|---|
 | id | TEXT PK | UUID; immutable and preserved in backups |
 | sequence | INTEGER UNIQUE | Explicit log order; positive and deterministic |
-| trade_date | TEXT | ISO date only; later than 2000-01-01 |
+| trade_date | TEXT NULL | ISO date only when supplied; later than 2000-01-01. NULL is allowed for an incomplete draft. |
 | entry_time | TEXT NULL | Local wall-clock HH:MM; no timezone conversion |
-| symbol | TEXT | User-entered symbol text |
-| direction | TEXT | `LONG` or `SHORT` |
-| playbook_id | TEXT FK | References `playbook.id`; no name-based relationship |
-| phase | TEXT | `BACKTEST` or `FORWARD_TEST` |
+| symbol | TEXT NULL | User-entered symbol text when supplied; NULL is allowed for an incomplete draft. |
+| direction | TEXT NULL | `LONG` or `SHORT` when supplied; NULL is allowed for an incomplete draft. Non-NULL values remain enum-constrained. |
+| playbook_id | TEXT NULL FK | References `playbook.id` when supplied; NULL is allowed for an incomplete draft. Non-NULL values must resolve to an active Playbook at the Trade write boundary. |
+| phase | TEXT NULL | `BACKTEST` or `FORWARD_TEST` when supplied; missing Phase is warning-only and does not exclude the row from statistics. |
 | status | TEXT | `TAKEN` or `MISSED`; blank input normalizes to `TAKEN` |
-| entry_price | TEXT | Canonical Decimal |
-| initial_stop | TEXT | Canonical Decimal; immutable 1R basis for calculations |
-| exit_price | TEXT | Canonical Decimal |
+| entry_price | TEXT NULL | Canonical Decimal when supplied; NULL is allowed for an incomplete draft. |
+| initial_stop | TEXT NULL | Canonical Decimal when supplied; NULL is allowed for an incomplete draft. |
+| exit_price | TEXT NULL | Canonical Decimal when supplied; NULL is allowed for an incomplete draft. |
 | size | TEXT NULL | Canonical Decimal; required and >0 in Currency mode |
 | fees | TEXT | Canonical Decimal; >=0 |
 | mae_price | TEXT NULL | Canonical Decimal |
@@ -231,3 +231,15 @@ The `is_archived` columns and archive/restore API behavior are implemented. API 
 - Exact Phase values are Backtest and Forward test; Status values are Taken and Missed. These are workbook validation lists, not Settings-managed lists.
 - D-017 and D-031 require a zero-trade initial journal with the complete workbook baseline configuration seeded on first run: Settings, four Sessions, mistake tags, Concepts C01–C16, and the only populated Playbook PB01 with its source-defined fields and selected Concept relationships. PB02–PB10 are blank reserved IDs, not Playbook records. No sample/partial Trade Log rows are imported. 'Empty journal' means no trade history, not an empty configuration library. Seed content must be verified against the authoritative workbook before implementation.
 
+
+
+### Incomplete Trade drafts (D-034)
+
+- Trade records may be saved while incomplete. Missing date, symbol, direction, Playbook, entry price, initial stop, and exit price are stored as SQL NULL; do not invent placeholders.
+- Those seven fields are required for statistical eligibility. A row missing any one is excluded from statistics until completed.
+- Missing Phase is warning-only and does not independently exclude an otherwise complete row.
+- Blank Status normalizes to TAKEN; blank Fees/Slippage normalizes to Decimal zero.
+- NULL Playbook is permitted for an incomplete draft. Any supplied unknown or archived Playbook/Concept reference remains invalid at the Trade write boundary.
+- Concept-presence tags remain independent of Playbook selected Concepts; extra tags are valid.
+- This schema change does not implement the eligibility evaluator or calculations. Calculation behavior remains Phase 07.
+- Migration 0004 is forward-only while incomplete drafts exist; downgrade refuses rather than fabricating values or losing draft data.
