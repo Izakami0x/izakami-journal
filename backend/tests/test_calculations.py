@@ -6,8 +6,10 @@ from backend.app.calculations import (
     PlaybookConceptRule,
     TradeAggregateInput,
     TradeCalculationInput,
+    TradeRiskRewardInput,
     calculate_trade,
     calculate_trade_aggregates,
+    calculate_trade_risk_reward,
 )
 
 
@@ -867,3 +869,53 @@ def test_trade_aggregates_empty_population_has_undefined_rates_and_averages():
 def test_trade_aggregates_reject_invalid_inputs(trades, starting_balance):
     with pytest.raises(ValueError):
         calculate_trade_aggregates(trades, starting_balance=starting_balance)
+
+
+def test_dashboard_risk_reward_metrics_use_workbook_recorded_excursion_denominators():
+    result = calculate_trade_risk_reward([
+        TradeRiskRewardInput(
+            net_pl=Decimal("400"), r_multiple=Decimal("2"),
+            mae_r=Decimal("0.4"), mfe_r=Decimal("2.4"),
+            capture_pct=Decimal("0.8333333333333333333333333333"),
+        ),
+        TradeRiskRewardInput(
+            net_pl=Decimal("-200"), r_multiple=Decimal("-1"),
+            mae_r=Decimal("1.2"), mfe_r=Decimal("0.8"),
+            capture_pct=None,
+        ),
+        TradeRiskRewardInput(
+            net_pl=Decimal("0"), r_multiple=Decimal("0"),
+            mae_r=None, mfe_r=None, capture_pct=None,
+        ),
+    ])
+
+    assert result.average_winner_r == Decimal("2")
+    assert result.average_loser_r == Decimal("-1")
+    assert result.realized_reward_risk == Decimal("2")
+    assert result.average_mae_winners == Decimal("0.4")
+    assert result.average_mae_losers == Decimal("1.2")
+    assert result.average_mfe_winners == Decimal("2.4")
+    assert result.average_mfe_losers == Decimal("0.8")
+    assert result.winner_capture_pct == Decimal("0.8333333333333333333333333333")
+    assert result.losers_mfe_at_least_1r_pct == Decimal("0")
+    assert result.winners_mae_at_least_half_r_pct == Decimal("0")
+    assert result.trades_with_both_excursions == 2
+    assert result.eligible_trade_count == 3
+
+
+def test_dashboard_risk_reward_metrics_preserve_empty_denominators():
+    result = calculate_trade_risk_reward([
+        TradeRiskRewardInput(
+            net_pl=Decimal("0"), r_multiple=Decimal("0"),
+            mae_r=None, mfe_r=None, capture_pct=None,
+        ),
+    ])
+
+    assert result.average_winner_r == Decimal("0")
+    assert result.average_loser_r == Decimal("0")
+    assert result.realized_reward_risk is None
+    assert result.average_mae_winners is None
+    assert result.average_mfe_losers is None
+    assert result.losers_mfe_at_least_1r_pct is None
+    assert result.winners_mae_at_least_half_r_pct is None
+    assert result.trades_with_both_excursions == 0
