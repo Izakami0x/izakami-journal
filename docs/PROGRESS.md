@@ -1372,3 +1372,17 @@ The initial CI attempt exposed one stale test that asserted the Trade table must
 - Added `scripts/manual/test_trade_reference_archive_lifecycle.ps1` in commit `181becd6ae3cce456d403f87fc295b0780f712c0`. It runs against a dedicated temporary SQLite data directory and does not mutate the owner's live journal.
 - Owner subsequently ran the archive lifecycle script on Windows 10 and reported **10 passed, 0 failed**. The ten reported results cover isolated backend startup, source-faithful C01/PB01 baseline, Concept archive/filter/history, Playbook archive/filter/history, restoration, and final isolated-baseline cleanup verification. Detailed console lines were not supplied; this is recorded as owner-reported summary evidence in `TEST_RESULTS.md`.
 - GitHub Actions verification for the latest Trade reference API slice remains pending due the previously confirmed billing block. Manual Windows 10 evidence is not CI evidence; the roadmap's CI-dependent gate remains open.
+
+
+## 2026-11-26 — Trade reference acceptance matrix
+
+Added `docs/TRADE_REFERENCE_ACCEPTANCE_MATRIX.md` to separate the implemented Phase 05 reference API from the Trade workflow and calculation behavior that remains pending.
+
+The matrix records:
+- Implemented active-only Trade options and stable-ID historical reference resolution, with owner-reported manual evidence of 6/6 API checks and 10/10 isolated archive lifecycle checks on Windows 10.
+- The latest reference API CI gate remains pending due the confirmed GitHub Actions billing block; manual evidence is not CI evidence.
+- Future Trade writes must independently enforce active-only Playbook/Concept references. Historical reads must resolve the IDs stored on the Trade and expose archived indicators.
+- Workbook Concept-presence tags may include Concepts outside the selected Playbook relationship; these are extra tags and must not be rejected solely for that reason.
+- The archived-Concept/new-Trade adherence-denominator edge case requires explicit owner direction before calculation implementation.
+
+Updated README, API contracts, AI context, roadmap, and test strategy to cross-reference the matrix. This was a documentation-only change: no application code, API behavior, tests, or CI results changed. Phase 05 remains open.
