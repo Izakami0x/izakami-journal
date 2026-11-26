@@ -81,7 +81,7 @@ h1:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 5px; bo
 .theme-dark .sidebar { background: #141619; }
 .theme-dark .foundation-panel { background: var(--surface); }
 @media (max-width: 760px) {
-  .app-shell { display: block; padding-bottom: 68px; }
+  .app-shell { display: block; height: 100vh; overflow: hidden; }
   .sidebar {
     position: fixed;
     z-index: 100;
@@ -102,7 +102,7 @@ h1:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 5px; bo
     min-height: 0;
     height: 100%;
     padding: 2px 0;
-    font-size: 8px;
+    font-size: 9px;
   }
   .nav-item > span:not(.nav-code):not(.nav-indicator) { display: block; white-space: nowrap; }
   .nav-code { display: none; }
@@ -114,7 +114,7 @@ h1:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 5px; bo
     width: 20px;
     height: 2px;
   }
-  .main-panel { width: 100%; }
+  .main-panel { width: 100%; height: calc(100vh - 68px); overflow-y: auto; }
   .topbar { height: 60px; padding: 0 20px; }
   .page-content { padding: 38px 20px 22px; }
   .page-heading-row { align-items: flex-start; flex-direction: column; }

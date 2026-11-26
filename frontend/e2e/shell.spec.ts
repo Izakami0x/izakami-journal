@@ -141,6 +141,7 @@ test("catalog workspace remains usable on a narrow viewport and by keyboard", as
   await page.goto("/");
   await page.getByRole("button", { name: /Playbooks/ }).click();
   await expect(page.locator(".sidebar")).toHaveCSS("position", "fixed");
+  await expect(page.locator(".main-panel")).toHaveCSS("overflow-y", "auto");
   await expect(page.locator(".nav-item").first().locator("span").nth(1)).toBeVisible();
   await expect(page.getByRole("button", { name: "Dashboard", exact: true })).toBeVisible();
   await expect(page.getByRole("button", { name: "Settings", exact: true })).toBeVisible();
@@ -210,10 +211,20 @@ test("capture responsive catalog review screenshots", async ({ page }) => {
     }
 
     await page.screenshot({
-      path: `test-results/ui-review/${view.name}.png`,
-      fullPage: true,
+      path: `test-results/ui-review/${view.name}${view.width <= 760 ? "-editor" : ""}.png`,
+      fullPage: view.width > 760,
       animations: "disabled",
     });
+
+    if (view.width <= 760) {
+      await page.locator(".catalog-library").scrollIntoViewIfNeeded();
+      await expect(page.locator(".catalog-library")).toBeInViewport();
+      await page.screenshot({
+        path: `test-results/ui-review/${view.name}-library.png`,
+        fullPage: false,
+        animations: "disabled",
+      });
+    }
   }
 });
 
