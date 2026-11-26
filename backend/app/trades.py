@@ -727,21 +727,6 @@ def read_dashboard_aggregates(
     if playbook_id is not None and not playbook_id.strip():
         raise ValueError("Playbook filter must be a non-empty ID when supplied.")
 
-    statement = select(Trade)
-    if from_date is not None:
-        statement = statement.where(Trade.trade_date >= from_date.isoformat())
-    if to_date is not None:
-        statement = statement.where(Trade.trade_date <= to_date.isoformat())
-    if playbook_id is not None:
-        statement = statement.where(Trade.playbook_id == playbook_id)
-    if phase is not None:
-        statement = statement.where(Trade.phase == phase)
-    if status is not None:
-        statement = statement.where(Trade.status == status)
-    selected_trades = db.scalars(statement.order_by(Trade.sequence)).all()
-
-    serialized = _serialize_trades(db, selected_trades)
-
     date_range_statement = select(Trade)
     if from_date is not None:
         date_range_statement = date_range_statement.where(
@@ -755,6 +740,15 @@ def read_dashboard_aggregates(
         date_range_statement.order_by(Trade.sequence)
     ).all()
     date_range_serialized = _serialize_trades(db, date_range_trades)
+    serialized = [
+        item for item in date_range_serialized
+        if (
+            (playbook_id is None or item["playbook_id"] == playbook_id)
+            and (phase is None or item["phase"] == phase)
+            and (status is None or (item["status"] or "TAKEN") == status)
+        )
+    ]
+
     date_range_comparison_rows = []
     for item in date_range_serialized:
         if not item["statistical_eligibility"]["all_statistics"]:
