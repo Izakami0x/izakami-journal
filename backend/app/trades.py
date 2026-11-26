@@ -299,12 +299,12 @@ def create_trade(db: Session, payload: TradeInput) -> dict:
 
     sequence = (db.scalar(select(func.max(Trade.sequence))) or 0) + 1
     now = datetime.now(UTC).isoformat()
+    values["status"] = values.get("status") or "TAKEN"
+    values["fees"] = values.get("fees") or "0"
     trade = Trade(
         id=str(uuid4()),
         sequence=sequence,
         **values,
-        status=values.get("status") or "TAKEN",
-        fees=values.get("fees") or "0",
         created_at=now,
         updated_at=now,
     )
