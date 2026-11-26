@@ -1,6 +1,6 @@
 # Calculation Reference Vectors
 
-**Status:** Specification only; no application calculation tests have been executed.  
+**Status:** V-PL and V-EX implementation tests are authored in the backend; owner execution against the current implementation remains pending. Other vector families remain specification-only.  
 **Source of truth:** `Trading_Playbook_Case_Study_Main.xlsx`, transcribed formula behavior, and owner-approved decision D-018.  
 **Purpose:** Establish hand-calculable expected values before implementing the Python Decimal calculation engine.
 
@@ -432,3 +432,14 @@ Use the exact input/storage/display rules in `DECIMAL_DATE_TIME_POLICY.md`. The 
 - Date-only ISO trade date strictly after 2000-01-01 and separate local wall-clock entry time, with no UTC conversion. API decimals are JSON strings.
 
 The D-020 boundary and round-trip cases are required regression tests, not evidence of tests already run.
+
+
+## 13. Phase 07 V-EX test authoring status — 2026-11-27
+
+The following literal vectors now have corresponding authored backend tests in `backend/tests/test_calculations.py`:
+
+- V-EX-01: Long MAE/MFE and capture.
+- V-EX-02: Short direction symmetry.
+- V-EX-03: Four-trade MFE-frequency target test at 2R.
+
+Additional authored boundary tests cover missing excursions, zero-floor excursions, target equality, numeric MFE denominator selection, empty eligible populations, and invalid target/input types. These tests have not yet been executed by the owner. This does not establish production calculation parity. Aggregate, adherence, filter, and statistical vector families remain pending.
