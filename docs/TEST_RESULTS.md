@@ -1750,3 +1750,5 @@ Authored calculation and API regressions for configured instrument rows, fixed L
 | GitHub Actions | Not triggered | **PAUSED by owner direction** |
 
 The owner should pull the latest phase-07 tip, run the four local checks above on Windows 10, and supply the exact git rev-parse HEAD plus command output. The expected POSIX-only skip at backend/tests/test_database_paths.py:72 may appear on Windows; confirm it in actual output. Do not infer test or lint success from authored code.
+
+This pending verification record supersedes earlier status notes that listed the six per-entity breakdowns as unimplemented. They are now authored on phase-07, but remain NOT RUN / NOT VERIFIED until the owner supplies the local Windows 10 results and exact tested HEAD.
