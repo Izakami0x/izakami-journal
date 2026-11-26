@@ -1295,3 +1295,22 @@ The Concept/Playbook catalog visual review at 1440px and 390px in both themes is
 - Screenshot artifact: [12-image UI review artifact](https://github.com/Izakami0x/izakami-journal/actions/runs/45749650052/artifacts/15085465033), seven-day retention.
 
 This review is not an NVDA or assistive-technology sign-off. API validation errors currently appear in a global alert rather than being associated with individual fields. Manual NVDA testing on Windows 10 and keyboard review of uncovered paths remain open; Phase 05 remains open.
+
+
+## 2026-11-26 — Owner-approved verification priority adjustment
+
+### Owner decision
+
+The owner approved removing manual NVDA/screen-reader testing from Phase 05 exit requirements. The project is primarily for personal use; it is not being prepared for sale or formal accessibility certification.
+
+### Documentation and scope adjustment
+
+- Manual NVDA testing is optional and non-gating. No NVDA test was performed as part of this decision.
+- Retain practical accessibility fundamentals: semantic controls, explicit labels/descriptions, keyboard-operable interactions, visible focus, and understandable status/error feedback.
+- Retain automated accessible-name, semantic relationship, keyboard, and focus regressions where they protect existing workflows.
+- Keep the current Concept/Playbook responsive visual review evidence, without treating it as sign-off for future workspaces.
+- Reprioritize remaining work toward the intended journal workflow: Trade entry, stable Trade → Concept → Playbook references, workbook-derived calculations, historical review, and data integrity/recovery.
+
+### Verification status
+
+This is an owner-approved planning/documentation adjustment only. It does not change application code, make NVDA claims, close Phase 05, or establish any Trade/calculation behavior. The latest catalog source-level implementation and its automated regression remain verified by CI run [45749650052](https://github.com/Izakami0x/izakami-journal/actions/runs/45749650052). The next implementation work must follow the repository roadmap and source workbook.
