@@ -66,6 +66,8 @@ Do not start a later phase while a dependency in an earlier phase is unresolved.
 
 ### D-025 implementation requirements
 
+See `docs/UNBOUNDED_CATALOG_AUDIT.md` for the source-level audit and explicit phase ownership. The broad end-to-end D-025 requirement remains open until Trade, calculation, Dashboard, and import/export surfaces are implemented and verified.
+
 - [x] Add the initial Concepts/Playbooks persistence schema with stable baseline IDs and UUID-compatible string primary keys; seed the verified baseline without creating blank PB02–PB10 records.
 - [ ] Complete unbounded collection behavior end to end: validate UUID creation and immutable IDs; remove fixed 16/10 assumptions from validation, forms, selection controls, analytics, dashboard tables, and import/export.
 - [x] Ensure user-created Concepts can be selected in user-created and existing Playbooks through the catalog API.
@@ -77,6 +79,7 @@ Do not start a later phase while a dependency in an earlier phase is unresolved.
 - [x] Add large-collection regression coverage without a product-level maximum: backend reads/reorders 166 Concepts and 151 Playbooks; frontend search covers 150 Concepts.
 - [x] Run the newly added Windows 10 regressions for adding a user-created Concept to an existing Playbook and selecting a user-created Concept beyond the baseline in the 166-item Playbook selector; both targeted tests passed locally on the same clean `sakai-rihito` commit `a8db0c4d5dd06d42be867b42dfce0b01ce9511de` (backend: 1 passed; frontend: 1 passed, 13 intentionally skipped). Exact commands and limitations are recorded in `TEST_RESULTS.md`.
 - [x] Benchmark catalog reads at larger representative synthetic volumes (16/1, 16/151, 250/100, and 500/250 Concepts/Playbooks); the Windows 10 diagnostic output is recorded in `TEST_RESULTS.md`. This does not verify downstream Trade forms, analytics, dashboard outputs, or import/export.
+- [ ] Run the frontend regression for a 151-Playbook catalog (beyond the workbook's ten reserved IDs) and record the owner-run Windows 10 result. Test added on `sakai-rihito` commit `f3d930391d16f28359734a683b9edb88c6edd4f4`; execution pending.
 
 
 ### 2026-11-25 data-model progress
@@ -85,7 +88,8 @@ Do not start a later phase while a dependency in an earlier phase is unresolved.
 - [x] Documented immutable identities, unbounded Concepts/Playbooks, explicit trade order, Decimal TEXT storage, dynamic concept presence, evidence links, import/merge invariants, and current-configuration recalculation semantics.
 - [x] Obtain owner approval for Q-016 Concept/Playbook archive behavior (D-026).
 - [x] Implement Concept/Playbook archive and restore API actions with regression tests for retained identities and relationships, archived Concept selection rules, and explicit relationship removal.
-- [ ] Implement production UI archive/restore controls and archived indicators for historical references.
+- [x] Implement catalog archive/restore controls and archived-state indicators in the Concept/Playbook management UI.
+- [ ] Implement archived indicators in historical Trade views as part of Phase 06 Trade read workflows.
 - [x] Complete Phase 00–02 gates before creating the application foundation; all three phases are now closed.
 
 
