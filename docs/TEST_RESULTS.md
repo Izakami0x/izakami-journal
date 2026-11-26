@@ -1374,3 +1374,18 @@ Ruff's `python -m ruff check backend/app/trades.py --select I --diff` output ide
 | Full backend suite | `python -m pytest backend/tests -v` | **PASS; 1 expected skip** |
 
 Expected Windows skip: `backend\\tests\\test_database_paths.py:72` — `POSIX permission semantics only`. The owner confirmed the local HEAD equals the exact tested SHA above. Exact pass counts and Python/Ruff/pytest versions were not supplied and are not inferred. These results verify the persisted-Trade serialization/calculation orchestration slice and its backend regression suite locally; they are not CI and do not establish cross-platform behavior. GitHub Actions remains paused and was not triggered. This verification supersedes the earlier pending-verification statements for this slice. Excursion/target metrics, Playbook adherence/D-033, ordered aggregates, and Dashboard work remain outstanding.
+
+
+## 2026-11-27 — Phase 07 excursion and target metric tests authored
+
+**Evidence type:** Implementation/test authoring only; owner execution not yet supplied.
+
+Added pure Decimal domain functions for direction-aware MAE/MFE in R, winner capture, and the MFE-frequency target estimate. Added literal tests for V-EX-01 through V-EX-03, including the long/short symmetry and the four-trade 2R target case. Additional tests cover zero-floor behavior, missing excursion values, non-negative-MFE denominator membership, inclusive target equality, no eligible MFE population, invalid target values, and rejection of binary-float MFE input.
+
+**Verification status: NOT RUN / NOT VERIFIED.** Do not infer Ruff, focused pytest, or full-suite success from authored tests. GitHub Actions remains paused and was not triggered. Owner-run Windows 10 commands should include:
+
+- `python -m ruff check backend`
+- `python -m pytest backend/tests/test_calculations.py -v`
+- `python -m pytest backend/tests -v`
+
+The expected POSIX-only permission skip on Windows remains documented separately; confirm actual output and tested HEAD before recording results.
