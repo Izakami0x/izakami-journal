@@ -1579,3 +1579,13 @@ Recorded as approved decision D-033 in `docs/DECISIONS.md` and updated the Trade
 - Added a follow-up regression to `backend/tests/test_trade_schema.py` that upgrades a populated `0003_trade_records` database through `0004_trade_drafts` and asserts existing Trade values survive the SQLite table rebuild. The owner subsequently ran the updated targeted file: **2 passed**, including this preservation regression.
 - Owner also reran `python -m ruff check backend`: **All checks passed**. The non-fatal stale editable-install `.pth` warning remains; the external path was not changed.
 - The migration-preservation verification gap is closed for the tested upgrade path. Full backend suite, frontend, Trade API/UI, statistical eligibility evaluation, and downgrade behavior remain unverified. The supplied follow-up output omitted the branch/commit SHA and runtime versions. GitHub Actions remains paused and was not triggered.
+
+
+## 2026-11-26 — Initial Trade CRUD backend API authored
+
+- Added `backend/app/trades.py` with Pydantic input validation, draft creation, sequence/UUID assignment, active-reference write checks, child Concept-presence/evidence persistence, list/detail serialization, archived-reference resolution, and partial updates.
+- Added `POST /api/trades`, `GET /api/trades`, `GET /api/trades/{trade_id}`, and `PATCH /api/trades/{trade_id}` in `backend/app/main.py`.
+- New/changed references are checked at the Trade write boundary. Existing archived references remain attached when an update leaves them unchanged. Extra Concept tags outside Playbook selections are allowed.
+- The response includes a core-field draft-completeness object. It intentionally does not claim full workbook statistical eligibility; stop-side checks, Currency-mode size eligibility, formula exclusions, warning diagnostics, and calculations remain separate work.
+- Added `backend/tests/test_trades_api.py` with coverage for incomplete drafts, default normalization, Decimal precision, partial updates, child collection replacement, active-only reference writes, historical archived indicators, invalid input, and 404/422 behavior.
+- Updated `docs/API_CONTRACTS.md`, `docs/TRADE_REFERENCE_ACCEPTANCE_MATRIX.md`, and README/AI Context. The code and tests are authored on `phase-06`; the new API test file has **NOT RUN** yet. No tests or Ruff checks were run during this implementation slice. GitHub Actions remains paused and was not triggered.
