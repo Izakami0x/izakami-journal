@@ -214,6 +214,25 @@ describe("PlaybooksPage", () => {
     await waitFor(() => expect(screen.getByLabelText("Playbook name")).toHaveFocus());
   });
 
+  it("restores keyboard focus to the originating Edit action when cancelling either editor", async () => {
+    render(<PlaybooksPage />);
+    await screen.findByRole("heading", { name: "All concepts" });
+
+    const conceptEdit = screen.getByRole("button", { name: "Edit Concept One" });
+    fireEvent.click(conceptEdit);
+    await waitFor(() => expect(screen.getByLabelText("Display name")).toHaveFocus());
+    fireEvent.click(screen.getByRole("button", { name: "CANCEL" }));
+    await waitFor(() => expect(conceptEdit).toHaveFocus());
+
+    fireEvent.click(screen.getByRole("tab", { name: /PLAYBOOK LIBRARY/ }));
+    await screen.findByRole("heading", { name: "All playbooks" });
+    const playbookEdit = screen.getByRole("button", { name: "Edit Baseline Playbook" });
+    fireEvent.click(playbookEdit);
+    await waitFor(() => expect(screen.getByLabelText("Playbook name")).toHaveFocus());
+    fireEvent.click(screen.getByRole("button", { name: "CANCEL" }));
+    await waitFor(() => expect(playbookEdit).toHaveFocus());
+  });
+
   it("edits a Concept through the API and reloads persisted catalog data", async () => {
     render(<PlaybooksPage />);
     await screen.findByRole("heading", { name: "All concepts" });
