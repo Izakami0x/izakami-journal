@@ -1209,3 +1209,13 @@ This closes a small inconsistency in focus styling; it does not establish full k
 - **Validation:** CI run [45738525956](https://github.com/Izakami0x/izakami-journal/actions/runs/45738525956) passed all four jobs at branch-head commit `544627c5044876d7a5020aad0702e968e730078a`: Ubuntu pytest 38 passed; Arch userspace-container pytest 38 passed; Windows Server pytest 37 passed/1 skipped plus ACL check; frontend 17 Vitest and 6 Playwright passed, with lint/type-check/build and npm audit (0 vulnerabilities) passing.
 
 This targets the relationship between visual and keyboard focus order. Final responsive visual review and screen-reader testing remain outstanding.
+
+
+## 2026-11-26 — Catalog edit focus management
+
+- Selecting Edit on a Concept now moves focus to its Display name field after the editor updates.
+- Selecting Edit on a Playbook now moves focus to its Playbook name field after the editor updates.
+- Added a Vitest interaction regression for both editor focus transfers and a Playwright browser test for the baseline Concept and PB01 Playbook.
+- **Validation status:** implementation and regression coverage are committed to `sakai-rihito`; GitHub Actions validation is pending. No pass is claimed yet.
+
+This makes the result of an Edit action immediately reachable to keyboard users. Focus restoration after save/cancel and screen-reader testing remain part of the broader review.

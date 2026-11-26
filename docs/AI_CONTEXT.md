@@ -719,3 +719,10 @@ The Concept-selection checkboxes in the Playbook editor now have an explicit `:f
 A responsive-layout review found that the catalog CSS visually placed the library before the editor below 1050px, while DOM and keyboard focus order remained editor-first. This could cause keyboard focus to move to controls positioned below the visible list. Removed the CSS-only order reversal so the narrow stacked layout follows the existing editor-first DOM and keyboard sequence. The 390px Playwright test now asserts editor-before-library visual order and tabs from the selected Concept tab into the first editor field.
 
 **Validation:** CI run [45738525956](https://github.com/Izakami0x/izakami-journal/actions/runs/45738525956) passed all four jobs at branch-head commit `544627c5044876d7a5020aad0702e968e730078a`. Frontend: 17 Vitest and 6 Playwright tests passed; lint, type-check, production build, and npm audit (0 vulnerabilities) passed. Ubuntu backend pytest: 38 passed; Arch userspace-container pytest: 38 passed; Windows Server pytest: 37 passed, 1 skipped (POSIX-only permission test), with the Windows application-data ACL check passing. This is a targeted narrow-layout focus-order correction, not final responsive visual or screen-reader sign-off.
+
+
+## 50. Focus management when editing catalog entities — 2026-11-26
+
+Selecting an Edit action in the Concept or Playbook library now moves keyboard focus to the corresponding name field in the editor. The component uses refs and effects tied to the selected entity ID so focus moves after the editor state renders. Vitest covers both entity types; Playwright verifies the actual browser focus transfer for the baseline Concept and PB01 Playbook.
+
+**Validation status:** implementation and regression coverage are committed to `sakai-rihito`; GitHub Actions validation is pending. This does not replace full keyboard testing of every control or screen-reader sign-off.
