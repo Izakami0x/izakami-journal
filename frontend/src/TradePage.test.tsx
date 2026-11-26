@@ -1,0 +1,117 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import TradePage from "./TradePage";
+
+const activeOptions = {
+  concepts: [{ id: "C01", name: "Liquidity sweep", role: "REQUIRED", is_archived: false }],
+  playbooks: [{ id: "PB01", name: "Reversal setup", is_archived: false }],
+};
+const archivedTrade = {
+  id: "trade-1", sequence: 1, trade_date: "2026-11-20", entry_time: "10:30",
+  symbol: "EURUSD", direction: "LONG", playbook_id: "PB-OLD",
+  playbook: { id: "PB-OLD", name: "Retired setup", is_archived: true },
+  phase: "BACKTEST", status: "TAKEN", entry_price: "1.1000", initial_stop: "1.0950",
+  exit_price: "1.1100", size: null, fees: "0", mae_price: null, mfe_price: null,
+  mistake_tag: null, notes: null, concept_ids: ["C-OLD"],
+  concepts: [{ id: "C-OLD", name: "Old market structure", role: "TAG", is_archived: true }],
+  evidence_links: {}, draft: { is_incomplete: false, missing_required_fields: [] },
+};
+function jsonResponse(body: unknown, status = 200): Response {
+  return { ok: status >= 200 && status < 300, status, json: async () => body } as Response;
+}
+
+describe("TradePage", () => {
+  const fetchMock = vi.fn<typeof fetch>();
+  beforeEach(() => {
+    fetchMock.mockReset();
+    fetchMock.mockImplementation(async (input, init) => {
+      const url = String(input);
+      const method = init?.method ?? "GET";
+      if (url === "/api/trades" && method === "GET") return jsonResponse([]);
+      if (url === "/api/trade-options" && method === "GET") return jsonResponse(activeOptions);
+      if (url === "/api/trades" && method === "POST") {
+        return jsonResponse({ ...archivedTrade, ...JSON.parse(String(init?.body)), id: "new-trade", sequence: 1 }, 201);
+      }
+      return jsonResponse({ detail: "Unexpected test request" }, 404);
+    });
+    vi.stubGlobal("fetch", fetchMock);
+  });
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("loads the journal from the Trade API and shows an empty state", async () => {
+    render(<TradePage />);
+    expect(await screen.findByText("No trades recorded yet.")).toBeTruthy();
+    expect(fetchMock).toHaveBeenCalledWith("/api/trades");
+    expect(fetchMock).toHaveBeenCalledWith("/api/trade-options");
+  });
+
+  it("creates and persists an incomplete Trade draft without fabricating required fields", async () => {
+    render(<TradePage />);
+    await screen.findByText("No trades recorded yet.");
+    fireEvent.click(screen.getByRole("button", { name: "NEW TRADE" }));
+    fireEvent.change(screen.getByLabelText("Symbol"), { target: { value: "EURUSD" } });
+    fireEvent.click(screen.getByRole("button", { name: "SAVE TRADE DRAFT" }));
+
+    await waitFor(() => {
+      const call = fetchMock.mock.calls.find(([url, init]) => String(url) === "/api/trades" && init?.method === "POST");
+      expect(call).toBeTruthy();
+      const body = JSON.parse(String(call?.[1]?.body));
+      expect(body.symbol).toBe("EURUSD");
+      expect(body.trade_date).toBeNull();
+      expect(body.direction).toBeNull();
+      expect(body.playbook_id).toBeNull();
+      expect(body.status).toBe("TAKEN");
+      expect(body.fees).toBe("0");
+    });
+  });
+
+  it("shows archived historical Playbook and Concept indicators and retains their IDs on edit", async () => {
+    fetchMock.mockImplementation(async (input, init) => {
+      const url = String(input);
+      const method = init?.method ?? "GET";
+      if (url === "/api/trades" && method === "GET") return jsonResponse([archivedTrade]);
+      if (url === "/api/trade-options") return jsonResponse(activeOptions);
+      if (url === "/api/trades/trade-1" && method === "PATCH") {
+        return jsonResponse(archivedTrade);
+      }
+      return jsonResponse({ detail: "Unexpected test request" }, 404);
+    });
+    render(<TradePage />);
+    const row = await screen.findByRole("row", { name: /Retired setup/ });
+    expect(within(row).getByText("ARCHIVED")).toBeTruthy();
+    expect(within(row).getByText(/Old market structure · ARCHIVED/)).toBeTruthy();
+
+    fireEvent.click(within(row).getByRole("button", { name: "Edit Trade #1" }));
+    expect(await screen.findByRole("option", { name: /archived historical reference/ })).toBeTruthy();
+    const archivedConcept = screen.getByRole("checkbox", { name: /Old market structure/ });
+    expect(archivedConcept).toBeChecked();
+    expect(archivedConcept).toBeDisabled();
+
+    fireEvent.click(screen.getByRole("button", { name: "SAVE CHANGES" }));
+    await waitFor(() => {
+      const call = fetchMock.mock.calls.find(([url, init]) => String(url) === "/api/trades/trade-1" && init?.method === "PATCH");
+      expect(call).toBeTruthy();
+      const body = JSON.parse(String(call?.[1]?.body));
+      expect(body.playbook_id).toBe("PB-OLD");
+      expect(body.concept_ids).toEqual(["C-OLD"]);
+    });
+  });
+
+  it("shows backend validation feedback and keeps the editor open", async () => {
+    fetchMock.mockImplementation(async (input, init) => {
+      if (String(input) === "/api/trades" && init?.method === "POST") {
+        return jsonResponse({ detail: "Invalid trade date." }, 422);
+      }
+      if (String(input) === "/api/trades") return jsonResponse([]);
+      if (String(input) === "/api/trade-options") return jsonResponse(activeOptions);
+      return jsonResponse({ detail: "Unexpected test request" }, 404);
+    });
+    render(<TradePage />);
+    await screen.findByText("No trades recorded yet.");
+    fireEvent.click(screen.getByRole("button", { name: "NEW TRADE" }));
+    fireEvent.change(screen.getByLabelText("Date"), { target: { value: "2026-11-27" } });
+    fireEvent.click(screen.getByRole("button", { name: "SAVE TRADE DRAFT" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("Invalid trade date.");
+    expect(screen.getByRole("heading", { name: "Record a trade" })).toBeTruthy();
+  });
+});
