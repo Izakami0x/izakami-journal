@@ -55,14 +55,14 @@ This decision settles the product rule only. Phase 07 implementation and regress
 - Isolated archive lifecycle manual checks: owner-reported 10/10 pass on Windows 10.
 - Combined owner-reported manual checks: 16/16 pass.
 - The detailed archive-script console output was not supplied; the result is recorded as owner-reported summary evidence, not independently observed output.
-- The latest Trade reference API CI gate remains open because GitHub Actions was blocked before runner assignment by the confirmed billing issue. Manual evidence does not replace CI.
+- GitHub Actions CI was previously blocked before runner assignment and is now paused by owner direction. Local automated and manual checks are the current verification path; they are not represented as CI.
 - No Trade records, Trade create/read/update API, Trade UI, or production adherence/calculation engine exists yet.
 
 ## 5. Phase gates and next work
 
 ### Phase 05 — close catalog/reference foundations
 
-- [ ] Obtain a green CI run for the Trade reference API regression suite on the relevant branch head once billing is restored.
+- [x] Run the Trade reference API regression suite locally on the owner's Windows 10 machine (5/5 passed; exact local checkout SHA not supplied). CI is paused by owner direction and is not a current gate.
 - [ ] Complete remaining Phase 05 catalog acceptance and representative-volume performance checks without treating manual API evidence as CI.
 - [ ] Keep historical Trade UI indicators and Trade selection integration marked pending until their owning Trade workflow exists; do not claim these are delivered by the resolver alone.
 
@@ -82,3 +82,12 @@ This decision settles the product rule only. Phase 07 implementation and regress
 - [ ] Verify current-configuration recalculation for historical Trades; do not add per-Trade configuration snapshots.
 
 Do not mark a row complete because a schema or endpoint exists. Require the owning implementation, automated regression, and recorded evidence.
+
+
+## 6. Owner-approved verification policy and latest local evidence
+
+GitHub Actions CI is paused by owner direction. CI is not a current delivery gate unless the owner explicitly resumes it. Prefer local automated checks on Windows 10 and documented manual checks where appropriate. Local/manual evidence must never be labeled CI and does not prove hosted-runner or cross-platform behavior.
+
+- Trade-reference regression suite: owner-run on Windows 10 with `python -m pytest backend/tests/test_trade_references.py -v`; **5/5 passed in 2.12s** (Python 3.15.2, pytest 8.3.5). Exact local checkout SHA was not supplied.
+- Existing manual evidence remains separate: 6/6 API script cases and owner-reported 10/10 isolated archive lifecycle checks.
+- The earlier GitHub Actions billing-block runs remain historical evidence only; do not rerun under the current owner policy.
