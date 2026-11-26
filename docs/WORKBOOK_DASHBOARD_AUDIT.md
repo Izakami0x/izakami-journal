@@ -298,3 +298,18 @@ The comparison input is filtered by the inclusive From/To dates only and then by
 The Playbook verdict preserves the Playbooks-sheet logic: fewer than `SettingsProfile.min_trades_playbook` trades is `Too early (n/min trades)`; otherwise positive average R plus profit factor greater than 1 (or the workbook's nonnumeric special state) is positive edge, with t-stat >= 2 marked significant. The t-stat uses sample variance and remains unavailable for fewer than three trades or zero variance. Phase/Status rows use `SettingsProfile.min_trades_breakdown` for the `low sample` flag. Decimal values are serialized as fixed-point strings; undefined values are null. All configured Playbooks are included dynamically, consistent with D-025; archived Playbooks remain available for historical calculations under D-026.
 
 The pure calculator and API regressions are authored. **Owner-run Ruff and pytest verification is pending**; GitHub Actions remains paused and was not triggered. This slice does not implement the remaining instrument, direction, concept, session, weekday, or entry-hour breakdowns. Dashboard rendering remains Phase 08.
+
+
+## 20. Phase 07 per-entity breakdown implementation mapping — 2026-11-27
+
+The authored metrics.per_entity_breakdowns API family maps Dashboard rows 96–179 to the already combined tl_inc population after Phase 06 all_statistics eligibility:
+
+- Instrument rows are generated from the current Settings instrument list in display order. The workbook's configured-symbol rows are retained even when their count is zero. Symbol matching uses the D-025 canonical key (NFC normalization, trim outer whitespace, uppercase); an unconfigured symbol remains eligible for overall metrics but does not receive a configured instrument row.
+- Direction rows are fixed Long and Short groups.
+- Concept contribution is generated for every current Concept, including archived Concepts. The present side is the Trade's true Concept-presence selection; the not-present side is the complement, matching the workbook's <>TRUE semantics for both false and blank. Each side reports count, win rate, and average R; the difference is present average R minus not-present average R. Flag the row if either side is below MinBreak, including zero. This is observational, not causal.
+- Session rows use the four configured Settings session start hours in ascending order. A Trade belongs to the session with the greatest start hour less than or equal to its local entry hour; exact boundary hours enter the new session.
+- Weekday rows use the date-only Trade date and Monday=1 through Sunday=7. Entry-hour rows cover 0–23.
+- Time tables use only Trades with Phase 06 time_of_day eligibility. A missing entry time is omitted from session, weekday, and entry-hour groups only; it remains in the other breakdowns and the core aggregate population.
+- Standard instrument/direction/session/weekday/hour rows report trade count, win rate, net P/L, average P/L, average R, profit factor, average recorded adherence, and low-sample flag. Empty groups return zero count and null metrics; non-empty groups below MinBreak are flagged. Concept rows use their separate present/not-present metrics and flag if either side is below MinBreak.
+
+The API implementation and regression tests are authored on phase-07; owner-run Ruff and pytest verification is pending. This mapping does not implement Dashboard rendering (Phase 08).
