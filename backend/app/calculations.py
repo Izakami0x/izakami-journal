@@ -1457,19 +1457,13 @@ def calculate_dashboard_entity_breakdowns(
     weekday_groups = {index: [] for index in range(7)}
     hour_groups = {index: [] for index in range(24)}
     concept_present = {concept_id: [] for concept_id in concept_ids}
-    concept_absent = {concept_id: [] for concept_id in concept_ids}
 
     for item in trades:
         if item.symbol_key in instrument_groups:
             instrument_groups[item.symbol_key].append(item)
         direction_groups[item.direction].append(item)
-        for concept_id in concept_ids:
-            target = (
-                concept_present[concept_id]
-                if concept_id in item.concept_ids
-                else concept_absent[concept_id]
-            )
-            target.append(item)
+        for concept_id in item.concept_ids:
+            concept_present[concept_id].append(item)
         if item.time_of_day_eligible:
             hour = int(item.entry_time[:2])
             session = sessions[0]
@@ -1481,7 +1475,13 @@ def calculate_dashboard_entity_breakdowns(
             hour_groups[hour].append(item)
             weekday_groups[date.fromisoformat(item.trade_date).weekday()].append(item)
 
-    def concept_population(rows: list[DashboardBreakdownTrade]) -> dict[str, object]:
+    total_trade_count = len(trades)
+    total_wins = sum(item.net_pl > 0 for item in trades)
+    total_r = sum((item.r_multiple for item in trades), Decimal("0"))
+
+    def concept_population(
+        rows: list[DashboardBreakdownTrade],
+    ) -> dict[str, object]:
         count = len(rows)
         if count == 0:
             return {"trades": 0, "win_rate": None, "average_r": None}
@@ -1496,11 +1496,30 @@ def calculate_dashboard_entity_breakdowns(
     concept_rows = []
     for concept in concepts:
         present = concept_population(concept_present[concept.id])
-        absent = concept_population(concept_absent[concept.id])
-        present_average = present["average_r"]
-        absent_average = absent["average_r"]
         present_count = present["trades"]
-        absent_count = absent["trades"]
+        absent_count = total_trade_count - present_count
+        absent_wins = total_wins - sum(
+            item.net_pl > 0 for item in concept_present[concept.id]
+        )
+        present_r_total = sum(
+            (item.r_multiple for item in concept_present[concept.id]),
+            Decimal("0"),
+        )
+        absent_average = (
+            None
+            if absent_count == 0
+            else (total_r - present_r_total) / Decimal(absent_count)
+        )
+        absent = {
+            "trades": absent_count,
+            "win_rate": (
+                None
+                if absent_count == 0
+                else Decimal(absent_wins) / Decimal(absent_count)
+            ),
+            "average_r": absent_average,
+        }
+        present_average = present["average_r"]
         concept_rows.append({
             "concept_id": concept.id,
             "name": concept.name,
