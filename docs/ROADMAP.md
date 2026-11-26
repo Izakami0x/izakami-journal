@@ -450,5 +450,5 @@ The API test/lint gate closure does not complete Phase 06. The initial Trade edi
 - [x] Add frontend regression coverage for empty state, draft creation payload, archived-reference retention/indicators, API validation feedback, Journal navigation, and editor focus restoration.
 - [ ] Run the focused frontend regression: `npm test -- TradePage.test.tsx App.test.tsx` (or the equivalent Vitest command) on the owner's Windows 10 checkout.
 - [ ] Run `npm run lint`, `npm run typecheck`, `npm test`, and `npm run build` locally; record exact output and tested commit. GitHub Actions remains paused.
-- [ ] Complete desktop/narrow-width, light/dark-theme, keyboard, and screen-reader-appropriate review. The initial editor-above-list layout is not yet the approved desktop split view.
+- [ ] Complete desktop/narrow-width, light/dark-theme, keyboard, and screen-reader-appropriate review. The approved desktop split view and narrow editor-first stack are authored; manual responsive/theme/keyboard acceptance remains pending.
 - [ ] Implement remaining workbook-derived field diagnostics/statistical eligibility separately; do not infer them from `draft.is_incomplete`. The full evaluator and calculations remain Phase 07.
