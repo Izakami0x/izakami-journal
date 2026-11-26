@@ -1337,6 +1337,6 @@ CI run [45755219501](https://github.com/Izakami0x/izakami-journal/actions/runs/4
 - Ubuntu backend: Ruff passed; 40 tests passed.
 - Arch Linux userspace-container backend: Ruff passed; 40 tests passed. This is not native Arch desktop validation.
 - Windows Server backend: Ruff passed; 39 tests passed, 1 POSIX-only test skipped.
-- Frontend lint, type-check, Vitest, build, Playwright, and screenshot artifact job were still running when this progress entry was written. Do not treat the whole workflow as green until its final conclusion is checked.
+- Frontend ESLint, TypeScript, 20 Vitest tests, Vite production build, 10 Playwright tests, and screenshot artifact upload passed in the completed four-job workflow. Final workflow conclusion: success. See [CI run 45755535878](https://github.com/Izakami0x/izakami-journal/actions/runs/45755535878).
 
 The initial CI attempt exposed one stale test that asserted the Trade table must not exist. It was corrected to assert that the schema exists but contains zero Trade records. The corrected backend jobs passed. Phase 05 dynamic Trade selection and historical archived-reference APIs/UI remain open; full Trade entry/validation remains Phase 06 work.
