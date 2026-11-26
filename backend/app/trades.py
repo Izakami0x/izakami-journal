@@ -800,7 +800,7 @@ def read_dashboard_aggregates(
             "evidence_count": len(item["evidence_links"]),
             "phase": item["phase"],
             "mistake_tag": (
-                None if item["mistake_tag"] in (None, "", "None")
+                "None" if item["mistake_tag"] in (None, "", "None")
                 else item["mistake_tag"]
             ),
         })
