@@ -259,3 +259,8 @@ The Phase 07 API extension maps the source formulas in Dashboard rows 19–33 in
 - All of these metrics use the same fully combined `tl_inc` filter population and Phase 06 statistical eligibility as the core aggregates. A missing entry time remains an omission from time-of-day analysis only.
 
 **Implementation status:** API and regression tests authored on `phase-07`; owner-run verification pending. The target values are defaults only in this slice; persistence and UI for editing target values are not yet implemented. Dashboard rendering remains Phase 08.
+
+
+## 17. Phase 07 risk/reward and target-test API — owner verification — 2026-11-27
+
+The API implementation of the workbook risk/reward, MAE/MFE, winner-capture, excursion-threshold, and five default target-test metrics is owner-verified by the full Windows 10 backend pytest suite at exact `phase-07` HEAD `8139f8910213358dbb12afb3ae4a9fdb83b2a326`: **159 passed, 1 skipped, 0 failed**. The expected skip is `backend/tests/test_database_paths.py:72` — POSIX permission semantics only. The Decimal expectancy assertion now matches the API's fixed-point string serialization. This confirms the API regression suite, not Dashboard rendering or editable target persistence. Ruff was not reported for this checkpoint. This is local evidence, not CI; GitHub Actions remains paused.
