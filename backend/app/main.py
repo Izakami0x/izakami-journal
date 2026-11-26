@@ -6,6 +6,8 @@ from pathlib import Path
 
 from alembic import command
 from alembic.config import Config
+from datetime import date
+
 from fastapi import Depends, FastAPI, HTTPException
 from fastapi.staticfiles import StaticFiles
 from sqlalchemy.orm import Session
@@ -35,7 +37,14 @@ from .trade_references import (
     read_trade_options,
     resolve_trade_references,
 )
-from .trades import TradeInput, create_trade, list_trades, read_trade, update_trade
+from .trades import (
+    TradeInput,
+    create_trade,
+    list_trades,
+    read_dashboard_aggregates,
+    read_trade,
+    update_trade,
+)
 
 
 @asynccontextmanager
@@ -163,6 +172,26 @@ def post_trade_reference_resolution(
 def get_trades(db: Session = Depends(get_db)) -> list[dict]:
     """Return Trade records in their stable journal sequence."""
     return list_trades(db)
+
+
+@app.get("/api/dashboard/aggregates", tags=["dashboard"])
+def get_dashboard_aggregates(
+    playbook_id: str | None = None,
+    from_date: date | None = None,
+    to_date: date | None = None,
+    phase: str | None = None,
+    status: str | None = None,
+    db: Session = Depends(get_db),
+) -> dict:
+    """Return core aggregates using the workbook's full Dashboard filter set."""
+    return _catalog_response(lambda: read_dashboard_aggregates(
+        db,
+        playbook_id=playbook_id,
+        from_date=from_date,
+        to_date=to_date,
+        phase=None if phase is None else phase.strip().upper(),
+        status=None if status is None else status.strip().upper(),
+    ))
 
 
 @app.post("/api/trades", status_code=201, tags=["trades"])
