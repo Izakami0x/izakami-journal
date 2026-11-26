@@ -354,3 +354,19 @@ Phase 05 remains open. The next substantive gate is active-versus-historical Con
 - [x] Add API regressions for selection filtering, rename, reorder, archive, restore, and invalid references.
 - [ ] Complete CI verification and record the exact tested commit/run in `TEST_RESULTS.md`.
 - [ ] Implement Trade record create/read/update operations and the Trade UI in Phase 06; do not infer workbook validation from this reference API.
+
+
+### Trade reference acceptance traceability — 2026-11-26
+
+See [Trade Reference Acceptance Matrix](TRADE_REFERENCE_ACCEPTANCE_MATRIX.md) for scenario-level status and phase ownership.
+
+- [x] Document the current active-options and historical-resolution API contract separately from Trade CRUD.
+- [x] Trace existing owner-run manual evidence (6/6 API checks; 10/10 isolated archive lifecycle checks) without treating it as CI.
+- [x] Record that future Trade writes must independently enforce active-only references and that historical reads must resolve persisted IDs and display archive state.
+- [x] Record workbook behavior allowing extra Concept tags outside the selected Playbook relationship.
+- [ ] Obtain a green CI run for the Trade reference API slice once GitHub Actions billing is restored.
+- [ ] Implement and test Trade write-boundary validation, persisted-reference historical reads, and archived indicators in Phase 06.
+- [ ] Resolve the archived-Concept/new-Trade adherence-denominator edge case with the owner before implementing adherence behavior.
+- [ ] Execute workbook-derived adherence and archived-reference cases against the production calculation engine in Phase 07.
+
+This documentation pass does not close Phase 05, satisfy the CI gate, or authorize starting Trade CRUD ahead of unresolved dependencies.
