@@ -840,4 +840,8 @@ Owner instruction: every repeatable manual-test area must have its test procedur
 - Add/maintain a script as each new repeatable manual test is introduced. Update the relevant documentation and record actual execution evidence, environment, commit, expected/actual results, and limitations in `docs/TEST_RESULTS.md`.
 - When guiding the owner through manual testing, prefer running the repository script over pasting multi-line commands into an interactive PowerShell prompt. Give exact run instructions and review the observed output before recording a pass.
 
-Initial script: `scripts/manual/test_trade_reference_api.ps1`. It currently covers the active trade-options baseline, resolver happy path, and validation cases; archive lifecycle coverage and its first execution by the owner are still pending. This standing rule applies to future manual test areas, not only the Trade reference API.
+Current Trade-reference manual scripts:
+- `scripts/manual/test_trade_reference_api.ps1` is read-only and covers the active-options baseline, resolver happy path, and invalid-reference/request validation. The owner ran it on Windows 10 and reported all six cases passing after the PowerShell HTTP error-body capture fix. This is owner-run evidence, not CI.
+- `scripts/manual/test_trade_reference_archive_lifecycle.ps1` starts a separate FastAPI process with a temporary `IZAKAMI_JOURNAL_DATA_DIR`, verifies Concept/Playbook archive filtering, relationship retention, archived historical resolution, restore behavior, and cleanup, then stops the process and deletes the temporary data directory. It does not use or mutate the owner's live journal database. The script has been committed but its first owner-run execution remains **Not Run** until observed.
+
+This standing rule applies to future manual test areas, not only the Trade reference API.
