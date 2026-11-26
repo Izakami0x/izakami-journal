@@ -1520,3 +1520,14 @@ Recorded as approved decision D-033 in `docs/DECISIONS.md` and updated the Trade
 - Result: **1 passed, 14 intentionally skipped** in `src/PlaybooksPage.test.tsx`; target test 323 ms, total duration 2.72 s. The regression verifies rendering/searching a 151-Playbook library, including Playbook 150, without truncation.
 - Exact local HEAD SHA and runtime/platform versions were not included in the supplied output. Record this as focused owner-run local automated evidence, not a full frontend-suite result or CI.
 - No production code changed and GitHub Actions was not triggered. The specific pending 151-Playbook test gate is now complete; Phase 05 remains open because D-025's downstream Trade, calculation, Dashboard, and import/export behavior is not yet implemented/verified.
+
+
+## 2026-11-26 — Phase 05 formal exit audit and closure
+
+- Reviewed the current `sakai-rihito` branch head `7871d4377b13ee21f26a201b8ff62e981a0d9dd0`, mandatory operating docs, phase criteria, source catalog/reference implementation, regression tests, owner-run local results, historical CI evidence, and UI review records.
+- Added `docs/PHASE_05_EXIT_AUDIT.md` with a requirement-by-requirement evidence matrix and explicit limitations.
+- **Decision: PASS — Phase 05 complete.** All Phase 05-owned catalog/reference-foundation requirements are evidenced: source-faithful baseline; UUID/stable IDs and editable fields; archive/restore; unbounded backend/frontend collection behavior; active-only options; historical stable-ID resolution; representative catalog read profiling; scoped responsive/visual review; and keyboard/accessibility fundamentals.
+- Kept broad D-025 end-to-end completion open. Trade CRUD/UI and historical Trade indicators belong to Phase 06; production calculations and D-033 runtime behavior belong to Phase 07; Dashboard/analytics belongs to Phase 08; backup/import/export/Merge remain in the recovery/portability workstream.
+- Updated README, roadmap, AI context, test results, unbounded catalog audit, and Trade Reference Acceptance Matrix. This is a documentation/phase-governance change only; no application code or tests changed or ran during the audit.
+- Verification limitations remain explicit: the owner-run 151-Playbook regression output omitted exact tested HEAD and runtime/platform versions; the owner manual keyboard and archive lifecycle summaries omitted exact tested SHA/full transcript; the frontend full-suite result and later targeted Playbook regression were separate runs.
+- GitHub Actions remains paused by owner direction and was not triggered. Phase 06 is now eligible to start under the roadmap gate policy.
