@@ -138,3 +138,8 @@ Resolves the references already stored by a historical Trade, including archived
 - Extra request fields are rejected.
 
 This resolver is for historical display/reference integrity, not authorization to create a new Trade using archived entities. New Trade creation must validate submitted references against the active selection policy. Trade record APIs, persistence workflows, and UI remain unimplemented.
+
+
+## Acceptance traceability
+
+See [Trade Reference Acceptance Matrix](TRADE_REFERENCE_ACCEPTANCE_MATRIX.md) for the boundary between the implemented selection/resolution endpoints and the pending Trade create/read/update workflows. In particular, the resolver is not a write authorization mechanism; future Trade writes must validate active references independently. The matrix also records the workbook-defined distinction between Playbook rule relationships and extra Concept tags, plus an archived-Concept/new-Trade adherence edge case that requires owner clarification before calculation implementation.
