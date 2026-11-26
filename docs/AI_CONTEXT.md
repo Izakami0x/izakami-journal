@@ -842,6 +842,12 @@ Owner instruction: every repeatable manual-test area must have its test procedur
 
 Current Trade-reference manual scripts:
 - `scripts/manual/test_trade_reference_api.ps1` is read-only and covers the active-options baseline, resolver happy path, and invalid-reference/request validation. The owner ran it on Windows 10 and reported all six cases passing after the PowerShell HTTP error-body capture fix. This is owner-run evidence, not CI.
-- `scripts/manual/test_trade_reference_archive_lifecycle.ps1` starts a separate FastAPI process with a temporary `IZAKAMI_JOURNAL_DATA_DIR`, verifies Concept/Playbook archive filtering, relationship retention, archived historical resolution, restore behavior, and cleanup, then stops the process and deletes the temporary data directory. It does not use or mutate the owner's live journal database. The script has been committed but its first owner-run execution remains **Not Run** until observed.
+- `scripts/manual/test_trade_reference_archive_lifecycle.ps1` starts a separate FastAPI process with a temporary `IZAKAMI_JOURNAL_DATA_DIR`, verifies Concept/Playbook archive filtering, relationship retention, archived historical resolution, restore behavior, and cleanup, then stops the process and deletes the temporary data directory. It does not use or mutate the owner's live journal database. The owner ran it on Windows 10 and reported 10 passed, 0 failed; only the total was supplied, so record this as owner-reported summary evidence, not independently observed console output. See `docs/TEST_RESULTS.md`.
 
 This standing rule applies to future manual test areas, not only the Trade reference API.
+
+## 61. Owner-run Trade reference archive lifecycle verification — 2026-11-26
+
+The owner reported that `scripts/manual/test_trade_reference_archive_lifecycle.ps1` completed with 10 passed and 0 failed on the native Windows 10 environment. The ten script assertions cover isolated backend startup, seeded C01/PB01 baseline and relationship, Concept archive/filter/historical resolution, Playbook archive/filter/historical resolution, restoration, and final isolated-state verification. The script uses a temporary SQLite data directory and does not touch the owner's live journal database. Only the total was provided, not the individual console output; preserve that evidence limitation in `TEST_RESULTS.md`.
+
+This completes the owner-run manual check of the current Trade-reference archive lifecycle API slice, but it does not close Phase 05 or the roadmap's CI-dependent reference API gate. GitHub Actions remains blocked by the previously confirmed billing issue. Manual execution is not CI evidence, and no Trade CRUD, Trade UI, or calculation functionality is implied by these checks.
