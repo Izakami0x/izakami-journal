@@ -985,3 +985,23 @@ Added a frontend component regression that loads 151 Playbooks, verifies the fin
 - The 151-Playbook test output omitted exact local HEAD and runtime/platform versions; the manual keyboard and archive lifecycle summaries also lack an exact tested SHA/full transcript. The frontend full-suite result (20 passed) is from `7b3da5fa302130e6702c1b87035d3ce7fe1b4dd5`; the later 151-Playbook targeted test was run separately. These limitations are explicitly retained; no combined full-suite or exact-commit claim is made.
 - No tests were executed during the documentation audit. No production code changed. GitHub Actions remains paused and was not triggered.
 - Phase 06 may begin under the roadmap gate policy. Broad D-025 remains open for Phase 06 Trade workflows, Phase 07 calculations, Phase 08 Dashboard/analytics, and dedicated recovery/portability work.
+
+
+## 2026-11-26 — Owner-run Trade draft schema verification (Windows 10)
+
+**Environment:** Native Windows 10 (platform win32), Python 3.15.2, pytest 8.3.5. Ruff version was not included in the supplied output.  
+**Branch / tested commit:** The supplied console excerpt did not include the branch name or git rev-parse HEAD; no exact commit is inferred.  
+**Evidence type:** Owner-run local automated verification; not GitHub Actions CI.
+
+| Check | Command | Result |
+|---|---|---|
+| Trade schema and draft persistence regression | `python -m pytest backend/tests/test_trade_schema.py -v` | **PASS — 1 passed** (1.37s) |
+| Backend lint | `python -m ruff check backend` | **PASS — All checks passed** |
+
+The schema test upgraded a temporary SQLite database to the current migration head and verified the Trade tables/indexes, a populated Trade row, an incomplete draft with NULL core fields, default Status and Fees values as represented by the schema, rejection of a non-empty invalid Direction, retention of Concept presence, and foreign-key RESTRICT behavior. The output confirms the test completed successfully.
+
+Both commands emitted a Python editable-install .pth warning: an unrelated external izakami_trade_manager source directory at `E:\Downloads\izakami_trade_manager_full_mvp\izakami_trade_manager\src` no longer exists, so the editable-install hook skipped appending that path. The warning did not fail either command. The external installation/path was not modified.
+
+**Follow-up coverage:** After this run, an additional regression was committed to `backend/tests/test_trade_schema.py` to start at migration `0003_trade_records`, insert a populated historical Trade, upgrade through `0004_trade_drafts`, and assert the existing row's values are preserved. That newly added regression has **NOT RUN** yet. Therefore this evidence does not yet verify preservation of rows that existed before migration 0004.
+
+**Evidence boundary:** Only the targeted schema test and backend Ruff check were run; the full backend suite, frontend checks, API/UI workflows, and downgrade behavior were not verified by these commands. No CI was triggered. GitHub Actions remains paused by owner direction.
