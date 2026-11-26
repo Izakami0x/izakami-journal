@@ -958,3 +958,95 @@ def test_dashboard_risk_reward_and_target_tests_use_recorded_mae_mfe(client):
             "reach_probability": "0", "estimated_expectancy_r": "-1",
         },
     ]
+
+
+def test_dashboard_date_range_comparisons_ignore_playbook_phase_and_status_filters(client):
+    second_playbook = client.post(
+        "/api/playbooks", json={"name": "Second Playbook"}
+    )
+    assert second_playbook.status_code == 201, second_playbook.text
+    second_playbook_id = second_playbook.json()["id"]
+
+    records = [
+        complete_trade_payload(
+            trade_date="2026-11-24", entry_price="100",
+            initial_stop="95", exit_price="110",
+            phase="BACKTEST", status="TAKEN",
+        ),
+        complete_trade_payload(
+            trade_date="2026-11-25", entry_price="100",
+            initial_stop="95", exit_price="95",
+            phase="FORWARD_TEST", status="MISSED",
+        ),
+        complete_trade_payload(
+            trade_date="2026-11-25", entry_price="100",
+            initial_stop="95", exit_price="105",
+            phase="BACKTEST", status="MISSED",
+        ),
+        complete_trade_payload(
+            trade_date="2026-11-25", entry_price="100",
+            initial_stop="95", exit_price="95",
+            playbook_id=second_playbook_id,
+            phase="FORWARD_TEST", status="TAKEN",
+        ),
+        complete_trade_payload(
+            trade_date="2026-11-25", entry_price="100",
+            initial_stop="100", exit_price="110",
+            playbook_id=second_playbook_id,
+            phase="BACKTEST", status="TAKEN",
+        ),
+        complete_trade_payload(
+            trade_date="2026-11-23", entry_price="100",
+            initial_stop="95", exit_price="110",
+            playbook_id=second_playbook_id,
+            phase="BACKTEST", status="TAKEN",
+        ),
+    ]
+    created = [client.post("/api/trades", json=row) for row in records]
+    assert all(item.status_code == 201 for item in created)
+    assert client.post(
+        f"/api/playbooks/{second_playbook_id}/archive"
+    ).status_code == 200
+
+    response = client.get(
+        "/api/dashboard/aggregates",
+        params={
+            "playbook_id": "PB01",
+            "from_date": "2026-11-24",
+            "to_date": "2026-11-25",
+            "phase": "BACKTEST",
+            "status": "TAKEN",
+        },
+    )
+    assert response.status_code == 200, response.text
+    result = response.json()
+    assert result["eligible_trade_count"] == 1
+
+    comparisons = result["metrics"]["date_range_comparisons"]
+    assert [row["playbook_id"] for row in comparisons["playbooks"]] == [
+        "PB01", second_playbook_id,
+    ]
+    assert comparisons["playbooks"][0]["trades"] == 3
+    assert comparisons["playbooks"][0]["win_rate"] == (
+        "0.6666666666666666666666666667"
+    )
+    assert comparisons["playbooks"][0]["profit_factor"] == "3"
+    assert comparisons["playbooks"][0]["verdict"] == "Too early (3/30 trades)"
+    assert comparisons["playbooks"][1]["trades"] == 1
+    assert comparisons["playbooks"][1]["is_archived"] is True
+
+    assert [row["phase"] for row in comparisons["phases"]] == [
+        "BACKTEST", "FORWARD_TEST",
+    ]
+    assert [row["trades"] for row in comparisons["phases"]] == [2, 2]
+    assert comparisons["phases"][0]["profit_factor"] == "no losses"
+    assert comparisons["phases"][1]["profit_factor"] == "0"
+    assert all(row["flag"] == "low sample" for row in comparisons["phases"])
+
+    assert [row["status"] for row in comparisons["statuses"]] == [
+        "TAKEN", "MISSED",
+    ]
+    assert [row["trades"] for row in comparisons["statuses"]] == [2, 2]
+    assert comparisons["statuses"][0]["net_pl"] == "200"
+    assert comparisons["statuses"][1]["net_pl"] == "0"
+    assert all(row["flag"] == "low sample" for row in comparisons["statuses"])
