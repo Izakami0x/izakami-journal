@@ -350,6 +350,124 @@ def calculate_target_test(
 
 
 @dataclass(frozen=True)
+class TradeRiskRewardInput:
+    """One eligible Trade's realized and recorded excursion values in R."""
+
+    net_pl: Decimal
+    r_multiple: Decimal
+    mae_r: Decimal | None
+    mfe_r: Decimal | None
+    capture_pct: Decimal | None
+
+
+@dataclass(frozen=True)
+class TradeRiskRewardMetrics:
+    """Workbook risk/reward diagnostics for an already-filtered population."""
+
+    average_winner_r: Decimal
+    average_loser_r: Decimal
+    realized_reward_risk: Decimal | None
+    average_mae_winners: Decimal | None
+    average_mae_losers: Decimal | None
+    average_mfe_winners: Decimal | None
+    average_mfe_losers: Decimal | None
+    winner_capture_pct: Decimal | None
+    losers_mfe_at_least_1r_pct: Decimal | None
+    winners_mae_at_least_half_r_pct: Decimal | None
+    trades_with_both_excursions: int
+    eligible_trade_count: int
+
+
+def calculate_trade_risk_reward(
+    trades: list[TradeRiskRewardInput] | tuple[TradeRiskRewardInput, ...],
+) -> TradeRiskRewardMetrics:
+    """Calculate the workbook's risk/reward and excursion diagnostics.
+
+    The caller supplies only the already-eligible, fully filtered population.
+    Excursion averages use only Trades with the corresponding recorded value.
+    Threshold percentages use the workbook's recorded-excursion denominators;
+    no event-order inference is made.
+    """
+    if not isinstance(trades, list | tuple):
+        raise ValueError("Trades must be a list or tuple.")
+    if any(not isinstance(item, TradeRiskRewardInput) for item in trades):
+        raise ValueError("Every risk/reward row must be a TradeRiskRewardInput.")
+    if any(
+        type(value) is not Decimal or not value.is_finite()
+        for item in trades
+        for value in (item.net_pl, item.r_multiple)
+    ):
+        raise ValueError("Net P/L and R multiple must be finite Decimal values.")
+    if any(
+        value is not None and (type(value) is not Decimal or not value.is_finite())
+        for item in trades
+        for value in (item.mae_r, item.mfe_r, item.capture_pct)
+    ):
+        raise ValueError("Excursion values must be finite Decimals or None.")
+    if any(
+        value is not None and value < 0
+        for item in trades
+        for value in (item.mae_r, item.mfe_r)
+    ):
+        raise ValueError("MAE and MFE R values must not be negative.")
+
+    winners = [item for item in trades if item.net_pl > 0]
+    losers = [item for item in trades if item.net_pl < 0]
+    average_winner_r = (
+        sum((item.r_multiple for item in winners), Decimal("0")) / len(winners)
+        if winners else Decimal("0")
+    )
+    average_loser_r = (
+        sum((item.r_multiple for item in losers), Decimal("0")) / len(losers)
+        if losers else Decimal("0")
+    )
+    realized_reward_risk = (
+        None if average_loser_r == 0
+        else average_winner_r / abs(average_loser_r)
+    )
+
+    def mean(values: list[Decimal]) -> Decimal | None:
+        return None if not values else sum(values, Decimal("0")) / len(values)
+
+    winner_mae = [item.mae_r for item in winners if item.mae_r is not None]
+    loser_mae = [item.mae_r for item in losers if item.mae_r is not None]
+    winner_mfe = [item.mfe_r for item in winners if item.mfe_r is not None]
+    loser_mfe = [item.mfe_r for item in losers if item.mfe_r is not None]
+    winner_capture = [
+        item.capture_pct for item in winners if item.capture_pct is not None
+    ]
+    loser_mfe_denominator = [value for value in loser_mfe if value >= 0]
+    winner_mae_denominator = [value for value in winner_mae if value >= 0]
+    losers_mfe_at_least_1r_pct = (
+        None if not loser_mfe_denominator
+        else Decimal(sum(value >= 1 for value in loser_mfe_denominator))
+        / Decimal(len(loser_mfe_denominator))
+    )
+    winners_mae_at_least_half_r_pct = (
+        None if not winner_mae_denominator
+        else Decimal(sum(value >= Decimal("0.5") for value in winner_mae_denominator))
+        / Decimal(len(winner_mae_denominator))
+    )
+
+    return TradeRiskRewardMetrics(
+        average_winner_r=average_winner_r,
+        average_loser_r=average_loser_r,
+        realized_reward_risk=realized_reward_risk,
+        average_mae_winners=mean(winner_mae),
+        average_mae_losers=mean(loser_mae),
+        average_mfe_winners=mean(winner_mfe),
+        average_mfe_losers=mean(loser_mfe),
+        winner_capture_pct=mean(winner_capture),
+        losers_mfe_at_least_1r_pct=losers_mfe_at_least_1r_pct,
+        winners_mae_at_least_half_r_pct=winners_mae_at_least_half_r_pct,
+        trades_with_both_excursions=sum(
+            item.mae_r is not None and item.mfe_r is not None for item in trades
+        ),
+        eligible_trade_count=len(trades),
+    )
+
+
+@dataclass(frozen=True)
 class PlaybookConceptRule:
     """Current selected Playbook–Concept rule and its archive interval."""
 
