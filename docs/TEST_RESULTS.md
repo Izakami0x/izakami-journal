@@ -758,6 +758,6 @@ No NVDA test was run. This entry records a planning decision, not a test result 
 | Trade schema/FK regression tests — Ubuntu | PASS | Ruff passed; pytest 40 passed |
 | Trade schema/FK regression tests — Arch Linux userspace container | PASS | Ruff passed; pytest 40 passed; not native Arch desktop verification |
 | Trade schema/FK regression tests — Windows Server | PASS | Ruff passed; pytest 39 passed, 1 POSIX-only skip |
-| Frontend workflow on same CI run | IN PROGRESS at record time | Lint/type-check, Vitest, build, Playwright, and screenshot artifact steps are part of the same workflow; final workflow conclusion must be checked before claiming all CI passed |
+| Frontend workflow | PASS | CI run [45755535878](https://github.com/Izakami0x/izakami-journal/actions/runs/45755535878): ESLint, TypeScript, 20 Vitest tests, Vite build, 10 Playwright tests, and rendered screenshot artifact upload passed. All four workflow jobs completed successfully. |
 
 The first run failed because an existing empty-journal test asserted that the Trade table must not exist. The intended invariant is zero Trade rows on a fresh database, not absence of the future schema. The test now verifies that the new tables exist and their Trade/presence/evidence row counts are zero. The corrected backend jobs passed. This is schema verification only; no Trade API/UI or Trade workflow has been implemented.
