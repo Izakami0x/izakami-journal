@@ -1611,7 +1611,7 @@ The full backend suite includes the corrected risk/reward and target-test API re
 
 **Branch:** `phase-07`  
 **Evidence type:** Implementation and regression-test authoring only.  
-**Status:** **NOT RUN / NOT VERIFIED.**
+**Status:** Full backend pytest verification subsequently passed at exact HEAD `4acd65c3ef5de1a3f4e402b4c59e4bd1eb698f7e` (161 passed, 1 expected POSIX-only skip). Ruff remains unconfirmed.
 
 Added the execution/behaviour extension under `GET /api/dashboard/aggregates` and pure regression coverage for:
 - Adherence, plan-followed, day-win, streak, daily/weekly activity and over-limit KPIs.
@@ -1632,7 +1632,7 @@ python -m pytest backend/tests/test_trades_api.py -v
 python -m pytest backend/tests -v
 ```
 
-Supply the exact HEAD and complete output. The expected Windows skip at `backend/tests/test_database_paths.py:72` is POSIX permission semantics only. GitHub Actions remains paused and must not be triggered.
+The owner supplied exact HEAD and the full-suite summary in the following verification record. The expected Windows skip at `backend/tests/test_database_paths.py:72` is POSIX permission semantics only. GitHub Actions remains paused and was not triggered.
 
 
 ## 2026-11-27 — Dashboard execution and behaviour API — full backend pytest verification
