@@ -228,3 +228,10 @@ CI run [45737880070](https://github.com/Izakami0x/izakami-journal/actions/runs/4
 At narrow widths, the Concept and Playbook editor remains before its library in both DOM order and visual stacking order. Do not reverse the visual order with CSS alone: keyboard focus must not jump to controls positioned below the currently visible library. The 390px Playwright test checks that the editor appears before the library and that Tab from the selected Concept tab reaches the first editor field.
 
 CI run [45738525956](https://github.com/Izakami0x/izakami-journal/actions/runs/45738525956) passed all four jobs, including the 390px visual-order and keyboard focus-sequence assertions. This targeted regression does not replace final responsive visual review or screen-reader testing.
+
+
+## 20. Focus management for catalog editing — 2026-11-26
+
+When a user activates an entity's Edit action in the Concept or Playbook library, move focus to the corresponding editor's name field after the selected record is loaded into the form. This keeps keyboard focus with the action's result instead of leaving it on a control in the library while the editor changes elsewhere on the page. Vitest and Playwright cover both editor types.
+
+CI validation is pending. Focus restoration after save/cancel and screen-reader testing remain outside this targeted change.
