@@ -237,3 +237,12 @@ All financial arithmetic remains Decimal and unrounded. Trade dates must be cano
 This is not the complete Dashboard calculation surface. The workbook's Playbook comparison, Phase comparison, and Taken-vs-Missed tables intentionally use date-range-only populations and must not inherit the full filter set. Other per-entity breakdowns and metric families also remain separate work. Dashboard rendering remains Phase 08.
 
 **Status:** API/service and regression tests authored; owner-run Ruff/pytest verification pending. See `API_CONTRACTS.md`, `WORKBOOK_DASHBOARD_AUDIT.md`, and `TEST_RESULTS.md`.
+
+
+## 18. Persisted Trade aggregate API integration — authored 2026-11-27
+
+`GET /api/dashboard/aggregates` now integrates the pure aggregate calculator with persisted Trade records. The optional filters are stable `playbook_id`, inclusive `from_date` / `to_date`, `phase`, and `status`. All supplied filters combine, matching the workbook `tl_inc` population used by core profitability/edge, risk/reward, execution/behavior, plan-followed, adherence-band, and mistake-tag-cost sections. The query preserves ascending Trade `sequence`; Phase 06 diagnostics are recalculated through the existing Trade serializer, and only records with an empty all-statistics exclusion list enter the aggregate calculation. Current Settings starting balance is used. Financial outputs are exact Decimal strings; undefined/empty ratios retain the pure calculator's null or workbook special-state representation.
+
+This is not the complete Dashboard calculation surface. The workbook's Playbook comparison, Phase comparison, and Taken-vs-Missed tables intentionally use date-range-only populations and must not inherit the full filter set. Other per-entity breakdowns and metric families also remain separate work. Dashboard rendering remains Phase 08.
+
+**Status:** API/service and regression tests authored; owner-run Ruff/pytest verification pending. See `API_CONTRACTS.md`, `WORKBOOK_DASHBOARD_AUDIT.md`, and `TEST_RESULTS.md`.
