@@ -279,11 +279,11 @@ The owner clarified that **Windows 10 is the primary development and release tar
 - [x] Inspect the authoritative workbook cells: all 16 Concept names/roles and PB01's full definition/selected Concept flags are verified. PB02–PB10 are blank placeholders and are not seed records. Record the PB01 written-rule/checkbox inconsistency (m15 CHoCH is mentioned in written rules while C10 is unchecked); preserve both facts. Seed implementation may proceed.
 - [x] Add the real Alembic revision `0002_concepts_playbooks`, Concept/Playbook models, source-faithful idempotent baseline seeding, and read-only catalog endpoints. Preserve existing Settings rows and do not create Trade records.
 - [x] Verify baseline seed, exact PB01 selected/unselected Concept flags, idempotence, preservation of user edits, and absence of Trade tables/records in CI run [45587377125](https://github.com/Izakami0x/izakami-journal/actions/runs/45587377125).
-- [ ] Implement Concept/Playbook create/edit APIs and validation.
-- [ ] Implement D-026 archive/restore behavior and historical-reference handling.
-- [ ] Build the production Concept and Playbook management UI.
+- [x] Implement Concept/Playbook create/edit APIs and validation; backend regressions cover UUID identity, field validation, updates, and relationship persistence.
+- [x] Implement D-026 Concept/Playbook archive/restore API and catalog behavior; regressions verify stable identities and retained Playbook–Concept relationships. Trade-reference selection and historical indicators remain pending with the Trade workflow.
+- [x] Build the initial production Concept and Playbook management UI; final visual/accessibility sign-off remains open.
 - [ ] Implement dynamic Trade selection/references and unbounded collection behavior across dependent views and import/export.
-- [ ] Add API, persistence, archive, large-collection, and browser regression tests.
+- [x] Add API, persistence, archive, large-collection, and component/browser regression coverage for the implemented catalog scope; full Trade browser workflows remain pending.
 
 ### Phase 05 owner UI check — 2026-11-25
 
@@ -306,6 +306,7 @@ Phase 05 remains open. Do not begin treating the owner smoke confirmation as clo
 - [x] Review light/dark theme text, accent, focus, and interactive control-boundary contrast; implement theme-aware tokens and automated threshold regression coverage.
 - [x] Extend focus contrast coverage to the actual light/dark sidebar, hover, and active backgrounds; correct low-contrast sidebar/footer utility text; verified in CI run [45734611951](https://github.com/Izakami0x/izakami-journal/actions/runs/45734611951).
 - [x] Keep both tabpanel targets mounted, hide the inactive panel natively, and test both tab-to-panel associations; verified in CI run [45613119020](https://github.com/Izakami0x/izakami-journal/actions/runs/45613119020).
+- [x] Restore focus to the originating Edit action when cancelling Concept and Playbook edits; Vitest regression verified in CI run [45743705271](https://github.com/Izakami0x/izakami-journal/actions/runs/45743705271).
 - [ ] Complete remaining keyboard review, screen-reader testing, and responsive visual review across desktop/narrow widths and both themes.
 
 The earlier keyboard tab-navigation implementation and the current text/focus/control-boundary contrast, tab-panel relationship, and active-panel query refinements are CI-verified at commit `550fde1c9cd15155f9047970b8b098d0cdaa35c8` (run `45613119020`, all four jobs successful). Remaining keyboard, screen-reader, and responsive visual checks are still required; this does not constitute full accessibility sign-off or close the Phase 05 acceptance gate.

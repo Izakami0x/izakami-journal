@@ -734,3 +734,11 @@ When a primary navigation button changes the active workspace, move programmatic
 Regression coverage belongs in both the application-shell Vitest test and the Playwright shell test. **Validation:** [CI run 45741134145](https://github.com/Izakami0x/izakami-journal/actions/runs/45741134145) passed all four jobs on branch-head commit `5b4104a026637f2c284bc979ae5a1bb0e7148c44`. Frontend: ESLint, TypeScript, Vitest (18 tests), Vite build, Playwright (8 tests), and npm audit (0 vulnerabilities) passed. Ubuntu pytest: 38 passed; Arch userspace-container pytest: 38 passed; Windows Server pytest: 37 passed, 1 skipped (POSIX-only permission test), and Windows application-data ACL check passed.
 
 This targeted behavior does not replace manual keyboard or screen-reader testing.
+
+
+## 52. Restore catalog focus after cancelling edits — 2026-11-26
+
+Canceling an edit previously removed the focused Cancel button without restoring the user's position in the library. The Concept and Playbook editors now remember the Edit action that opened them and return focus to that action after cancellation. If the originating action is no longer connected to the document, focus falls back to that library's search field. Successful saves retain their existing focus behavior.
+
+A Vitest regression covers both Concept and Playbook cancellation paths. **Validation:** CI run [45743705271](https://github.com/Izakami0x/izakami-journal/actions/runs/45743705271) passed all four jobs on commit 6d9820f2036c3fba184e43864b4ebcdee3d6b3db: frontend 19 Vitest and 8 Playwright tests; Ubuntu backend 38 passed; Arch userspace-container backend 38 passed; Windows Server backend 37 passed and 1 POSIX-only test skipped. Frontend lint, TypeScript, production build, and npm audit (0 vulnerabilities) passed. This is a targeted focus-restoration fix, not full keyboard or screen-reader sign-off.
+

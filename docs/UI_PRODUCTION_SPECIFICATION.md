@@ -243,3 +243,9 @@ When a user activates a primary workspace navigation item and the active page ch
 Do not move focus on initial page render or when unrelated state such as the color theme changes. This avoids unexpected focus theft while giving client-side navigation a clear destination for keyboard and assistive-technology users. Validate both the component behavior and the rendered browser behavior. CI run [45741134145](https://github.com/Izakami0x/izakami-journal/actions/runs/45741134145) passed all four jobs on branch-head commit `5b4104a026637f2c284bc979ae5a1bb0e7148c44`, including the browser assertion for keyboard focus transfer and the visible 2px focus outline.
 
 This is targeted interaction guidance, not a full screen-reader sign-off.
+
+## 22. Focus restoration after cancelling catalog edits — 2026-11-26
+
+When the user enters a Concept or Playbook editor through an Edit action and then cancels, restore focus to the originating Edit action. If that action is no longer available in the document, move focus to the relevant library search field. Do not leave focus on the Cancel control after it is removed. Successful save behavior remains separate from cancellation behavior.
+
+The Concept and Playbook components implement this with retained trigger references and state-transition effects. A Vitest regression covers both cancellation paths. CI run [45743705271](https://github.com/Izakami0x/izakami-journal/actions/runs/45743705271) passed. This targeted test does not replace manual keyboard review or screen-reader testing.

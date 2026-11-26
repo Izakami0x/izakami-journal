@@ -1229,3 +1229,12 @@ This makes the result of an Edit action immediately reachable to keyboard users.
 - **Validation:** [CI run 45741134145](https://github.com/Izakami0x/izakami-journal/actions/runs/45741134145) passed all four jobs on exact branch-head commit `5b4104a026637f2c284bc979ae5a1bb0e7148c44`. Frontend: ESLint, TypeScript, Vitest (18 tests), Vite build, Playwright (8 tests), and npm audit (0 vulnerabilities) passed. Ubuntu pytest: 38 passed; Arch userspace-container pytest: 38 passed; Windows Server pytest: 37 passed, 1 skipped (POSIX-only permission test), and Windows application-data ACL check passed.
 
 This is targeted single-page navigation focus management, not a screen-reader audit or complete keyboard/accessibility sign-off.
+
+## 2026-11-26 — Restore catalog focus after cancelling edits
+
+- The Concept and Playbook editors now return keyboard focus to the originating Edit action when the user cancels an edit.
+- If that action is no longer connected to the document (for example, after the list changes), focus falls back to the relevant library search field.
+- Added a Vitest regression covering both Concept and Playbook cancellation paths.
+- **Validation:** CI run [45743705271](https://github.com/Izakami0x/izakami-journal/actions/runs/45743705271) passed all four jobs on commit 6d9820f2036c3fba184e43864b4ebcdee3d6b3db: Ubuntu pytest 38 passed; Arch userspace-container pytest 38 passed; Windows Server pytest 37 passed/1 skipped (POSIX-only permission test); frontend 19 Vitest and 8 Playwright passed, with lint, type-check, production build, and npm audit (0 vulnerabilities) passing.
+
+This is a targeted keyboard focus-restoration improvement. Full manual keyboard review, screen-reader testing, and responsive visual review remain outstanding.

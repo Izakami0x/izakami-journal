@@ -642,3 +642,18 @@ This verifies the targeted focus-transfer behavior in Chromium CI. It does not r
 - Frontend: ESLint, TypeScript, Vitest **18 passed across 3 files**, Vite production build, Playwright **8 passed**, and npm audit **0 vulnerabilities** passed.
 
 This is targeted keyboard focus coverage, not a screen-reader audit or full accessibility sign-off.
+
+## 2026-11-26 — Catalog edit-cancel focus restoration
+
+**Implementation branch:** sakai-rihito.  
+**Verified commit:** 6d9820f2036c3fba184e43864b4ebcdee3d6b3db.  
+**GitHub Actions:** [45743705271](https://github.com/Izakami0x/izakami-journal/actions/runs/45743705271) — **success**, all four jobs completed successfully.
+
+- Ubuntu backend: Ruff passed; pytest **38 passed**.
+- Arch Linux userspace-container backend: Ruff passed; pytest **38 passed**. This is not native Arch desktop verification.
+- Windows Server backend: Ruff passed; pytest **37 passed, 1 skipped** (the POSIX-only permission test); Windows application-data ACL check passed.
+- Frontend: ESLint, TypeScript, Vitest (**19 passed across 3 files**), Vite production build, Playwright (**8 passed**), and npm audit (**0 vulnerabilities**) passed.
+
+The new Vitest regression opens each editor, verifies focus enters its name field, activates Cancel, and verifies focus returns to the Edit action that opened the editor. The implementation falls back to the library search field if the originating Edit action is no longer connected to the document.
+
+This verifies the targeted cancel/focus restoration path. It does not constitute full keyboard testing of every control, a screen-reader audit, or final responsive visual sign-off. Phase 05 remains open.
