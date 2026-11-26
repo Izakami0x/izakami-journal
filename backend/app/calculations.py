@@ -790,7 +790,10 @@ class DashboardComparisonPlaybook:
 
 def calculate_dashboard_date_comparisons(
     trades: list[DashboardComparisonTrade] | tuple[DashboardComparisonTrade, ...],
-    playbooks: list[DashboardComparisonPlaybook] | tuple[DashboardComparisonPlaybook, ...],
+    playbooks: (
+        list[DashboardComparisonPlaybook]
+        | tuple[DashboardComparisonPlaybook, ...]
+    ),
     *,
     min_playbook_sample: int = 30,
     min_breakdown_sample: int = 10,
@@ -817,18 +820,24 @@ def calculate_dashboard_date_comparisons(
             raise ValueError(f"{label} must be a positive integer.")
 
     playbook_ids = [item.id for item in playbooks]
-    if any(not value for value in playbook_ids) or len(set(playbook_ids)) != len(playbook_ids):
+    if (
+        any(not value for value in playbook_ids)
+        or len(set(playbook_ids)) != len(playbook_ids)
+    ):
         raise ValueError("Playbook IDs must be non-empty and unique.")
     if any(not item.name for item in playbooks):
         raise ValueError("Playbook names must be non-empty.")
     if any(type(item.is_archived) is not bool for item in playbooks):
         raise ValueError("Playbook archive state must be boolean.")
 
+    known_playbook_ids = set(playbook_ids)
     for item in trades:
-        if item.playbook_id not in set(playbook_ids):
+        if item.playbook_id not in known_playbook_ids:
             raise ValueError("Every comparison Trade must reference a known Playbook.")
         if item.phase not in {None, "BACKTEST", "FORWARD_TEST"}:
-            raise ValueError("Comparison Trade phase must be BACKTEST, FORWARD_TEST, or None.")
+            raise ValueError(
+                "Comparison Trade phase must be BACKTEST, FORWARD_TEST, or None."
+            )
         if item.status not in {"TAKEN", "MISSED"}:
             raise ValueError("Comparison Trade status must be TAKEN or MISSED.")
         if type(item.net_pl) is not Decimal or not item.net_pl.is_finite():
@@ -841,7 +850,9 @@ def calculate_dashboard_date_comparisons(
             or item.adherence < 0
             or item.adherence > 1
         ):
-            raise ValueError("Comparison adherence must be a Decimal from 0 to 1 or None.")
+            raise ValueError(
+                "Comparison adherence must be a Decimal from 0 to 1 or None."
+            )
 
     def performance(rows: list[DashboardComparisonTrade]) -> dict[str, object]:
         count = len(rows)
