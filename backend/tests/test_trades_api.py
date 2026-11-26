@@ -699,3 +699,147 @@ def test_trade_api_adherence_plan_followed_requires_no_veto_or_mistake(client):
     assert mistaken.status_code == 201, mistaken.text
     assert mistaken.json()["adherence"]["rule_adherence"] == "1"
     assert mistaken.json()["adherence"]["plan_followed"] is False
+
+
+def test_dashboard_aggregates_include_only_eligible_trades_in_journal_order(client):
+    win = client.post("/api/trades", json=complete_trade_payload(
+        trade_date="2026-11-24",
+        entry_price="100",
+        initial_stop="95",
+        exit_price="110",
+        phase="BACKTEST",
+        status="TAKEN",
+    ))
+    loss = client.post("/api/trades", json=complete_trade_payload(
+        trade_date="2026-11-25",
+        entry_price="100",
+        initial_stop="95",
+        exit_price="95",
+        phase="FORWARD_TEST",
+        status="TAKEN",
+    ))
+    breakeven = client.post("/api/trades", json=complete_trade_payload(
+        trade_date="2026-11-25",
+        entry_price="100",
+        initial_stop="95",
+        exit_price="100",
+        phase="BACKTEST",
+        status="MISSED",
+    ))
+    invalid = client.post("/api/trades", json=complete_trade_payload(
+        trade_date="2026-11-25",
+        entry_price="100",
+        initial_stop="100",
+        exit_price="110",
+        phase="BACKTEST",
+        status="TAKEN",
+    ))
+    assert all(
+        response.status_code == 201
+        for response in (win, loss, breakeven, invalid)
+    )
+
+    response = client.get("/api/dashboard/aggregates")
+    assert response.status_code == 200, response.text
+    result = response.json()
+    assert result["filters"] == {
+        "playbook_id": None,
+        "from_date": None,
+        "to_date": None,
+        "phase": None,
+        "status": None,
+    }
+    assert result["eligible_trade_count"] == 3
+    assert result["metrics"] == {
+        "trade_count": 3,
+        "wins": 1,
+        "losses": 1,
+        "breakeven": 1,
+        "win_rate": "0.3333333333333333333333333333",
+        "gross_profit": "400",
+        "gross_loss": "200",
+        "profit_factor": "2",
+        "net_pl": "200",
+        "average_net_pl": "66.66666666666666666666666667",
+        "average_r": "0.3333333333333333333333333333",
+        "return_on_starting_balance": "0.02",
+        "days_traded": 2,
+        "winning_days": 1,
+        "daily_win_rate": "0.5",
+        "current_equity": "10200",
+        "peak_equity": "10400",
+        "current_drawdown": "-200",
+        "current_drawdown_pct": "-0.01923076923076923076923076923",
+        "max_drawdown": "200",
+        "max_drawdown_pct": "0.01923076923076923076923076923",
+        "recovery_factor": "1",
+    }
+
+
+def test_dashboard_aggregates_apply_inclusive_date_playbook_phase_and_status_filters(client):
+    client.post("/api/trades", json=complete_trade_payload(
+        trade_date="2026-11-24",
+        entry_price="100",
+        initial_stop="95",
+        exit_price="110",
+        phase="BACKTEST",
+        status="TAKEN",
+    ))
+    client.post("/api/trades", json=complete_trade_payload(
+        trade_date="2026-11-25",
+        entry_price="100",
+        initial_stop="95",
+        exit_price="95",
+        phase="FORWARD_TEST",
+        status="TAKEN",
+    ))
+    client.post("/api/trades", json=complete_trade_payload(
+        trade_date="2026-11-25",
+        entry_price="100",
+        initial_stop="95",
+        exit_price="100",
+        phase="BACKTEST",
+        status="MISSED",
+    ))
+
+    response = client.get(
+        "/api/dashboard/aggregates",
+        params={
+            "playbook_id": "PB01",
+            "from_date": "2026-11-25",
+            "to_date": "2026-11-25",
+            "phase": "backtest",
+            "status": "missed",
+        },
+    )
+    assert response.status_code == 200, response.text
+    result = response.json()
+    assert result["filters"] == {
+        "playbook_id": "PB01",
+        "from_date": "2026-11-25",
+        "to_date": "2026-11-25",
+        "phase": "BACKTEST",
+        "status": "MISSED",
+    }
+    assert result["eligible_trade_count"] == 1
+    assert result["metrics"]["trade_count"] == 1
+    assert result["metrics"]["breakeven"] == 1
+    assert result["metrics"]["wins"] == 0
+    assert result["metrics"]["losses"] == 0
+    assert result["metrics"]["profit_factor"] == "–"
+    assert result["metrics"]["net_pl"] == "0"
+
+
+def test_dashboard_aggregates_reject_reversed_date_range_and_invalid_filters(client):
+    reversed_dates = client.get(
+        "/api/dashboard/aggregates",
+        params={"from_date": "2026-11-26", "to_date": "2026-11-25"},
+    )
+    assert reversed_dates.status_code == 422
+    assert "From date must not be later than To date." in reversed_dates.text
+
+    invalid_phase = client.get(
+        "/api/dashboard/aggregates",
+        params={"phase": "LIVE"},
+    )
+    assert invalid_phase.status_code == 422
