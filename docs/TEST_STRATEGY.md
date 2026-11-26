@@ -249,21 +249,23 @@ Record each environment, OS version/build, Python/runtime versions, commit SHA, 
 - Preserve status semantics for loading/success feedback and alert semantics for failures.
 - Keep automated DOM assertions separate from manual assistive-technology validation.
 
-### Manual NVDA pass (Windows 10)
 
-Run with NVDA on the owner's Windows 10 environment. Record NVDA version, browser/version, app commit, and pass/fail/blocked for each item. Do not infer a pass from Playwright or DOM tests.
+### Optional NVDA spot check (non-gating)
 
-1. Start at page load; use Tab to reach the skip link, activate it, and confirm the main content is announced/focused.
-2. Navigate the primary workspace controls; confirm each destination is named, the current page is conveyed, and the new page heading is announced after activation.
-3. Enter Playbooks; confirm the page heading, Concept/Playbook tablist, selected tab, and active panel are announced meaningfully.
-4. Move between tabs with Left/Right and Home/End; confirm selected state and active panel changes are conveyed and the hidden panel is not read.
-5. Tab through the Concept editor; confirm Display name, Role, role description, required state, and button names are understandable.
-6. Search and inspect a Concept row; confirm its name, ID, role, archive status, and Move/Edit/Archive or Restore actions are distinguishable.
-7. Create or edit a Concept; confirm loading/success feedback is announced. Trigger a validation/API failure if safely reproducible and record whether the alert is announced and whether the affected field can be identified.
-8. Switch to Playbook Library; inspect all editor labels, the Concept selection group, each checkbox name/checked/disabled state, and action names.
-9. Edit and cancel a Playbook; confirm focus moves to the editor and returns to the originating Edit action.
-10. Archive/restore and reorder items; confirm the result is announced and focus remains usable.
-11. Repeat the key checks in narrow viewport layout; verify bottom navigation names and that the main scroll area remains reachable.
-12. Repeat in dark theme only for focus visibility where it materially differs; theme changes should not alter accessible names or state.
+NVDA testing may be used as an additional diagnostic when a specific control or interaction raises a question. It is not required for Phase 05 completion or routine release verification for this owner-operated personal application. Do not claim a screen-reader pass unless the test was actually performed and its environment/results recorded.
 
-Known gap to evaluate: API validation messages are currently rendered in a global alert and are not associated with individual invalid fields. Record observed behavior; do not mark field-error association as passed until implemented and tested.
+Keep the low-cost fundamentals above as required engineering practice: semantic controls, explicit labels and descriptions, keyboard-operable interactions, visible focus, and understandable status/error feedback. Automated accessible-name and relationship regressions remain part of the frontend test suite.
+
+## 20. Owner-workflow acceptance focus
+
+Prioritize tests that protect the journal's intended use rather than broad compliance exercises:
+
+- Record a trade with the workbook-defined inputs and without unnecessary interaction steps.
+- Resolve selected Concepts and Playbooks against stable identities; active entities are selectable for new records while archived entities remain visible in historical records.
+- Preserve the Trade → Concept → Playbook relationship when entities are renamed, reordered, archived, or restored.
+- Verify calculations against the independent reference vectors once the production Decimal engine exists; never infer calculation correctness from UI behavior.
+- Retrieve and review historical records without silently changing their references or order.
+- Reject invalid/dangling references and recover from failed writes/imports without partial or corrupt data.
+- Validate the actual Windows 10 workflow first; treat Windows 11 and Arch Linux as secondary targets under the existing platform matrix.
+
+These checks must remain grounded in the workbook, approved decisions, and the phase-specific roadmap. Do not implement hypothetical convenience features merely because they are common in other trading journals.
