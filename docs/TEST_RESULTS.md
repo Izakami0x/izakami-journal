@@ -1463,3 +1463,30 @@ Added `calculate_equity_curve` and literal regression coverage for V-AG-01 (filt
 ## Phase 07 ordered equity/drawdown/streak — owner verification — 2026-11-27
 
 The owner reports that the requested Windows 10 PowerShell verification passed at exact `phase-07` HEAD `0dfe26cc1c78be3d5585e3761edc2ffa67cbf1c6`: `python -m ruff check backend`, `python -m pytest backend/tests/test_calculations.py -v`, and `python -m pytest backend/tests -v`. The full backend suite reported one expected skip at `backend/tests/test_database_paths.py:72` because that test covers POSIX-only permission semantics; this is expected on Windows and is not a failure. This verifies the ordered equity, running peak, drawdown/drawdown percentage, filtered-row carry-forward, and signed win/loss/break-even streak behavior covered by V-AG-01/V-AG-02 and the added input-validation tests. Exact pass counts and Python/Ruff/pytest versions were not supplied. This is owner-reported local verification, not GitHub Actions CI; CI remains paused and was not triggered. Phase 07 remains in progress; broader aggregate metrics, Dashboard analytics/rendering, backup/import/export, and release packaging remain outstanding.
+
+
+## 2026-11-27 — Phase 07 core aggregate tests authored
+
+**Evidence type:** Implementation/test authoring only; owner execution not yet supplied.  
+**Branch:** `phase-07`
+
+Added `calculate_trade_aggregates` and regression coverage for:
+- Mixed-outcome trade counts, win rate, gross/net P/L, profit factor, average R, average net P/L, and return on starting balance.
+- Profit-factor numeric, `no losses`, and en-dash states.
+- Recovery factor using the ordered equity/drawdown calculation.
+- Daily win rate based on daily combined net P/L; zero and negative days are not winning days.
+- Empty population and invalid dates, non-Decimal/non-finite inputs, and invalid starting balance.
+
+**Verification status: NOT RUN / NOT VERIFIED.** Do not infer Ruff, focused pytest, or full-suite success from authored code. GitHub Actions remains paused and was not triggered.
+
+Owner-run Windows 10 PowerShell commands:
+
+```powershell
+git pull --ff-only origin phase-07
+git rev-parse HEAD
+python -m ruff check backend
+python -m pytest backend/tests/test_calculations.py -v
+python -m pytest backend/tests -v
+```
+
+Report the exact HEAD and complete command results. The expected POSIX-only permission skip at `backend/tests/test_database_paths.py:72` may appear on Windows; confirm it in the actual output.
