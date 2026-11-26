@@ -1140,4 +1140,17 @@ This is owner-reported local Windows verification, not GitHub Actions CI. Exact 
 
 Latest backend verification was owner-reported as passed for backend Ruff, the focused Trade API module, and the full backend suite, with one expected Windows skip at `backend/tests/test_database_paths.py:72` (`POSIX permission semantics only`). This is local evidence, not CI. Exact pass counts, runtime versions, working-tree state, and tested SHA were not supplied. GitHub Actions remains paused and was not triggered.
 
-Phase 07 has **not** started. It owns statistical inclusion, Decimal calculations/display behavior, Playbook adherence/performance, D-033 runtime behavior, and calculation reference-vector execution. Phase 08 owns Dashboard analytics. Recovery/portability and release work remain separate. Continue using only `phase-06` for this closed-phase record; do not start Phase 07 or change branches until the owner gives an explicit next-phase branch instruction. Never merge, rebase, force-push, rewrite history, or modify another branch.
+Phase 07 has **not** started. It owns statistical inclusion, Decimal calculations/display behavior, Playbook adherence/performance, D-033 runtime behavior, and calculation reference-vector execution. Phase 08 owns Dashboard analytics. Recovery/portability and release work remain separate. Phase 06 is closed. The owner subsequently gave explicit authorization to merge `phase-06` into `main` and create `phase-07`; that handoff is recorded in Section 87. Phase 07 development is authorized only on `phase-07`. Do not modify `main`, `phase-06`, or any other branch during Phase 07. Do not merge, rebase, force-push, or rewrite branch history. At Phase 07 completion, stop and request explicit owner instruction before any merge or branch change.
+
+
+## 87. Phase 07 branch authorization and handoff — 2026-11-27
+
+The owner explicitly authorized the completed Phase 06 integration and Phase 07 branch creation:
+
+- Phase 06 was integrated into `main` through pull request [#9](https://github.com/Izakami0x/izakami-journal/pull/9), using a normal merge commit (not rebase or force-push).
+- Merge commit on `main`: `ce1cc43ed869757d1f3ceef4b582b021d7629a39`.
+- `phase-07` was created directly from the updated `main` at that exact commit.
+- **Sole authorized Phase 07 development branch: `phase-07`.** Do not modify `main`, `phase-06`, or any other branch during Phase 07. Do not merge, rebase, force-push, or rewrite branch history.
+- At Phase 07 completion, stop and ask the owner for explicit instructions before merging or changing branches.
+
+Phase 07 is now active as a workstream, but implementation has not yet begun. Its approved scope is to consume Phase 06 diagnostic classifications, implement statistical inclusion and the Decimal calculation engine, calculate workbook-derived trade metrics and Playbook adherence/performance, implement D-033 runtime behavior, and execute the independent calculation reference vectors. Phase 08 Dashboard rendering remains separate. Follow the workbook, D-020, D-018, D-019, D-025, D-026, D-033, and the literal vectors in `CALCULATION_REFERENCE_VECTORS.md`; never derive expected values from production functions. Keep intermediate financial calculations as exact `Decimal`; do not use binary floats or round intermediate values. GitHub Actions remains paused and must not be triggered. Owner-run local Windows 10 checks and any manual acceptance must be recorded separately from CI.
