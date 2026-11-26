@@ -237,3 +237,33 @@ Record each environment, OS version/build, Python/runtime versions, commit SHA, 
 - At widths up to 760px, use a fixed bottom navigation with all five labels visible. Constrain the main workspace to a scrollable viewport ending above the 68px bar; do not allow content to render behind the bar. Desktop retains the persistent left sidebar.
 - Scope screenshot locators to the active visible tab panel because hidden tab panels remain mounted.
 - Keep screen-reader testing and manual keyboard review separate from screenshot capture.
+
+
+## 19. Catalog accessible-name and description regression gate
+
+- Assert that every Concept editor field and Concept search control has its intended accessible name.
+- Assert that every Playbook editor field and Playbook search control has its intended accessible name.
+- Assert that the Concept selection fieldset is exposed with its legend as the group name.
+- Assert that the Concept Role select references the role explanation using aria-describedby.
+- Preserve the named tablist, tab aria-selected state, roving tab stops, tab-to-panel aria-controls relationships, and native hiding of the inactive tabpanel.
+- Preserve status semantics for loading/success feedback and alert semantics for failures.
+- Keep automated DOM assertions separate from manual assistive-technology validation.
+
+### Manual NVDA pass (Windows 10)
+
+Run with NVDA on the owner's Windows 10 environment. Record NVDA version, browser/version, app commit, and pass/fail/blocked for each item. Do not infer a pass from Playwright or DOM tests.
+
+1. Start at page load; use Tab to reach the skip link, activate it, and confirm the main content is announced/focused.
+2. Navigate the primary workspace controls; confirm each destination is named, the current page is conveyed, and the new page heading is announced after activation.
+3. Enter Playbooks; confirm the page heading, Concept/Playbook tablist, selected tab, and active panel are announced meaningfully.
+4. Move between tabs with Left/Right and Home/End; confirm selected state and active panel changes are conveyed and the hidden panel is not read.
+5. Tab through the Concept editor; confirm Display name, Role, role description, required state, and button names are understandable.
+6. Search and inspect a Concept row; confirm its name, ID, role, archive status, and Move/Edit/Archive or Restore actions are distinguishable.
+7. Create or edit a Concept; confirm loading/success feedback is announced. Trigger a validation/API failure if safely reproducible and record whether the alert is announced and whether the affected field can be identified.
+8. Switch to Playbook Library; inspect all editor labels, the Concept selection group, each checkbox name/checked/disabled state, and action names.
+9. Edit and cancel a Playbook; confirm focus moves to the editor and returns to the originating Edit action.
+10. Archive/restore and reorder items; confirm the result is announced and focus remains usable.
+11. Repeat the key checks in narrow viewport layout; verify bottom navigation names and that the main scroll area remains reachable.
+12. Repeat in dark theme only for focus visibility where it materially differs; theme changes should not alter accessible names or state.
+
+Known gap to evaluate: API validation messages are currently rendered in a global alert and are not associated with individual invalid fields. Record observed behavior; do not mark field-error association as passed until implemented and tested.
