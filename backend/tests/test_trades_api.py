@@ -793,11 +793,26 @@ def test_dashboard_aggregates_include_only_eligible_trades_in_journal_order(clie
             "eligible_trade_count": 3,
         },
         "target_tests": [
-            {"target_r":"1","eligible_count":0,"reached_count":0,"reach_probability":None,"estimated_expectancy_r":None},
-            {"target_r":"1.5","eligible_count":0,"reached_count":0,"reach_probability":None,"estimated_expectancy_r":None},
-            {"target_r":"2","eligible_count":0,"reached_count":0,"reach_probability":None,"estimated_expectancy_r":None},
-            {"target_r":"3","eligible_count":0,"reached_count":0,"reach_probability":None,"estimated_expectancy_r":None},
-            {"target_r":"4","eligible_count":0,"reached_count":0,"reach_probability":None,"estimated_expectancy_r":None},
+            {
+                "target_r": "1", "eligible_count": 0, "reached_count": 0,
+                "reach_probability": None, "estimated_expectancy_r": None,
+            },
+            {
+                "target_r": "1.5", "eligible_count": 0, "reached_count": 0,
+                "reach_probability": None, "estimated_expectancy_r": None,
+            },
+            {
+                "target_r": "2", "eligible_count": 0, "reached_count": 0,
+                "reach_probability": None, "estimated_expectancy_r": None,
+            },
+            {
+                "target_r": "3", "eligible_count": 0, "reached_count": 0,
+                "reach_probability": None, "estimated_expectancy_r": None,
+            },
+            {
+                "target_r": "4", "eligible_count": 0, "reached_count": 0,
+                "reach_probability": None, "estimated_expectancy_r": None,
+            },
         ],
     }
 
