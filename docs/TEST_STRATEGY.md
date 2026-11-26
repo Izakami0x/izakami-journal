@@ -316,3 +316,19 @@ Manual scripts are not automatically part of CI and their existence is not evide
 ### Trade reference archive lifecycle manual script
 
 `scripts/manual/test_trade_reference_archive_lifecycle.ps1` is a mutating API test, but it must not target the owner's live journal. It launches a separate FastAPI process with a fresh temporary `IZAKAMI_JOURNAL_DATA_DIR`, validates the seeded C01/PB01 relationship, archive filtering and historical resolution for Concept and Playbook references, restores both entities, verifies the isolated baseline, stops the child process, and deletes the temporary directory. It requires the project Python dependencies and a `python` command. The script's existence is not execution evidence; record the owner's actual run and output in `TEST_RESULTS.md`.
+
+
+## Trade reference acceptance matrix
+
+Use [Trade Reference Acceptance Matrix](TRADE_REFERENCE_ACCEPTANCE_MATRIX.md) as the scenario-level map for current API coverage and future Trade workflow/calculation tests.
+
+Keep these test boundaries explicit:
+- API-level active filtering and historical resolution are Phase 05 reference tests; CI and owner-run manual evidence must be reported separately.
+- Trade create/update tests must attempt archived and unknown references at the backend boundary, not merely assert that the UI hides them.
+- Trade read tests must load persisted IDs and resolve archived entities with current labels and explicit archive indicators.
+- Trade Concept-presence tests must allow extra tags outside the selected Playbook relationship while applying Playbook membership and current Concept roles only to rule/adherence semantics.
+- Archive/restore tests must prove that identities and relationships remain stable and that archive alone does not remove a Concept from historical Playbook calculations.
+- Do not execute or assert the archived-Concept/new-Trade adherence-denominator case until the owner resolves the open behavior recorded in the matrix.
+- Calculation cases belong to Phase 07 and must use the independent workbook-derived reference vectors; schema/API existence is not calculation evidence.
+
+The matrix's future-phase rows remain Not Implemented/Not Verified until the owning workflow, regression tests, and evidence exist.
