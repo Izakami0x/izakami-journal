@@ -761,3 +761,20 @@ No NVDA test was run. This entry records a planning decision, not a test result 
 | Frontend workflow | PASS | CI run [45755535878](https://github.com/Izakami0x/izakami-journal/actions/runs/45755535878): ESLint, TypeScript, 20 Vitest tests, Vite build, 10 Playwright tests, and rendered screenshot artifact upload passed. All four workflow jobs completed successfully. |
 
 The first run failed because an existing empty-journal test asserted that the Trade table must not exist. The intended invariant is zero Trade rows on a fresh database, not absence of the future schema. The test now verifies that the new tables exist and their Trade/presence/evidence row counts are zero. The corrected backend jobs passed. This is schema verification only; no Trade API/UI or Trade workflow has been implemented.
+
+
+## 2026-11-26 — Owner-run Trade reference API manual smoke checks
+
+**Environment:** Owner's Windows 10 development environment; local FastAPI service at `http://127.0.0.1:8000`.  
+**Implementation branch / baseline:** `sakai-rihito`, commit `33e679451bd6efb462fbb216b215ff23e5eb544b` (the reference API implementation under test).  
+**Execution type:** Interactive owner-run API checks. These results are separate from CI. The PowerShell test script was added afterward and has not yet been executed.
+
+| Scenario | Expected | Observed | Result |
+|---|---|---|---|
+| `GET /api/trade-options` baseline | Active catalog entities; 16 active Concepts and PB01 | C01–C16 returned active in display order; PB01 returned active | PASS |
+| `POST /api/trade-references/resolve` with PB01 and C01/C02 | HTTP 200; PB01 and Concepts resolved in submitted order with current labels/roles and archive flags | PB01, C01, C02 returned in order; roles REQUIRED; all archive flags false | PASS |
+| Resolver with unknown Playbook `INVALID_PB` | HTTP 422 with unknown Playbook detail | Response detail: `Unknown Playbook ID: INVALID_PB.` | PASS |
+
+**Not yet run:** unknown Concept ID, duplicate Concept ID, extra request field, archived historical-reference resolution, and archived-entity exclusion from active options. The manual script below contains the resolver happy path and first four validation cases, but does not yet cover archive lifecycle.
+
+**Repository script:** `scripts/manual/test_trade_reference_api.ps1`. Its execution is **Not Run** until it is run against the local service and its output is reviewed. No CI verification is claimed for the latest reference API implementation because the latest GitHub Actions attempt was blocked before runner assignment by the confirmed billing issue.
