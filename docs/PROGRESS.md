@@ -1615,3 +1615,15 @@ Recorded as approved decision D-033 in `docs/DECISIONS.md` and updated the Trade
 - The Ruff result was supplied as a concise status only; no command transcript, Ruff version, environment details, branch/working-tree state, or exact tested HEAD SHA accompanied it. No missing details are inferred.
 - Evidence is owner-reported local verification, not GitHub Actions CI. GitHub Actions remains paused and was not triggered.
 - Remaining Phase 06 work: Trade editor/list UI and historical archived-reference indicators. Full statistical eligibility and calculation behavior remain Phase 07.
+
+
+## 2026-11-27 — Initial Trade Journal UI authored on phase-06
+
+- Added `frontend/src/TradePage.tsx` and connected it to the Journal workspace in `frontend/src/App.tsx`.
+- The page loads `GET /api/trades`, active-only `GET /api/trade-options`, and `GET /api/settings` for configured mistake tags. It creates records/drafts through `POST /api/trades` and updates existing records through `PATCH /api/trades/{trade_id}`.
+- The editor covers date, local entry time, symbol, direction, Playbook, phase, status, prices, size, fees/slippage, MAE/MFE, configured mistake tags, independent Concept-presence tags, five evidence-link slots, and notes. Incomplete values remain blank/null; the UI does not fabricate required fields.
+- Historical archived Playbook/Concept references are displayed with explicit archived labels and retained by stable ID during unrelated edits. Archived Concepts can be removed from an existing Trade but cannot be newly selected; archived Playbooks can be replaced with active choices but are not offered as new options.
+- The list displays stable sequence, current Playbook/Concept labels, status, and the API's seven-core-field draft indicator. The UI explicitly states that this indicator is not the full workbook statistical-eligibility evaluator.
+- Added `frontend/src/TradePage.test.tsx` and extended `frontend/src/App.test.tsx` for initial load/empty state, incomplete draft payload, archived reference display/retention, validation feedback, and Journal navigation.
+- **Verification status:** frontend tests, lint, typecheck, build, browser behavior, and manual responsive/theme/keyboard review have NOT RUN for this UI slice. No pass is inferred from authored tests. GitHub Actions remains paused and was not triggered.
+- **Known UI refinement:** current first iteration stacks the editor above the list; the approved desktop split-view refinement, richer field-level workbook diagnostics, and calculation summary remain outstanding. Calculation/eligibility behavior is not implemented here.
