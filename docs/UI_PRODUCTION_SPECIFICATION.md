@@ -257,3 +257,11 @@ The Concept and Playbook components implement this with retained trigger referen
 A Chromium Playwright walkthrough exercises the Concept and Playbook management flows with keyboard input only. It covers navigation, tab switching, Concept creation/search/edit/cancel/archive/restore/reorder, Playbook editing, Concept checkbox toggling, and Playbook archive/restore. Edit moves focus into the editor; Cancel returns focus to the originating Edit action. The test restores the baseline Concept order after its reorder checks.
 
 CI run [45745282216](https://github.com/Izakami0x/izakami-journal/actions/runs/45745282216) passed with 9 Playwright tests. This automated test is not a complete manual keyboard audit, screen-reader audit, or responsive rendered visual sign-off.
+
+
+
+## 24. Narrow workspace navigation — 2026-11-26
+
+Desktop retains the compact persistent left navigation. At viewport widths of 760px or narrower, use a fixed bottom navigation bar with all five workspace labels visible: Dashboard, Journal, Reports, Playbooks, and Settings. Hide the desktop brand/sidebar footer elements in this narrow navigation mode. Keep each navigation item a semantic button with its existing accessible name and active-page indication. The bottom bar must not cover the scrollable workspace content; reserve matching bottom space in the application shell.
+
+The narrow-viewport Playwright regression checks fixed navigation placement and visible labels at 390px. The visual screenshot set covers both catalog tabs at 390px and 1440px in light and dark themes. The initial screenshot review identified the numeric-only left rail as visually ambiguous; the labeled bottom navigation is the approved refinement. Final screenshot and CI verification for this refinement is pending in [run 45746989417](https://github.com/Izakami0x/izakami-journal/actions/runs/45746989417). This does not replace screen-reader testing or manual keyboard review.

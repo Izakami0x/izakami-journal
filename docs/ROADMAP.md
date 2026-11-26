@@ -333,6 +333,8 @@ This run verifies the branch head at the stated commit. It does not constitute a
 - [x] Add Vitest and Playwright regressions for the focus transfer and visible heading focus ring.
 - [x] Verify the implementation and documentation on the exact branch-head CI run [45741134145](https://github.com/Izakami0x/izakami-journal/actions/runs/45741134145) — all four jobs passed on commit `5b4104a026637f2c284bc979ae5a1bb0e7148c44`.
 - [x] Add a Chromium keyboard-only catalog walkthrough using Tab, Arrow keys, Enter, Space, and typing for Concept create/search/edit-cancel/archive/restore/reorder and Playbook tab/edit/checkbox/archive/restore flows; verified by 9 Playwright tests in CI run [45745282216](https://github.com/Izakami0x/izakami-journal/actions/runs/45745282216).
-- [ ] Complete manual keyboard review of any paths not covered by automation, screen-reader testing, and responsive visual review across desktop/narrow widths and both themes.
+- [x] Capture and visually inspect eight Chromium screenshots for the Concept and Playbook libraries at 1440px/390px in light/dark themes; identify and replace the numeric-only narrow navigation rail with a visible-label bottom navigation.
+- [x] Add narrow-viewport browser assertions for fixed bottom-navigation placement and visible Dashboard/Settings labels; final screenshot/CI verification for the bottom-navigation commit is pending in [run 45746989417](https://github.com/Izakami0x/izakami-journal/actions/runs/45746989417).
+- [ ] Complete manual keyboard review of paths not covered by automation and screen-reader testing; review final bottom-navigation screenshots after CI completes. The current rendered review is limited to the Concept/Playbook screens at the two captured widths and themes.
 
 Phase 05 remains open; this targeted navigation behavior is not a substitute for manual assistive-technology review.

@@ -223,3 +223,14 @@ Record each environment, OS version/build, Python/runtime versions, commit SHA, 
 - Assert focus enters the editor on Edit and returns to the originating Edit action on Cancel.
 - Reverse test-only reorder operations so the seeded baseline order is restored after the walkthrough.
 - Treat this automated browser test as targeted keyboard workflow evidence only. Keep manual keyboard review, assistive-technology/screen-reader review, and rendered responsive visual review as separate acceptance activities.
+
+
+
+## 18. Rendered catalog review screenshots
+
+- Capture full-page Chromium screenshots for Concept Library and Playbook Library at 1440×1000 and 390×844 in both light and dark themes (eight PNGs total).
+- Assert the baseline Concept count is 16 and run screenshot capture before E2E scenarios that create test-only catalog records.
+- Upload the PNGs as a seven-day CI artifact, including when the browser test job later fails (use an always-run upload step).
+- Inspect actual rendered screenshots; passing screenshot generation is not itself a visual-quality assertion. Review text clipping, horizontal overflow, control density, responsive stacking, theme contrast, and navigation discoverability.
+- At widths up to 760px, the workspace navigation uses a fixed bottom bar with all five labels visible; desktop retains the persistent left sidebar. Browser coverage checks fixed placement and visible labels.
+- Keep screen-reader testing and manual keyboard review separate from screenshot capture.

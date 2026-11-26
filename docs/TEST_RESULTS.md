@@ -687,3 +687,21 @@ This verifies bounded query count for the tested collection size. It is not a la
 The new Playwright walkthrough uses keyboard events only. It covers navigation into the Playbooks workspace; Concept creation, search, edit/cancel, archive/restore, and reversible reordering; Concept/Playbook tab navigation; PB01 editing; Concept checkbox toggling; and Playbook archive/restore. It does not use locator click/fill/focus methods or mouse input.
 
 This is automated Chromium coverage for the listed workflows, not a complete manual keyboard audit, screen-reader audit, or rendered responsive visual review. Phase 05 remains open.
+
+
+
+## 2026-11-26 — Rendered catalog screenshot capture and visual review
+
+**Implementation branch:** sakai-rihito.  
+**Verified screenshot-capture commit:** `6d794a2918e83045807ed0495a6e0a904e1aaaea`.  
+**GitHub Actions:** [45746637988](https://github.com/Izakami0x/izakami-journal/actions/runs/45746637988) — **success**, all four jobs completed successfully.
+
+- Ubuntu backend: Ruff passed; pytest **39 passed**.
+- Arch Linux userspace-container backend: Ruff passed; pytest **39 passed**. This is not native Arch desktop verification.
+- Windows Server backend: Ruff passed; pytest **38 passed, 1 skipped** (the POSIX-only permission test); Windows application-data ACL check passed.
+- Frontend: ESLint, TypeScript, Vitest (**19 passed across 3 files**), Vite production build, Playwright (**10 passed**), and npm audit (**0 vulnerabilities**) passed.
+- Screenshot artifact: eight PNGs, covering Concept and Playbook libraries at 1440×1000 and 390×844 in light and dark themes. Artifact retention: seven days.
+
+Manual inspection found the desktop catalog layout and narrow stacked editor/library layout visually consistent at the captured sizes. The numeric-only narrow left navigation was identified as insufficiently self-describing and has since been replaced with a visible-label bottom navigation.
+
+**Follow-up verification:** the bottom-navigation implementation is on commit `9302dcc70ec0b1ff09a4028d853e3b961836e201`; CI run [45746989417](https://github.com/Izakami0x/izakami-journal/actions/runs/45746989417) was in progress when this entry was written. Do not treat the bottom-navigation code or its screenshots as CI-verified until that run completes.

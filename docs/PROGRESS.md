@@ -1257,3 +1257,17 @@ This removes the N+1 relationship-read pattern. Representative larger-volume lat
 - **Validation:** CI run [45745282216](https://github.com/Izakami0x/izakami-journal/actions/runs/45745282216) passed all four jobs on commit `775fc91c8aab480cd228901fc37d3ebe55d2b789`: Ubuntu pytest 39 passed; Arch userspace-container pytest 39 passed; Windows Server pytest 38 passed/1 skipped; frontend 19 Vitest and 9 Playwright passed, with lint, type-check, production build, and npm audit (0 vulnerabilities) passing.
 
 Manual keyboard review of uncovered paths, screen-reader testing, and rendered responsive visual review remain outstanding. Phase 05 remains open.
+
+
+
+## 2026-11-26 — Rendered catalog review and narrow navigation refinement
+
+- Added an E2E screenshot capture for eight full-page views: Concept Library and Playbook Library at 1440×1000 and 390×844, in light and dark themes.
+- Uploaded screenshots as a seven-day GitHub Actions artifact. The screenshot test asserts the clean 16-Concept baseline and runs before the keyboard workflow creates temporary test data.
+- Manually reviewed the initial screenshots. Desktop two-column layout and narrow editor-before-library stacking rendered cleanly at the captured sizes. The narrow left rail hid all labels and showed only numeric codes.
+- Replaced the numeric-only narrow rail with a fixed bottom navigation showing all five workspace labels. Desktop left navigation remains unchanged.
+- Added browser assertions for fixed bottom-navigation placement and visible labels at 390px.
+- Screenshot capture and initial visual review passed in [CI run 45746637988](https://github.com/Izakami0x/izakami-journal/actions/runs/45746637988): all four jobs passed, 10 Playwright tests passed, and the eight-image artifact was uploaded. This artifact contains the pre-refinement numeric rail.
+- Final bottom-navigation verification and screenshots are pending in [CI run 45746989417](https://github.com/Izakami0x/izakami-journal/actions/runs/45746989417) on commit `9302dcc70ec0b1ff09a4028d853e3b961836e201`.
+
+Screen-reader testing and manual keyboard review of uncovered paths remain open. Phase 05 remains open.
