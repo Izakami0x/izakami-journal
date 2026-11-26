@@ -814,3 +814,15 @@ A first persistence-schema slice has been added as Alembic migration `0003_trade
 - Lookup indexes support date, Playbook, symbol, phase, status, and Concept breakdown queries. Foreign keys use RESTRICT so referenced Trade history cannot be silently orphaned by deleting a Playbook or Concept.
 
 This is schema groundwork only. It does not add Trade creation/read/update APIs, active selection endpoints, Trade UI, validation behavior, or calculations. A fresh database must still start with zero Trade rows. The Phase 05 dependency remains open until new-selection filtering and historical archived-reference resolution are implemented and tested; the complete Trade journal remains Phase 06 work. **Verification:** CI run [45755535878](https://github.com/Izakami0x/izakami-journal/actions/runs/45755535878) passed all four jobs on commit `5ed575bf91859d6bbc0efad9ea1124ffafb6a837`: Ubuntu backend 40 passed; Arch Linux userspace-container backend 40 passed; Windows Server backend 39 passed with 1 POSIX-only skip; frontend ESLint, TypeScript, 20 Vitest tests, Vite build, 10 Playwright tests, and screenshot artifact upload passed. This is CI verification of the migration and current test suite, not native Windows 10 or Arch desktop verification.
+
+
+## 59. Trade selection and historical reference API foundation — 2026-11-26
+
+The catalog-reference API slice adds:
+
+- `GET /api/trade-options`: active Concepts and Playbooks only, for new Trade selection.
+- `POST /api/trade-references/resolve`: resolve a supplied Playbook ID and Concept IDs for historical display, including archived entities. Responses include current names/roles/order and explicit archive flags.
+- Resolution uses immutable IDs. Renaming, reordering, archiving, or restoring a catalog entity does not rewrite its identity or historical reference. Unknown IDs and duplicate Concept IDs are rejected.
+- The resolver accepts archived entities only because it is a historical-reference resolver. Future Trade creation must use the active-only selection policy and reject archived references at the write boundary.
+
+This is reference API groundwork only. There are still no Trade create/read/update endpoints, Trade UI, workbook input validation, calculations, or persisted Trade records. The resolver does not itself prove that a submitted reference belongs to an existing Trade; the Trade read layer must call it with references loaded from the stored Trade and presence rows. Verification evidence must be added to `TEST_RESULTS.md` before treating this slice as complete.
