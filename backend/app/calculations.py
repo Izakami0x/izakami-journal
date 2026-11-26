@@ -773,6 +773,7 @@ def calculate_execution_behavior(
     mistake_tags: list[str] | tuple[str, ...],
     max_trades_day: int,
     max_trades_week: int,
+    adherence_target: str = "0.7",
 ) -> dict[str, object]:
     """Calculate Dashboard rows 36–68 for an already-filtered eligible population.
 
@@ -788,6 +789,9 @@ def calculate_execution_behavior(
         raise ValueError("Maximum trades per day must be a positive integer.")
     if type(max_trades_week) is not int or max_trades_week < 1:
         raise ValueError("Maximum trades per week must be a positive integer.")
+    target = _decimal(adherence_target, "Adherence target")
+    if target < 0 or target > 1:
+        raise ValueError("Adherence target must be between 0 and 1.")
     if not isinstance(mistake_tags, list | tuple) or any(
         not isinstance(tag, str) or not tag for tag in mistake_tags
     ):
@@ -913,6 +917,13 @@ def calculate_execution_behavior(
     week_count = len(weekly)
     return {
         "kpis": {
+            "adherence_target": format(target, "f"),
+            "below_adherence_target": (
+                bool(values) and sum(values, Decimal("0")) / Decimal(len(values)) < target
+                if (values := [
+                    r["adherence"] for r in normalized if r["adherence"] is not None
+                ]) else False
+            ),
             "average_rule_adherence": decimal_text(
                 None if not (values := [
                     r["adherence"] for r in normalized if r["adherence"] is not None
