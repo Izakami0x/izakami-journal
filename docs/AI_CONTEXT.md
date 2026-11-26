@@ -1340,3 +1340,12 @@ Added pure `calculate_execution_behavior` and integrated it into `GET /api/dashb
 - Missing adherence and plan-followed values remain unavailable and are not silently converted into adherence observations. Empty comparison rows return zero count and null metrics.
 
 Regression tests were added for pure calculation boundaries and API response integration. **Status: AUTHORED; NOT RUN / NOT VERIFIED.** Do not claim Ruff or pytest success until owner-run Windows 10 verification is supplied with exact HEAD. GitHub Actions remains paused and was not triggered. Date-range-only comparison populations, per-entity breakdowns, and Dashboard rendering remain outstanding. Continue only on `phase-07`; do not modify other branches, merge, rebase, force-push, or rewrite history.
+
+
+## 100. Phase 07 Dashboard execution and behaviour API — owner verification — 2026-11-27
+
+The owner reports that the full backend pytest suite passed on Windows 10 PowerShell at exact authorized `phase-07` HEAD `4acd65c3ef5de1a3f4e402b4c59e4bd1eb698f7e`: **161 passed, 1 skipped, 0 failed**. The one skip is `backend/tests/test_database_paths.py:72` — POSIX permission semantics only; expected on Windows.
+
+This closes the pytest verification gate for the Dashboard execution/behaviour API extension described in section 99. The passing full suite covers the pure calculation tests and API integration tests along with the existing backend regression suite. The owner previously supplied Ruff output showing one fixable import-order issue in `backend/app/trades.py`; the recommended `ruff --fix` and clean rerun were not included in the subsequent report. Therefore Ruff is **not claimed passed** at this checkpoint. The editable-install `.pth` warning referenced a missing legacy path under `E:\\Downloads\\...`; it did not prevent Ruff from running and is separate from the lint finding.
+
+This is owner-run local Windows 10 pytest evidence, not CI. GitHub Actions remains paused and was not triggered. The date-range-only comparison populations, per-entity breakdowns, and Dashboard rendering remain outstanding. Continue only on `phase-07`; do not modify other branches, merge, rebase, force-push, or rewrite branch history.
