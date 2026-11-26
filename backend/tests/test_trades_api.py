@@ -412,3 +412,45 @@ def test_trade_diagnostics_accept_mae_mfe_interval_boundaries(client):
         assert "mae_inconsistent_with_entry_exit" not in warning_codes
         assert "mfe_inconsistent_with_entry_exit" not in warning_codes
         assert trade["diagnostics"]["exclusions"] == []
+
+@pytest.mark.parametrize(
+    ("field", "diagnostic_code"),
+    [
+        ("trade_date", "missing_required_trade_date"),
+        ("symbol", "missing_required_symbol"),
+        ("direction", "missing_required_direction"),
+        ("playbook_id", "missing_required_playbook_id"),
+        ("entry_price", "missing_required_entry_price"),
+        ("initial_stop", "missing_required_initial_stop"),
+        ("exit_price", "missing_required_exit_price"),
+    ],
+)
+def test_each_missing_core_field_independently_excludes_trade(
+    client, field, diagnostic_code,
+):
+    response = client.post(
+        "/api/trades",
+        json=complete_trade_payload(**{field: None}),
+    )
+
+    assert response.status_code == 201, response.text
+    diagnostics = response.json()["diagnostics"]
+    missing_field_codes = {
+        item["code"]
+        for item in diagnostics["exclusions"]
+        if item["code"].startswith("missing_required_")
+    }
+    assert missing_field_codes == {diagnostic_code}
+    assert diagnostics["has_exclusions"] is True
+
+
+def test_complete_core_fields_do_not_trigger_missing_field_exclusions(client):
+    response = client.post("/api/trades", json=complete_trade_payload())
+
+    assert response.status_code == 201, response.text
+    diagnostics = response.json()["diagnostics"]
+    assert not [
+        item for item in diagnostics["exclusions"]
+        if item["code"].startswith("missing_required_")
+    ]
+
