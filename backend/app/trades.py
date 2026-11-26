@@ -9,6 +9,12 @@ from urllib.parse import urlsplit
 from uuid import uuid4
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
+
+from .calculations import (
+    TradeCalculationInput,
+    calculate_trade_if_eligible,
+    is_statistically_eligible,
+)
 from sqlalchemy import delete, func, select
 from sqlalchemy.orm import Session
 
@@ -434,9 +440,11 @@ def _serialize_trades(db: Session, trades: list[Trade]) -> list[dict]:
 
     settings = db.get(SettingsProfile, "default")
     pnl_mode = settings.pnl_mode if settings is not None else "R_ONLY"
-    instrument_keys = {
-        item.symbol_key for item in db.scalars(select(InstrumentSetting)).all()
+    instrument_multipliers = {
+        item.symbol_key: item.value_per_point
+        for item in db.scalars(select(InstrumentSetting)).all()
     }
+    instrument_keys = set(instrument_multipliers)
     required_rule_counts = {playbook_id: 0 for playbook_id in playbook_ids}
     rule_rows = db.execute(
         select(PlaybookConcept.playbook_id, Concept.role)
@@ -464,6 +472,44 @@ def _serialize_trades(db: Session, trades: list[Trade]) -> list[dict]:
             label for field, label in _REQUIRED_FOR_CORE_COMPLETENESS
             if getattr(trade, field) is None
         ]
+        diagnostics = _trade_diagnostics(
+            trade, playbook, required_rule_counts, pnl_mode, instrument_keys,
+            evidence_by_trade[trade.id],
+        )
+        eligible = is_statistically_eligible(diagnostics)
+        time_of_day_eligible = eligible and not any(
+            item["scope"] == "time_of_day"
+            for item in diagnostics["analysis_omissions"]
+        )
+        calculation = calculate_trade_if_eligible(
+            TradeCalculationInput(
+                direction=trade.direction,
+                entry_price=trade.entry_price,
+                initial_stop=trade.initial_stop,
+                exit_price=trade.exit_price,
+                pnl_mode=pnl_mode,
+                assumed_risk=settings.assumed_risk if settings is not None else "200",
+                size=trade.size,
+                fees=trade.fees,
+                value_per_point=(
+                    instrument_multipliers.get(symbol_key(trade.symbol)[0])
+                    if trade.symbol is not None else None
+                ),
+            ),
+            diagnostics,
+        )
+        calculation_payload = None if calculation is None else {
+            "risk_per_unit": format(calculation.risk_per_unit, "f"),
+            "risk_amount": format(calculation.risk_amount, "f"),
+            "gross_pl": format(calculation.gross_pl, "f"),
+            "net_pl": format(calculation.net_pl, "f"),
+            "r_multiple": format(calculation.r_multiple, "f"),
+            "outcome": calculation.outcome,
+            "value_per_point": (
+                None if calculation.value_per_point is None
+                else format(calculation.value_per_point, "f")
+            ),
+        }
         results.append({
             "id": trade.id,
             "sequence": trade.sequence,
@@ -492,10 +538,12 @@ def _serialize_trades(db: Session, trades: list[Trade]) -> list[dict]:
             "concept_ids": [item["id"] for item in concepts],
             "concepts": concepts,
             "evidence_links": evidence_by_trade[trade.id],
-            "diagnostics": _trade_diagnostics(
-                trade, playbook, required_rule_counts, pnl_mode, instrument_keys,
-                evidence_by_trade[trade.id],
-            ),
+            "diagnostics": diagnostics,
+            "statistical_eligibility": {
+                "all_statistics": eligible,
+                "time_of_day": time_of_day_eligible,
+            },
+            "calculation": calculation_payload,
             "draft": {
                 "is_incomplete": bool(missing_fields),
                 "missing_required_fields": missing_fields,
