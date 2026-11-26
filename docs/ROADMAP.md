@@ -10,7 +10,7 @@
 | 03 | Application foundation | Complete | Reproducible setup, app shell, lint/type checks, test runner, CI/build baseline |
 | 04 | Settings | Complete | All workbook settings and lists configurable, persisted, validated, and tested |
 | 05 | Playbooks and concepts | Complete | Unbounded Concepts and Playbooks; stable IDs, editable roles/fields, archive lifecycle, and active-versus-historical dynamic references verified. Performance outputs are calculated and verified in Phase 07 |
-| 06 | Trade journal and validation | In progress | Trade CRUD/UI plus workbook-derived record diagnostics: all-statistics exclusions, warning-only conditions, and analysis-specific omissions; deterministic API and field-level UI feedback verified. No trading metrics or statistical aggregates are calculated in this phase |
+| 06 | Trade journal and validation | Complete | Trade CRUD/UI plus workbook-derived record diagnostics: all-statistics exclusions, warning-only conditions, and analysis-specific omissions; deterministic API and field-level UI feedback verified. No trading metrics or statistical aggregates are calculated in this phase |
 | 07 | Calculation engine | Not started | Consume Phase 06 diagnostic classifications; R-only and Currency P/L modes plus all derived metrics, statistical inclusion, and adherence pass reference test vectors |
 | 08 | Dashboard and analytics | Not started | All workbook dashboard sections, filters, and intentional filter exceptions match source |
 | 09 | UI integration and refinement | Design direction approved; implementation not started | Approved visual foundation and refinements implemented, responsive, accessible, workbook-correct, and interaction-tested |
@@ -508,7 +508,7 @@ These are owner-reported local results, not CI. Full transcripts, counts, runtim
 - [x] Review the defensive unresolved persisted-Playbook diagnostic branch. Added a direct classifier regression for both unresolved and resolved references without corrupting SQLite or weakening foreign-key enforcement. The existing API regression continues to prove unknown Playbook IDs are rejected at the write boundary.
 - [x] Owner reports backend Ruff, the focused Trade API module, and the full backend suite passed after this regression; one expected Windows skip is `backend/tests/test_database_paths.py:72` (POSIX permission semantics only). This is local owner-reported evidence, not CI.
 
-The seven-field and defensive unresolved/resolved Playbook regression execution gates are reported passed. The broad exclusion-coverage checklist is closed. The final Phase 06 exit audit remains open pending full requirement reconciliation. GitHub Actions remains paused and was not triggered.
+The seven-field and defensive unresolved/resolved Playbook regression execution gates are reported passed. The broad exclusion-coverage checklist is closed. The final Phase 06 exit audit subsequently passed; see `docs/PHASE_06_EXIT_AUDIT.md`. GitHub Actions remains paused and was not triggered.
 
 
 
@@ -518,6 +518,13 @@ The seven-field and defensive unresolved/resolved Playbook regression execution 
 - [x] Owner reports `python -m pytest backend/tests/test_trades_api.py -v` passed, including unresolved and resolved Playbook classifier cases.
 - [x] Owner reports `python -m pytest backend/tests -v` passed with one expected Windows skip: `backend/tests/test_database_paths.py:72` (`POSIX permission semantics only`).
 - [x] Close the Phase 06 diagnostic exclusion-coverage checklist; all supported exclusion conditions have positive/negative coverage, including the defensive unresolved-Playbook classifier branch.
-- [ ] Complete the final Phase 06 exit audit against all phase-local requirements. Do not begin Phase 07 until the audit is complete and the owner explicitly authorizes the next phase.
+- [x] Complete the final Phase 06 exit audit against all phase-local requirements; see `docs/PHASE_06_EXIT_AUDIT.md`. Phase 06 is closed. Phase 07 remains not started and requires explicit owner branch instruction.
 
 These are owner-reported local results, not CI. Exact pass counts, runtime versions, working-tree state, and tested HEAD SHA were not supplied. GitHub Actions remains paused and was not triggered.
+
+
+### Phase 06 closure — 2026-11-27
+
+**PASS — Phase 06 is complete.** The formal requirement-by-requirement audit is recorded in `docs/PHASE_06_EXIT_AUDIT.md`. Trade persistence/CRUD, active-only write validation, historical archived references, all workbook-derived diagnostics, deterministic API behavior, Journal UI diagnostic feedback, owner-reported local automated checks, and owner-confirmed PC desktop/theme acceptance meet the roadmap exit criterion.
+
+Phase 07 remains **Not started**. Statistical inclusion, calculations, adherence/D-033 runtime behavior, and Dashboard-facing metrics remain later-phase work. Do not begin Phase 07 or change branches until the owner provides explicit next-phase branch instruction. GitHub Actions remains paused and was not triggered.
