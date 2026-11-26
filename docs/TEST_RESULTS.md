@@ -1633,3 +1633,24 @@ python -m pytest backend/tests -v
 ```
 
 Supply the exact HEAD and complete output. The expected Windows skip at `backend/tests/test_database_paths.py:72` is POSIX permission semantics only. GitHub Actions remains paused and must not be triggered.
+
+
+## 2026-11-27 — Dashboard execution and behaviour API — full backend pytest verification
+
+**Branch:** `phase-07`  
+**Exact tested HEAD:** `4acd65c3ef5de1a3f4e402b4c59e4bd1eb698f7e`  
+**Environment:** Windows 10, PowerShell  
+**Evidence:** Owner-supplied full backend pytest summary.
+
+Command/result reported:
+
+```text
+python -m pytest backend/tests -v
+161 passed, 1 skipped in 12.16s
+```
+
+**Result:** **161 passed, 1 skipped, 0 failed.** Expected skip: `backend/tests/test_database_paths.py:72` — POSIX permission semantics only; expected on Windows. This verifies the Dashboard execution/behaviour API extension and the existing backend regression suite at the exact HEAD above.
+
+Ruff status: the preceding `python -m ruff check backend` output identified one fixable import-order issue in `backend/app/trades.py`. A clean post-`--fix` Ruff output was not supplied, so Ruff is not marked passed. The stale editable-install `.pth` warning points to a missing legacy path under `E:\\Downloads\\...`; it is separate from the Ruff finding and did not prevent the command from running.
+
+This is local owner-run verification, not GitHub Actions CI. CI remains paused and was not triggered. The Dashboard execution/behaviour pytest gate is closed; lint confirmation remains open.
