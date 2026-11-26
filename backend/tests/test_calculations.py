@@ -953,7 +953,7 @@ def test_execution_behavior_matches_workbook_kpis_and_comparison_populations():
             "trade_date": "2026-11-23", "net_pl": Decimal("20"),
             "r_multiple": Decimal("1"), "adherence": Decimal("1"),
             "plan_followed": True, "veto_count": 0, "evidence_count": 4,
-            "phase": "BACKTEST", "mistake_tag": None,
+            "phase": "BACKTEST", "mistake_tag": "None",
         },
         {
             "trade_date": "2026-11-23", "net_pl": Decimal("-10"),
