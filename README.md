@@ -123,3 +123,8 @@ The owner-run backend Ruff check for the diagnostic slice identified two style i
 ## Phase 06 diagnostic verification update — 2026-11-27
 
 The owner reports that the corrected backend diagnostic checks passed (Trade API regression module and backend Ruff) and that all requested frontend diagnostic checks passed (focused TradePage/App tests, lint, typecheck, full test suite, and production build). These are owner-reported local results, not GitHub Actions CI; exact transcripts, environment versions, and tested HEAD SHA were not supplied. The exact source-workbook MAE/MFE inconsistency comparison remains unverified and unimplemented. Phase 06 remains open pending that source audit and final exit reconciliation.
+
+
+## MAE/MFE source formula verified — 2026-11-27
+
+The owner reattached the source workbook and the exact Trade Log `AN` formulas for MAE/MFE inconsistency are now transcribed in `docs/WORKBOOK_FORMULA_AUDIT.md`. The Phase 06 API warning implementation and boundary regression tests are authored on `phase-06`; owner-run verification for this follow-up is pending. The workbook was inspected read-only and not modified.
