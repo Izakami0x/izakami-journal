@@ -586,8 +586,14 @@ This verifies the keyboard bypass path in Chromium CI. It does not replace manua
 ## 2026-11-26 — Concept checkbox keyboard focus regression
 
 **Implementation branch:** `sakai-rihito`.  
-**Validation status:** GitHub Actions pending for the checkbox focus-visible change.
+**Verified commit:** `f46aadfaa5e7084110f64c8a99143dbeb78e1d37` on `sakai-rihito`.  
+**GitHub Actions:** [45737880070](https://github.com/Izakami0x/izakami-journal/actions/runs/45737880070) — **success**, all four jobs completed successfully.
 
-The added Playwright test opens the Playbook library, focuses the Written rules field, advances with Tab to the first Concept checkbox, and verifies the checkbox is focused with a 2px solid theme focus outline and 3px offset. The Vitest stylesheet regression verifies that the selector uses the shared `--focus-ring` token.
+- Ubuntu backend: Ruff passed; pytest **38 passed**.
+- Arch Linux userspace-container backend: Ruff passed; pytest **38 passed**. This is not native Arch desktop verification.
+- Windows Server backend: Ruff passed; pytest **37 passed, 1 skipped** (the existing POSIX-only permission test); Windows application-data ACL check passed.
+- Frontend: ESLint, TypeScript, Vitest (**17 passed across 3 files**), Vite production build, Playwright (**6 passed**), and npm audit (**0 vulnerabilities**) passed.
 
-Do not treat this as passed until CI completes. It does not replace a full keyboard review, screen-reader testing, native Arch desktop testing, or packaged Windows launcher verification.
+The added Playwright test opens the Playbook library, focuses the Written rules field, advances with Tab to the first Concept checkbox, and verifies that the checkbox receives a 2px solid theme-aware focus outline with a 3px offset. The Vitest stylesheet regression verifies that the selector uses the shared `--focus-ring` token.
+
+This verifies the targeted keyboard-focus path in Chromium CI. It does not replace manual keyboard testing across all controls, screen-reader testing, native Arch desktop verification, or packaged Windows launcher testing. Phase 05 remains open.

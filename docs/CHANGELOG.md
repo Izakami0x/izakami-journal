@@ -5,7 +5,7 @@ All notable user-visible changes will be recorded here. Documentation-only basel
 ## Unreleased
 
 ### Frontend
-- Added an explicit theme-aware keyboard focus indicator to Playbook Concept-selection checkboxes, with a Playwright Tab-navigation regression (CI pending).
+- Added an explicit theme-aware keyboard focus indicator to Playbook Concept-selection checkboxes, with a Playwright Tab-navigation regression (CI passed in run [45737880070](https://github.com/Izakami0x/izakami-journal/actions/runs/45737880070)).
 - Added a keyboard-first skip-to-main-content link before persistent navigation, with a Playwright focus-transfer regression (CI passed in run [45735509282](https://github.com/Izakami0x/izakami-journal/actions/runs/45735509282)).
 - Extended theme contrast coverage to sidebar focus states, corrected the light-theme focus ring for dark navigation surfaces, and raised contrast for sidebar utility and foundation-footer text (CI passed in run [45734611951](https://github.com/Izakami0x/izakami-journal/actions/runs/45734611951)).
 - Corrected Vitest and Playwright assertions to scope Concept queries to the active tabpanel; final GitHub Actions run 45613119020 passed all four jobs (17 Vitest, 4 Playwright, 0 npm audit vulnerabilities).
