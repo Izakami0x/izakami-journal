@@ -745,6 +745,6 @@ This is source-level and automated test evidence only. NVDA was not run. API val
 
 ## 2026-11-26 — Owner-approved NVDA gate removal (documentation decision)
 
-The owner approved removing manual NVDA/screen-reader testing as a Phase 05 exit requirement. NVDA testing is optional and non-gating for this personal-use project. Practical semantic labeling, keyboard operation, visible focus, clear status/error feedback, and automated accessible-name/relationship regressions remain in scope.
+The owner approved decision D-032: remove manual NVDA/screen-reader testing as a Phase 05 exit requirement. NVDA testing is optional and non-gating for this personal-use project. Practical semantic labeling, keyboard operation, visible focus, clear status/error feedback, and automated accessible-name/relationship regressions remain in scope.
 
 No NVDA test was run. This entry records a planning decision, not a test result or application-code change. The latest catalog implementation evidence remains CI run [45749650052](https://github.com/Izakami0x/izakami-journal/actions/runs/45749650052), which passed all four jobs. Phase 05 remains open.
