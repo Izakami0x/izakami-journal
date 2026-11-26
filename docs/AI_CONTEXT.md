@@ -917,3 +917,15 @@ The Phase 05-owned Concepts/Playbooks catalog and reference foundation are evide
 This closure does **not** close broad D-025 end-to-end behavior. Phase 06 owns Trade CRUD/UI, active-only write-boundary validation, persisted historical reads, and archived indicators. Phase 07 owns the production Decimal calculation engine, reference-vector execution, dynamic Concept contribution/Playbook performance, and D-033 runtime behavior. Phase 08 owns Dashboard/analytics rendering. Backup, import/export, and configuration Merge remain in the dedicated recovery/portability workstream.
 
 GitHub Actions remains paused by owner direction. The audit did not trigger CI or run tests; it reconciled previously recorded local/manual and historical CI evidence. Do not describe the closure as a full-suite run or as end-to-end D-025 completion. Phase 06 is eligible to begin under the roadmap gate policy.
+
+## 67. Owner-authorized one-time integration into main — 2026-11-26
+
+The owner explicitly authorized integrating `sakai-rihito` into `main` after the earlier standing branch-safety rule prohibited all merges and modifications to `main`. This current owner instruction supersedes those earlier prohibitions **only for this specific integration**.
+
+- Scope: integrate the complete current `sakai-rihito` history into `main` once.
+- The live GitHub comparison before this authorization was applied showed `sakai-rihito` 534 commits ahead of `main` and 0 commits behind, with `main` as the merge base. Use a fast-forward-only update; do not create a merge commit, rebase, force-push, or rewrite history.
+- GitHub Actions CI remains paused by owner direction. Do not trigger CI as part of this integration.
+- Before moving `main`, re-check the source and destination refs and require the expected source SHA and destination SHA to match the reviewed values. Abort if either ref moved or the comparison is no longer a clean fast-forward.
+- Verify the resulting `main` ref points to the exact integrated source commit and re-compare the branches after the update.
+- This is not permission to continue development on `main`, change other branches, or repeat this integration in the future. Continue normal project work only on `sakai-rihito`; obtain explicit owner authorization for any later exception.
+- Record the actual source SHA, destination SHA, resulting SHA, method, and verification outcome in `docs/PROGRESS.md`. Do not claim tests or CI passed unless they were actually run.
