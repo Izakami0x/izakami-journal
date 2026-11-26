@@ -1529,3 +1529,16 @@ python -m pytest backend/tests -v
 ```
 
 Report exact HEAD and command output. The expected POSIX-only skip at `backend/tests/test_database_paths.py:72` may appear on Windows; record only what the actual run reports.
+
+
+## Phase 07 persisted Trade aggregate API — owner verification — 2026-11-27
+
+The owner reports that the Windows 10 PowerShell verification passed at exact `phase-07` HEAD `39b5ec5fce2e9f28051b8544dd9cdbd32da6feb0`:
+
+- `python -m ruff check backend` — PASS.
+- `python -m pytest backend/tests/test_trades_api.py -v` — PASS.
+- `python -m pytest backend/tests -v` — PASS, with one expected skip.
+
+Expected skip: `backend/tests/test_database_paths.py:72` — POSIX permission semantics only. This is platform-specific and expected on Windows; it is not a failure. The run verifies the persisted `GET /api/dashboard/aggregates` service/route and its API regressions, including combined filters, statistical eligibility, persisted sequence order, and aggregate outputs. Exact pass counts and Python/Ruff/pytest versions were not supplied. This is owner-reported local verification, not GitHub Actions CI; CI remains paused and was not triggered.
+
+The core persisted aggregate API verification gate is now closed. Phase 07 remains in progress: remaining workbook Dashboard metric families, date-range-only comparison populations, per-entity breakdowns, and related acceptance work remain outstanding; Dashboard rendering remains Phase 08. Continue only on `phase-07`; do not modify other branches, merge, rebase, force-push, or rewrite branch history.
