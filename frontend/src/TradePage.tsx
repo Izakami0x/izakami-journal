@@ -208,7 +208,7 @@ export default function TradePage() {
                   <option value={draft.playbook_id}>{trades.find((item) => item.id === editingId)?.playbook?.name ?? draft.playbook_id} — archived historical reference</option>
                 )}
               </select>
-              {draft.playbook_id && trades.find((item) => item.id === editingId)?.playbook?.is_archived && <small className="trade-archived-note">ARCHIVED — retained from this historical Trade; choose an active Playbook to replace it.</small>}
+              {draft.playbook_id && trades.find((item) => item.id === editingId)?.playbook?.is_archived && draft.playbook_id === trades.find((item) => item.id === editingId)?.playbook_id && <small className="trade-archived-note">ARCHIVED — retained from this historical Trade; choose an active Playbook to replace it.</small>}
               </label>
               <label className="trade-field"><span>Phase</span><select value={draft.phase} onChange={(e) => update("phase", e.target.value)}><option value="">Not set</option><option value="BACKTEST">Backtest</option><option value="FORWARD_TEST">Forward test</option></select></label>
               <label className="trade-field"><span>Status</span><select value={draft.status} onChange={(e) => update("status", e.target.value)}><option value="TAKEN">Taken</option><option value="MISSED">Missed</option></select></label>
@@ -269,12 +269,13 @@ export default function TradePage() {
           <div className="trade-empty"><strong>No trades recorded yet.</strong><p>Create a Trade entry to begin. Incomplete entries are saved as drafts and are not automatically counted in statistics.</p></div>
         ) : filteredTrades.length === 0 ? <p className="trade-state">No trades match this search.</p> : (
           <div className="trade-table-wrap"><table className="trade-table">
-            <thead><tr><th>SEQ</th><th>DATE</th><th>SYMBOL / DIRECTION</th><th>PLAYBOOK</th><th>STATUS</th><th>RECORD</th><th><span className="sr-only">Actions</span></th></tr></thead>
+            <thead><tr><th>SEQ</th><th>DATE</th><th>SYMBOL / DIRECTION</th><th>PLAYBOOK</th><th>CONCEPTS PRESENT</th><th>STATUS</th><th>RECORD</th><th><span className="sr-only">Actions</span></th></tr></thead>
             <tbody>{filteredTrades.map((trade) => <tr key={trade.id}>
               <td className="trade-sequence">#{trade.sequence}</td>
               <td>{trade.trade_date ?? "—"}</td>
               <td><strong>{trade.symbol ?? "Unspecified"}</strong><small>{trade.direction ?? "Direction not set"}</small></td>
               <td><strong>{trade.playbook?.name ?? "No Playbook"}</strong><small>{trade.playbook?.id ?? ""}</small>{trade.playbook?.is_archived && <span className="trade-archived-label">ARCHIVED</span>}</td>
+              <td><div className="trade-concept-chips">{trade.concepts.map((concept) => <span className={concept.is_archived ? "trade-concept-chip archived" : "trade-concept-chip"} key={concept.id}>{concept.name}{concept.is_archived ? " · ARCHIVED" : ""}</span>)}</div></td>
               <td>{trade.status === "MISSED" ? "Missed" : "Taken"}</td>
               <td>{trade.draft.is_incomplete ? <span className="trade-draft-label">DRAFT · INCOMPLETE</span> : <span className="trade-complete-label">CORE FIELDS PRESENT</span>}</td>
               <td><button className="trade-row-action" type="button" onClick={() => editTrade(trade)} aria-label={`Edit Trade #${trade.sequence}`}>EDIT</button></td>
