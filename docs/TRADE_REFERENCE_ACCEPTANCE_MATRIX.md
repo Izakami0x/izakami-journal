@@ -124,12 +124,12 @@ The owner confirmed the Trade Journal works in light theme. Combined with the pr
 
 The owner approved the Phase 06/07 split. Phase 06 owns persistence-compatible workbook diagnostics (exclusions, warnings, and analysis-specific omissions) and field-level UI feedback. Phase 07 owns statistical inclusion, calculations, and adherence. The seven-field draft indicator is not the statistical evaluator.
 
-Diagnostic scenarios and exact classifications are specified in `VALIDATION_RULES.md`. The original workbook's `Trade Log!AN6` MAE/MFE comparison formulas have now been verified, transcribed in `WORKBOOK_FORMULA_AUDIT.md`, and implemented as independent warning diagnostics. Owner reports the initial diagnostic API/UI regression gates passed. The additional backend tests for MAE/MFE direction and strict boundaries are authored; their owner-run verification remains pending.
+Diagnostic scenarios and exact classifications are specified in `VALIDATION_RULES.md`. The original workbook's `Trade Log!AN6` MAE/MFE comparison formulas have now been verified, transcribed in `WORKBOOK_FORMULA_AUDIT.md`, and implemented as independent warning diagnostics. Owner reports the initial diagnostic API/UI regression gates passed. The additional backend tests for MAE/MFE direction and strict boundaries were subsequently reported passed; see Section 10.
 
 
 ### Diagnostic verification follow-up — 2026-11-27
 
-The owner reports the corrected backend diagnostic API tests and Ruff passed, and all requested frontend diagnostic checks passed (focused TradePage/App tests, lint, typecheck, full suite, and build). These are local owner-reported results, not CI; exact transcripts, counts, runtime versions, and tested HEAD SHA were not supplied. The initial API/UI diagnostic gate is reported passed. The MAE/MFE formula is now source-verified and implemented; its additional backend tests and Ruff rerun remain pending.
+The owner reports the corrected backend diagnostic API tests and Ruff passed, and all requested frontend diagnostic checks passed (focused TradePage/App tests, lint, typecheck, full suite, and build). These are local owner-reported results, not CI; exact transcripts, counts, runtime versions, and tested HEAD SHA were not supplied. The initial API/UI diagnostic gate is reported passed. The MAE/MFE formula is now source-verified and implemented; its additional backend tests and Ruff rerun were subsequently reported passed, as recorded in Section 10.
 
 
 ### MAE/MFE source formula verification — 2026-11-27
@@ -148,3 +148,8 @@ The owner reports that all requested backend checks passed after the source-veri
 These are owner-reported local results, not CI. Full transcripts, test counts, runtime versions, branch/working-tree state, and tested HEAD SHA were not supplied. This supersedes the earlier notes in Sections 9 and its follow-ups that described MAE/MFE verification as pending. The Phase 06 backend diagnostic verification gate is reported passed. The frontend source was not changed by this MAE/MFE follow-up; earlier frontend local verification and owner-confirmed desktop/theme acceptance remain the applicable evidence.
 
 This does not itself close Phase 06. A final exit audit must still reconcile every Phase 06 requirement and evidence item. Statistical inclusion, production calculations, adherence, and Dashboard analytics remain later-phase work. GitHub Actions remains paused and was not triggered.
+
+
+## 11. Seven required-core-field regression verification — 2026-11-27
+
+The owner reports that backend Ruff, the focused Trade API regression module, and the full backend suite passed after the seven missing-core-field cases and complete-field control were added. The full suite had one expected Windows skip at `backend/tests/test_database_paths.py:72` because the test exercises POSIX-only permission semantics. Exact test counts, runtime versions, working-tree state, and tested HEAD SHA were not supplied. This is local owner-reported evidence, not CI. The defensive unresolved-Playbook diagnostic branch remains under review; normal API writes reject unknown IDs, and the database's restrictive foreign key prevents orphaned non-null references through supported operations. Phase 06 remains open pending the final exclusion-coverage decision and exit audit.
