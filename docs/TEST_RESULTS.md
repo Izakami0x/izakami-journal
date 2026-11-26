@@ -629,3 +629,11 @@ This verifies the targeted narrow-layout focus-order path in Chromium CI. It doe
 The Vitest regression selects Edit for a Concept and a Playbook and checks that focus moves to the corresponding name field. The Playwright test verifies the same browser behavior for the baseline Concept and PB01 Playbook. This guards against leaving keyboard focus on the library action while the editor content changes elsewhere on the page.
 
 This verifies the targeted focus-transfer behavior in Chromium CI. It does not replace manual keyboard testing across all controls, focus restoration after save/cancel, screen-reader testing, native Arch desktop verification, or packaged Windows launcher testing. Phase 05 remains open.
+
+## 2026-11-26 — Primary workspace navigation focus transfer
+
+- Added an application-shell effect that focuses the destination H1 only when the active workspace changes.
+- Added a Vitest assertion for destination-heading focus and a Playwright regression for primary navigation focus transfer.
+- **Validation status:** pending. Record the exact CI run, tested branch-head commit, and actual test counts after the workflow completes. Do not claim success before verification.
+
+This is targeted keyboard focus coverage, not a screen-reader audit or full accessibility sign-off.
