@@ -1567,3 +1567,14 @@ Recorded as approved decision D-033 in `docs/DECISIONS.md` and updated the Trade
 - Updated SQLAlchemy Trade model annotations/nullability and added a schema regression for inserting a fully incomplete draft and rejecting a non-empty invalid direction.
 - Updated database schema, API contract, Trade acceptance matrix, roadmap, README, and AI Context.
 - Changes are on phase-06 only. No tests or migrations have been executed in this environment; local Windows 10 verification is pending. GitHub Actions remains paused and was not triggered. Trade CRUD APIs, eligibility evaluation, and UI remain unimplemented.
+
+
+## 2026-11-26 — Owner-run Trade draft schema verification and follow-up regression
+
+- Owner ran `python -m pytest backend/tests/test_trade_schema.py -v` on the native Windows 10 environment (Python 3.15.2, pytest 8.3.5): **1 passed** in 1.37 seconds.
+- Owner ran `python -m ruff check backend`: **All checks passed**. Ruff version was not supplied.
+- Both commands emitted a non-fatal editable-install `.pth` warning for a stale external `izakami_trade_manager` source path. The warning did not affect either result; no external installation or path was changed.
+- The supplied output omitted the branch name and exact tested HEAD SHA. Record this as owner-reported local evidence without attributing it to an inferred commit. It is not CI; no workflow was triggered.
+- The passing schema test covers fresh upgrade to migration head, draft NULL persistence, existing valid Trade insertion, enum rejection, Concept-presence retention, and FK RESTRICT behavior.
+- Added a follow-up regression to `backend/tests/test_trade_schema.py` that upgrades a populated `0003_trade_records` database through `0004_trade_drafts` and asserts existing Trade values survive the SQLite table rebuild. This new regression was added after the owner's reported run and remains **NOT RUN**.
+- Migration 0004 is therefore locally exercised by the owner's targeted test, but pre-existing-row preservation across the 0003→0004 rebuild still requires the new regression to run. Full backend suite, frontend, Trade API/UI, and downgrade behavior remain unverified. GitHub Actions remains paused.
