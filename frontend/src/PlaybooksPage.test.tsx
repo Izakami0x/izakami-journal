@@ -435,13 +435,16 @@ describe("PlaybooksPage", () => {
 
 
   it("offers Concepts beyond the workbook baseline in the Playbook selector", async () => {
-    const manyConcepts = Array.from({ length: 166 }, (_, index) => ({
-      id: `custom-${index + 1}`,
-      name: `Custom concept ${index + 1}`,
-      role: "TAG" as const,
-      display_order: index + 1,
-      is_archived: false,
-    }));
+    const manyConcepts = [
+      ...initialConcepts,
+      ...Array.from({ length: 150 }, (_, index) => ({
+        id: `custom-${index + 1}`,
+        name: `Custom concept ${index + 1}`,
+        role: "TAG" as const,
+        display_order: 17 + index,
+        is_archived: false,
+      })),
+    ];
     fetchMock.mockImplementation(async (input, init) => {
       const url = String(input);
       if (url === "/api/playbooks" && init?.method === "POST") {
@@ -466,7 +469,7 @@ describe("PlaybooksPage", () => {
     fireEvent.change(screen.getByLabelText("Playbook name"), {
       target: { value: "Large catalog setup" },
     });
-    fireEvent.click(await screen.findByRole("checkbox", { name: /Custom concept 166/ }));
+    fireEvent.click(await screen.findByRole("checkbox", { name: /Custom concept 150/ }));
     fireEvent.click(screen.getByRole("button", { name: "CREATE PLAYBOOK" }));
 
     await waitFor(() => {
@@ -474,7 +477,7 @@ describe("PlaybooksPage", () => {
         ([url, init]) => String(url) === "/api/playbooks" && init?.method === "POST",
       );
       expect(createCall).toBeTruthy();
-      expect(JSON.parse(String(createCall?.[1]?.body)).selected_concept_ids).toEqual(["custom-166"]);
+      expect(JSON.parse(String(createCall?.[1]?.body)).selected_concept_ids).toEqual(["custom-150"]);
     });
   });
 
