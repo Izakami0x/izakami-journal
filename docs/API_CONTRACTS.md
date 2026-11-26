@@ -234,4 +234,4 @@ Each item contains a stable `code`, affected `field` (nullable), user-facing `me
 
 Diagnostics are informational and must not prevent saving or editing incomplete drafts. The Phase 06 API does not calculate metrics or decide aggregate populations. Phase 07 consumes these classifications and owns statistical inclusion and calculations.
 
-**MAE/MFE exception:** the formula audit records that inconsistency is warning-only but does not contain the exact workbook comparison formula. Do not emit an MAE/MFE diagnostic until the exact source formula is verified. This unresolved item must remain visible in project progress and test planning.
+**MAE/MFE diagnostics:** the API emits independent warning diagnostics when the source-workbook comparisons are met: Long MAE > MIN(Entry, Exit); Short MAE < MAX(Entry, Exit); Long MFE < MAX(Entry, Exit); Short MFE > MIN(Entry, Exit). Comparisons are strict, so equality at the boundary is accepted. Each check requires its excursion value, Entry, Exit, and valid direction. These warnings do not create exclusions. See `WORKBOOK_FORMULA_AUDIT.md`.
