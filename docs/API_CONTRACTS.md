@@ -402,3 +402,8 @@ The owner reports the full backend pytest suite passed on Windows 10 PowerShell 
 - `mistake_tag_performance`: performance summaries keyed by every configured Settings mistake tag, including reserved `None` for clean Trades; configured tags with no matching Trades return zero count and null metrics.
 
 All sections use the existing combined Dashboard filter population and Phase 06 all-statistics eligibility. Trade sequence is retained for streaks; days use calendar dates and weeks use Monday start. Current Settings values supply mistake-tag names and daily/weekly trade limits. Implementation and regression tests are authored; owner-run verification is pending. This does not implement the date-range-only comparison populations, per-entity breakdowns, or Dashboard UI.
+
+
+## Phase 07 execution and behaviour API — owner verification — 2026-11-27
+
+The `metrics.execution_behavior` extension to `GET /api/dashboard/aggregates` is owner-verified by the full Windows 10 backend pytest suite at exact `phase-07` HEAD `4acd65c3ef5de1a3f4e402b4c59e4bd1eb698f7e`: **161 passed, 1 skipped, 0 failed**. The expected skip is `backend/tests/test_database_paths.py:72` — POSIX permission semantics only. This verifies the pure execution/behaviour calculations and their API integration regressions. Ruff is not marked passed because the supplied post-fix output did not include a clean Ruff result. This is local owner-run evidence, not CI; GitHub Actions remains paused. Date-range-only comparison populations, per-entity breakdowns, and Dashboard rendering remain outside this API slice.
