@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import TradePage from "./TradePage";
 
+const settings = { mistake_tags: ["None", "FOMO/chased", "Revenge trade"] };
 const activeOptions = {
   concepts: [{ id: "C01", name: "Liquidity sweep", role: "REQUIRED", is_archived: false }],
   playbooks: [{ id: "PB01", name: "Reversal setup", is_archived: false }],
@@ -29,6 +30,7 @@ describe("TradePage", () => {
       const method = init?.method ?? "GET";
       if (url === "/api/trades" && method === "GET") return jsonResponse([]);
       if (url === "/api/trade-options" && method === "GET") return jsonResponse(activeOptions);
+      if (url === "/api/settings" && method === "GET") return jsonResponse(settings);
       if (url === "/api/trades" && method === "POST") {
         return jsonResponse({ ...archivedTrade, ...JSON.parse(String(init?.body)), id: "new-trade", sequence: 1 }, 201);
       }
@@ -71,6 +73,7 @@ describe("TradePage", () => {
       const method = init?.method ?? "GET";
       if (url === "/api/trades" && method === "GET") return jsonResponse([archivedTrade]);
       if (url === "/api/trade-options") return jsonResponse(activeOptions);
+      if (url === "/api/settings") return jsonResponse(settings);
       if (url === "/api/trades/trade-1" && method === "PATCH") {
         return jsonResponse(archivedTrade);
       }
