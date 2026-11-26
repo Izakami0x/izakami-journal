@@ -1421,3 +1421,14 @@ Recorded as approved decision D-033 in `docs/DECISIONS.md` and updated the Trade
 - The script performs warmups and repeated measurements, has no invented latency pass/fail threshold, and deletes its temporary databases on exit. It does not open or mutate the configured/live journal database.
 - Added the benchmark protocol and limitations to `TEST_STRATEGY.md` and `AI_CONTEXT.md`, plus owner run instructions in README and a pending execution item in the roadmap.
 - **Execution status: NOT RUN.** This environment did not execute the repository checkout or benchmark. No timing, query-count, or performance result is claimed. Owner should run it from the repository root on the primary Windows 10 machine and share the complete output for evidence review.
+
+
+## 2026-11-26 — Owner-run catalog read benchmark (Windows 10)
+
+- Owner ran `scripts/benchmarks/benchmark_catalog_reads.py` from the local checkout and supplied the complete output.
+- Tested branch/commit: `sakai-rihito`, `f444623bef94fd965f671f09999d67be4c94ce7b`; Windows 10 build 19045, Python 3.15.2, SQLAlchemy 2.1.9; 3 warmups and 15 measured repetitions.
+- All four isolated temporary-SQLite datasets completed. Concept reads used exactly 1 SELECT/run; non-empty Playbook reads used exactly 2 SELECTs/run at every tested size.
+- Largest dataset (500 Concepts / 250 Playbooks): Concept median/p95 4.927/34.715 ms; Playbook median/p95 84.180/114.197 ms. The 16/1, 16/151, and 250/100 measurements are recorded in `TEST_RESULTS.md`.
+- Query counts remain bounded; the largest Playbook latency is a diagnostic baseline, not a failure. No threshold is approved and no optimization is justified from this run alone.
+- Python also emitted a stale editable-install `.pth` warning for an unrelated `izakami_trade_manager` path. The benchmark nevertheless completed; the unrelated environment warning was not modified.
+- No application code changed and CI was not run. Preserve this Windows 10 measurement as a baseline; investigate only if realistic usage demonstrates a problem.
