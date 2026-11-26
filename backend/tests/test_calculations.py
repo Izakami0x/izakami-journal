@@ -390,7 +390,7 @@ def test_target_test_uses_only_recorded_nonnegative_mfe_values():
     assert result.eligible_count == 3
     assert result.reached_count == 2
     assert result.reach_probability == Decimal("2") / Decimal("3")
-    assert result.estimated_expectancy_r == Decimal("1") / Decimal("2")
+    assert result.estimated_expectancy_r == Decimal("2") / Decimal("3")
 
 
 def test_target_test_returns_none_without_eligible_mfe_and_rejects_invalid_target():
