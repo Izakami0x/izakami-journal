@@ -1531,3 +1531,11 @@ Recorded as approved decision D-033 in `docs/DECISIONS.md` and updated the Trade
 - Updated README, roadmap, AI context, test results, unbounded catalog audit, and Trade Reference Acceptance Matrix. This is a documentation/phase-governance change only; no application code or tests changed or ran during the audit.
 - Verification limitations remain explicit: the owner-run 151-Playbook regression output omitted exact tested HEAD and runtime/platform versions; the owner manual keyboard and archive lifecycle summaries omitted exact tested SHA/full transcript; the frontend full-suite result and later targeted Playbook regression were separate runs.
 - GitHub Actions remains paused by owner direction and was not triggered. Phase 06 is now eligible to start under the roadmap gate policy.
+
+## 2026-11-26 — Owner authorization for one-time fast-forward integration
+
+- The owner explicitly authorized integrating `sakai-rihito` into `main`, superseding the previous no-merge/no-main-modification rule for this specific operation only.
+- Before updating the rules, the live GitHub comparison reported `sakai-rihito` 534 commits ahead of `main` and 0 behind; the merge base was the current `main` tip. This is a fast-forward-only integration candidate.
+- Updated the README branch rule and added AI Context Section 67 to document the one-time exception, require expected-ref checks, prohibit CI triggering, and retain `sakai-rihito` as the sole development branch afterward.
+- This entry records authorization and pre-integration state only. The integration itself is not yet recorded as complete; append its exact source/destination/result SHAs and post-update verification after it occurs.
+- GitHub Actions remains paused. No tests were run and no CI was triggered for these documentation-only policy updates.
