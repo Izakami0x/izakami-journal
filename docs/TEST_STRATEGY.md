@@ -213,3 +213,13 @@ Treat operating-system support as three separate verification targets:
 - **Windows 10 compatibility:** verify the same core workflows where practical and record exact Windows 10 edition/build and any limitations. User-facing documentation must state that Windows 10 reached end of support on 2025-10-14 and compatibility is not a security endorsement.
 
 Record each environment, OS version/build, Python/runtime versions, commit SHA, commands/scenarios, actual outcomes, and limitations independently in `TEST_RESULTS.md`. A pass on one OS does not imply a pass on another. Until each environment is actually tested, its status is Not Run/Not Verified. Per D-030, the selected archive formats are `.tar.gz` for Arch Linux and `.zip` for Windows 11/10. Archive extraction, bundled-runtime independence, launcher lifecycle, loopback-only binding, data-directory isolation, migration safety, and manual update behavior remain untested until implementation. Follow the platform matrix in `RELEASE_PACKAGING_PLAN.md`; record each OS independently in `TEST_RESULTS.md`.
+
+
+
+## 17. Keyboard-only catalog browser acceptance
+
+- Exercise Concept and Playbook workflows in Chromium using keyboard events only; do not use mouse clicks or programmatic locator focus/fill in the keyboard-only test.
+- Cover navigation to the catalog, tab switching, Concept creation, search, edit/cancel focus restoration, archive/restore, reorder, Playbook edit, Concept checkbox toggle, and Playbook archive/restore.
+- Assert focus enters the editor on Edit and returns to the originating Edit action on Cancel.
+- Reverse test-only reorder operations so the seeded baseline order is restored after the walkthrough.
+- Treat this automated browser test as targeted keyboard workflow evidence only. Keep manual keyboard review, assistive-technology/screen-reader review, and rendered responsive visual review as separate acceptance activities.

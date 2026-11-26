@@ -246,15 +246,15 @@ test("Concept and Playbook catalog workflows are operable using the keyboard alo
   const playbookName = page.getByRole("textbox", { name: "Playbook name" });
   await expect(playbookName).toBeFocused();
 
-  const archivedReference = page.getByRole("checkbox", { name: /CHoCH on m15/ });
-  await tabTo(page, archivedReference);
+  const conceptCheckbox = page.getByRole("checkbox", { name: /CHoCH on m15/ });
+  await tabTo(page, conceptCheckbox);
   await page.keyboard.press("Space");
-  await expect(archivedReference).toBeChecked();
+  await expect(conceptCheckbox).toBeChecked();
   const cancelPlaybook = page.getByRole("button", { name: "CANCEL" });
   await tabTo(page, cancelPlaybook);
   await page.keyboard.press("Enter");
   await expect(editPlaybook).toBeFocused();
-  await expect(archivedReference).not.toBeChecked();
+  await expect(conceptCheckbox).not.toBeChecked();
 
   const archivePlaybook = page.getByRole("button", { name: "Archive Playbook 1 - Reversal Setup" });
   await tabTo(page, archivePlaybook);

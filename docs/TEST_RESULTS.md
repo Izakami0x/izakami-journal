@@ -672,3 +672,18 @@ This verifies the targeted cancel/focus restoration path. It does not constitute
 The new backend regression creates 151 Playbooks, attaches a SQLAlchemy statement listener, calls GET /api/playbooks, and asserts that exactly two SELECT statements execute. The implementation batches selected Playbook–Concept relationship reads instead of issuing one query per Playbook. Existing API response fields and ordering are retained.
 
 This verifies bounded query count for the tested collection size. It is not a latency benchmark or frontend rendering performance profile. Phase 05 remains open.
+
+## 2026-11-26 — Keyboard-only Concept and Playbook catalog workflows
+
+**Implementation branch:** sakai-rihito.  
+**Verified commit:** `775fc91c8aab480cd228901fc37d3ebe55d2b789`.  
+**GitHub Actions:** [45745282216](https://github.com/Izakami0x/izakami-journal/actions/runs/45745282216) — **success**, all four jobs completed successfully.
+
+- Ubuntu backend: Ruff passed; pytest **39 passed**.
+- Arch Linux userspace-container backend: Ruff passed; pytest **39 passed**. This is not native Arch desktop verification.
+- Windows Server backend: Ruff passed; pytest **38 passed, 1 skipped** (the POSIX-only permission test); Windows application-data ACL check passed.
+- Frontend: ESLint, TypeScript, Vitest (**19 passed across 3 files**), Vite production build, Playwright (**9 passed**), and npm audit (**0 vulnerabilities**) passed.
+
+The new Playwright walkthrough uses keyboard events only. It covers navigation into the Playbooks workspace; Concept creation, search, edit/cancel, archive/restore, and reversible reordering; Concept/Playbook tab navigation; PB01 editing; Concept checkbox toggling; and Playbook archive/restore. It does not use locator click/fill/focus methods or mouse input.
+
+This is automated Chromium coverage for the listed workflows, not a complete manual keyboard audit, screen-reader audit, or rendered responsive visual review. Phase 05 remains open.

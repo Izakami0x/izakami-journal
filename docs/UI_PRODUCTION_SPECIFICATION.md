@@ -249,3 +249,11 @@ This is targeted interaction guidance, not a full screen-reader sign-off.
 When the user enters a Concept or Playbook editor through an Edit action and then cancels, restore focus to the originating Edit action. If that action is no longer available in the document, move focus to the relevant library search field. Do not leave focus on the Cancel control after it is removed. Successful save behavior remains separate from cancellation behavior.
 
 The Concept and Playbook components implement this with retained trigger references and state-transition effects. A Vitest regression covers both cancellation paths. CI run [45743705271](https://github.com/Izakami0x/izakami-journal/actions/runs/45743705271) passed. This targeted test does not replace manual keyboard review or screen-reader testing.
+
+
+
+## 23. Keyboard-only catalog workflow acceptance — 2026-11-26
+
+A Chromium Playwright walkthrough exercises the Concept and Playbook management flows with keyboard input only. It covers navigation, tab switching, Concept creation/search/edit/cancel/archive/restore/reorder, Playbook editing, Concept checkbox toggling, and Playbook archive/restore. Edit moves focus into the editor; Cancel returns focus to the originating Edit action. The test restores the baseline Concept order after its reorder checks.
+
+CI run [45745282216](https://github.com/Izakami0x/izakami-journal/actions/runs/45745282216) passed with 9 Playwright tests. This automated test is not a complete manual keyboard audit, screen-reader audit, or responsive rendered visual sign-off.

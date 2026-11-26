@@ -1247,3 +1247,13 @@ This is a targeted keyboard focus-restoration improvement. Full manual keyboard 
 - **Validation:** CI run [45744466441](https://github.com/Izakami0x/izakami-journal/actions/runs/45744466441) passed all four jobs: Ubuntu pytest 39 passed; Arch userspace-container pytest 39 passed; Windows Server pytest 38 passed/1 skipped; frontend 19 Vitest and 8 Playwright passed, with lint, type-check, production build, and npm audit (0 vulnerabilities) passing.
 
 This removes the N+1 relationship-read pattern. Representative larger-volume latency and frontend rendering profiling remain outstanding.
+
+## 2026-11-26 — Keyboard-only catalog workflow walkthrough
+
+- Added a Chromium Playwright walkthrough that performs Concept and Playbook catalog interactions using keyboard input only: Tab, ArrowRight, Enter, Space, Control+A, Backspace, and typing.
+- Covered Concept creation, search, edit/cancel focus restoration, archive/restore, and reorder down/up with the original order restored.
+- Covered Playbook tab navigation, editing, Concept checkbox toggling, cancel/focus restoration, and archive/restore.
+- The walkthrough uses no mouse clicks or programmatic focus/fill operations.
+- **Validation:** CI run [45745282216](https://github.com/Izakami0x/izakami-journal/actions/runs/45745282216) passed all four jobs on commit `775fc91c8aab480cd228901fc37d3ebe55d2b789`: Ubuntu pytest 39 passed; Arch userspace-container pytest 39 passed; Windows Server pytest 38 passed/1 skipped; frontend 19 Vitest and 9 Playwright passed, with lint, type-check, production build, and npm audit (0 vulnerabilities) passing.
+
+Manual keyboard review of uncovered paths, screen-reader testing, and rendered responsive visual review remain outstanding. Phase 05 remains open.

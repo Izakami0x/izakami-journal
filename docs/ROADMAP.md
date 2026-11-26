@@ -332,6 +332,7 @@ This run verifies the branch head at the stated commit. It does not constitute a
 - [x] Move focus to the new page-level heading when primary workspace navigation changes, without stealing focus on initial render or theme changes.
 - [x] Add Vitest and Playwright regressions for the focus transfer and visible heading focus ring.
 - [x] Verify the implementation and documentation on the exact branch-head CI run [45741134145](https://github.com/Izakami0x/izakami-journal/actions/runs/45741134145) — all four jobs passed on commit `5b4104a026637f2c284bc979ae5a1bb0e7148c44`.
-- [ ] Continue remaining keyboard review, screen-reader testing, and responsive visual review across desktop/narrow widths and both themes.
+- [x] Add a Chromium keyboard-only catalog walkthrough using Tab, Arrow keys, Enter, Space, and typing for Concept create/search/edit-cancel/archive/restore/reorder and Playbook tab/edit/checkbox/archive/restore flows; verified by 9 Playwright tests in CI run [45745282216](https://github.com/Izakami0x/izakami-journal/actions/runs/45745282216).
+- [ ] Complete manual keyboard review of any paths not covered by automation, screen-reader testing, and responsive visual review across desktop/narrow widths and both themes.
 
 Phase 05 remains open; this targeted navigation behavior is not a substitute for manual assistive-technology review.

@@ -751,3 +751,11 @@ The Playbook catalog reader previously issued one relationship SELECT for every 
 A backend regression creates 151 Playbooks, counts SQL SELECT statements for GET /api/playbooks, and asserts exactly two. **Validation:** CI run [45744466441](https://github.com/Izakami0x/izakami-journal/actions/runs/45744466441) passed all four jobs on commit 6daa2c138e5fd3aac395004ba1cba4da8a46383f: Ubuntu backend 39 passed; Arch userspace-container backend 39 passed; Windows Server backend 38 passed and 1 POSIX-only test skipped; frontend 19 Vitest and 8 Playwright passed. Lint, type-check, production build, and npm audit (0 vulnerabilities) passed.
 
 This removes the identified per-Playbook query growth. It is not a substitute for profiling representative larger catalog volumes or measuring frontend rendering performance.
+
+## 54. Keyboard-only Concept and Playbook workflow coverage — 2026-11-26
+
+Added a Chromium Playwright walkthrough that performs the catalog workflows through keyboard input only. The test navigates to Playbooks with Tab and Enter; creates a Concept by typing and using the Role select; searches; opens Edit; changes a value and cancels; archives and restores the Concept; moves two baseline Concepts down/up to restore their original order; switches to the Playbook tab with ArrowRight; edits PB01; toggles the C10 Concept checkbox with Space and cancels; then archives and restores PB01. The walkthrough does not use locator.click(), locator.fill(), locator.focus(), or mouse input.
+
+**Validation:** CI run [45745282216](https://github.com/Izakami0x/izakami-journal/actions/runs/45745282216) passed all four jobs on commit `775fc91c8aab480cd228901fc37d3ebe55d2b789`. Frontend: ESLint, TypeScript, 19 Vitest tests, production build, 9 Playwright tests, and npm audit (0 vulnerabilities) passed. Ubuntu backend: 39 passed. Arch Linux userspace-container backend: 39 passed. Windows Server backend: 38 passed, 1 POSIX-only test skipped; Windows application-data ACL check passed.
+
+This is automated Chromium keyboard interaction coverage for the stated paths. It is not a manual keyboard audit of every control, a screen-reader/assistive-technology audit, or final rendered responsive visual sign-off. Phase 05 remains open.
