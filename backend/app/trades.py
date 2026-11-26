@@ -12,8 +12,11 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator
 from sqlalchemy import delete, func, select
 from sqlalchemy.orm import Session
 
-from .models import Concept, EvidenceLink, Playbook, Trade, TradeConceptPresence
-from .settings import decimal_text
+from .models import (
+    Concept, EvidenceLink, InstrumentSetting, Playbook, PlaybookConcept,
+    SettingsProfile, Trade, TradeConceptPresence,
+)
+from .settings import decimal_text, symbol_key
 
 _REQUIRED_FOR_CORE_COMPLETENESS = (
     ("trade_date", "date"),
@@ -199,6 +202,149 @@ def _active_reference_check(
         )
 
 
+
+def _diagnostic(
+    code: str,
+    field: str | None,
+    message: str,
+    severity: str,
+    scope: str,
+) -> dict:
+    return {
+        "code": code,
+        "field": field,
+        "message": message,
+        "severity": severity,
+        "scope": scope,
+    }
+
+
+def _trade_diagnostics(
+    trade: Trade,
+    playbook: Playbook | None,
+    required_rule_counts: dict[str, int],
+    pnl_mode: str,
+    instrument_keys: set[str],
+    evidence_links: dict[str, str],
+) -> dict:
+    """Classify workbook input-quality conditions without calculating metrics."""
+    exclusions = []
+    warnings = []
+    analysis_omissions = []
+
+    for field, label in _REQUIRED_FOR_CORE_COMPLETENESS:
+        if getattr(trade, field) is None:
+            exclusions.append(_diagnostic(
+                f"missing_required_{field}",
+                field,
+                f"{label.replace('_', ' ').capitalize()} is required for statistical inclusion.",
+                "exclusion",
+                "all_statistics",
+            ))
+
+    if trade.playbook_id is not None and playbook is None:
+        exclusions.append(_diagnostic(
+            "unknown_playbook_reference",
+            "playbook_id",
+            "The referenced Playbook could not be resolved.",
+            "exclusion",
+            "all_statistics",
+        ))
+
+    if trade.entry_price is not None and trade.initial_stop is not None and trade.direction:
+        entry = Decimal(trade.entry_price)
+        stop = Decimal(trade.initial_stop)
+        wrong_side = (
+            stop >= entry if trade.direction == "LONG" else stop <= entry
+        )
+        if wrong_side:
+            exclusions.append(_diagnostic(
+                "initial_stop_wrong_side",
+                "initial_stop",
+                (
+                    "For a Long Trade, the initial stop must be below Entry."
+                    if trade.direction == "LONG"
+                    else "For a Short Trade, the initial stop must be above Entry."
+                ),
+                "exclusion",
+                "all_statistics",
+            ))
+
+    if pnl_mode == "CURRENCY" and (
+        trade.size is None or Decimal(trade.size) <= 0
+    ):
+        exclusions.append(_diagnostic(
+            "currency_size_required",
+            "size",
+            "Size must be greater than zero in Currency P/L mode.",
+            "exclusion",
+            "all_statistics",
+        ))
+
+    if trade.phase is None:
+        warnings.append(_diagnostic(
+            "missing_phase",
+            "phase",
+            "Phase is not set. This is a warning and does not exclude the Trade.",
+            "warning",
+            "none",
+        ))
+
+    if (
+        pnl_mode == "CURRENCY"
+        and trade.symbol is not None
+        and symbol_key(trade.symbol)[0] not in instrument_keys
+    ):
+        warnings.append(_diagnostic(
+            "unconfigured_currency_symbol",
+            "symbol",
+            "This symbol is not configured. The workbook uses a value-per-point multiplier of 1.",
+            "warning",
+            "none",
+        ))
+
+    if (
+        playbook is not None
+        and required_rule_counts.get(playbook.id, 0) == 0
+    ):
+        warnings.append(_diagnostic(
+            "playbook_has_no_required_rules",
+            "playbook_id",
+            "This Playbook has no selected Required or Any-of rules.",
+            "warning",
+            "none",
+        ))
+
+    evidence_count = sum(
+        1 for key in ("WEEKLY_DAILY", "H4_H1", "M15", "ENTRY")
+        if evidence_links.get(key)
+    )
+    if evidence_count < 4:
+        warnings.append(_diagnostic(
+            "insufficient_evidence_links",
+            "evidence_links",
+            f"{evidence_count} of 4 required evidence links are present (Weekly/Daily, H4/H1, M15, Entry).",
+            "warning",
+            "none",
+        ))
+
+    if trade.entry_time is None:
+        analysis_omissions.append(_diagnostic(
+            "missing_entry_time",
+            "entry_time",
+            "Entry time is missing; this Trade is omitted from time-of-day analysis only.",
+            "analysis_omission",
+            "time_of_day",
+        ))
+
+    return {
+        "exclusions": exclusions,
+        "warnings": warnings,
+        "analysis_omissions": analysis_omissions,
+        "has_exclusions": bool(exclusions),
+    }
+
+
 def _serialize_trades(db: Session, trades: list[Trade]) -> list[dict]:
     if not trades:
         return []
@@ -232,6 +378,30 @@ def _serialize_trades(db: Session, trades: list[Trade]) -> list[dict]:
     evidence_by_trade: dict[str, dict[str, str]] = {trade_id: {} for trade_id in trade_ids}
     for item in evidence_rows:
         evidence_by_trade[item.trade_id][item.evidence_type] = item.url
+
+    settings = db.get(SettingsProfile, "default")
+    pnl_mode = settings.pnl_mode if settings is not None else "R_ONLY"
+    instrument_keys = {
+        item.symbol_key for item in db.scalars(select(InstrumentSetting)).all()
+    }
+    required_rule_counts = {playbook_id: 0 for playbook_id in playbook_ids}
+    rule_rows = db.execute(
+        select(PlaybookConcept.playbook_id, Concept.role)
+        .join(Concept, Concept.id == PlaybookConcept.concept_id)
+        .where(
+            PlaybookConcept.playbook_id.in_(playbook_ids),
+            PlaybookConcept.selected.is_(True),
+            Concept.role.in_(("REQUIRED", "ANY_OF")),
+        )
+    ).all() if playbook_ids else []
+    any_of_playbooks = set()
+    for playbook_id, role in rule_rows:
+        if role == "REQUIRED":
+            required_rule_counts[playbook_id] += 1
+        elif role == "ANY_OF":
+            any_of_playbooks.add(playbook_id)
+    for playbook_id in any_of_playbooks:
+        required_rule_counts[playbook_id] += 1
 
     results = []
     for trade in trades:
@@ -269,7 +439,7 @@ def _serialize_trades(db: Session, trades: list[Trade]) -> list[dict]:
             "concept_ids": [item["id"] for item in concepts],
             "concepts": concepts,
             "evidence_links": evidence_by_trade[trade.id],
-            "draft": {
+            "diagnostics": _trade_diagnostics(\n                trade, playbook, required_rule_counts, pnl_mode, instrument_keys,\n                evidence_by_trade[trade.id],\n            ),\n            "draft": {
                 "is_incomplete": bool(missing_fields),
                 "missing_required_fields": missing_fields,
             },
