@@ -48,6 +48,22 @@ Write-Host "Endpoint: $endpoint"
 Write-Host "These tests are read-only and do not modify journal data."
 Write-Host ""
 
+# Active-only selection options baseline.
+try {
+    $options = Invoke-RestMethod -Uri "$($BaseUrl.TrimEnd('/'))/api/trade-options" -Method Get
+    $conceptIds = @($options.concepts | ForEach-Object { $_.id })
+    $playbookIds = @($options.playbooks | ForEach-Object { $_.id })
+    $expectedConceptIds = @("C01", "C02", "C03", "C04", "C05", "C06", "C07", "C08", "C09", "C10", "C11", "C12", "C13", "C14", "C15", "C16")
+    $missingConcepts = @($expectedConceptIds | Where-Object { $_ -notin $conceptIds })
+    $optionsPassed = ($missingConcepts.Count -eq 0 -and "PB01" -in $playbookIds)
+    $optionsPassed = $optionsPassed -and (@($options.concepts | Where-Object { $_.is_archived -ne $false }).Count -eq 0)
+    $optionsPassed = $optionsPassed -and (@($options.playbooks | Where-Object { $_.is_archived -ne $false }).Count -eq 0)
+    Add-TestResult "Active trade options baseline" $optionsPassed "Expected baseline C01-C16 and PB01 with no archived entries; received $($conceptIds.Count) Concepts and $($playbookIds.Count) Playbooks"
+}
+catch {
+    Add-TestResult "Active trade options baseline" $false $_.Exception.Message
+}
+
 # Valid stable references, current labels/roles, archive flags, and submitted Concept order.
 $valid = Invoke-ApiTestRequest -Body @{ playbook_id = "PB01"; concept_ids = @("C01", "C02") }
 $validPassed = $valid.StatusCode -eq 200
