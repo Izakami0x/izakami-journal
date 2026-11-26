@@ -228,3 +228,12 @@ The result includes:
 All financial arithmetic remains Decimal and unrounded. Trade dates must be canonical date-only ISO strings; net P/L and R inputs must be finite Decimal values. Input order is preserved for equity and streak derivation. The function is pure domain logic and is not yet integrated into Trade API aggregation or Dashboard rendering.
 
 **Status:** implementation and reference-vector regression tests are owner-verified locally on Windows 10 at exact `phase-07` HEAD `bd5bedbf7b19d96d00664a21b599ffcab6643731`; the owner reports all requested tests passed with one expected POSIX-permission skip. Individual command transcripts and pass counts were not supplied. This verifies the pure aggregate calculation layer only; persisted Trade/API integration and Dashboard rendering remain outstanding. See `CALCULATION_REFERENCE_VECTORS.md` and `TEST_RESULTS.md`.
+
+
+## 18. Persisted Trade aggregate API integration — authored 2026-11-27
+
+`GET /api/dashboard/aggregates` now integrates the pure aggregate calculator with persisted Trade records. The optional filters are stable `playbook_id`, inclusive `from_date` / `to_date`, `phase`, and `status`. All supplied filters combine, matching the workbook `tl_inc` population used by core profitability/edge, risk/reward, execution/behavior, plan-followed, adherence-band, and mistake-tag-cost sections. The query preserves ascending Trade `sequence`; Phase 06 diagnostics are recalculated through the existing Trade serializer, and only records with an empty all-statistics exclusion list enter the aggregate calculation. Current Settings starting balance is used. Financial outputs are exact Decimal strings; undefined/empty ratios retain the pure calculator's null or workbook special-state representation.
+
+This is not the complete Dashboard calculation surface. The workbook's Playbook comparison, Phase comparison, and Taken-vs-Missed tables intentionally use date-range-only populations and must not inherit the full filter set. Other per-entity breakdowns and metric families also remain separate work. Dashboard rendering remains Phase 08.
+
+**Status:** API/service and regression tests authored; owner-run Ruff/pytest verification pending. See `API_CONTRACTS.md`, `WORKBOOK_DASHBOARD_AUDIT.md`, and `TEST_RESULTS.md`.
