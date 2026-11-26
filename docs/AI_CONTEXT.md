@@ -1090,3 +1090,13 @@ The owner supplied backend Ruff output identifying `I001` import formatting and 
 The owner reports that the corrected backend diagnostic checks passed (Trade API regression module and backend Ruff) and that all requested frontend diagnostic checks passed (focused TradePage/App tests, ESLint, TypeScript type-check, full frontend suite, and Vite production build). Treat these as owner-reported local results, not CI. The supplied status messages did not include full transcripts, exact environment/runtime versions, test counts, branch/working-tree state, or tested HEAD SHA; do not infer them.
 
 The diagnostic API/UI verification gate is reported passed. The exact source-workbook MAE/MFE inconsistency comparison is still not transcribed or verified, so that warning remains intentionally unimplemented. Phase 06 remains open. Do not start Phase 07 or change branches without explicit new owner instruction. GitHub Actions remains paused and was not triggered.
+
+
+## 81. Source-verified MAE/MFE diagnostic formulas — 2026-11-27
+
+The owner reattached the original source workbook. Read-only inspection of `Trade Log!AN6` confirmed:
+
+- MAE warning: Long when MAE price > MIN(Entry, Exit); Short when MAE price < MAX(Entry, Exit).
+- MFE warning: Long when MFE price < MAX(Entry, Exit); Short when MFE price > MIN(Entry, Exit).
+- Both are strict comparisons; equality at the boundary is accepted. MAE and MFE are evaluated independently and are warning-only. The workbook's AN formula is first-match, while the app diagnostic contract returns all applicable conditions.
+- The source workbook was inspected read-only and was not modified. Implementation and regression coverage are now authored on `phase-06`; owner-run backend/frontend verification for this follow-up is pending. Do not close Phase 06 until those checks pass and the final exit audit is reconciled.
