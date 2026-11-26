@@ -1362,3 +1362,15 @@ Do not claim this slice verified until the owner supplies local Windows 10 resul
 ## 2026-11-27 — Ruff import-section correction
 
 Ruff's `python -m ruff check backend/app/trades.py --select I --diff` output identified one remaining `I001` issue: an unnecessary blank line separated the `.calculations` and `.models` imports, which belong to the same relative-import section. Removed only that blank line in `backend/app/trades.py` on `phase-07` (commit `8f9da9c981425c5c78ac418bbb4a4d4b346255a3`). This is formatting-only; no runtime behavior changed. The owner has not yet rerun Ruff or pytest against this commit. The editable-install `.pth` warning remains a separate environment warning. GitHub Actions remains paused and was not triggered.
+
+## 2026-11-27 — Phase 07 persisted-Trade orchestration owner verification
+
+**Evidence type:** Owner-reported local Windows 10 PowerShell verification; not GitHub Actions CI. **Tested branch:** `phase-07`. **Exact tested HEAD:** `33ebe7943c62fd707a50a840e21b90817d6672ba`.
+
+| Check | Command | Owner-reported result |
+|---|---|---|
+| Backend lint | `python -m ruff check backend` | **PASS** |
+| Focused Trade API regression module | `python -m pytest backend/tests/test_trades_api.py -v` | **PASS** |
+| Full backend suite | `python -m pytest backend/tests -v` | **PASS; 1 expected skip** |
+
+Expected Windows skip: `backend\\tests\\test_database_paths.py:72` — `POSIX permission semantics only`. The owner confirmed the local HEAD equals the exact tested SHA above. Exact pass counts and Python/Ruff/pytest versions were not supplied and are not inferred. These results verify the persisted-Trade serialization/calculation orchestration slice and its backend regression suite locally; they are not CI and do not establish cross-platform behavior. GitHub Actions remains paused and was not triggered. This verification supersedes the earlier pending-verification statements for this slice. Excursion/target metrics, Playbook adherence/D-033, ordered aggregates, and Dashboard work remain outstanding.
