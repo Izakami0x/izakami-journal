@@ -451,7 +451,7 @@ The API test/lint gate closure does not complete Phase 06. The initial Trade edi
 - [x] Run the focused frontend regression: `npm test -- TradePage.test.tsx App.test.tsx` — owner-run local result: 2 files, 9 tests passed.
 - [x] Run `npm run lint`, `npm run typecheck`, `npm test`, and `npm run build` locally — owner-run local results: ESLint passed; TypeScript type-check passed; full suite 4 files / 28 tests passed; Vite production build passed. The supplied output omitted exact tested commit and Node version. GitHub Actions remains paused.
 - [x] Complete owner-confirmed PC desktop workflow checks: New Trade opens; Tab navigation works; Cancel closes the editor and restores focus; an incomplete EURUSD draft saves and appears as a draft; invalid input produces visible feedback without discarding entered data. The desktop layout was previously reviewed from owner-supplied screenshots. Mobile/narrow-screen compatibility is out of scope by owner direction.
-- [ ] Complete light-theme visual acceptance. No screen-reader/NVDA result has been supplied; do not infer one.
+- [x] Light-theme visual acceptance — owner confirmed the light theme works. No screen-reader/NVDA result has been supplied; do not infer one.
 - [ ] Implement remaining workbook-derived field diagnostics/statistical eligibility separately; do not infer them from `draft.is_incomplete`. The full evaluator and calculations remain Phase 07.
 
 
