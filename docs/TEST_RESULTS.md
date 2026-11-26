@@ -818,12 +818,25 @@ All four jobs (frontend, backend, backend-windows, and backend-arch-container) c
 **Disposition:** Do not rerun until the owner confirms billing is restored. Do not change workflow configuration to work around the account-level block. The Trade-reference API CI gate remains pending; the earlier owner-run Windows 10 manual results (6/6 API cases and 10/10 isolated archive lifecycle checks) remain separate evidence and do not replace CI.
 
 
-## 2026-11-26 — Catalog read benchmark harness added (NOT RUN)
+## 2026-11-26 — Owner-run catalog read benchmark (Windows 10)
 
 **Script:** `scripts/benchmarks/benchmark_catalog_reads.py`  
-**Branch / implementation commit:** `sakai-rihito`, `138bdebdc376b23c99509b9be68a3a8a5a5a26fe`.  
-**Status:** NOT RUN. No benchmark timings or measured query counts are available.
+**Branch / tested commit:** `sakai-rihito`, `f444623bef94fd965f671f09999d67be4c94ce7b` (owner-supplied local `git rev-parse HEAD`; matches the verified branch head at the time of review).  
+**Environment:** Windows 10 build 19045; Python 3.15.2; SQLAlchemy 2.1.9; 3 warmups and 15 measured repetitions.  
+**Execution:** Owner supplied the complete console output. The benchmark completed all four temporary-SQLite datasets. The configured/live journal database was not opened or modified.
 
-The script is designed to seed temporary SQLite databases at 16/1, 16/151, 250/100, and 500/250 Concept/Playbook sizes; measure `read_concepts` and `read_playbooks`; and report median/p95 timings, result counts, SELECT counts, and runtime/platform metadata. It performs three warmups and 15 measured repetitions by default. Temporary databases are removed on exit; the configured/live journal database is not used.
+| Dataset (Concepts / Playbooks) | read_concepts median / p95 | Concept SELECTs/run | read_playbooks median / p95 | Playbook SELECTs/run |
+|---|---:|---:|---:|---:|
+| 16 / 1 | 0.496 / 0.628 ms | 1–1 | 0.868 / 1.308 ms | 2–2 |
+| 16 / 151 | 0.501 / 0.866 ms | 1–1 | 4.070 / 4.386 ms | 2–2 |
+| 250 / 100 | 2.704 / 2.894 ms | 1–1 | 12.682 / 14.868 ms | 2–2 |
+| 500 / 250 | 4.927 / 34.715 ms | 1–1 | 84.180 / 114.197 ms | 2–2 |
 
-**Next evidence required:** run from the repository root on the owner's primary Windows 10 environment using `python scripts/benchmarks/benchmark_catalog_reads.py`, then record the full output, exact branch commit, Windows build, Python version, and SQLAlchemy version. This diagnostic benchmark has no approved latency threshold and does not measure HTTP or frontend rendering. Do not record it as passed until the owner supplies actual output and it is reviewed.
+**Interpretation:**
+- Query counts remained bounded at one SELECT for Concept reads and two SELECTs for non-empty Playbook reads across all tested sizes. This is consistent with the existing batched relationship-read design; no N+1 query growth was observed.
+- At 500 Concepts / 250 Playbooks, Playbook read/materialization reached a median of 84.180 ms and p95 of 114.197 ms. This is a diagnostic signal at the largest synthetic fixture, not a failure: no latency threshold has been approved, and the benchmark does not measure HTTP or browser rendering.
+- Concept p95 at the largest fixture (34.715 ms) is notably above its 4.927 ms median; preserve the observed value rather than smoothing it away. A single run does not establish the cause or justify optimization.
+
+**Separate environment warning:** Python emitted an editable-install `.pth` warning for an unrelated `izakami_trade_manager` source path under `E:\Downloads\izakami_trade_manager_full_mvp\izakami_trade_manager\src` that does not exist. Despite that warning, the benchmark completed and printed all four datasets. This warning is not evidence of a Journal benchmark failure; the stale editable installation was not changed or investigated as part of this run.
+
+**Disposition:** Benchmark execution is recorded as completed, with diagnostic results only. No application code or benchmark logic was changed, no CI was run, and no performance threshold or optimization requirement is inferred. Retain this as the Windows 10 baseline; profile a realistic owner workflow or repeat the benchmark before making a performance change.
