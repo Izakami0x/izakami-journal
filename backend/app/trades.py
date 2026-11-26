@@ -287,6 +287,52 @@ def _trade_diagnostics(
             "all_statistics",
         ))
 
+    if (
+        trade.mae_price is not None
+        and trade.entry_price is not None
+        and trade.exit_price is not None
+        and trade.direction in ("LONG", "SHORT")
+    ):
+        mae = Decimal(trade.mae_price)
+        entry = Decimal(trade.entry_price)
+        exit_price = Decimal(trade.exit_price)
+        mae_inconsistent = (
+            mae > min(entry, exit_price)
+            if trade.direction == "LONG"
+            else mae < max(entry, exit_price)
+        )
+        if mae_inconsistent:
+            warnings.append(_diagnostic(
+                "mae_inconsistent_with_entry_exit",
+                "mae_price",
+                "MAE price is inconsistent with the Trade direction and Entry/Exit interval.",
+                "warning",
+                "none",
+            ))
+
+    if (
+        trade.mfe_price is not None
+        and trade.entry_price is not None
+        and trade.exit_price is not None
+        and trade.direction in ("LONG", "SHORT")
+    ):
+        mfe = Decimal(trade.mfe_price)
+        entry = Decimal(trade.entry_price)
+        exit_price = Decimal(trade.exit_price)
+        mfe_inconsistent = (
+            mfe < max(entry, exit_price)
+            if trade.direction == "LONG"
+            else mfe > min(entry, exit_price)
+        )
+        if mfe_inconsistent:
+            warnings.append(_diagnostic(
+                "mfe_inconsistent_with_entry_exit",
+                "mfe_price",
+                "MFE price is inconsistent with the Trade direction and Entry/Exit interval.",
+                "warning",
+                "none",
+            ))
+
     if trade.phase is None:
         warnings.append(_diagnostic(
             "missing_phase",
