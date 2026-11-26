@@ -1209,3 +1209,19 @@ Continue only on `phase-07`; do not modify other branches, merge, rebase, force-
 - This is serialization-time calculation from current Settings/catalog configuration; no derived values are persisted. Existing Trade CRUD request fields and journal ordering are unchanged.
 - API regression tests cover R-only warning-only inclusion/time omission, excluded-record retention, Currency configured multiplier, and unknown-symbol fallback. Owner-reported Windows 10 verification passed backend Ruff, the focused Trade API module, and the full backend suite at exact `phase-07` HEAD `33ebe7943c62fd707a50a840e21b90817d6672ba`; the full suite had one expected skip (`backend/tests/test_database_paths.py:72`, POSIX permission semantics only). This is local evidence, not CI; exact pass counts and runtime versions were not supplied. GitHub Actions remains paused.
 - GitHub Actions remains paused and was not triggered. Continue only on `phase-07`; do not modify other branches, merge, rebase, force-push, or rewrite history.
+
+
+## 92. Phase 07 excursion and target metrics authored — 2026-11-27
+
+
+
+## Phase 07 excursion and target metrics authored — 2026-11-27
+
+Added pure Decimal domain functions in `backend/app/calculations.py`:
+
+- `calculate_excursions` calculates direction-aware MAE and MFE in R from the initial stop risk basis, floors adverse/favorable distances at zero, preserves missing excursion inputs as unavailable, and calculates capture only when realized R and MFE are both positive.
+- `calculate_target_test` evaluates recorded non-negative MFE values only, counts a target as reached at the inclusive `MFE >= target` boundary, and returns eligible/reached counts, reach probability, and the workbook's optimistic target expectancy formula.
+- The target estimate is not a realized-execution backtest and does not establish whether a target occurred before a stop or exit.
+- Added literal regressions for V-EX-01, V-EX-02, and V-EX-03 plus missing/zero/negative excursion boundaries and empty target populations.
+
+The new functions remain pure domain logic. They are not yet wired into Trade API serialization, aggregate analytics, or Dashboard presentation. The new tests are authored but have **not** been run by the owner; no Ruff or pytest pass is claimed for this commit. GitHub Actions remains paused and was not triggered. Continue only on `phase-07`; do not modify other branches, merge, rebase, force-push, or rewrite history.
