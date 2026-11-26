@@ -1318,3 +1318,11 @@ Added `backend/app/calculations.py` and `backend/tests/test_calculations.py`. Th
 | GitHub Actions | Not triggered | **PAUSED by owner direction** |
 
 Do not treat authored tests as passing. Record the actual Windows 10 environment, exact outputs/counts, and tested commit SHA after the owner runs the commands. The pure calculation module is not yet integrated with Phase 06 statistical-inclusion diagnostics. No frontend, API, ORM, excursion, adherence, aggregate, or Dashboard work is included in this slice.
+
+
+
+## Phase 07 diagnostic eligibility and Currency arithmetic — 2026-11-27
+
+Implementation and regression tests are authored on `phase-07` for the pure Phase 06 diagnostics eligibility gate and the Currency gross P/L direct-product arithmetic. Coverage includes excluded Trades, warning-only Trades, analysis-specific omissions, malformed diagnostic payloads, and a Currency case whose price-movement/risk ratio repeats but whose gross P/L is exactly representable by direct multiplication.
+
+**Verification status: NOT RUN.** No local Ruff or pytest output has been supplied for this slice. The owner must run the focused calculation tests and full backend checks on Windows 10. This is not CI; GitHub Actions remains paused and was not triggered. Do not mark the vectors or Phase 07 calculation gate as passed.

@@ -149,3 +149,9 @@ The owner reports backend Ruff, the focused Trade API regression module, and the
 ## Phase 06 verification update — 2026-11-27
 
 The owner reports that backend Ruff, the focused Trade API regression module, and the full backend suite passed after the defensive unresolved/resolved Playbook classifier test was added. The full backend suite had one expected Windows skip at `backend/tests/test_database_paths.py:72` (`POSIX permission semantics only`). This is owner-reported local verification, not GitHub Actions CI; exact pass counts, runtime versions, working-tree state, and tested HEAD SHA were not supplied. The Phase 06 diagnostic exclusion-coverage checklist is closed. The full Phase 06 exit audit remains open; Phase 07 has not started. GitHub Actions remains paused and was not triggered.
+
+
+
+## Phase 07 diagnostic eligibility update — 2026-11-27
+
+The calculation domain now gates single-Trade calculations using the Phase 06 `diagnostics.exclusions` list. Warning-only conditions and analysis-specific omissions do not exclude a Trade from general statistics. Currency gross P/L uses the source-equivalent direct product to avoid an unnecessary repeating division. Regression tests are authored; owner-run Windows 10 verification is pending. No API/ORM or Dashboard integration is claimed.

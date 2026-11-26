@@ -133,3 +133,19 @@ The owner approved the complete policy in [DECIMAL_DATE_TIME_POLICY.md](DECIMAL_
 The first single-Trade calculation layer is authored in `backend/app/calculations.py`. It implements the formulas in Sections 1–2 using Python `Decimal`, with literal test expectations from V-PL-01 through V-PL-09 in `backend/tests/test_calculations.py`. No intermediate/display rounding is performed.
 
 This is a pure calculation function, not a statistical eligibility evaluator. It does not yet consume the Phase 06 diagnostics response, and it does not implement excursions, target tests, adherence, aggregates, or Dashboard behavior. Tests are authored but have not yet been run; production parity is not established.
+
+
+
+## 13. Phase 07 statistical eligibility boundary
+
+The calculation domain exposes a pure eligibility gate that consumes the Phase 06
+diagnostics object. A Trade is included in all-statistics calculations only when
+its `exclusions` list is empty. Warning-only diagnostics and analysis-specific
+omissions (such as missing entry time) do not exclude the Trade from general
+statistics. The gate does not use the seven-field `draft.is_incomplete` helper
+or trust the derived `has_exclusions` convenience boolean.
+
+`calculate_trade_if_eligible` returns no calculation for an excluded Trade and
+delegates to the pure single-Trade calculator otherwise. The Trade/API
+serialization layer is not changed by this domain-only slice. Per-analysis
+omissions still need to be applied by the relevant time/session analysis.

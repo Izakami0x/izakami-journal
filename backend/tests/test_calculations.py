@@ -191,3 +191,115 @@ def test_binary_float_inputs_are_rejected():
                 assumed_risk="200",
             )
         )
+
+
+
+@pytest.mark.parametrize(
+    ("diagnostics", "expected"),
+    [
+        ({"exclusions": [], "warnings": [], "analysis_omissions": []}, True),
+        (
+            {
+                "exclusions": [],
+                "warnings": [{"code": "missing_phase"}],
+                "analysis_omissions": [{"code": "missing_entry_time"}],
+                "has_exclusions": False,
+            },
+            True,
+        ),
+        (
+            {
+                "exclusions": [{"code": "missing_required_trade_date"}],
+                "warnings": [],
+                "analysis_omissions": [],
+                "has_exclusions": True,
+            },
+            False,
+        ),
+    ],
+)
+def test_statistical_eligibility_uses_only_phase_06_exclusions(
+    diagnostics, expected
+):
+    from backend.app.calculations import is_statistically_eligible
+
+    assert is_statistically_eligible(diagnostics) is expected
+
+
+def test_calculate_trade_if_eligible_skips_excluded_trade():
+    from backend.app.calculations import calculate_trade_if_eligible
+
+    result = calculate_trade_if_eligible(
+        TradeCalculationInput(
+            direction="LONG",
+            entry_price="100",
+            initial_stop="95",
+            exit_price="110",
+            pnl_mode="R_ONLY",
+            assumed_risk="200",
+        ),
+        {
+            "exclusions": [{"code": "missing_required_trade_date"}],
+            "warnings": [],
+            "analysis_omissions": [],
+            "has_exclusions": True,
+        },
+    )
+
+    assert result is None
+
+
+def test_calculate_trade_if_eligible_calculates_warning_only_trade():
+    from backend.app.calculations import calculate_trade_if_eligible
+
+    result = calculate_trade_if_eligible(
+        TradeCalculationInput(
+            direction="LONG",
+            entry_price="100",
+            initial_stop="95",
+            exit_price="110",
+            pnl_mode="R_ONLY",
+            assumed_risk="200",
+        ),
+        {
+            "exclusions": [],
+            "warnings": [{"code": "missing_phase"}],
+            "analysis_omissions": [{"code": "missing_entry_time"}],
+            "has_exclusions": False,
+        },
+    )
+
+    assert result is not None
+    assert result.net_pl == Decimal("400")
+
+
+def test_currency_gross_pl_avoids_intermediate_repeating_division():
+    result = _calculate(
+        entry_price="100",
+        initial_stop="97",
+        exit_price="101",
+        pnl_mode="CURRENCY",
+        size="3",
+        fees="0",
+        value_per_point="7",
+    )
+
+    assert result.risk_amount == Decimal("63")
+    assert result.gross_pl == Decimal("21")
+    assert result.net_pl == Decimal("21")
+
+
+@pytest.mark.parametrize(
+    "diagnostics",
+    [
+        None,
+        {},
+        {"exclusions": None},
+        {"exclusions": "none"},
+    ],
+)
+def test_statistical_eligibility_rejects_malformed_diagnostics(diagnostics):
+    from backend.app.calculations import is_statistically_eligible
+
+    with pytest.raises(ValueError):
+        is_statistically_eligible(diagnostics)

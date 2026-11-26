@@ -1171,3 +1171,15 @@ The owner authorized Phase 07 development on `phase-07`. The backend architectur
 - Source implementation commit: `60f127c220821e732eb1354217d3807019be5c2e`. Test implementation commit: `9a130424387cf66e047599cd7078bf1f7c736f9c`.
 
 Continue using only `phase-07`. Do not modify other branches, merge, rebase, force-push, or rewrite history. At Phase 07 completion, stop and request explicit owner instruction before any merge or branch change.
+
+
+
+## 89. Phase 07 diagnostics-driven eligibility follow-up — 2026-11-27
+
+- Added a pure `is_statistically_eligible` gate that requires the Phase 06 diagnostics mapping to contain an `exclusions` list and returns eligible only when that list is empty.
+- Warning-only diagnostics and analysis-specific omissions do not exclude a Trade from general statistics. The predicate deliberately does not use `draft.is_incomplete` or trust the derived `has_exclusions` convenience flag.
+- Added `calculate_trade_if_eligible`, which returns no calculation for excluded Trades and delegates to the pure single-Trade calculation for eligible Trades.
+- Currency gross P/L now uses direction-adjusted movement × Size × multiplier, algebraically equivalent to the audited workbook formula but avoiding an unnecessary repeating division before multiplication.
+- Regression tests are authored for excluded/warning-only/analysis-omission/malformed diagnostics and a repeating-ratio Currency case. No tests or Ruff checks have yet been run for this follow-up.
+- The slice remains pure domain logic; Trade/API serialization integration, time-analysis omission handling, remaining metrics, adherence/D-033, aggregates, and Dashboard rendering remain pending. Dashboard rendering remains Phase 08.
+- Continue using only `phase-07`. Do not modify other branches, merge, rebase, force-push, or rewrite history. GitHub Actions remains paused.

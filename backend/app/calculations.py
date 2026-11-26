@@ -5,6 +5,7 @@ It implements only the source-workbook R-only and Currency P/L formulas.
 """
 from __future__ import annotations
 
+from collections.abc import Mapping
 from dataclasses import dataclass
 from decimal import Decimal, InvalidOperation
 from typing import Literal
@@ -51,6 +52,31 @@ def _decimal(value: str, field: str) -> Decimal:
     if not result.is_finite():
         raise ValueError(f"{field} must be finite.")
     return result
+
+
+def is_statistically_eligible(diagnostics: Mapping[str, object]) -> bool:
+    """Return whether Phase 06 diagnostics permit all-statistics inclusion.
+
+    Warnings and analysis-specific omissions do not exclude a Trade. The
+    authoritative exclusion list is used rather than the convenience draft
+    completeness flag or the diagnostics' derived has_exclusions field.
+    """
+    if not isinstance(diagnostics, Mapping):
+        raise ValueError("Trade diagnostics must be a mapping.")
+    exclusions = diagnostics.get("exclusions")
+    if not isinstance(exclusions, list):
+        raise ValueError("Trade diagnostics must contain an exclusions list.")
+    return not exclusions
+
+
+def calculate_trade_if_eligible(
+    trade: TradeCalculationInput,
+    diagnostics: Mapping[str, object],
+) -> TradeCalculation | None:
+    """Calculate a Trade only when Phase 06 reports no statistical exclusions."""
+    if not is_statistically_eligible(diagnostics):
+        return None
+    return calculate_trade(trade)
 
 
 def calculate_trade(trade: TradeCalculationInput) -> TradeCalculation:
@@ -107,7 +133,9 @@ def calculate_trade(trade: TradeCalculationInput) -> TradeCalculation:
         if fees < 0:
             raise ValueError("Fees/slippage must not be negative.")
         risk_amount = risk_per_unit * size * multiplier
-        gross_pl = (movement / risk_per_unit) * risk_amount
+        # Algebraically equivalent to the workbook formula, but avoids an
+        # unnecessary repeating division before multiplying the exact inputs.
+        gross_pl = movement * size * multiplier
         net_pl = gross_pl - fees
         r_multiple = net_pl / risk_amount
 

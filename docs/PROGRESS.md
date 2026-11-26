@@ -1813,3 +1813,11 @@ The slice implements R-only and Currency P/L, direction-aware price movement, in
 **Verification status: NOT RUN / NOT VERIFIED.** The code and tests are authored on `phase-07`; owner-run Windows 10 Ruff and pytest output is required. GitHub Actions remains paused and was not triggered.
 
 Source commit: `60f127c220821e732eb1354217d3807019be5c2e`. Test commit: `9a130424387cf66e047599cd7078bf1f7c736f9c`.
+
+
+
+### Phase 07 — diagnostics-driven statistical eligibility — 2026-11-27
+
+Added a pure calculation-domain eligibility gate that consumes the Phase 06 diagnostics contract. Only a non-empty `diagnostics.exclusions` list excludes a Trade from all-statistics calculations; warnings and analysis-specific omissions do not. Added `calculate_trade_if_eligible` so excluded Trades produce no single-Trade calculation while warning-only records remain calculable. The gate rejects malformed diagnostics rather than silently treating them as eligible.
+
+The Currency gross P/L calculation now uses the algebraically equivalent direct product (direction-adjusted movement × Size × multiplier), avoiding a repeating division before multiplication. Added a regression vector for this precision-sensitive case. The Phase 07 API/ORM serialization and analysis-specific time omission integration remain pending. Tests and Ruff are authored but have not been run; owner-run Windows 10 verification is pending. GitHub Actions remains paused and was not triggered.
