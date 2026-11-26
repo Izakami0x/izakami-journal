@@ -5,7 +5,7 @@ All notable user-visible changes will be recorded here. Documentation-only basel
 ## Unreleased
 
 ### Frontend
-- Edit actions now move keyboard focus into the selected Concept or Playbook editor; added Vitest and Playwright regressions (CI passed in run [45739151754](https://github.com/Izakami0x/izakami-journal/actions/runs/45739151754)).
+- Edit actions now move keyboard focus into the selected Concept or Playbook editor; added Vitest and Playwright regressions (CI passed in run [45739426097](https://github.com/Izakami0x/izakami-journal/actions/runs/45739426097)).
 - Aligned the narrow catalog's visual stack with its editor-first DOM/keyboard focus order; added a 390px focus-sequence regression (CI passed in run [45738525956](https://github.com/Izakami0x/izakami-journal/actions/runs/45738525956)).
 - Added an explicit theme-aware keyboard focus indicator to Playbook Concept-selection checkboxes, with a Playwright Tab-navigation regression (CI passed in run [45737880070](https://github.com/Izakami0x/izakami-journal/actions/runs/45737880070)).
 - Added a keyboard-first skip-to-main-content link before persistent navigation, with a Playwright focus-transfer regression (CI passed in run [45735509282](https://github.com/Izakami0x/izakami-journal/actions/runs/45735509282)).

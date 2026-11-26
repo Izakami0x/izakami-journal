@@ -618,8 +618,8 @@ This verifies the targeted narrow-layout focus-order path in Chromium CI. It doe
 ## 2026-11-26 — Catalog edit focus-transfer regression
 
 **Implementation branch:** `sakai-rihito`.  
-**Verified commit:** `b91d6d2ec772a005e2527bf20245b207f816e1f0` on `sakai-rihito`.  
-**GitHub Actions:** [45739151754](https://github.com/Izakami0x/izakami-journal/actions/runs/45739151754) — **success**, all four jobs completed successfully.
+**Verified commit:** `67a66d102f09ec7bd6f8cbceba885c260bf3d6a4` on `sakai-rihito`.  
+**GitHub Actions:** [45739426097](https://github.com/Izakami0x/izakami-journal/actions/runs/45739426097) — **success**, all four jobs completed successfully.
 
 - Ubuntu backend: Ruff passed; pytest **38 passed**.
 - Arch Linux userspace-container backend: Ruff passed; pytest **38 passed**. This is not native Arch desktop verification.
