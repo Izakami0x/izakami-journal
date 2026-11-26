@@ -1132,3 +1132,12 @@ The owner reports all requested checks passed after adding the direct unresolved
 - `python -m pytest backend/tests -v` — PASS, with one expected Windows skip at `backend/tests/test_database_paths.py:72` (`POSIX permission semantics only`).
 
 This is owner-reported local Windows verification, not GitHub Actions CI. Exact pass counts, runtime versions, working-tree state, and tested HEAD SHA were not supplied and are not inferred. The direct classifier regression covers both the unresolved exclusion and resolved control; existing API tests continue to reject unknown Playbook IDs at write boundaries. The broad Phase 06 exclusion-coverage checklist is now closed. Continue with the full Phase 06 requirement-by-requirement exit audit; do not start Phase 07 or change branches without explicit owner instruction. GitHub Actions remains paused and was not triggered.
+
+
+## 86. Phase 06 exit audit passed — 2026-11-27
+
+`docs/PHASE_06_EXIT_AUDIT.md` records a PASS decision and closes Phase 06. The roadmap status is Complete. The audit covers D-034 draft persistence, Trade CRUD, active-only write-boundary checks, historical archived references, D-020 Trade API input validation, all workbook-derived exclusions/warnings/analysis omissions, deterministic API serialization, Journal UI diagnostic feedback, owner-reported backend/frontend local verification, and owner-confirmed PC desktop/theme acceptance.
+
+Latest backend verification was owner-reported as passed for backend Ruff, the focused Trade API module, and the full backend suite, with one expected Windows skip at `backend/tests/test_database_paths.py:72` (`POSIX permission semantics only`). This is local evidence, not CI. Exact pass counts, runtime versions, working-tree state, and tested SHA were not supplied. GitHub Actions remains paused and was not triggered.
+
+Phase 07 has **not** started. It owns statistical inclusion, Decimal calculations/display behavior, Playbook adherence/performance, D-033 runtime behavior, and calculation reference-vector execution. Phase 08 owns Dashboard analytics. Recovery/portability and release work remain separate. Continue using only `phase-06` for this closed-phase record; do not start Phase 07 or change branches until the owner gives an explicit next-phase branch instruction. Never merge, rebase, force-push, rewrite history, or modify another branch.
