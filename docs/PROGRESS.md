@@ -1914,3 +1914,8 @@ Added pure calculation tests for V-PB-01 through V-PB-05 semantics, archive inte
 ## 2026-11-27 — Phase 07 adherence and D-033 owner verification
 
 The owner supplied exact tested HEAD `82f2c1f70efa884fa379e528b96142686c39b9f2` on the authorized `phase-07` branch. The owner reports backend Ruff, focused calculation tests, focused Trade API tests, and the full backend suite passed on Windows 10 PowerShell. The full suite had one expected skip at `backend/tests/test_database_paths.py:72` for POSIX permission semantics. This verifies the authored Playbook adherence and D-033 archive-interval/restore regression coverage locally. Exact pass counts and runtime versions were not supplied. This is local owner-run evidence, not CI; GitHub Actions remains paused and was not triggered. REF-08 and REF-09 / D-033 runtime behavior can be treated as locally verified. Phase 07 remains in progress; ordered aggregates and remaining calculation/performance work are not closed.
+
+
+## 2026-11-27 — Phase 07 ordered equity/drawdown/streak slice authored
+
+Added a pure Decimal sequence evaluator for filtered equity, running peak, monetary/percentage drawdown, and signed win/loss streaks. It consumes rows in caller-supplied Trade Log sequence order; only included rows add P/L or advance/reset the streak, excluded rows carry prior state, and break-even included rows reset the streak. Added literal vectors V-AG-01 and V-AG-02 plus invalid-input tests. **Status: authored; owner-run Ruff/pytest verification pending.** No API aggregation or Dashboard integration is claimed. GitHub Actions remains paused. Continue only on `phase-07`.
