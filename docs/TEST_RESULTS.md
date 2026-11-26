@@ -957,3 +957,13 @@ Corrected the regression to compare selected IDs as a set, both immediately afte
 The backend regression initially exposed an order-sensitive test assertion. The test was corrected to assert selected-ID membership rather than an undocumented request order; the corrected test passed in the run above. The frontend command was first attempted from the repository root and npm reported that no root `package.json` exists; rerunning from `frontend` executed the test successfully. Neither event indicates a product-code failure.
 
 Both results are tied to the same exact branch-head commit, and the owner confirmed a clean working tree. The tests verify these two focused selection paths only; they do not establish complete end-to-end unbounded behavior across all forms, analytics, dashboard tables, or import/export. No production code changed for this verification, no CI was triggered, and GitHub Actions remains paused. Phase 05 remains open.
+
+
+## 2026-11-26 — Unbounded Playbook library frontend regression added
+
+**Source/test commit:** `f3d930391d16f28359734a683b9edb88c6edd4f4` on `sakai-rihito`.  
+**Test:** `searches a Playbook library larger than the workbook baseline without truncating results`.
+
+Added a frontend component regression that loads 151 Playbooks, verifies the final entry is rendered and the catalog count is 151, then searches for Playbook 150 and confirms an unrelated Playbook is filtered out. This targets the workbook's ten reserved Playbook IDs without treating them as a UI limit.
+
+**Execution status: NOT RUN.** The test was added after the reviewed source HEAD and has not been executed by the owner. GitHub Actions remains paused. No production application code changed.
