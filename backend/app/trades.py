@@ -13,7 +13,9 @@ from sqlalchemy import delete, func, select
 from sqlalchemy.orm import Session
 
 from .calculations import (
+    PlaybookConceptRule,
     TradeCalculationInput,
+    calculate_playbook_adherence,
     calculate_trade_if_eligible,
     is_statistically_eligible,
 )
@@ -444,35 +446,56 @@ def _serialize_trades(db: Session, trades: list[Trade]) -> list[dict]:
         for item in db.scalars(select(InstrumentSetting)).all()
     }
     instrument_keys = set(instrument_multipliers)
-    required_rule_counts = {playbook_id: 0 for playbook_id in playbook_ids}
     rule_rows = db.execute(
-        select(PlaybookConcept.playbook_id, Concept.role)
+        select(
+            PlaybookConcept.playbook_id,
+            Concept.id,
+            Concept.role,
+            Concept.archived_at,
+        )
         .join(Concept, Concept.id == PlaybookConcept.concept_id)
         .where(
             PlaybookConcept.playbook_id.in_(playbook_ids),
             PlaybookConcept.selected.is_(True),
-            Concept.role.in_(("REQUIRED", "ANY_OF")),
         )
+        .order_by(PlaybookConcept.playbook_id, Concept.id)
     ).all() if playbook_ids else []
-    any_of_playbooks = set()
-    for playbook_id, role in rule_rows:
-        if role == "REQUIRED":
-            required_rule_counts[playbook_id] += 1
-        elif role == "ANY_OF":
-            any_of_playbooks.add(playbook_id)
-    for playbook_id in any_of_playbooks:
-        required_rule_counts[playbook_id] += 1
+    rules_by_playbook: dict[str, list[PlaybookConceptRule]] = {
+        playbook_id: [] for playbook_id in playbook_ids
+    }
+    for playbook_id, concept_id, role, archived_at in rule_rows:
+        rules_by_playbook[playbook_id].append(
+            PlaybookConceptRule(
+                concept_id=concept_id,
+                role=role,
+                archived_at=archived_at,
+            )
+        )
 
     results = []
     for trade in trades:
         playbook = playbooks.get(trade.playbook_id)
         concepts = concepts_by_trade[trade.id]
+        adherence = None
+        trade_required_rule_counts = {}
+        if playbook is not None:
+            adherence = calculate_playbook_adherence(
+                selected_concepts=rules_by_playbook.get(playbook.id, []),
+                present_concept_ids={item["id"] for item in concepts},
+                mistake_tag=trade.mistake_tag,
+                follow_threshold=(
+                    settings.plan_followed_threshold
+                    if settings is not None else "1"
+                ),
+                trade_created_at=trade.created_at,
+            )
+            trade_required_rule_counts[playbook.id] = adherence.rules_required
         missing_fields = [
             label for field, label in _REQUIRED_FOR_CORE_COMPLETENESS
             if getattr(trade, field) is None
         ]
         diagnostics = _trade_diagnostics(
-            trade, playbook, required_rule_counts, pnl_mode, instrument_keys,
+            trade, playbook, trade_required_rule_counts, pnl_mode, instrument_keys,
             evidence_by_trade[trade.id],
         )
         eligible = is_statistically_eligible(diagnostics)
@@ -541,6 +564,17 @@ def _serialize_trades(db: Session, trades: list[Trade]) -> list[dict]:
             "statistical_eligibility": {
                 "all_statistics": eligible,
                 "time_of_day": time_of_day_eligible,
+            },
+            "adherence": None if adherence is None else {
+                "rules_required": adherence.rules_required,
+                "rules_met": adherence.rules_met,
+                "rule_adherence": (
+                    None if adherence.rule_adherence is None
+                    else format(adherence.rule_adherence, "f")
+                ),
+                "veto_count": adherence.veto_count,
+                "extra_concept_count": adherence.extra_concept_count,
+                "plan_followed": adherence.plan_followed,
             },
             "calculation": calculation_payload,
             "draft": {
