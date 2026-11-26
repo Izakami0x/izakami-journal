@@ -1132,3 +1132,18 @@ def test_dashboard_date_comparisons_validate_population_and_thresholds():
             )],
             playbooks,
         )
+
+
+def test_dashboard_date_comparisons_keep_missing_phase_in_other_populations():
+    trade = DashboardComparisonTrade(
+        "pb-1", None, "TAKEN",
+        Decimal("10"), Decimal("1"), None,
+    )
+    result = calculate_dashboard_date_comparisons(
+        [trade],
+        [DashboardComparisonPlaybook("pb-1", "Primary", False)],
+    )
+
+    assert result["playbooks"][0]["trades"] == 1
+    assert [row["trades"] for row in result["phases"]] == [0, 0]
+    assert result["statuses"][0]["trades"] == 1
