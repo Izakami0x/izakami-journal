@@ -217,6 +217,6 @@ The initial Journal workspace is implemented in `frontend/src/TradePage.tsx` and
 - Active-only Playbook and Concept options come from `/api/trade-options`. An already-persisted archived Playbook/Concept is shown with an archived indicator and retained by stable ID; the user can replace an archived Playbook with an active one or remove an archived Concept tag, but cannot newly select archived entities.
 - Incomplete entries can be saved without fabricated values. The list labels the API's seven-core-field draft indicator and explicitly warns that it is not the complete statistical-eligibility evaluator.
 - Backend validation errors are surfaced without clearing the editor. Search is presentation-only and does not alter backend records or statistics.
-- The first UI iteration stacks the editor above the list. The approved split-view refinement, full field-level workbook diagnostics, calculation summary, and complete keyboard/visual acceptance remain outstanding.
+- The UI uses the approved desktop list-left/editor-right split view and stacks editor-first at narrower widths. Manual responsive/theme/keyboard acceptance, full field-level workbook diagnostics, and calculation summary remain outstanding.
 
 Frontend regressions are authored in `frontend/src/TradePage.test.tsx` and `frontend/src/App.test.tsx`. They have **NOT RUN** on the owner's Windows 10 checkout as of this documentation update. Do not infer a pass from authored test coverage.
