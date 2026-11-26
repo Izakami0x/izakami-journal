@@ -1,3 +1,4 @@
+import { mkdir } from "node:fs/promises";
 import { expect, test } from "@playwright/test";
 
 async function tabTo(page: import("@playwright/test").Page, target: import("@playwright/test").Locator, maxTabs = 100) {
@@ -266,3 +267,44 @@ test("Concept and Playbook catalog workflows are operable using the keyboard alo
   await expect(page.getByRole("status")).toContainText("Playbook restored");
 });
 
+
+test("capture responsive catalog review screenshots", async ({ page }) => {
+  await mkdir("test-results/ui-review", { recursive: true });
+
+  const views = [
+    { name: "desktop-light-concepts", width: 1440, height: 1000, dark: false, library: "concepts" },
+    { name: "desktop-light-playbooks", width: 1440, height: 1000, dark: false, library: "playbooks" },
+    { name: "desktop-dark-concepts", width: 1440, height: 1000, dark: true, library: "concepts" },
+    { name: "desktop-dark-playbooks", width: 1440, height: 1000, dark: true, library: "playbooks" },
+    { name: "narrow-light-concepts", width: 390, height: 844, dark: false, library: "concepts" },
+    { name: "narrow-light-playbooks", width: 390, height: 844, dark: false, library: "playbooks" },
+    { name: "narrow-dark-concepts", width: 390, height: 844, dark: true, library: "concepts" },
+    { name: "narrow-dark-playbooks", width: 390, height: 844, dark: true, library: "playbooks" },
+  ] as const;
+
+  for (const view of views) {
+    await page.setViewportSize({ width: view.width, height: view.height });
+    await page.goto("/");
+    await page.getByRole("button", { name: "Playbooks", exact: true }).click();
+
+    if (view.dark) {
+      await page.getByRole("button", { name: "Switch to dark theme" }).click();
+      await expect(page.locator(".app-shell")).toHaveClass(/theme-dark/);
+    } else {
+      await expect(page.locator(".app-shell")).not.toHaveClass(/theme-dark/);
+    }
+
+    if (view.library === "playbooks") {
+      await page.getByRole("tab", { name: /PLAYBOOK LIBRARY/ }).click();
+      await expect(page.getByRole("heading", { name: "All playbooks" })).toBeVisible();
+    } else {
+      await expect(page.getByRole("heading", { name: "All concepts" })).toBeVisible();
+    }
+
+    await page.screenshot({
+      path: `test-results/ui-review/${view.name}.png`,
+      fullPage: true,
+      animations: "disabled",
+    });
+  }
+});
