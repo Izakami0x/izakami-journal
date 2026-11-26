@@ -285,3 +285,15 @@ Prioritize tests that protect the journal's intended use rather than broad compl
 - Validate the actual Windows 10 workflow first; treat Windows 11 and Arch Linux as secondary targets under the existing platform matrix.
 
 These checks must remain grounded in the workbook, approved decisions, and the phase-specific roadmap. Do not implement hypothetical convenience features merely because they are common in other trading journals.
+
+
+## 20. Trade selection and historical-reference regression gate
+
+- `GET /api/trade-options` returns only active Concepts and Playbooks; archived entities never appear as choices for a new Trade.
+- `POST /api/trade-references/resolve` resolves a known Playbook ID and known Concept IDs even when any referenced entity is archived.
+- Resolved historical references include current names, Concept roles, display order, and explicit `is_archived` state.
+- Rename and reorder Concepts/Playbooks without changing their IDs; resolution must return the updated labels/order against the same IDs.
+- Archive and restore referenced entities without deleting or rewriting the IDs used by historical Trade records.
+- Reject unknown Playbook IDs, unknown Concept IDs, and duplicate Concept IDs.
+- Keep this resolver separate from Trade creation: future Trade write operations must enforce active-only selection. Do not use the historical resolver as a bypass for archived-entity creation.
+- The resolver currently accepts explicit IDs and does not read a Trade record. Once Trade read APIs exist, they must obtain the stored references from persistence and call the same stable-ID resolution behavior.
