@@ -1713,3 +1713,12 @@ Owner-run `python -m ruff check backend` reported two findings in `backend/app/t
 - Evidence is owner-reported local verification, not GitHub Actions CI. The concise status messages did not include transcripts, exact counts, environment/runtime versions, branch/working-tree state, or tested HEAD SHA; none are inferred.
 - The backend and frontend diagnostic verification gates are reported closed. The exact workbook MAE/MFE inconsistency comparison remains unverified and unimplemented pending inspection of the original source workbook.
 - Phase 06 remains open; Phase 07 has not started. GitHub Actions remains paused and was not triggered.
+
+
+## 2026-11-27 — MAE/MFE source formula verified; diagnostic implementation authored
+
+- Owner reattached `Trading_Playbook_Case_Study_Main.xlsx`. Opened it read-only; no workbook content was changed or saved.
+- Verified the exact Data check comparisons in `Trade Log!AN6` and confirmed the row-relative formula is copied through the data range: Long MAE > MIN(Entry, Exit); Short MAE < MAX(Entry, Exit); Long MFE < MAX(Entry, Exit); Short MFE > MIN(Entry, Exit). Equality at each boundary is accepted.
+- Documented the exact formula and its first-match-vs-all-diagnostics distinction in `WORKBOOK_FORMULA_AUDIT.md` and `VALIDATION_RULES.md`.
+- Added independent warning diagnostics for MAE and MFE and backend tests covering both directions and equality boundaries. These checks require numeric excursion, Entry, Exit, and valid direction; they do not create exclusions.
+- **Verification pending:** owner-local backend pytest/Ruff and the frontend verification/build checks for this follow-up have not yet been supplied. Phase 06 remains open; Phase 07 has not started. GitHub Actions remains paused and was not triggered.
