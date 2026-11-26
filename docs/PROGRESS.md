@@ -1737,3 +1737,10 @@ The owner reports that all requested backend checks passed after implementing th
 Evidence type: owner-reported local verification, not GitHub Actions CI. Full command transcripts, test counts, runtime versions, branch/working-tree state, and exact tested HEAD SHA were not supplied and are not inferred. This supersedes the earlier pending-verification notes for the MAE/MFE follow-up. The current backend test/lint gate is reported closed. The frontend source was not changed in this follow-up; its earlier owner-run frontend checks remain the applicable evidence.
 
 **Next gate:** complete the Phase 06 exit audit against all phase-local requirements and update the formal closure decision only if every criterion is evidenced. Phase 07 has not started. GitHub Actions remains paused and was not triggered.
+
+## 2026-11-27 — Seven required core-field exclusion tests added
+
+Added a parameterized regression in `backend/tests/test_trades_api.py` for the seven workbook-required core fields. Each parameter starts from the complete Trade payload, sets exactly one required field to NULL, posts the record, and checks that the diagnostics contain exactly the corresponding `missing_required_*` exclusion. Added a complete-payload control test to verify that no missing-required-field exclusion is emitted when all seven fields are present. This is test-only; production code and workbook rules are unchanged.
+
+The tests are authored on `phase-06`. Owner-run Ruff and backend test reruns are pending. The broad exclusion-coverage audit remains open for other exclusion rules, particularly unresolved persisted Playbook references. GitHub Actions remains paused and was not triggered.
+
