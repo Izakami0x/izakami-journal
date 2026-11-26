@@ -1464,3 +1464,14 @@ Recorded as approved decision D-033 in `docs/DECISIONS.md` and updated the Trade
 - The targeted regression had failed earlier because the stylesheet assertion compared LF text against Windows CRLF content. The test now normalizes line endings in the in-memory stylesheet before assertions; no CSS token or application styling was changed.
 - These are owner-run local Windows 10 checks, not CI. GitHub Actions remains paused and was not triggered. Playwright/browser E2E, npm audit, packaging, and cross-platform verification are not covered.
 - Phase 05 remains open. These checks verify the current frontend unit/lint/type/build baseline but do not complete the remaining manual keyboard acceptance or downstream reference/dependent-view requirements.
+
+
+
+## 2026-11-26 — Owner-run manual catalog keyboard review (Windows 10)
+
+- Owner completed the manual keyboard checklist for the Concept/Playbook catalog and authorized recording it as complete; no failure or unexpected focus behavior was reported.
+- Reviewed Concept editor Tab/Shift+Tab order, visible focus, and required-name validation; Playbook editor keyboard navigation and Concept checkbox interaction; catalog tab arrow/Home/End/Enter/Space behavior; workspace navigation and heading focus; reorder, Edit/cancel focus restoration, archive/restore; Concept and Playbook search empty/clear states; keyboard theme switching; and skip-to-main-content behavior.
+- This is owner-reported manual evidence on native Windows 10, not automated browser/E2E evidence or CI. Exact local tested commit was not supplied. NVDA/screen-reader testing was not performed and remains optional.
+- Marked the remaining manual catalog keyboard-review items complete in the roadmap and Trade Reference Acceptance Matrix.
+- Phase 05 remains in progress. The end-to-end unbounded-collection requirement remains open; Trade editor integration and historical Trade UI indicators belong to Phase 06, and calculation behavior belongs to Phase 07. No Phase 06 work is authorized by this manual-review result.
+- GitHub Actions remains paused by owner direction; no workflow was triggered.
