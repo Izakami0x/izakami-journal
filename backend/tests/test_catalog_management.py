@@ -267,6 +267,25 @@ def test_playbook_reorder_supports_all_records_without_fixed_limit(client):
     ).status_code == 422
 
 
+def test_new_concept_is_selectable_in_an_existing_playbook(client):
+    seed(client)
+    created_concept = client.post(
+        "/api/concepts", json={"name": "Owner-defined concept", "role": "ANY_OF"}
+    )
+    assert created_concept.status_code == 201
+    concept_id = created_concept.json()["id"]
+
+    updated_playbook = client.patch(
+        "/api/playbooks/PB01",
+        json={"selected_concept_ids": ["C01", concept_id]},
+    )
+
+    assert updated_playbook.status_code == 200
+    assert updated_playbook.json()["id"] == "PB01"
+    assert updated_playbook.json()["selected_concept_ids"] == ["C01", concept_id]
+    assert concept_id in client.get("/api/playbooks").json()[0]["selected_concept_ids"]
+
+
 def test_new_concept_is_selectable_in_a_new_playbook(client):
     created_concept = client.post(
         "/api/concepts", json={"name": "Owner-defined concept", "role": "ANY_OF"}
