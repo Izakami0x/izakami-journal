@@ -1176,3 +1176,15 @@ The exact MAE/MFE inconsistency formula remains unverified and that warning is i
 The only failure was `test_trade_diagnostics_cover_stop_equality_and_zero_currency_size`. The shared helper set Entry to `1.10000123456`, while the test set Initial Stop to `1.10`; these values are not equal. The diagnostic comparison correctly did not emit `initial_stop_wrong_side` for that record. Corrected the test to explicitly set Entry and Initial Stop to `1.10` for both Long and Short cases. No production code changed.
 
 **Corrected rerun: NOT YET RUN.** Backend Ruff and frontend diagnostic checks are also still awaiting the owner's output. GitHub Actions remains paused and was not triggered.
+
+
+## 2026-11-27 — Owner-run backend Ruff attempt and source formatting correction
+
+**Evidence type:** owner-supplied local Ruff output; not CI. The output identifies two findings in `backend/app/trades.py`:
+
+| Finding | Location | Correction |
+|---|---|---|
+| `I001` import block is un-sorted or un-formatted | Import block at line 2 | Reformatted the relative `.models` import with one name per line. |
+| `E501` line too long (108 > 100) | Evidence-link warning message | Split the message across adjacent string literals. |
+
+Both changes are formatting-only; no diagnostic logic changed. **Rerun status: PENDING.** The backend diagnostic API module's corrected rerun is also pending. GitHub Actions remains paused and was not triggered.
