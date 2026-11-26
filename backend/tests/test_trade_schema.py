@@ -96,6 +96,9 @@ def test_trade_migration_creates_workbook_reference_schema_and_indexes(tmp_path)
                 "FROM trade WHERE id = 'draft-1'"
             )).one()
             assert draft == (None, None, None, None, None, "TAKEN", "0")
+            assert connection.execute(text(
+                "SELECT count(*) FROM trade WHERE id = 'trade-1'"
+            )).scalar_one() == 1
 
         # Non-empty enum values remain constrained even though drafts may omit them.
         with engine.connect() as connection:
@@ -125,7 +128,7 @@ def test_trade_migration_creates_workbook_reference_schema_and_indexes(tmp_path)
                     "INSERT INTO trade "
                     "(id, sequence, trade_date, symbol, direction, playbook_id, phase, "
                     "status, entry_price, initial_stop, exit_price, fees, created_at, updated_at) "
-                    "VALUES ('trade-2', 2, '2026-11-27', 'EURUSD', 'LONG', "
+                    "VALUES ('trade-2', 3, '2026-11-27', 'EURUSD', 'LONG', "
                     "'missing-playbook', 'BACKTEST', 'TAKEN', '1.1', '1.0', '1.2', "
                     "'0', 'now', 'now')"
                 ))
