@@ -663,3 +663,21 @@ def test_trade_created_at_equal_to_archive_timestamp_is_within_archive_interval(
     assert result.rules_required == 1
     assert result.rules_met == 1
     assert result.rule_adherence == Decimal("1")
+
+
+def test_plan_followed_threshold_is_inclusive():
+    from backend.app.calculations import calculate_playbook_adherence
+
+    result = calculate_playbook_adherence(
+        selected_concepts=[
+            PlaybookConceptRule("C01", "REQUIRED"),
+            PlaybookConceptRule("C02", "REQUIRED"),
+        ],
+        present_concept_ids={"C01"},
+        mistake_tag=None,
+        follow_threshold="0.5",
+        trade_created_at="2026-11-27T10:00:00+00:00",
+    )
+
+    assert result.rule_adherence == Decimal("0.5")
+    assert result.plan_followed is True
