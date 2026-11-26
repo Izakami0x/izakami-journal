@@ -332,3 +332,20 @@ Keep these test boundaries explicit:
 - Calculation cases belong to Phase 07 and must use the independent workbook-derived reference vectors; schema/API existence is not calculation evidence.
 
 The matrix's future-phase rows remain Not Implemented/Not Verified until the owning workflow, regression tests, and evidence exist.
+
+
+## 18. Catalog read performance benchmark
+
+Use `scripts/benchmarks/benchmark_catalog_reads.py` for a repeatable diagnostic benchmark of the existing Concept and Playbook read functions. It creates temporary SQLite databases and never opens the configured/live journal database.
+
+The fixed datasets cover:
+- 16 Concepts / 1 Playbook (workbook baseline).
+- 16 Concepts / 151 Playbooks (the existing bounded-query regression scale).
+- 250 Concepts / 100 Playbooks.
+- 500 Concepts / 250 Playbooks.
+
+For each dataset, record median and nearest-rank p95 elapsed time for `read_concepts` and `read_playbooks`, result row counts, and SELECT statements per invocation. The script uses three warmups and at least five measured repetitions (default 15). It also reports the Python, SQLAlchemy, and platform versions.
+
+This is diagnostic measurement, not a latency pass/fail test: do not invent a performance threshold from one machine. Compare query-count growth separately from elapsed time. Expected query counts are one SELECT for Concepts and one SELECT for Playbooks when empty / two SELECTs for a non-empty Playbook catalog, independent of catalog size. Record actual output, machine/runtime, exact commit, and any anomalies in `TEST_RESULTS.md`. Run on the owner's primary Windows 10 environment; other OS measurements are separate evidence.
+
+The benchmark measures backend SQLAlchemy read functions and their result materialization only. It does not measure HTTP/network overhead, browser rendering, search interaction, or write-path performance. Do not treat it as a substitute for frontend profiling or the existing query-count regression.
