@@ -25,7 +25,6 @@ test("serves the production shell and API from one local origin", async ({ page 
   });
 });
 
-
 test("keyboard users can skip repeated navigation and focus main content", async ({ page }) => {
   await page.goto("/");
   const skipLink = page.getByRole("link", { name: "Skip to main content" });
@@ -38,6 +37,16 @@ test("keyboard users can skip repeated navigation and focus main content", async
 
   await page.keyboard.press("Enter");
   await expect(page.locator("#main-content")).toBeFocused();
+});
+
+test("changing primary areas moves focus to the new page heading", async ({ page }) => {
+  await page.goto("/");
+  const settingsNavigation = page.getByRole("button", { name: "Settings" });
+  await settingsNavigation.click();
+
+  const pageHeading = page.getByRole("heading", { name: "Settings", exact: true });
+  await expect(pageHeading).toBeFocused();
+  await expect(settingsNavigation).toHaveAttribute("aria-current", "page");
 });
 
 test("keyboard users can see focus on Playbook Concept checkboxes", async ({ page }) => {
@@ -93,7 +102,6 @@ test("loads, saves, and reloads persisted Settings from the local API", async ({
   await expect(page.getByLabel("Starting balance")).toHaveValue("12500");
 });
 
-
 test("loads the source-faithful Concept and Playbook libraries", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("button", { name: /Playbooks/ }).click();
@@ -113,7 +121,6 @@ test("loads the source-faithful Concept and Playbook libraries", async ({ page }
   await expect(page.getByRole("heading", { name: "Edit playbook" })).toBeVisible();
   await expect(page.getByRole("checkbox", { name: /CHoCH on m15 at\/near HTF PD array/ })).not.toBeChecked();
 });
-
 
 test("catalog workspace remains usable on a narrow viewport and by keyboard", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
