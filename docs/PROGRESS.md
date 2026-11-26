@@ -1340,3 +1340,19 @@ CI run [45755219501](https://github.com/Izakami0x/izakami-journal/actions/runs/4
 - Frontend ESLint, TypeScript, 20 Vitest tests, Vite production build, 10 Playwright tests, and screenshot artifact upload passed in the completed four-job workflow. Final workflow conclusion: success. See [CI run 45755535878](https://github.com/Izakami0x/izakami-journal/actions/runs/45755535878).
 
 The initial CI attempt exposed one stale test that asserted the Trade table must not exist. It was corrected to assert that the schema exists but contains zero Trade records. The corrected backend jobs passed. Phase 05 dynamic Trade selection and historical archived-reference APIs/UI remain open; full Trade entry/validation remains Phase 06 work.
+
+
+## 2026-11-26 — Trade selection and historical reference API implementation
+
+### Implemented
+- Added `GET /api/trade-options`, returning active Concepts and Playbooks only for future new-Trade selection controls.
+- Added `POST /api/trade-references/resolve`, resolving a supplied Playbook ID and Concept IDs by stable identity, including archived entities.
+- Historical resolution returns current names, Concept roles, display order, and explicit archive flags. Submitted Concept ID order is retained in the response.
+- Unknown Playbook/Concept IDs and duplicate Concept IDs are rejected. This resolver is not a Trade creation endpoint and does not authorize selecting archived entities for new records.
+- Added API regressions for active-only options, rename, reorder, archive/restore, stable IDs, unknown references, and duplicate references.
+- Updated API contracts, mandatory AI context, database schema status, roadmap, and test strategy.
+
+### Verification status
+- Code and test files have been committed to `sakai-rihito`.
+- GitHub Actions verification for the new reference API slice: PENDING. Do not mark the roadmap item complete until the exact branch-head run passes.
+- No Trade records, Trade CRUD API, Trade UI, workbook field validation, or calculations were added.
