@@ -1154,3 +1154,12 @@ No screen-reader/NVDA result was supplied. This theme confirmation does not veri
 The owner approved moving workbook-derived record validation and data-quality diagnostics into Phase 06, while keeping statistical inclusion and all trading calculations in Phase 07. The current API/UI does not yet implement this diagnostic contract. No tests were run for this planning update. GitHub Actions remains paused and was not triggered.
 
 The exact workbook MAE/MFE inconsistency comparison formula is not present in the current formula audit. That one warning remains blocked on source verification and must not be implemented by inference.
+
+
+## 2026-11-27 — Phase 06 diagnostic slice authored; verification pending
+
+The first diagnostic implementation and regression coverage are authored on `phase-06`. Backend responses now classify workbook exclusions, warning-only conditions, and the missing-entry-time analysis omission. The Journal list/editor displays those classifications separately. See `VALIDATION_RULES.md` and `API_CONTRACTS.md` for the current contract.
+
+**Not run / not verified:** backend pytest, backend Ruff, frontend Vitest, ESLint, TypeScript type-check, and Vite build for this diagnostic slice. No test pass is claimed. GitHub Actions remains paused and was not triggered.
+
+The exact MAE/MFE inconsistency formula remains unverified and that warning is intentionally not implemented. Phase 06 is not closed; Phase 07 has not started.
