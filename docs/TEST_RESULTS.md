@@ -873,3 +873,24 @@ The single skipped test is `backend/tests/test_database_paths.py:72`, which chec
 **Environment warning:** Both commands emitted a Python editable-install `.pth` warning because an unrelated `izakami_trade_manager` installation points to the missing path `E:\Downloads\izakami_trade_manager_full_mvp\izakami_trade_manager\src`. The commands completed successfully; this warning is not a Journal test or lint failure. The unrelated installation was not modified.
 
 **Evidence boundary:** This is owner-run local verification, not GitHub Actions CI. It verifies the backend suite and Ruff on the stated Windows 10 checkout only. Frontend lint/type-check/unit tests/build, browser workflows, packaged-runtime checks, hosted runners, and cross-platform behavior were not exercised by these commands. No CI was triggered.
+
+
+## 2026-11-26 — Owner-run frontend verification on Windows 10
+
+**Environment:** Owner's native Windows 10 development machine. Node.js/npm versions were not included in the supplied command output.  
+**Branch / tested commit:** `sakai-rihito`, `7b3da5fa302130e6702c1b87035d3ce7fe1b4dd5`. The owner confirmed the branch name and exact HEAD after the checks; `git status --short` was empty.  
+**Working directory:** `frontend`.
+
+| Check | Command | Result |
+|---|---|---|
+| Targeted contrast/focus regression | `npm run test -- src/PlaybooksPage.test.tsx -t "keeps theme text, accent, and focus tokens"` | **1 passed, 12 skipped by the name filter** |
+| Full frontend unit suite | `npm run test` | **20 passed across 3 files** (App 3, Settings 4, Playbooks 13) |
+| Frontend lint | `npm run lint` | **PASS** — ESLint completed without reported errors or warnings |
+| TypeScript | `npm run typecheck` | **PASS** — `tsc -b --pretty` completed without reported errors |
+| Production build | `npm run build` | **PASS** — 31 modules transformed; Vite build completed in 951 ms |
+
+The targeted contrast/focus test initially exposed a Windows stylesheet line-ending mismatch in a multiline source assertion. The test now normalizes CRLF/CR to LF in its in-memory stylesheet text before checking the unchanged CSS selector/rule. The targeted regression passed, followed by the full 20-test suite. This is a test-harness portability correction; no CSS colors, contrast thresholds, or application styling were changed as part of the fix.
+
+The production build emitted `dist/index.html` (0.55 kB; 0.33 kB gzip), CSS (17.71 kB; 3.93 kB gzip), and JavaScript (220.46 kB; 66.61 kB gzip). No build warning or error appeared in the supplied output.
+
+**Evidence boundary:** These are owner-run local automated checks on the stated Windows 10 checkout, not GitHub Actions CI. CI remains paused by owner direction and was not triggered. No Playwright/browser E2E, npm audit, packaged-runtime, hosted-runner, or cross-platform verification is implied. The clean Git working tree confirms the tested checkout had no reported uncommitted changes after the checks.
