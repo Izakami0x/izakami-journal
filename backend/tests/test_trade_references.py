@@ -60,7 +60,10 @@ def test_historical_reference_resolution_keeps_archived_ids_and_current_labels(c
         "/api/playbooks", json={"name": "Temporary ordering fixture"}
     ).json()
     concept_order = [f"C{number:02d}" for number in range(16, 0, -1)]
-    assert client.put("/api/concepts/order", json={"ordered_ids": concept_order}).status_code == 200
+    concept_reorder = client.put(
+        "/api/concepts/order", json={"ordered_ids": concept_order}
+    )
+    assert concept_reorder.status_code == 200
     assert client.put(
         "/api/playbooks/order",
         json={"ordered_ids": [second_playbook["id"], "PB01"]},
