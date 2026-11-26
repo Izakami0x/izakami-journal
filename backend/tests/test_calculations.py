@@ -2,7 +2,11 @@ from decimal import Decimal
 
 import pytest
 
-from backend.app.calculations import TradeCalculationInput, calculate_trade
+from backend.app.calculations import (
+    PlaybookConceptRule,
+    TradeCalculationInput,
+    calculate_trade,
+)
 
 
 def _calculate(**overrides):
