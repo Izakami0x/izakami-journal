@@ -915,20 +915,20 @@ def calculate_execution_behavior(
     count = len(normalized)
     day_count = len(daily)
     week_count = len(weekly)
+    adherence_values = [
+        row["adherence"] for row in normalized if row["adherence"] is not None
+    ]
+    average_adherence = (
+        None if not adherence_values
+        else sum(adherence_values, Decimal("0")) / Decimal(len(adherence_values))
+    )
     return {
         "kpis": {
             "adherence_target": format(target, "f"),
             "below_adherence_target": (
-                bool(values) and sum(values, Decimal("0")) / Decimal(len(values)) < target
-                if (values := [
-                    r["adherence"] for r in normalized if r["adherence"] is not None
-                ]) else False
+                average_adherence is not None and average_adherence < target
             ),
-            "average_rule_adherence": decimal_text(
-                None if not (values := [
-                    r["adherence"] for r in normalized if r["adherence"] is not None
-                ]) else sum(values, Decimal("0")) / Decimal(len(values))
-            ),
+            "average_rule_adherence": decimal_text(average_adherence),
             "plan_followed_rate": (
                 None if count == 0 else format(
                     Decimal(len(followed_rows)) / Decimal(count), "f"
@@ -951,20 +951,34 @@ def calculate_execution_behavior(
                 )
             ),
             "most_trades_in_one_day": max((len(v) for v in daily.values()), default=0),
-            "most_trades_in_one_week": max((len(v) for v in weekly.values()), default=0),
-            "days_over_daily_limit": sum(len(v) > max_trades_day for v in daily.values()),
-            "weeks_over_weekly_limit": sum(len(v) > max_trades_week for v in weekly.values()),
-            "best_day_net_pl": decimal_text(max(day_nets.values())) if day_nets else None,
-            "worst_day_net_pl": decimal_text(min(day_nets.values())) if day_nets else None,
+            "most_trades_in_one_week": max(
+                (len(v) for v in weekly.values()), default=0
+            ),
+            "days_over_daily_limit": sum(
+                len(v) > max_trades_day for v in daily.values()
+            ),
+            "weeks_over_weekly_limit": sum(
+                len(v) > max_trades_week for v in weekly.values()
+            ),
+            "best_day_net_pl": (
+                decimal_text(max(day_nets.values())) if day_nets else None
+            ),
+            "worst_day_net_pl": (
+                decimal_text(min(day_nets.values())) if day_nets else None
+            ),
             "winning_days": sum(value > 0 for value in day_nets.values()),
             "losing_days": sum(value < 0 for value in day_nets.values()),
             "trades_with_mistake_tag": sum(
                 r["tag"] not in (None, "", "None") for r in normalized
             ),
-            "full_screenshot_evidence_trades": sum(r["evidence"] >= 4 for r in normalized),
+            "full_screenshot_evidence_trades": sum(
+                r["evidence"] >= 4 for r in normalized
+            ),
             "trades_with_veto": sum(r["veto"] > 0 for r in normalized),
             "backtest_trades": sum(r["phase"] == "BACKTEST" for r in normalized),
-            "forward_test_trades": sum(r["phase"] == "FORWARD_TEST" for r in normalized),
+            "forward_test_trades": sum(
+                r["phase"] == "FORWARD_TEST" for r in normalized
+            ),
             "current_streak": streak,
         },
         "plan_followed_comparison": {
