@@ -1266,7 +1266,10 @@ class DashboardBreakdownSession:
 def calculate_dashboard_entity_breakdowns(
     trades: list[DashboardBreakdownTrade] | tuple[DashboardBreakdownTrade, ...],
     *,
-    instruments: list[DashboardBreakdownInstrument] | tuple[DashboardBreakdownInstrument, ...],
+    instruments: (
+        list[DashboardBreakdownInstrument]
+        | tuple[DashboardBreakdownInstrument, ...]
+    ),
     concepts: list[DashboardBreakdownConcept] | tuple[DashboardBreakdownConcept, ...],
     sessions: list[DashboardBreakdownSession] | tuple[DashboardBreakdownSession, ...],
     min_breakdown_sample: int = 10,
@@ -1305,7 +1308,10 @@ def calculate_dashboard_entity_breakdowns(
         any(not value for value in concept_ids)
         or len(set(concept_ids)) != len(concept_ids)
         or any(not item.name for item in concepts)
-        or any(item.role not in {"REQUIRED", "ANY_OF", "TAG", "VETO"} for item in concepts)
+        or any(
+            item.role not in {"REQUIRED", "ANY_OF", "TAG", "VETO"}
+            for item in concepts
+        )
         or any(type(item.is_archived) is not bool for item in concepts)
     ):
         raise ValueError("Concepts require unique IDs, names, and valid roles.")
@@ -1325,7 +1331,7 @@ def calculate_dashboard_entity_breakdowns(
         or any(left >= right for left, right in zip(session_hours, session_hours[1:]))
     ):
         raise ValueError(
-            "Sessions must have four unique IDs, names, and ascending hours starting at 0."
+            "Sessions require four unique IDs and ascending hours from 0."
         )
 
     known_concepts = set(concept_ids)
@@ -1369,10 +1375,15 @@ def calculate_dashboard_entity_breakdowns(
             or item.adherence < 0
             or item.adherence > 1
         ):
-            raise ValueError("Breakdown adherence must be a Decimal from 0 to 1 or None.")
+            raise ValueError(
+                "Breakdown adherence must be a Decimal from 0 to 1 or None."
+            )
         if (
             not isinstance(item.concept_ids, tuple)
-            or any(not isinstance(value, str) or not value for value in item.concept_ids)
+            or any(
+                not isinstance(value, str) or not value
+                for value in item.concept_ids
+            )
             or len(set(item.concept_ids)) != len(item.concept_ids)
             or not set(item.concept_ids).issubset(known_concepts)
         ):
