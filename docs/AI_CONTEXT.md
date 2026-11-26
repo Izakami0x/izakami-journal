@@ -866,3 +866,12 @@ Important constraints:
 - The matrix distinguishes implemented API checks from future Trade workflow, UI, and Phase 07 calculation tests. Do not mark future rows complete from schema or endpoint existence alone.
 
 The matrix is planning/traceability documentation, not evidence that Trade CRUD, Trade UI, or calculation behavior has been implemented. D-033 resolves the archived-Concept/new-Trade denominator edge case; implement and test it in Phase 07. Continue only on `sakai-rihito`; follow the README and this document, and keep roadmap/progress/test evidence synchronized.
+
+
+## 63. Catalog read benchmark — 2026-11-26
+
+`scripts/benchmarks/benchmark_catalog_reads.py` is a diagnostic-only benchmark for the current Concept and Playbook read paths. It seeds deterministic synthetic records in temporary SQLite files, measures the existing `read_concepts` and `read_playbooks` functions, counts SELECT statements, and removes all temporary data on exit. It never uses the configured/live journal database.
+
+Dataset sizes: 16/1, 16/151, 250/100, and 500/250 (Concepts/Playbooks). The script performs three warmups and at least five measured repetitions, reporting median/p95 latency, result counts, SELECT counts, and runtime/platform metadata. No latency threshold is approved; do not declare pass/fail based on elapsed time alone. Expected query shape is one SELECT for Concept reads and at most two for non-empty Playbook reads, independent of catalog size.
+
+The benchmark has not been run merely because the script exists. Record owner-run output and exact environment/commit in `TEST_RESULTS.md`. It measures backend read/materialization only—not HTTP latency, browser rendering, or write performance. Keep the temporary-database isolation and do not alter the user's live journal data.
