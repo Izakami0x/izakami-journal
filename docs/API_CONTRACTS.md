@@ -220,3 +220,18 @@ The initial Journal workspace is implemented in `frontend/src/TradePage.tsx` and
 - The UI uses the approved desktop list-left/editor-right split view and stacks editor-first at narrower widths. Manual responsive/theme/keyboard acceptance, full field-level workbook diagnostics, and calculation summary remain outstanding.
 
 Frontend regressions are authored in `frontend/src/TradePage.test.tsx` and `frontend/src/App.test.tsx`. They have **NOT RUN** on the owner's Windows 10 checkout as of this documentation update. Do not infer a pass from authored test coverage.
+
+
+## Trade record diagnostics — Phase 06 contract (approved 2026-11-27)
+
+Trade list and detail responses expose a deterministic `diagnostics` object derived from the persisted Trade and current Settings/catalog configuration:
+
+- `exclusions`: workbook AM-validity conditions that exclude the record from all statistics (missing required core fields, stop equal/wrong-side, unresolved Playbook, or missing/non-positive Size in Currency mode).
+- `warnings`: non-excluding workbook data-quality conditions (missing Phase, unconfigured Currency-mode symbol with multiplier fallback 1, Playbook with no required rules, and fewer than four evidence links across WEEKLY_DAILY/H4_H1/M15/ENTRY).
+- `analysis_omissions`: conditions that omit a record from one analysis only; missing Entry time omits time-of-day analysis and does not exclude the record elsewhere.
+
+Each item contains a stable `code`, affected `field` (nullable), user-facing `message`, `severity`, and `scope`. Return all applicable items, not just the workbook's first-match Data Check message. Keep the existing `draft` object for backward compatibility; it is not an eligibility result.
+
+Diagnostics are informational and must not prevent saving or editing incomplete drafts. The Phase 06 API does not calculate metrics or decide aggregate populations. Phase 07 consumes these classifications and owns statistical inclusion and calculations.
+
+**MAE/MFE exception:** the formula audit records that inconsistency is warning-only but does not contain the exact workbook comparison formula. Do not emit an MAE/MFE diagnostic until the exact source formula is verified. This unresolved item must remain visible in project progress and test planning.
