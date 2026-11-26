@@ -233,3 +233,8 @@ The core persisted aggregate API verification gate is now closed. Phase 07 remai
 ## Phase 07 Dashboard risk/reward and target-test API — authored 2026-11-27
 
 The existing `GET /api/dashboard/aggregates` response now also includes workbook-derived risk/reward diagnostics (realized reward/risk, winner/loser MAE and MFE averages, winner capture, the two neutral excursion-threshold ratios, and excursion logging coverage) plus the five workbook-default MFE target tests (1R, 1.5R, 2R, 3R, 4R). These use the same fully filtered, statistically eligible population as the core aggregate metrics. Target expectancy remains an optimistic upper-bound estimate and does not establish target-before-stop ordering. Implementation and regression tests are authored; owner-run verification is pending. Dashboard rendering remains Phase 08.
+
+
+## Phase 07 verification update — 2026-11-27
+
+The owner reports the full backend suite passed locally on Windows 10 PowerShell at exact authorized branch HEAD `8139f8910213358dbb12afb3ae4a9fdb83b2a326`: **159 passed, 1 skipped, 0 failed**. The expected skip is `backend/tests/test_database_paths.py:72` — POSIX permission semantics only. This closes the owner-run pytest verification gate for the Dashboard risk/reward and target-test API extension together with the full backend regression suite. This is local owner-run evidence, not GitHub Actions CI; CI remains paused and was not triggered. A Ruff result was not included in this verification report and is not claimed here. Remaining Phase 07 Dashboard metric families and comparison populations remain outstanding; Dashboard rendering remains Phase 08.
