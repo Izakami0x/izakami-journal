@@ -549,8 +549,8 @@ Phase 07 is now authorized and active on `phase-07` following the owner's explic
 - [x] Add literal expected-value regression cases for V-PL-01 through V-PL-09, plus invalid-input and R-only ignored-input cases.
 - [x] Owner reports backend Ruff, focused calculation tests, and the full backend suite passed on Windows 10 at `a67c4e665d302a4cf7b1b5913900bfeb62362b9e`; full suite had one expected POSIX-permission skip. Exact counts/runtime versions not supplied; local evidence, not CI.
 - [x] Implement the pure calculation-domain eligibility gate using Phase 06 `diagnostics.exclusions`.
-- [ ] Integrate the eligibility gate with Trade/API calculation orchestration and apply analysis-specific omissions.
-- [ ] Implement remaining Phase 07 calculation vectors and metrics.
+- [x] Integrate the eligibility gate with Trade/API calculation orchestration and apply the time-of-day analysis omission.
+- [ ] Implement remaining Phase 07 metrics and vector families. Pure excursion/capture/target functions and V-EX-01 through V-EX-03 tests are authored; owner execution is pending.
 
  The backend architecture and source formula/vector specifications have been inspected. The first pure Decimal single-Trade calculation slice (R-only and Currency P/L) and its V-PL-01 through V-PL-09 regression tests are authored. Statistical-inclusion integration, the remaining metrics, and all verification gates remain open. Do not implement Dashboard rendering in Phase 07; that remains Phase 08. GitHub Actions remains paused.
 
