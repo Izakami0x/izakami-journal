@@ -1598,3 +1598,11 @@ Recorded as approved decision D-033 in `docs/DECISIONS.md` and updated the Trade
 - Added the missing `import pytest` to `backend/tests/test_trades_api.py` on `phase-06`. This corrects the test harness only; no API behavior is verified by the failed attempt.
 - The editable-install `.pth` warning references a missing external path and is separate from the test failure. No external environment files were changed.
 - Rerun of the targeted API tests and Ruff is pending. GitHub Actions remains paused and was not triggered.
+
+
+## 2026-11-27 — Owner-run Trade API regression tests
+
+- After the missing `pytest` import was corrected on `phase-06`, the owner supplied the post-fix output for `backend/tests/test_trades_api.py`; all eight named tests reported **PASSED (8/8)**.
+- Coverage shown in the output: incomplete draft create/read; Decimal precision, extra Concept tags, and evidence persistence; partial PATCH and child collection replacement; rejection of unknown/archived new references; historical archived-reference indicators; Decimal/date/time/enum validation; 404/422 behavior; and blank Status/Fees normalization.
+- The supplied excerpt omitted the pytest session summary, command header, environment/platform details, branch/working-tree state, and exact tested HEAD SHA. Record the eight passing cases without attributing an inferred environment or commit.
+- Backend Ruff result is still pending. Do not close the API verification gate until `python -m ruff check backend` is reported. This is owner-run local evidence, not CI. GitHub Actions remains paused and was not triggered.
