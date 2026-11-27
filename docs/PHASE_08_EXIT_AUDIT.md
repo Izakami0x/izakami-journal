@@ -57,7 +57,9 @@ The API constructs the combined filtered population in persisted sequence order 
 
 **Implementation commit:** `d0434316154cbc4c596790344930f4c4ae2b2f10` (includes the UI component, styles, and regression test commits on `phase-08`).
 
-**Remaining acceptance gate:** Owner must run the Windows 10 frontend test suite, ESLint, TypeScript typecheck, and production build, then visually review the Dashboard in the normal viewport/theme workflow. These checks have not been run by the assistant and are not claimed passed. Keep Phase 08 open until the owner reports results and approves the visual change.
+**Automated verification:** The owner reports all four Windows 10 frontend checks passed after the test-only correction: `npm test`, `npm run lint`, `npm run typecheck`, and `npm run build`. Exact rerun counts/transcripts, runtime versions, tested HEAD, and working-tree status were not supplied and are not inferred. These are owner-run local results, not CI; GitHub Actions remains paused.
+
+**Remaining acceptance gate:** Owner visual review and explicit approval of the Performance disclosure in expanded/collapsed states, including indicator, keyboard focus, themes, and narrow layout. Keep Phase 08 open until visual acceptance and reconfirmation of all other exit criteria.
 
 ## Deferred item — not a Phase 08 blocker
 
@@ -65,9 +67,17 @@ The current horizontal chart overflow/scrollbar behavior was explicitly accepted
 
 ## Exit decision
 
-**Phase 08 is not closed.** Tasks 01–06 are owner-accepted and no source-to-API metric/filter/chart parity defect was identified. P08-EXIT-01 has been corrected under explicit owner authorization; the only remaining Phase 08 gate is owner-run Windows 10 frontend verification and visual acceptance of that correction. After acceptance, reconcile the Roadmap and close Phase 08 only if all other recorded exit criteria remain satisfied. At Phase 08 completion, stop and request explicit owner instruction before any integration or branch change.
+**Phase 08 is not closed.** Tasks 01–06 are owner-accepted and no source-to-API metric/filter/chart parity defect was identified. P08-EXIT-01 has been corrected under explicit owner authorization; the only remaining Phase 08 gate is owner visual acceptance of the correction; the owner reports the Windows 10 frontend tests, lint, typecheck, and build all passed. After acceptance, reconcile the Roadmap and close Phase 08 only if all other recorded exit criteria remain satisfied. At Phase 08 completion, stop and request explicit owner instruction before any integration or branch change.
 
 
 ### P08-EXIT-01 owner test feedback — assertion corrected
 
 The first owner-run Windows 10 \`npm test\` result was 39 passed / 1 failed (40 total, across five files). The only failure expected the Performance metric text to be removed from the DOM after closing native \`<details>\`. Closed native disclosure content remains in the DOM and is hidden by browser rendering; the test expectation, not the application implementation, was incorrect. The regression now asserts the native \`open\` state transition and that the metric remains queryable. This is a test-only correction. Owner rerun, lint, typecheck, build, and visual acceptance remain pending; Phase 08 remains open.
+
+### P08-EXIT-01 Windows 10 automated verification rerun — owner reported passed
+
+The owner reports all four frontend checks passed after the assertion correction: \`npm test\`, \`npm run lint\`, \`npm run typecheck\`, and \`npm run build\`. The initial 39/40 test result remains part of the history above. The sole failure was the invalid expectation that closing native \`<details>\` removes content from the DOM; the corrected test checks native \`open\` state transitions instead.
+
+Exact rerun counts/transcripts, runtime versions, tested HEAD, and working-tree status were not supplied and are not inferred. These are local owner-reported results, not CI. GitHub Actions remains paused.
+
+**Current exit status:** P08-EXIT-01 implementation and automated verification are complete; owner visual acceptance remains pending. Phase 08 is not closed. After visual approval, reconcile all exit criteria and stop for explicit owner instruction before any integration or branch change.
