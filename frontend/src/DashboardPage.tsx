@@ -134,8 +134,6 @@ export default function DashboardPage() {
 
   useEffect(() => {
     if (reversedDates) {
-      setLoading(false);
-      setError("");
       return;
     }
     const controller = new AbortController();
@@ -184,6 +182,7 @@ export default function DashboardPage() {
   }
 
   const metrics = data?.metrics;
+  const isLoading = loading && !reversedDates;
 
   return (
     <div className="dashboard-page">
@@ -245,21 +244,21 @@ export default function DashboardPage() {
         <p className="dashboard-filter-note">Most metrics use all selected filters. Playbook, Phase, and Taken/Missed comparison tables retain the workbook's date-only comparison population.</p>
       </section>
 
-      {loading && <div className="dashboard-state" role="status">Loading Dashboard metrics…</div>}
-      {!loading && error && (
+      {isLoading && <div className="dashboard-state" role="status">Loading Dashboard metrics…</div>}
+      {!isLoading && error && (
         <div className="dashboard-state dashboard-state-error" role="alert">
           <strong>Dashboard data unavailable</strong>
           <p>{error}</p>
           <button className="dashboard-reset" type="button" onClick={() => setRetry((value) => value + 1)}>RETRY</button>
         </div>
       )}
-      {!loading && !error && !reversedDates && data && data.eligible_trade_count === 0 && (
+      {!isLoading && !error && !reversedDates && data && data.eligible_trade_count === 0 && (
         <div className="dashboard-state" role="status">
           <strong>No eligible trades match these filters.</strong>
           <p>Try a wider date range or reset one or more filters. Incomplete or statistically excluded trades are not included.</p>
         </div>
       )}
-      {!loading && !error && !reversedDates && metrics && data && data.eligible_trade_count > 0 && (
+      {!isLoading && !error && !reversedDates && metrics && data && data.eligible_trade_count > 0 && (
         <>
           <section className="dashboard-performance" aria-labelledby="performance-title">
             <div className="dashboard-section-heading">
