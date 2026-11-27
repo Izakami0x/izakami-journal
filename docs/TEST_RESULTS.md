@@ -2095,3 +2095,25 @@ A source review identified that estimated_expectancy_r can be null when a target
 | GitHub Actions | **NOT RUN** — paused by owner direction |
 
 Run npm test, npm run lint, npm run typecheck, and npm run build from frontend on Windows 10. Then review the Risk disclosure, metric labels/precision, null/unavailable values, target table and caveats in both themes and narrow widths. Supply exact git rev-parse HEAD and git status --short --branch. These are owner-run local checks, not CI. Do not proceed to another Dashboard section until Task 02 passes these gates and is visually accepted.
+
+
+## 2026-11-27 — Phase 08 Task 02 Risk & Reward — owner-run automated verification
+
+**Environment:** Owner-run Windows 10 / PowerShell; frontend commands run from `frontend`.  
+**Branch:** `phase-08`  
+**Exact tested repository HEAD:** `4c45c6fa53fd0df0a6efed7d31cb97410b892639`  
+**Working tree:** Clean and synchronized; `git status --short --branch` returned `## phase-08...origin/phase-08`.
+
+| Check | Result | Evidence / qualification |
+|---|---|---|
+| Focused Dashboard tests | **PASS** | Owner reports passed; exact counts not supplied. |
+| Full frontend test suite (`npm test`) | **PASS** | Owner reports passed; exact counts not supplied. |
+| ESLint (`npm run lint`) | **PASS** | Owner reports passed; no detailed transcript supplied. |
+| TypeScript typecheck (`npm run typecheck`) | **PASS** | Owner reports passed; no detailed transcript supplied. |
+| Vite production build (`npm run build`) | **PASS** | Owner reports passed; detailed build output not supplied. |
+| Manual Task 02 visual/interaction review | **PENDING** | Explicit owner acceptance not yet supplied. |
+| GitHub Actions | **NOT RUN** | CI remains paused by owner direction; no workflow was triggered. |
+
+This is local owner-run Windows 10 evidence, not CI. Node.js/npm versions, test counts, and detailed build statistics were not supplied and are not inferred. The exact tested HEAD is confirmed by the owner and matches the clean synchronized branch state.
+
+**Remaining visual acceptance checklist:** review expanded/collapsed disclosure; metric labels and decimal precision; unavailable/null values; target reach table and explanatory caveats; light and dark themes; narrow-screen layout and horizontal table overflow. Task 02 is automated-check verified, but not accepted or complete until the owner explicitly approves this review. Do not proceed to Task 03 before acceptance.
