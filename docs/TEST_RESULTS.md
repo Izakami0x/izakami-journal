@@ -2076,3 +2076,22 @@ Authored coverage for:
 | GitHub Actions | **NOT RUN** — paused by owner direction |
 
 Run from `frontend` on Windows 10: `npm test`, `npm run lint`, `npm run typecheck`, and `npm run build`. Review the expanded/collapsed disclosure, all Risk metrics and precision, null/unavailable values, target table, caveats, and both themes. Supply `git rev-parse HEAD` and `git status --short --branch`. Do not proceed to another Dashboard section until this slice is verified and visually accepted. These are owner-run local gates, not CI.
+
+
+## 2026-11-27 — Phase 08 Task 02 Risk & Reward nullable target estimate regression — verification pending
+
+A source review identified that estimated_expectancy_r can be null when a target has no eligible recorded MFE observations. The table previously appended R to the em-dash placeholder, displaying —R. Added formatR so null renders as — and numeric values retain the two-decimal R display. The test fixture now includes a target with zero eligible/reached observations and null reach probability/estimated expectancy; the Risk & Reward test asserts that an unavailable expectancy is not rendered as —R.
+
+**Authored commits:** Dashboard formatting fix e523d08e2aadb9bb4258924215134ebdc7d594d9 and e57e5e75ea9bf8545919dbd86a10aeefc2f8e380; regression test changes dc2cd63dc091a2d440c97a236bda6f84f56ddb05 and b51cb6de6a03116968ada5e2fc8bb24596b4afe6.
+
+| Check | Status |
+|---|---|
+| Focused Dashboard tests | **NOT RUN / NOT VERIFIED** |
+| Full frontend test suite | **NOT RUN / NOT VERIFIED** |
+| ESLint | **NOT RUN / NOT VERIFIED** |
+| TypeScript typecheck | **NOT RUN / NOT VERIFIED** |
+| Vite production build | **NOT RUN / NOT VERIFIED** |
+| Manual Task 02 visual/interaction review | **NOT RUN / NOT VERIFIED** |
+| GitHub Actions | **NOT RUN** — paused by owner direction |
+
+Run npm test, npm run lint, npm run typecheck, and npm run build from frontend on Windows 10. Then review the Risk disclosure, metric labels/precision, null/unavailable values, target table and caveats in both themes and narrow widths. Supply exact git rev-parse HEAD and git status --short --branch. These are owner-run local checks, not CI. Do not proceed to another Dashboard section until Task 02 passes these gates and is visually accepted.
