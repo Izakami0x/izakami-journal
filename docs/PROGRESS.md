@@ -2104,3 +2104,12 @@ The full backend suite closes the owner-run pytest verification gate for the cor
 Reviewed the existing Phase 07 production regression suite against the independent literal vectors. Added three direct calculation regressions in `backend/tests/test_calculations.py`: V-AG-02 now asserts its exact row-by-row equity, peak, drawdown, and streak sequence; V-FL-04 now checks all eight documented local session boundary times; and V-ST-05 now checks signed t-stat = -2, absolute magnitude = 2, and the separate Playbook `No edge / negative` verdict. Renamed the later filtered-equity sequence fixtures V-EQ-01/V-EQ-02 to resolve duplicate V-AG identifiers. Added a vector-to-test traceability index to `CALCULATION_REFERENCE_VECTORS.md` and updated affected references.
 
 **Status: AUTHORED; NOT RUN / NOT VERIFIED.** The previous owner-run full backend result (181 passed, 1 expected Windows skip) applies to code HEAD `56fd1cdc05bf052617cb3eb886dbc0a5912672a5`, before these three new tests. Owner-run Ruff and the full backend suite are required against the updated branch tip. GitHub Actions remains paused and was not triggered. Continue only on `phase-07`; no other branch changes, merges, rebases, force-pushes, or history rewrites are authorized.
+
+
+## 2026-11-27 — Phase 07 reference-vector audit owner verification
+
+The owner reports that the complete backend pytest suite passed locally on Windows 10 PowerShell at exact authorized `phase-07` HEAD `ef04f1729134482c4137926f4c796411c039a5aa`: **184 passed, 1 skipped, 0 failed** in 12.20 seconds. The expected skip is `backend/tests/test_database_paths.py:72` — POSIX permission semantics only; expected on Windows. The owner-supplied `git rev-parse HEAD` matches the remote `phase-07` branch head.
+
+This verifies the three latest direct reference-vector regressions: V-AG-02 row-by-row equity/peak/drawdown/streak values, all eight V-FL-04 local session boundaries, and V-ST-05 negative-mean signed t-stat/Playbook verdict behavior. It also records a passing full backend regression suite at the exact current branch tip.
+
+Ruff output and `git status --short --branch` were not supplied; they are not claimed. This is owner-run local evidence, not CI. GitHub Actions remains paused and was not triggered. The reference-vector audit pytest gate is closed for this tested HEAD; Phase 07 remains in progress pending review of all remaining exit criteria. Continue only on `phase-07`; no other branch changes, merges, rebases, force-pushes, or history rewrites are authorized.
