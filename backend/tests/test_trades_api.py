@@ -782,7 +782,7 @@ def test_dashboard_aggregates_include_only_eligible_trades_in_journal_order(clie
         "average_win_pl": "400",
         "average_loss_pl": "200",
         "payoff_ratio": "2",
-        "expectancy_pl": "66.66666666666666666666666664",
+        "expectancy_pl": "66.66666666666666666666666667",
         "largest_win": "400",
         "largest_loss": "-200",
         "loss_rate": "0.3333333333333333333333333333",
