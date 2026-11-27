@@ -140,3 +140,8 @@ Phase 09 development is restricted to the existing `phase-09` branch. Do not mod
 - Regression coverage was updated for the eight charts, negative category bars, null hourly values, and chronological hour labels.
 - No local frontend test, lint, typecheck, production build, or owner visual-review pass is claimed.
 - Next gate: owner-run Windows 10 checks and owner visual review in light/dark themes at 1920 × 1080 and narrower widths.
+
+
+### Verification incident — 2026-11-28
+
+The first owner-run focused Dashboard test attempt failed during TSX transformation before test execution (0 tests). A missing closing brace in the category chart's inline style JSX expression was corrected on `phase-09`. Owner rerun is required before treating the focused test gate as passed. All other automated checks and visual review remain pending.
