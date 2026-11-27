@@ -1564,3 +1564,14 @@ This section supersedes any earlier Phase 08 handoff, branch, implementation, or
 - GitHub Actions CI remains paused by owner direction. Do not trigger or modify workflows unless explicitly authorized. Record local owner-run checks separately from CI and do not claim tests passed without evidence.
 
 **Restart state:** branch setup is complete. No application source, tests, schema, dependencies, or workflow files have been changed as part of this restart. The next task is a complete Phase 08 requirements reassessment from the clean baseline, not immediate coding.
+
+
+## 114. Phase 08 Task 01 — Dashboard Performance slice — 2026-11-27
+
+The owner approved proceeding with the recommended first vertical slice on the sole authorized `phase-08` branch. The fresh implementation is authored in `frontend/src/DashboardPage.tsx`, mounted by `frontend/src/App.tsx`, and styled in `frontend/src/styles.css`. It loads the full Playbook catalog (including archived Playbooks) from `GET /api/playbooks`, then requests `GET /api/dashboard/aggregates` with the workbook's Playbook, From date, To date, Phase, and Status filters. It renders the workbook-defined Performance metrics from the API response; do not reproduce financial calculations in the frontend.
+
+The filter UI displays active filters, provides Reset, blocks reversed date ranges before issuing the aggregate request, and makes the date-only comparison exception visible. Loading, API error/retry, and no-eligible-trade states are included. Component tests in `DashboardPage.test.tsx` and updated app-shell tests are authored.
+
+**Verification is pending.** No local Windows 10 frontend tests, ESLint, TypeScript typecheck, Vite build, or manual rendered review have been run for this slice. Do not describe the implementation as verified until the owner supplies those results. GitHub Actions remains paused and was not triggered. No backend, database schema, dependency, lockfile, source workbook, or CI workflow changes were made.
+
+Remaining Phase 08 scope includes Risk, Execution & Discipline, Market Behaviour, date-only comparison tables, per-entity breakdown presentation, and all eight source-workbook charts. The widget proposal remains excluded and deferred to Phase 09 planning. Continue only on `phase-08`; never modify `main`, `phase-07`, or another branch; never merge, rebase, force-push, or rewrite history. At Phase 08 completion, stop and request explicit owner instruction before integration.
