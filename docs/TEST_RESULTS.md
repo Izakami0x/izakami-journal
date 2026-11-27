@@ -2178,3 +2178,22 @@ Run the owner-local checks on Windows 10 and supply exact `git rev-parse HEAD` a
 | GitHub Actions | **NOT RUN** — paused by owner direction |
 
 Task 03 is accepted. Known API gaps remain: average trades/week, mistake-tag share, full-evidence share, low-sample flags for the execution tables, and a losing-streak alert result. These must not be inferred in the frontend. Task 04 is the next slice. Do not proceed beyond its own verification and owner-review gate. Phase 08 remains in progress.
+
+
+## 2026-11-27 — Phase 08 Task 04 Market Behaviour — authored, not run
+
+**Changed files:** `frontend/src/DashboardPage.tsx`, `frontend/src/DashboardPage.test.tsx`, `frontend/src/styles.css`.
+
+**Implemented presentation:** three date-range-only comparison tables (Playbook, Phase, Taken/Missed); six combined-filter breakdowns (instrument, direction, Concept contribution, session, weekday, entry hour); dynamic configured rows; archived indicators; low-sample labels; explicit observational/non-causal Concept wording; and separate weekday/date-only versus session/hour/time-of-day populations. The Market Behaviour group is rendered even when the combined filtered eligible count is zero, because the date-range-only comparison population may still contain rows.
+
+| Check | Status |
+|---|---|
+| Focused Dashboard tests | **NOT RUN** |
+| Full frontend test suite | **NOT RUN** |
+| ESLint | **NOT RUN** |
+| TypeScript typecheck | **NOT RUN** |
+| Vite production build | **NOT RUN** |
+| Windows 10 visual review (both themes and responsive tables) | **PENDING** |
+| GitHub Actions | **NOT RUN** — paused by owner direction |
+
+No test or build pass is claimed. Owner-run Windows 10 verification and explicit visual acceptance are required before the next Dashboard slice. No backend/API/dependency/workbook changes were made.
