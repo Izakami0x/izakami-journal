@@ -468,7 +468,7 @@ function DashboardColumnChart({ title, rows, valueLabel, formatAxis }: {
     <div className="dashboard-chart-viewport">
       <svg className="dashboard-chart-svg" viewBox={`0 0 ${width} ${height}`} role="img" aria-label={title}>
         <title>{title}</title>
-        <desc>{`${valueLabel} by entry hour in chronological order. All returned hour slots are retained; unavailable values are not plotted as zero.`}</desc>
+        <desc>{`${valueLabel} by entry hour in chronological order. ${rows.map((row) => `${row.label}: ${row.value === null ? "unavailable" : formatNumber(row.value)}`).join("; ")}. All returned hour slots are retained; unavailable values are not plotted as zero.`}</desc>
         {ticks.map((tick, index) => <g key={index}>
           <line x1={left} x2={width - right} y1={yAt(tick)} y2={yAt(tick)} className="dashboard-chart-gridline" />
           <text x={left - 8} y={yAt(tick) + 4} textAnchor="end" className="dashboard-chart-axis-text">{formatAxis(tick)}</text>
@@ -481,7 +481,7 @@ function DashboardColumnChart({ title, rows, valueLabel, formatAxis }: {
           const y = Math.min(yAt(value), zeroY);
           return <rect key={row.label} x={x} y={y} width={barWidth} height={Math.max(0, Math.abs(zeroY - yAt(value)))} className={value < 0 ? "dashboard-chart-bar-negative" : "dashboard-chart-bar"} />;
         })}
-        {rows.map((row, index) => <text key={row.label} x={left + band * (index + 0.5)} y={height - 13} textAnchor="middle" className="dashboard-chart-hour-label">{row.label.slice(0, 2)}</text>)}
+        {rows.map((row, index) => index % 3 === 0 || index === rows.length - 1 ? <text key={row.label} x={left + band * (index + 0.5)} y={height - 13} textAnchor="middle" className="dashboard-chart-hour-label">{row.label.slice(0, 2)}</text> : null)}
         <text transform={`translate(15 ${top + plotHeight / 2}) rotate(-90)`} textAnchor="middle" className="dashboard-chart-axis-title">{valueLabel}</text>
       </svg>
     </div>
