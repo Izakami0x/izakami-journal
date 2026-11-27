@@ -109,19 +109,19 @@ This is explicitly described as an optimistic upper-bound guide. It assumes a ta
 
 ## 6. Execution and behavior (rows 37–68)
 
-KPI block includes average rule adherence, plan-followed share, day win rate, maximum/current win/loss streaks, days/weeks traded, average and maximum trades per day/week, overtrading counts, best/worst day, mistake-tag share, full-evidence share, veto count, and Backtest/Forward-test counts.
+KPI and alert source formulas were re-opened and verified against the supplied workbook on 2026-11-28:
 
-Alert text combines:
-- Days above `MaxDay`.
-- Weeks above `MaxWeek`.
-- Current losing streak at or above `StreakAlert`.
-- Any trade with a veto present.
-- Average adherence below `AdhTarget`.
+- Average trades/day is `Dashboard!G39` = included trades / days traded. The workbook does **not** define average trades/week. It defines weeks traded (`D40`), most trades in one week (`G40`), and weeks above the weekly limit (`J40`).
+- Mistake-tag share is `Dashboard!M41`: `IF(COUNTIFS(tl_inc,1)=0,0,COUNTIFS(tl_inc,1,tl_tagn,"<>None")/COUNTIFS(tl_inc,1))`. The denominator is every included Trade; the numerator excludes the normalized `None` tag. An empty population returns numeric zero.
+- Full-screenshot-evidence share is `Dashboard!D42`: `IF(COUNTIFS(tl_inc,1)=0,"–",COUNTIFS(tl_inc,1,tl_evid,">=4")/COUNTIFS(tl_inc,1))`. A full evidence set means at least four links in the four required slots; an empty population displays an en dash.
+- The combined alert text in `Dashboard!B43` includes a losing-streak alert when the current signed streak is negative and its absolute value is greater than or equal to `StreakAlert` (named range `Settings!$C$14`). The current signed streak comes from `Trade Log!BV6:BV1005`; a break-even included Trade resets it to zero, and a Trade excluded by the combined Dashboard filter carries the prior streak forward.
+- Daily and weekly over-limit alerts use `MaxDay` and `MaxWeek`; veto and below-target adherence alerts are also present.
 
 Subtables:
-- Plan followed vs. not followed: counts, win rate, net/average P/L, average R, profit factor, average adherence, low-sample flag.
-- Adherence bands: 100% (≥0.9999), 75–99% (≥0.75 and <0.9999), 50–74% (≥0.5 and <0.75), and below 50% (<0.5); same performance measures.
-- Cost of mistakes: each configured Settings tag, same performance measures.
+- Plan followed vs. not followed: counts, win rate, net/average P/L, average R, profit factor, average adherence, and low-sample flag (`Dashboard!L47:L48`).
+- Adherence bands: 100% (≥0.9999), 75–99% (≥0.75 and <0.9999), 50–74% (≥0.5 and <0.75), and below 50% (<0.5); same performance measures and low-sample flags (`Dashboard!L52:L55`).
+- Cost of mistakes: each configured Settings tag, including `None`, with the same performance measures and low-sample flags (`Dashboard!L59:L68`).
+- Each low-sample formula returns blank for zero trades; for a non-empty row it returns `low sample` only when the row count is strictly less than `MinBreak` (named range `Settings!$C$9`). A count equal to the configured minimum is not low sample.
 
 ## 7. Setup and context breakdowns (rows 70–134)
 

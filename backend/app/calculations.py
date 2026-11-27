@@ -1106,6 +1106,8 @@ def calculate_execution_behavior(
     max_trades_day: int,
     max_trades_week: int,
     adherence_target: str = "0.7",
+    min_trades_breakdown: int = 10,
+    losing_streak_alert: int = 3,
 ) -> dict[str, object]:
     """Calculate Dashboard rows 36–68 for an already-filtered eligible population.
 
@@ -1121,6 +1123,10 @@ def calculate_execution_behavior(
         raise ValueError("Maximum trades per day must be a positive integer.")
     if type(max_trades_week) is not int or max_trades_week < 1:
         raise ValueError("Maximum trades per week must be a positive integer.")
+    if type(min_trades_breakdown) is not int or min_trades_breakdown < 1:
+        raise ValueError("Minimum breakdown trades must be a positive integer.")
+    if type(losing_streak_alert) is not int or losing_streak_alert < 1:
+        raise ValueError("Losing-streak alert threshold must be a positive integer.")
     target = _decimal(adherence_target, "Adherence target")
     if target < 0 or target > 1:
         raise ValueError("Adherence target must be between 0 and 1.")
@@ -1174,11 +1180,15 @@ def calculate_execution_behavior(
 
     def performance(rows: list[dict]) -> dict[str, object]:
         count = len(rows)
+        sample_flag = (
+            "low sample" if 0 < count < min_trades_breakdown else None
+        )
         if not count:
             return {
                 "trades": 0, "win_rate": None, "net_pl": None,
                 "average_pl": None, "average_r": None,
                 "profit_factor": None, "average_adherence": None,
+                "flag": None,
             }
         wins = sum(row["net"] > 0 for row in rows)
         adh = [row["adherence"] for row in rows if row["adherence"] is not None]
@@ -1197,6 +1207,7 @@ def calculate_execution_behavior(
                     sum(adh, Decimal("0")) / Decimal(len(adh)), "f"
                 )
             ),
+            "flag": sample_flag,
         }
 
     daily: dict[date, list[dict]] = {}
@@ -1245,6 +1256,10 @@ def calculate_execution_behavior(
         for tag in mistake_tags
     }
     count = len(normalized)
+    mistake_tagged_count = sum(
+        row["tag"] not in (None, "", "None") for row in normalized
+    )
+    full_evidence_count = sum(row["evidence"] >= 4 for row in normalized)
     day_count = len(daily)
     week_count = len(weekly)
     adherence_values = [
@@ -1300,11 +1315,17 @@ def calculate_execution_behavior(
             ),
             "winning_days": sum(value > 0 for value in day_nets.values()),
             "losing_days": sum(value < 0 for value in day_nets.values()),
-            "trades_with_mistake_tag": sum(
-                r["tag"] not in (None, "", "None") for r in normalized
+            "trades_with_mistake_tag": mistake_tagged_count,
+            "mistake_tag_share": (
+                "0" if count == 0 else format(
+                    Decimal(mistake_tagged_count) / Decimal(count), "f"
+                )
             ),
-            "full_screenshot_evidence_trades": sum(
-                r["evidence"] >= 4 for r in normalized
+            "full_screenshot_evidence_trades": full_evidence_count,
+            "full_screenshot_evidence_share": (
+                None if count == 0 else format(
+                    Decimal(full_evidence_count) / Decimal(count), "f"
+                )
             ),
             "trades_with_veto": sum(r["veto"] > 0 for r in normalized),
             "backtest_trades": sum(r["phase"] == "BACKTEST" for r in normalized),
@@ -1312,6 +1333,10 @@ def calculate_execution_behavior(
                 r["phase"] == "FORWARD_TEST" for r in normalized
             ),
             "current_streak": streak,
+            "losing_streak_alert": (
+                streak < 0 and -streak >= losing_streak_alert
+            ),
+            "losing_streak_alert_threshold": losing_streak_alert,
         },
         "plan_followed_comparison": {
             "followed": performance(followed_rows),

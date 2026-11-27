@@ -1134,11 +1134,15 @@ def test_execution_behavior_matches_workbook_kpis_and_comparison_populations():
         "winning_days": 2,
         "losing_days": 0,
         "trades_with_mistake_tag": 2,
+        "mistake_tag_share": "0.6666666666666666666666666667",
         "full_screenshot_evidence_trades": 2,
+        "full_screenshot_evidence_share": "0.6666666666666666666666666667",
         "trades_with_veto": 1,
         "backtest_trades": 2,
         "forward_test_trades": 1,
         "current_streak": 1,
+        "losing_streak_alert": False,
+        "losing_streak_alert_threshold": 3,
     }
     assert result["plan_followed_comparison"]["followed"]["trades"] == 1
     assert result["plan_followed_comparison"]["not_followed"]["trades"] == 2
@@ -1148,6 +1152,71 @@ def test_execution_behavior_matches_workbook_kpis_and_comparison_populations():
     assert result["mistake_tag_performance"]["None"]["trades"] == 1
     assert result["mistake_tag_performance"]["FOMO / chased"]["trades"] == 2
     assert result["mistake_tag_performance"]["Revenge trade"]["trades"] == 0
+    assert result["plan_followed_comparison"]["followed"]["flag"] == "low sample"
+    assert result["plan_followed_comparison"]["not_followed"]["flag"] == "low sample"
+    assert result["adherence_bands"]["100_PERCENT"]["flag"] == "low sample"
+    assert result["mistake_tag_performance"]["None"]["flag"] == "low sample"
+    assert result["mistake_tag_performance"]["Revenge trade"]["flag"] is None
+
+
+def test_execution_behavior_matches_share_alert_and_low_sample_boundaries():
+    rows = [
+        {
+            "trade_date": "2026-11-23", "net_pl": Decimal("-10"),
+            "r_multiple": Decimal("-1"), "adherence": Decimal("1"),
+            "plan_followed": True, "veto_count": 0, "evidence_count": 4,
+            "phase": "BACKTEST", "mistake_tag": "FOMO / chased",
+        },
+        {
+            "trade_date": "2026-11-24", "net_pl": Decimal("-20"),
+            "r_multiple": Decimal("-2"), "adherence": Decimal("0.8"),
+            "plan_followed": False, "veto_count": 0, "evidence_count": 3,
+            "phase": "BACKTEST", "mistake_tag": "None",
+        },
+        {
+            "trade_date": "2026-11-25", "net_pl": Decimal("-30"),
+            "r_multiple": Decimal("-3"), "adherence": Decimal("0.8"),
+            "plan_followed": True, "veto_count": 0, "evidence_count": 3,
+            "phase": "BACKTEST", "mistake_tag": "None",
+        },
+    ]
+    result = calculate_execution_behavior(
+        rows,
+        mistake_tags=["None", "FOMO / chased", "Revenge trade"],
+        max_trades_day=5,
+        max_trades_week=20,
+        min_trades_breakdown=2,
+        losing_streak_alert=3,
+    )
+    kpis = result["kpis"]
+    assert kpis["mistake_tag_share"] == "0.3333333333333333333333333333"
+    assert kpis["full_screenshot_evidence_share"] == "0.3333333333333333333333333333"
+    assert kpis["current_streak"] == -3
+    assert kpis["losing_streak_alert"] is True
+    assert kpis["losing_streak_alert_threshold"] == 3
+    assert result["plan_followed_comparison"]["followed"]["flag"] is None
+    assert result["plan_followed_comparison"]["not_followed"]["flag"] == "low sample"
+    assert result["adherence_bands"]["100_PERCENT"]["flag"] == "low sample"
+    assert result["adherence_bands"]["75_TO_99"]["flag"] is None
+    assert result["mistake_tag_performance"]["None"]["flag"] is None
+    assert result["mistake_tag_performance"]["FOMO / chased"]["flag"] == "low sample"
+    assert result["mistake_tag_performance"]["Revenge trade"]["flag"] is None
+
+    after_breakeven = calculate_execution_behavior(
+        rows + [{
+            "trade_date": "2026-11-26", "net_pl": Decimal("0"),
+            "r_multiple": Decimal("0"), "adherence": None,
+            "plan_followed": None, "veto_count": 0, "evidence_count": 0,
+            "phase": None, "mistake_tag": "None",
+        }],
+        mistake_tags=["None", "FOMO / chased"],
+        max_trades_day=5,
+        max_trades_week=20,
+        min_trades_breakdown=2,
+        losing_streak_alert=3,
+    )
+    assert after_breakeven["kpis"]["current_streak"] == 0
+    assert after_breakeven["kpis"]["losing_streak_alert"] is False
 
 
 def test_execution_behavior_preserves_empty_populations_and_rejects_invalid_limits():
@@ -1161,11 +1230,26 @@ def test_execution_behavior_preserves_empty_populations_and_rejects_invalid_limi
     assert result["kpis"]["plan_followed_rate"] is None
     assert result["kpis"]["day_win_rate"] is None
     assert result["kpis"]["days_traded"] == 0
+    assert result["kpis"]["mistake_tag_share"] == "0"
+    assert result["kpis"]["full_screenshot_evidence_share"] is None
+    assert result["kpis"]["losing_streak_alert"] is False
+    assert result["kpis"]["losing_streak_alert_threshold"] == 3
     assert result["plan_followed_comparison"]["followed"]["trades"] == 0
+    assert result["plan_followed_comparison"]["followed"]["flag"] is None
 
     with pytest.raises(ValueError, match="positive integer"):
         calculate_execution_behavior(
             [], mistake_tags=["None"], max_trades_day=0, max_trades_week=20
+        )
+    with pytest.raises(ValueError, match="Minimum breakdown"):
+        calculate_execution_behavior(
+            [], mistake_tags=["None"], max_trades_day=5, max_trades_week=20,
+            min_trades_breakdown=0,
+        )
+    with pytest.raises(ValueError, match="Losing-streak alert"):
+        calculate_execution_behavior(
+            [], mistake_tags=["None"], max_trades_day=5, max_trades_week=20,
+            losing_streak_alert=0,
         )
 
 

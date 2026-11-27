@@ -274,3 +274,94 @@ The narrow-viewport Playwright regression checks fixed navigation placement, vis
 ## 25. Phase 06 Trade Journal acceptance update — 2026-11-27
 
 The owner reports focused TradePage/App tests, the full frontend suite, ESLint, TypeScript type-check, and Vite production build passed locally. The owner also confirmed the PC desktop workflows (editor opening, Tab navigation, Cancel/focus restoration, incomplete draft save, and visible validation feedback without losing entered values) and both light/dark themes. The diagnostic UI regression verifies that exclusions, warnings, and analysis omissions render as distinct groups. These are local/owner-confirmed results, not CI. Mobile/narrow-screen compatibility is out of scope. No NVDA or other screen-reader test result is supplied; do not infer one. Phase 07 calculations and dashboard metrics are not part of this UI acceptance.
+
+
+## 26. Phase 08 Task 01 — Dashboard Performance slice
+
+The fresh Phase 08 implementation adds an API-backed Dashboard page with the workbook's five filters (Playbook, From date, To date, Phase, Status) and the initial Performance group. Playbook options are loaded from `GET /api/playbooks`, which includes archived Playbooks for historical filtering. Aggregate values are loaded from `GET /api/dashboard/aggregates`; the frontend formats backend-provided values and does not calculate financial metrics.
+
+The filter panel displays active selections, provides Reset, blocks reversed date ranges before making an aggregate request, and preserves the workbook's date-only population note for the Playbook, Phase, and Taken/Missed comparisons. The Performance view renders the workbook-defined core KPI set and supporting profitability/sample metrics. Loading, API error/retry, and no-eligible-trade states are explicit.
+
+**Verification status:** implementation and component/App regression tests are authored. Owner-run Windows 10 frontend tests, lint, typecheck, and production build are pending. This is the first vertical slice only; Risk, Execution & Discipline, Market Behaviour, comparison/breakdown tables, and all eight charts remain unimplemented in Phase 08. GitHub Actions remains paused and was not triggered.
+
+
+## Phase 08 Task 02 — Risk & Reward implementation status (2026-11-27)
+
+The Risk & Reward Dashboard group is authored using the existing Phase 07 aggregate API. It presents drawdown/equity/recovery metrics, realized reward/risk, winner/loser MAE/MFE, capture and D-019 threshold diagnostics, recorded excursion coverage count, and the dynamic target-test table. The target estimate and MAE/MFE event-order caveats are displayed. The group uses a native disclosure and semantic responsive table. Automated verification and owner visual acceptance are pending; see `TEST_RESULTS.md`. No frontend calculation or API behavior was added.
+
+
+**Nullable presentation detail (2026-11-27):** The API target-test estimated_expectancy_r may be null when no eligible recorded MFE values exist. Render this unavailable value as an em dash without an R suffix; render numeric estimates to two decimals with the R suffix. The regression fixture covers the zero-eligible case.
+
+
+## Phase 08 Task 02 — Risk & Reward verification checkpoint (2026-11-27)
+
+The owner reports that focused Dashboard tests, the full frontend test suite, ESLint, TypeScript typecheck, and Vite production build passed locally on Windows 10 at exact `phase-08` HEAD `4c45c6fa53fd0df0a6efed7d31cb97410b892639`; the working tree was clean and synchronized with `origin/phase-08`. Exact test counts and runtime versions were not supplied. This is local owner-run evidence, not CI; GitHub Actions remains paused and was not triggered.
+
+**Automated verification:** PASS. **Owner visual acceptance:** PENDING. Before Task 02 is accepted, review the native disclosure in expanded/collapsed states, labels and precision, null/unavailable values, target table and caveats, light/dark themes, and narrow-screen table overflow. Do not start Task 03 until explicit owner approval.
+
+
+## Phase 08 Task 02 — Risk & Reward owner acceptance (2026-11-27)
+
+The owner visually accepted the implemented Risk & Reward Dashboard group after the owner-run Windows 10 automated frontend checks were reported passed at code HEAD `4c45c6fa53fd0df0a6efed7d31cb97410b892639`. Accepted review scope: native disclosure expansion/collapse; metric labels and precision; null/unavailable values; target-test table and explanatory caveats; light and dark themes; and narrow-screen layout/table overflow.
+
+The slice continues to use existing API-provided values; no frontend financial calculations are authorized. This is owner acceptance of Task 02 only, not a full Dashboard, accessibility, cross-platform, or Phase 08 sign-off. See `docs/TEST_RESULTS.md` for the evidence boundary. The next implementation slice is Execution & Discipline, subject to the workbook and roadmap sequence.
+
+
+## Phase 08 Task 03 — Execution & Discipline implementation status (2026-11-27)
+
+The Execution & Discipline group is authored using the existing API response. It renders available KPIs, API-supported alert states, the plan-followed comparison, four workbook adherence bands, and dynamic configured mistake-tag performance. The configured daily/weekly limits are read from Settings for alert labels; no browser-side analytics are calculated.
+
+The current API does not supply average trades/week, mistake-tag/full-evidence shares, low-sample flags for the execution tables, or a losing-streak alert result. Do not invent these values or derive them in the UI. Task 03 remains pending owner-run automated verification and visual acceptance in both themes and narrow widths. See `docs/TEST_RESULTS.md`.
+
+
+## Phase 08 Task 03 — Execution & Discipline owner acceptance (2026-11-27)
+
+The owner confirmed that the Execution & Discipline implementation works after receiving the requested Windows 10 verification commands and visual-review checklist. Task 03 is recorded as accepted. Exact tested HEAD, test transcripts/counts, runtime versions, screenshots, and itemized visual observations were not supplied; do not infer them. This is owner-reported acceptance, not CI. GitHub Actions remains paused.
+
+Known API parity gaps remain unresolved and must not be calculated in the browser: average trades/week, mistake-tag share, full-evidence share, low-sample flags for the execution tables, and a losing-streak alert result. Task 04 is the next Dashboard slice under the workbook and roadmap sequence.
+
+
+## Phase 08 Task 04 — Market Behaviour presentation status (2026-11-27)
+
+The Dashboard Market Behaviour group is authored using the existing Phase 07 aggregate response. It displays the date-range-only Playbook/Phase/Status comparison populations separately from the combined-filter instrument/direction/Concept/session/weekday/entry-hour breakdowns. It preserves dynamic configured entities, historical archived indicators, low-sample flags, the observational nature of Concept contribution, and the distinction between date-only weekday analysis and entry-time-dependent session/hour analysis. Date-range comparisons remain visible even when the combined filtered population is empty. No frontend analytics are calculated. Windows 10 automated verification and owner visual acceptance remain pending.
+
+
+### Task 04 robustness follow-up (2026-11-27)
+
+The Market Behaviour group is conditionally mounted only when both `date_range_comparisons` and `per_entity_breakdowns` are available. This protects the application shell and older/incomplete aggregate fixtures from runtime errors without suppressing valid Market Behaviour data. Owner-reported full-suite test failure identified the missing-data case; post-fix verification and visual acceptance remain pending.
+
+
+### Task 04 comparison typing robustness — 2026-11-27
+
+The Market Behaviour comparison display adapter uses a structural row type with the known optional Playbook/Phase/Status identity fields. Do not require `Record<string, unknown>` or cast the concrete API comparison collections to an arbitrary index-signature type. This preserves the typed API contract while allowing the table to render its selected label and Playbook-only metadata. The corrective source change is authored; owner-run typecheck, remaining automated checks, and visual acceptance are pending. See `docs/TEST_RESULTS.md`.
+
+
+### Task 04 automated verification update — 2026-11-27
+
+The owner reports that the Windows 10 full frontend test suite, ESLint, TypeScript typecheck, and Vite production build all passed after the Market Behaviour incomplete-payload guard and typed comparison-row correction. Exact tested HEAD, transcripts, test/build counts, and runtime versions were not supplied; treat this as owner-reported local verification, not CI. Visual review of Market Behaviour in both themes and at responsive widths remains pending, as does explicit owner acceptance. See `docs/TEST_RESULTS.md`.
+
+
+## 2026-11-27 — Phase 08 Task 04 Market Behaviour — owner accepted
+
+The owner reports that all requested frontend checks passed after the incomplete-aggregate guard and typed comparison-row correction, then explicitly accepted Task 04. Record this as owner-reported Windows 10 verification and owner visual acceptance. The owner did not supply exact command transcripts, test counts, runtime versions, tested local HEAD, screenshots, or itemized visual observations; do not infer those details. This is local verification, not GitHub Actions CI. GitHub Actions remains paused and was not triggered.
+
+| Gate | Result |
+|---|---|
+| Full frontend tests (npm test) | **OWNER REPORTED PASS** |
+| ESLint (npm run lint) | **OWNER REPORTED PASS** |
+| TypeScript typecheck (npm run typecheck) | **OWNER REPORTED PASS** |
+| Vite production build (npm run build) | **OWNER REPORTED PASS** |
+| Market Behaviour visual acceptance | **OWNER ACCEPTED**; detailed checklist observations were not supplied |
+| GitHub Actions | **NOT RUN** — paused by owner direction |
+
+Task 04 is accepted. No API, backend, database, dependency, workflow, or workbook changes are authorized by this acceptance. **Next Dashboard slice: Task 05 — the eight source-workbook charts**, subject to a fresh review of the workbook chart definitions, existing Phase 07 chart-series API, API contracts, and UI production specification. Keep chart rendering presentation-only; do not calculate analytics in the frontend. Do not proceed to later filter-dependent tables until Task 05 passes its own automated and owner visual-acceptance gates. Continue only on phase-08; do not merge, rebase, force-push, rewrite history, or modify another branch.
+
+
+## 3.6 Workbook Dashboard charts — Phase 08 Task 05
+
+The eight source-workbook charts belong inside the collapsible Market Behaviour group. Render the API-provided equity/drawdown sequence and the existing Playbook, instrument, session, weekday, and entry-hour breakdown series. Preserve the source population distinctions: Playbook chart uses the date-range-only comparison population; other category charts and both trade-sequence charts use the combined filters, with weekday based on date-only eligibility and session/entry-hour based on time-of-day eligibility. The frontend must not calculate or reconstruct analytics. Use accessible chart names/descriptions, responsive SVG rendering, visible zero baselines for signed category values, and horizontal scrolling rather than truncating dynamic category collections. Follow workbook chart-axis display precision (whole-number equity/category values and whole-percent drawdown axis) without rounding the API values or financial calculations. Empty/null series must be presented as unavailable chart data rather than fabricated zeros. Task 05 implementation is authored; automated verification and owner visual acceptance remain pending.
+
+
+### Task 05 chart regression follow-up — 2026-11-27
+
+Added a negative instrument P/L fixture and an assertion that the SVG chart renders a distinct negative-value bar. Chart axis scaling now uses reductions rather than spreading dynamic value arrays into function arguments, and exact-zero values do not draw a misleading one-pixel bar. These are presentation/robustness changes only; the API values remain authoritative. All automated verification and visual review remain pending owner execution. GitHub Actions remains paused.

@@ -1,11 +1,11 @@
 # Local API Contracts
 
-**Status:** Implemented contract for Settings, Concept/Playbook catalog APIs, Trade CRUD, and Phase 06 Trade diagnostics. 
+**Status:** Implemented contract for Settings, Concept/Playbook catalog APIs, Trade CRUD, Phase 06 Trade diagnostics, and Phase 07 Dashboard aggregates. 
 **Date:** 2026-11-25  
 **Authority:** Product requirements and approved decisions D-025, D-026, and D-031.  
 **Runtime:** FastAPI, same-origin local service, loopback-only.
 
-This document records the API behavior implemented in `backend/app/main.py`, `backend/app/catalog.py`, `backend/app/trade_references.py`, and `backend/app/trades.py`. Owner reports the Trade API regression module, full backend test suite, and backend Ruff passed locally after the MAE/MFE diagnostic implementation. The initial Trade Journal UI also passed owner-reported frontend tests, lint, typecheck, build, and manual desktop/theme acceptance. These are local results, not CI. Statistical calculations are not implemented.
+This document records the API behavior implemented in `backend/app/main.py`, `backend/app/catalog.py`, `backend/app/trade_references.py`, and `backend/app/trades.py`. Owner reports the Trade API regression module, full backend test suite, and backend Ruff passed locally after the MAE/MFE diagnostic implementation. The initial Trade Journal UI also passed owner-reported frontend tests, lint, typecheck, build, and manual desktop/theme acceptance. These are local results, not CI. Phase 07 statistical calculations and Dashboard aggregate APIs are implemented. The `GET /api/dashboard/aggregates` contract is documented in the Phase 07 sections below; Dashboard rendering and filter controls are Phase 08.
 
 ## General behavior
 
@@ -396,7 +396,7 @@ The owner reports the full backend pytest suite passed on Windows 10 PowerShell 
 
 `GET /api/dashboard/aggregates` adds `metrics.execution_behavior` with four sections:
 
-- `kpis`: configured adherence target and below-target flag, average rule adherence, plan-followed rate/count, day win rate, maximum win/loss streak, days/weeks traded, average and maximum trades per day/week, over-limit day/week counts, best/worst day net P/L, winning/losing day counts, mistake-tagged Trades, full screenshot evidence count, veto count, Backtest/Forward-test counts, and current signed streak.
+- `kpis`: configured adherence target and below-target flag, average rule adherence, plan-followed rate/count, day win rate, maximum win/loss streak, days/weeks traded, average trades/day, maximum trades/day and week, over-limit day/week counts, best/worst day net P/L, winning/losing day counts, mistake-tagged Trades, full screenshot evidence count, veto count, Backtest/Forward-test counts, and current signed streak.
 - `plan_followed_comparison`: `followed` and `not_followed` performance summaries (trade count, win rate, net P/L, average P/L, average R, profit factor, average recorded adherence).
 - `adherence_bands`: `100_PERCENT`, `75_TO_99`, `50_TO_74`, and `BELOW_50` performance summaries. Boundaries preserve workbook semantics: 100% is >=0.9999; remaining bands are [0.75,0.9999), [0.5,0.75), and [0,0.5).
 - `mistake_tag_performance`: performance summaries keyed by every configured Settings mistake tag, including reserved `None` for clean Trades; configured tags with no matching Trades return zero count and null metrics.
@@ -489,3 +489,30 @@ Each point is an object with a contiguous one-based `trade_index`, an exact fixe
 The endpoint constructs this series from the same combined inclusive date/Playbook/Phase/Status population and Phase 06 `all_statistics` eligibility used by the core aggregate calculations. Persisted Trade order is retained. Ineligible Trades do not produce points or advance the chart index. An empty eligible population returns an empty array. Dedicated API regressions for ordered equity values, invalid Trade exclusion, filter population behavior, and the empty result were added in the test commit noted below; owner-run execution is pending.
 
 The API implementation was added in commit `cc96d33f863a343926bd8d62e4b189ccac9b7bed` and its dedicated regressions in `9f5203db25bff296ac2321822431d0ae73e7c38a`. The previously recorded owner-run full backend suite at code HEAD `bcea8e77deb0e7931548ea99162a853fa78367cf` predates these commits; owner-run verification for this API addition is pending. Dashboard chart rendering, formatting, and interactive filters remain Phase 08; do not duplicate these calculations in the frontend.
+
+
+## Phase 08 Task 06 — Execution & Discipline parity extension (implemented; owner accepted)
+
+The `metrics.execution_behavior.kpis` response retains its existing counts and now adds the source-workbook percentage/alert outputs:
+
+| Field | Type | Workbook behavior |
+|---|---|---|
+| `mistake_tag_share` | decimal string | Included Trades with normalized mistake tag other than `None` / all included Trades. Returns `"0"` for an empty population, matching `Dashboard!M41`. |
+| `full_screenshot_evidence_share` | decimal string or null | Included Trades with at least four links in WEEKLY_DAILY, H4_H1, M15, and ENTRY / all included Trades. Returns null for an empty population, matching the workbook's en dash at `Dashboard!D42`. |
+| `losing_streak_alert` | boolean | True only when the current signed streak is negative and its magnitude is greater than or equal to the configured threshold. |
+| `losing_streak_alert_threshold` | integer | The applied `SettingsProfile.losing_streak_alert` value (source `StreakAlert`, `Settings!C14`). |
+
+Existing integer counts `trades_with_mistake_tag` and `full_screenshot_evidence_trades` remain available. Streaks retain persisted sequence order; a break-even included Trade resets the streak, and filtering continues to define the included population. The alert compares the current streak, not the historical maximum.
+
+The three Execution & Discipline performance summary families now include `flag`: `"low sample"` only when the row has at least one Trade and its count is strictly less than `SettingsProfile.min_trades_breakdown` (`MinBreak`, source `Settings!C9`); otherwise null. This applies to Plan-followed, adherence-band, and every configured mistake-tag row including `None`. Zero-trade rows return null flag. The frontend renders this API field; it does not derive the threshold.
+
+The workbook does **not** define average trades/week. It defines average trades/day, most trades in one week, and weeks over the weekly limit; no `average_trades_per_week` field is part of the contract.
+
+All new values use the same combined Dashboard filter population and Phase 06 all-statistics eligibility as the existing Execution & Discipline metrics. The implementation, automated checks, and visual review are owner-accepted. Owner-reported Windows 10 results: backend Ruff passed; full backend pytest 193 passed with one expected POSIX-permission skip; frontend tests, ESLint, TypeScript typecheck, and production build passed. Exact tested HEAD, frontend test count, runtime versions, and full transcripts were not supplied and are not inferred. These are local results, not CI; GitHub Actions remains paused and was not triggered. See `docs/PHASE_08_RESIDUAL_PARITY_AUDIT.md`, `docs/PHASE_08_EXIT_AUDIT.md`, and the source formula audits.
+
+
+## Phase 08 Task 06 — owner acceptance and verification update (2026-11-28)
+
+The Task 06 API contract above is implemented and owner-accepted. The owner reports Windows 10 backend Ruff and full pytest passed (193 passed, 1 expected POSIX-only skip at `backend/tests/test_database_paths.py:72`, 13.49s), and frontend tests, ESLint, TypeScript typecheck, and Vite production build passed. The owner also explicitly approved the corresponding Execution & Discipline UI. Exact tested HEAD, frontend test count, runtime versions, and full transcripts were not supplied and are not inferred. These are local owner-run results, not CI; GitHub Actions remains paused and was not triggered.
+
+The accepted contract includes `mistake_tag_share`, nullable `full_screenshot_evidence_share`, `losing_streak_alert`, `losing_streak_alert_threshold`, and source-defined `flag` values on Plan-followed, adherence-band, and configured mistake-tag performance summaries. Average trades/week is not part of the contract because the source workbook does not define it. Phase 07 remains closed; Phase 08 remains in progress.

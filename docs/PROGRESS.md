@@ -2180,3 +2180,354 @@ Owner-run verification on Windows 10 / PowerShell at exact code HEAD ce3bd8b91cc
 This verifies the equity/drawdown chart-series API and its dedicated regressions as part of the focused Trade API and full backend suites. It is local owner-run evidence, not CI.
 
 The focused Trade API suite includes the equity/drawdown series regressions (ordered points, exclusion of ineligible Trades, combined-filter population, and empty population). The full backend suite also passed at the same exact code HEAD. This closes the last outstanding implementation-verification gate. The final Phase 07 requirement review found the scoped calculation and aggregate API requirements implemented and covered by the source-derived regression suite. **Phase 07 is closed.** Phase 08 is next; dashboard rendering remains outside Phase 07. No CI was triggered. Continue only on `phase-07`; no merge, rebase, force-push, history rewrite, or other-branch changes are authorized.
+
+## 2026-11-27 — Phase 08 clean restart authorized and branch reset
+
+The owner approved a clean Phase 08 restart from `main` rather than continuing the previous Phase 08 implementation line. The old branch history was preserved on `phase-08-abandoned-2026-11-27` at `222469e4354c7d7f7ab089f209f361a320760441`. The `phase-08` branch ref was then moved to the Phase 07 merge commit `910044e6fb95fa5bb360e840abad727c15f1843f`, with an expected-old-SHA check; GitHub comparison confirmed the new `phase-08` was identical to `main` at that baseline. This is an intentional owner-authorized branch restart; the archived branch remains reference-only.
+
+The owner clarified that the previously discussed widget suggestion belongs in Phase 09 planning, not Phase 08. It is excluded from Phase 08 implementation and must not be scaffolded or included in this phase.
+
+No application source, tests, database schema, dependency manifests/lockfiles, source workbook, or CI workflow were changed during the restart. GitHub Actions remains paused. Next: reassess Phase 08 requirements from the workbook, roadmap, UI production specification, API contracts, and completed Phase 07 API before choosing an implementation slice.
+
+
+## 2026-11-27 — Phase 08 Task 01 Dashboard Performance slice authored
+
+### Requirements reconciled
+- Re-read the current branch's README and mandatory AI Context before implementation.
+- Reconciled the workbook's five Dashboard filters, combined-filter population, date-only comparison exception, and Performance metric labels with the Phase 07 aggregate API and normative UI specification.
+- Confirmed the aggregate endpoint accepts `playbook_id`, `from_date`, `to_date`, `phase`, and `status`; `GET /api/playbooks` returns archived Playbooks as well as active ones.
+
+### Implementation authored
+- Added `frontend/src/DashboardPage.tsx` and mounted it in the Dashboard route of `App.tsx`.
+- Added five filter controls, active-filter indicators, Reset, reversed-date guard, aggregate API integration, and loading/error/retry/empty states.
+- Rendered the workbook-defined Performance KPIs and supporting profitability/sample metrics from API response values only. No frontend financial calculation engine or backend/schema change was added.
+- Added Dashboard component tests and updated App shell tests.
+- Added Dashboard styling consistent with the existing neutral light/graphite theme and responsive layout.
+- Updated README, API contract status, UI production specification, roadmap, and AI Context to record the implementation and its remaining verification gates.
+
+### Verification and limitations
+- **NOT RUN:** Windows 10 frontend Vitest suite, ESLint, TypeScript typecheck, and Vite production build. The GitHub connector can author and retrieve repository changes but does not provide execution evidence for the owner's local Windows environment.
+- **NOT RUN:** Owner visual review of the Dashboard in light and dark themes.
+- GitHub Actions was not triggered; CI remains paused by owner direction.
+- No backend, database, dependency, lockfile, source workbook, or CI workflow changes were made.
+
+Next: owner-run frontend checks on Windows 10 and report the complete terminal output, exact HEAD, and working-tree state before expanding the Dashboard into the remaining sections and charts.
+
+
+## 2026-11-27 — Dashboard frontend test fixture diagnosis and correction
+
+The owner-run frontend suite initially reported **29 passed, 6 failed**; all six failures were in the new Dashboard tests. A focused rerun reproduced the same issue. The expanded invocation stack showed the fetch mock being called with no arguments from Vitest's cleanup phase. Inspection identified the cause: `beforeEach(() => mockApi())` returned the mock function, and Vitest interpreted that returned function as a cleanup callback. Changed the hook to `beforeEach(() => { mockApi(); })`, removed the temporary stack instrumentation, and committed the correction on `phase-08`.
+
+Correction commit: `09e6977a11f990483dfed9c6e903205b263fd725`.
+
+**Status: FIX AUTHORED; OWNER RERUN PENDING.** No Dashboard test pass is claimed yet. The owner must rerun the focused Dashboard tests and full frontend suite, then ESLint, TypeScript typecheck, Vite build, and visual review. CI remains paused and was not triggered.
+
+
+## 2026-11-27 — Dashboard invalid-date loading lint correction
+
+The owner supplied `npm run lint` output from the frontend package. ESLint reported one `react-hooks/set-state-in-effect` error at the synchronous `setLoading(false)` call in the reversed-date branch of `DashboardPage.tsx`. Removed that synchronous state update; the effect now exits for reversed dates, while the rendered loading indicator is derived from `loading && !reversedDates`. This preserves the invalid-date guard and avoids a cascading state update. Committed on the sole authorized `phase-08` branch as `a075507b45b79e8a71d15c2aeac77b1fe7c6940e`.
+
+The earlier six Dashboard test failures were diagnosed as a Vitest fixture cleanup issue: an expression-bodied `beforeEach` returned the fetch mock as a cleanup callback. The branch contains the block-bodied correction, with diagnostic instrumentation removed. The owner’s prior stack trace was generated by the diagnostic version; the focused suite must be rerun against the current branch tip to verify the corrected fixture.
+
+**Current verification status:** no passing result is claimed after these corrections. Focused Dashboard tests, full frontend tests, ESLint, TypeScript typecheck, Vite production build, and manual rendered review remain pending. GitHub Actions remains paused and was not triggered.
+
+
+## 2026-11-27 — Dashboard request-state lint correction
+
+The owner reran `npm run lint` after the first correction and reported a second `react-hooks/set-state-in-effect` failure at `setLoading(true)` in the aggregate effect. This confirmed that both the start-of-request loading update and the error-clear update needed to be removed from the synchronous effect body, not just the invalid-date `setLoading(false)` call.
+
+Changed `DashboardPage.tsx` to derive loading/error presentation from a serialized filter + retry request key and the last completed request state. Only asynchronous request completion callbacks record success or failure. The effect still aborts obsolete requests and skips reversed date ranges. Retry changes the request key. No API or calculation behavior changed.
+
+Source correction commit: `4f12df42ee51eec0116ba29a12bf831bb4865081`.
+
+**Verification pending:** focused Dashboard tests, full frontend tests, ESLint, TypeScript typecheck, Vite production build, and manual visual review. No test or lint pass is claimed. CI remains paused and was not triggered.
+
+
+## 2026-11-27 — Phase 08 Performance slice automated verification
+
+### Owner-supplied Windows 10 results
+
+Exact repository HEAD: `860cf8867adb433f8accf9bab8da56ce1c8d3c71`  
+Branch: `phase-08`  
+Working tree: clean and synchronized — `## phase-08...origin/phase-08`
+
+- `npm run lint` — passed; no ESLint errors were reported.
+- `npm test` — owner reports the full frontend suite passed; exact counts were not supplied.
+- `npm run typecheck` — passed.
+- Vite production build — successful; the supplied output reported 33 modules transformed and emitted the production HTML/CSS/JS bundles. The transcript did not include a separate `npm run build` command banner.
+- GitHub Actions — not run; CI remains paused by owner direction.
+
+These results verify automated frontend checks at the exact current branch tip. They are owner-run local Windows 10 evidence, not CI. Node.js/npm versions and detailed test counts were not supplied.
+
+### Remaining acceptance gate
+
+Manual visual review has not yet been reported. The owner must review the Performance slice on desktop in light and dark themes, including all five filters, archived Playbook selection, Reset, reversed-date validation, loading, API error/retry, empty state, and responsive layout. Do not proceed to remaining Dashboard sections, tables, breakdowns, or charts until the owner approves this first slice.
+
+
+## 2026-11-27 — Phase 08 Performance slice visually accepted
+
+The owner completed the Dashboard Performance slice visual review and marked every requested scenario as passing: light theme, dark theme, all five filters, archived Playbook selection, Reset, reversed-date validation, loading, API error/retry, empty state, and responsive layout. This closes the visual-review gate for Task 01. Combined with the owner-run automated frontend verification recorded in `docs/TEST_RESULTS.md`, the first Performance slice is accepted. This is scoped acceptance, not Phase 08 completion; remaining Dashboard sections, comparisons, breakdowns, and charts remain to be implemented and reviewed. GitHub Actions remains paused and was not triggered. Continue only on `phase-08` and follow the current README/AI Context branch restrictions.
+
+
+## 2026-11-27 — Phase 08 Task 02 Risk & Reward implementation authored
+
+Added the workbook-defined Risk & Reward presentation to the Dashboard. It renders API-supplied equity/drawdown/recovery metrics, reward/risk and excursion metrics, D-019 neutral MAE/MFE threshold labels, recorded-excursion coverage count, and the dynamic MFE target-test table. It includes the optimistic target-estimate and no-event-order caveats. A native disclosure and responsive semantic table are used. Dashboard component regression coverage is authored.
+
+**Owner verification pending:** frontend tests, ESLint, TypeScript typecheck, Vite production build, and manual review of the Risk disclosure/table in both themes and narrow widths. Do not infer a pass until exact local output and tested HEAD are supplied. Task 01 remains accepted. No backend/API, workbook, dependency, or CI workflow changes were made. CI remains paused.
+
+
+## 2026-11-27 — Phase 08 Task 02 Risk & Reward nullable-value review correction
+
+Reviewed the Risk & Reward presentation against the workbook Dashboard audit, UI production specification, and Phase 07 API contract. Found one display edge case: target-test estimated_expectancy_r is nullable when no eligible MFE observations exist, so appending the unit unconditionally produced —R. Added a reusable optional-R formatter that displays unavailable values as — and numeric estimates with the R suffix. Extended the Dashboard fixture with a target row whose denominator and expectancy are unavailable, and added an assertion that the UI does not display —R.
+
+Implementation and test corrections are authored on phase-08; current source/test correction commits include e523d08e2aadb9bb4258924215134ebdc7d594d9, b51cb6de6a03116968ada5e2fc8bb24596b4afe6, and e57e5e75ea9bf8545919dbd86a10aeefc2f8e380. Owner-run Windows 10 verification remains pending. No backend, API, database, dependency, workbook, or CI workflow changes were made. CI remains paused.
+
+
+## 2026-11-27 — Phase 08 Task 02 Risk & Reward — owner-run automated verification
+
+The owner reports that the Risk & Reward frontend verification passed locally on Windows 10 / PowerShell at exact repository HEAD `4c45c6fa53fd0df0a6efed7d31cb97410b892639` on `phase-08`. The owner supplied matching `git rev-parse HEAD` output and `git status --short --branch` returned `## phase-08...origin/phase-08`, confirming a clean, synchronized checkout.
+
+- Focused Dashboard tests — passed; exact count not supplied.
+- Full frontend suite (`npm test`) — passed; exact count not supplied.
+- ESLint (`npm run lint`) — passed.
+- TypeScript typecheck (`npm run typecheck`) — passed.
+- Vite production build (`npm run build`) — passed.
+
+This is owner-run local Windows 10 evidence, not CI. Runtime versions and detailed test/build counts were not supplied. GitHub Actions remains paused and was not triggered. Task 02 automated verification is closed; visual acceptance remains pending for the expanded/collapsed disclosure, all Risk metric labels and precision, null/unavailable values, target table and caveats, both themes, and narrow widths. Do not start Task 03 until the owner explicitly approves that review.
+
+
+## 2026-11-27 — Phase 08 Task 02 Risk & Reward visually accepted
+
+The owner explicitly replied **Accepted** after the Task 02 visual-review instructions. This closes the manual acceptance gate for the Risk & Reward Dashboard slice.
+
+The accepted review scope was the expanded/collapsed native disclosure, metric labels and precision, null/unavailable values, target-test table and caveats, light and dark themes, and narrow-screen layout/table overflow. The owner-run Windows 10 automated verification had already been reported passed at exact code HEAD `4c45c6fa53fd0df0a6efed7d31cb97410b892639`; the owner reported a clean working tree synchronized with `origin/phase-08` at that tested HEAD. Exact test counts and runtime versions were not supplied. These are local owner-run results, not CI. GitHub Actions remains paused and was not triggered.
+
+**Task 02 status: ACCEPTED.** The next Phase 08 slice is Task 03 — Execution & Discipline. Phase 08 remains in progress; later Dashboard groups, comparisons, breakdowns, and charts remain gated by the roadmap and per-slice owner review. No application source, tests, API, database, dependency, workbook, or workflow files changed in this acceptance update.
+
+
+## 2026-11-27 — Phase 08 Task 03 Execution & Discipline presentation authored
+
+After Task 02 acceptance, implemented the next Dashboard group using the existing Phase 07 aggregate API:
+
+- Added the Execution & Discipline disclosure and responsive KPI layout for average adherence, plan-followed share, day win rate, streaks, trading days/weeks, daily frequency, over-limit counts, best/worst day, mistake-tagged trades, full evidence-set count, veto count, and Backtest/Forward-test counts.
+- Added supported alert presentation for API-computed daily/weekly over-limit counts, below-target adherence, and veto presence. The configured daily/weekly limits are read from `GET /api/settings` for wording; analytics remain API-owned.
+- Added plan-followed comparison, four adherence-band, and dynamic configured mistake-tag performance tables.
+- Added Dashboard regression fixture and assertions for KPI formatting, alert text, tables, and the reserved `None` mistake-tag row.
+- Added responsive styles and keyboard-operable native disclosure semantics.
+
+**Known API gaps:** the current aggregate API does not expose average trades/week, mistake-tag share, full-evidence share, low-sample flags for the three tables, or a losing-streak alert boolean/threshold result. These are not derived in the frontend. A separately authorized API change would be required for complete workbook parity.
+
+**Status: IMPLEMENTATION AUTHORED; NOT VERIFIED.** Owner-run Windows 10 focused/full frontend tests, ESLint, TypeScript typecheck, Vite build, and visual acceptance are pending. No backend/API, database, dependency, workbook, or CI workflow changes were made. GitHub Actions remains paused and was not triggered. Task 03 blocks the next Dashboard slice until verification and owner acceptance.
+
+
+## 2026-11-27 — Phase 08 Task 03 Execution & Discipline owner acceptance
+
+The owner confirmed **"yeah it works"** after receiving the Windows 10 verification commands and visual-review checklist. Task 03 is recorded as accepted and its owner review gate is closed.
+
+No exact tested HEAD, `git status`, command transcripts, test counts, runtime versions, screenshots, or itemized visual observations were supplied in the acceptance reply. These details are intentionally not inferred. This is owner-reported local verification/visual acceptance, not CI. GitHub Actions remains paused and was not triggered.
+
+The previously documented API parity gaps remain unresolved: average trades/week, mistake-tag share, full-evidence share, low-sample flags for the three performance tables, and a losing-streak alert result. The frontend does not derive these. **Next: Task 04**, following the workbook and roadmap sequence. Phase 08 remains in progress. No backend/API, database, dependency, workbook, or CI workflow changes are part of this acceptance record.
+
+
+## 2026-11-27 — Phase 08 Task 04 Market Behaviour authored
+
+Added the Market Behaviour Dashboard group in `frontend/src/DashboardPage.tsx`, styles in `frontend/src/styles.css`, and component regressions in `frontend/src/DashboardPage.test.tsx`. It consumes the existing Phase 07 date-range comparisons and per-entity breakdowns without computing analytics in the browser. The three comparison tables preserve the date-only filter exception; six breakdowns preserve combined filters and the API's time-of-day eligibility rules. Dynamic Concepts/Playbooks and archived labels are retained, Concept contribution is labeled observational, and the group remains available when combined filters produce zero eligible Trades.
+
+**Status:** authored; not yet owner-verified. No tests, lint, typecheck, or build are claimed as run. No backend/API/dependency/workbook changes. GitHub Actions remains paused and was not triggered. Continue only on `phase-08`.
+
+
+### Task 04 owner test feedback — fix committed, rerun pending (2026-11-27)
+
+Owner ran `npm test`: DashboardPage tests passed 9/9 and total result was 37/38, with the App shell test failing because its minimal aggregate mock contains `metrics: {}`. Runtime error was an undefined `date_range_comparisons.playbooks` access in MarketBehaviour. Added a defensive render guard requiring both Market Behaviour response groups. Commit: `94fe40716d3e39fbb1ae7623d02d1242fe6b45db`. No local test pass is claimed after this change. Owner must rerun the full suite and remaining checks; visual acceptance is pending.
+
+
+### Task 04 TypeScript feedback — correction authored, rerun pending (2026-11-27)
+
+Owner ran `npm run typecheck` and reported three TS2352 errors in `DashboardPage.tsx` where the Playbook, Phase, and Status comparison arrays were asserted to `DashboardComparisonRow & Record<string, unknown>[]`. The concrete row interfaces intentionally do not carry an arbitrary string index signature. Replaced the cast-based component contract with `DashboardComparisonDisplayRow`, a narrow structural interface that declares the known optional display fields, and removed the three assertions. This preserves the source API types and changes no runtime behavior or calculations. No local check is claimed after the correction. Task 04 remains unaccepted pending owner reruns and visual review.
+
+
+### Task 04 automated verification — owner reported pass (2026-11-27)
+
+The owner reports that all requested checks passed on their Windows 10 checkout after the incomplete-aggregate render guard and comparison-row typing correction:
+
+- `npm test` — owner reports passed.
+- `npm run lint` — owner reports passed.
+- `npm run typecheck` — owner reports passed.
+- `npm run build` — owner reports passed.
+
+Exact tested HEAD, command transcripts, test/build counts, runtime versions, and `git status` were not supplied. These details are intentionally not inferred. This is owner-reported local verification, not CI. GitHub Actions remains paused and was not triggered. Automated verification is closed; visual review and explicit owner acceptance remain pending. Do not begin charts yet.
+
+
+## 2026-11-27 — Phase 08 Task 04 Market Behaviour — owner accepted
+
+The owner reports that all requested frontend checks passed after the incomplete-aggregate guard and typed comparison-row correction, then explicitly accepted Task 04. Record this as owner-reported Windows 10 verification and owner visual acceptance. The owner did not supply exact command transcripts, test counts, runtime versions, tested local HEAD, screenshots, or itemized visual observations; do not infer those details. This is local verification, not GitHub Actions CI. GitHub Actions remains paused and was not triggered.
+
+| Gate | Result |
+|---|---|
+| Full frontend tests (npm test) | **OWNER REPORTED PASS** |
+| ESLint (npm run lint) | **OWNER REPORTED PASS** |
+| TypeScript typecheck (npm run typecheck) | **OWNER REPORTED PASS** |
+| Vite production build (npm run build) | **OWNER REPORTED PASS** |
+| Market Behaviour visual acceptance | **OWNER ACCEPTED**; detailed checklist observations were not supplied |
+| GitHub Actions | **NOT RUN** — paused by owner direction |
+
+Task 04 is accepted. No API, backend, database, dependency, workflow, or workbook changes are authorized by this acceptance. **Next Dashboard slice: Task 05 — the eight source-workbook charts**, subject to a fresh review of the workbook chart definitions, existing Phase 07 chart-series API, API contracts, and UI production specification. Keep chart rendering presentation-only; do not calculate analytics in the frontend. Do not proceed to later filter-dependent tables until Task 05 passes its own automated and owner visual-acceptance gates. Continue only on phase-08; do not merge, rebase, force-push, rewrite history, or modify another branch.
+
+
+## 2026-11-27 — Phase 08 Task 05 — eight workbook charts authored; verification pending
+
+Task 04 Market Behaviour is owner-accepted. Task 05 adds all eight source-workbook charts to the Market Behaviour group using only existing Phase 07 aggregate API response fields. No API/backend/database/dependency/workbook/workflow changes were made. The source workbook was inspected read-only; the original workbook remains unchanged.
+
+**Chart-to-source/API mapping:**
+1. Equity curve — `metrics.equity_curve[].trade_index` × `equity`.
+2. Drawdown percentage — `metrics.equity_curve[].trade_index` × `drawdown_pct`.
+3. Net P/L by Playbook — date-range-only `metrics.date_range_comparisons.playbooks` (`name` / `net_pl`).
+4. Net P/L by instrument — combined-filter `metrics.per_entity_breakdowns.instruments` (`symbol` / `net_pl`).
+5. Net P/L by session — combined-filter `sessions` (`session` / `net_pl`).
+6. Net P/L by weekday — combined-filter date-only `weekdays` (`weekday` / `net_pl`).
+7. Net P/L by entry hour — combined-filter time-of-day `entry_hours` (`hour` / `net_pl`).
+8. Average R by entry hour — the same API `entry_hours` rows (`hour` / `average_r`).
+
+The two trade-sequence charts use the API's persisted-order, statistically eligible combined-filter equity series; no equity, drawdown, grouping, or performance calculations were added to React. The six category charts consume the API's existing date-only or combined-filter populations as appropriate. SVG chart geometry is presentation-only. Axis formatting follows the workbook: equity and category-chart value axes display whole numbers; drawdown chart axis displays whole percentages. API/source values are not rounded or mutated. The eight charts are nested inside the collapsible Market Behaviour group, preserving the four-group Dashboard information architecture. Category collections are not capped; long category axes scroll horizontally and dense labels are thinned for readability without dropping data points.
+
+**Implementation files:** `frontend/src/DashboardPage.tsx`, `frontend/src/DashboardPage.test.tsx`, and `frontend/src/styles.css`. Regression coverage asserts all eight accessible chart images render from the API fixture. No test, lint, typecheck, build, or visual-review pass is claimed yet.
+
+| Gate | Status |
+|---|---|
+| Focused Dashboard tests | **PENDING OWNER RUN** |
+| Full frontend tests (`npm test`) | **PENDING OWNER RUN** |
+| ESLint (`npm run lint`) | **PENDING OWNER RUN** |
+| TypeScript typecheck (`npm run typecheck`) | **PENDING OWNER RUN** |
+| Vite production build (`npm run build`) | **PENDING OWNER RUN** |
+| Owner visual review (desktop, light/dark, responsive and chart overflow) | **PENDING** |
+| GitHub Actions | **NOT RUN** — paused by owner direction |
+
+Task 05 is not accepted. Do not proceed to later Dashboard work until the owner-run checks pass and the owner explicitly accepts the chart presentation. Continue only on `phase-08`; do not merge, rebase, force-push, rewrite history, or modify another branch.
+
+
+### Task 05 chart regression follow-up — 2026-11-27
+
+Added a negative instrument P/L fixture and an assertion that the SVG chart renders a distinct negative-value bar. Chart axis scaling now uses reductions rather than spreading dynamic value arrays into function arguments, and exact-zero values do not draw a misleading one-pixel bar. These are presentation/robustness changes only; the API values remain authoritative. All automated verification and visual review remain pending owner execution. GitHub Actions remains paused.
+
+
+## 2026-11-28 — Phase 09 UI/UX direction recorded
+
+The owner provided 17 UI/UX principles to guide Phase 09: remove filler badges and redundant labels; use italics and monospace only intentionally; establish a coherent design system; prioritize the main feature; group content with spacing; use specific headlines and a controlled accent color; standardize icons; remove embellishments; improve contrast and headline wrapping; align optically; use tabular numerals; provide loading states; and animate useful feedback while respecting reduced motion.
+
+The owner selected the Hybrid Analytical Dashboard direction for a 1920 × 1080 PC baseline: prominent Equity Curve and Drawdown % charts in the first row, then two three-column rows containing Net P/L by Playbook, Instrument, Session, Weekday, Entry Hour, and Average R by Entry Hour. The visual direction uses chart types suited to the data and aims to eliminate horizontal chart scrollbars without dropping, capping, or silently truncating dynamic categories. Full requirements and acceptance expectations are in [PHASE_09_DESIGN_DIRECTION.md](PHASE_09_DESIGN_DIRECTION.md).
+
+**Status:** Design direction recorded for Phase 09 planning only. No UI implementation, Phase 08 chart changes, or visual acceptance changes were made as part of this documentation update. Phase 08 Task 05 remains pending owner visual acceptance. GitHub Actions remains paused and was not triggered.
+
+
+## 2026-11-28 — Phase 08 Task 05 eight workbook charts — owner accepted
+
+The owner explicitly accepted Task 05 as-is after reviewing the eight-chart Dashboard implementation. This closes the Task 05 acceptance gate. The owner acknowledged the current horizontal chart scrollbars and agreed to defer their redesign to Phase 09 rather than make a Phase 08 correction. The current charts remain an interim implementation; no chart UI source changes were made as part of this acceptance.
+
+**Owner-reported local Windows 10 verification:**
+- `npm test` — passed; 5 test files, 39 tests.
+- `npm run lint` — passed.
+- `npm run typecheck` — passed.
+- `npm run build` — passed.
+
+These are owner-run local results, not GitHub Actions CI. CI remains paused and was not triggered. The acceptance reply did not include a fresh tested HEAD, `git status`, or runtime versions; none are inferred. Task 05 is accepted. Phase 08 remains in progress; continue with the next roadmap-defined slice, after reviewing its source-workbook and API requirements. Continue only on `phase-08`; preserve all branch-safety rules.
+
+
+## 2026-11-28 — Phase 08 residual Dashboard parity review
+
+Completed a source-to-API-to-UI review of the remaining Execution & Discipline Dashboard requirements after Task 05 acceptance. The review is documented in `docs/PHASE_08_RESIDUAL_PARITY_AUDIT.md`.
+
+Confirmed missing outputs are average trades/week, mistake-tag share, full-evidence share, a configured losing-streak alert result, and low-sample flags for Plan-followed, Adherence-band, and Cost-of-mistakes performance rows. Existing counts, streak values, daily/weekly limits, and current alert types are present. The frontend does not calculate any missing analytics. The API contract's previous summary wording overstates the current response by listing average trades/week; the implementation currently exposes average trades/day and maximum trades/day/week.
+
+**Proposed next slice:** Phase 08 Task 06 — backend/API parity for the missing outputs, with source workbook formula verification first, then pure calculation/API/UI regression coverage. This is not yet owner-authorized. No application source, tests, API, workbook, dependency, or CI workflow was changed during this review. GitHub Actions remains paused. Await explicit owner approval before implementing Task 06.
+
+
+## 2026-11-28 — Phase 08 Task 06 authorization and source formula verification
+
+### Owner authorization
+The owner approved proceeding with the residual Execution & Discipline parity follow-up after reattaching `Trading_Playbook_Case_Study_Main.xlsx`. Scope was narrowed to match formulas actually present in the workbook. This is a Phase 08 follow-up against the closed Phase 07 calculation layer; Phase 07 is not reopened.
+
+### Source workbook findings (read-only)
+- `Dashboard!M41`: mistake-tag share = included Trades whose normalized tag is not `None` / all included Trades; empty population returns 0.
+- `Dashboard!D42`: full-evidence share = included Trades with at least four of the four evidence links / all included Trades; empty population returns an en dash.
+- `Dashboard!B43`: losing-streak alert triggers when the current signed streak is negative and its magnitude is greater than or equal to `StreakAlert` (`Settings!C14`).
+- `Trade Log!BV6`: included wins/losses extend or restart the signed streak; included break-even resets it to zero; filtered-out rows carry the prior streak.
+- `Dashboard!L47:L48`, `L52:L55`, and `L59:L68`: low-sample label appears only for non-empty rows with count strictly less than `MinBreak` (`Settings!C9`); zero rows are blank and equality to the minimum is not flagged.
+- No average-trades-per-week formula exists in the workbook. The workbook defines average trades/day, most trades/week, and weeks over the weekly limit; no average-weekly metric will be added.
+
+### Documentation updated
+Source evidence is recorded in `WORKBOOK_DASHBOARD_AUDIT.md`, `WORKBOOK_FORMULA_AUDIT.md`, and the corrected `PHASE_08_RESIDUAL_PARITY_AUDIT.md`. Implementation, regression tests, and owner verification remain in progress. The workbook was not modified.
+
+
+## 2026-11-28 — Phase 08 Task 06 implementation authored
+
+### Implementation
+- Extended `calculate_execution_behavior` with the workbook's mistake-tag share and full-evidence share, preserving distinct empty-population behavior.
+- Added configured losing-streak alert result and applied threshold from `SettingsProfile.losing_streak_alert`.
+- Added source-faithful low-sample flags to Plan-followed, adherence-band, and configured mistake-tag performance summaries using `SettingsProfile.min_trades_breakdown`.
+- Extended `GET /api/dashboard/aggregates` response and Dashboard types/rendering. The UI displays API-provided analytics only; existing counts remain available as explanatory notes.
+- Added pure calculation, API integration, and frontend rendering regression cases for share denominators, empty populations, inclusive alert threshold, break-even reset, strict low-sample boundary, and visible flags.
+
+### Verification
+- Implementation and tests are authored on `phase-08`.
+- Backend Ruff/pytest and frontend tests/lint/typecheck/build have **not been run by the assistant**. Owner-run Windows 10 verification is pending.
+- Owner visual review of the changed Execution & Discipline group is pending.
+- GitHub Actions remains paused and was not triggered. The source workbook remains unchanged.
+
+
+## 2026-11-28 — Phase 08 Task 06 backend and frontend test suites reported passed
+
+The owner reports the full backend pytest suite passed on Windows 10: **193 passed, 1 skipped in 13.49s**. The sole skip is `backend/tests/test_database_paths.py:72`, because it tests POSIX-only permission semantics. The owner also reports all frontend tests passed; exact test-file/test counts and command transcript were not supplied.
+
+Only the pytest and frontend test-suite results are confirmed here. Backend Ruff, frontend ESLint, TypeScript typecheck, production build, and visual acceptance have not yet been reported. Do not infer those gates from passing tests. GitHub Actions remains paused and was not triggered. Task 06 remains open pending remaining checks and owner visual review. No tested HEAD, runtime versions, or working-tree status were supplied.
+
+
+### 2026-11-28 — Phase 08 Task 06 all automated checks owner-reported passed
+
+The owner confirms that the remaining commands previously provided also passed: backend Ruff (`python -m ruff check backend`), frontend ESLint (`npm run lint`), TypeScript typecheck (`npm run typecheck`), and production build (`npm run build`). Combined with the already reported full backend pytest result (**193 passed, 1 expected POSIX-only skip**) and frontend test suite pass, all Task 06 automated local-check categories are owner-reported passed on Windows 10.
+
+Exact tested HEAD, runtime versions, full transcripts, frontend test counts, and working-tree state were not supplied and are not inferred. This is local owner-run evidence, not CI. GitHub Actions remains paused. The only remaining Task 06 gate is owner visual review and explicit acceptance of the Execution & Discipline changes.
+
+
+## 2026-11-28 — Phase 08 Task 06 Execution & Discipline — owner accepted
+
+The owner explicitly approved the updated Execution & Discipline section after visual review. Together with the previously reported Windows 10 automated checks, this closes Task 06's implementation, automated-verification, and visual-acceptance gates.
+
+**Owner-reported Windows 10 automated results:**
+- Backend Ruff: passed.
+- Full backend pytest: **193 passed, 1 skipped in 13.49s**. The expected skip is `backend/tests/test_database_paths.py:72`, which checks POSIX-only permission semantics.
+- Full frontend test suite: passed; exact test-file/test counts were not supplied.
+- Frontend ESLint, TypeScript typecheck, and Vite production build: passed.
+
+The owner explicitly approved the visual presentation. No itemized screenshot checklist was supplied. Exact tested HEAD, runtime versions, full command transcripts, frontend test counts, and working-tree/synchronization state remain unknown and are not inferred. This is owner-run local evidence, not CI. GitHub Actions remains paused and was not triggered.
+
+**Task 06 status: OWNER ACCEPTED.** The workbook-defined mistake-tag share, full-evidence share, configured current losing-streak alert/threshold, and low-sample flags are implemented and accepted. Average trades/week remains intentionally excluded because the workbook does not define it. Phase 08 remains in progress; this acceptance does not authorize integration, branch changes, CI, or work outside the next roadmap-defined slice. Continue only on `phase-08`; preserve all branch-safety rules.
+
+
+## 2026-11-28 — Phase 08 exit audit
+
+Completed the formal source-workbook-to-API-to-UI exit review; see `docs/PHASE_08_EXIT_AUDIT.md`. The current `phase-08` branch was confirmed identical to audited HEAD `0d67bf5b54506b32b6c0612dc30d65f31bde7cb3`. Tasks 01–06 are owner-accepted. The workbook's five sheets, 179 × 13 Dashboard, eight embedded charts, formulas, filter exceptions, and evidence slots were inspected read-only. Static implementation review found the expected API populations and all eight chart feeds; no frontend analytics calculations were identified. One specification gap remains: Performance is a plain section, not one of the four collapsible groups required by `UI_PRODUCTION_SPECIFICATION.md`. Phase 08 remains open pending owner direction to correct this or explicitly approve a documented exception. The chart scrollbar redesign remains an accepted Phase 09 deferral. No application code or workbook was changed; no CI or branch integration was performed.
+
+
+## 2026-11-28 — P08-EXIT-01 Performance disclosure correction authored
+
+Following explicit owner authorization, `frontend/src/DashboardPage.tsx` now renders Performance as an initially expanded native `<details>/<summary>` disclosure. `frontend/src/styles.css` provides a plus/minus state indicator and visible keyboard-focus outline. `frontend/src/DashboardPage.test.tsx` covers initial expansion, native `open` state transitions, and reopen; browser-level hiding remains part of owner visual review. The change is presentation-only; no API, metrics, calculations, filter scope, chart data, or workbook behavior changed. Code/test/style commits are on `phase-08`, with the final implementation commit `d0434316154cbc4c596790344930f4c4ae2b2f10`. Windows 10 frontend tests, lint, typecheck, production build, and owner visual review remain pending. No CI was triggered. Phase 08 remains open until owner verification and approval.
+
+
+### 2026-11-28 — P08-EXIT-01 test assertion correction
+
+The owner's first Windows 10 \`npm test\` run reported 39 passed and 1 failed across 5 files. The isolated failure was the new Performance disclosure test expecting closed native \`<details>\` content to be removed from the DOM. That is not native disclosure behavior: closed content remains in the DOM and is hidden by the browser. The regression assertion was corrected to verify the \`open\` state toggles while the metric remains queryable. This changes test expectations only; application UI code/styles are unchanged. Rerun and all other Phase 08 verification/visual acceptance remain pending.
+
+### 2026-11-28 — P08-EXIT-01 Windows 10 verification rerun reported passed
+
+The owner reports all four corrected frontend checks passed on Windows 10: \`npm test\`, \`npm run lint\`, \`npm run typecheck\`, and \`npm run build\`. The initial 39/40 run remains documented above; its single failure was the incorrect test expectation that closed native \`<details>\` content disappears from the DOM. The assertion was corrected to test native \`open\` state transitions.
+
+Exact rerun counts/transcripts, runtime versions, tested HEAD, and working-tree status were not supplied and are not inferred. This is owner-reported local verification, not CI. GitHub Actions remains paused. The only remaining P08-EXIT-01 gate is explicit owner visual acceptance of the Performance disclosure, including expanded/collapsed states, indicator/focus styling, themes, and narrow layout. Phase 08 remains open.
+
+
+## 2026-11-28 — Phase 08 final verification and owner acceptance
+
+The owner reports that all four final Windows 10 frontend checks passed after the test-only correction to the native Performance disclosure regression: `npm test`, `npm run lint`, `npm run typecheck`, and `npm run build`. The owner then explicitly approved the visual result. This closes the only remaining Phase 08 exit gate, P08-EXIT-01.
+
+**Phase 08 is CLOSED.** Tasks 01–06 are owner-accepted; the Performance disclosure now conforms to the four-collapsible-group UI requirement and has owner-reported automated verification plus explicit visual approval. The earlier 39/40 first-run test result remains historical and is superseded by the corrected all-pass rerun. Exact rerun counts/transcripts, runtime versions, tested HEAD, and working-tree state were not supplied and are not inferred. These are owner-run local Windows 10 results, not CI. GitHub Actions remains paused and was not triggered.
+
+The eight-chart horizontal overflow remains an accepted Phase 09 deferral. Phase 09 design direction is approved but implementation has not started. Stop and request explicit owner instruction before integration or any branch change; do not merge, rebase, force-push, rewrite history, or modify another branch.
