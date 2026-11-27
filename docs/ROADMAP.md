@@ -1182,3 +1182,8 @@ After the owner approves the plan and representative slice, implement and verify
 ## 2026-11-28 — Phase 09 first focused test attempt
 
 The owner's first focused Dashboard test attempt stopped at TSX compilation (0 tests executed) due to a missing closing brace in the category chart's inline style JSX expression. The syntax was corrected on `phase-09`; owner rerun is required. No verification gate is marked passed, and visual review remains pending. CI remains paused.
+
+
+## 2026-11-28 — Phase 09 full frontend test follow-up
+
+The owner ran `npm test` on Windows 10: **39 passed, 1 failed** across five files. Dashboard passed 11/11; the only failure was a Playbooks stylesheet regression expecting old shell token references after the approved Phase 09 palette mapping. Updated the test to check `--brand-sidebar-muted` / `--brand-muted` and verify light/dark sidebar text contrast against the actual sidebar backgrounds. This changes regression expectations only; no application CSS or behavior changed. The correction is authored on `phase-09` and awaits owner rerun. All remaining Phase 09 verification and visual-review gates remain open. CI remains paused.
