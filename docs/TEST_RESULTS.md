@@ -2390,7 +2390,7 @@ No application tests were executed by the assistant in this audit. No source cod
 
 ## 2026-11-28 — P08-EXIT-01 Performance disclosure correction (verification pending)
 
-**Authored on `phase-08`:** Performance is now an initially expanded native `<details>/<summary>` disclosure, with a plus/minus affordance and keyboard-focus outline. A regression test covers initial expanded state, collapsing and hiding metrics, and reopening. No metrics, calculations, API behavior, filters, chart data, or workbook content changed.
+**Authored on `phase-08`:** Performance is now an initially expanded native `<details>/<summary>` disclosure, with a plus/minus affordance and keyboard-focus outline. A regression test covers initial expanded state, native `open` state transitions, and reopening; browser-level hiding remains part of owner visual review. No metrics, calculations, API behavior, filters, chart data, or workbook content changed.
 
 **Owner-run Windows 10 verification required (not yet reported):**
 - `cd frontend; npm test`
