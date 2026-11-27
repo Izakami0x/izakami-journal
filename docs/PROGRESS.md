@@ -2456,3 +2456,19 @@ The owner approved proceeding with the residual Execution & Discipline parity fo
 
 ### Documentation updated
 Source evidence is recorded in `WORKBOOK_DASHBOARD_AUDIT.md`, `WORKBOOK_FORMULA_AUDIT.md`, and the corrected `PHASE_08_RESIDUAL_PARITY_AUDIT.md`. Implementation, regression tests, and owner verification remain in progress. The workbook was not modified.
+
+
+## 2026-11-28 — Phase 08 Task 06 implementation authored
+
+### Implementation
+- Extended `calculate_execution_behavior` with the workbook's mistake-tag share and full-evidence share, preserving distinct empty-population behavior.
+- Added configured losing-streak alert result and applied threshold from `SettingsProfile.losing_streak_alert`.
+- Added source-faithful low-sample flags to Plan-followed, adherence-band, and configured mistake-tag performance summaries using `SettingsProfile.min_trades_breakdown`.
+- Extended `GET /api/dashboard/aggregates` response and Dashboard types/rendering. The UI displays API-provided analytics only; existing counts remain available as explanatory notes.
+- Added pure calculation, API integration, and frontend rendering regression cases for share denominators, empty populations, inclusive alert threshold, break-even reset, strict low-sample boundary, and visible flags.
+
+### Verification
+- Implementation and tests are authored on `phase-08`.
+- Backend Ruff/pytest and frontend tests/lint/typecheck/build have **not been run by the assistant**. Owner-run Windows 10 verification is pending.
+- Owner visual review of the changed Execution & Discipline group is pending.
+- GitHub Actions remains paused and was not triggered. The source workbook remains unchanged.
