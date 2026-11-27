@@ -202,7 +202,10 @@ describe("Dashboard", () => {
       expect(screen.getByRole("img", { name: title })).toBeTruthy();
     }
     expect(screen.getByText(/Playbook comparison is date-range only/)).toBeTruthy();
-    expect(container.querySelector(".dashboard-chart-fill-negative")).toBeTruthy();\n    expect(container.querySelectorAll(".dashboard-chart-category-row").length).toBeGreaterThanOrEqual(6);\n    expect(screen.getByRole("img", { name: "Average R by entry hour" }).getAttribute("aria-label")).toBe("Average R by entry hour");\n    const hourLabels = Array.from(container.querySelectorAll(".dashboard-chart-hour-label")).map((label) => label.textContent);\n    expect(hourLabels).toEqual(["09", "10", "11", "09", "10", "11"]);
+    expect(container.querySelector(".dashboard-chart-fill-negative")).toBeTruthy();
+    expect(container.querySelectorAll(".dashboard-chart-category-row").length).toBeGreaterThanOrEqual(6);
+    expect(screen.getByRole("img", { name: "Average R by entry hour" }).getAttribute("aria-label")).toBe("Average R by entry hour");
+    const hourLabels = Array.from(container.querySelectorAll(".dashboard-chart-hour-label")).map((label) => label.textContent);\n    expect(hourLabels).toEqual(["09", "10", "11", "09", "10", "11"]);
   });
 
   it("renders date-range comparisons and all workbook Market Behaviour breakdowns", async () => {
