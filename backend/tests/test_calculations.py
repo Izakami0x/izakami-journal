@@ -792,6 +792,107 @@ def test_trade_aggregates_match_mixed_outcome_reference_vector():
     assert result.average_net_pl == Decimal("40")
     assert result.return_on_starting_balance == Decimal("0.02")
 
+    assert result.average_win_pl == Decimal("300")
+    assert result.average_loss_pl == Decimal("200")
+    assert result.payoff_ratio == Decimal("1.5")
+    assert result.expectancy_pl == Decimal("40")
+    assert result.largest_win == Decimal("400")
+    assert result.largest_loss == Decimal("-200")
+    assert result.loss_rate == Decimal("0.4")
+    assert result.standard_deviation_r == (Decimal("1.7")).sqrt()
+    assert result.t_stat == Decimal("0.2") / (
+        result.standard_deviation_r / Decimal("5").sqrt()
+    )
+    assert result.sample_vs_minimum == "5 / 30"
+    assert result.sample_size_ok is False
+
+
+
+def test_dashboard_statistics_match_exact_and_below_threshold_vectors():
+    exact = calculate_trade_aggregates(
+        [
+            _aggregate_trade("100", "1"),
+            _aggregate_trade("100", "1"),
+            _aggregate_trade("400", "4"),
+        ],
+        starting_balance="1000",
+        min_sample=3,
+    )
+    assert exact.standard_deviation_r == Decimal("3").sqrt()
+    assert exact.t_stat == Decimal("2")
+    assert exact.sample_vs_minimum == "3 / 3"
+    assert exact.sample_size_ok is True
+
+    below = calculate_trade_aggregates(
+        [
+            _aggregate_trade("100", "0"),
+            _aggregate_trade("100", "1"),
+            _aggregate_trade("100", "2"),
+        ],
+        starting_balance="1000",
+        min_sample=4,
+    )
+    assert below.standard_deviation_r == Decimal("1")
+    assert below.t_stat == Decimal("3").sqrt()
+    assert below.sample_vs_minimum == "3 / 4"
+    assert below.sample_size_ok is False
+
+
+@pytest.mark.parametrize(
+    ("r_values", "expected_count"),
+    [
+        (["2"], 1),
+        (["2", "2", "2"], 3),
+    ],
+)
+def test_dashboard_t_stat_returns_zero_for_small_sample_or_zero_variance(
+    r_values, expected_count
+):
+    result = calculate_trade_aggregates(
+        [_aggregate_trade("100", value) for value in r_values],
+        starting_balance="1000",
+    )
+    assert result.trade_count == expected_count
+    assert result.standard_deviation_r == Decimal("0")
+    assert result.t_stat == Decimal("0")
+
+
+def test_dashboard_largest_win_and_loss_use_entire_supplied_population():
+    result = calculate_trade_aggregates(
+        [
+            _aggregate_trade("120", "1.2"),
+            _aggregate_trade("-45", "-0.45"),
+            _aggregate_trade("30", "0.3"),
+            _aggregate_trade("-80", "-0.8"),
+        ],
+        starting_balance="1000",
+    )
+    assert result.largest_win == Decimal("120")
+    assert result.largest_loss == Decimal("-80")
+
+
+def test_trade_aggregates_preserve_workbook_profitability_empty_states():
+    result = calculate_trade_aggregates([], starting_balance="1000")
+    assert result.average_win_pl == Decimal("0")
+    assert result.average_loss_pl == Decimal("0")
+    assert result.payoff_ratio == "–"
+    assert result.expectancy_pl is None
+    assert result.largest_win == Decimal("0")
+    assert result.largest_loss == Decimal("0")
+    assert result.loss_rate == Decimal("0")
+    assert result.standard_deviation_r == Decimal("0")
+    assert result.t_stat == Decimal("0")
+    assert result.sample_vs_minimum == "0 / 30"
+    assert result.sample_size_ok is False
+
+
+@pytest.mark.parametrize("min_sample", [0, -1, True, 1.5])
+def test_trade_aggregates_reject_invalid_minimum_sample(min_sample):
+    with pytest.raises(ValueError):
+        calculate_trade_aggregates(
+            [], starting_balance="1000", min_sample=min_sample
+        )
+
 
 def test_trade_aggregates_calculate_recovery_factor_from_filtered_equity():
     trades = [
