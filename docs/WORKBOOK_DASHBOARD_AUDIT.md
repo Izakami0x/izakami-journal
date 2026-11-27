@@ -314,3 +314,8 @@ The authored metrics.per_entity_breakdowns API family maps Dashboard rows 96–1
 - Standard instrument/direction/session/weekday/hour rows report trade count, win rate, net P/L, average P/L, average R, profit factor, average recorded adherence, and low-sample flag. Empty groups return zero count and null metrics; non-empty groups below MinBreak are flagged. Concept rows use their separate present/not-present metrics and flag if either side is below MinBreak.
 
 The API implementation and regression tests are authored on phase-07; owner-run Ruff and pytest verification is pending. This mapping does not implement Dashboard rendering (Phase 08).
+
+
+## Phase 07 per-entity Dashboard breakdown API — owner verification — 2026-11-27
+
+The per-entity breakdown API and its pure calculation/API regression tests are owner-verified by the full Windows 10 backend pytest suite at exact `phase-07` HEAD `28a42353ba81928b32b0d1f70ee4276759c83de1`: **170 passed, 1 skipped, 0 failed** in 11.47 seconds. The expected skip is `backend/tests/test_database_paths.py:72` (POSIX permission semantics only). The owner also reported a clean working tree on `phase-07` tracking `origin/phase-07`, and the tested HEAD matches the remote branch head. Ruff was not reported for this checkpoint and is not claimed. This is local owner-run evidence, not CI; GitHub Actions remains paused. Dashboard rendering remains Phase 08. See `TEST_RESULTS.md` for the evidence record.
