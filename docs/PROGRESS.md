@@ -2408,3 +2408,12 @@ Task 05 is not accepted. Do not proceed to later Dashboard work until the owner-
 ### Task 05 chart regression follow-up — 2026-11-27
 
 Added a negative instrument P/L fixture and an assertion that the SVG chart renders a distinct negative-value bar. Chart axis scaling now uses reductions rather than spreading dynamic value arrays into function arguments, and exact-zero values do not draw a misleading one-pixel bar. These are presentation/robustness changes only; the API values remain authoritative. All automated verification and visual review remain pending owner execution. GitHub Actions remains paused.
+
+
+## 2026-11-28 — Phase 09 UI/UX direction recorded
+
+The owner provided 17 UI/UX principles to guide Phase 09: remove filler badges and redundant labels; use italics and monospace only intentionally; establish a coherent design system; prioritize the main feature; group content with spacing; use specific headlines and a controlled accent color; standardize icons; remove embellishments; improve contrast and headline wrapping; align optically; use tabular numerals; provide loading states; and animate useful feedback while respecting reduced motion.
+
+The owner selected the Hybrid Analytical Dashboard direction for a 1920 × 1080 PC baseline: prominent Equity Curve and Drawdown % charts in the first row, then two three-column rows containing Net P/L by Playbook, Instrument, Session, Weekday, Entry Hour, and Average R by Entry Hour. The visual direction uses chart types suited to the data and aims to eliminate horizontal chart scrollbars without dropping, capping, or silently truncating dynamic categories. Full requirements and acceptance expectations are in [PHASE_09_DESIGN_DIRECTION.md](PHASE_09_DESIGN_DIRECTION.md).
+
+**Status:** Design direction recorded for Phase 09 planning only. No UI implementation, Phase 08 chart changes, or visual acceptance changes were made as part of this documentation update. Phase 08 Task 05 remains pending owner visual acceptance. GitHub Actions remains paused and was not triggered.
