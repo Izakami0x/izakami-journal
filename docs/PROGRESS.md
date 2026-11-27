@@ -2303,3 +2303,18 @@ The owner explicitly replied **Accepted** after the Task 02 visual-review instru
 The accepted review scope was the expanded/collapsed native disclosure, metric labels and precision, null/unavailable values, target-test table and caveats, light and dark themes, and narrow-screen layout/table overflow. The owner-run Windows 10 automated verification had already been reported passed at exact code HEAD `4c45c6fa53fd0df0a6efed7d31cb97410b892639`; the owner reported a clean working tree synchronized with `origin/phase-08` at that tested HEAD. Exact test counts and runtime versions were not supplied. These are local owner-run results, not CI. GitHub Actions remains paused and was not triggered.
 
 **Task 02 status: ACCEPTED.** The next Phase 08 slice is Task 03 — Execution & Discipline. Phase 08 remains in progress; later Dashboard groups, comparisons, breakdowns, and charts remain gated by the roadmap and per-slice owner review. No application source, tests, API, database, dependency, workbook, or workflow files changed in this acceptance update.
+
+
+## 2026-11-27 — Phase 08 Task 03 Execution & Discipline presentation authored
+
+After Task 02 acceptance, implemented the next Dashboard group using the existing Phase 07 aggregate API:
+
+- Added the Execution & Discipline disclosure and responsive KPI layout for average adherence, plan-followed share, day win rate, streaks, trading days/weeks, daily frequency, over-limit counts, best/worst day, mistake-tagged trades, full evidence-set count, veto count, and Backtest/Forward-test counts.
+- Added supported alert presentation for API-computed daily/weekly over-limit counts, below-target adherence, and veto presence. The configured daily/weekly limits are read from `GET /api/settings` for wording; analytics remain API-owned.
+- Added plan-followed comparison, four adherence-band, and dynamic configured mistake-tag performance tables.
+- Added Dashboard regression fixture and assertions for KPI formatting, alert text, tables, and the reserved `None` mistake-tag row.
+- Added responsive styles and keyboard-operable native disclosure semantics.
+
+**Known API gaps:** the current aggregate API does not expose average trades/week, mistake-tag share, full-evidence share, low-sample flags for the three tables, or a losing-streak alert boolean/threshold result. These are not derived in the frontend. A separately authorized API change would be required for complete workbook parity.
+
+**Status: IMPLEMENTATION AUTHORED; NOT VERIFIED.** Owner-run Windows 10 focused/full frontend tests, ESLint, TypeScript typecheck, Vite build, and visual acceptance are pending. No backend/API, database, dependency, workbook, or CI workflow changes were made. GitHub Actions remains paused and was not triggered. Task 03 blocks the next Dashboard slice until verification and owner acceptance.
