@@ -2136,3 +2136,28 @@ This is local owner-run Windows 10 evidence, not CI. Node.js/npm versions, test 
 **Result: ACCEPTED.** The automated and visual gates for Task 02 are closed. This remains local owner-run Windows 10 evidence, not GitHub Actions CI. No screenshots, exact viewport dimensions, browser version, or device matrix were supplied and none are inferred. GitHub Actions remains paused and was not triggered. No additional automated test run is claimed as part of the acceptance reply.
 
 Task 03 — Execution & Discipline — is the next Dashboard slice. Do not proceed to later groups, comparisons, breakdowns, or charts until the next slice's implementation, automated checks, and owner visual review satisfy the roadmap gates.
+
+
+## 2026-11-27 — Phase 08 Task 03 Execution & Discipline — implementation authored, verification pending
+
+**Branch:** `phase-08`  
+**Evidence type:** Repository implementation and regression-test authoring only.  
+**Status:** **NOT RUN / NOT VERIFIED.**
+
+The Dashboard now renders the existing API's `metrics.execution_behavior` values: adherence and plan-followed KPIs, day win rate, streaks, trading frequency and limit counts, best/worst day, mistake-tagged trades, full evidence-set count, veto count, and Backtest/Forward-test counts. It also renders the plan-followed comparison, four adherence bands, and configured mistake-tag performance dynamically. Alert presentation uses API-computed daily/weekly over-limit counts, below-target adherence, and veto counts; `GET /api/settings` supplies daily/weekly limit values for readable labels only.
+
+Added regression fixture/assertions for the new section, supported alert wording, table presence, dynamic mistake-tag rows, and percentage/streak formatting. No frontend financial/statistical calculations or backend/API/database/dependency/workbook/workflow changes were made.
+
+**Known API gaps:** average trades per week, mistake-tag share, full-evidence share, low-sample flags for the three performance tables, and a losing-streak alert boolean/threshold result are absent from the current Phase 07 aggregate response. The frontend intentionally does not infer or calculate these values. Complete workbook parity requires an explicitly authorized API contract correction.
+
+| Check | Result |
+|---|---|
+| Focused Dashboard tests | **NOT RUN** |
+| Full frontend test suite (`npm test`) | **NOT RUN** |
+| ESLint (`npm run lint`) | **NOT RUN** |
+| TypeScript typecheck (`npm run typecheck`) | **NOT RUN** |
+| Vite production build (`npm run build`) | **NOT RUN** |
+| Owner visual review (disclosure, alerts, tables, light/dark themes, narrow widths) | **NOT RUN** |
+| GitHub Actions | **NOT RUN** — paused by owner direction |
+
+Run the owner-local checks on Windows 10 and supply exact `git rev-parse HEAD` and `git status --short --branch`. Review the Execution & Discipline group in both themes and at narrow widths, including horizontal table scrolling, alert states, and disclosure behavior. Do not start another Dashboard slice until the automated checks pass and the owner explicitly accepts the visual review. These are owner-run local gates, not CI.
