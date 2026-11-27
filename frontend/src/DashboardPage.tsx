@@ -391,7 +391,7 @@ export default function DashboardPage() {
                         <td>{formatNumber(item.eligible_count, 0)}</td>
                         <td>{formatNumber(item.reached_count, 0)}</td>
                         <td>{formatPercent(item.reach_probability)}</td>
-                        <td>{formatNumber(item.estimated_expectancy_r)}R</td>
+                        <td>{formatNumber(item.estimated_expectancy_r) === "—" ? "—" : `${formatNumber(item.estimated_expectancy_r)}R`}</td>
                       </tr>
                     ))}
                   </tbody>
