@@ -146,9 +146,10 @@ export default function DashboardPage() {
     if (filters.phase) query.set("phase", filters.phase);
     if (filters.status) query.set("status", filters.status);
 
+    const queryString = query.toString();
     setLoading(true);
     setError("");
-    fetch(`/api/dashboard/aggregates${query.size ? `?${query.toString()}` : ""}`, {
+    fetch(`/api/dashboard/aggregates${queryString ? `?${queryString}` : ""}`, {
       signal: controller.signal,
     })
       .then(async (response) => {
