@@ -465,3 +465,19 @@ h1:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 5px; bo
 @media (max-width: 440px) {
   .dashboard-execution-metrics { grid-template-columns: 1fr; }
 }
+
+
+.dashboard-market { margin-top: 14px; border: 1px solid var(--line); background: var(--surface); }
+.dashboard-market > summary { padding: 22px 24px; cursor: pointer; list-style-position: inside; }
+.dashboard-market > summary h2 { display: inline-block; margin: 0; font-size: 18px; font-weight: 600; }
+.dashboard-market-content { display: grid; gap: 16px; padding: 0 24px 24px; }
+.dashboard-market-grid { display: grid; gap: 16px; }
+.dashboard-market-table { min-width: 0; padding: 18px; border: 1px solid var(--line); background: color-mix(in srgb, var(--surface) 94%, var(--canvas)); }
+.dashboard-market-table h3 { margin: 0 0 14px; font-size: 13px; font-weight: 650; }
+.dashboard-market-table .dashboard-table-wrap { overflow-x: auto; }
+.dashboard-market-table .dashboard-table { min-width: 850px; }
+@media (max-width: 760px) {
+  .dashboard-market > summary { padding: 18px 16px; }
+  .dashboard-market-content { padding: 0 14px 16px; }
+  .dashboard-market-table { padding: 14px; }
+}
