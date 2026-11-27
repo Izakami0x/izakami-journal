@@ -312,3 +312,10 @@ The slice continues to use existing API-provided values; no frontend financial c
 The Execution & Discipline group is authored using the existing API response. It renders available KPIs, API-supported alert states, the plan-followed comparison, four workbook adherence bands, and dynamic configured mistake-tag performance. The configured daily/weekly limits are read from Settings for alert labels; no browser-side analytics are calculated.
 
 The current API does not supply average trades/week, mistake-tag/full-evidence shares, low-sample flags for the execution tables, or a losing-streak alert result. Do not invent these values or derive them in the UI. Task 03 remains pending owner-run automated verification and visual acceptance in both themes and narrow widths. See `docs/TEST_RESULTS.md`.
+
+
+## Phase 08 Task 03 — Execution & Discipline owner acceptance (2026-11-27)
+
+The owner confirmed that the Execution & Discipline implementation works after receiving the requested Windows 10 verification commands and visual-review checklist. Task 03 is recorded as accepted. Exact tested HEAD, test transcripts/counts, runtime versions, screenshots, and itemized visual observations were not supplied; do not infer them. This is owner-reported acceptance, not CI. GitHub Actions remains paused.
+
+Known API parity gaps remain unresolved and must not be calculated in the browser: average trades/week, mistake-tag share, full-evidence share, low-sample flags for the execution tables, and a losing-streak alert result. Task 04 is the next Dashboard slice under the workbook and roadmap sequence.
