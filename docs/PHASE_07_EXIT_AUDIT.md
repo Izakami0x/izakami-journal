@@ -2,10 +2,10 @@
 
 **Audit date:** 2026-11-27  
 **Authorized branch:** `phase-07` only  
-**Current branch HEAD before this documentation reconciliation:** `0d12fda4f56841af64449a9681bffe493b2a7137`  
+ **Branch HEAD before the documentation reconciliation:** `9f5203db25bff296ac2321822431d0ae73e7c38a` (equity-series implementation and test commits included)  
 **Latest owner-tested code HEAD:** `bcea8e77deb0e7931548ea99162a853fa78367cf` plus the import-order-only Ruff correction now committed  
 **Owner-reported verification:** Windows 10 / PowerShell; backend Ruff passed; full backend suite **190 passed, 1 expected skip, 0 failed**.  
-**Audit outcome:** **IMPLEMENTATION AND AUTOMATED VERIFICATION GATES SATISFIED; PHASE CLOSURE REVIEW STILL OPEN.**
+**Audit outcome:** **CORE IMPLEMENTATION/VERIFICATION SATISFIED; NEW EQUITY-SERIES API VERIFICATION PENDING; PHASE CLOSURE OPEN.**
 
 ## 1. Authority and method
 
@@ -34,15 +34,15 @@ Reviewed the current README and AI Context, roadmap, progress and test evidence;
 | Reference vectors | V-PL, V-EX, V-AG, V-PB, V-FL, V-ST source-to-test traceability | **Mapped; direct audit regressions included in owner-verified full suite** |
 | Backend lint | Ruff on the tested implementation | **PASS on owner-run Windows 10** |
 
-## 3. Equity and drawdown API contract — no new code required
+## 3. Equity and drawdown API contract — implementation added; verification pending
 
-The final source inspection confirmed that the API gap previously suspected in the preliminary audit does not exist. The current `GET /api/dashboard/aggregates` response includes `metrics.equity_curve`. Each point contains:
+The final source inspection identified the missing chart-data contract and it has now been implemented. `GET /api/dashboard/aggregates` includes `metrics.equity_curve`. Each point contains:
 
 - `trade_index`: contiguous one-based index within the filtered, eligible population.
 - `equity`: exact fixed-point Decimal string for running equity.
 - `drawdown_pct`: exact fixed-point Decimal string for drawdown percentage, represented as a negative-or-zero fraction (for example `-0.01923...` means approximately -1.923%).
 
-The endpoint constructs the series from the same combined Dashboard filter population and Phase 06 `all_statistics` eligibility used by core metrics. The eligible records retain persisted Trade sequence. Ineligible records do not create chart points or increment the index. The empty population returns an empty list. Existing API regressions verify the ordered values, invalid-record exclusion, selected filter behavior, and empty result.
+The endpoint constructs the series from the same combined Dashboard filter population and Phase 06 `all_statistics` eligibility used by core metrics. The eligible records retain persisted Trade sequence. Ineligible records do not create chart points or increment the index. The empty population returns an empty list. Dedicated API regressions for ordered values, invalid-record exclusion, selected filter behavior, and empty result were added in commit `9f5203db25bff296ac2321822431d0ae73e7c38a`; owner-run execution is pending.
 
 This is the backend data contract for the workbook's equity and drawdown chart feeds. Chart rendering, chart styling, axis formatting, and interactive filters are Phase 08. The chart-only display precision must not be applied to calculation values or API data.
 
