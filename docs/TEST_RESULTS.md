@@ -1947,7 +1947,7 @@ Phase 08 development is authorized only on `phase-08`.
 ## 2026-11-27 — Phase 08 Dashboard Performance foundation — verification pending
 
 **Branch:** `phase-08`  
-**Code authoring checkpoint:** `1545695e24670dba6c074dc24a1aa2da9aa45d3e`  
+**Latest code commit in this slice:** `3396a9641a828b97d887a29ade049bf4d9359565`  
 **Environment:** Owner-run Windows 10 verification not yet supplied.
 
 Authored focused frontend regressions in `frontend/src/DashboardPage.test.tsx` for:
@@ -1956,6 +1956,7 @@ Authored focused frontend regressions in `frontend/src/DashboardPage.test.tsx` f
 - Reversed date-range rejection before an invalid aggregate request.
 - Aggregate API error presentation without stale metric rendering.
 - Explicit empty eligible-population state.
+- Resetting all five filters and reloading the unfiltered population.
 
 Updated `frontend/src/App.test.tsx` to assert that the initial Dashboard workspace renders the Performance section while retaining the existing navigation, Journal, and theme-toggle checks.
 
