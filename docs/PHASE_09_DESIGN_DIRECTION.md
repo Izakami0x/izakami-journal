@@ -1,0 +1,72 @@
+# Phase 09 Design Direction
+
+**Status:** Owner-approved design principles and preferred Dashboard direction; implementation has not started.  
+**Recorded:** 2026-11-28  
+**Target platform:** Windows 10 desktop, with 1920 × 1080 (1080p) as the primary visual review baseline. Responsive behavior remains required at narrower viewport sizes.
+
+## Purpose
+
+Phase 09 is the UI integration and refinement phase. Use this document as the owner-approved design brief when planning the application-wide visual system and refining the Dashboard. It records the owner's design-quality requirements and the preferred chart-dashboard direction. It does not authorize implementation ahead of the roadmap gates or change Phase 08 acceptance criteria.
+
+## Owner's 17 design principles
+
+Apply these principles deliberately across the application:
+
+1. **Remove filler badges.** Keep badges only when they communicate a meaningful state or action.
+2. **Remove redundant labels.** Avoid repeating information already clear from headings, context, or values.
+3. **Use italics intentionally.** Do not italicize arbitrary words for decoration.
+4. **Use monospace selectively.** Reserve monospace for code, identifiers, timestamps, or technical values where it improves distinction; use the primary UI typeface elsewhere.
+5. **Establish a design system.** Define reusable color, typography, spacing, radius, border, elevation, focus, and motion tokens; use shared component patterns rather than one-off styling.
+6. **Give the primary feature visual priority.** Allocate space according to analytical importance and task frequency.
+7. **Group related content with deliberate spacing.** Use consistent spacing and clear hierarchy instead of excessive borders or decoration.
+8. **Write specific headlines.** Headings should identify the metric, entity, or task rather than use generic labels.
+9. **Use a controlled accent color.** Establish a restrained accent palette with semantic states; the Dashboard concept uses yellow as its primary accent, subject to theme contrast and semantic-color separation.
+10. **Keep icons consistent.** Use one coherent icon family, consistent stroke/weight, sizing, and alignment.
+11. **Remove unnecessary embellishments.** Avoid decorative elements that compete with information.
+12. **Improve text contrast.** Meet accessible contrast requirements in both light and dark themes, including secondary text, chart labels, and focus indicators.
+13. **Wrap headlines intentionally.** Avoid awkward clipping, orphaned words, and uncontrolled wrapping at supported widths.
+14. **Align by visual balance.** Use consistent layout rules while checking optical alignment, not only numeric/pixel alignment.
+15. **Use tabular numerals for data.** Align financial values, percentages, ratios, dates, and other comparable numeric columns with tabular figures.
+16. **Provide loading states.** Make initial loads, refreshes, and delayed operations understandable; avoid blank or misleading content while data is pending.
+17. **Animate useful feedback only.** Use restrained motion for state transitions and confirmation/error feedback; respect reduced-motion preferences and avoid decorative animation.
+
+## Preferred Dashboard direction: Hybrid Analytical Layout
+
+The owner's preferred direction is the hybrid analytical layout, subject to final design review during Phase 09:
+
+- Desktop baseline: 1920 × 1080.
+- First analytical row: Equity Curve and Drawdown % receive the largest, equal-priority chart areas.
+- Breakdown area: Net P/L by Playbook, Instrument, and Session share a three-column row; Net P/L by Weekday, Net P/L by Entry Hour, and Average R by Entry Hour share a second three-column row.
+- Use the full available content width with no horizontal chart scrollbars at the 1080p desktop baseline.
+- Preserve all source/API categories and data. Do not remove, cap, silently truncate, or aggregate categories merely to avoid overflow. Choose chart orientation, responsive sizing, label density, and layout to preserve readability and completeness.
+- At narrower widths, reflow the grid and allow normal page-level vertical scrolling. Avoid nested horizontal scrolling for chart content wherever practicable.
+- Chart styles should follow data semantics rather than visual uniformity:
+  - Equity Curve: line chart; subtle area fill is optional and must not obscure the series.
+  - Drawdown %: drawdown area/line chart with a clearly readable zero reference and negative drawdown direction.
+  - Net P/L by Playbook, Instrument, Session, and Weekday: diverging horizontal bars with a visible zero baseline.
+  - Net P/L by Entry Hour: column chart when the time sequence remains legible; otherwise use an explicitly reviewed alternative that preserves chronological order.
+  - Average R by Entry Hour: column chart with a zero reference and readable R-axis formatting.
+- Use tabular numerals for chart ticks, tooltips, KPI values, and tables. Keep axis formatting faithful to workbook display conventions; API values remain authoritative and must not be changed by presentation code.
+- Loading, empty, unavailable, error, and refreshed states must be visually distinct and truthful. Never present missing data as zero.
+- Tooltips and animations must add useful information or feedback, remain keyboard/touch accessible where applicable, and respect reduced-motion settings.
+
+## Visual reference and implementation boundary
+
+The approved direction is represented by the owner's 2026-11-28 1080p desktop hybrid Dashboard mockup: prominent equity/drawdown charts, two rows of three breakdown charts, dark neutral surfaces, restrained yellow accent, consistent iconography, specific headings, readable contrast, and deliberate spacing.
+
+The mockup is a visual reference, not a source of product data, calculation logic, or permission to change workbook semantics. The source workbook, API contracts, product specification, and existing documented authority hierarchy remain authoritative. The frontend must not independently calculate financial analytics.
+
+## Phase 09 acceptance expectations
+
+Before implementation, audit the existing UI production specification and current application styles/components, then propose a coherent token/component system and a screen-by-screen refinement plan. For each affected screen, validate:
+
+- 1080p desktop composition and visual hierarchy.
+- Narrow viewport reflow without chart-level horizontal scrollbars or clipped content.
+- Light and dark theme contrast.
+- Keyboard focus, accessible names, and status announcements where needed.
+- Tabular numeric alignment and readable chart labels.
+- Loading, empty, error, and success feedback.
+- Reduced-motion behavior and useful, restrained transitions.
+- Source-workbook and API semantic fidelity.
+
+Do not treat the mockup as blanket approval to redesign every screen. Review and approve the implementation plan and representative screen samples before broad application of the design system.
