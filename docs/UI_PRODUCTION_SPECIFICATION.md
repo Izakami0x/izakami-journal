@@ -298,3 +298,10 @@ The Risk & Reward Dashboard group is authored using the existing Phase 07 aggreg
 The owner reports that focused Dashboard tests, the full frontend test suite, ESLint, TypeScript typecheck, and Vite production build passed locally on Windows 10 at exact `phase-08` HEAD `4c45c6fa53fd0df0a6efed7d31cb97410b892639`; the working tree was clean and synchronized with `origin/phase-08`. Exact test counts and runtime versions were not supplied. This is local owner-run evidence, not CI; GitHub Actions remains paused and was not triggered.
 
 **Automated verification:** PASS. **Owner visual acceptance:** PENDING. Before Task 02 is accepted, review the native disclosure in expanded/collapsed states, labels and precision, null/unavailable values, target table and caveats, light/dark themes, and narrow-screen table overflow. Do not start Task 03 until explicit owner approval.
+
+
+## Phase 08 Task 02 — Risk & Reward owner acceptance (2026-11-27)
+
+The owner visually accepted the implemented Risk & Reward Dashboard group after the owner-run Windows 10 automated frontend checks were reported passed at code HEAD `4c45c6fa53fd0df0a6efed7d31cb97410b892639`. Accepted review scope: native disclosure expansion/collapse; metric labels and precision; null/unavailable values; target-test table and explanatory caveats; light and dark themes; and narrow-screen layout/table overflow.
+
+The slice continues to use existing API-provided values; no frontend financial calculations are authorized. This is owner acceptance of Task 02 only, not a full Dashboard, accessibility, cross-platform, or Phase 08 sign-off. See `docs/TEST_RESULTS.md` for the evidence boundary. The next implementation slice is Execution & Discipline, subject to the workbook and roadmap sequence.
