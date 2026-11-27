@@ -318,3 +318,18 @@ The pure calculator and API regressions are authored. **Owner-run Ruff and pytes
 ## Phase 07 per-entity Dashboard calculation/API verification — 2026-11-27
 
 The per-entity breakdown calculation and persisted `GET /api/dashboard/aggregates` integration are owner-verified by the full Windows 10 backend pytest suite at exact `phase-07` HEAD `28a42353ba81928b32b0d1f70ee4276759c83de1`: **170 passed, 1 skipped, 0 failed** in 11.47 seconds. The expected skip is `backend/tests/test_database_paths.py:72` (POSIX permission semantics only). This verifies the regression tests for configured instrument rows, LONG/SHORT groups, Concept present/not-present contribution, session boundaries, weekday and entry-hour grouping, combined Dashboard filters, and missing-entry-time handling. Ruff was not reported in this checkpoint and is not claimed. This is local owner-run evidence, not CI; GitHub Actions remains paused. The complete Phase 07 reference-vector/exit audit is still open; Dashboard presentation remains Phase 08.
+
+
+## 14. Core Dashboard profitability and statistical metrics
+
+The pure aggregate calculator and `GET /api/dashboard/aggregates` use the already filtered, Phase 06 all-statistics-eligible population. The workbook formulas in Dashboard rows 9–15 are preserved:
+
+- Average win and average loss magnitude use only positive and negative net P/L rows respectively; a missing side returns numeric zero.
+- Payoff ratio is average win divided by average loss magnitude; when average loss is zero, the workbook displays an en dash.
+- Currency expectancy is win rate × average win − loss rate × average loss. Break-even Trades remain in the total-trade denominator but contribute to neither win nor loss rate.
+- Largest win/loss use MAXIFS/MINIFS over the entire included population, not winner/loser-only subsets. Empty population returns zero for these source formulas.
+- Average R and sample standard deviation of R use the same filtered population. STDEV is sample standard deviation (n−1).
+- Dashboard t-stat is signed mean R divided by (sample standard deviation / square root of included count). It returns numeric zero for fewer than two included Trades or zero standard deviation. This differs intentionally from Playbook comparison t-stat behavior.
+- The Dashboard sample indicator compares included count with `SettingsProfile.min_trades_playbook` (source `MinSample`, default 30) and exposes the count/minimum label. This is a sample-size context indicator, not a reliability guarantee.
+
+All numeric API values are serialized as fixed-point Decimal strings. Empty-population values follow the source formulas where they return zero; the API retains null for undefined aggregate expectancy/average fields where no population exists. See `WORKBOOK_DASHBOARD_AUDIT.md`, `WORKBOOK_FORMULA_AUDIT.md`, and V-FL-03 / V-ST-01–03.
