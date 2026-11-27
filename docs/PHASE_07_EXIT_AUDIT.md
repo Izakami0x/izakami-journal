@@ -56,7 +56,7 @@ Owner-run Windows 10 / PowerShell verification at code HEAD `bcea8e77deb0e793154
 
 The full backend suite at the recorded code HEAD includes the dynamic target-ladder unit/API tests, aggregate/filter tests, and the direct V-AG-02, V-FL-04, and V-ST-05 audit regressions. It predates the equity/drawdown series API and its new regressions, so it does not verify that slice. Focused calculation/API module pass counts were not separately supplied and are not claimed. The stale editable-install `.pth` warning did not block the checks. This is local owner-run evidence, not CI. GitHub Actions remains paused and was not triggered.
 
-The exact Ruff import-order correction included in the tested working tree has since been committed. After the owner confirmed local HEAD `0d12fda4f56841af64449a9681bffe493b2a7137`, the equity/drawdown API and test commits `cc96d33f863a343926bd8d62e4b189ccac9b7bed` and `9f5203db25bff296ac2321822431d0ae73e7c38a` were added to `phase-07`. The current documentation commits follow those source/test commits. The local checkout must be fast-forward-pulled before owner verification.
+The exact Ruff import-order correction included in the tested working tree has since been committed. The owner confirmed local HEAD `0d12fda4f56841af64449a9681bffe493b2a7137`; the equity/drawdown API and test commits `cc96d33f863a343926bd8d62e4b189ccac9b7bed` and `9f5203db25bff296ac2321822431d0ae73e7c38a` were then added to `phase-07`. The branch tip immediately before this documentation reconciliation was `9f5203db25bff296ac2321822431d0ae73e7c38a`. The current documentation commits follow those source/test commits. The local checkout must be fast-forward-pulled before owner verification.
 
 ## 6. Phase boundaries
 
