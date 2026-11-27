@@ -1106,6 +1106,8 @@ def calculate_execution_behavior(
     max_trades_day: int,
     max_trades_week: int,
     adherence_target: str = "0.7",
+    min_trades_breakdown: int = 10,
+    losing_streak_alert: int = 3,
 ) -> dict[str, object]:
     """Calculate Dashboard rows 36–68 for an already-filtered eligible population.
 
