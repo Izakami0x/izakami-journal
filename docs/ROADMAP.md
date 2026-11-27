@@ -995,3 +995,12 @@ The Task 03 Dashboard presentation is authored using the existing Phase 07 `metr
 | GitHub Actions | **NOT RUN** — paused by owner direction |
 
 Task 03 is not accepted. Do not proceed to another Dashboard slice until the owner supplies local verification evidence and explicitly approves the visual review. Phase 08 remains in progress. Continue only on `phase-08`; no merge, rebase, force-push, history rewrite, or other-branch changes are authorized.
+
+
+## 2026-11-27 — Phase 08 Task 03 Execution & Discipline — owner accepted
+
+The owner confirmed **"yeah it works"** after being given the requested Windows 10 automated-check commands and visual-review checklist. Task 03 is therefore recorded as owner-accepted.
+
+**Evidence boundary:** the reply did not include exact tested HEAD, `git status`, command output, test counts, runtime versions, screenshots, or itemized visual findings. Do not infer or publish those specifics. This is owner-reported local verification and visual acceptance, not CI. GitHub Actions remains paused and was not triggered.
+
+Known API parity gaps remain explicitly unresolved: average trades/week, mistake-tag share, full-evidence share, low-sample flags for the three execution tables, and a losing-streak alert result. No frontend calculations should be added to fill them. **Next Dashboard slice: Task 04**, following the source workbook, Dashboard audit, API contracts, and UI production specification. Phase 08 remains in progress; continue only on `phase-08` and preserve all branch-safety restrictions.
