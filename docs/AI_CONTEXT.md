@@ -1527,3 +1527,23 @@ The Phase 07 implementation includes the Decimal calculation engine, Phase 06 st
 Owner-run Windows 10 / PowerShell verification at code HEAD `bcea8e77deb0e7931548ea99162a853fa78367cf`, with only the Ruff I001 import-order correction (`ROUND_FLOOR, Decimal, InvalidOperation`) in the working tree: `python -m ruff check backend` — All checks passed; `python -m pytest backend/tests -v` — **190 passed, 1 skipped, 0 failed** in 19.15 seconds; `git diff --check` passed. The expected skip is `backend/tests/test_database_paths.py:72` (POSIX permission semantics only). The import correction is now committed. The owner confirmed local HEAD `0d12fda4f56841af64449a9681bffe493b2a7137` before the new equity/drawdown API and test commits were added. Those two source/test commits are therefore newer than the owner-tested code; the later documentation reconciliation follows them. This is local owner-run evidence, not CI. GitHub Actions remains paused and was not triggered.
 
 The prior owner-run verification at code HEAD `bcea8e77deb0e7931548ea99162a853fa78367cf` (plus the import-order-only correction now committed) closes the Ruff and full backend pytest gates for the code present at that checkpoint. It does **not** cover the later equity/drawdown chart-series API/test commits `cc96d33f863a343926bd8d62e4b189ccac9b7bed` and `9f5203db25bff296ac2321822431d0ae73e7c38a`. Those new changes require Windows 10 Ruff, focused Trade API tests, the full backend suite, exact HEAD, and working-tree evidence. The expected Windows skip is not a failure. No CI has been run; GitHub Actions remains paused. Phase 07 remains open until this new slice is verified and the current exit audit is formally reviewed. Dashboard rendering, charts, and interactive filters remain Phase 08; backup/import/export and release packaging remain later phases.
+
+
+## 112. Phase 07 verification and exit decision — 2026-11-27
+
+This section supersedes earlier dated Phase 07 notes that say the equity/drawdown chart-series API verification is pending or that Phase 07 remains open.
+
+Owner-run verification on Windows 10 / PowerShell at exact code HEAD ce3bd8b91cc436dcf640f2c5e54b4462afb7cf2a:
+- `python -m ruff check backend`: **All checks passed**.
+- `python -m pytest backend/tests/test_trades_api.py -v`: **40 passed, 0 failed** in 4.76s.
+- `python -m pytest backend/tests -v`: **190 passed, 1 skipped, 0 failed** in 12.19s.
+- Expected skip: `backend/tests/test_database_paths.py:72` — POSIX permission semantics only; expected on Windows.
+- `git diff --check`: passed (no output).
+- `git rev-parse HEAD`: exact match to the code HEAD above.
+- `git status --short --branch`: `## phase-07...origin/phase-07` (clean working tree, synchronized with origin).
+- GitHub Actions was not run; CI remains paused by owner direction.
+- Python emitted a stale editable-install `.pth` warning pointing to a missing legacy path under `E:\\Downloads\\izakami_trade_manager_full_mvp\\...`. It did not prevent Ruff or pytest from completing and is not a repository test failure.
+
+This verifies the equity/drawdown chart-series API and its dedicated regressions as part of the focused Trade API and full backend suites. It is local owner-run evidence, not CI.
+
+The owner-supplied evidence closes the remaining Phase 07 verification gate. The equity/drawdown chart-series API and dedicated regressions are covered by the focused Trade API suite and full backend suite at the exact code HEAD above. The Phase 07 requirement-by-requirement exit review is complete: workbook-derived Decimal calculations, statistical eligibility, adherence/archive behavior, ordered equity/drawdown/streak calculations, aggregate metrics, combined and date-only filter populations, per-entity breakdowns, dynamic MFE target ladder, equity/drawdown chart feed contract, and reference-vector regressions are implemented and covered by the passing backend suite. **Phase 07 is closed.** Phase 08 may begin as the next planned phase, but continue only on the currently authorized `phase-07` branch until the owner explicitly authorizes any branch change, merge, or integration. Do not merge, rebase, force-push, rewrite history, or modify another branch. CI remains paused.
