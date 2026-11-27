@@ -1547,3 +1547,20 @@ Owner-run verification on Windows 10 / PowerShell at exact code HEAD ce3bd8b91cc
 This verifies the equity/drawdown chart-series API and its dedicated regressions as part of the focused Trade API and full backend suites. It is local owner-run evidence, not CI.
 
 The owner-supplied evidence closes the remaining Phase 07 verification gate. The equity/drawdown chart-series API and dedicated regressions are covered by the focused Trade API suite and full backend suite at the exact code HEAD above. The Phase 07 requirement-by-requirement exit review is complete: workbook-derived Decimal calculations, statistical eligibility, adherence/archive behavior, ordered equity/drawdown/streak calculations, aggregate metrics, combined and date-only filter populations, per-entity breakdowns, dynamic MFE target ladder, equity/drawdown chart feed contract, and reference-vector regressions are implemented and covered by the passing backend suite. **Phase 07 is closed.** Phase 08 may begin as the next planned phase, but continue only on the currently authorized `phase-07` branch until the owner explicitly authorizes any branch change, merge, or integration. Do not merge, rebase, force-push, rewrite history, or modify another branch. CI remains paused.
+
+## 113. Phase 08 clean restart authorization — 2026-11-27
+
+This section supersedes any earlier Phase 08 handoff, branch, implementation, or verification state in this file.
+
+- Phase 07 is closed and integrated into `main` through PR #10 using normal merge commit `910044e6fb95fa5bb360e840abad727c15f1843f`.
+- The owner explicitly approved abandoning the previous Phase 08 development line and creating a clean Phase 08 branch from `main`.
+- The previous Phase 08 history is preserved on reference-only branch `phase-08-abandoned-2026-11-27`, currently at `222469e4354c7d7f7ab089f209f361a320760441`. Do not develop from or modify that branch.
+- The new `phase-08` branch was reset to the exact Phase 07 merge baseline `910044e6fb95fa5bb360e840abad727c15f1843f`. The branch was verified identical to `main` at that baseline before this documentation checkpoint. Subsequent documentation commits on `phase-08` establish this authorization and restart state.
+- Sole authorized development branch: `phase-08`. Do not modify `main`, `phase-07`, or any other branch. Do not merge, rebase, force-push, or rewrite history. At Phase 08 completion, stop and request explicit owner instruction before integration or any branch change.
+- Phase 08 starts fresh: do not carry forward the old DashboardPage implementation, tests, styling, or assumptions as accepted implementation. They remain available only for historical reference on the archived branch. Reassess the source workbook, current roadmap, UI production specification, API contracts, and existing Phase 07 aggregate API before designing the new implementation.
+- Follow the roadmap's phase boundaries. Phase 08 is Dashboard rendering/analytics presentation, charts, responsive presentation, and interactive filters using the completed Phase 07 API. Do not introduce unapproved product features or move later-phase work forward.
+- The owner explicitly said the previously discussed widget suggestion belongs in Phase 09 planning, not Phase 08. Do not implement, scaffold, or include that widget in Phase 08. Revisit it only when planning Phase 09 and only after checking the then-current roadmap and obtaining any required approval.
+- The source workbook remains authoritative; do not modify it. Backend/API calculation semantics remain authoritative; do not duplicate financial calculations in React.
+- GitHub Actions CI remains paused by owner direction. Do not trigger or modify workflows unless explicitly authorized. Record local owner-run checks separately from CI and do not claim tests passed without evidence.
+
+**Restart state:** branch setup is complete. No application source, tests, schema, dependencies, or workflow files have been changed as part of this restart. The next task is a complete Phase 08 requirements reassessment from the clean baseline, not immediate coding.
