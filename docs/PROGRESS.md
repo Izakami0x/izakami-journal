@@ -2125,7 +2125,7 @@ The owner-reported full backend suite remains **184 passed, 1 skipped, 0 failed*
 
 **Documentation correction:** Source cells Dashboard rows 52–55 define four adherence bands (100%, 75–99%, 50–74%, below 50%). The implementation already uses four; corrected the inaccurate five-band statement in `docs/WORKBOOK_DASHBOARD_AUDIT.md`.
 
-Phase 07 remains open pending owner decision and implementation/test coverage for editable target inputs, plus backend Ruff verification. Dashboard rendering remains Phase 08; backup/import/export and release packaging remain later-phase work. GitHub Actions remains paused and was not triggered. All work remains on `phase-07`; no other branch was changed.
+Phase 07 remains open pending owner-run verification of the approved dynamic MFE-derived target ladder and backend Ruff verification. Dashboard rendering remains Phase 08; backup/import/export and release packaging remain later-phase work. GitHub Actions remains paused and was not triggered. All work remains on `phase-07`; no other branch was changed.
 
 
 ## 2026-11-27 — approved dynamic MFE target ladder — authored

@@ -1546,9 +1546,6 @@ def test_dashboard_session_boundaries_match_literal_local_hour_vector():
         for entry_time in boundary_cases
     ] == [1] * 8
 
-
-
-
 def test_generate_target_ladder_keeps_defaults_and_adds_each_missing_whole_r():
     defaults = ("1", "1.5", "2", "3", "4")
     assert tuple(map(str, generate_target_ladder([]))) == defaults
