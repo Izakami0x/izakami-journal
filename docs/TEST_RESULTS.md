@@ -1988,3 +1988,22 @@ The correction is authored in commit `09e6977a11f990483dfed9c6e903205b263fd725` 
 | GitHub Actions | **NOT RUN** — paused by owner direction. |
 
 The lint correction removes the synchronous state update from the reversed-date effect and derives the displayed loading state from `loading && !reversedDates`. No test pass is inferred from authored corrections. The supplied earlier diagnostic trace predates the current corrected test fixture; rerun the focused test against the latest `phase-08` branch tip. These are local owner-run checks, not CI. No workflow was triggered.
+
+
+## 2026-11-27 — Dashboard request-state lint correction — verification pending
+
+**Owner-supplied result:** `npm run lint` failed on Windows PowerShell in `frontend/src/DashboardPage.tsx` at line 148 with `react-hooks/set-state-in-effect`, identifying synchronous `setLoading(true)` inside the aggregate effect. This followed the earlier failure for `setLoading(false)` in the reversed-date branch. The prior correction was therefore incomplete; no lint pass is claimed.
+
+**Source correction authored:** commit `4f12df42ee51eec0116ba29a12bf831bb4865081` replaces effect-driven loading/error toggles with request-key-derived status. The key combines serialized filters and retry count; asynchronous success/error callbacks record completion. The effect itself no longer synchronously updates loading/error state. Invalid date ranges still block requests; retry still changes the request key and shows loading.
+
+| Check | Status |
+|---|---|
+| Focused Dashboard tests | NOT RUN after latest correction |
+| Full frontend test suite | NOT RUN after latest correction |
+| ESLint | NOT RUN after latest correction; prior owner run failed as described above |
+| TypeScript typecheck | NOT RUN |
+| Vite production build | NOT RUN |
+| Manual rendered review | NOT RUN |
+| GitHub Actions | NOT RUN — paused by owner direction |
+
+Rerun the focused Dashboard test, full frontend suite, lint, typecheck, production build, and manual visual review on Windows 10. Record exact tested HEAD and working-tree status. This is not CI evidence; no workflow was triggered.
