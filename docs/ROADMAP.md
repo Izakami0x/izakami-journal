@@ -950,3 +950,8 @@ The first Dashboard Performance slice has passed owner-run automated frontend ve
 ## 2026-11-27 — Phase 08 Task 02
 
 Risk & Reward presentation is authored and awaiting owner-run automated checks and visual acceptance. Task 01 Performance remains accepted. See `docs/TEST_RESULTS.md` for the exact scope and pending gates.
+
+
+## 2026-11-27 — Phase 08 Task 02 nullable target-estimate presentation correction
+
+The Risk & Reward slice now handles a null API target expectancy without appending an incorrect R suffix; a regression case covers a target with no eligible MFE observations. This is a frontend presentation correction only. Owner-run Windows 10 tests, lint, typecheck, build, and manual visual acceptance remain pending. Do not start Task 03 until Task 02 is verified and accepted. CI remains paused.
