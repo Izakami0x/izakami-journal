@@ -913,3 +913,10 @@ The first vertical slice is authored. No test pass is claimed yet; execution is 
 The first owner-run frontend suite reported 29 passed and 6 failed; all six failures were in `DashboardPage.test.tsx`. A focused rerun reproduced the six failures. The expanded stack showed Vitest invoking the fetch mock during test cleanup with no URL. Root cause: `beforeEach(() => mockApi())` returned the mock function, which Vitest treated as a per-test cleanup callback. Corrected the hook to use a block body so it calls `mockApi()` without returning the function, and removed the temporary stack-trace diagnostic.
 
 **Verification remains pending.** The corrected tests have not yet been rerun by the owner. Do not expand the Dashboard slice until the focused and full frontend test suites pass, followed by lint, typecheck, build, and manual rendered review. GitHub Actions remains paused.
+
+
+## 2026-11-27 — Phase 08 Dashboard lint correction
+
+The owner-run ESLint check identified `react-hooks/set-state-in-effect` in the reversed-date branch of the Dashboard aggregate effect. The effect now returns without synchronously updating React state when dates are reversed; the visible loading state is derived from the current loading flag and reversed-date condition. The aggregate API remains blocked for invalid ranges. Correction authored in commit `a075507b45b79e8a71d15c2aeac77b1fe7c6940e`.
+
+**Verification pending:** rerun focused Dashboard tests, the full frontend suite, ESLint, TypeScript typecheck, Vite production build, and manual rendered review on Windows 10. The prior no-argument fetch failure was addressed separately by changing the test's `beforeEach` to a block-bodied callback; its corrected focused rerun is still required. Do not expand the Dashboard scope until the first Performance slice passes these gates. CI remains paused.
