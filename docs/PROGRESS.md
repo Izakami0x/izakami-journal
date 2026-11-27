@@ -2180,3 +2180,19 @@ Owner-run verification on Windows 10 / PowerShell at exact code HEAD ce3bd8b91cc
 This verifies the equity/drawdown chart-series API and its dedicated regressions as part of the focused Trade API and full backend suites. It is local owner-run evidence, not CI.
 
 The focused Trade API suite includes the equity/drawdown series regressions (ordered points, exclusion of ineligible Trades, combined-filter population, and empty population). The full backend suite also passed at the same exact code HEAD. This closes the last outstanding implementation-verification gate. The final Phase 07 requirement review found the scoped calculation and aggregate API requirements implemented and covered by the source-derived regression suite. **Phase 07 is closed.** Phase 08 is next; dashboard rendering remains outside Phase 07. No CI was triggered. Continue only on `phase-07`; no merge, rebase, force-push, history rewrite, or other-branch changes are authorized.
+
+## 2026-11-27 — Phase 07 merged; Phase 08 branch created
+
+The owner explicitly authorized integration and Phase 08 branch creation.
+
+- Created PR [#10](https://github.com/Izakami0x/izakami-journal/pull/10), `phase-07` → `main`.
+- Merged PR #10 using a normal merge commit. GitHub confirmed the merge succeeded.
+- Merge commit: `910044e6fb95fa5bb360e840abad727c15f1843f`.
+- Verified that `main` points exactly to the merge commit.
+- Created `phase-08` directly from that merge commit; no intermediate commit or branch was used.
+- No source workbook, application code, database schema, or CI workflow was modified as part of this handoff.
+- GitHub Actions remains paused and was not triggered.
+
+Phase 07's final owner-run verification remains tied to exact tested code HEAD `ce3bd8b91cc436dcf640f2c5e54b4462afb7cf2a`, with the results recorded in `TEST_RESULTS.md`. The later Phase 07 documentation-only commits were also included in the merge.
+
+**Phase 08 is now active.** The sole authorized development branch is `phase-08`. Do not modify `main`, `phase-07`, or any other branch during this phase. Do not merge, rebase, force-push, or rewrite history. At Phase 08 completion, stop and ask the owner before any merge or branch change.
