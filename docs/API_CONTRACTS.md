@@ -458,7 +458,7 @@ The per-entity breakdown API and its pure calculation/API regression tests are o
 
 - `average_win_pl`, `average_loss_pl`: mean positive net P/L and mean loss magnitude; workbook-compatible zero when that side has no rows.
 - `payoff_ratio`: average win / average loss magnitude, or the en dash string when average loss is zero.
-- `expectancy_pl`: win rate × average win − loss rate × average loss; null for an empty population.
+- `expectancy_pl`: algebraically equivalent to win rate × average win − loss rate × average loss, computed as `(gross profit − gross loss) / trade count` to preserve the average-net-P/L cross-check without repeating intermediate Decimal divisions; null for an empty population.
 - `largest_win`, `largest_loss`: MAXIFS/MINIFS-equivalent over every included Trade's net P/L, including the source formula's behavior when the entire population is positive or negative; zero for an empty population.
 - `loss_rate`: losing Trades / all included Trades; zero for an empty population.
 - `standard_deviation_r`: sample standard deviation (n−1), numeric zero for fewer than two rows or zero variance.
