@@ -409,7 +409,7 @@ The workbook's formulas and display quirks remain authoritative. Any proposed co
 
 ## 10. Test execution status
 
-These vectors are authored specifications, not production tests. The exact source t-stat formulas have now been verified and reconciled; V-ST-05 records the negative-mean branch. An independent arithmetic review of the literal numerical expectations was performed on 2026-11-25 and is recorded in `TEST_RESULTS.md`. No production calculation module or automated test harness exists yet. Mark vectors as implemented/passing only after tests run against the production domain engine and are recorded in `TEST_RESULTS.md`.
+These vectors remain the independent expected-value specification. The production Decimal calculation engine and backend test harness now exist. Some vector families have owner-reported verification recorded in `TEST_RESULTS.md`; however, a complete one-to-one mapping of every vector to production tests and exact verification evidence remains open. The core Dashboard profitability/statistics implementation now has authored regression coverage for V-FL-03 and V-ST-01–03, but the latest implementation commit is awaiting owner-run Windows 10 verification. Do not mark this slice passed until Ruff and the focused/full pytest checks are reported at an exact HEAD.
 
 
 ## 11. Approved presentation for excursion diagnostics (D-019)
@@ -575,3 +575,16 @@ Expected target tests (two Trades have recorded MFE):
 The target formula is P(reach) × target − (1 − P(reach)) × 1R. It is optimistic and makes no claim that MFE reached target before stop/exit.
 
 **Status: AUTHORED; NOT RUN / NOT VERIFIED.** The pure/API regression tests are awaiting owner-run Windows 10 verification. This vector is separate from the already owner-verified core aggregate vector.
+
+
+## 14. Core Dashboard profitability/statistics implementation mapping — 2026-11-27
+
+Authored production regressions in `backend/tests/test_calculations.py` and `backend/tests/test_trades_api.py` cover:
+
+- V-FL-03: largest win/loss are computed over the already filtered included population; excluded high/low outcomes do not leak into the result.
+- V-ST-01: inclusive t-stat threshold at exactly +2, using sample standard deviation.
+- V-ST-02: below-threshold t-stat fixture.
+- V-ST-03: Dashboard numeric-zero behavior for fewer than two Trades and zero variance, kept distinct from Playbook comparison behavior.
+- Workbook row 9–15 core fields: average win/loss magnitude, payoff ratio, currency expectancy, largest win/loss, loss rate, sample standard deviation, signed t-stat, and MinSample count/status.
+
+**Status:** implementation and tests authored on `phase-07`; NOT RUN / NOT VERIFIED at the current tip. V-ST-04/V-ST-05 continue to exercise the separate Playbook comparison verdict path; do not conflate it with the Dashboard t-statistic.
