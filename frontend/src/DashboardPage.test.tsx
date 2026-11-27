@@ -126,6 +126,26 @@ describe("Dashboard", () => {
     expect(screen.getByText("Below minimum sample · 2 / 30")).toBeTruthy();
   });
 
+  it("renders Performance as an initially expanded collapsible group", async () => {
+    render(<DashboardPage />);
+    const heading = await screen.findByRole("heading", { name: "Performance overview" });
+    const disclosure = heading.closest("details");
+    const summary = heading.closest("summary");
+
+    expect(disclosure).toBeTruthy();
+    expect(summary).toBeTruthy();
+    expect((disclosure as HTMLDetailsElement).open).toBe(true);
+    expect(screen.getByText("Net profit / loss")).toBeTruthy();
+
+    fireEvent.click(summary as HTMLElement);
+    expect((disclosure as HTMLDetailsElement).open).toBe(false);
+    expect(screen.queryByText("Net profit / loss")).toBeNull();
+
+    fireEvent.click(summary as HTMLElement);
+    expect((disclosure as HTMLDetailsElement).open).toBe(true);
+    expect(screen.getByText("Net profit / loss")).toBeTruthy();
+  });
+
   it("renders Risk & Reward metrics and the API-provided target ladder", async () => {
     render(<DashboardPage />);
     expect(await screen.findByRole("heading", { name: "Risk & reward" })).toBeTruthy();
