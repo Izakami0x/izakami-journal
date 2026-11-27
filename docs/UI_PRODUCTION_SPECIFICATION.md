@@ -274,3 +274,14 @@ The narrow-viewport Playwright regression checks fixed navigation placement, vis
 ## 25. Phase 06 Trade Journal acceptance update — 2026-11-27
 
 The owner reports focused TradePage/App tests, the full frontend suite, ESLint, TypeScript type-check, and Vite production build passed locally. The owner also confirmed the PC desktop workflows (editor opening, Tab navigation, Cancel/focus restoration, incomplete draft save, and visible validation feedback without losing entered values) and both light/dark themes. The diagnostic UI regression verifies that exclusions, warnings, and analysis omissions render as distinct groups. These are local/owner-confirmed results, not CI. Mobile/narrow-screen compatibility is out of scope. No NVDA or other screen-reader test result is supplied; do not infer one. Phase 07 calculations and dashboard metrics are not part of this UI acceptance.
+
+
+## 26. Phase 08 Dashboard Performance foundation — 2026-11-27
+
+The first Dashboard presentation slice is authored in `frontend/src/DashboardPage.tsx` and mounted as the initial Dashboard workspace. It loads Playbook options and P/L mode from the existing APIs and consumes the existing `GET /api/dashboard/aggregates` response for Performance metrics.
+
+The five workbook filters are available: Playbook, From date, To date, Phase, and Status. They are combined for the core Performance population, with inclusive date bounds. Reversed date ranges are rejected before a request is made. The reset action clears all five filters. The frontend formats backend Decimal-string values for display and must not independently calculate trading metrics.
+
+The initial slice includes net P/L, win rate, profit factor, expectancy, average P/L, trade count, wins/losses/break-even, average win/loss, payoff ratio, gross profit/loss, largest win/loss, loss rate, return on starting balance, average R, standard deviation, t-stat, and minimum-sample context. Loading, API error, and empty-population states are present.
+
+The page uses the existing light/dark theme variables and includes responsive filter/metric grids. Responsive and visual acceptance is not yet owner-reviewed. Focused tests are authored but owner-run tests, lint, typecheck, production build, keyboard review, and visual acceptance remain pending. The Dashboard's Risk, Execution & Discipline, Market Behaviour, charts, and intentional comparison-population exceptions remain subsequent Phase 08 work.
