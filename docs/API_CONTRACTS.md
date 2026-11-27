@@ -509,3 +509,10 @@ The three Execution & Discipline performance summary families now include `flag`
 The workbook does **not** define average trades/week. It defines average trades/day, most trades in one week, and weeks over the weekly limit; no `average_trades_per_week` field is part of the contract.
 
 All new values use the same combined Dashboard filter population and Phase 06 all-statistics eligibility as the existing Execution & Discipline metrics. The pure calculation, API, and frontend regression changes are authored on `phase-08`; owner-run Windows 10 backend Ruff/pytest and frontend tests/lint/typecheck/build, followed by owner visual review, remain pending. GitHub Actions remains paused and was not triggered. See `docs/PHASE_08_RESIDUAL_PARITY_AUDIT.md` and the source formula audits.
+
+
+## Phase 08 Task 06 — owner acceptance and verification update (2026-11-28)
+
+The Task 06 API contract above is implemented and owner-accepted. The owner reports Windows 10 backend Ruff and full pytest passed (193 passed, 1 expected POSIX-only skip at `backend/tests/test_database_paths.py:72`, 13.49s), and frontend tests, ESLint, TypeScript typecheck, and Vite production build passed. The owner also explicitly approved the corresponding Execution & Discipline UI. Exact tested HEAD, frontend test count, runtime versions, and full transcripts were not supplied and are not inferred. These are local owner-run results, not CI; GitHub Actions remains paused and was not triggered.
+
+The accepted contract includes `mistake_tag_share`, nullable `full_screenshot_evidence_share`, `losing_streak_alert`, `losing_streak_alert_threshold`, and source-defined `flag` values on Plan-followed, adherence-band, and configured mistake-tag performance summaries. Average trades/week is not part of the contract because the source workbook does not define it. Phase 07 remains closed; Phase 08 remains in progress.
