@@ -324,3 +324,8 @@ Known API parity gaps remain unresolved and must not be calculated in the browse
 ## Phase 08 Task 04 — Market Behaviour presentation status (2026-11-27)
 
 The Dashboard Market Behaviour group is authored using the existing Phase 07 aggregate response. It displays the date-range-only Playbook/Phase/Status comparison populations separately from the combined-filter instrument/direction/Concept/session/weekday/entry-hour breakdowns. It preserves dynamic configured entities, historical archived indicators, low-sample flags, the observational nature of Concept contribution, and the distinction between date-only weekday analysis and entry-time-dependent session/hour analysis. Date-range comparisons remain visible even when the combined filtered population is empty. No frontend analytics are calculated. Windows 10 automated verification and owner visual acceptance remain pending.
+
+
+### Task 04 robustness follow-up (2026-11-27)
+
+The Market Behaviour group is conditionally mounted only when both `date_range_comparisons` and `per_entity_breakdowns` are available. This protects the application shell and older/incomplete aggregate fixtures from runtime errors without suppressing valid Market Behaviour data. Owner-reported full-suite test failure identified the missing-data case; post-fix verification and visual acceptance remain pending.
