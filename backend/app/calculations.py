@@ -725,9 +725,11 @@ def calculate_trade_aggregates(
         Decimal("0") if not losing_net_values
         else -sum(losing_net_values, Decimal("0")) / Decimal(losses)
     )
+    # Algebraically equivalent to win% × average win − loss% × average loss,
+    # but avoids repeating intermediate divisions and preserves the P/L cross-check.
     expectancy_pl = (
         None if trade_count == 0
-        else win_rate * average_win_pl - loss_rate * average_loss_pl
+        else (gross_profit - gross_loss) / Decimal(trade_count)
     )
     payoff_ratio: Decimal | Literal["–"] = (
         "–" if average_loss_pl == 0
