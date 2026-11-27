@@ -2212,3 +2212,12 @@ No application source, tests, database schema, dependency manifests/lockfiles, s
 - No backend, database, dependency, lockfile, source workbook, or CI workflow changes were made.
 
 Next: owner-run frontend checks on Windows 10 and report the complete terminal output, exact HEAD, and working-tree state before expanding the Dashboard into the remaining sections and charts.
+
+
+## 2026-11-27 — Dashboard frontend test fixture diagnosis and correction
+
+The owner-run frontend suite initially reported **29 passed, 6 failed**; all six failures were in the new Dashboard tests. A focused rerun reproduced the same issue. The expanded invocation stack showed the fetch mock being called with no arguments from Vitest's cleanup phase. Inspection identified the cause: `beforeEach(() => mockApi())` returned the mock function, and Vitest interpreted that returned function as a cleanup callback. Changed the hook to `beforeEach(() => { mockApi(); })`, removed the temporary stack instrumentation, and committed the correction on `phase-08`.
+
+Correction commit: `09e6977a11f990483dfed9c6e903205b263fd725`.
+
+**Status: FIX AUTHORED; OWNER RERUN PENDING.** No Dashboard test pass is claimed yet. The owner must rerun the focused Dashboard tests and full frontend suite, then ESLint, TypeScript typecheck, Vite build, and visual review. CI remains paused and was not triggered.
