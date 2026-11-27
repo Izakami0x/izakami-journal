@@ -1926,3 +1926,8 @@ The owner supplied these exact visual palette anchors for Phase 09:
 - Dark: Black Basalt `#0B1013`, Bone `#E8F3F6`, Glacier Blue `#1BA8CD`.
 
 Use semantic CSS tokens and verify contrast. Brand accents must not replace distinct positive, negative, warning, neutral, border, muted-text, or focus semantics. See `PHASE_09_DESIGN_DIRECTION.md` and `PHASE_09_IMPLEMENTATION_PLAN.md`.
+
+
+## 2026-11-28 — Phase 09 local compile failure and correction
+
+The owner reported that the first Windows 10 focused Dashboard test command (`npm test -- src/DashboardPage.test.tsx`) failed during esbuild transformation, before any tests ran (0 tests). The error pointed to `DashboardPage.tsx` line 435 and was caused by a missing closing brace in the JSX expression for the preceding category-track inline style assertion. The expression was corrected on `phase-09`; this was a syntax-only change with no intended runtime/chart behavior change. The owner must rerun focused tests before any verification gate is marked passed. Do not claim local checks or visual review passed. CI remains paused; continue only on `phase-09` and preserve all branch rules.
