@@ -2292,3 +2292,17 @@ Task 05 is not accepted. Do not proceed to later Dashboard work until the owner-
 ### Task 05 chart regression follow-up — 2026-11-27
 
 Added a negative instrument P/L fixture and an assertion that the SVG chart renders a distinct negative-value bar. Chart axis scaling now uses reductions rather than spreading dynamic value arrays into function arguments, and exact-zero values do not draw a misleading one-pixel bar. These are presentation/robustness changes only; the API values remain authoritative. All automated verification and visual review remain pending owner execution. GitHub Actions remains paused.
+
+
+## 2026-11-28 — Phase 08 Task 05 eight workbook charts — owner acceptance
+
+| Check / gate | Result | Evidence boundary |
+|---|---|---|
+| Full frontend tests (`npm test`) | **OWNER REPORTED PASS** — 5 test files, 39 tests | Local Windows 10; owner-reported |
+| ESLint (`npm run lint`) | **OWNER REPORTED PASS** | Local Windows 10; owner-reported |
+| TypeScript typecheck (`npm run typecheck`) | **OWNER REPORTED PASS** | Local Windows 10; owner-reported |
+| Vite production build (`npm run build`) | **OWNER REPORTED PASS** | Local Windows 10; owner-reported |
+| Owner visual acceptance | **ACCEPTED** | Owner accepted Task 05 as-is; no itemized screenshot/checklist details supplied |
+| GitHub Actions | **NOT RUN** | CI remains paused by owner direction |
+
+Task 05 is accepted. The owner acknowledged the current horizontal chart scrollbars and explicitly deferred the chart-layout redesign to Phase 09. The Phase 08 implementation remains unchanged and is considered an interim presentation. The acceptance reply did not include a fresh tested HEAD, working-tree state, or runtime versions; do not infer them. These results are local owner-run evidence, not CI. Phase 08 remains in progress.
