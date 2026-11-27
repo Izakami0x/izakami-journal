@@ -1238,6 +1238,7 @@ def test_dashboard_per_entity_breakdowns_apply_combined_filters_and_time_eligibi
     assert breakdowns["entry_hours"][6]["trades"] == 1
     assert breakdowns["entry_hours"][7]["trades"] == 0
 
+
 def test_dashboard_target_ladder_expands_from_maximum_mfe_and_keeps_prior_targets(client):
     for mfe_price in ("138.8", "132"):
         response = client.post(
