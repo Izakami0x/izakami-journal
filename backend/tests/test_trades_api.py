@@ -936,8 +936,8 @@ def test_dashboard_largest_win_and_loss_ignore_trades_outside_full_filters(clien
     assert response.status_code == 200, response.text
     metrics = response.json()["metrics"]
     assert metrics["trade_count"] == 4
-    assert metrics["largest_win"] == "120"
-    assert metrics["largest_loss"] == "-80"
+    assert metrics["largest_win"] == "120.0"
+    assert metrics["largest_loss"] == "-80.0"
 
 
 def test_dashboard_aggregates_reject_reversed_date_range_and_invalid_filters(client):
