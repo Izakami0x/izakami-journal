@@ -1752,3 +1752,15 @@ Authored calculation and API regressions for configured instrument rows, fixed L
 The owner should pull the latest phase-07 tip, run the four local checks above on Windows 10, and supply the exact git rev-parse HEAD plus command output. The expected POSIX-only skip at backend/tests/test_database_paths.py:72 may appear on Windows; confirm it in actual output. Do not infer test or lint success from authored code.
 
 This pending verification record supersedes earlier status notes that listed the six per-entity breakdowns as unimplemented. They are now authored on phase-07, but remain NOT RUN / NOT VERIFIED until the owner supplies the local Windows 10 results and exact tested HEAD.
+
+
+## 2026-11-27 — Phase 07 per-entity Dashboard breakdowns — owner verification
+
+**Branch:** `phase-07`  
+**Exact tested HEAD:** `28a42353ba81928b32b0d1f70ee4276759c83de1`  
+**Environment:** Windows 10, PowerShell  
+**Evidence:** Owner-supplied full backend pytest summary and Git status/HEAD output.
+
+The owner reports that all tests passed. The supplied full-suite summary is **170 passed, 1 skipped, 0 failed** in 11.47 seconds. The expected skip is `backend/tests/test_database_paths.py:72` — POSIX permission semantics only; expected on Windows. The reported HEAD matches the remote `phase-07` branch head, and `git status --short --branch` reports a clean working tree tracking `origin/phase-07`.
+
+This closes the pytest verification gate for the per-entity Dashboard breakdown implementation and its calculation/API regressions. The transcript did not include a Ruff result, so backend Ruff is **not marked verified by this checkpoint**. This is owner-run local Windows 10 evidence, not GitHub Actions CI. GitHub Actions remains paused and was not triggered. Phase 07 remains in progress; do not infer that the entire Phase 07 exit criteria or reference-vector audit is complete from this test result. Dashboard rendering remains Phase 08. Continue only on `phase-07`; do not modify other branches, merge, rebase, force-push, or rewrite branch history.
