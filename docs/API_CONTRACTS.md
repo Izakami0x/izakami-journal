@@ -491,7 +491,7 @@ The endpoint constructs this series from the same combined inclusive date/Playbo
 The API implementation was added in commit `cc96d33f863a343926bd8d62e4b189ccac9b7bed` and its dedicated regressions in `9f5203db25bff296ac2321822431d0ae73e7c38a`. The previously recorded owner-run full backend suite at code HEAD `bcea8e77deb0e7931548ea99162a853fa78367cf` predates these commits; owner-run verification for this API addition is pending. Dashboard chart rendering, formatting, and interactive filters remain Phase 08; do not duplicate these calculations in the frontend.
 
 
-## Phase 08 Task 06 — Execution & Discipline parity extension (authored; owner verification pending)
+## Phase 08 Task 06 — Execution & Discipline parity extension (implemented; owner accepted)
 
 The `metrics.execution_behavior.kpis` response retains its existing counts and now adds the source-workbook percentage/alert outputs:
 
@@ -508,7 +508,7 @@ The three Execution & Discipline performance summary families now include `flag`
 
 The workbook does **not** define average trades/week. It defines average trades/day, most trades in one week, and weeks over the weekly limit; no `average_trades_per_week` field is part of the contract.
 
-All new values use the same combined Dashboard filter population and Phase 06 all-statistics eligibility as the existing Execution & Discipline metrics. The pure calculation, API, and frontend regression changes are authored on `phase-08`; owner-run Windows 10 backend Ruff/pytest and frontend tests/lint/typecheck/build, followed by owner visual review, remain pending. GitHub Actions remains paused and was not triggered. See `docs/PHASE_08_RESIDUAL_PARITY_AUDIT.md` and the source formula audits.
+All new values use the same combined Dashboard filter population and Phase 06 all-statistics eligibility as the existing Execution & Discipline metrics. The implementation, automated checks, and visual review are owner-accepted. Owner-reported Windows 10 results: backend Ruff passed; full backend pytest 193 passed with one expected POSIX-permission skip; frontend tests, ESLint, TypeScript typecheck, and production build passed. Exact tested HEAD, frontend test count, runtime versions, and full transcripts were not supplied and are not inferred. These are local results, not CI; GitHub Actions remains paused and was not triggered. See `docs/PHASE_08_RESIDUAL_PARITY_AUDIT.md`, `docs/PHASE_08_EXIT_AUDIT.md`, and the source formula audits.
 
 
 ## Phase 08 Task 06 — owner acceptance and verification update (2026-11-28)
