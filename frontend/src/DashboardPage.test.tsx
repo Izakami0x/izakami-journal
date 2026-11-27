@@ -58,6 +58,19 @@ const metrics = {
       "FOMO/chased": { trades: 1, win_rate: "0", net_pl: "-100", average_pl: "-100", average_r: "-1", profit_factor: "–", average_adherence: "0.3" },
     },
   },
+  date_range_comparisons: {
+    playbooks: [{ playbook_id: "PB01", name: "Reversal Setup", is_archived: false, trades: 2, win_rate: "0.5", net_pl: "100", average_pl: "50", average_r: "0.5", profit_factor: "2", average_adherence: "0.8", t_stat: "0.7", verdict: "Too early (2/30)" }],
+    phases: [{ phase: "BACKTEST", trades: 1, win_rate: "1", net_pl: "200", average_pl: "200", average_r: "2", profit_factor: "no losses", average_adherence: "1", flag: "low sample" }, { phase: "FORWARD_TEST", trades: 1, win_rate: "0", net_pl: "-100", average_pl: "-100", average_r: "-1", profit_factor: "–", average_adherence: "0.3", flag: "low sample" }],
+    statuses: [{ status: "TAKEN", trades: 2, win_rate: "0.5", net_pl: "100", average_pl: "50", average_r: "0.5", profit_factor: "2", average_adherence: "0.8", flag: "low sample" }, { status: "MISSED", trades: 0, win_rate: null, net_pl: null, average_pl: null, average_r: null, profit_factor: null, average_adherence: null, flag: null }],
+  },
+  per_entity_breakdowns: {
+    instruments: [{ symbol: "EURUSD", symbol_key: "EURUSD", trades: 2, win_rate: "0.5", net_pl: "100", average_pl: "50", average_r: "0.5", profit_factor: "2", average_adherence: "0.8", flag: "low sample" }],
+    directions: [{ direction: "LONG", trades: 2, win_rate: "0.5", net_pl: "100", average_pl: "50", average_r: "0.5", profit_factor: "2", average_adherence: "0.8", flag: "low sample" }, { direction: "SHORT", trades: 0, win_rate: null, net_pl: null, average_pl: null, average_r: null, profit_factor: null, average_adherence: null, flag: null }],
+    concepts: [{ concept_id: "C01", name: "Structure bias", role: "REQUIRED", is_archived: false, present: { trades: 1, win_rate: "1", average_r: "2" }, not_present: { trades: 1, win_rate: "0", average_r: "-1" }, average_r_difference: "3", flag: "low sample" }],
+    sessions: [{ session: "Asia", session_id: "asia", start_hour: 0, trades: 2, win_rate: "0.5", net_pl: "100", average_pl: "50", average_r: "0.5", profit_factor: "2", average_adherence: "0.8", flag: "low sample" }],
+    weekdays: [{ weekday: "Monday", weekday_number: 1, trades: 2, win_rate: "0.5", net_pl: "100", average_pl: "50", average_r: "0.5", profit_factor: "2", average_adherence: "0.8", flag: "low sample" }],
+    entry_hours: [{ hour: 9, trades: 2, win_rate: "0.5", net_pl: "100", average_pl: "50", average_r: "0.5", profit_factor: "2", average_adherence: "0.8", flag: "low sample" }],
+  },
 };
 
 function response(body: unknown, status = 200): Response {
@@ -131,6 +144,21 @@ describe("Dashboard", () => {
     expect(screen.getByRole("region", { name: "Mistake-tag performance" })).toBeTruthy();
     expect(screen.getByText("No mistake tag")).toBeTruthy();
     expect(screen.getByText("FOMO/chased")).toBeTruthy();
+  });
+
+  it("renders date-range comparisons and all workbook Market Behaviour breakdowns", async () => {
+    render(<DashboardPage />);
+    expect(await screen.findByRole("heading", { name: "Market behaviour" })).toBeTruthy();
+    expect(screen.getByRole("region", { name: "Playbook comparison · date range only" })).toBeTruthy();
+    expect(screen.getByRole("region", { name: "Phase comparison · date range only" })).toBeTruthy();
+    expect(screen.getByRole("region", { name: "Taken vs. Missed · date range only" })).toBeTruthy();
+    expect(screen.getByRole("region", { name: "Instrument breakdown" })).toBeTruthy();
+    expect(screen.getByRole("region", { name: "Direction breakdown" })).toBeTruthy();
+    expect(screen.getByRole("region", { name: "Concept contribution" })).toBeTruthy();
+    expect(screen.getByRole("region", { name: "Session / killzone breakdown" })).toBeTruthy();
+    expect(screen.getByRole("region", { name: "Day-of-week breakdown" })).toBeTruthy();
+    expect(screen.getByRole("region", { name: "Entry-hour breakdown" })).toBeTruthy();
+    expect(screen.getByText(/descriptive associations, not causal effects/)).toBeTruthy();
   });
 
   it("includes selected filters in the aggregate API request and exposes archived Playbooks", async () => {
