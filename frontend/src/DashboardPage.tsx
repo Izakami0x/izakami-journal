@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 
 type PhaseFilter = "" | "BACKTEST" | "FORWARD_TEST";
 type StatusFilter = "" | "TAKEN" | "MISSED";
@@ -332,7 +332,7 @@ type DashboardChartValue = { label: string; value: string | null };
 
 function DashboardChartCard({ title, children, note }: {
   title: string;
-  children: React.ReactNode;
+  children: ReactNode;
   note?: string;
 }) {
   return <section className="dashboard-chart-card" aria-label={title}>
@@ -375,7 +375,7 @@ function DashboardLineChart({ title, points, valueLabel, formatAxis }: {
   const yAt = (value: number) => top + ((max - value) / (max - min)) * plotHeight;
   const path = points.map((point, index) => `${index === 0 ? "M" : "L"} ${xAt(index).toFixed(2)} ${yAt(point.y).toFixed(2)}`).join(" ");
   const ticks = Array.from({ length: 5 }, (_, index) => max - ((max - min) * index) / 4);
-  const xLabels = [points[0], points[Math.floor((points.length - 1) / 2)], points[points.length - 1]];
+  const xLabelIndexes = Array.from(new Set([0, Math.floor((points.length - 1) / 2), points.length - 1]));
   return <DashboardChartCard title={title}>
     <div className="dashboard-chart-viewport">
       <svg className="dashboard-chart-svg" viewBox={`0 0 ${width} ${height}`} role="img" aria-label={title}>
@@ -388,7 +388,7 @@ function DashboardLineChart({ title, points, valueLabel, formatAxis }: {
         {min <= 0 && max >= 0 && <line x1={left} x2={width - right} y1={yAt(0)} y2={yAt(0)} className="dashboard-chart-zero" />}
         <path d={path} className="dashboard-chart-line" />
         {points.length <= 60 && points.map((point, index) => <circle key={point.x} cx={xAt(index)} cy={yAt(point.y)} r="3" className="dashboard-chart-point" />)}
-        {xLabels.map((point, index) => <text key={`${point.x}-${index}`} x={xAt(points.indexOf(point))} y={height - 15} textAnchor={index === 0 ? "start" : index === 2 ? "end" : "middle"} className="dashboard-chart-axis-text">{point.x}</text>)}
+        {xLabelIndexes.map((pointIndex, index) => <text key={points[pointIndex].x} x={xAt(pointIndex)} y={height - 15} textAnchor={index === 0 ? "start" : index === xLabelIndexes.length - 1 ? "end" : "middle"} className="dashboard-chart-axis-text">{points[pointIndex].x}</text>)}
         <text x={left + plotWidth / 2} y={height - 1} textAnchor="middle" className="dashboard-chart-axis-title">Trade # (filtered)</text>
         <text transform={`translate(16 ${top + plotHeight / 2}) rotate(-90)`} textAnchor="middle" className="dashboard-chart-axis-title">{valueLabel}</text>
       </svg>
