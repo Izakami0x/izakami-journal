@@ -452,7 +452,7 @@ function DashboardColumnChart({ title, rows, valueLabel, formatAxis }: {
   const values = rows.map((row) => row.value === null ? null : Number(row.value));
   const validValues = values.filter((value): value is number => value !== null && Number.isFinite(value));
   if (rows.length === 0) {
-    return <DashboardChartCard title={title} note="Blank bars indicate unavailable values, not zero. Hours remain in API order."><p className="dashboard-chart-empty">No entry-hour rows are available.</p></DashboardChartCard>;
+    return <DashboardChartCard title={title}><p className="dashboard-chart-empty">No entry-hour rows are available.</p></DashboardChartCard>;
   }
   const width = 720, height = 280, left = 58, right = 14, top = 18, bottom = 42;
   const plotWidth = width - left - right, plotHeight = height - top - bottom;
@@ -464,7 +464,7 @@ function DashboardColumnChart({ title, rows, valueLabel, formatAxis }: {
   const band = plotWidth / Math.max(rows.length, 1);
   const barWidth = Math.max(2, Math.min(18, band * 0.66));
   const ticks = Array.from({ length: 5 }, (_, index) => max - ((max - min) * index) / 4);
-  return <DashboardChartCard title={title}>
+  return <DashboardChartCard title={title} note="Blank bars indicate unavailable values, not zero. Hours remain in API order.">
     <div className="dashboard-chart-viewport">
       <svg className="dashboard-chart-svg" viewBox={`0 0 ${width} ${height}`} role="img" aria-label={title}>
         <title>{title}</title>
