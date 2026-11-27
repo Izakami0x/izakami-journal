@@ -78,7 +78,11 @@ const metrics = {
     concepts: [{ concept_id: "C01", name: "Structure bias", role: "REQUIRED", is_archived: false, present: { trades: 1, win_rate: "1", average_r: "2" }, not_present: { trades: 1, win_rate: "0", average_r: "-1" }, average_r_difference: "3", flag: "low sample" }],
     sessions: [{ session: "Asia", session_id: "asia", start_hour: 0, trades: 2, win_rate: "0.5", net_pl: "100", average_pl: "50", average_r: "0.5", profit_factor: "2", average_adherence: "0.8", flag: "low sample" }],
     weekdays: [{ weekday: "Monday", weekday_number: 1, trades: 2, win_rate: "0.5", net_pl: "100", average_pl: "50", average_r: "0.5", profit_factor: "2", average_adherence: "0.8", flag: "low sample" }],
-    entry_hours: [\n      { hour: 9, trades: 2, win_rate: "0.5", net_pl: "100", average_pl: "50", average_r: "0.5", profit_factor: "2", average_adherence: "0.8", flag: "low sample" },\n      { hour: 10, trades: 0, win_rate: null, net_pl: null, average_pl: null, average_r: null, profit_factor: null, average_adherence: null, flag: null },\n      { hour: 11, trades: 1, win_rate: "0", net_pl: "-25", average_pl: "-25", average_r: "-0.25", profit_factor: "0", average_adherence: "0.5", flag: "low sample" },\n    ],
+    entry_hours: [
+      { hour: 9, trades: 2, win_rate: "0.5", net_pl: "100", average_pl: "50", average_r: "0.5", profit_factor: "2", average_adherence: "0.8", flag: "low sample" },
+      { hour: 10, trades: 0, win_rate: null, net_pl: null, average_pl: null, average_r: null, profit_factor: null, average_adherence: null, flag: null },
+      { hour: 11, trades: 1, win_rate: "0", net_pl: "-25", average_pl: "-25", average_r: "-0.25", profit_factor: "0", average_adherence: "0.5", flag: "low sample" },
+    ],
   },
 };
 
