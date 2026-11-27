@@ -415,8 +415,8 @@ function DashboardHorizontalBarChart({ title, rows, valueLabel }: {
 }) {
   const values = rows.map((row) => row.value === null ? null : Number(row.value));
   const validValues = values.filter((value): value is number => value !== null && Number.isFinite(value));
-  if (validValues.length === 0) {
-    return <DashboardChartCard title={title}><p className="dashboard-chart-empty">No numeric chart data for these filters.</p></DashboardChartCard>;
+  if (rows.length === 0) {
+    return <DashboardChartCard title={title}><p className="dashboard-chart-empty">No configured categories are available.</p></DashboardChartCard>;
   }
   const negativeExtent = Math.abs(validValues.reduce((minimum, value) => Math.min(minimum, value), 0));
   const positiveExtent = validValues.reduce((maximum, value) => Math.max(maximum, value), 0);
@@ -451,8 +451,8 @@ function DashboardColumnChart({ title, rows, valueLabel, formatAxis }: {
 }) {
   const values = rows.map((row) => row.value === null ? null : Number(row.value));
   const validValues = values.filter((value): value is number => value !== null && Number.isFinite(value));
-  if (validValues.length === 0) {
-    return <DashboardChartCard title={title}><p className="dashboard-chart-empty">No numeric chart data for these filters.</p></DashboardChartCard>;
+  if (rows.length === 0) {
+    return <DashboardChartCard title={title}><p className="dashboard-chart-empty">No entry-hour rows are available.</p></DashboardChartCard>;
   }
   const width = 720, height = 280, left = 58, right = 14, top = 18, bottom = 42;
   const plotWidth = width - left - right, plotHeight = height - top - bottom;
