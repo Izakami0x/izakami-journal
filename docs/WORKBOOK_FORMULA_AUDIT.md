@@ -188,3 +188,23 @@ The original source workbook `Trading_Playbook_Case_Study_Main.xlsx` was reopene
 - **MFE inconsistency:** `AND(ISNUMBER(O6),IF(E6="Long",O6<MAX(I6,K6),O6>MIN(I6,K6)))`. In field terms: Long warns when MFE price is strictly less than the higher of Entry and Exit; Short warns when MFE price is strictly greater than the lower of Entry and Exit.
 
 The inequalities are strict: equality at the relevant boundary is not flagged. The formula checks MAE and MFE independently. The surrounding Data check formula reports only the first applicable message, but the application diagnostic contract returns all applicable diagnostics. The API therefore evaluates each warning independently when its excursion price, Entry, Exit, and valid direction are available; it does not suppress one warning because another diagnostic exists. Both conditions are warning-only and do not alter the workbook AM validity result. The source workbook was not modified.
+
+
+## 9. Execution & Discipline residual formula verification — 2026-11-28
+
+The supplied `Trading_Playbook_Case_Study_Main.xlsx` was reopened in formula mode and inspected read-only. It was not saved or modified.
+
+| Requirement | Exact source | Verified behavior |
+|---|---|---|
+| Mistake-tag share | `Dashboard!M41` | `=IF(COUNTIFS(tl_inc,1)=0,0,COUNTIFS(tl_inc,1,tl_tagn,"<>None")/COUNTIFS(tl_inc,1))`. Denominator is the full `tl_inc=1` population; numerator counts normalized tags other than `None`. Empty population returns numeric 0. |
+| Full-evidence share | `Dashboard!D42` | `=IF(COUNTIFS(tl_inc,1)=0,"–",COUNTIFS(tl_inc,1,tl_evid,">=4")/COUNTIFS(tl_inc,1))`. Full evidence is at least four links in the four workbook evidence slots. Empty population returns the en dash display state. |
+| Losing-streak alert | `Dashboard!B43`, `Settings!C14` / named range `StreakAlert` | Alert comparison is current losing streak magnitude `>= StreakAlert` (inclusive). The current streak is the last signed value in `tl_streak`; only a negative value can trigger. Default threshold is 3. |
+| Streak sequence semantics | `Trade Log!BV6` (copied down) | Included positive net P/L increments/reset-to-1 the win streak; included negative net P/L decrements/reset-to-−1 the loss streak; included break-even resets to 0; rows outside the current `BN=1` filter population carry the preceding streak forward. |
+| Plan-followed low sample | `Dashboard!L47:L48` | Blank when the row has no label or zero trades; otherwise `low sample` iff row trade count `< MinBreak`. |
+| Adherence-band low sample | `Dashboard!L52:L55` | Same zero-row and strict-less-than behavior. |
+| Cost-of-mistakes low sample | `Dashboard!L59:L68` | Same behavior for every configured tag, including reserved `None`. |
+| Low-sample threshold | `Settings!C9` / named range `MinBreak` | Configured minimum breakdown count; default is 10. A row exactly equal to the minimum is not flagged. |
+
+**Not a workbook metric:** no Dashboard formula or label defines average trades per week. The source defines average trades per day (`Dashboard!G39`), most trades in one week (`Dashboard!G40`), and weeks over the weekly limit (`Dashboard!J40`). Do not add an average-weekly metric as workbook parity work.
+
+The source workbook was not modified. These formula findings supersede the earlier residual audit's assumptions that full-evidence share and the losing-streak alert were absent from the workbook itself. Their API/UI outputs were still missing at the time of the audit. The formula evidence also establishes the exact low-sample and mistake-share semantics before implementation.
