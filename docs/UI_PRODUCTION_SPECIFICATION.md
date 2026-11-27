@@ -319,3 +319,8 @@ The current API does not supply average trades/week, mistake-tag/full-evidence s
 The owner confirmed that the Execution & Discipline implementation works after receiving the requested Windows 10 verification commands and visual-review checklist. Task 03 is recorded as accepted. Exact tested HEAD, test transcripts/counts, runtime versions, screenshots, and itemized visual observations were not supplied; do not infer them. This is owner-reported acceptance, not CI. GitHub Actions remains paused.
 
 Known API parity gaps remain unresolved and must not be calculated in the browser: average trades/week, mistake-tag share, full-evidence share, low-sample flags for the execution tables, and a losing-streak alert result. Task 04 is the next Dashboard slice under the workbook and roadmap sequence.
+
+
+## Phase 08 Task 04 — Market Behaviour presentation status (2026-11-27)
+
+The Dashboard Market Behaviour group is authored using the existing Phase 07 aggregate response. It displays the date-range-only Playbook/Phase/Status comparison populations separately from the combined-filter instrument/direction/Concept/session/weekday/entry-hour breakdowns. It preserves dynamic configured entities, historical archived indicators, low-sample flags, the observational nature of Concept contribution, and the distinction between date-only weekday analysis and entry-time-dependent session/hour analysis. Date-range comparisons remain visible even when the combined filtered population is empty. No frontend analytics are calculated. Windows 10 automated verification and owner visual acceptance remain pending.
