@@ -2007,3 +2007,25 @@ The lint correction removes the synchronous state update from the reversed-date 
 | GitHub Actions | NOT RUN — paused by owner direction |
 
 Rerun the focused Dashboard test, full frontend suite, lint, typecheck, production build, and manual visual review on Windows 10. Record exact tested HEAD and working-tree status. This is not CI evidence; no workflow was triggered.
+
+
+## 2026-11-27 — Phase 08 Dashboard Performance slice — owner-run automated verification
+
+**Environment:** Owner-run Windows 10 / PowerShell. Frontend commands executed from `frontend`.  
+**Branch:** `phase-08`  
+**Exact tested repository HEAD:** `860cf8867adb433f8accf9bab8da56ce1c8d3c71`  
+**Working tree:** **CLEAN** — `git status --short --branch` returned `## phase-08...origin/phase-08`.  
+**Exact HEAD:** **CONFIRMED** — `git rev-parse HEAD` returned `860cf8867adb433f8accf9bab8da56ce1c8d3c71`.
+
+| Check | Result | Evidence / qualification |
+|---|---|---|
+| Full frontend test suite | **PASS** | Owner reports `npm test` passed. Exact test counts and duration were not supplied. |
+| ESLint | **PASS** | `npm run lint`; no errors were reported in the supplied output. |
+| TypeScript typecheck | **PASS** | `npm run typecheck`; `tsc -b --pretty` completed without reported errors. |
+| Vite production build | **PASS** | Supplied Vite output: 33 modules transformed; production HTML, CSS, and JS bundles generated. The transcript did not show a separate `npm run build` command banner. |
+| Exact HEAD | **CONFIRMED** | `860cf8867adb433f8accf9bab8da56ce1c8d3c71`. |
+| Working tree | **CLEAN** | `## phase-08...origin/phase-08`. |
+| Manual Dashboard visual review | **PENDING** | Owner review still required in light/dark themes and responsive layout, including filters, archived Playbook option, reversed-date guard, loading/error/retry, and empty state. |
+| GitHub Actions | **NOT RUN** | CI remains paused by owner direction; no workflow was triggered. |
+
+Node.js/npm versions, exact frontend test counts, and test duration were not supplied and are intentionally not inferred. These are local owner-run Windows 10 results, not CI. The automated frontend gates are satisfied at the exact current branch tip. The first Performance slice is not considered complete until manual visual review is approved. Do not expand the Dashboard scope before that review.
