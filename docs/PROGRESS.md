@@ -2040,3 +2040,10 @@ All six breakdowns use the combined Dashboard filters and Phase 06 all-statistic
 Regression tests were added to backend/tests/test_calculations.py and backend/tests/test_trades_api.py, covering performance denominators, empty groups, archived Concepts, present/not-present comparisons, session boundaries, weekday/hour grouping, combined API filters, and missing-time omission.
 
 **Status: AUTHORED; NOT RUN / NOT VERIFIED.** No Ruff or pytest result is claimed. GitHub Actions remains paused and was not triggered. The owner must run backend Ruff, focused calculation tests, focused Trade API tests, and the full backend suite on Windows 10 and supply the exact tested HEAD. Dashboard rendering remains Phase 08. Continue only on phase-07; no other branch may be modified.
+
+
+## 2026-11-27 — Phase 07 per-entity Dashboard breakdowns owner verification
+
+The owner reports that the full backend pytest suite passed locally on Windows 10 PowerShell at exact authorized `phase-07` HEAD `28a42353ba81928b32b0d1f70ee4276759c83de1`: **170 passed, 1 skipped, 0 failed** in 11.47 seconds. The expected skip is `backend/tests/test_database_paths.py:72` — POSIX permission semantics only; expected on Windows. The supplied `git status --short --branch` showed a clean working tree on `phase-07` tracking `origin/phase-07`; the tested HEAD matches the remote branch head.
+
+This closes the per-entity Dashboard breakdown pytest gate. Ruff output was not included in this verification report and is not claimed. This is owner-run local verification, not CI; GitHub Actions remains paused and was not triggered. Phase 07 remains in progress pending review and evidence for its remaining exit criteria/reference-vector coverage. Dashboard rendering remains Phase 08. Continue only on `phase-07`; no other branch changes, merges, rebases, force-pushes, or history rewrites are authorized.
