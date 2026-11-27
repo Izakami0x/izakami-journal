@@ -692,9 +692,9 @@ export default function DashboardPage() {
               })()}
             </div>
           </details>
-          <MarketBehaviour comparisons={metrics.date_range_comparisons} breakdowns={metrics.per_entity_breakdowns} />
         </>
       )}
+      {!isLoading && !error && !reversedDates && metrics && data && <MarketBehaviour comparisons={metrics.date_range_comparisons} breakdowns={metrics.per_entity_breakdowns} />}
     </div>
   );
 }
