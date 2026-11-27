@@ -2386,3 +2386,17 @@ The owner explicitly approved the visual presentation. No itemized screenshot ch
 | UI specification conformance | OPEN | Performance uses a plain `<section>`; UI Production Specification requires four collapsible groups. See `docs/PHASE_08_EXIT_AUDIT.md` (P08-EXIT-01). |
 
 No application tests were executed by the assistant in this audit. No source code, workbook, dependency, workflow, or branch was changed. Phase 08 is not closed pending owner disposition of P08-EXIT-01.
+
+
+## 2026-11-28 — P08-EXIT-01 Performance disclosure correction (verification pending)
+
+**Authored on `phase-08`:** Performance is now an initially expanded native `<details>/<summary>` disclosure, with a plus/minus affordance and keyboard-focus outline. A regression test covers initial expanded state, collapsing and hiding metrics, and reopening. No metrics, calculations, API behavior, filters, chart data, or workbook content changed.
+
+**Owner-run Windows 10 verification required (not yet reported):**
+- `cd frontend; npm test`
+- `npm run lint`
+- `npm run typecheck`
+- `npm run build`
+- Visually confirm all four Dashboard groups expand/collapse, the Performance heading and metric layout remain correct, and keyboard focus is visible in the normal light/dark and desktop/narrow layouts.
+
+The assistant did not execute these checks. No test pass is claimed. GitHub Actions remains paused and was not triggered. Phase 08 remains open pending owner results and visual acceptance.
