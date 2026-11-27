@@ -2,26 +2,41 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import App from "./App";
 
+function dashboardResponse() {
+  return {
+    filters: { playbook_id: null, from_date: null, to_date: null, phase: null, status: null },
+    eligible_trade_count: 0,
+    metrics: {},
+  };
+}
+
+function mockApi() {
+  vi.stubGlobal("fetch", vi.fn(async (input: RequestInfo | URL) => {
+    const url = String(input);
+    const body = url === "/api/playbooks" ? []
+      : url === "/api/dashboard/aggregates" ? dashboardResponse()
+        : url === "/api/trades" ? []
+          : url === "/api/trade-options" ? { concepts: [], playbooks: [] }
+            : { mistake_tags: ["None"] };
+    return { ok: true, status: 200, json: async () => body } as Response;
+  }));
+}
+
 describe("application shell", () => {
   afterEach(() => vi.unstubAllGlobals());
-  it("renders the approved primary navigation and an empty foundation state", () => {
+
+  it("renders the approved primary navigation and the Dashboard workspace", async () => {
+    mockApi();
     render(<App />);
     expect(screen.getByRole("navigation", { name: "Primary navigation" })).toBeTruthy();
     for (const label of ["Dashboard", "Journal", "Reports", "Playbooks", "Settings"]) {
       expect(screen.getByRole("button", { name: new RegExp(label) })).toBeTruthy();
     }
-    expect(screen.getByText("NO JOURNAL DATA HAS BEEN CREATED")).toBeTruthy();
+    expect(await screen.findByText("No eligible trades match these filters.")).toBeTruthy();
   });
 
   it("changes the active area and moves focus to its heading", async () => {
-    vi.stubGlobal("fetch", vi.fn(async (input: RequestInfo | URL) => ({
-      ok: true, status: 200,
-      json: async () => String(input) === "/api/trades"
-        ? []
-        : String(input) === "/api/trade-options"
-          ? { concepts: [], playbooks: [] }
-          : { mistake_tags: ["None"] },
-    }) as Response));
+    mockApi();
     render(<App />);
     const journalNavigation = screen.getByRole("button", { name: /Journal/ });
     fireEvent.click(journalNavigation);
@@ -34,14 +49,7 @@ describe("application shell", () => {
   });
 
   it("renders the Trade journal when Journal navigation is selected", async () => {
-    vi.stubGlobal("fetch", vi.fn(async (input: RequestInfo | URL) => ({
-      ok: true, status: 200,
-      json: async () => String(input) === "/api/trades"
-        ? []
-        : String(input) === "/api/trade-options"
-          ? { concepts: [], playbooks: [] }
-          : { mistake_tags: ["None"] },
-    }) as Response));
+    mockApi();
     render(<App />);
     fireEvent.click(screen.getByRole("button", { name: /Journal/ }));
     expect(screen.getByRole("heading", { name: "Journal" })).toBeTruthy();
@@ -49,6 +57,7 @@ describe("application shell", () => {
   });
 
   it("exposes an accessible theme toggle", () => {
+    mockApi();
     render(<App />);
     fireEvent.click(screen.getByRole("button", { name: "Switch to dark theme" }));
     expect(screen.getByRole("button", { name: "Switch to light theme" })).toBeTruthy();
