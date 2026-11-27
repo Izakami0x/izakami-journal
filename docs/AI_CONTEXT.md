@@ -1860,3 +1860,18 @@ This confirms pytest and frontend test-suite gates only. Backend Ruff, frontend 
 Owner confirms all remaining commands previously supplied also passed: backend Ruff, frontend ESLint, TypeScript typecheck, and production build. Combined with full backend pytest (**193 passed, 1 expected POSIX-only skip**) and the frontend test suite pass, all Task 06 automated local-check categories are owner-reported passed on Windows 10.
 
 Exact tested HEAD, runtime versions, full command transcripts, frontend test counts, and working-tree state were not supplied and must not be inferred. These are local results, not CI; GitHub Actions remains paused. Only owner visual review and explicit acceptance of the changed Execution & Discipline group remain before Task 06 can be accepted.
+
+
+## 2026-11-28 — Phase 08 Task 06 Execution & Discipline — owner accepted
+
+The owner explicitly approved the updated Execution & Discipline section after visual review. Together with the previously reported Windows 10 automated checks, this closes Task 06's implementation, automated-verification, and visual-acceptance gates.
+
+**Owner-reported Windows 10 automated results:**
+- Backend Ruff: passed.
+- Full backend pytest: **193 passed, 1 skipped in 13.49s**. The expected skip is `backend/tests/test_database_paths.py:72`, which checks POSIX-only permission semantics.
+- Full frontend test suite: passed; exact test-file/test counts were not supplied.
+- Frontend ESLint, TypeScript typecheck, and Vite production build: passed.
+
+The owner explicitly approved the visual presentation. No itemized screenshot checklist was supplied. Exact tested HEAD, runtime versions, full command transcripts, frontend test counts, and working-tree/synchronization state remain unknown and are not inferred. This is owner-run local evidence, not CI. GitHub Actions remains paused and was not triggered.
+
+**Task 06 status: OWNER ACCEPTED.** The workbook-defined mistake-tag share, full-evidence share, configured current losing-streak alert/threshold, and low-sample flags are implemented and accepted. Average trades/week remains intentionally excluded because the workbook does not define it. Phase 08 remains in progress; this acceptance does not authorize integration, branch changes, CI, or work outside the next roadmap-defined slice. Continue only on `phase-08`; preserve all branch-safety rules.
