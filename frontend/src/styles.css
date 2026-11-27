@@ -5,6 +5,7 @@
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
+  --brand-deep: #142950;
   --canvas: #f5f6f8;
   --surface: #ffffff;
   --surface-raised: #ffffff;
@@ -515,13 +516,17 @@ h1:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 5px; bo
 .dashboard-chart-axis-title { fill: var(--muted); font-size: 10px; font-weight: 600; }
 .dashboard-chart-line { fill: none; stroke: var(--accent); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
 .dashboard-chart-point { fill: var(--surface); stroke: var(--accent); stroke-width: 1.8; }
-.dashboard-chart-bar { fill: var(--accent); }
-.dashboard-chart-bar-negative { fill: var(--danger); }
+.dashboard-chart-bar { fill: var(--chart-positive); }
+.dashboard-chart-bar-negative { fill: var(--chart-negative); }
 .dashboard-chart-empty { margin: 0; padding: 42px 12px; color: var(--muted); font-size: 10px; text-align: center; }
+@media (max-width: 1100px) {
+  .dashboard-chart-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .dashboard-chart-card:nth-child(-n + 2) { grid-column: span 2; }
+}
 @media (max-width: 760px) {
   .dashboard-charts { padding: 18px 15px; }
   .dashboard-chart-grid { grid-template-columns: 1fr; }
-  .dashboard-chart-card { padding: 13px; }
+  .dashboard-chart-card, .dashboard-chart-card:nth-child(-n + 2) { grid-column: span 1; padding: 13px; }
 }
 
 
