@@ -61,8 +61,19 @@ Do not apply the full filter set globally. In particular, the Playbook, Phase, a
 ## 3. Core profitability and edge (rows 9–15)
 
 - Net P/L: `B9 = SUMIFS(tl_net, tl_inc, 1)`.
-- Win rate: positive net-P/L trades divided by included trade count. Break-even is a non-win.
+- Win rate: `D9 = IF(COUNTIFS(tl_inc,1)=0,"–",D12/COUNTIFS(tl_inc,1))`; positive net-P/L trades divided by included trade count. Break-even is a non-win.
+- Loss rate: `M12 = IF(COUNTIFS(tl_inc,1)=0,0,G12/COUNTIFS(tl_inc,1))`; losses divided by all included Trades.
+- Average win: `D13 = IFERROR(AVERAGEIFS(tl_net,tl_inc,1,tl_net,">0"),0)`.
+- Average loss magnitude: `G13 = IFERROR(-AVERAGEIFS(tl_net,tl_inc,1,tl_net,"<0"),0)`.
+- Payoff ratio: `J13 = IF(G13=0,"–",D13/G13)`.
+- Expectancy (currency P/L): `H9 = win_rate × average_win − loss_rate × average_loss`. This is a weighted average of positive and negative net P/L outcomes; break-even contributes zero.
+- Average P/L cross-check: `J9 = IF(COUNTIFS(tl_inc,1)=0,"–",B9/COUNTIFS(tl_inc,1))`.
 - Profit factor: gross profit divided by absolute gross loss. If there are no losses but positive gross profit, display `no losses`; if neither gains nor losses exist, display an en dash.
+- Largest win: `M13 = MAXIFS(tl_net,tl_inc,1)`; largest loss: `J14 = MINIFS(tl_net,tl_inc,1)`. Both operate on every included row, not only positive/negative outcomes. With no matching rows, the source formula returns zero.
+- Average R: `D15 = IFERROR(AVERAGE(tl_rinc),0)`.
+- Sample standard deviation of R: `G15 = IFERROR(STDEV(tl_rinc),0)`; STDEV uses sample variance (n−1).
+- Dashboard t-statistic: `J15 = IF(OR(COUNTIFS(tl_inc,1)<2,G15=0),0,D15/(G15/SQRT(COUNTIFS(tl_inc,1))) )`. It is signed; the explanatory threshold uses `ABS(J15)>=2` as a rule-of-thumb only (D-018).
+- Minimum sample indicator: `L10` compares included count with named range `MinSample`; `M15` displays `COUNTIFS(tl_inc,1)&" / "&MinSample`. Settings C8 defaults to 30.
 - Expectancy/trade: win rate × average win − loss rate × average loss.
 - Average P/L: net P/L divided by included trades (cross-check of expectancy).
 - Trade count, wins, losses, and break-even counts are explicit.
