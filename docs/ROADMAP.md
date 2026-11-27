@@ -920,3 +920,10 @@ The first owner-run frontend suite reported 29 passed and 6 failed; all six fail
 The owner-run ESLint check identified `react-hooks/set-state-in-effect` in the reversed-date branch of the Dashboard aggregate effect. The effect now returns without synchronously updating React state when dates are reversed; the visible loading state is derived from the current loading flag and reversed-date condition. The aggregate API remains blocked for invalid ranges. Correction authored in commit `a075507b45b79e8a71d15c2aeac77b1fe7c6940e`.
 
 **Verification pending:** rerun focused Dashboard tests, the full frontend suite, ESLint, TypeScript typecheck, Vite production build, and manual rendered review on Windows 10. The prior no-argument fetch failure was addressed separately by changing the test's `beforeEach` to a block-bodied callback; its corrected focused rerun is still required. Do not expand the Dashboard scope until the first Performance slice passes these gates. CI remains paused.
+
+
+## 2026-11-27 — Phase 08 Dashboard request-state lint correction
+
+A second owner-run ESLint result showed that removing only the reversed-date branch's `setLoading(false)` was insufficient: the aggregate effect still synchronously called `setLoading(true)` (and cleared the error). Replaced the effect-driven loading/error toggles with request-key-derived status. The request key includes the current serialized filters and retry counter; asynchronous success/failure callbacks record the matching completion. Obsolete requests are aborted, invalid date ranges still block fetching, and retry still presents a loading state. No API or calculation behavior changed.
+
+Correction authored in commit `4f12df42ee51eec0116ba29a12bf831bb4865081` on `phase-08`. **Owner verification remains pending.** Rerun focused/full frontend tests, ESLint, typecheck, production build, and visual review before expanding Dashboard scope. CI remains paused.
