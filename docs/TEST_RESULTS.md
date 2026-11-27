@@ -2400,3 +2400,10 @@ No application tests were executed by the assistant in this audit. No source cod
 - Visually confirm all four Dashboard groups expand/collapse, the Performance heading and metric layout remain correct, and keyboard focus is visible in the normal light/dark and desktop/narrow layouts.
 
 The assistant did not execute these checks. No test pass is claimed. GitHub Actions remains paused and was not triggered. Phase 08 remains open pending owner results and visual acceptance.
+
+
+## 2026-11-28 — P08-EXIT-01 first Windows 10 frontend test run
+
+The owner ran \`npm test\` from \`frontend\` on Windows 10. Result: **4 test files passed, 1 failed; 39 tests passed, 1 failed (40 total)**. The only failure was \`Dashboard > renders Performance as an initially expanded collapsible group\` at \`frontend/src/DashboardPage.test.tsx:142\`: after the native \`<details>\` element's \`open\` property changed to \`false\`, the test expected \`Net profit / loss\` to be absent from the DOM. Native \`<details>\` retains closed content in the DOM and hides it through browser rendering, so that assertion was invalid; the failure does not establish a disclosure interaction defect.
+
+**Correction authored:** the regression now checks the native disclosure's \`open\` state transitions and treats the metric content as remaining in the DOM while closed. No application component, styles, API, or calculations changed. The owner must rerun \`npm test\`, then complete \`npm run lint\`, \`npm run typecheck\`, \`npm run build\`, and visual review. All remain pending; no pass is claimed.
