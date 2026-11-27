@@ -1821,3 +1821,17 @@ Phase 08 Task 05 is accepted; Phase 08 remains in progress. Continue only on `ph
 The owner authorized a residual parity review after accepting Task 05. The review is recorded in `docs/PHASE_08_RESIDUAL_PARITY_AUDIT.md`. It found five Execution & Discipline parity items: average trades/week; mistake-tag share; full-evidence share; a losing-streak threshold alert result; and low-sample flags for Plan-followed, Adherence-band, and Cost-of-mistakes tables. These are API/domain gaps with corresponding UI omissions, not frontend-only work. The existing response provides the related counts/current streak/maximum streaks and existing daily/weekly/veto/adherence alerts. Do not calculate missing analytics in React.
 
 The audit identifies required source-formula verification before coding and proposes Phase 08 Task 06 (backend/API parity plus display/tests). **Task 06 is proposed only and is not authorized.** Do not reopen Phase 07, alter accepted Dashboard slices, or implement these gaps until the owner explicitly approves the follow-up. If declined, retain the limitations and do not claim full workbook Dashboard parity. Continue only on `phase-08`; preserve all branch/CI rules.
+
+
+## 2026-11-28 — Phase 08 Task 06 authorized source-verified handoff
+
+The owner reattached the authoritative `Trading_Playbook_Case_Study_Main.xlsx` and authorized the residual Execution & Discipline follow-up. The workbook was inspected read-only and not modified. This is a Phase 08 API/presentation correction against the closed Phase 07 calculation layer; do not reopen Phase 07.
+
+The earlier five-item residual proposal was corrected against the actual formulas:
+- Do not add average trades/week: the workbook has no such metric.
+- Add mistake-tag share from `Dashboard!M41`: non-`None` normalized tags divided by all included Trades; empty population = 0.
+- Add full-evidence share from `Dashboard!D42`: at least four evidence links divided by all included Trades; empty population = unavailable/en dash.
+- Add the losing-streak alert output from `Dashboard!B43`: current signed streak must be negative and its magnitude must be >= `StreakAlert` (`Settings!C14`). `Trade Log!BV6` defines ordered behavior: break-even resets; rows excluded by current Dashboard filters carry the previous streak.
+- Add low-sample flags to Plan-followed (`Dashboard!L47:L48`), adherence-band (`L52:L55`), and configured mistake-tag (`L59:L68`) rows. Non-empty counts strictly below `MinBreak` (`Settings!C9`) are flagged; zero-trade rows remain blank; equality is not flagged.
+
+Exact formula evidence is recorded in `WORKBOOK_DASHBOARD_AUDIT.md`, `WORKBOOK_FORMULA_AUDIT.md`, and `PHASE_08_RESIDUAL_PARITY_AUDIT.md`. Implement only the narrowed authorized scope, keep calculations in the backend, preserve combined-filter/statistical-eligibility and persisted-sequence semantics, update required docs, and add boundary/empty-population regression coverage. Do not change accepted Dashboard slices, workbook, dependencies, workflows, or branches. Continue only on `phase-08`; no merge/rebase/force-push/history rewrite. CI remains paused and must not be triggered. Windows 10 is primary. Owner-run tests and visual review are still required; never claim they passed until evidence is supplied.
