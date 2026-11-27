@@ -53,7 +53,7 @@ The API constructs the combined filtered population in persisted sequence order 
 
 **Correction:** Following explicit owner authorization on 2026-11-28, `frontend/src/DashboardPage.tsx` now renders Performance as a native `<details open>` disclosure with a `<summary>` heading. It starts expanded, matching the other Dashboard groups. `frontend/src/styles.css` adds the matching plus/minus affordance and visible keyboard-focus outline. No metrics, API calls, calculations, filter scope, or chart behavior were changed.
 
-**Regression coverage:** `DashboardPage.test.tsx` verifies the disclosure starts expanded, collapses to hide Performance metrics, and reopens to restore them.
+**Regression coverage:** `DashboardPage.test.tsx` verifies the disclosure starts expanded, toggles its native `open` state closed and open, and retains metric content in the DOM as native `<details>` does.
 
 **Implementation commit:** `d0434316154cbc4c596790344930f4c4ae2b2f10` (includes the UI component, styles, and regression test commits on `phase-08`).
 
@@ -66,3 +66,8 @@ The current horizontal chart overflow/scrollbar behavior was explicitly accepted
 ## Exit decision
 
 **Phase 08 is not closed.** Tasks 01–06 are owner-accepted and no source-to-API metric/filter/chart parity defect was identified. P08-EXIT-01 has been corrected under explicit owner authorization; the only remaining Phase 08 gate is owner-run Windows 10 frontend verification and visual acceptance of that correction. After acceptance, reconcile the Roadmap and close Phase 08 only if all other recorded exit criteria remain satisfied. At Phase 08 completion, stop and request explicit owner instruction before any integration or branch change.
+
+
+### P08-EXIT-01 owner test feedback — assertion corrected
+
+The first owner-run Windows 10 \`npm test\` result was 39 passed / 1 failed (40 total, across five files). The only failure expected the Performance metric text to be removed from the DOM after closing native \`<details>\`. Closed native disclosure content remains in the DOM and is hidden by browser rendering; the test expectation, not the application implementation, was incorrect. The regression now asserts the native \`open\` state transition and that the metric remains queryable. This is a test-only correction. Owner rerun, lint, typecheck, build, and visual acceptance remain pending; Phase 08 remains open.
