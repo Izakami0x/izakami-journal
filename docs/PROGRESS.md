@@ -2570,3 +2570,8 @@ No backend, API, database, workbook, dependency, or workflow files were changed.
 ## 2026-11-28 — Phase 09 TSX compile correction
 
 The owner's first focused Windows 10 Dashboard test attempt (`npm test -- src/DashboardPage.test.tsx`) stopped before test collection: esbuild reported a missing closing brace in the Dashboard category chart's inline JSX `style` expression. Corrected the expression on `phase-09` without changing chart behavior. The correction is authored; owner rerun is required. No test pass is claimed. GitHub Actions remains paused and was not triggered.
+
+
+## 2026-11-28 — Phase 09 full frontend test follow-up
+
+The owner ran the full frontend suite (`npm test`) on Windows 10. Vitest compiled all five files and reported **39 passed, 1 failed**: App 4/4, Settings 4/4, Trade 6/6, Dashboard 11/11, Playbooks 14/15. The sole failure was the Playbooks stylesheet test asserting legacy `--sidebar-muted` / `--muted` references. Phase 09 intentionally maps the shell to `--brand-sidebar-muted` / `--brand-muted`; the regression now asserts those references and checks contrast of the actual light/dark sidebar utility text against each theme's sidebar background. This is test-only; no application CSS or behavior changed. The updated test has not been rerun. No full-suite pass is claimed; lint, typecheck, build, and visual review remain pending. CI remains paused; work stays on `phase-09`.
