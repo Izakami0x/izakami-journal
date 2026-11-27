@@ -28,6 +28,7 @@ const metrics = {
   target_tests: [
     { target_r: "1", eligible_count: 2, reached_count: 1, reach_probability: "0.5", estimated_expectancy_r: "0" },
     { target_r: "1.5", eligible_count: 2, reached_count: 1, reach_probability: "0.5", estimated_expectancy_r: "0.25" },
+    { target_r: "2", eligible_count: 0, reached_count: 0, reach_probability: null, estimated_expectancy_r: null },
   ],
 };
 
@@ -81,6 +82,8 @@ describe("Dashboard", () => {
     expect(screen.getByRole("heading", { name: "Target reach tests" })).toBeTruthy();
     expect(screen.getByText("1.00R")).toBeTruthy();
     expect(screen.getByText("1.50R")).toBeTruthy();
+    expect(screen.getByText("—")).toBeTruthy();
+    expect(screen.queryByText("—R")).toBeNull();
     expect(screen.getByText(/Optimistic upper-bound estimate only/)).toBeTruthy();
   });
 
