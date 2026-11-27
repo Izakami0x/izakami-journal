@@ -78,11 +78,16 @@ describe("Dashboard Performance slice", () => {
     const fetchMock = vi.mocked(fetch);
     render(<DashboardPage />);
     await screen.findByRole("heading", { name: "Performance overview" });
+    fireEvent.change(screen.getByLabelText("To date"), { target: { value: "2026-11-27" } });
+    await waitFor(() => {
+      expect(fetchMock.mock.calls.some(([input]) =>
+        String(input) === "/api/dashboard/aggregates?to_date=2026-11-27",
+      )).toBe(true);
+    });
     const before = fetchMock.mock.calls.filter(([input]) =>
       String(input).startsWith("/api/dashboard/aggregates"),
     ).length;
     fireEvent.change(screen.getByLabelText("From date"), { target: { value: "2026-11-28" } });
-    fireEvent.change(screen.getByLabelText("To date"), { target: { value: "2026-11-27" } });
     expect(screen.getByRole("alert").textContent).toContain("From date must not be later");
     await waitFor(() => {
       const after = fetchMock.mock.calls.filter(([input]) =>
