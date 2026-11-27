@@ -2197,3 +2197,10 @@ Task 03 is accepted. Known API gaps remain: average trades/week, mistake-tag sha
 | GitHub Actions | **NOT RUN** — paused by owner direction |
 
 No test or build pass is claimed. Owner-run Windows 10 verification and explicit visual acceptance are required before the next Dashboard slice. No backend/API/dependency/workbook changes were made.
+
+
+### Owner-run test feedback and corrective change (2026-11-27)
+
+The owner ran the full frontend suite before the compatibility fix: **4 test files passed, 1 failed; 37 tests passed, 1 failed (38 total)**. `DashboardPage.test.tsx` passed all 9 tests. The failing `App.test.tsx` application-shell test supplied a minimal dashboard response with `metrics: {}`, causing MarketBehaviour to access missing `date_range_comparisons.playbooks`. Added a guard so the section mounts only when both Market Behaviour response groups exist. Fix commit: `94fe40716d3e39fbb1ae7623d02d1242fe6b45db`.
+
+**Post-fix verification: NOT YET RUN.** The previous 37/38 result is not evidence that the correction works. Owner must rerun `npm test`, then complete lint, typecheck, production build, and visual review. Task 04 remains pending.
