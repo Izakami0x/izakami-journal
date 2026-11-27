@@ -116,7 +116,14 @@ interface DashboardSettings {
   };
 }
 
+interface DashboardEquityPoint {
+  trade_index: number;
+  equity: string;
+  drawdown_pct: string;
+}
+
 interface DashboardMetrics {
+  equity_curve: DashboardEquityPoint[];
   current_equity: string | null;
   peak_equity: string | null;
   current_drawdown: string | null;
@@ -318,6 +325,155 @@ function MarketBehaviour({ comparisons, breakdowns }: { comparisons: DashboardDa
       <MarketTable title="Entry-hour breakdown" rows={standardRows(breakdowns.entry_hours, "hour")} />
     </div>
   </div></details>;
+}
+
+
+type DashboardChartValue = { label: string; value: string | null };
+
+function DashboardChartCard({ title, children, note }: {
+  title: string;
+  children: React.ReactNode;
+  note?: string;
+}) {
+  return <section className="dashboard-chart-card" aria-label={title}>
+    <h3>{title}</h3>
+    {children}
+    {note && <p className="dashboard-note">{note}</p>}
+  </section>;
+}
+
+function DashboardLineChart({ title, points, valueLabel, formatAxis }: {
+  title: string;
+  points: { x: number; y: number }[];
+  valueLabel: string;
+  formatAxis: (value: number) => string;
+}) {
+  const width = 720;
+  const height = 280;
+  const left = 76;
+  const right = 20;
+  const top = 18;
+  const bottom = 48;
+  const plotWidth = width - left - right;
+  const plotHeight = height - top - bottom;
+  if (points.length === 0) {
+    return <DashboardChartCard title={title}><p className="dashboard-chart-empty">No eligible chart data for these filters.</p></DashboardChartCard>;
+  }
+  const values = points.map((point) => point.y);
+  let min = Math.min(...values);
+  let max = Math.max(...values);
+  if (min === max) {
+    const padding = Math.abs(min) * 0.05 || 1;
+    min -= padding;
+    max += padding;
+  } else {
+    const padding = (max - min) * 0.08;
+    min -= padding;
+    max += padding;
+  }
+  const xAt = (index: number) => left + (points.length === 1 ? plotWidth / 2 : (index / (points.length - 1)) * plotWidth);
+  const yAt = (value: number) => top + ((max - value) / (max - min)) * plotHeight;
+  const path = points.map((point, index) => `${index === 0 ? "M" : "L"} ${xAt(index).toFixed(2)} ${yAt(point.y).toFixed(2)}`).join(" ");
+  const ticks = Array.from({ length: 5 }, (_, index) => max - ((max - min) * index) / 4);
+  const xLabels = [points[0], points[Math.floor((points.length - 1) / 2)], points[points.length - 1]];
+  return <DashboardChartCard title={title}>
+    <div className="dashboard-chart-viewport">
+      <svg className="dashboard-chart-svg" viewBox={`0 0 ${width} ${height}`} role="img" aria-label={title}>
+        <title>{title}</title>
+        <desc>{`${valueLabel} by filtered eligible trade number.`}</desc>
+        {ticks.map((tick, index) => <g key={index}>
+          <line x1={left} x2={width - right} y1={yAt(tick)} y2={yAt(tick)} className="dashboard-chart-gridline" />
+          <text x={left - 10} y={yAt(tick) + 4} textAnchor="end" className="dashboard-chart-axis-text">{formatAxis(tick)}</text>
+        </g>)}
+        {min <= 0 && max >= 0 && <line x1={left} x2={width - right} y1={yAt(0)} y2={yAt(0)} className="dashboard-chart-zero" />}
+        <path d={path} className="dashboard-chart-line" />
+        {points.length <= 60 && points.map((point, index) => <circle key={point.x} cx={xAt(index)} cy={yAt(point.y)} r="3" className="dashboard-chart-point" />)}
+        {xLabels.map((point, index) => <text key={`${point.x}-${index}`} x={xAt(points.indexOf(point))} y={height - 15} textAnchor={index === 0 ? "start" : index === 2 ? "end" : "middle"} className="dashboard-chart-axis-text">{point.x}</text>)}
+        <text x={left + plotWidth / 2} y={height - 1} textAnchor="middle" className="dashboard-chart-axis-title">Trade # (filtered)</text>
+        <text transform={`translate(16 ${top + plotHeight / 2}) rotate(-90)`} textAnchor="middle" className="dashboard-chart-axis-title">{valueLabel}</text>
+      </svg>
+    </div>
+  </DashboardChartCard>;
+}
+
+function DashboardBarChart({ title, rows, valueLabel }: {
+  title: string;
+  rows: DashboardChartValue[];
+  valueLabel: string;
+}) {
+  const validValues = rows.map((row) => row.value === null ? null : Number(row.value)).filter((value): value is number => value !== null && Number.isFinite(value));
+  if (validValues.length === 0) {
+    return <DashboardChartCard title={title}><p className="dashboard-chart-empty">No numeric chart data for these filters.</p></DashboardChartCard>;
+  }
+  const width = Math.max(720, rows.length * 42 + 96);
+  const height = 300;
+  const left = 76;
+  const right = 20;
+  const top = 18;
+  const bottom = rows.length > 8 ? 82 : 54;
+  const plotWidth = width - left - right;
+  const plotHeight = height - top - bottom;
+  let min = Math.min(0, ...validValues);
+  let max = Math.max(0, ...validValues);
+  if (min === max) { min -= 1; max += 1; }
+  const yAt = (value: number) => top + ((max - value) / (max - min)) * plotHeight;
+  const zeroY = yAt(0);
+  const band = plotWidth / Math.max(rows.length, 1);
+  const barWidth = Math.min(26, band * 0.62);
+  const ticks = Array.from({ length: 5 }, (_, index) => max - ((max - min) * index) / 4);
+  return <DashboardChartCard title={title}>
+    <div className="dashboard-chart-viewport">
+      <svg className="dashboard-chart-svg dashboard-chart-svg-bars" style={{ minWidth: `${width}px` }} viewBox={`0 0 ${width} ${height}`} role="img" aria-label={title}>
+        <title>{title}</title>
+        <desc>{`${valueLabel} by configured category, using the Dashboard API results.`}</desc>
+        {ticks.map((tick, index) => <g key={index}>
+          <line x1={left} x2={width - right} y1={yAt(tick)} y2={yAt(tick)} className="dashboard-chart-gridline" />
+          <text x={left - 10} y={yAt(tick) + 4} textAnchor="end" className="dashboard-chart-axis-text">{Math.round(tick).toLocaleString("en-US")}</text>
+        </g>)}
+        <line x1={left} x2={width - right} y1={zeroY} y2={zeroY} className="dashboard-chart-zero" />
+        {rows.map((row, index) => {
+          const value = row.value === null ? null : Number(row.value);
+          if (value === null || !Number.isFinite(value)) return null;
+          const x = left + band * index + (band - barWidth) / 2;
+          const y = Math.min(yAt(value), zeroY);
+          const barHeight = Math.max(1, Math.abs(zeroY - yAt(value)));
+          return <rect key={`${row.label}-bar`} x={x} y={y} width={barWidth} height={barHeight} className={value < 0 ? "dashboard-chart-bar-negative" : "dashboard-chart-bar"} />;
+        })}
+        {rows.map((row, index) => {
+          const showLabel = rows.length <= 8 || index % (rows.length > 16 ? 4 : 2) === 0 || index === rows.length - 1;
+          if (!showLabel) return null;
+          const x = left + band * (index + 0.5);
+          const y = height - (rows.length > 8 ? 22 : 18);
+          return <text key={`${row.label}-label`} x={x} y={y} textAnchor={rows.length > 8 ? "end" : "middle"} transform={rows.length > 8 ? `rotate(-42 ${x} ${y})` : undefined} className="dashboard-chart-axis-text">{row.label}</text>;
+        })}
+        <text transform={`translate(16 ${top + plotHeight / 2}) rotate(-90)`} textAnchor="middle" className="dashboard-chart-axis-title">{valueLabel}</text>
+      </svg>
+    </div>
+  </DashboardChartCard>;
+}
+
+function DashboardCharts({ metrics }: { metrics: Pick<DashboardMetrics, "equity_curve" | "date_range_comparisons" | "per_entity_breakdowns"> }) {
+  const equityPoints = metrics.equity_curve.map((point) => ({ x: point.trade_index, y: Number(point.equity) })).filter((point) => Number.isFinite(point.y));
+  const drawdownPoints = metrics.equity_curve.map((point) => ({ x: point.trade_index, y: Number(point.drawdown_pct) })).filter((point) => Number.isFinite(point.y));
+  const wholeNumber = (value: number) => Math.round(value).toLocaleString("en-US");
+  const wholePercent = (value: number) => `${Math.round(value * 100)}%`;
+  return <section className="dashboard-charts" aria-label="Dashboard charts">
+    <div className="dashboard-section-heading">
+      <div><span className="dashboard-eyebrow">05 / CHARTS</span><h2>Performance charts</h2></div>
+      <span className="dashboard-sample">FILTERED API SERIES</span>
+    </div>
+    <p className="dashboard-note">Charts use the workbook's chart populations: the Playbook comparison is date-range only; the other category charts and both trade-sequence charts use the combined filters. Axis labels follow the workbook's chart precision; source values remain unrounded.</p>
+    <div className="dashboard-chart-grid">
+      <DashboardLineChart title="Equity curve" points={equityPoints} valueLabel="Equity" formatAxis={wholeNumber} />
+      <DashboardLineChart title="Drawdown percentage" points={drawdownPoints} valueLabel="Drawdown %" formatAxis={wholePercent} />
+      <DashboardBarChart title="Net P/L by playbook" valueLabel="Net P/L" rows={metrics.date_range_comparisons.playbooks.map((row) => ({ label: row.name, value: row.net_pl }))} />
+      <DashboardBarChart title="Net P/L by instrument" valueLabel="Net P/L" rows={metrics.per_entity_breakdowns.instruments.map((row) => ({ label: row.symbol, value: row.net_pl }))} />
+      <DashboardBarChart title="Net P/L by session" valueLabel="Net P/L" rows={metrics.per_entity_breakdowns.sessions.map((row) => ({ label: row.session, value: row.net_pl }))} />
+      <DashboardBarChart title="Net P/L by weekday" valueLabel="Net P/L" rows={metrics.per_entity_breakdowns.weekdays.map((row) => ({ label: row.weekday, value: row.net_pl }))} />
+      <DashboardBarChart title="Net P/L by entry hour" valueLabel="Net P/L" rows={metrics.per_entity_breakdowns.entry_hours.map((row) => ({ label: `${String(row.hour).padStart(2, "0")}:00`, value: row.net_pl }))} />
+      <DashboardBarChart title="Average R by entry hour" valueLabel="Average R" rows={metrics.per_entity_breakdowns.entry_hours.map((row) => ({ label: `${String(row.hour).padStart(2, "0")}:00`, value: row.average_r }))} />
+    </div>
+  </section>;
 }
 
 export default function DashboardPage() {
@@ -705,6 +861,7 @@ export default function DashboardPage() {
         </>
       )}
       {!isLoading && !error && !reversedDates && metrics && data && metrics.date_range_comparisons && metrics.per_entity_breakdowns && <MarketBehaviour comparisons={metrics.date_range_comparisons} breakdowns={metrics.per_entity_breakdowns} />}
+      {!isLoading && !error && !reversedDates && metrics && metrics.equity_curve && metrics.date_range_comparisons && metrics.per_entity_breakdowns && <DashboardCharts metrics={metrics} />}
     </div>
   );
 }
