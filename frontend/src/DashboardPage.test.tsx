@@ -203,6 +203,7 @@ describe("Dashboard", () => {
     }
     expect(screen.getByText(/Playbook comparison is date-range only/)).toBeTruthy();
     expect(container.querySelector(".dashboard-chart-fill-negative")).toBeTruthy();
+    expect(container.querySelector(".dashboard-chart-area")).toBeTruthy();
     expect(container.querySelectorAll(".dashboard-chart-category-row").length).toBeGreaterThanOrEqual(5);
     expect(screen.getByRole("img", { name: "Average R by entry hour" }).getAttribute("aria-label")).toBe("Average R by entry hour");
     const hourLabels = Array.from(container.querySelectorAll(".dashboard-chart-hour-label")).map((label) => label.textContent);
