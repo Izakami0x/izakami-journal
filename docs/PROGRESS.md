@@ -2439,3 +2439,20 @@ Completed a source-to-API-to-UI review of the remaining Execution & Discipline D
 Confirmed missing outputs are average trades/week, mistake-tag share, full-evidence share, a configured losing-streak alert result, and low-sample flags for Plan-followed, Adherence-band, and Cost-of-mistakes performance rows. Existing counts, streak values, daily/weekly limits, and current alert types are present. The frontend does not calculate any missing analytics. The API contract's previous summary wording overstates the current response by listing average trades/week; the implementation currently exposes average trades/day and maximum trades/day/week.
 
 **Proposed next slice:** Phase 08 Task 06 — backend/API parity for the missing outputs, with source workbook formula verification first, then pure calculation/API/UI regression coverage. This is not yet owner-authorized. No application source, tests, API, workbook, dependency, or CI workflow was changed during this review. GitHub Actions remains paused. Await explicit owner approval before implementing Task 06.
+
+
+## 2026-11-28 — Phase 08 Task 06 authorization and source formula verification
+
+### Owner authorization
+The owner approved proceeding with the residual Execution & Discipline parity follow-up after reattaching `Trading_Playbook_Case_Study_Main.xlsx`. Scope was narrowed to match formulas actually present in the workbook. This is a Phase 08 follow-up against the closed Phase 07 calculation layer; Phase 07 is not reopened.
+
+### Source workbook findings (read-only)
+- `Dashboard!M41`: mistake-tag share = included Trades whose normalized tag is not `None` / all included Trades; empty population returns 0.
+- `Dashboard!D42`: full-evidence share = included Trades with at least four of the four evidence links / all included Trades; empty population returns an en dash.
+- `Dashboard!B43`: losing-streak alert triggers when the current signed streak is negative and its magnitude is greater than or equal to `StreakAlert` (`Settings!C14`).
+- `Trade Log!BV6`: included wins/losses extend or restart the signed streak; included break-even resets it to zero; filtered-out rows carry the prior streak.
+- `Dashboard!L47:L48`, `L52:L55`, and `L59:L68`: low-sample label appears only for non-empty rows with count strictly less than `MinBreak` (`Settings!C9`); zero rows are blank and equality to the minimum is not flagged.
+- No average-trades-per-week formula exists in the workbook. The workbook defines average trades/day, most trades/week, and weeks over the weekly limit; no average-weekly metric will be added.
+
+### Documentation updated
+Source evidence is recorded in `WORKBOOK_DASHBOARD_AUDIT.md`, `WORKBOOK_FORMULA_AUDIT.md`, and the corrected `PHASE_08_RESIDUAL_PARITY_AUDIT.md`. Implementation, regression tests, and owner verification remain in progress. The workbook was not modified.
