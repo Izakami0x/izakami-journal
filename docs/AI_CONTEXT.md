@@ -1670,3 +1670,12 @@ The Risk & Reward group uses a native keyboard-operable disclosure. Target rows 
 **Verification status: PENDING.** The owner has not yet run frontend tests, lint, typecheck, production build, or manual visual/interaction review for Task 02. Do not claim the new slice passes. Required local Windows 10 checks: `npm test`, `npm run lint`, `npm run typecheck`, and `npm run build` from `frontend`; then visually review the expanded/collapsed Risk group, metric labels/precision/nulls, target table, and both themes. Confirm the exact tested HEAD and `git status --short --branch`. GitHub Actions remains paused and must not be triggered.
 
 Task 01 Performance acceptance remains intact. Task 02 does not implement the remaining Execution & Discipline, Market Behaviour, date-only comparison tables, per-entity breakdowns, or the eight charts. Continue only on `phase-08`; do not modify another branch, merge, rebase, force-push, or rewrite history. At Phase 08 completion, stop for explicit owner instruction before integration.
+
+
+## 121. Phase 08 Task 02 Risk & Reward nullable target estimate correction — authored
+
+A source review of the Task 02 target-test table found that estimated_expectancy_r is nullable when the API has no eligible recorded MFE values. Rendering the placeholder as —R incorrectly implied a numeric R value. Added a small formatR presentation helper so unavailable values render as —, while available estimates retain two decimals and the R suffix. Added a regression fixture with an unavailable target estimate and no eligible denominator, asserting that —R is never rendered.
+
+Source/test changes are authored on phase-08 in commits e523d08e2aadb9bb4258924215134ebdc7d594d9, dc2cd63dc091a2d440c97a236bda6f84f56ddb05, b51cb6de6a03116968ada5e2fc8bb24596b4afe6, and e57e5e75ea9bf8545919dbd86a10aeefc2f8e380.
+
+**Verification remains pending.** The owner must run focused/full frontend tests, lint, typecheck, and production build on Windows 10, then visually review Task 02. No local pass is claimed. CI remains paused and was not triggered. Continue only on phase-08; do not modify other branches, merge, rebase, force-push, or rewrite history.
