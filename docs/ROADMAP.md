@@ -962,3 +962,16 @@ The Risk & Reward slice now handles a null API target expectancy without appendi
 The owner reports focused Dashboard tests, the full frontend test suite, ESLint, TypeScript typecheck, and Vite production build all passed on Windows 10 at exact tested `phase-08` HEAD `4c45c6fa53fd0df0a6efed7d31cb97410b892639`. The owner confirmed the working tree is clean and synchronized with `origin/phase-08`. Exact test counts, runtime versions, and build statistics were not supplied. These are owner-run local results, not CI; GitHub Actions remains paused and was not triggered.
 
 Task 02's automated verification gate is closed. Its manual visual/interaction acceptance gate remains open for both themes, null/unavailable values, disclosure behavior, target table/caveats, and narrow widths. Task 03 is blocked until explicit owner approval. Phase 08 remains in progress.
+
+
+## 2026-11-27 — Phase 08 Task 02 Risk & Reward — accepted
+
+Task 02's automated and manual acceptance gates are closed.
+
+- [x] Owner-run Windows 10 focused Dashboard tests and full frontend test suite — owner reports passed at exact tested code HEAD `4c45c6fa53fd0df0a6efed7d31cb97410b892639`; exact counts were not supplied.
+- [x] ESLint, TypeScript typecheck, and Vite production build — owner reports passed at the same tested code HEAD.
+- [x] Owner visual/interaction acceptance — accepted, covering disclosure expansion/collapse, metric labels and precision, unavailable/null values, target table and caveats, light/dark themes, and narrow-screen layout.
+- [x] Evidence classification — local owner-run Windows 10 results, not CI. The working tree was clean and synchronized with `origin/phase-08` at the tested code HEAD before the subsequent documentation-only commits.
+- [x] GitHub Actions — not run; CI remains paused by owner direction.
+
+Task 02 is accepted. Phase 08 remains in progress. **Next authorized Dashboard slice: Task 03 — Execution & Discipline**, following the source workbook, Dashboard audit, API contracts, and UI production specification. Do not skip the slice's verification and owner visual-review gate before proceeding to later Dashboard groups, comparisons, breakdowns, or charts. Continue only on `phase-08`; do not merge, rebase, force-push, rewrite history, or modify another branch.
