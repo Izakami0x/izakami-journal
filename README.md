@@ -16,7 +16,7 @@ A trading-playbook research and journaling web application derived from the supp
 - [Decisions](docs/DECISIONS.md) — approved decisions and unresolved questions.
 - [Workbook Mapping](docs/WORKBOOK_MAPPING.md) — sheet-by-sheet source mapping.
 - [Formula Audit](docs/WORKBOOK_FORMULA_AUDIT.md) — workbook formula transcription and compatibility notes.
-- [Calculation Reference Vectors](docs/CALCULATION_REFERENCE_VECTORS.md) — hand-derived expected values for future calculation-engine tests; execution against the production engine remains pending.
+- [Calculation Reference Vectors](docs/CALCULATION_REFERENCE_VECTORS.md) — hand-derived expected values and the Phase 07 source-to-test traceability index; the remaining audit tests await owner verification.
 - [UI Draft Audit](docs/UI_DRAFT_AUDIT.md) — review of the owner's Edge Ledger prototype, approved visual direction, and required corrections.
 - [UI Production Specification](docs/UI_PRODUCTION_SPECIFICATION.md) — normative production UI layout, interaction, accessibility, and implementation requirements.
 - [API Contracts](docs/API_CONTRACTS.md) — implemented local Settings, Concept/Playbook catalog, archive semantics, and Trade CRUD/reference API behavior.
