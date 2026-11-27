@@ -87,7 +87,11 @@ interface DashboardExecutionBehavior {
 }
 
 interface DashboardSettings {
-  profile: { losing_streak_alert: number };
+  profile: {
+    losing_streak_alert: number;
+    max_trades_day: number;
+    max_trades_week: number;
+  };
 }
 
 interface DashboardMetrics {
@@ -236,7 +240,7 @@ export default function DashboardPage() {
   const [filters, setFilters] = useState<DashboardFilters>(EMPTY_FILTERS);
   const [playbooks, setPlaybooks] = useState<PlaybookOption[]>([]);
   const [playbookError, setPlaybookError] = useState("");
-  const [losingStreakAlert, setLosingStreakAlert] = useState<number | null>(null);
+  const [dashboardSettings, setDashboardSettings] = useState<DashboardSettings["profile"] | null>(null);
   const [data, setData] = useState<DashboardResponse | null>(null);
   const [requestState, setRequestState] = useState<{
     key: string;
@@ -255,10 +259,10 @@ export default function DashboardPage() {
         if (!response.ok) throw new Error(await readError(response));
         return response.json() as Promise<DashboardSettings>;
       })
-      .then((settings) => setLosingStreakAlert(settings.profile.losing_streak_alert))
+      .then((settings) => setDashboardSettings(settings.profile))
       .catch((reason: unknown) => {
         if (reason instanceof Error && reason.name !== "AbortError") {
-          setLosingStreakAlert(null);
+          setDashboardSettings(null);
         }
       });
     return () => controller.abort();
@@ -533,14 +537,17 @@ export default function DashboardPage() {
                 const kpis = execution.kpis;
                 const alerts = [
                   ...(kpis.days_over_daily_limit > 0
-                    ? [`${kpis.days_over_daily_limit} days exceeded the configured daily trade limit.`]
+                    ? [`${kpis.days_over_daily_limit} ${kpis.days_over_daily_limit === 1 ? "day" : "days"} exceeded the configured limit of ${dashboardSettings?.max_trades_day ?? "—"} trades.`]
                     : []),
                   ...(kpis.weeks_over_weekly_limit > 0
-                    ? [`${kpis.weeks_over_weekly_limit} weeks exceeded the configured weekly trade limit.`]
+                    ? [`${kpis.weeks_over_weekly_limit} ${kpis.weeks_over_weekly_limit === 1 ? "week" : "weeks"} exceeded the configured limit of ${dashboardSettings?.max_trades_week ?? "—"} trades.`]
                     : []),
-                  ...(losingStreakAlert !== null && kpis.current_streak < 0
-                    && Math.abs(kpis.current_streak) >= losingStreakAlert
-                    ? [`Current losing streak reached the configured alert threshold (${losingStreakAlert}).`]
+                  ...(dashboardSettings !== null && kpis.current_streak < 0
+                    && Math.abs(kpis.current_streak) >= dashboardSettings.losing_streak_alert
+                    ? [`Current losing streak reached the configured alert threshold (${dashboardSettings.losing_streak_alert}).`]
+                    : []),
+                  ...(dashboardSettings === null && kpis.current_streak < 0
+                    ? ["The losing-streak alert could not be evaluated because Settings are unavailable."]
                     : []),
                   ...(kpis.trades_with_veto > 0
                     ? [`${kpis.trades_with_veto} eligible trades contain a veto.`]
@@ -577,7 +584,7 @@ export default function DashboardPage() {
                       {alerts.length > 0 ? (
                         <ul>{alerts.map((alert) => <li key={alert}>{alert}</li>)}</ul>
                       ) : (
-                        <p>No configured limit, adherence, or veto alerts were triggered for this filtered population.</p>
+                        <p>No evaluated limit, adherence, veto, or losing-streak alerts were triggered for this filtered population.</p>
                       )}
                     </div>
                     <div className="dashboard-execution-metrics">
@@ -597,7 +604,7 @@ export default function DashboardPage() {
                       <Metric label="Best day net P/L" value={formatNumber(kpis.best_day_net_pl)} />
                       <Metric label="Worst day net P/L" value={formatNumber(kpis.worst_day_net_pl)} />
                       <Metric label="Trades with mistake tag" value={formatNumber(kpis.trades_with_mistake_tag, 0)} />
-                      <Metric label="Full screenshot evidence" value={formatNumber(kpis.full_screenshot_evidence_trades, 0)} />
+                      <Metric label="Trades with full evidence set" value={formatNumber(kpis.full_screenshot_evidence_trades, 0)} />
                       <Metric label="Trades with veto" value={formatNumber(kpis.trades_with_veto, 0)} />
                       <Metric label="Backtest trades" value={formatNumber(kpis.backtest_trades, 0)} />
                       <Metric label="Forward-test trades" value={formatNumber(kpis.forward_test_trades, 0)} />
