@@ -2417,3 +2417,16 @@ The owner provided 17 UI/UX principles to guide Phase 09: remove filler badges a
 The owner selected the Hybrid Analytical Dashboard direction for a 1920 × 1080 PC baseline: prominent Equity Curve and Drawdown % charts in the first row, then two three-column rows containing Net P/L by Playbook, Instrument, Session, Weekday, Entry Hour, and Average R by Entry Hour. The visual direction uses chart types suited to the data and aims to eliminate horizontal chart scrollbars without dropping, capping, or silently truncating dynamic categories. Full requirements and acceptance expectations are in [PHASE_09_DESIGN_DIRECTION.md](PHASE_09_DESIGN_DIRECTION.md).
 
 **Status:** Design direction recorded for Phase 09 planning only. No UI implementation, Phase 08 chart changes, or visual acceptance changes were made as part of this documentation update. Phase 08 Task 05 remains pending owner visual acceptance. GitHub Actions remains paused and was not triggered.
+
+
+## 2026-11-28 — Phase 08 Task 05 eight workbook charts — owner accepted
+
+The owner explicitly accepted Task 05 as-is after reviewing the eight-chart Dashboard implementation. This closes the Task 05 acceptance gate. The owner acknowledged the current horizontal chart scrollbars and agreed to defer their redesign to Phase 09 rather than make a Phase 08 correction. The current charts remain an interim implementation; no chart UI source changes were made as part of this acceptance.
+
+**Owner-reported local Windows 10 verification:**
+- `npm test` — passed; 5 test files, 39 tests.
+- `npm run lint` — passed.
+- `npm run typecheck` — passed.
+- `npm run build` — passed.
+
+These are owner-run local results, not GitHub Actions CI. CI remains paused and was not triggered. The acceptance reply did not include a fresh tested HEAD, `git status`, or runtime versions; none are inferred. Task 05 is accepted. Phase 08 remains in progress; continue with the next roadmap-defined slice, after reviewing its source-workbook and API requirements. Continue only on `phase-08`; preserve all branch-safety rules.
