@@ -11,7 +11,7 @@
 | 04 | Settings | Complete | All workbook settings and lists configurable, persisted, validated, and tested |
 | 05 | Playbooks and concepts | Complete | Unbounded Concepts and Playbooks; stable IDs, editable roles/fields, archive lifecycle, and active-versus-historical dynamic references verified. Performance outputs are calculated and verified in Phase 07 |
 | 06 | Trade journal and validation | Complete | Trade CRUD/UI plus workbook-derived record diagnostics: all-statistics exclusions, warning-only conditions, and analysis-specific omissions; deterministic API and field-level UI feedback verified. No trading metrics or statistical aggregates are calculated in this phase |
-| 07 | Calculation engine | In progress — per-entity breakdowns owner-verified; core Dashboard profitability/statistics authored, owner verification pending; reference-vector audit remains open | Consume Phase 06 diagnostic classifications; R-only and Currency P/L modes plus all derived metrics, statistical inclusion, and adherence pass reference test vectors |
+| 07 | Calculation engine | In progress — core Dashboard profitability/statistics pytest gate owner-verified at `56fd1cdc05bf052617cb3eb886dbc0a5912672a5` (181 passed, 1 expected skip); backend Ruff not reported; reference-vector audit remains open | Consume Phase 06 diagnostic classifications; R-only and Currency P/L modes plus all derived metrics, statistical inclusion, and adherence pass reference test vectors |
 | 08 | Dashboard and analytics | Not started | All workbook dashboard sections, filters, and intentional filter exceptions match source |
 | 09 | UI integration and refinement | Design direction approved; implementation not started | Approved visual foundation and refinements implemented, responsive, accessible, workbook-correct, and interaction-tested |
 | 10 | Full verification | Not started | Unit, integration, end-to-end, regression, edge-case, and manual test suites pass |
@@ -803,3 +803,23 @@ Source formula mapping is recorded in `WORKBOOK_DASHBOARD_AUDIT.md`; calculation
 The owner supplied Windows 10 / Python 3.15.2 output: focused calculation tests **96 passed**; focused Trade API tests **37 passed, 1 failed**. The single failure was the largest-win/largest-loss API regression expecting `"120"` / `"-80"` while the endpoint's fixed-point Decimal serializer returned `"120.0"` / `"-80.0"`. This was a string-format expectation mismatch; no numeric or filtering defect was shown. The test now expects the serializer's existing fixed-point representation. The correction is test-only, committed on `phase-07` at `19f8e74c5a26b2185b91c962ccb488eec8fcb6a7`; production behavior was not changed.
 
 The supplied output omitted the exact tested local HEAD. The corrected API test remains to be rerun. Ruff and the full backend suite are also pending for this checkpoint. Do not mark the core profitability/statistics slice fully verified until the corrected focused API test and full required local verification pass at a supplied exact HEAD. GitHub Actions remains paused and was not triggered.
+
+
+## Phase 07 core Dashboard profitability/statistics — owner verification — 2026-11-27
+
+**Branch:** `phase-07`  
+**Exact tested HEAD:** `56fd1cdc05bf052617cb3eb886dbc0a5912672a5`  
+**Environment:** Windows 10, PowerShell; Python 3.15.2; pytest 8.3.5.  
+**Remote confirmation:** GitHub comparison reports this exact commit is identical to the current `phase-07` branch head (0 ahead / 0 behind).
+
+Owner-supplied results:
+
+- `python -m pytest backend/tests/test_calculations.py -v`: **96 passed, 0 failed**.
+- `python -m pytest backend/tests/test_trades_api.py -v`: the earlier focused run had **37 passed, 1 failed** because the expected Decimal strings omitted the serializer's trailing `.0`. The test-only expectations were corrected in the branch. The subsequent full backend suite passed, so the corrected regression is included in the passing full-suite result; a separate successful focused-module transcript was not supplied.
+- `python -m pytest backend/tests -v`: **181 passed, 1 skipped, 0 failed** in 11.83 seconds.
+- Expected skip: `backend/tests/test_database_paths.py:72` — POSIX permission semantics only; expected on Windows.
+- Backend Ruff: **not supplied / not verified** for this checkpoint.
+- Git working-tree status: **not supplied**; do not infer cleanliness.
+- GitHub Actions: paused by owner direction and not triggered.
+
+The full backend suite closes the owner-run pytest verification gate for the core Dashboard profitability/statistics slice, including the corrected largest-win/largest-loss API regression. This is owner-run local Windows 10 evidence, not CI. The editable-install warning references a missing legacy source path under `E:\\Downloads\\...`; it did not prevent pytest from running. Do not claim Ruff passed or that the working tree is clean. Phase 07 remains in progress: complete the remaining exit-criteria and reference-vector audit before considering phase closure. Continue only on `phase-07`; do not modify other branches, merge, rebase, force-push, or rewrite branch history.
