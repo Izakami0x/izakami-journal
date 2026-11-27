@@ -896,3 +896,33 @@ The `metrics.equity_curve` API is a Phase 07 data contract and is owner-verified
 **Branch restrictions:** Do not modify `main`, `phase-07`, or any other branch during Phase 08. Do not merge, rebase, force-push, or rewrite branch history. At Phase 08 completion, stop and request explicit owner instruction before any merge or branch change.
 
 Phase 08 owns Dashboard presentation, charts, responsive rendering, and interactive filters over the Phase 07 aggregate API. GitHub Actions remains paused; the merge and branch creation did not trigger CI. Review the Phase 08 acceptance criteria and current implementation before choosing the first development slice.
+
+
+## Phase 08 — Dashboard and analytics
+
+**Active branch:** `phase-08` only. Phase 07 is closed and integrated. GitHub Actions remains paused; do not trigger CI or modify workflow files. Do not modify other branches, merge, rebase, force-push, or rewrite history.
+
+### First implementation slice — Dashboard foundation and Performance
+
+- [x] Add an API-backed Dashboard page to the existing five-area application shell.
+- [x] Load Playbook filter options and current P/L mode from the existing APIs.
+- [x] Implement the workbook's five combined filters: Playbook, inclusive From date, inclusive To date, Phase, and Status.
+- [x] Send filter values to the existing `GET /api/dashboard/aggregates` endpoint using its documented query parameter names.
+- [x] Reject reversed date ranges in the UI before issuing an aggregate request.
+- [x] Render the workbook's core Performance metrics from backend Decimal-string values; do not reproduce financial calculations in the frontend.
+- [x] Add loading, request-error, empty-population, active-filter, and reset states.
+- [x] Add focused Dashboard and application-shell tests.
+- [ ] Owner-run frontend unit tests, lint, typecheck, and production build on Windows 10.
+- [ ] Owner review of the rendered Dashboard in the existing light and dark themes.
+
+**Implementation status:** authored on `phase-08`; not yet owner-run or verified. No backend, schema, workbook, dependency, or CI workflow changes were made. No CI was triggered.
+
+### Remaining Phase 08 work
+
+- [ ] Risk and reward metrics, target-test presentation, equity and drawdown charts.
+- [ ] Execution & Discipline metrics, comparisons, adherence bands, and mistake-tag performance.
+- [ ] Market Behaviour tables for date-range-only Playbook/Phase/Status populations and combined-filter per-entity breakdowns.
+- [ ] Workbook-defined chart set, chart formatting, and data-label/axis precision.
+- [ ] Verify intentional filter-population exceptions; do not apply one generic filter scope to every table.
+- [ ] Complete Dashboard interaction, responsive presentation, accessibility, and visual review.
+- [ ] Complete Phase 08 exit audit and owner-run verification before phase closure.
