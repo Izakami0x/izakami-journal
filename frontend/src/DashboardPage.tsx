@@ -259,7 +259,7 @@ export default function DashboardPage() {
           <p>Try a wider date range or reset one or more filters. Incomplete or statistically excluded trades are not included.</p>
         </div>
       )}
-      {!loading && !error && metrics && data && data.eligible_trade_count > 0 && (
+      {!loading && !error && !reversedDates && metrics && data && data.eligible_trade_count > 0 && (
         <>
           <section className="dashboard-performance" aria-labelledby="performance-title">
             <div className="dashboard-section-heading">
