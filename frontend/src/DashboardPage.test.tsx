@@ -152,7 +152,7 @@ describe("Dashboard", () => {
     expect(screen.getByText("Mistake-tag share")).toBeTruthy();
     expect(screen.getByText("Full-evidence share")).toBeTruthy();
     expect(screen.getAllByText("50.0%").length).toBeGreaterThanOrEqual(2);
-    expect(screen.getByText("Sample")).toBeTruthy();
+    expect(screen.getAllByText("Sample").length).toBeGreaterThanOrEqual(3);
     expect(screen.getAllByText("low sample").length).toBeGreaterThan(0);
     expect(screen.getByRole("region", { name: "Plan-followed performance" })).toBeTruthy();
     expect(screen.getByRole("region", { name: "Rule-adherence bands" })).toBeTruthy();
