@@ -1559,8 +1559,7 @@ def test_generate_target_ladder_keeps_defaults_and_adds_each_missing_whole_r():
     )
 
 
-def test_generate_target_ladder_uses_maximum_recorded_mfe_and_ignores_missing_or_negative(
-):
+def test_generate_target_ladder_uses_maximum_recorded_mfe_and_ignores_missing_or_negative():
     targets = generate_target_ladder([None, "-1", "6.4", "7.76", "5.2"])
     assert tuple(map(str, targets)) == (
         "1", "1.5", "2", "3", "4", "5", "6", "7"
