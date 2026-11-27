@@ -102,7 +102,7 @@ h1:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 5px; bo
     min-height: 0;
     height: 68px;
     padding: 6px 8px;
-    border-top: 1px solid #3a3f45;
+    border-top: 1px solid rgb(255 255 255 / 22%);
   }
   .brand, .nav-caption, .sidebar-footer { display: none; }
   .primary-nav { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 2px; height: 100%; }
