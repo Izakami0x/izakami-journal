@@ -1595,3 +1595,14 @@ Correction commit: `a075507b45b79e8a71d15c2aeac77b1fe7c6940e`.
 The no-argument fetch failures reported earlier were caused by the test hook returning the mock function; the corrected block-bodied `beforeEach` hook is present in the branch. The supplied stack trace was from the diagnostic test version, while the current branch test file no longer contains that instrumentation. Therefore, rerun the focused Dashboard tests against the latest branch tip before drawing conclusions about the corrected fixture.
 
 **Verification remains pending:** focused Dashboard tests, full frontend tests, ESLint, TypeScript typecheck, Vite production build, and owner visual review. The owner's latest ESLint output is evidence of the pre-correction lint failure, not a pass after this change. No CI was triggered; CI remains paused. Continue only on `phase-08`; do not modify another branch, merge, rebase, force-push, or rewrite history.
+
+
+## 117. Phase 08 Dashboard request-state lint correction — 2026-11-27
+
+The owner reran ESLint after section 116 and supplied a second `react-hooks/set-state-in-effect` failure at the synchronous `setLoading(true)` call in the aggregate effect. The prior correction removed only the invalid-date branch's `setLoading(false)`; that did not satisfy the rule because the effect still synchronously set loading and cleared the error.
+
+Reworked `frontend/src/DashboardPage.tsx` so request loading/error status is derived from a request key composed of the serialized Dashboard filters and retry counter, compared with the most recently completed request state. The effect no longer calls `setLoading` or `setError` synchronously. It starts the request, aborts obsolete requests, and records success/error only in asynchronous completion callbacks. The current request displays loading until its matching completion is recorded; a matching error is displayed only for that request key. Retry increments the key and therefore re-enters loading. Reversed date ranges continue to prevent aggregate requests and show the existing validation alert. No API or financial calculation behavior changed.
+
+Correction commit: `4f12df42ee51eec0116ba29a12bf831bb4865081` on the sole authorized `phase-08` branch.
+
+**Verification remains pending:** rerun focused Dashboard tests, full frontend tests, ESLint, TypeScript typecheck, Vite production build, and owner visual review. No pass is inferred. GitHub Actions remains paused and was not triggered. Continue only on `phase-08`; do not modify another branch, merge, rebase, force-push, or rewrite history.
