@@ -274,3 +274,12 @@ The narrow-viewport Playwright regression checks fixed navigation placement, vis
 ## 25. Phase 06 Trade Journal acceptance update — 2026-11-27
 
 The owner reports focused TradePage/App tests, the full frontend suite, ESLint, TypeScript type-check, and Vite production build passed locally. The owner also confirmed the PC desktop workflows (editor opening, Tab navigation, Cancel/focus restoration, incomplete draft save, and visible validation feedback without losing entered values) and both light/dark themes. The diagnostic UI regression verifies that exclusions, warnings, and analysis omissions render as distinct groups. These are local/owner-confirmed results, not CI. Mobile/narrow-screen compatibility is out of scope. No NVDA or other screen-reader test result is supplied; do not infer one. Phase 07 calculations and dashboard metrics are not part of this UI acceptance.
+
+
+## 26. Phase 08 Task 01 — Dashboard Performance slice
+
+The fresh Phase 08 implementation adds an API-backed Dashboard page with the workbook's five filters (Playbook, From date, To date, Phase, Status) and the initial Performance group. Playbook options are loaded from `GET /api/playbooks`, which includes archived Playbooks for historical filtering. Aggregate values are loaded from `GET /api/dashboard/aggregates`; the frontend formats backend-provided values and does not calculate financial metrics.
+
+The filter panel displays active selections, provides Reset, blocks reversed date ranges before making an aggregate request, and preserves the workbook's date-only population note for the Playbook, Phase, and Taken/Missed comparisons. The Performance view renders the workbook-defined core KPI set and supporting profitability/sample metrics. Loading, API error/retry, and no-eligible-trade states are explicit.
+
+**Verification status:** implementation and component/App regression tests are authored. Owner-run Windows 10 frontend tests, lint, typecheck, and production build are pending. This is the first vertical slice only; Risk, Execution & Discipline, Market Behaviour, comparison/breakdown tables, and all eight charts remain unimplemented in Phase 08. GitHub Actions remains paused and was not triggered.
