@@ -2565,3 +2565,8 @@ Authored on `phase-09`:
 - Updated Dashboard chart regressions to include positive/negative categories, null hourly values, and the returned hour order.
 
 No backend, API, database, workbook, dependency, or workflow files were changed. No local tests, lint, typecheck, build, or visual review were run by the assistant; owner-run Windows 10 verification and visual acceptance remain pending. GitHub Actions remains paused and was not triggered. Continue only on `phase-09`.
+
+
+## 2026-11-28 — Phase 09 TSX compile correction
+
+The owner's first focused Windows 10 Dashboard test attempt (`npm test -- src/DashboardPage.test.tsx`) stopped before test collection: esbuild reported a missing closing brace in the Dashboard category chart's inline JSX `style` expression. Corrected the expression on `phase-09` without changing chart behavior. The correction is authored; owner rerun is required. No test pass is claimed. GitHub Actions remains paused and was not triggered.
