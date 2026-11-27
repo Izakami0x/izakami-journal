@@ -1905,3 +1905,16 @@ Phase 08 is **CLOSED**. The owner reports the final Windows 10 frontend checks p
 Do not infer exact rerun counts, transcripts, runtime versions, tested HEAD, or working-tree synchronization; these were not supplied. These are owner-run local Windows 10 results, not CI. GitHub Actions remains paused and was not triggered. The eight-chart horizontal overflow remains an accepted Phase 09 deferral. Phase 09 design direction is approved, but implementation has not started.
 
 **Mandatory stop:** Phase 08 completion does not authorize integration or branch changes. Stop and obtain explicit owner instruction before any merge, rebase, force-push, history rewrite, or branch modification. Preserve all README branch-safety rules; never change any branch except the explicitly authorized development branch. Continue to treat README and this AI Context as mandatory instructions.
+
+
+## 2026-11-28 — Phase 09 kickoff and branch authorization
+
+Phase 08 is closed and was integrated into `main` through PR #11 using normal merge commit `aa1d2a262bfbc6d2322ce410e6e3ff5d502042bb`. The owner explicitly authorized creation of `phase-09` from that exact commit and designated `phase-09` as the sole Phase 09 development branch. This current authorization supersedes the historical Phase 08 stop/branch instructions above.
+
+**Current branch rules:** Work only on `phase-09`. Do not modify `main`, `phase-08`, or any other branch. Never merge, rebase, force-push, rewrite branch history, or perform any other integration/branch operation without a new explicit owner instruction. Do not assume the owner's local Windows checkout has synchronized until they confirm it.
+
+The owner-approved Phase 09 design direction is in `docs/PHASE_09_DESIGN_DIRECTION.md`; the repository audit and proposed staged work are in `docs/PHASE_09_IMPLEMENTATION_PLAN.md`. Phase 09 is UI integration/refinement only. Preserve workbook semantics, API-authoritative analytics, current filter populations, and all existing persistence behavior. Do not add dependencies or change workflows. GitHub Actions remains paused; do not trigger CI.
+
+The first proposed implementation slice is the shared CSS token foundation and Dashboard chart region, subject to explicit owner approval of the implementation plan and representative sample. Do not broadly refactor other screens before the representative sample is visually accepted. Windows 10 is primary; Phase 09 responsive requirements apply at narrower widths despite older status language in the UI specification. The accepted chart-type matrix is authoritative for presentation: Equity line; Drawdown area + line; Playbook/Instrument/Session/Weekday Net P/L horizontal diverging bars; Entry Hour Net P/L chronological vertical columns; Entry Hour Average R vertical columns with zero reference.
+
+No Phase 09 application code or tests have been authored/run at this kickoff. Record owner-run test and visual-review evidence only when supplied.
