@@ -955,3 +955,10 @@ Risk & Reward presentation is authored and awaiting owner-run automated checks a
 ## 2026-11-27 — Phase 08 Task 02 nullable target-estimate presentation correction
 
 The Risk & Reward slice now handles a null API target expectancy without appending an incorrect R suffix; a regression case covers a target with no eligible MFE observations. This is a frontend presentation correction only. Owner-run Windows 10 tests, lint, typecheck, build, and manual visual acceptance remain pending. Do not start Task 03 until Task 02 is verified and accepted. CI remains paused.
+
+
+## 2026-11-27 — Phase 08 Task 02 Risk & Reward — automated verification checkpoint
+
+The owner reports focused Dashboard tests, the full frontend test suite, ESLint, TypeScript typecheck, and Vite production build all passed on Windows 10 at exact tested `phase-08` HEAD `4c45c6fa53fd0df0a6efed7d31cb97410b892639`. The owner confirmed the working tree is clean and synchronized with `origin/phase-08`. Exact test counts, runtime versions, and build statistics were not supplied. These are owner-run local results, not CI; GitHub Actions remains paused and was not triggered.
+
+Task 02's automated verification gate is closed. Its manual visual/interaction acceptance gate remains open for both themes, null/unavailable values, disclosure behavior, target table/caveats, and narrow widths. Task 03 is blocked until explicit owner approval. Phase 08 remains in progress.
