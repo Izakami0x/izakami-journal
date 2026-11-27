@@ -47,7 +47,6 @@ interface DashboardMetrics {
 }
 
 interface DashboardResponse {
-  filters: DashboardFilters;
   eligible_trade_count: number;
   metrics: DashboardMetrics;
 }
