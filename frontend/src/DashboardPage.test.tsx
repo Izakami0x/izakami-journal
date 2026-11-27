@@ -30,6 +30,34 @@ const metrics = {
     { target_r: "1.5", eligible_count: 2, reached_count: 1, reach_probability: "0.5", estimated_expectancy_r: "0.25" },
     { target_r: "2", eligible_count: 0, reached_count: 0, reach_probability: null, estimated_expectancy_r: null },
   ],
+  execution_behavior: {
+    kpis: {
+      adherence_target: "0.7", below_adherence_target: true,
+      average_rule_adherence: "0.65", plan_followed_rate: "0.5", plan_followed_count: 1,
+      day_win_rate: "0.5", max_win_streak: 2, max_loss_streak: 1,
+      days_traded: 2, weeks_traded: 1, average_trades_per_day: "1",
+      most_trades_in_one_day: 1, most_trades_in_one_week: 2,
+      days_over_daily_limit: 1, weeks_over_weekly_limit: 0,
+      best_day_net_pl: "200", worst_day_net_pl: "-100",
+      winning_days: 1, losing_days: 1, trades_with_mistake_tag: 1,
+      full_screenshot_evidence_trades: 1, trades_with_veto: 1,
+      backtest_trades: 1, forward_test_trades: 1, current_streak: -3,
+    },
+    plan_followed_comparison: {
+      followed: { trades: 1, win_rate: "1", net_pl: "200", average_pl: "200", average_r: "2", profit_factor: "no losses", average_adherence: "1" },
+      not_followed: { trades: 1, win_rate: "0", net_pl: "-100", average_pl: "-100", average_r: "-1", profit_factor: "–", average_adherence: "0.3" },
+    },
+    adherence_bands: {
+      "100_PERCENT": { trades: 1, win_rate: "1", net_pl: "200", average_pl: "200", average_r: "2", profit_factor: "no losses", average_adherence: "1" },
+      "75_TO_99": { trades: 0, win_rate: null, net_pl: null, average_pl: null, average_r: null, profit_factor: null, average_adherence: null },
+      "50_TO_74": { trades: 0, win_rate: null, net_pl: null, average_pl: null, average_r: null, profit_factor: null, average_adherence: null },
+      "BELOW_50": { trades: 1, win_rate: "0", net_pl: "-100", average_pl: "-100", average_r: "-1", profit_factor: "–", average_adherence: "0.3" },
+    },
+    mistake_tag_performance: {
+      "None": { trades: 1, win_rate: "1", net_pl: "200", average_pl: "200", average_r: "2", profit_factor: "no losses", average_adherence: "1" },
+      "FOMO/chased": { trades: 1, win_rate: "0", net_pl: "-100", average_pl: "-100", average_r: "-1", profit_factor: "–", average_adherence: "0.3" },
+    },
+  },
 };
 
 function response(body: unknown, status = 200): Response {
@@ -44,6 +72,9 @@ function mockApi() {
         { id: "PB01", name: "Reversal Setup", is_archived: false },
         { id: "PB02", name: "Archived setup", is_archived: true },
       ]);
+    }
+    if (url === "/api/settings") {
+      return response({ profile: { losing_streak_alert: 3 }, sessions: [], mistake_tags: ["None", "FOMO/chased"], instruments: [] });
     }
     if (url.startsWith("/api/dashboard/aggregates")) {
       return response({
@@ -85,6 +116,22 @@ describe("Dashboard", () => {
     expect(screen.getAllByText("—").length).toBeGreaterThanOrEqual(2);
     expect(screen.queryByText("—R")).toBeNull();
     expect(screen.getByText(/Optimistic upper-bound estimate only/)).toBeTruthy();
+  });
+
+  it("renders Execution & Discipline KPIs, configured alerts, and dynamic performance tables", async () => {
+    render(<DashboardPage />);
+    expect(await screen.findByRole("heading", { name: "Execution & discipline" })).toBeTruthy();
+    expect(screen.getByText("Average rule adherence")).toBeTruthy();
+    expect(screen.getByText("65.0%")).toBeTruthy();
+    expect(screen.getByText("3 losses")).toBeTruthy();
+    expect(screen.getByText("Execution alerts")).toBeTruthy();
+    expect(screen.getByText(/1 days exceeded the configured daily trade limit/)).toBeTruthy();
+    expect(screen.getByText(/Current losing streak reached the configured alert threshold/)).toBeTruthy();
+    expect(screen.getByRole("region", { name: "Plan-followed performance" })).toBeTruthy();
+    expect(screen.getByRole("region", { name: "Rule-adherence bands" })).toBeTruthy();
+    expect(screen.getByRole("region", { name: "Mistake-tag performance" })).toBeTruthy();
+    expect(screen.getByText("No mistake tag")).toBeTruthy();
+    expect(screen.getByText("FOMO/chased")).toBeTruthy();
   });
 
   it("includes selected filters in the aggregate API request and exposes archived Playbooks", async () => {
