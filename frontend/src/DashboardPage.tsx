@@ -399,7 +399,7 @@ function DashboardLineChart({ title, points, valueLabel, formatAxis, area = fals
         {(area || (min <= 0 && max >= 0)) && <line x1={left} x2={width - right} y1={yAt(0)} y2={yAt(0)} className="dashboard-chart-zero" />}
         {area && <path d={areaPath} className="dashboard-chart-area" />}
         <path d={path} className="dashboard-chart-line" />
-        {points.length <= 60 && points.map((point, index) => <circle key={point.x} cx={xAt(index)} cy={yAt(point.y)} r="3" className="dashboard-chart-point" />)}
+        {points.length <= 60 && points.map((point, index) => <circle key={point.x} cx={xAt(index)} cy={yAt(point.y)} r="3" className="dashboard-chart-point"><title>{`Trade ${point.x}: ${formatAxis(point.y)}`}</title></circle>)}
         {xLabelIndexes.map((pointIndex, index) => <text key={points[pointIndex].x} x={xAt(pointIndex)} y={height - 15} textAnchor={index === 0 ? "start" : index === xLabelIndexes.length - 1 ? "end" : "middle"} className="dashboard-chart-axis-text">{points[pointIndex].x}</text>)}
         <text x={left + plotWidth / 2} y={height - 1} textAnchor="middle" className="dashboard-chart-axis-title">Trade # (filtered)</text>
         <text transform={`translate(16 ${top + plotHeight / 2}) rotate(-90)`} textAnchor="middle" className="dashboard-chart-axis-title">{valueLabel}</text>
@@ -432,8 +432,8 @@ function DashboardHorizontalBarChart({ title, rows, valueLabel }: {
         return <div className="dashboard-chart-category-row" key={row.label} aria-label={`${row.label}: ${valid ? formatNumber(row.value) : "unavailable"}`}>
           <span className="dashboard-chart-category-label">{row.label}</span>
           <div className="dashboard-chart-track" style={{ "--zero-position": `${zeroPosition}%` } as CSSProperties & { "--zero-position": string }>
-            {negativeWidth > 0 && <span className="dashboard-chart-fill dashboard-chart-fill-negative" style={{ left: `${zeroPosition - negativeWidth}%`, width: `${negativeWidth}%` }} />}
-            {positiveWidth > 0 && <span className="dashboard-chart-fill dashboard-chart-fill-positive" style={{ left: `${zeroPosition}%`, width: `${positiveWidth}%` }} />}
+            {negativeWidth > 0 && <span className="dashboard-chart-fill dashboard-chart-fill-negative" title={`${row.label}: ${formatNumber(row.value)}`} style={{ left: `${zeroPosition - negativeWidth}%`, width: `${negativeWidth}%` }} />}
+            {positiveWidth > 0 && <span className="dashboard-chart-fill dashboard-chart-fill-positive" title={`${row.label}: ${formatNumber(row.value)}`} style={{ left: `${zeroPosition}%`, width: `${positiveWidth}%` }} />}
           </div>
           <span className="dashboard-chart-category-value">{valid ? formatNumber(row.value, 0) : <em className="dashboard-chart-null">—</em>}</span>
         </div>;
@@ -479,7 +479,7 @@ function DashboardColumnChart({ title, rows, valueLabel, formatAxis }: {
           if (value === null || !Number.isFinite(value) || value === 0) return null;
           const x = left + band * index + (band - barWidth) / 2;
           const y = Math.min(yAt(value), zeroY);
-          return <rect key={row.label} x={x} y={y} width={barWidth} height={Math.max(0, Math.abs(zeroY - yAt(value)))} className={value < 0 ? "dashboard-chart-bar-negative" : "dashboard-chart-bar"} />;
+          return <rect key={row.label} x={x} y={y} width={barWidth} height={Math.max(0, Math.abs(zeroY - yAt(value)))} className={value < 0 ? "dashboard-chart-bar-negative" : "dashboard-chart-bar"}><title>{`${row.label}: ${formatNumber(row.value)}`}</title></rect>;
         })}
         {rows.map((row, index) => index % 3 === 0 || index === rows.length - 1 ? <text key={row.label} x={left + band * (index + 0.5)} y={height - 13} textAnchor="middle" className="dashboard-chart-hour-label">{row.label.slice(0, 2)}</text> : null)}
         <text transform={`translate(15 ${top + plotHeight / 2}) rotate(-90)`} textAnchor="middle" className="dashboard-chart-axis-title">{valueLabel}</text>
