@@ -409,7 +409,7 @@ The workbook's formulas and display quirks remain authoritative. Any proposed co
 
 ## 10. Test execution status
 
-These vectors remain the independent expected-value specification. The production Decimal calculation engine and backend test harness exist. Existing vector families have owner-reported test evidence at earlier checkpoints, and the full suite passed at code HEAD `56fd1cdc05bf052617cb3eb886dbc0a5912672a5`. The current audit additions for V-AG-02, V-FL-04, and V-ST-05 are authored but not yet owner-verified. The mapping below distinguishes implemented test coverage from verification evidence; a full Phase 07 gate requires the owner to run Ruff and the complete backend suite against the updated branch tip.
+These vectors remain the independent expected-value specification. The production Decimal calculation engine and backend test harness exist. Earlier vector families have owner-reported test evidence at their respective checkpoints. The latest direct audit additions for V-AG-02, V-FL-04, and V-ST-05 are owner-verified by the full backend suite at exact `phase-07` HEAD `ef04f1729134482c4137926f4c796411c039a5aa` (184 passed, 1 expected Windows POSIX-permission skip). The mapping below distinguishes implemented test coverage from verification evidence; Ruff was not supplied for that latest checkpoint.
 
 
 ## 11. Approved presentation for excursion diagnostics (D-019)
@@ -587,7 +587,7 @@ Authored production regressions in `backend/tests/test_calculations.py` and `bac
 - V-ST-03: Dashboard numeric-zero behavior for fewer than two Trades and zero variance, kept distinct from Playbook comparison behavior.
 - Workbook row 9–15 core fields: average win/loss magnitude, payoff ratio, currency expectancy, largest win/loss, loss rate, sample standard deviation, signed t-stat, and MinSample count/status.
 
-**Status:** implementation and tests authored on `phase-07`; NOT RUN / NOT VERIFIED at the current tip. V-ST-04/V-ST-05 continue to exercise the separate Playbook comparison verdict path; do not conflate it with the Dashboard t-statistic.
+**Status: OWNER-VERIFIED LOCALLY.** The full backend suite passed on Windows 10 at exact `phase-07` HEAD `ef04f1729134482c4137926f4c796411c039a5` (184 passed, 1 expected POSIX-permission skip). This verifies the Dashboard profitability/statistics regressions in the current tested tree. V-ST-04/V-ST-05 continue to exercise the separate Playbook comparison verdict path; do not conflate it with the Dashboard t-statistic. Ruff was not reported for this checkpoint.
 ## 17. Phase 07 source-to-test traceability audit — authored 2026-11-27
 
 The following table maps each literal reference-vector family to its production regression test(s). The test names identify executable coverage; they do not by themselves prove the current branch tip has been run. Historical owner-run evidence is recorded separately in TEST_RESULTS.md.
