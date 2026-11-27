@@ -2262,3 +2262,8 @@ These results verify automated frontend checks at the exact current branch tip. 
 ### Remaining acceptance gate
 
 Manual visual review has not yet been reported. The owner must review the Performance slice on desktop in light and dark themes, including all five filters, archived Playbook selection, Reset, reversed-date validation, loading, API error/retry, empty state, and responsive layout. Do not proceed to remaining Dashboard sections, tables, breakdowns, or charts until the owner approves this first slice.
+
+
+## 2026-11-27 — Phase 08 Performance slice visually accepted
+
+The owner completed the Dashboard Performance slice visual review and marked every requested scenario as passing: light theme, dark theme, all five filters, archived Playbook selection, Reset, reversed-date validation, loading, API error/retry, empty state, and responsive layout. This closes the visual-review gate for Task 01. Combined with the owner-run automated frontend verification recorded in `docs/TEST_RESULTS.md`, the first Performance slice is accepted. This is scoped acceptance, not Phase 08 completion; remaining Dashboard sections, comparisons, breakdowns, and charts remain to be implemented and reviewed. GitHub Actions remains paused and was not triggered. Continue only on `phase-08` and follow the current README/AI Context branch restrictions.
