@@ -796,3 +796,10 @@ Added pure calculation tests for mixed outcomes, sample standard deviation, exac
 Source formula mapping is recorded in `WORKBOOK_DASHBOARD_AUDIT.md`; calculation semantics in `CALCULATIONS_AND_FORMULAS.md`; API fields in `API_CONTRACTS.md`; vector mapping in `CALCULATION_REFERENCE_VECTORS.md`.
 
 **Status:** implementation and tests authored on `phase-07`; owner-run Windows 10 Ruff, focused calculation tests, focused Trade API tests, and full backend suite are pending. GitHub Actions remains paused and was not triggered. Dashboard rendering remains Phase 08.
+
+
+## Phase 07 core Dashboard profitability/statistics — partial owner verification and assertion correction — 2026-11-27
+
+The owner supplied Windows 10 / Python 3.15.2 output: focused calculation tests **96 passed**; focused Trade API tests **37 passed, 1 failed**. The single failure was the largest-win/largest-loss API regression expecting `"120"` / `"-80"` while the endpoint's fixed-point Decimal serializer returned `"120.0"` / `"-80.0"`. This was a string-format expectation mismatch; no numeric or filtering defect was shown. The test now expects the serializer's existing fixed-point representation. The correction is test-only, committed on `phase-07` at `19f8e74c5a26b2185b91c962ccb488eec8fcb6a7`; production behavior was not changed.
+
+The supplied output omitted the exact tested local HEAD. The corrected API test remains to be rerun. Ruff and the full backend suite are also pending for this checkpoint. Do not mark the core profitability/statistics slice fully verified until the corrected focused API test and full required local verification pass at a supplied exact HEAD. GitHub Actions remains paused and was not triggered.
