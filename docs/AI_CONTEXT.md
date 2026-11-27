@@ -1465,3 +1465,16 @@ The full backend suite closes the owner-run pytest verification gate for the cor
 ## 106. Phase 07 calculation reference-vector audit — authored 2026-11-27
 
 A source-to-test traceability index is recorded in `CALCULATION_REFERENCE_VECTORS.md`. The audit identified and added direct regression coverage for: (1) V-AG-02 row-by-row equity, peak, drawdown, and streak outputs; (2) all eight V-FL-04 local session boundary times; and (3) V-ST-05 negative-mean signed t-stat = -2, absolute magnitude = 2, and the Playbook `No edge / negative` verdict. The later filtered-equity sequence fixtures are uniquely named V-EQ-01/V-EQ-02 to avoid colliding with the original V-AG-01/V-AG-02 aggregate vectors. The three new tests have not been owner-run. The previous full backend pass (181 passed, 1 expected Windows skip) applies to code HEAD `56fd1cdc05bf052617cb3eb886dbc0a5912672a5`, before these audit tests were added. Require owner-run backend Ruff and full pytest on the updated exact `phase-07` HEAD. Keep the vector audit open until results and traceability are reviewed. GitHub Actions remains paused; work only on `phase-07`, with no merge, rebase, force-push, or history rewrite.
+
+
+## 107. Phase 07 reference-vector audit — owner verification — 2026-11-27
+
+**Branch:** `phase-07`  
+**Exact tested HEAD:** `ef04f1729134482c4137926f4c796411c039a5aa`  
+**Environment:** Windows 10, PowerShell.  
+**Owner-reported full backend suite:** **184 passed, 1 skipped, 0 failed** in 12.20 seconds.  
+**Expected skip:** `backend/tests/test_database_paths.py:72` — POSIX permission semantics only; expected on Windows.
+
+The owner confirmed `git rev-parse HEAD` equals the exact remote `phase-07` branch head. The complete backend pytest suite therefore verifies the three latest direct vector-audit regressions at this exact branch tip: V-AG-02 row-by-row equity/peak/drawdown/streak, V-FL-04's eight local session boundaries, and V-ST-05's negative signed t-stat and Playbook verdict. This supersedes the earlier statement that these three tests were awaiting owner verification.
+
+The supplied message did not include a Ruff result or `git status --short --branch`; neither is marked verified, and working-tree cleanliness is not inferred. This is owner-run local Windows 10 evidence, not CI. GitHub Actions remains paused and was not triggered. The Phase 07 vector-audit pytest gate is closed for the current tested HEAD, but Phase 07 itself remains in progress until all remaining exit criteria are reviewed. Continue only on `phase-07`; do not modify other branches, merge, rebase, force-push, or rewrite branch history.
