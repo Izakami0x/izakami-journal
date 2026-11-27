@@ -1266,11 +1266,11 @@ The owner reports that backend Ruff, focused calculation tests, focused Trade AP
 
 ## Phase 07 ordered equity, drawdown, and streak calculation — authored 2026-11-27
 
-The pure calculation domain now contains `calculate_equity_curve`, which consumes Trade rows in caller-supplied persisted sequence order and returns per-row equity, running peak, monetary drawdown, drawdown percentage, and signed streak. Only rows marked included add net P/L and advance/reset streaks. Excluded rows carry forward prior state; included break-even rows reset streak to zero. Calculations use Decimal without intermediate rounding. Literal vectors V-AG-01 and V-AG-02 cover filtered carry-forward and peak recovery. Implementation and tests are authored; owner-run Ruff/pytest verification is pending. This is not API aggregation or Dashboard integration.
+The pure calculation domain now contains `calculate_equity_curve`, which consumes Trade rows in caller-supplied persisted sequence order and returns per-row equity, running peak, monetary drawdown, drawdown percentage, and signed streak. Only rows marked included add net P/L and advance/reset streaks. Excluded rows carry forward prior state; included break-even rows reset streak to zero. Calculations use Decimal without intermediate rounding. Literal vectors V-EQ-01 and V-EQ-02 cover filtered carry-forward and peak recovery. Implementation and tests are authored; owner-run Ruff/pytest verification is pending. This is not API aggregation or Dashboard integration.
 
 ## Phase 07 ordered equity/drawdown/streak — owner verification — 2026-11-27
 
-The owner reports that the requested Windows 10 PowerShell verification passed at exact `phase-07` HEAD `0dfe26cc1c78be3d5585e3761edc2ffa67cbf1c6`: `python -m ruff check backend`, `python -m pytest backend/tests/test_calculations.py -v`, and `python -m pytest backend/tests -v`. The full backend suite reported one expected skip at `backend/tests/test_database_paths.py:72` because that test covers POSIX-only permission semantics; this is expected on Windows and is not a failure. This verifies the ordered equity, running peak, drawdown/drawdown percentage, filtered-row carry-forward, and signed win/loss/break-even streak behavior covered by V-AG-01/V-AG-02 and the added input-validation tests. Exact pass counts and Python/Ruff/pytest versions were not supplied. This is owner-reported local verification, not GitHub Actions CI; CI remains paused and was not triggered. Phase 07 remains in progress; broader aggregate metrics, Dashboard analytics/rendering, backup/import/export, and release packaging remain outstanding.
+The owner reports that the requested Windows 10 PowerShell verification passed at exact `phase-07` HEAD `0dfe26cc1c78be3d5585e3761edc2ffa67cbf1c6`: `python -m ruff check backend`, `python -m pytest backend/tests/test_calculations.py -v`, and `python -m pytest backend/tests -v`. The full backend suite reported one expected skip at `backend/tests/test_database_paths.py:72` because that test covers POSIX-only permission semantics; this is expected on Windows and is not a failure. This verifies the ordered equity, running peak, drawdown/drawdown percentage, filtered-row carry-forward, and signed win/loss/break-even streak behavior covered by V-EQ-01/V-EQ-02 and the added input-validation tests. Exact pass counts and Python/Ruff/pytest versions were not supplied. This is owner-reported local verification, not GitHub Actions CI; CI remains paused and was not triggered. Phase 07 remains in progress; broader aggregate metrics, Dashboard analytics/rendering, backup/import/export, and release packaging remain outstanding.
 
 
 ## 93. Phase 07 core aggregate calculation layer authored — 2026-11-27
@@ -1444,10 +1444,6 @@ The owner-supplied output did not include `git rev-parse HEAD`, so the exact tes
 
 ## 105. Phase 07 core Dashboard profitability/statistics — owner verification — 2026-11-27
 
-
-
-## Phase 07 core Dashboard profitability/statistics — owner verification — 2026-11-27
-
 **Branch:** `phase-07`  
 **Exact tested HEAD:** `56fd1cdc05bf052617cb3eb886dbc0a5912672a5`  
 **Environment:** Windows 10, PowerShell; Python 3.15.2; pytest 8.3.5.  
@@ -1464,3 +1460,8 @@ Owner-supplied results:
 - GitHub Actions: paused by owner direction and not triggered.
 
 The full backend suite closes the owner-run pytest verification gate for the core Dashboard profitability/statistics slice, including the corrected largest-win/largest-loss API regression. This is owner-run local Windows 10 evidence, not CI. The editable-install warning references a missing legacy source path under `E:\\Downloads\\...`; it did not prevent pytest from running. Do not claim Ruff passed or that the working tree is clean. Phase 07 remains in progress: complete the remaining exit-criteria and reference-vector audit before considering phase closure. Continue only on `phase-07`; do not modify other branches, merge, rebase, force-push, or rewrite branch history.
+
+
+## 106. Phase 07 calculation reference-vector audit — authored 2026-11-27
+
+A source-to-test traceability index is recorded in `CALCULATION_REFERENCE_VECTORS.md`. The audit identified and added direct regression coverage for: (1) V-AG-02 row-by-row equity, peak, drawdown, and streak outputs; (2) all eight V-FL-04 local session boundary times; and (3) V-ST-05 negative-mean signed t-stat = -2, absolute magnitude = 2, and the Playbook `No edge / negative` verdict. The later filtered-equity sequence fixtures are uniquely named V-EQ-01/V-EQ-02 to avoid colliding with the original V-AG-01/V-AG-02 aggregate vectors. The three new tests have not been owner-run. The previous full backend pass (181 passed, 1 expected Windows skip) applies to code HEAD `56fd1cdc05bf052617cb3eb886dbc0a5912672a5`, before these audit tests were added. Require owner-run backend Ruff and full pytest on the updated exact `phase-07` HEAD. Keep the vector audit open until results and traceability are reviewed. GitHub Actions remains paused; work only on `phase-07`, with no merge, rebase, force-push, or history rewrite.
