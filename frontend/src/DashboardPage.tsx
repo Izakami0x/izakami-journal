@@ -361,8 +361,8 @@ function DashboardLineChart({ title, points, valueLabel, formatAxis }: {
     return <DashboardChartCard title={title}><p className="dashboard-chart-empty">No eligible chart data for these filters.</p></DashboardChartCard>;
   }
   const values = points.map((point) => point.y);
-  let min = Math.min(...values);
-  let max = Math.max(...values);
+  let min = values.reduce((current, value) => Math.min(current, value), Number.POSITIVE_INFINITY);
+  let max = values.reduce((current, value) => Math.max(current, value), Number.NEGATIVE_INFINITY);
   if (min === max) {
     const padding = Math.abs(min) * 0.05 || 1;
     min -= padding;
@@ -414,8 +414,8 @@ function DashboardBarChart({ title, rows, valueLabel }: {
   const bottom = rows.length > 8 ? 82 : 54;
   const plotWidth = width - left - right;
   const plotHeight = height - top - bottom;
-  let min = Math.min(0, ...validValues);
-  let max = Math.max(0, ...validValues);
+  let min = validValues.reduce((current, value) => Math.min(current, value), 0);
+  let max = validValues.reduce((current, value) => Math.max(current, value), 0);
   if (min === max) { min -= 1; max += 1; }
   const yAt = (value: number) => top + ((max - value) / (max - min)) * plotHeight;
   const zeroY = yAt(0);
@@ -434,7 +434,7 @@ function DashboardBarChart({ title, rows, valueLabel }: {
         <line x1={left} x2={width - right} y1={zeroY} y2={zeroY} className="dashboard-chart-zero" />
         {rows.map((row, index) => {
           const value = row.value === null ? null : Number(row.value);
-          if (value === null || !Number.isFinite(value)) return null;
+          if (value === null || !Number.isFinite(value) || value === 0) return null;
           const x = left + band * index + (band - barWidth) / 2;
           const y = Math.min(yAt(value), zeroY);
           const barHeight = Math.max(1, Math.abs(zeroY - yAt(value)));
