@@ -285,10 +285,10 @@ function MarketComparison({ title, rows, labelKey, playbook = false }: {
   </section>;
 }
 function MarketBehaviour({ comparisons, breakdowns }: { comparisons: DashboardDateComparisons; breakdowns: DashboardEntityBreakdowns }) {
-  const standardRows = (rows: Record<string, unknown>[], key: string) => rows.map((row) => ({
+  const standardRows = (rows: object[], key: string) => rows.map((item) => { const row = item as Record<string, unknown>; return ({
     label: String(row[key] ?? "—"), summary: row as unknown as DashboardPerformanceSummary,
     flag: typeof row.flag === "string" ? row.flag : null, archived: row.is_archived === true,
-  }));
+  }); });
   return <details className="dashboard-market" open><summary className="dashboard-section-heading">
     <div><span className="dashboard-eyebrow">04 / MARKET BEHAVIOUR</span><h2>Market behaviour</h2></div><span className="dashboard-sample">WORKBOOK BREAKDOWNS</span>
   </summary><div className="dashboard-market-content">
