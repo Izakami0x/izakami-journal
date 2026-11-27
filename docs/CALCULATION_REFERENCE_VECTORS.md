@@ -1,6 +1,8 @@
 # Calculation Reference Vectors
 
-**Status:** Specification only; no application calculation tests have been executed.  
+**Current verification update (2026-11-27):** The latest owner-run Windows 10 full backend suite before the equity/drawdown API addition passed with **190 passed, 1 expected POSIX-permission skip, 0 failed**, and backend Ruff passed. It includes the direct V-AG-02, V-FL-04, and V-ST-05 tests, but predates the later equity/drawdown API and dedicated regression commits. See the current evidence record in `TEST_RESULTS.md` and the Phase 07 audit. The older dated status notes below are historical checkpoints and are superseded by this update.
+
+**Status (2026-11-27):** This remains an independent expected-value specification and an open Phase 07 exit gate. The owner-reported full backend suite passed at code HEAD `56fd1cdc05bf052617cb3eb886dbc0a5912672a5` (181 passed, 1 expected Windows skip). A source-to-test audit identified missing direct assertions for the original V-AG-02 row-by-row equity sequence, V-FL-04's complete eight boundary times, and V-ST-05's negative-mean signed t-stat/verdict. Those direct regressions have now been authored; they are **not yet owner-run**. The audit also reconciles the duplicated equity-vector IDs by naming the later filtered-equity fixtures V-EQ-01/V-EQ-02. The mapping below is the current one-to-one traceability index. Do not close Phase 07 until the updated tests pass locally at an exact HEAD and all source semantics are reviewed.  
 **Source of truth:** `Trading_Playbook_Case_Study_Main.xlsx`, transcribed formula behavior, and owner-approved decision D-018.  
 **Purpose:** Establish hand-calculable expected values before implementing the Python Decimal calculation engine.
 
@@ -409,7 +411,7 @@ The workbook's formulas and display quirks remain authoritative. Any proposed co
 
 ## 10. Test execution status
 
-These vectors are authored specifications, not production tests. The exact source t-stat formulas have now been verified and reconciled; V-ST-05 records the negative-mean branch. An independent arithmetic review of the literal numerical expectations was performed on 2026-11-25 and is recorded in `TEST_RESULTS.md`. No production calculation module or automated test harness exists yet. Mark vectors as implemented/passing only after tests run against the production domain engine and are recorded in `TEST_RESULTS.md`.
+These vectors remain the independent expected-value specification. The production Decimal calculation engine and backend test harness exist. Earlier vector families have owner-reported test evidence at their respective checkpoints. The latest direct audit additions for V-AG-02, V-FL-04, and V-ST-05 are owner-verified by the full backend suite at exact `phase-07` HEAD `ef04f1729134482c4137926f4c796411c039a5aa` (184 passed, 1 expected Windows POSIX-permission skip). The mapping below distinguishes implemented test coverage from verification evidence; Ruff was not supplied for that latest checkpoint.
 
 
 ## 11. Approved presentation for excursion diagnostics (D-019)
@@ -432,3 +434,206 @@ Use the exact input/storage/display rules in `DECIMAL_DATE_TIME_POLICY.md`. The 
 - Date-only ISO trade date strictly after 2000-01-01 and separate local wall-clock entry time, with no UTC conversion. API decimals are JSON strings.
 
 The D-020 boundary and round-trip cases are required regression tests, not evidence of tests already run.
+
+
+## 13. Phase 07 V-EX test authoring status — 2026-11-27
+
+The following literal vectors now have corresponding authored backend tests in `backend/tests/test_calculations.py`:
+
+- V-EX-01: Long MAE/MFE and capture.
+- V-EX-02: Short direction symmetry.
+- V-EX-03: Four-trade MFE-frequency target test at 2R.
+
+Additional authored boundary tests cover missing excursions, zero-floor excursions, target equality, numeric MFE denominator selection, empty eligible populations, and invalid target/input types. These tests have not yet been executed by the owner. This does not establish production calculation parity. Aggregate, adherence, filter, and statistical vector families remain pending.
+
+
+## V-EX execution verification — 2026-11-27
+
+The owner reports backend Ruff, `backend/tests/test_calculations.py`, and the full backend suite passed on Windows 10 at exact `phase-07` HEAD `e0d366fc9a2223649f73b6b9b0f3108956cbce10`. V-EX-01, V-EX-02, V-EX-03 and the authored excursion/target boundary tests are therefore owner-verified locally. The full suite had one expected skip at `backend/tests/test_database_paths.py:72` (POSIX permission semantics only). Exact pass counts and runtime versions were not supplied. This is local verification, not CI; GitHub Actions remains paused and was not triggered. API serialization, aggregates, and Dashboard integration remain pending.
+
+
+## V-PB-06 — Archived Required Concept and D-033 interval
+
+Use a Playbook with two selected REQUIRED Concepts, C01 and C02. C01 receives `archived_at = 2026-11-27T10:00:00+00:00`; C02 remains active. The Trade marks C02 present and C01 absent.
+
+Expected for a Trade created before the timestamp:
+- Required rules = 2; rules met = 1; adherence = 0.5; plan-followed is false at threshold 1.
+
+Expected for a Trade created at or after the timestamp:
+- C01 is omitted from the active rule set under D-033.
+- Required rules = 1; rules met = 1; adherence = 1; plan-followed is true when no veto or mistake tag exists.
+
+## V-PB-07 — Restore returns relationship to current configuration
+
+After restoring C01, its `archived_at` is cleared. Current-configuration recalculation includes C01 again for all Trades, including Trades created during the former archive interval. With C01 absent and C02 present, required rules = 2, rules met = 1, adherence = 0.5, and plan-followed is false at threshold 1.
+
+The pure and API regressions for V-PB-01 through V-PB-07 are owner-verified locally on Windows 10 at exact `phase-07` HEAD `82f2c1f70efa884fa379e528b96142686c39b9f2`; see the verification entry below.
+
+
+## V-PB and D-033 execution verification — 2026-11-27
+
+The owner reports backend Ruff, focused calculation tests, focused Trade API tests, and the full backend suite passed on Windows 10 at exact `phase-07` HEAD `82f2c1f70efa884fa379e528b96142686c39b9f2`. This locally verifies the authored REQUIRED/ANY_OF/TAG/VETO, extra-concept, mistake-tag, threshold, no-required-rule, archive-boundary, and restore regression cases for V-PB-01 through V-PB-07. The full suite had one expected skip at `backend/tests/test_database_paths.py:72` (POSIX permission semantics only). Exact pass counts and runtime versions were not supplied. This is local evidence, not CI; GitHub Actions remains paused.
+
+
+## 16. Filtered equity, drawdown, and streak vectors
+
+### V-EQ-01 — Filtered equity and streak sequence
+
+Starting balance = 1,000. Supply Trade Log rows in their persisted sequence:
+
+| Row | Net P/L | Included by full Dashboard filter? |
+|---:|---:|---|
+| 1 | +100 | Yes |
+| 2 | -40 | Yes |
+| 3 | +999 | No |
+| 4 | -80 | Yes |
+| 5 | 0 | Yes |
+| 6 | +50 | Yes |
+| 7 | -20 | Yes |
+
+Expected per-row values:
+
+| Row | Equity | Peak equity | Drawdown | Signed streak |
+|---:|---:|---:|---:|---:|
+| 1 | 1,100 | 1,100 | 0 | +1 |
+| 2 | 1,060 | 1,100 | -40 | -1 |
+| 3 | 1,060 | 1,100 | -40 | -1 |
+| 4 | 980 | 1,100 | -120 | -2 |
+| 5 | 980 | 1,100 | -120 | 0 |
+| 6 | 1,030 | 1,100 | -70 | +1 |
+| 7 | 1,010 | 1,100 | -90 | -1 |
+
+The excluded +999 row must not change equity or streak. Its output carries forward the previous equity, peak, drawdown, drawdown percentage, and streak. Drawdown percentage is drawdown / peak equity without intermediate rounding. A break-even included Trade resets the streak to zero. Positive streaks count consecutive wins; negative streaks count consecutive losses.
+
+### V-EQ-02 — New peak and recovery
+
+Starting balance = 1,000; included net P/L sequence = +100, -50, +100.
+
+Expected:
+- Equity = 1,100; 1,050; 1,150.
+- Peak equity = 1,100; 1,100; 1,150.
+- Drawdown = 0; -50; 0.
+- Signed streak = +1; -1; +1.
+
+
+
+## Phase 07 ordered equity/drawdown/streak — owner verification — 2026-11-27
+
+The owner reports that the requested Windows 10 PowerShell verification passed at exact `phase-07` HEAD `0dfe26cc1c78be3d5585e3761edc2ffa67cbf1c6`: `python -m ruff check backend`, `python -m pytest backend/tests/test_calculations.py -v`, and `python -m pytest backend/tests -v`. The full backend suite reported one expected skip at `backend/tests/test_database_paths.py:72` because that test covers POSIX-only permission semantics; this is expected on Windows and is not a failure. This verifies the ordered equity, running peak, drawdown/drawdown percentage, filtered-row carry-forward, and signed win/loss/break-even streak behavior covered by V-EQ-01/V-EQ-02 and the added input-validation tests. Exact pass counts and Python/Ruff/pytest versions were not supplied. This is owner-reported local verification, not GitHub Actions CI; CI remains paused and was not triggered. Phase 07 remains in progress; broader aggregate metrics, Dashboard analytics/rendering, backup/import/export, and release packaging remain outstanding.
+
+
+## 15. Phase 07 core aggregate implementation — 2026-11-27
+
+`calculate_trade_aggregates` now has authored backend regressions for the mixed-outcome aggregate fixture and the existing special-state fixtures:
+
+- Mixed outcomes: 5 trades; 2 wins, 2 losses, 1 breakeven; 40% win rate; gross profit 600; gross loss 400; profit factor 1.5; net P/L 200; average R 0.2; average net P/L 40.
+- Profit-factor states: numeric ratio when losses exist; `no losses` when gains exist without losses; en dash when both gross profit and gross loss are zero; numeric zero when only losses exist.
+- Recovery factor: the source fixture has net profit 200 and maximum drawdown magnitude 200, so recovery factor is 1.0.
+- Daily win rate: Monday +80, Tuesday 0, Wednesday -10 produces 1 winning day out of 3 (33.333…%). A zero-P/L day is not a winning day.
+
+The calculator accepts only an already-filtered and statistically eligible population in persisted order. Filtering and eligibility are caller responsibilities. Empty populations return null rates/averages; recovery factor is null when maximum drawdown is zero. The latter is the implementation's undefined-denominator representation and must be reconciled with the exact workbook cell behavior if a zero-drawdown fixture is available.
+
+**Status: OWNER-VERIFIED LOCALLY — 2026-11-27.** The owner reports all requested tests passed on Windows 10 PowerShell at exact `phase-07` HEAD `bd5bedbf7b19d96d00664a21b599ffcab6643731`, with one expected skip for POSIX-only permission semantics at `backend/tests/test_database_paths.py:72`. The supplied message did not include individual command transcripts, pass counts, or runtime versions. This is local owner-reported evidence, not CI.
+
+**Reference-label note:** The document currently reuses V-EQ-01/V-EQ-02 labels in the original aggregate family and the later ordered-equity section. The authored mixed-outcome and ordered-sequence tests target their respective literal tables; the duplicated labels should be reconciled in a separate documentation cleanup rather than silently renumbered in this implementation slice.
+
+
+## Phase 07 core aggregate reference tests — owner verification — 2026-11-27
+
+Owner-reported local Windows 10 PowerShell verification at exact `phase-07` HEAD `bd5bedbf7b19d96d00664a21b599ffcab6643731`: the owner reports all requested tests passed. The full backend suite reported one expected skip: `backend/tests/test_database_paths.py:72` — POSIX permission semantics only. This platform-specific skip is expected on Windows and is not a failure. The supplied message did not include individual command transcripts, pass counts, or runtime versions, so those details are not inferred. This is local owner-reported evidence, not GitHub Actions CI; CI remains paused and was not triggered.
+
+The mixed-outcome aggregate fixture, profit-factor special states, recovery-factor fixture, daily win-rate fixture, empty-population behavior, and invalid-input regressions are owner-verified as part of the reported test run. The duplicated V-AG labels between aggregate and ordered-equity sections remain a documentation issue; they have not been silently renumbered here.
+
+
+
+## Phase 07 Dashboard risk/reward and target-test literal vector — authored 2026-11-27
+
+Input population (already eligible and fully filtered, in persisted sequence order):
+
+| Trade | Net P/L | Realized R | MAE R | MFE R | Capture |
+|---|---:|---:|---:|---:|---:|
+| Winner | 400 | 2 | 0.4 | 2.4 | 2 / 2.4 |
+| Loser | -200 | -1 | 1.2 | 0.8 | n/a |
+| Breakeven | 0 | 0 | missing | missing | n/a |
+
+Expected risk/reward outputs:
+- Average winner R = 2; average loser R = -1; realized reward/risk = 2.
+- Average winner MAE = 0.4R; average loser MAE = 1.2R.
+- Average winner MFE = 2.4R; average loser MFE = 0.8R.
+- Winner capture = 0.8333333333333333333333333333.
+- Losing Trades with MFE >=1R = 0 / 1 = 0.
+- Winning Trades with MAE >=0.5R = 0 / 1 = 0.
+- Trades with both excursions = 2 of 3.
+
+Expected target tests (two Trades have recorded MFE):
+| Target | Eligible | Reached | Probability | Optimistic expectancy |
+|---:|---:|---:|---:|---:|
+| 1R | 2 | 1 | 0.5 | 0 |
+| 1.5R | 2 | 1 | 0.5 | 0.25 |
+| 2R | 2 | 1 | 0.5 | 0.5 |
+| 3R | 2 | 0 | 0 | -1 |
+| 4R | 2 | 0 | 0 | -1 |
+
+The target formula is P(reach) × target − (1 − P(reach)) × 1R. It is optimistic and makes no claim that MFE reached target before stop/exit.
+
+**Status: AUTHORED; NOT RUN / NOT VERIFIED.** The pure/API regression tests are awaiting owner-run Windows 10 verification. This vector is separate from the already owner-verified core aggregate vector.
+
+
+## 14. Core Dashboard profitability/statistics implementation mapping — 2026-11-27
+
+Authored production regressions in `backend/tests/test_calculations.py` and `backend/tests/test_trades_api.py` cover:
+
+- V-FL-03: largest win/loss are computed over the already filtered included population; excluded high/low outcomes do not leak into the result.
+- V-ST-01: inclusive t-stat threshold at exactly +2, using sample standard deviation.
+- V-ST-02: below-threshold t-stat fixture.
+- V-ST-03: Dashboard numeric-zero behavior for fewer than two Trades and zero variance, kept distinct from Playbook comparison behavior.
+- Workbook row 9–15 core fields: average win/loss magnitude, payoff ratio, currency expectancy, largest win/loss, loss rate, sample standard deviation, signed t-stat, and MinSample count/status.
+
+**Status: OWNER-VERIFIED LOCALLY.** The full backend suite passed on Windows 10 at exact `phase-07` HEAD `ef04f1729134482c4137926f4c796411c039a5` (184 passed, 1 expected POSIX-permission skip). This verifies the Dashboard profitability/statistics regressions in the current tested tree. V-ST-04/V-ST-05 continue to exercise the separate Playbook comparison verdict path; do not conflate it with the Dashboard t-statistic. Ruff was not reported for this checkpoint.
+## 17. Phase 07 source-to-test traceability audit — authored 2026-11-27
+
+The following table maps each literal reference-vector family to its production regression test(s). The test names identify executable coverage; they do not by themselves prove the current branch tip has been run. Historical owner-run evidence is recorded separately in TEST_RESULTS.md.
+
+| Vector | Production regression coverage |
+|---|---|
+| V-PL-01–09 | test_single_trade_calculations_match_literal_reference_vectors (nine parameter cases, in vector order); test_r_only_ignores_size_fees_and_multiplier_entirely; test_currency_gross_pl_avoids_intermediate_repeating_division |
+| V-EX-01 | test_excursion_metrics_match_literal_long_reference_vector |
+| V-EX-02 | test_excursion_metrics_match_literal_short_reference_vector |
+| V-EX-03 | test_target_test_matches_literal_reference_vector |
+| V-AG-01 | test_trade_aggregates_match_mixed_outcome_reference_vector |
+| V-AG-02 | test_aggregate_equity_vector_preserves_row_by_row_values |
+| V-AG-03 | test_aggregate_equity_vector_preserves_row_by_row_values; test_equity_curve_matches_filtered_ordered_reference_vector |
+| V-AG-04 | test_trade_aggregates_preserve_profit_factor_special_states |
+| V-AG-05 | test_trade_aggregates_calculate_recovery_factor_from_filtered_equity |
+| V-AG-06 | test_trade_aggregates_calculate_daily_win_rate_from_daily_net_pl |
+| V-PB-01 | test_playbook_adherence_matches_required_any_of_tag_and_veto_vector |
+| V-PB-02 | test_playbook_adherence_any_of_group_counts_once_when_none_present |
+| V-PB-03 | test_playbook_adherence_ignores_tag_and_counts_extra_concepts_separately |
+| V-PB-04 | test_playbook_with_no_required_rules_has_blank_adherence_and_is_not_followed |
+| V-PB-05 | test_mistake_tag_blocks_plan_followed; test_reserved_none_mistake_tag_does_not_block_plan_followed |
+| V-PB-06 | test_archived_required_concept_is_excluded_only_for_trades_in_archive_interval; API counterpart test_trade_api_adherence_applies_d033_archive_interval_and_restore |
+| V-PB-07 | test_restored_concept_relationship_participates_again_in_current_configuration; API counterpart test_trade_api_adherence_applies_d033_archive_interval_and_restore |
+| V-FL-01 | test_dashboard_aggregates_apply_inclusive_date_playbook_phase_and_status_filters; test_dashboard_date_range_comparisons_ignore_playbook_phase_and_status_filters |
+| V-FL-02 | test_equity_curve_matches_filtered_ordered_reference_vector |
+| V-FL-03 | test_dashboard_largest_win_and_loss_use_entire_supplied_population; API filter regression test_dashboard_largest_win_and_loss_ignore_trades_outside_full_filters |
+| V-FL-04 | test_dashboard_session_boundaries_match_literal_local_hour_vector |
+| V-ST-01 / V-ST-02 | test_dashboard_statistics_match_exact_and_below_threshold_vectors |
+| V-ST-03 | test_dashboard_t_stat_returns_zero_for_small_sample_or_zero_variance; Playbook comparison zero-variance branch in test_dashboard_date_comparison_playbook_t_stat_verdict_boundaries |
+| V-ST-04 | test_dashboard_date_comparisons_match_workbook_population_and_verdict_rules; test_dashboard_date_comparison_playbook_t_stat_verdict_boundaries |
+| V-ST-05 | test_negative_mean_t_stat_preserves_sign_and_playbook_verdict |
+
+### Audit boundaries
+
+- Phase 06 field diagnostics and API filtering tests provide the record-eligibility inputs consumed by Phase 07; they are not substitutes for the pure calculation vectors.
+- V-FL-01 and V-FL-03 have API integration coverage in addition to pure calculation coverage.
+- V-FL-04 asserts the eight documented local-time boundary cases and does not convert times through UTC.
+- V-ST-05 asserts signed t-stat = -2, absolute magnitude = 2, and the Playbook verdict remains No edge / negative; the Dashboard absolute-threshold indicator is a presentation interpretation, not a positive-edge verdict.
+- D-020 precision, validation, and date/time boundary requirements are covered by their policy-specific API/domain tests and are not reclassified as standalone numbered vectors here.
+- Dashboard rendering, charts, interactive filters, and visual presentation remain Phase 08, not Phase 07 calculation-vector acceptance.
+
+**Verification status — owner-verified locally:** The owner reports the full backend suite passed on Windows 10 at exact `phase-07` HEAD `ef04f1729134482c4137926f4c796411c039a5aa`: **184 passed, 1 skipped, 0 failed** in 12.20 seconds. The one expected skip is `backend/tests/test_database_paths.py:72` (POSIX permission semantics only; expected on Windows). This verifies the direct V-AG-02, V-FL-04, and V-ST-05 regressions mapped above, along with the complete backend pytest suite. The tested HEAD matches the remote `phase-07` branch head. This is owner-run local evidence, not CI; GitHub Actions remains paused and was not triggered. Ruff output was not supplied and is not claimed. The Phase 07 reference-vector audit pytest gate is closed for this tested HEAD; overall Phase 07 closure still depends on the remaining phase exit criteria.
+
+
+## Phase 07 equity/drawdown API traceability — 2026-11-27
+
+The source workbook's chart feeds are supported by the existing `GET /api/dashboard/aggregates` response at `metrics.equity_curve`: sequential `trade_index`, exact Decimal-string `equity`, and exact Decimal-string `drawdown_pct`. The series is generated from the filtered, Phase 06 all-statistics-eligible Trades in persisted order. The new API regressions assert the row-by-row ordered values, exclusion of an invalid Trade, the selected filter population, contiguous index behavior, and empty-population output. These tests were added in commit `9f5203db25bff296ac2321822431d0ae73e7c38a` after the last owner-run 190-pass/Ruff verification and remain unverified. The API data contract is Phase 07; chart rendering is Phase 08.

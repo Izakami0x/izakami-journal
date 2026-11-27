@@ -96,6 +96,12 @@ def test_concept_archive_and_restore_preserve_identity_and_playbook_relationship
     archived = client.post("/api/concepts/C01/archive")
     assert archived.status_code == 200
     assert archived.json()["is_archived"] is True
+    first_archived_at = archived.json()["archived_at"]
+    assert first_archived_at
+    assert client.get("/api/concepts").json()[0]["archived_at"] == first_archived_at
+    repeated_archive = client.post("/api/concepts/C01/archive")
+    assert repeated_archive.status_code == 200
+    assert repeated_archive.json()["archived_at"] == first_archived_at
     after = client.get("/api/playbooks").json()[0]
     assert "C01" in after["selected_concept_ids"]
 
@@ -103,6 +109,8 @@ def test_concept_archive_and_restore_preserve_identity_and_playbook_relationship
     assert restored.status_code == 200
     assert restored.json()["id"] == concepts[0]["id"]
     assert restored.json()["is_archived"] is False
+    assert restored.json()["archived_at"] is None
+    assert client.get("/api/concepts").json()[0]["archived_at"] is None
 
 
 def test_create_playbook_assigns_uuid_and_persists_selected_concepts(client):

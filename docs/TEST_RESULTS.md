@@ -1289,3 +1289,644 @@ Latest owner-reported backend verification after the defensive unresolved/resolv
 Skip: `backend/tests/test_database_paths.py:72` — `POSIX permission semantics only`. Expected on Windows; not a failure. Exact pass counts, Python/Ruff/pytest versions, working-tree state, and tested local HEAD SHA were not supplied. These are owner-reported local results, not CI. GitHub Actions remains paused and was not triggered.
 
 The audit also relies on previously owner-reported frontend results: focused TradePage/App tests 9/9, full frontend suite 28/28, ESLint, TypeScript type-check, and Vite build passed; owner-confirmed desktop workflow and both themes passed. Phase 07 calculations, Phase 08 analytics, recovery/portability, and release packaging remain outside Phase 06.
+
+
+## 2026-11-27 — Phase 06 integration and Phase 07 branch setup
+
+**Activity:** GitHub branch integration and branch creation only. No application source or test code was changed in this setup step.
+
+- PR #9 (`phase-06` → `main`) was merged successfully using a normal merge commit: `ce1cc43ed869757d1f3ceef4b582b021d7629a39`.
+- `phase-07` was created from the updated `main` at that merge commit.
+- No backend/frontend tests, Ruff, ESLint, type-check, or production build were run as part of this branch setup.
+- GitHub Actions remains paused and was not triggered.
+
+This is repository-operation evidence, not test evidence. Do not infer that Phase 06 tests were rerun against the merge commit or that Phase 07 has any implementation verification. The Phase 06 owner-reported Windows results remain recorded in their original entries. Phase 07's first code change must add its own tests and record exact local verification evidence.
+
+
+## 2026-11-27 — Phase 07 single-Trade Decimal calculation tests authored
+
+**Branch:** `phase-07`  
+**Evidence type:** Source and test files committed; no execution evidence supplied.
+
+Added `backend/app/calculations.py` and `backend/tests/test_calculations.py`. The test module encodes literal expected values for V-PL-01 through V-PL-09, covering R-only Long/Short winners, full-risk loss, breakeven, Currency Long/Short winners with fees, fees converting gross profit to net loss, unknown-symbol multiplier fallback, and assumed-risk scaling. Additional cases verify R-only ignores Size/Fees/multiplier and reject invalid calculation inputs and binary floats.
+
+| Check | Command | Status |
+|---|---|---|
+| Backend lint | `python -m ruff check backend` | **NOT RUN** |
+| Focused calculation tests | `python -m pytest backend/tests/test_calculations.py -v` | **NOT RUN** |
+| Full backend suite | `python -m pytest backend/tests -v` | **NOT RUN** |
+| GitHub Actions | Not triggered | **PAUSED by owner direction** |
+
+Do not treat authored tests as passing. Record the actual Windows 10 environment, exact outputs/counts, and tested commit SHA after the owner runs the commands. The pure calculation module is not yet integrated with Phase 06 statistical-inclusion diagnostics. No frontend, API, ORM, excursion, adherence, aggregate, or Dashboard work is included in this slice.
+
+
+
+## Phase 07 diagnostic eligibility and Currency arithmetic — 2026-11-27
+
+Implementation and regression tests are authored on `phase-07` for the pure Phase 06 diagnostics eligibility gate and the Currency gross P/L direct-product arithmetic. Coverage includes excluded Trades, warning-only Trades, analysis-specific omissions, malformed diagnostic payloads, and a Currency case whose price-movement/risk ratio repeats but whose gross P/L is exactly representable by direct multiplication.
+
+**Verification status: NOT RUN.** No local Ruff or pytest output has been supplied for this slice. The owner must run the focused calculation tests and full backend checks on Windows 10. This is not CI; GitHub Actions remains paused and was not triggered. Do not mark the vectors or Phase 07 calculation gate as passed.
+
+
+## Phase 07 first-slice Windows 10 verification — 2026-11-27
+
+**Tested branch:** `phase-07`  
+**Exact tested HEAD:** `a67c4e665d302a4cf7b1b5913900bfeb62362b9e`  
+**Environment:** Owner-reported Windows 10 PowerShell session  
+**Evidence:** Owner-reported command results in conversation; exact pass counts and Python/Ruff/pytest versions were not supplied.
+
+| Check | Command | Result |
+|---|---|---|
+| Backend lint | `python -m ruff check backend` | **PASS** |
+| Focused calculation tests | `python -m pytest backend/tests/test_calculations.py -v` | **PASS** |
+| Full backend suite | `python -m pytest backend/tests -v` | **PASS; 1 expected skip** |
+
+Expected Windows skip: `backend/tests/test_database_paths.py:72` — `POSIX permission semantics only`. This is not a test failure. The local run verifies the pure Decimal single-Trade calculation and diagnostics-driven eligibility slice. It does not verify API/ORM calculation orchestration, analysis-specific omissions, excursions/target metrics, Playbook adherence/D-033, or aggregate statistics. These results are local owner-reported evidence, not CI. GitHub Actions remains paused and was not triggered.
+
+
+
+## 2026-11-27 — Phase 07 persisted-Trade orchestration authored; verification pending
+
+**Branch:** `phase-07`  
+**Implementation:** Trade serialization now consumes Phase 06 diagnostics and derives eligible single-Trade calculations using current Settings and instrument multipliers. Excluded records remain readable with `calculation: null`; warning-only records remain counted; missing entry time omits only time-of-day analysis. Currency fallback multiplier 1 is retained. API regression cases are authored.
+
+| Check | Command | Result |
+|---|---|---|
+| Backend lint | `python -m ruff check backend` | **NOT YET RUN** |
+| Focused Trade API tests | `python -m pytest backend/tests/test_trades_api.py -v` | **NOT YET RUN** |
+| Full backend suite | `python -m pytest backend/tests -v` | **NOT YET RUN** |
+| GitHub Actions | Not triggered | **PAUSED by owner direction** |
+
+Do not claim this slice verified until the owner supplies local Windows 10 results and the exact tested HEAD SHA. The previously verified pure calculation slice remains separately recorded above. This work does not complete excursion/target metrics, adherence/D-033, aggregates, or Dashboard rendering.
+
+## 2026-11-27 — Ruff import-section correction
+
+Ruff's `python -m ruff check backend/app/trades.py --select I --diff` output identified one remaining `I001` issue: an unnecessary blank line separated the `.calculations` and `.models` imports, which belong to the same relative-import section. Removed only that blank line in `backend/app/trades.py` on `phase-07` (commit `8f9da9c981425c5c78ac418bbb4a4d4b346255a3`). This is formatting-only; no runtime behavior changed. The owner has not yet rerun Ruff or pytest against this commit. The editable-install `.pth` warning remains a separate environment warning. GitHub Actions remains paused and was not triggered.
+
+## 2026-11-27 — Phase 07 persisted-Trade orchestration owner verification
+
+**Evidence type:** Owner-reported local Windows 10 PowerShell verification; not GitHub Actions CI. **Tested branch:** `phase-07`. **Exact tested HEAD:** `33ebe7943c62fd707a50a840e21b90817d6672ba`.
+
+| Check | Command | Owner-reported result |
+|---|---|---|
+| Backend lint | `python -m ruff check backend` | **PASS** |
+| Focused Trade API regression module | `python -m pytest backend/tests/test_trades_api.py -v` | **PASS** |
+| Full backend suite | `python -m pytest backend/tests -v` | **PASS; 1 expected skip** |
+
+Expected Windows skip: `backend\\tests\\test_database_paths.py:72` — `POSIX permission semantics only`. The owner confirmed the local HEAD equals the exact tested SHA above. Exact pass counts and Python/Ruff/pytest versions were not supplied and are not inferred. These results verify the persisted-Trade serialization/calculation orchestration slice and its backend regression suite locally; they are not CI and do not establish cross-platform behavior. GitHub Actions remains paused and was not triggered. This verification supersedes the earlier pending-verification statements for this slice. Excursion/target metrics, Playbook adherence/D-033, ordered aggregates, and Dashboard work remain outstanding.
+
+
+## 2026-11-27 — Phase 07 excursion and target metric tests authored
+
+**Evidence type:** Implementation/test authoring only; owner execution not yet supplied.
+
+Added pure Decimal domain functions for direction-aware MAE/MFE in R, winner capture, and the MFE-frequency target estimate. Added literal tests for V-EX-01 through V-EX-03, including the long/short symmetry and the four-trade 2R target case. Additional tests cover zero-floor behavior, missing excursion values, non-negative-MFE denominator membership, inclusive target equality, no eligible MFE population, invalid target values, and rejection of binary-float MFE input.
+
+**Verification status: NOT RUN / NOT VERIFIED.** Do not infer Ruff, focused pytest, or full-suite success from authored tests. GitHub Actions remains paused and was not triggered. Owner-run Windows 10 commands should include:
+
+- `python -m ruff check backend`
+- `python -m pytest backend/tests/test_calculations.py -v`
+- `python -m pytest backend/tests -v`
+
+The expected POSIX-only permission skip on Windows remains documented separately; confirm actual output and tested HEAD before recording results.
+
+
+## Phase 07 excursion and target-test owner verification — 2026-11-27
+
+The owner reports that all requested checks passed locally on Windows 10 PowerShell at exact branch HEAD `e0d366fc9a2223649f73b6b9b0f3108956cbce10`:
+
+- `python -m ruff check backend` — PASS.
+- `python -m pytest backend/tests/test_calculations.py -v` — PASS.
+- `python -m pytest backend/tests -v` — PASS, with one expected skip.
+
+Expected skip: `backend/tests/test_database_paths.py:72` — POSIX permission semantics only. This is not a failure and is expected on Windows. Exact pass counts and Python/Ruff/pytest versions were not supplied. This is owner-reported local verification, not GitHub Actions CI. GitHub Actions remains paused and was not triggered.
+
+The pure Decimal excursion, capture, and MFE-frequency target-test domain functions and their regression tests are now owner-verified. They are not yet integrated into Trade API serialization, aggregate analytics, or Dashboard presentation. Playbook adherence/D-033 and ordered aggregate metrics remain outstanding. Continue only on `phase-07`; do not modify other branches, merge, rebase, force-push, or rewrite branch history.
+
+
+## Phase 07 Concept archive interval timestamp — 2026-11-27
+
+Added nullable `concept.archived_at` through Alembic migration `0005_concept_archive_timestamp`. It records the UTC ISO timestamp when a Concept enters its current archived interval; repeated archive requests preserve the original timestamp, and restoring an archived Concept clears it. Existing archived Concepts are assigned the migration timestamp as a conservative boundary: existing Trades remain historical, while Trades created after migration are within the known archived interval. Existing active Concepts retain `archived_at = NULL`. Concept API reads and archive/restore responses expose the field. This is timestamp infrastructure for D-033; the adherence calculation and historical/new-Trade interval classification remain pending implementation and owner verification. No CI was triggered; continue only on `phase-07`.
+
+Verification status: implementation and regression tests authored; owner execution pending. Required local commands: `python -m ruff check backend`, `python -m pytest backend/tests/test_catalog_management.py -v`, `python -m pytest backend/tests/test_trade_schema.py -v`, and `python -m pytest backend/tests -v`. Do not claim these pass until the owner supplies output and exact tested HEAD. The expected Windows POSIX-permission skip remains unrelated.
+
+
+## 2026-11-27 — Concept archive timestamp owner verification
+
+**Evidence type:** Owner-reported local Windows 10 PowerShell test results; not GitHub Actions CI. **Tested branch:** `phase-07`. **Exact tested HEAD:** `a98b8029f10a435cff16fd6d417273782f2313fd`.
+
+The owner reports that all requested tests passed, including the Concept archive lifecycle tests, Trade schema/migration tests, and full backend test suite. The full-suite output includes one expected skip: `backend/tests/test_database_paths.py:72` — `POSIX permission semantics only`. This POSIX-specific test is expected to skip on Windows and is not a failure. Exact pass counts and Python/pytest versions were not supplied. Backend Ruff was not explicitly reported in this verification message and is not marked passed. These results verify the authored `archived_at` lifecycle and migration-boundary regression coverage locally; they do not establish CI or cross-platform behavior. GitHub Actions remains paused and was not triggered. Playbook adherence/D-033 runtime behavior remains outstanding.
+
+
+## 2026-11-27 — Phase 07 Playbook adherence / D-033 tests authored
+
+**Branch:** `phase-07`  
+**Implementation:** Added pure adherence calculation and Trade API serialization for workbook REQUIRED, ANY_OF, TAG, VETO, extra-concept, mistake-tag, and plan-followed semantics. D-033 archive interval classification uses Trade `created_at` versus Concept `archived_at`; restoration clears the timestamp and current-configuration reads recalculate accordingly.
+
+**Status: AUTHORED; NOT RUN / NOT VERIFIED.** Added tests for V-PB-01 through V-PB-05 behavior, no-required-rules, threshold and role validation, reserved `None` mistake tag, exact archive-boundary comparison, historical-vs-during-archive classification, restore recalculation, API veto/mistake behavior, and extra concepts.
+
+| Check | Command | Status |
+|---|---|---|
+| Backend lint | `python -m ruff check backend` | **NOT RUN** |
+| Focused pure calculation tests | `python -m pytest backend/tests/test_calculations.py -v` | **NOT RUN** |
+| Focused Trade API tests | `python -m pytest backend/tests/test_trades_api.py -v` | **NOT RUN** |
+| Full backend suite | `python -m pytest backend/tests -v` | **NOT RUN** |
+| GitHub Actions | Not triggered | **PAUSED by owner direction** |
+
+Do not infer test or lint success from authored code. The owner should sync the exact latest `phase-07` HEAD, run the commands above on Windows 10, and report the tested SHA and outputs. The expected POSIX-only permission skip may appear on Windows but must be confirmed in actual output.
+
+
+## 2026-11-27 — Phase 07 adherence / D-033 owner verification
+
+**Evidence type:** Owner-reported local Windows 10 PowerShell verification; not GitHub Actions CI.  
+**Branch:** `phase-07`  
+**Exact tested HEAD:** `82f2c1f70efa884fa379e528b96142686c39b9f2`
+
+The owner reports all requested checks passed:
+
+| Check | Command | Result |
+|---|---|---|
+| Backend lint | `python -m ruff check backend` | PASS (owner-reported) |
+| Focused calculation tests | `python -m pytest backend/tests/test_calculations.py -v` | PASS (owner-reported) |
+| Focused Trade API tests | `python -m pytest backend/tests/test_trades_api.py -v` | PASS (owner-reported) |
+| Full backend suite | `python -m pytest backend/tests -v` | PASS (owner-reported), one expected skip |
+| GitHub Actions | Not triggered | PAUSED by owner direction |
+
+Expected skip: `backend/tests/test_database_paths.py:72` — POSIX permission semantics only. This platform-specific test is expected to skip on Windows and is not a failure. Exact pass counts and Python/Ruff/pytest versions were not supplied. These results verify the authored Playbook adherence evaluator, Trade API adherence serialization, and D-033 archive interval/restore regressions included in the reported suite. REF-08 and REF-09 / D-033 runtime acceptance are locally verified. This evidence does not establish hosted CI or cross-platform behavior.
+
+
+## Phase 07 ordered equity/drawdown/streak tests authored — 2026-11-27
+
+Added `calculate_equity_curve` and literal regression coverage for V-EQ-01 (filtered row carry-forward, cumulative equity, peak, drawdown, percentage, win/loss/BE streak) and V-AG-02 (new peak and recovery), plus input validation. These tests are authored but have not been run by the owner. No test pass is claimed. GitHub Actions remains paused and was not triggered.
+
+
+## Phase 07 ordered equity/drawdown/streak — owner verification — 2026-11-27
+
+The owner reports that the requested Windows 10 PowerShell verification passed at exact `phase-07` HEAD `0dfe26cc1c78be3d5585e3761edc2ffa67cbf1c6`: `python -m ruff check backend`, `python -m pytest backend/tests/test_calculations.py -v`, and `python -m pytest backend/tests -v`. The full backend suite reported one expected skip at `backend/tests/test_database_paths.py:72` because that test covers POSIX-only permission semantics; this is expected on Windows and is not a failure. This verifies the ordered equity, running peak, drawdown/drawdown percentage, filtered-row carry-forward, and signed win/loss/break-even streak behavior covered by V-EQ-01/V-EQ-02 and the added input-validation tests. Exact pass counts and Python/Ruff/pytest versions were not supplied. This is owner-reported local verification, not GitHub Actions CI; CI remains paused and was not triggered. Phase 07 remains in progress; broader aggregate metrics, Dashboard analytics/rendering, backup/import/export, and release packaging remain outstanding.
+
+
+## 2026-11-27 — Phase 07 core aggregate tests authored
+
+**Evidence type:** Implementation/test authoring only; owner execution not yet supplied.  
+**Branch:** `phase-07`
+
+Added `calculate_trade_aggregates` and regression coverage for:
+- Mixed-outcome trade counts, win rate, gross/net P/L, profit factor, average R, average net P/L, and return on starting balance.
+- Profit-factor numeric, `no losses`, and en-dash states.
+- Recovery factor using the ordered equity/drawdown calculation.
+- Daily win rate based on daily combined net P/L; zero and negative days are not winning days.
+- Empty population and invalid dates, non-Decimal/non-finite inputs, and invalid starting balance.
+
+**Verification status: NOT RUN / NOT VERIFIED.** Do not infer Ruff, focused pytest, or full-suite success from authored code. GitHub Actions remains paused and was not triggered.
+
+Owner-run Windows 10 PowerShell commands:
+
+```powershell
+git pull --ff-only origin phase-07
+git rev-parse HEAD
+python -m ruff check backend
+python -m pytest backend/tests/test_calculations.py -v
+python -m pytest backend/tests -v
+```
+
+Report the exact HEAD and complete command results. The expected POSIX-only permission skip at `backend/tests/test_database_paths.py:72` may appear on Windows; confirm it in the actual output.
+
+
+## Phase 07 core aggregate calculation — owner verification — 2026-11-27
+
+**Tested branch:** `phase-07`  
+**Exact tested HEAD supplied by owner:** `bd5bedbf7b19d96d00664a21b599ffcab6643731`  
+**Environment:** Windows 10, PowerShell  
+**Result:** Owner reports all requested tests passed.
+
+Owner-reported local Windows 10 PowerShell verification at exact `phase-07` HEAD `bd5bedbf7b19d96d00664a21b599ffcab6643731`: the owner reports all requested tests passed. The full backend suite reported one expected skip: `backend/tests/test_database_paths.py:72` — POSIX permission semantics only. This platform-specific skip is expected on Windows and is not a failure. The supplied message did not include individual command transcripts, pass counts, or runtime versions, so those details are not inferred. This is local owner-reported evidence, not GitHub Actions CI; CI remains paused and was not triggered.
+
+The verification applies to the pure core aggregate calculation implementation and its regression tests authored before this HEAD. The supplied message did not enumerate commands, pass counts, or tool versions; do not infer them. No hosted CI result is claimed.
+
+
+## Phase 07 persisted Trade aggregate API — tests authored, execution pending — 2026-11-27
+
+**Branch:** `phase-07`  
+**Evidence type:** Implementation and regression-test authoring only.  
+**Status:** NOT RUN / NOT VERIFIED.
+
+Added API tests in `backend/tests/test_trades_api.py` for:
+- Aggregate inclusion of valid Trades and exclusion of a Trade with a Phase 06 all-statistics diagnostic.
+- Win/loss/breakeven counts, win rate, gross/net P/L, profit factor, average R/net P/L, return on starting balance, daily win rate, current/peak equity, drawdown, maximum drawdown, and recovery factor.
+- Inclusive From/To dates and combined Playbook ID, Phase, and Status filters.
+- Reversed date range and unsupported Phase rejection.
+
+The implementation reuses the already owner-verified pure aggregate calculator, but the new API/service/route/tests have not been run by the owner. Do not infer Ruff or pytest success from code inspection. GitHub Actions remains paused and was not triggered.
+
+Owner-run Windows 10 PowerShell verification to perform after pulling the latest `phase-07` branch:
+
+```powershell
+git pull --ff-only origin phase-07
+git rev-parse HEAD
+python -m ruff check backend
+python -m pytest backend/tests/test_trades_api.py -v
+python -m pytest backend/tests -v
+```
+
+Report exact HEAD and command output. The expected POSIX-only skip at `backend/tests/test_database_paths.py:72` may appear on Windows; record only what the actual run reports.
+
+
+## Phase 07 persisted Trade aggregate API — owner verification — 2026-11-27
+
+The owner reports that the Windows 10 PowerShell verification passed at exact `phase-07` HEAD `39b5ec5fce2e9f28051b8544dd9cdbd32da6feb0`:
+
+- `python -m ruff check backend` — PASS.
+- `python -m pytest backend/tests/test_trades_api.py -v` — PASS.
+- `python -m pytest backend/tests -v` — PASS, with one expected skip.
+
+Expected skip: `backend/tests/test_database_paths.py:72` — POSIX permission semantics only. This is platform-specific and expected on Windows; it is not a failure. The run verifies the persisted `GET /api/dashboard/aggregates` service/route and its API regressions, including combined filters, statistical eligibility, persisted sequence order, and aggregate outputs. Exact pass counts and Python/Ruff/pytest versions were not supplied. This is owner-reported local verification, not GitHub Actions CI; CI remains paused and was not triggered.
+
+The core persisted aggregate API verification gate is now closed. Phase 07 remains in progress: remaining workbook Dashboard metric families, date-range-only comparison populations, per-entity breakdowns, and related acceptance work remain outstanding; Dashboard rendering remains Phase 08. Continue only on `phase-07`; do not modify other branches, merge, rebase, force-push, or rewrite branch history.
+
+
+
+## Phase 07 Dashboard risk/reward and target-test API — tests authored, execution pending — 2026-11-27
+
+**Branch:** `phase-07`  
+**Evidence type:** Implementation and regression-test authoring only.  
+**Status:** NOT RUN / NOT VERIFIED.
+
+Added pure `calculate_trade_risk_reward` and integrated its results into `GET /api/dashboard/aggregates`. The response now includes average winner/loser R, realized reward/risk, winner/loser MAE and MFE averages, winner capture, the two workbook excursion-threshold ratios, and excursion logging coverage. It also returns the five workbook-default MFE target tests (1R, 1.5R, 2R, 3R, 4R) with MFE-eligible count, reached count, reach probability, and optimistic expectancy.
+
+New tests cover:
+- Outcome-specific average R and MAE/MFE metrics.
+- Winner capture from realized R divided by recorded MFE R.
+- The workbook's exact denominators for losers with recorded MFE and winners with recorded MAE.
+- Missing excursion values, no-data denominators, and both threshold pass/fail cases.
+- Five target rows, inclusive MFE >= target, and literal optimistic expectancy outputs.
+
+Owner-run Windows 10 PowerShell verification after pulling the latest branch:
+
+```powershell
+git pull --ff-only origin phase-07
+git rev-parse HEAD
+python -m ruff check backend
+python -m pytest backend/tests/test_calculations.py -v
+python -m pytest backend/tests/test_trades_api.py -v
+python -m pytest backend/tests -v
+```
+
+Supply the exact HEAD and complete command output. The expected POSIX-only skip at `backend/tests/test_database_paths.py:72` may appear on Windows. Do not infer test success from authored code. GitHub Actions remains paused and must not be triggered.
+
+
+## 2026-11-27 — Dashboard risk/reward and target API partial verification
+
+**Evidence:** Owner-supplied Windows PowerShell output; tested HEAD was not included in the supplied transcript. Python 3.15.2 and pytest 8.3.5 were reported.
+
+- `python -m pytest backend/tests/test_calculations.py -v`: **78 passed**.
+- `python -m pytest backend/tests/test_trades_api.py -v`: **33 passed, 1 failed**.
+- The single failure was `test_dashboard_risk_reward_and_target_tests_use_recorded_mae_mfe`. The API returned the mathematically correct Decimal-formatted string `"0.0"`, while the test expected `"0"`. The serializer uses fixed-point Decimal formatting (`format(value, "f")`); the regression expectation has been corrected to preserve that representation. No production calculation or API behavior was changed for this mismatch.
+- Ruff and the full backend suite were not present in the supplied output and are not marked as run.
+- The editable-install `.pth` warning points to a missing old project path under `E:\\Downloads\\...`; it did not prevent the displayed test modules from collecting/running, but should be cleaned up separately if it persists.
+
+**Status:** The narrow test correction is committed; rerun Ruff, the focused Trade API module, and the full backend suite against the new exact local HEAD before treating this slice as verified. GitHub Actions remains paused and was not triggered.
+
+
+## 2026-11-27 — Dashboard risk/reward and target-test API — full backend verification
+
+**Branch:** `phase-07`  
+**Exact tested HEAD:** `8139f8910213358dbb12afb3ae4a9fdb83b2a326`  
+**Environment:** Windows 10, PowerShell  
+**Evidence:** Owner-supplied full backend pytest output.
+
+Command reported by the owner:
+
+```powershell
+python -m pytest backend/tests -v
+```
+
+**Result:** **159 passed, 1 skipped, 0 failed** in 11.44 seconds.
+
+Expected skip: `backend/tests/test_database_paths.py:72` — POSIX permission semantics only. This is expected on Windows and is not a failure.
+
+The full backend suite includes the corrected risk/reward and target-test API regression, including the fixed-point Decimal string expectation. This closes the pytest verification gate for the Dashboard risk/reward and target-test API slice at the exact HEAD above. The owner did not include a Ruff result in this report; Ruff is not marked passed here. This is local owner-run verification, not GitHub Actions CI. CI remains paused and was not triggered.
+
+
+## 2026-11-27 — Dashboard execution and behaviour API — authored, not run
+
+**Branch:** `phase-07`  
+**Evidence type:** Implementation and regression-test authoring only.  
+**Status:** Full backend pytest verification subsequently passed at exact HEAD `4acd65c3ef5de1a3f4e402b4c59e4bd1eb698f7e` (161 passed, 1 expected POSIX-only skip). Ruff remains unconfirmed.
+
+Added the execution/behaviour extension under `GET /api/dashboard/aggregates` and pure regression coverage for:
+- Adherence, plan-followed, day-win, streak, daily/weekly activity and over-limit KPIs.
+- Plan-followed vs. not-followed performance.
+- Four workbook adherence bands.
+- Configured mistake-tag performance, including configured tags with no matching Trades.
+- API integration into the existing combined-filter, all-statistics-eligible population.
+
+Owner-run Windows 10 PowerShell verification is required after pulling the latest `phase-07` tip:
+
+```powershell
+git status --short
+git pull --ff-only origin phase-07
+git rev-parse HEAD
+python -m ruff check backend
+python -m pytest backend/tests/test_calculations.py -v
+python -m pytest backend/tests/test_trades_api.py -v
+python -m pytest backend/tests -v
+```
+
+The owner supplied exact HEAD and the full-suite summary in the following verification record. The expected Windows skip at `backend/tests/test_database_paths.py:72` is POSIX permission semantics only. GitHub Actions remains paused and was not triggered.
+
+
+## 2026-11-27 — Dashboard execution and behaviour API — full backend pytest verification
+
+**Branch:** `phase-07`  
+**Exact tested HEAD:** `4acd65c3ef5de1a3f4e402b4c59e4bd1eb698f7e`  
+**Environment:** Windows 10, PowerShell  
+**Evidence:** Owner-supplied full backend pytest summary.
+
+Command/result reported:
+
+```text
+python -m pytest backend/tests -v
+161 passed, 1 skipped in 12.16s
+```
+
+**Result:** **161 passed, 1 skipped, 0 failed.** Expected skip: `backend/tests/test_database_paths.py:72` — POSIX permission semantics only; expected on Windows. This verifies the Dashboard execution/behaviour API extension and the existing backend regression suite at the exact HEAD above.
+
+Ruff status: the preceding `python -m ruff check backend` output identified one fixable import-order issue in `backend/app/trades.py`. A clean post-`--fix` Ruff output was not supplied, so Ruff is not marked passed. The stale editable-install `.pth` warning points to a missing legacy path under `E:\\Downloads\\...`; it is separate from the Ruff finding and did not prevent the command from running.
+
+This is local owner-run verification, not GitHub Actions CI. CI remains paused and was not triggered. The Dashboard execution/behaviour pytest gate is closed; lint confirmation remains open.
+
+
+## 2026-11-27 — Clean Ruff verification correction
+
+**Branch:** `phase-07`  
+**Exact tested code HEAD:** `4acd65c3ef5de1a3f4e402b4c59e4bd1eb698f7e`  
+**Environment:** Windows 10, PowerShell
+
+The owner supplied the clean post-fix command result:
+
+```text
+python -m ruff check backend
+All checks passed!
+```
+
+Together with the full backend suite at the same code HEAD:
+
+```text
+python -m pytest backend/tests -v
+161 passed, 1 skipped in 12.16s
+```
+
+**Combined result:** Ruff PASS; pytest **161 passed, 1 skipped, 0 failed**. The expected skip is `backend/tests/test_database_paths.py:72` — POSIX permission semantics only; expected on Windows. This supersedes the earlier record that did not mark Ruff passed. The stale editable-install `.pth` warning referenced a missing legacy source path and did not block either command.
+
+The local `backend/app/trades.py` change was only the import-order correction and matched the already-correct remote file. The owner discarded that duplicate diff, pulled with `git pull --ff-only origin phase-07`, and confirmed a clean working tree at documentation branch HEAD `f8f13161d785aba9cd9e01d9de4d0bfe563abdca`. Verification remains tied to code HEAD `4acd65c3...`; tests were not rerun at the later documentation HEAD. This is local owner-run evidence, not CI. GitHub Actions remains paused and was not triggered.
+
+
+## 2026-11-27 — Date-range-only Dashboard comparisons — tests authored, not run
+
+**Branch:** `phase-07`  
+**Implementation:** `calculate_dashboard_date_comparisons` and `metrics.date_range_comparisons` in `GET /api/dashboard/aggregates`  
+**Status:** authored; owner-run verification pending.
+
+Added pure calculation coverage for Playbook verdict/sample behavior, profit-factor special states, average adherence with missing values, archived/empty Playbooks, Phase and Status grouping, low-sample flags, validation, and warning-only missing Phase. Added API coverage proving the Playbook/Phase/Status filters do not leak into the date-range-only tables, inclusive date limits apply, archived Playbooks remain represented, invalid Trades are excluded, and missing Phase remains in the other applicable populations.
+
+No Ruff or pytest result is claimed for this implementation yet. GitHub Actions remains paused and was not triggered. The owner must run backend Ruff, the focused calculation and Trade API tests, and the full backend suite on Windows 10 and supply the exact tested HEAD.
+
+
+## 2026-11-27 — Dashboard date-range comparison API — first owner test attempt and assertion correction
+
+**Environment:** Windows 10, PowerShell; Python 3.15.2; pytest 8.3.5.  
+**Command:** `python -m pytest backend/tests/test_trades_api.py -v`  
+**Owner-reported result:** **35 passed, 1 failed** (36 collected).
+
+The single failure was `test_dashboard_aggregates_include_only_eligible_trades_in_journal_order`. The test compared the complete `metrics` mapping against a legacy exact dictionary and did not account for the newly implemented `metrics.date_range_comparisons` object. The same run passed `test_dashboard_date_range_comparisons_ignore_playbook_phase_and_status_filters` and `test_dashboard_date_comparisons_keep_missing_phase_in_date_population`. The failure therefore identifies a stale response-shape assertion, not evidence of a date-comparison calculation failure.
+
+Corrected the test to assert that the new object contains exactly `playbooks`, `phases`, and `statuses`, remove that independent object, and preserve the original exact comparison of core metrics. This correction is **AUTHORED; NOT RUN / NOT VERIFIED**. The owner did not include `git rev-parse HEAD` in the supplied transcript, so the tested commit is unknown. The stale editable-install `.pth` warning referenced a missing legacy source directory and did not prevent pytest from running. GitHub Actions remains paused and was not triggered.
+
+Next owner verification after pulling the latest `phase-07` branch:
+
+```powershell
+git rev-parse HEAD
+python -m ruff check backend
+python -m pytest backend/tests/test_calculations.py -v
+python -m pytest backend/tests/test_trades_api.py -v
+python -m pytest backend/tests -v
+git status --short --branch
+```
+
+Record the exact HEAD and actual results; do not mark the comparison verification gate complete until all required checks pass.
+
+
+## 2026-11-27 — Backend Ruff attempt and import-order correction
+
+**Environment:** Windows 10, PowerShell; Python 3.15.2.  
+**Command:** `python -m ruff check backend`  
+**Owner-reported result:** **1 error** — `backend/app/trades.py:2:1`, Ruff rule `I001` (import block unsorted or unformatted). Ruff marked the issue fixable. The stale editable-install `.pth` warning referenced a missing legacy source directory and was separate from the lint finding.
+
+The import block was reordered in a follow-up commit on `phase-07`; no runtime logic changed. **Status: correction authored; clean Ruff verification pending.** The supplied transcript did not include `git rev-parse HEAD`, so the exact commit tested by the failing Ruff command is unknown. After pulling the latest branch, rerun Ruff, focused calculation tests, focused Trade API tests, and the full backend suite, then report the exact HEAD and results. GitHub Actions remains paused and was not triggered.
+
+
+## Phase 07 date-range-only Dashboard comparison verification — 2026-11-27
+
+Owner-run Windows 10 PowerShell verification was completed against local code based on exact authorized branch HEAD `74086cfca32a4451ed6e8b6ea57b55c6ab16c65f`. The owner reports that the requested Ruff, focused calculation tests, focused Trade API tests, and full backend test suite all passed. The supplied full-suite summary is **167 passed, 1 skipped, 0 failed** (11.76 seconds). The single expected skip is `backend/tests/test_database_paths.py:72` — POSIX permission semantics only, expected on Windows. The supplied `git status --short --branch` showed only the Ruff-generated import-order change in `backend/app/trades.py`; therefore the test evidence applies to the working tree based on that HEAD with this source-only import correction, not to the pristine commit alone. The correction changes import ordering only and has no runtime behavior impact.
+
+This closes the owner-verification gate for the date-range-only Playbook/Phase/Status comparison populations and their corrected API assertion. Ruff and pytest evidence is owner-run local Windows 10 evidence, not CI. GitHub Actions remains paused and was not triggered. The comparison slice is verified; remaining Phase 07 per-entity breakdowns (instrument, direction, concept, session, weekday, and entry hour) remain outstanding. Dashboard rendering remains Phase 08. Continue only on `phase-07`; do not modify other branches, merge, rebase, force-push, or rewrite branch history.
+
+
+## 2026-11-27 — Phase 07 per-entity Dashboard breakdowns — verification pending
+
+**Branch:** phase-07  
+**Implementation:** calculate_dashboard_entity_breakdowns and metrics.per_entity_breakdowns in GET /api/dashboard/aggregates.  
+**Evidence type:** Code and regression-test authoring only.  
+**Status:** **NOT RUN / NOT VERIFIED.**
+
+Authored calculation and API regressions for configured instrument rows, fixed Long/Short groups, dynamic Concept present/not-present populations (including archived Concepts), local session-boundary classification, Monday-first weekday grouping, 24 entry-hour rows, combined filter application, nested Decimal serialization, and missing-entry-time omission from session/entry-hour tables while retaining the Trade in weekday analysis.
+
+| Check | Command | Status |
+|---|---|---|
+| Backend lint | python -m ruff check backend | **NOT RUN** |
+| Focused calculation tests | python -m pytest backend/tests/test_calculations.py -v | **NOT RUN** |
+| Focused Trade API tests | python -m pytest backend/tests/test_trades_api.py -v | **NOT RUN** |
+| Full backend suite | python -m pytest backend/tests -v | **NOT RUN** |
+| GitHub Actions | Not triggered | **PAUSED by owner direction** |
+
+The owner should pull the latest phase-07 tip, run the four local checks above on Windows 10, and supply the exact git rev-parse HEAD plus command output. The expected POSIX-only skip at backend/tests/test_database_paths.py:72 may appear on Windows; confirm it in actual output. Do not infer test or lint success from authored code.
+
+This pending verification record supersedes earlier status notes that listed the six per-entity breakdowns as unimplemented. They are now authored on phase-07, but remain NOT RUN / NOT VERIFIED until the owner supplies the local Windows 10 results and exact tested HEAD.
+
+
+## 2026-11-27 — Phase 07 per-entity Dashboard breakdowns — owner verification
+
+**Branch:** `phase-07`  
+**Exact tested HEAD:** `28a42353ba81928b32b0d1f70ee4276759c83de1`  
+**Environment:** Windows 10, PowerShell  
+**Evidence:** Owner-supplied full backend pytest summary and Git status/HEAD output.
+
+The owner reports that all tests passed. The supplied full-suite summary is **170 passed, 1 skipped, 0 failed** in 11.47 seconds. The expected skip is `backend/tests/test_database_paths.py:72` — POSIX permission semantics only; expected on Windows. The reported HEAD matches the remote `phase-07` branch head, and `git status --short --branch` reports a clean working tree tracking `origin/phase-07`.
+
+This closes the pytest verification gate for the per-entity Dashboard breakdown implementation and its calculation/API regressions. The transcript did not include a Ruff result, so backend Ruff is **not marked verified by this checkpoint**. This is owner-run local Windows 10 evidence, not GitHub Actions CI. GitHub Actions remains paused and was not triggered. Phase 07 remains in progress; do not infer that the entire Phase 07 exit criteria or reference-vector audit is complete from this test result. Dashboard rendering remains Phase 08. Continue only on `phase-07`; do not modify other branches, merge, rebase, force-push, or rewrite branch history.
+
+
+## 2026-11-27 — Phase 07 core Dashboard profitability/statistics — authored, verification pending
+
+Added tests for the core Dashboard rows 9–15 profitability/statistics extension:
+- Mixed outcomes: average win/loss magnitude, payoff ratio, weighted currency expectancy, loss rate, extrema, sample SD, signed t-stat, and MinSample status.
+- V-ST-01 exact inclusive t-stat threshold (+2) and V-ST-02 below-threshold example.
+- V-ST-03 Dashboard numeric-zero behavior for fewer than two Trades and zero sample variance.
+- V-FL-03 API-level filter regression: excluded +900 / -500 outcomes do not alter the largest included win/loss (+120 / -80).
+- Empty-population states and invalid MinSample validation.
+
+**Status: NOT RUN / NOT VERIFIED.** The implementation/test commits are on `phase-07`; no owner-run Ruff or pytest output has been supplied for this slice. Required Windows 10 PowerShell verification commands are listed in the current handoff. GitHub Actions remains paused and was not triggered. The expected Windows skip at `backend/tests/test_database_paths.py:72` may appear; record actual output and exact tested HEAD before marking this slice verified.
+
+
+## 2026-11-27 — Phase 07 core Dashboard profitability/statistics — partial owner verification
+
+**Environment:** Windows 10, PowerShell; Python 3.15.2; pytest 8.3.5.  
+**Evidence:** Owner-supplied focused pytest output. The supplied output did not include `git rev-parse HEAD`; exact tested local commit is unknown.
+
+| Check | Result |
+|---|---|
+| `python -m pytest backend/tests/test_calculations.py -v` | **96 passed, 0 failed** |
+| `python -m pytest backend/tests/test_trades_api.py -v` | **37 passed, 1 failed** |
+| `python -m ruff check backend` | **Not supplied / not verified** |
+| `python -m pytest backend/tests -v` | **Not supplied / not verified** |
+| GitHub Actions | **Paused by owner direction; not triggered** |
+
+The single API failure was `test_dashboard_largest_win_and_loss_ignore_trades_outside_full_filters`: the endpoint returned `"120.0"` and `"-80.0"`, while the test expected `"120"` and `"-80"`. The filtered extrema were numerically correct. Existing API serialization uses fixed-point Decimal formatting and preserves the trailing fractional zero. The regression expectations were corrected to `"120.0"` and `"-80.0"` in test-only commit `19f8e74c5a26b2185b91c962ccb488eec8fcb6a7`; production calculation and serializer code were not changed.
+
+The editable-install warning referenced `E:\\Downloads\\izakami_trade_manager_full_mvp\\izakami_trade_manager\\src`, which no longer exists. It did not prevent either displayed pytest module from collecting/running.
+
+**Status:** partial verification only. The test-only correction has not been owner-run. Pull the updated `phase-07` branch, rerun Ruff, focused calculation tests, focused Trade API tests, and the full backend suite, then provide exact `git rev-parse HEAD` and `git status --short --branch`. Do not treat this as full verification.
+
+## Phase 07 core Dashboard profitability/statistics — owner verification — 2026-11-27
+
+**Branch:** `phase-07`  
+**Exact tested HEAD:** `56fd1cdc05bf052617cb3eb886dbc0a5912672a5`  
+**Environment:** Windows 10, PowerShell; Python 3.15.2; pytest 8.3.5.  
+**Remote confirmation:** GitHub comparison reports this exact commit is identical to the current `phase-07` branch head (0 ahead / 0 behind).
+
+Owner-supplied results:
+
+- `python -m pytest backend/tests/test_calculations.py -v`: **96 passed, 0 failed**.
+- `python -m pytest backend/tests/test_trades_api.py -v`: the earlier focused run had **37 passed, 1 failed** because the expected Decimal strings omitted the serializer's trailing `.0`. The test-only expectations were corrected in the branch. The subsequent full backend suite passed, so the corrected regression is included in the passing full-suite result; a separate successful focused-module transcript was not supplied.
+- `python -m pytest backend/tests -v`: **181 passed, 1 skipped, 0 failed** in 11.83 seconds.
+- Expected skip: `backend/tests/test_database_paths.py:72` — POSIX permission semantics only; expected on Windows.
+- Backend Ruff: **not supplied / not verified** for this checkpoint.
+- Git working-tree status: **not supplied**; do not infer cleanliness.
+- GitHub Actions: paused by owner direction and not triggered.
+
+The full backend suite closes the owner-run pytest verification gate for the core Dashboard profitability/statistics slice, including the corrected largest-win/largest-loss API regression. This is owner-run local Windows 10 evidence, not CI. The editable-install warning references a missing legacy source path under `E:\\Downloads\\...`; it did not prevent pytest from running. Do not claim Ruff passed or that the working tree is clean. Phase 07 remains in progress: complete the remaining exit-criteria and reference-vector audit before considering phase closure. Continue only on `phase-07`; do not modify other branches, merge, rebase, force-push, or rewrite branch history.
+
+
+## 2026-11-27 — Phase 07 reference-vector audit tests authored; verification pending
+
+The owner-run Windows 10 full backend suite previously passed at exact code HEAD `56fd1cdc05bf052617cb3eb886dbc0a5912672a5`: **181 passed, 1 skipped, 0 failed**. The skip is `backend/tests/test_database_paths.py:72` — POSIX permission semantics only. That result predates the three audit tests below and must not be attributed to the updated branch tip.
+
+New tests authored in `backend/tests/test_calculations.py`:
+
+- `test_aggregate_equity_vector_preserves_row_by_row_values` — direct V-AG-02 row-by-row equity, peak, drawdown, and signed streak values.
+- `test_dashboard_session_boundaries_match_literal_local_hour_vector` — all eight V-FL-04 local HH:MM boundaries across the four configured sessions.
+- `test_negative_mean_t_stat_preserves_sign_and_playbook_verdict` — V-ST-05 signed t-stat, absolute threshold magnitude, and negative Playbook verdict.
+
+The later filtered-equity vectors are now V-EQ-01/V-EQ-02 to eliminate duplicate identifiers. The source-to-test mapping is in `CALCULATION_REFERENCE_VECTORS.md`.
+
+| Check | Result |
+|---|---|
+| Owner-run backend Ruff on updated tests | **Pending** |
+| Owner-run full backend pytest on updated tests | **Pending** |
+| GitHub Actions | **Paused by owner direction; not triggered** |
+
+Do not claim the three new tests pass until the owner runs them on the updated exact `phase-07` HEAD and supplies the output. The known editable-install `.pth` warning is an environment warning, not a Ruff/pytest result.
+
+
+## 2026-11-27 — Phase 07 full backend verification at current branch tip
+
+**Branch:** `phase-07`  
+**Exact tested HEAD:** `ef04f1729134482c4137926f4c796411c039a5aa`  
+**Environment:** Windows 10, PowerShell.  
+**Command:** `python -m pytest backend/tests -v`  
+**Result:** **184 passed, 1 skipped, 0 failed** in 12.20 seconds.  
+**Expected skip:** `backend/tests/test_database_paths.py:72` — POSIX permission semantics only; expected on Windows.
+
+The owner supplied `git rev-parse HEAD` and confirmed it equals the exact current remote `phase-07` branch head. This run verifies the three additional reference-vector regressions added after the earlier 181-pass checkpoint: V-AG-02 row-by-row equity/peak/drawdown/streak values, V-FL-04's eight local session boundaries, and V-ST-05's negative signed t-stat and Playbook verdict. The complete backend pytest suite passes at this exact branch tip.
+
+| Check | Result |
+|---|---|
+| Full backend pytest | **184 passed, 1 expected skip, 0 failed** |
+| Backend Ruff | **Not supplied / not verified** |
+| Git working-tree status | **Not supplied / not verified** |
+| GitHub Actions | **Paused by owner direction; not triggered** |
+
+This is owner-run local Windows 10 evidence, not CI. Do not infer Ruff success or a clean working tree. The Phase 07 reference-vector audit pytest gate is closed for this tested HEAD. Phase 07 remains in progress pending review of all remaining exit criteria.
+
+
+## 2026-11-27 — dynamic MFE target ladder — tests authored, not run
+
+Added calculation tests for the five defaults, integer target expansion, floor-not-round-up behavior, maximum MFE selection across multiple Trades, missing/negative MFE handling, and invalid MFE input. Added API tests proving that 7.76R and 6.4R Trades produce the cumulative 5R/6R/7R ladder with workbook target statistics, and that target generation respects the combined Dashboard filter population.
+
+**No owner-run verification has been supplied for this change.** Required on Windows 10 / PowerShell at the exact updated phase-07 HEAD: python -m ruff check backend, focused calculation tests, focused Trade API tests, full backend suite, git rev-parse HEAD, and git status --short --branch. GitHub Actions remains paused and must not be triggered.
+
+
+
+## 2026-11-27 — Dynamic MFE target ladder owner verification
+
+**Branch:** `phase-07`  
+**Exact tested commit:** `bcea8e77deb0e7931548ea99162a853fa78367cf`  
+**Environment:** Owner-run Windows 10 PowerShell.  
+**Working-tree qualification:** The owner tested this commit with one local, uncommitted import-order-only change in `backend/app/calculations.py` (Ruff I001 correction: `ROUND_FLOOR, Decimal, InvalidOperation`). The working tree was not clean; this source-only change does not alter runtime behavior. The reported HEAD was `bcea8e77deb0e7931548ea99162a853fa78367cf`, tracking `origin/phase-07`.
+
+Owner-supplied results:
+- `python -m ruff check backend`: **All checks passed**.
+- `python -m pytest backend/tests -v`: **190 passed, 1 skipped, 0 failed** in 19.15 seconds.
+- Expected skip: `backend/tests/test_database_paths.py:72` — POSIX permission semantics only; expected on Windows.
+- `git diff --check`: passed (no output).
+- `git status --short --branch`: `## phase-07...origin/phase-07` with only `M backend/app/calculations.py`.
+- The diff contains only the Ruff import-order correction; no calculation logic changed.
+
+The full backend suite includes the dynamic MFE-derived target-ladder calculation and API regressions. This closes the owner-run full-backend pytest and Ruff verification gates for the implementation at this commit plus the stated local import-order correction. Focused module results were not separately supplied in the transcript and are not independently claimed here. This is local Windows 10 evidence, not CI. GitHub Actions remains paused and was not triggered. Phase 07 remains open pending a complete exit-criteria review; this verification alone is not a phase-closure decision. Continue only on `phase-07`; do not modify other branches, merge, rebase, force-push, or rewrite branch history.
+
+
+## 2026-11-27 — Phase 07 latest full backend and lint verification
+
+**Branch:** `phase-07`  
+**Exact tested code HEAD:** `bcea8e77deb0e7931548ea99162a853fa78367cf`  
+**Environment:** Owner-run Windows 10 / PowerShell.  
+**Working-tree qualification:** The owner tested the code HEAD with one uncommitted Ruff I001 import-order-only correction in `backend/app/calculations.py`. That exact correction is now committed on `phase-07`; the owner subsequently fast-forward-pulled the documentation commits and confirmed a clean local tree at `0d12fda4f56841af64449a9681bffe493b2a7137` before this documentation reconciliation.
+
+| Check | Result | Evidence |
+|---|---|---|
+| Backend Ruff | **PASS** | `python -m ruff check backend` — All checks passed. |
+| Full backend pytest | **PASS** | `python -m pytest backend/tests -v` — **190 passed, 1 skipped, 0 failed** in 19.15 seconds. |
+| Expected skip | **EXPECTED** | `backend/tests/test_database_paths.py:72` — POSIX permission semantics only; expected on Windows. |
+| Diff whitespace | **PASS** | `git diff --check` produced no errors. |
+| GitHub Actions | **NOT RUN** | Paused by owner direction; no workflow was triggered. |
+
+The full suite includes the calculation, Dashboard aggregate, dynamic target-ladder, filter-population, and reference-vector regressions. It does **not** include the later equity/drawdown chart-series API commit `cc96d33f863a343926bd8d62e4b189ccac9b7bed` or its dedicated regression commit `9f5203db25bff296ac2321822431d0ae73e7c38a`; those changes were added after the tested code HEAD and require a new owner-run verification. Focused calculation and Trade API module pass counts were not separately supplied and are not claimed. A stale editable-install `.pth` warning referenced a missing legacy path but did not prevent Ruff or pytest from completing. This is owner-run local Windows 10 evidence, not CI. The later equity/drawdown API and test commits are production source/test changes and are not covered by this result; the documentation commits that follow those two commits do not change production code.
+
+
+## 2026-11-27 — Equity/drawdown chart-series API added; verification pending
+
+The filtered equity/drawdown series was added to `GET /api/dashboard/aggregates` in commit `cc96d33f863a343926bd8d62e4b189ccac9b7bed`, with dedicated API regressions in commit `9f5203db25bff296ac2321822431d0ae73e7c38a`. The response adds `metrics.equity_curve` containing sequential `trade_index`, exact Decimal-string `equity`, and exact Decimal-string `drawdown_pct`. Tests assert the ordered series, exclusion of an invalid Trade, the combined filter population, and empty-population output.
+
+**Verification status: NOT RUN / NOT VERIFIED.** The previously recorded 190-pass full backend suite and Ruff result at code HEAD `bcea8e77deb0e7931548ea99162a853fa78367cf` predate these two commits. Run backend Ruff, the focused Trade API test module, and the full backend suite on the latest `phase-07` checkout. Record the exact HEAD and working-tree status. GitHub Actions remains paused and must not be triggered.
+
+
+## 2026-11-27 — Phase 07 final verification at exact branch tip
+
+**Branch:** `phase-07`  
+**Exact tested code HEAD:** `ce3bd8b91cc436dcf640f2c5e54b4462afb7cf2a`  
+**Environment:** Owner-run Windows 10 / PowerShell; Python 3.15.2; pytest 8.3.5.
+
+| Check | Result |
+|---|---|
+| Backend Ruff | **PASS** — `python -m ruff check backend`, All checks passed. |
+| Focused Trade API tests | **PASS** — `python -m pytest backend/tests/test_trades_api.py -v`, 40 passed in 4.76s. |
+| Full backend tests | **PASS** — `python -m pytest backend/tests -v`, 190 passed, 1 skipped, 0 failed in 12.19s. |
+| Expected skip | **EXPECTED** — `backend/tests/test_database_paths.py:72`, POSIX permission semantics only; expected on Windows. |
+| Whitespace diff | **PASS** — `git diff --check`, no output. |
+| Exact HEAD | **CONFIRMED** — `git rev-parse HEAD` equals the tested code HEAD above. |
+| Working tree | **CLEAN** — `git status --short --branch`: `## phase-07...origin/phase-07`. |
+| GitHub Actions | **NOT RUN** — paused by owner direction. |
+
+The focused Trade API run covers the new equity/drawdown chart-series regressions. The full backend run includes the entire Phase 07 calculation, aggregate, filter, target-ladder, and reference-vector suite. A stale editable-install `.pth` warning points to a missing legacy source path under `E:\\Downloads\\...`; it did not block either check and is an environment warning, not a repository failure. These results are local owner-run Windows 10 evidence, not CI.
+
+**Phase 07 verification gates are satisfied and the Phase 07 exit audit is closed.**

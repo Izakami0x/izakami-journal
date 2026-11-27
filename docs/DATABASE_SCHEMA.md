@@ -243,3 +243,13 @@ The `is_archived` columns, archive/restore APIs, and catalog UI are implemented.
 - Concept-presence tags remain independent of Playbook selected Concepts; extra tags are valid.
 - This schema change does not implement the eligibility evaluator or calculations. Calculation behavior remains Phase 07.
 - Migration 0004 is forward-only while incomplete drafts exist; downgrade refuses rather than fabricating values or losing draft data.
+
+
+## Phase 07 Concept archive interval timestamp — 2026-11-27
+
+Added nullable `concept.archived_at` through Alembic migration `0005_concept_archive_timestamp`. It records the UTC ISO timestamp when a Concept enters its current archived interval; repeated archive requests preserve the original timestamp, and restoring an archived Concept clears it. Existing archived Concepts are assigned the migration timestamp as a conservative boundary: existing Trades remain historical, while Trades created after migration are within the known archived interval. Existing active Concepts retain `archived_at = NULL`. Concept API reads and archive/restore responses expose the field. This is timestamp infrastructure for D-033; the adherence calculation and historical/new-Trade interval classification remain pending implementation and owner verification. No CI was triggered; continue only on `phase-07`.
+
+
+## 2026-11-27 — Concept archive timestamp verification
+
+The owner reports that the migration/schema regression tests and full backend suite passed on Windows 10 at `phase-07` HEAD `a98b8029f10a435cff16fd6d417273782f2313fd`. The full suite had one expected skip for POSIX-only permission semantics (`backend/tests/test_database_paths.py:72`). This is local owner-reported verification, not CI. The `archived_at` column lifecycle and migration boundary are verified by the reported test run; D-033 adherence behavior is not implemented by this schema change.

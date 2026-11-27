@@ -26,6 +26,9 @@ def test_trade_migration_creates_workbook_reference_schema_and_indexes(tmp_path)
             "evidence_link",
         }.issubset(set(inspector.get_table_names()))
 
+        concept_columns = {column["name"] for column in inspector.get_columns("concept")}
+        assert "archived_at" in concept_columns
+
         trade_columns = {column["name"] for column in inspector.get_columns("trade")}
         assert trade_columns == {
             "id", "sequence", "trade_date", "entry_time", "symbol", "direction",
@@ -194,5 +197,47 @@ def test_trade_draft_migration_preserves_existing_trade_rows(tmp_path):
             assert connection.execute(text(
                 "SELECT count(*) FROM trade"
             )).scalar_one() == 1
+    finally:
+        engine.dispose()
+
+
+
+def test_concept_archive_timestamp_migration_preserves_existing_archive_state(tmp_path):
+    database_path = tmp_path / "concept-archive-upgrade.sqlite3"
+    root = Path(__file__).resolve().parents[2]
+    config = Config(str(root / "alembic.ini"))
+    config.set_main_option("sqlalchemy.url", f"sqlite:///{database_path.as_posix()}")
+
+    command.upgrade(config, "0004_trade_drafts")
+    engine = make_engine(f"sqlite:///{database_path.as_posix()}")
+    try:
+        with engine.begin() as connection:
+            connection.execute(text(
+                "INSERT INTO concept "
+                "(id, name, role, display_order, is_archived, created_at, updated_at) "
+                "VALUES ('C01', 'Archived legacy concept', 'REQUIRED', 1, 1, "
+                "'created-before', 'updated-before')"
+            ))
+            connection.execute(text(
+                "INSERT INTO concept "
+                "(id, name, role, display_order, is_archived, created_at, updated_at) "
+                "VALUES ('C02', 'Active legacy concept', 'TAG', 2, 0, "
+                "'created-before', 'updated-before')"
+            ))
+
+        command.upgrade(config, "head")
+
+        with engine.connect() as connection:
+            rows = connection.execute(text(
+                "SELECT id, is_archived, archived_at, created_at, updated_at "
+                "FROM concept ORDER BY id"
+            )).all()
+            assert rows[0][0] == "C01"
+            assert rows[0][1] == 1
+            assert rows[0][2] is not None
+            assert rows[0][3:] == ("created-before", "updated-before")
+            assert rows[1] == (
+                "C02", 0, None, "created-before", "updated-before",
+            )
     finally:
         engine.dispose()

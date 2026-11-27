@@ -12,15 +12,41 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator
 from sqlalchemy import delete, func, select
 from sqlalchemy.orm import Session
 
+from .calculations import (
+    DashboardBreakdownConcept,
+    DashboardBreakdownInstrument,
+    DashboardBreakdownSession,
+    DashboardBreakdownTrade,
+    DashboardComparisonPlaybook,
+    DashboardComparisonTrade,
+    PlaybookConceptRule,
+    TradeAggregateInput,
+    TradeCalculationInput,
+    TradeRiskRewardInput,
+    calculate_dashboard_date_comparisons,
+    calculate_dashboard_entity_breakdowns,
+    calculate_equity_curve,
+    calculate_excursions,
+    calculate_execution_behavior,
+    calculate_playbook_adherence,
+    calculate_target_test,
+    calculate_trade_aggregates,
+    calculate_trade_if_eligible,
+    calculate_trade_risk_reward,
+    generate_target_ladder,
+    is_statistically_eligible,
+)
 from .models import (
     Concept,
     EvidenceLink,
     InstrumentSetting,
+    MistakeTag,
     Playbook,
     PlaybookConcept,
     SettingsProfile,
     Trade,
     TradeConceptPresence,
+    TradingSession,
 )
 from .settings import decimal_text, symbol_key
 
@@ -434,36 +460,97 @@ def _serialize_trades(db: Session, trades: list[Trade]) -> list[dict]:
 
     settings = db.get(SettingsProfile, "default")
     pnl_mode = settings.pnl_mode if settings is not None else "R_ONLY"
-    instrument_keys = {
-        item.symbol_key for item in db.scalars(select(InstrumentSetting)).all()
+    instrument_multipliers = {
+        item.symbol_key: item.value_per_point
+        for item in db.scalars(select(InstrumentSetting)).all()
     }
-    required_rule_counts = {playbook_id: 0 for playbook_id in playbook_ids}
+    instrument_keys = set(instrument_multipliers)
     rule_rows = db.execute(
-        select(PlaybookConcept.playbook_id, Concept.role)
+        select(
+            PlaybookConcept.playbook_id,
+            Concept.id,
+            Concept.role,
+            Concept.archived_at,
+        )
         .join(Concept, Concept.id == PlaybookConcept.concept_id)
         .where(
             PlaybookConcept.playbook_id.in_(playbook_ids),
             PlaybookConcept.selected.is_(True),
-            Concept.role.in_(("REQUIRED", "ANY_OF")),
         )
+        .order_by(PlaybookConcept.playbook_id, Concept.id)
     ).all() if playbook_ids else []
-    any_of_playbooks = set()
-    for playbook_id, role in rule_rows:
-        if role == "REQUIRED":
-            required_rule_counts[playbook_id] += 1
-        elif role == "ANY_OF":
-            any_of_playbooks.add(playbook_id)
-    for playbook_id in any_of_playbooks:
-        required_rule_counts[playbook_id] += 1
+    rules_by_playbook: dict[str, list[PlaybookConceptRule]] = {
+        playbook_id: [] for playbook_id in playbook_ids
+    }
+    for playbook_id, concept_id, role, archived_at in rule_rows:
+        rules_by_playbook[playbook_id].append(
+            PlaybookConceptRule(
+                concept_id=concept_id,
+                role=role,
+                archived_at=archived_at,
+            )
+        )
 
     results = []
     for trade in trades:
         playbook = playbooks.get(trade.playbook_id)
         concepts = concepts_by_trade[trade.id]
+        adherence = None
+        trade_required_rule_counts = {}
+        if playbook is not None:
+            adherence = calculate_playbook_adherence(
+                selected_concepts=rules_by_playbook.get(playbook.id, []),
+                present_concept_ids={item["id"] for item in concepts},
+                mistake_tag=trade.mistake_tag,
+                follow_threshold=(
+                    settings.plan_followed_threshold
+                    if settings is not None else "1"
+                ),
+                trade_created_at=trade.created_at,
+            )
+            trade_required_rule_counts[playbook.id] = adherence.rules_required
         missing_fields = [
             label for field, label in _REQUIRED_FOR_CORE_COMPLETENESS
             if getattr(trade, field) is None
         ]
+        diagnostics = _trade_diagnostics(
+            trade, playbook, trade_required_rule_counts, pnl_mode, instrument_keys,
+            evidence_by_trade[trade.id],
+        )
+        eligible = is_statistically_eligible(diagnostics)
+        time_of_day_eligible = eligible and not any(
+            item["scope"] == "time_of_day"
+            for item in diagnostics["analysis_omissions"]
+        )
+        calculation = calculate_trade_if_eligible(
+            TradeCalculationInput(
+                direction=trade.direction,
+                entry_price=trade.entry_price,
+                initial_stop=trade.initial_stop,
+                exit_price=trade.exit_price,
+                pnl_mode=pnl_mode,
+                assumed_risk=settings.assumed_risk if settings is not None else "200",
+                size=trade.size,
+                fees=trade.fees,
+                value_per_point=(
+                    instrument_multipliers.get(symbol_key(trade.symbol)[0])
+                    if trade.symbol is not None else None
+                ),
+            ),
+            diagnostics,
+        )
+        calculation_payload = None if calculation is None else {
+            "risk_per_unit": format(calculation.risk_per_unit, "f"),
+            "risk_amount": format(calculation.risk_amount, "f"),
+            "gross_pl": format(calculation.gross_pl, "f"),
+            "net_pl": format(calculation.net_pl, "f"),
+            "r_multiple": format(calculation.r_multiple, "f"),
+            "outcome": calculation.outcome,
+            "value_per_point": (
+                None if calculation.value_per_point is None
+                else format(calculation.value_per_point, "f")
+            ),
+        }
         results.append({
             "id": trade.id,
             "sequence": trade.sequence,
@@ -492,10 +579,23 @@ def _serialize_trades(db: Session, trades: list[Trade]) -> list[dict]:
             "concept_ids": [item["id"] for item in concepts],
             "concepts": concepts,
             "evidence_links": evidence_by_trade[trade.id],
-            "diagnostics": _trade_diagnostics(
-                trade, playbook, required_rule_counts, pnl_mode, instrument_keys,
-                evidence_by_trade[trade.id],
-            ),
+            "diagnostics": diagnostics,
+            "statistical_eligibility": {
+                "all_statistics": eligible,
+                "time_of_day": time_of_day_eligible,
+            },
+            "adherence": None if adherence is None else {
+                "rules_required": adherence.rules_required,
+                "rules_met": adherence.rules_met,
+                "rule_adherence": (
+                    None if adherence.rule_adherence is None
+                    else format(adherence.rule_adherence, "f")
+                ),
+                "veto_count": adherence.veto_count,
+                "extra_concept_count": adherence.extra_concept_count,
+                "plan_followed": adherence.plan_followed,
+            },
+            "calculation": calculation_payload,
             "draft": {
                 "is_incomplete": bool(missing_fields),
                 "missing_required_fields": missing_fields,
@@ -607,3 +707,377 @@ def update_trade(db: Session, trade_id: str, payload: TradeInput) -> dict:
         db.rollback()
         raise
     return read_trade(db, trade_id)
+
+
+
+def read_dashboard_aggregates(
+    db: Session,
+    *,
+    playbook_id: str | None = None,
+    from_date: date | None = None,
+    to_date: date | None = None,
+    phase: str | None = None,
+    status: str | None = None,
+) -> dict:
+    """Return core Dashboard aggregates for the workbook's full-filter population.
+
+    The workbook's tl_inc population applies date range, Playbook, Phase, and
+    Status filters together, then includes only statistically valid rows.
+    Query predicates preserve the persisted Trade sequence order; statistical
+    eligibility is evaluated using the same diagnostics used by Trade reads.
+    """
+    if from_date is not None and to_date is not None and from_date > to_date:
+        raise ValueError("From date must not be later than To date.")
+    if phase not in {None, "BACKTEST", "FORWARD_TEST"}:
+        raise ValueError("Phase filter must be BACKTEST or FORWARD_TEST.")
+    if status not in {None, "TAKEN", "MISSED"}:
+        raise ValueError("Status filter must be TAKEN or MISSED.")
+    if playbook_id is not None and not playbook_id.strip():
+        raise ValueError("Playbook filter must be a non-empty ID when supplied.")
+
+    date_range_statement = select(Trade)
+    if from_date is not None:
+        date_range_statement = date_range_statement.where(
+            Trade.trade_date >= from_date.isoformat()
+        )
+    if to_date is not None:
+        date_range_statement = date_range_statement.where(
+            Trade.trade_date <= to_date.isoformat()
+        )
+    date_range_trades = db.scalars(
+        date_range_statement.order_by(Trade.sequence)
+    ).all()
+    date_range_serialized = _serialize_trades(db, date_range_trades)
+    serialized = [
+        item for item in date_range_serialized
+        if (
+            (playbook_id is None or item["playbook_id"] == playbook_id)
+            and (phase is None or item["phase"] == phase)
+            and (status is None or (item["status"] or "TAKEN") == status)
+        )
+    ]
+
+    date_range_comparison_rows = []
+    for item in date_range_serialized:
+        if not item["statistical_eligibility"]["all_statistics"]:
+            continue
+        calculation = item["calculation"]
+        if calculation is None:
+            raise RuntimeError(
+                "An eligible date-range Trade did not produce a calculation."
+            )
+        adherence = item["adherence"]
+        date_range_comparison_rows.append(DashboardComparisonTrade(
+            playbook_id=item["playbook_id"],
+            phase=item["phase"],
+            status=item["status"] or "TAKEN",
+            net_pl=Decimal(calculation["net_pl"]),
+            r_multiple=Decimal(calculation["r_multiple"]),
+            adherence=(
+                None if adherence is None or adherence["rule_adherence"] is None
+                else Decimal(adherence["rule_adherence"])
+            ),
+        ))
+    comparison_playbooks = [
+        DashboardComparisonPlaybook(
+            id=item.id,
+            name=item.name,
+            is_archived=item.is_archived,
+        )
+        for item in db.scalars(
+            select(Playbook).order_by(Playbook.display_order, Playbook.id)
+        ).all()
+    ]
+    settings = db.get(SettingsProfile, "default")
+    date_range_comparisons = calculate_dashboard_date_comparisons(
+        date_range_comparison_rows,
+        comparison_playbooks,
+        min_playbook_sample=(
+            settings.min_trades_playbook if settings is not None else 30
+        ),
+        min_breakdown_sample=(
+            settings.min_trades_breakdown if settings is not None else 10
+        ),
+    )
+    aggregate_rows = []
+    risk_reward_rows = []
+    for item in serialized:
+        if not item["statistical_eligibility"]["all_statistics"]:
+            continue
+        calculation = item["calculation"]
+        if calculation is None:
+            raise RuntimeError(
+                "An eligible Trade did not produce a calculation for aggregation."
+            )
+        net_pl = Decimal(calculation["net_pl"])
+        r_multiple = Decimal(calculation["r_multiple"])
+        aggregate_rows.append(TradeAggregateInput(
+            trade_date=item["trade_date"],
+            net_pl=net_pl,
+            r_multiple=r_multiple,
+        ))
+        excursion = calculate_excursions(
+            direction=item["direction"],
+            entry_price=item["entry_price"],
+            initial_stop=item["initial_stop"],
+            mae_price=item["mae_price"],
+            mfe_price=item["mfe_price"],
+            realized_r=format(r_multiple, "f"),
+        )
+        risk_reward_rows.append(TradeRiskRewardInput(
+            net_pl=net_pl,
+            r_multiple=r_multiple,
+            mae_r=excursion.mae_r,
+            mfe_r=excursion.mfe_r,
+            capture_pct=excursion.capture_pct,
+        ))
+
+    starting_balance = (
+        settings.starting_balance if settings is not None else "10000"
+    )
+    metrics = calculate_trade_aggregates(
+        aggregate_rows,
+        starting_balance=starting_balance,
+        min_sample=(
+            settings.min_trades_playbook if settings is not None else 30
+        ),
+    )
+    equity_points = calculate_equity_curve(
+        net_pl_values=[format(row.net_pl, "f") for row in aggregate_rows],
+        included=[True] * len(aggregate_rows),
+        starting_balance=starting_balance,
+    )
+    equity_curve = [
+        {
+            "trade_index": index,
+            "equity": format(point.equity, "f"),
+            "drawdown_pct": format(point.drawdown_pct, "f"),
+        }
+        for index, point in enumerate(equity_points, start=1)
+    ]
+    risk_reward = calculate_trade_risk_reward(risk_reward_rows)
+    execution_rows = []
+    for item in serialized:
+        if not item["statistical_eligibility"]["all_statistics"]:
+            continue
+        adherence = item["adherence"]
+        execution_rows.append({
+            "trade_date": item["trade_date"],
+            "net_pl": Decimal(item["calculation"]["net_pl"]),
+            "r_multiple": Decimal(item["calculation"]["r_multiple"]),
+            "adherence": (
+                None if adherence is None or adherence["rule_adherence"] is None
+                else Decimal(adherence["rule_adherence"])
+            ),
+            "plan_followed": (
+                None if adherence is None else adherence["plan_followed"]
+            ),
+            "veto_count": 0 if adherence is None else adherence["veto_count"],
+            "evidence_count": sum(
+                key in item["evidence_links"]
+                for key in ("WEEKLY_DAILY", "H4_H1", "M15", "ENTRY")
+            ),
+            "phase": item["phase"],
+            "mistake_tag": (
+                "None" if item["mistake_tag"] in (None, "", "None")
+                else item["mistake_tag"]
+            ),
+        })
+    mistake_tags = [
+        item.display_value for item in db.scalars(
+            select(MistakeTag).order_by(MistakeTag.display_order)
+        ).all()
+    ]
+    execution_behavior = calculate_execution_behavior(
+        execution_rows,
+        mistake_tags=mistake_tags,
+        max_trades_day=settings.max_trades_day if settings is not None else 5,
+        max_trades_week=settings.max_trades_week if settings is not None else 20,
+        adherence_target=(
+            settings.rule_adherence_target if settings is not None else "0.7"
+        ),
+    )
+
+    breakdown_rows = []
+    for item in serialized:
+        if not item["statistical_eligibility"]["all_statistics"]:
+            continue
+        adherence = item["adherence"]
+        breakdown_rows.append(DashboardBreakdownTrade(
+            symbol_key=symbol_key(item["symbol"])[0],
+            direction=item["direction"],
+            trade_date=item["trade_date"],
+            entry_time=item["entry_time"],
+            time_of_day_eligible=item["statistical_eligibility"]["time_of_day"],
+            net_pl=Decimal(item["calculation"]["net_pl"]),
+            r_multiple=Decimal(item["calculation"]["r_multiple"]),
+            adherence=(
+                None if adherence is None or adherence["rule_adherence"] is None
+                else Decimal(adherence["rule_adherence"])
+            ),
+            concept_ids=tuple(item["concept_ids"]),
+        ))
+    breakdown_instruments = [
+        DashboardBreakdownInstrument(
+            symbol_key=item.symbol_key,
+            symbol=item.display_symbol,
+        )
+        for item in db.scalars(
+            select(InstrumentSetting).order_by(InstrumentSetting.display_order)
+        ).all()
+    ]
+    breakdown_concepts = [
+        DashboardBreakdownConcept(
+            id=item.id,
+            name=item.name,
+            role=item.role,
+            is_archived=item.is_archived,
+        )
+        for item in db.scalars(
+            select(Concept).order_by(Concept.display_order, Concept.id)
+        ).all()
+    ]
+    breakdown_sessions = [
+        DashboardBreakdownSession(
+            id=item.id,
+            name=item.name,
+            start_hour=item.start_hour,
+        )
+        for item in db.scalars(
+            select(TradingSession).order_by(TradingSession.display_order)
+        ).all()
+    ]
+    entity_breakdowns = calculate_dashboard_entity_breakdowns(
+        breakdown_rows,
+        instruments=breakdown_instruments,
+        concepts=breakdown_concepts,
+        sessions=breakdown_sessions,
+        min_breakdown_sample=(
+            settings.min_trades_breakdown if settings is not None else 10
+        ),
+    )
+    mfe_values = [
+        None if item.mfe_r is None else format(item.mfe_r, "f")
+        for item in risk_reward_rows
+    ]
+    target_tests = []
+    for target_value in generate_target_ladder(mfe_values):
+        target_r = format(target_value, "f")
+        target_test = calculate_target_test(mfe_values, target_r)
+        target_tests.append({
+            "target_r": target_r,
+            "eligible_count": 0 if target_test is None else target_test.eligible_count,
+            "reached_count": 0 if target_test is None else target_test.reached_count,
+            "reach_probability": (
+                None if target_test is None
+                else format(target_test.reach_probability, "f")
+            ),
+            "estimated_expectancy_r": (
+                None if target_test is None
+                else format(target_test.estimated_expectancy_r, "f")
+            ),
+        })
+
+    def decimal_value(value: Decimal | None) -> str | None:
+        return None if value is None else format(value, "f")
+
+    def comparison_value(value: object) -> object:
+        if isinstance(value, Decimal):
+            return format(value, "f")
+        if isinstance(value, dict):
+            return {
+                key: comparison_value(item) for key, item in value.items()
+            }
+        if isinstance(value, list):
+            return [comparison_value(item) for item in value]
+        return value
+
+    def comparison_row(row: dict[str, object]) -> dict[str, object]:
+        return {
+            key: comparison_value(value) for key, value in row.items()
+        }
+
+    return {
+        "filters": {
+            "playbook_id": playbook_id,
+            "from_date": None if from_date is None else from_date.isoformat(),
+            "to_date": None if to_date is None else to_date.isoformat(),
+            "phase": phase,
+            "status": status,
+        },
+        "eligible_trade_count": metrics.trade_count,
+        "metrics": {
+            "trade_count": metrics.trade_count,
+            "wins": metrics.wins,
+            "losses": metrics.losses,
+            "breakeven": metrics.breakeven,
+            "win_rate": decimal_value(metrics.win_rate),
+            "gross_profit": decimal_value(metrics.gross_profit),
+            "gross_loss": decimal_value(metrics.gross_loss),
+            "profit_factor": (
+                metrics.profit_factor
+                if isinstance(metrics.profit_factor, str)
+                else format(metrics.profit_factor, "f")
+            ),
+            "net_pl": decimal_value(metrics.net_pl),
+            "average_net_pl": decimal_value(metrics.average_net_pl),
+            "average_win_pl": decimal_value(metrics.average_win_pl),
+            "average_loss_pl": decimal_value(metrics.average_loss_pl),
+            "payoff_ratio": (
+                metrics.payoff_ratio
+                if isinstance(metrics.payoff_ratio, str)
+                else format(metrics.payoff_ratio, "f")
+            ),
+            "expectancy_pl": decimal_value(metrics.expectancy_pl),
+            "largest_win": decimal_value(metrics.largest_win),
+            "largest_loss": decimal_value(metrics.largest_loss),
+            "loss_rate": decimal_value(metrics.loss_rate),
+            "average_r": decimal_value(metrics.average_r),
+            "standard_deviation_r": decimal_value(metrics.standard_deviation_r),
+            "t_stat": decimal_value(metrics.t_stat),
+            "sample_vs_minimum": metrics.sample_vs_minimum,
+            "sample_size_ok": metrics.sample_size_ok,
+            "return_on_starting_balance": decimal_value(
+                metrics.return_on_starting_balance
+            ),
+            "days_traded": metrics.days_traded,
+            "winning_days": metrics.winning_days,
+            "daily_win_rate": decimal_value(metrics.daily_win_rate),
+            "current_equity": decimal_value(metrics.current_equity),
+            "peak_equity": decimal_value(metrics.peak_equity),
+            "current_drawdown": decimal_value(metrics.current_drawdown),
+            "current_drawdown_pct": decimal_value(metrics.current_drawdown_pct),
+            "max_drawdown": decimal_value(metrics.max_drawdown),
+            "max_drawdown_pct": decimal_value(metrics.max_drawdown_pct),
+            "recovery_factor": decimal_value(metrics.recovery_factor),
+            "equity_curve": equity_curve,
+            "risk_reward": {
+                "average_winner_r": decimal_value(risk_reward.average_winner_r),
+                "average_loser_r": decimal_value(risk_reward.average_loser_r),
+                "realized_reward_risk": decimal_value(risk_reward.realized_reward_risk),
+                "average_mae_winners": decimal_value(risk_reward.average_mae_winners),
+                "average_mae_losers": decimal_value(risk_reward.average_mae_losers),
+                "average_mfe_winners": decimal_value(risk_reward.average_mfe_winners),
+                "average_mfe_losers": decimal_value(risk_reward.average_mfe_losers),
+                "winner_capture_pct": decimal_value(risk_reward.winner_capture_pct),
+                "losers_mfe_at_least_1r_pct": decimal_value(
+                    risk_reward.losers_mfe_at_least_1r_pct
+                ),
+                "winners_mae_at_least_half_r_pct": decimal_value(
+                    risk_reward.winners_mae_at_least_half_r_pct
+                ),
+                "trades_with_both_excursions": risk_reward.trades_with_both_excursions,
+                "eligible_trade_count": risk_reward.eligible_trade_count,
+            },
+            "target_tests": target_tests,
+            "execution_behavior": execution_behavior,
+            "date_range_comparisons": {
+                key: [comparison_row(row) for row in rows]
+                for key, rows in date_range_comparisons.items()
+            },
+            "per_entity_breakdowns": {
+                key: [comparison_row(row) for row in rows]
+                for key, rows in entity_breakdowns.items()
+            },
+        },
+    }

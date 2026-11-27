@@ -71,3 +71,12 @@ Add proposals below before implementing any feature not represented by the workb
 ## Approved architecture decisions and remaining details
 
 Approved decisions D-013 through D-017 settle the stack, local encryption baseline, initial encrypted-backup direction (superseded by D-023), all-or-nothing merge cancellation, and a zero-trade initial journal. D-031 clarifies that fresh installs preload all 16 baseline Concepts and the only populated baseline Playbook PB01; blank PB02–PB10 placeholders are not seeded. D-023 is the current passwordless, unencrypted backup policy. D-028 settles supported operating systems with Windows 10 as primary and Windows 11/Arch Linux as secondary targets; D-029 selects portable no-installer distribution; D-030 settles per-OS archive formats, bundled platform-specific Python runtimes, and manual owner-initiated folder updates. Q-014 is resolved by D-024; its approved backup/recovery design still requires implementation and test evidence. Trade-record canonicalization is approved by D-021; configuration Merge semantics and schema details are approved by D-022/D-025. Concepts and Playbooks have no fixed product-level maximum. D-026 resolves Q-016 with archive-only lifecycle behavior. The physical schema is specified in `DATABASE_SCHEMA.md`; implementation and tests remain pending.
+
+
+## D-035 — Dynamic MFE-derived Dashboard target ladder — 2026-11-27
+
+**Status:** Approved by owner.
+
+Preserve the five source-workbook Dashboard target defaults (1R, 1.5R, 2R, 3R, 4R). Automatically append every missing whole-number target from 5R through the floor of the highest recorded MFE R in the current combined Dashboard filter population after Phase 06 all_statistics eligibility. Use MFE, not realized/closed R. Keep the ladder unique and ascending; recalculate the existing MFE-based target statistics for each target. Missing/negative MFE does not generate targets. The ladder is derived per Dashboard response and is not persisted in Settings. Changing Dashboard filters can change the derived ladder. This extends the workbook's five editable target rows without changing the target-hit or optimistic expectancy formulas. No database migration is required.
+
+**Rationale:** retain the workbook's useful default comparison points while allowing the Dashboard to expose additional whole-R levels reached by the historical trade sample without a fixed upper limit or manual target maintenance.

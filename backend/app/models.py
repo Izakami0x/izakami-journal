@@ -50,6 +50,7 @@ class Concept(Base):
     role: Mapped[str] = mapped_column(String(16), nullable=False)
     display_order: Mapped[int] = mapped_column(Integer, nullable=False)
     is_archived: Mapped[bool] = mapped_column(default=False, nullable=False)
+    archived_at: Mapped[str | None] = mapped_column(String(40), nullable=True)
     created_at: Mapped[str] = mapped_column(String(40), nullable=False)
     updated_at: Mapped[str] = mapped_column(String(40), nullable=False)
 

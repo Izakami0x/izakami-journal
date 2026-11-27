@@ -233,6 +233,7 @@ def read_concepts(db: Session, active_only: bool = False) -> list[dict]:
             "role": item.role,
             "display_order": item.display_order,
             "is_archived": item.is_archived,
+            "archived_at": item.archived_at,
         }
         for item in db.scalars(statement.order_by(Concept.display_order, Concept.id))
     ]
@@ -295,6 +296,7 @@ def create_concept(db: Session, payload: ConceptCreate) -> dict:
     return {
         "id": item.id, "name": item.name, "role": item.role,
         "display_order": item.display_order, "is_archived": item.is_archived,
+        "archived_at": item.archived_at,
     }
 
 
@@ -310,6 +312,7 @@ def update_concept(db: Session, concept_id: str, payload: ConceptUpdate) -> dict
     return {
         "id": item.id, "name": item.name, "role": item.role,
         "display_order": item.display_order, "is_archived": item.is_archived,
+        "archived_at": item.archived_at,
     }
 
 
@@ -317,13 +320,19 @@ def set_concept_archived(db: Session, concept_id: str, archived: bool) -> dict:
     item = db.get(Concept, concept_id)
     if item is None:
         raise KeyError(f"Concept '{concept_id}' was not found.")
+    now = datetime.now(UTC).isoformat()
+    if archived and not item.is_archived:
+        item.archived_at = now
+    elif not archived and item.is_archived:
+        item.archived_at = None
     item.is_archived = archived
-    item.updated_at = datetime.now(UTC).isoformat()
+    item.updated_at = now
     db.commit()
     db.refresh(item)
     return {
         "id": item.id, "name": item.name, "role": item.role,
         "display_order": item.display_order, "is_archived": item.is_archived,
+        "archived_at": item.archived_at,
     }
 
 

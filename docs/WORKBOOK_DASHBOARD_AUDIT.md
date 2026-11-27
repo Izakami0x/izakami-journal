@@ -3,7 +3,7 @@
 **Source:** `Trading_Playbook_Case_Study_Main.xlsx`  
 **Audit date:** 2026-11-25  
 **Source file size:** 905,388 bytes  
-**Status:** Structural/formula mapping, display-format audit, and owner disposition of the identified quirks are complete (D-018 through D-020). Independent calculation parity tests and spreadsheet-engine compatibility checks remain outstanding.
+**Status:** Structural/formula mapping, display-format audit, and owner disposition of the identified quirks are complete (D-018 through D-020). Production calculation parity is implemented and owner-verified by the latest Windows 10 backend suite (190 passed, 1 expected POSIX-permission skip); the source workbook remains read-only. LibreOffice compatibility evidence is recorded below; Microsoft Excel 365 was not tested.
 
 The source workbook was opened read-only with openpyxl. It was not saved or modified. openpyxl emitted warnings that Excel Data Validation and Conditional Formatting extensions are not fully supported by its reader; this is an important reason never to round-trip/save the original workbook through openpyxl. The counts and formulas below describe what the reader exposed, not a claim that every Excel extension feature was interpreted by openpyxl.
 
@@ -61,8 +61,19 @@ Do not apply the full filter set globally. In particular, the Playbook, Phase, a
 ## 3. Core profitability and edge (rows 9–15)
 
 - Net P/L: `B9 = SUMIFS(tl_net, tl_inc, 1)`.
-- Win rate: positive net-P/L trades divided by included trade count. Break-even is a non-win.
+- Win rate: `D9 = IF(COUNTIFS(tl_inc,1)=0,"–",D12/COUNTIFS(tl_inc,1))`; positive net-P/L trades divided by included trade count. Break-even is a non-win.
+- Loss rate: `M12 = IF(COUNTIFS(tl_inc,1)=0,0,G12/COUNTIFS(tl_inc,1))`; losses divided by all included Trades.
+- Average win: `D13 = IFERROR(AVERAGEIFS(tl_net,tl_inc,1,tl_net,">0"),0)`.
+- Average loss magnitude: `G13 = IFERROR(-AVERAGEIFS(tl_net,tl_inc,1,tl_net,"<0"),0)`.
+- Payoff ratio: `J13 = IF(G13=0,"–",D13/G13)`.
+- Expectancy (currency P/L): `H9 = win_rate × average_win − loss_rate × average_loss`. This is a weighted average of positive and negative net P/L outcomes; break-even contributes zero.
+- Average P/L cross-check: `J9 = IF(COUNTIFS(tl_inc,1)=0,"–",B9/COUNTIFS(tl_inc,1))`.
 - Profit factor: gross profit divided by absolute gross loss. If there are no losses but positive gross profit, display `no losses`; if neither gains nor losses exist, display an en dash.
+- Largest win: `M13 = MAXIFS(tl_net,tl_inc,1)`; largest loss: `J14 = MINIFS(tl_net,tl_inc,1)`. Both operate on every included row, not only positive/negative outcomes. With no matching rows, the source formula returns zero.
+- Average R: `D15 = IFERROR(AVERAGE(tl_rinc),0)`.
+- Sample standard deviation of R: `G15 = IFERROR(STDEV(tl_rinc),0)`; STDEV uses sample variance (n−1).
+- Dashboard t-statistic: `J15 = IF(OR(COUNTIFS(tl_inc,1)<2,G15=0),0,D15/(G15/SQRT(COUNTIFS(tl_inc,1))) )`. It is signed; the explanatory threshold uses `ABS(J15)>=2` as a rule-of-thumb only (D-018).
+- Minimum sample indicator: `L10` compares included count with named range `MinSample`; `M15` displays `COUNTIFS(tl_inc,1)&" / "&MinSample`. Settings C8 defaults to 30.
 - Expectancy/trade: win rate × average win − loss rate × average loss.
 - Average P/L: net P/L divided by included trades (cross-check of expectancy).
 - Trade count, wins, losses, and break-even counts are explicit.
@@ -109,7 +120,7 @@ Alert text combines:
 
 Subtables:
 - Plan followed vs. not followed: counts, win rate, net/average P/L, average R, profit factor, average adherence, low-sample flag.
-- Adherence bands: 100%, 75–99%, 50–74%, 25–49%, and below 25%; same performance measures.
+- Adherence bands: 100% (≥0.9999), 75–99% (≥0.75 and <0.9999), 50–74% (≥0.5 and <0.75), and below 50% (<0.5); same performance measures.
 - Cost of mistakes: each configured Settings tag, same performance measures.
 
 ## 7. Setup and context breakdowns (rows 70–134)
@@ -129,7 +140,7 @@ Concept contribution is observational. The “without” group uses `<>TRUE`, wh
 - Day-of-week rows 146–152 use Monday=1 through Sunday=7.
 - Entry-hour rows 156–179 cover all 24 hours.
 - Each table reports trade count, win rate, net P/L, average P/L, average R, profit factor, average adherence, and low-sample flag.
-- Time analysis uses valid, filtered rows with a numeric entry time; missing time is a warning/analysis omission, not general invalidity.
+- Session and entry-hour analysis use valid, filtered rows with a numeric entry time. Day-of-week analysis uses the date-only Trade date and does not require entry time. Missing time is a warning/analysis omission, not general invalidity.
 
 ## 9. Dashboard charts
 
@@ -245,3 +256,93 @@ The explanatory language must be more cautious than the current Dashboard wordin
 ## 15. Owner-approved application extension: unbounded Concepts and Playbooks (D-025)
 
 The workbook's fixed ranges describe its original baseline, not the application's capacity. The owner explicitly approved adding concepts and playbooks without a fixed product-level maximum. Preserve C01–C16 and PB01–PB10 as baseline identities where present; new entries use immutable UUIDs. The application must dynamically generate concept contribution rows and playbook performance outputs for all entities, and allow all entities in trade/playbook selectors and filters. Do not treat the workbook's fixed formula ranges, dashboard row count, or slot count as application limits. Use scalable UI presentation (e.g. scrolling/virtualization) as needed without restricting creation. This is an explicit D-003 scope exception recorded in D-025; workbook baseline calculations and role semantics remain authoritative unless separately approved.
+
+
+
+## 16. Phase 07 risk/reward and target-test API implementation mapping — 2026-11-27
+
+The Phase 07 API extension maps the source formulas in Dashboard rows 19–33 into the persisted aggregate response:
+
+- Realized reward/risk and average winner/loser R preserve the outcome-specific average-R formulas.
+- MAE/MFE averages and winner capture use only recorded excursion values. Missing excursion fields are not imputed as zero.
+- The G23/J23 ratios preserve their exact recorded-value denominators and the owner-approved neutral labels from D-019; neither metric claims temporal precedence.
+- The target-test API currently emits the workbook's five initial targets (1R, 1.5R, 2R, 3R, 4R). It preserves the MFE >= 0 eligible denominator, inclusive MFE >= target reach test, and optimistic upper-bound expectancy formula.
+- All of these metrics use the same fully combined `tl_inc` filter population and Phase 06 statistical eligibility as the core aggregates. A missing entry time remains an omission from time-of-day analysis only.
+
+**Implementation status:** API and regression tests authored on `phase-07`; owner-run verification pending. The target values are defaults only in this slice; persistence and UI for editing target values are not yet implemented. Dashboard rendering remains Phase 08.
+
+
+## 17. Phase 07 risk/reward and target-test API — owner verification — 2026-11-27
+
+The API implementation of the workbook risk/reward, MAE/MFE, winner-capture, excursion-threshold, and five default target-test metrics is owner-verified by the full Windows 10 backend pytest suite at exact `phase-07` HEAD `8139f8910213358dbb12afb3ae4a9fdb83b2a326`: **159 passed, 1 skipped, 0 failed**. The expected skip is `backend/tests/test_database_paths.py:72` — POSIX permission semantics only. The Decimal expectancy assertion now matches the API's fixed-point string serialization. This confirms the API regression suite, not Dashboard rendering or editable target persistence. Ruff was not reported for this checkpoint. This is local evidence, not CI; GitHub Actions remains paused.
+
+
+## 18. Phase 07 Dashboard execution and behaviour mapping — authored 2026-11-27
+
+Dashboard rows 36–68 are mapped to `metrics.execution_behavior` in the existing aggregate API. KPI calculations preserve workbook concepts for adherence, plan-followed rate, day win rate, ordered win/loss streaks, days/weeks traded, average/maximum trade frequency, daily/weekly limit breaches, best/worst day, winning/losing days, mistake tags, full screenshot evidence, vetoes, and Backtest/Forward-test counts.
+
+The plan-followed table compares eligible Trades with true vs. false plan-followed state. The adherence table uses the workbook's four bands, including the 0.9999 boundary for 100%. Cost-of-mistakes rows are keyed by configured Settings tags (excluding reserved `None`), not a hard-coded list. The KPI and these three tables use the combined `tl_inc` population and Phase 06 all-statistics eligibility. Date-only comparison populations remain intentionally separate and are not included in this batch.
+
+**Status:** implementation and regression tests authored on `phase-07`; owner-run Ruff and pytest verification pending. Dashboard rendering remains Phase 08.
+
+
+## 19. Phase 07 execution and behaviour API — owner verification — 2026-11-27
+
+The Dashboard rows 36–68 execution/behaviour API mapping is owner-verified by the full Windows 10 backend pytest suite at exact `phase-07` HEAD `4acd65c3ef5de1a3f4e402b4c59e4bd1eb698f7e`: **161 passed, 1 skipped, 0 failed**. The expected skip is `backend/tests/test_database_paths.py:72` — POSIX permission semantics only. The verified scope is the API/calculation implementation and automated backend regressions, not Dashboard rendering or the still-outstanding date-range-only comparison populations and per-entity breakdowns. Ruff is not marked passed because a clean post-fix output was not supplied. This is local owner-run evidence, not CI; GitHub Actions remains paused.
+
+
+## Phase 07 execution/behaviour verification correction — 2026-11-27
+
+The owner subsequently supplied the clean post-fix Windows 10 PowerShell result at exact tested code HEAD `4acd65c3ef5de1a3f4e402b4c59e4bd1eb698f7e`: `python -m ruff check backend` — **All checks passed!**; `python -m pytest backend/tests -v` — **161 passed, 1 skipped, 0 failed**. The expected skip is `backend/tests/test_database_paths.py:72` (POSIX permission semantics only). This supersedes earlier statements that clean Ruff evidence was unavailable. The only local `backend/app/trades.py` diff was the Ruff import-order correction; the remote branch already contained that exact ordering. The owner discarded the duplicate local diff and pulled the documentation updates with `--ff-only`, confirming a clean local working tree at documentation branch HEAD `f8f13161d785aba9cd9e01d9de4d0bfe563abdca`. Test evidence remains tied to code HEAD `4acd65c3...`, not later code changes. A stale editable-install `.pth` warning referenced a missing legacy source path and did not block either check. These are owner-run Windows 10 results, not CI; GitHub Actions remains paused and was not triggered. Date-range-only comparison populations and per-entity breakdowns remain outstanding; Dashboard rendering remains Phase 08.
+
+
+## Phase 07 date-range-only Dashboard comparison populations — authored 2026-11-27
+
+Implemented the workbook's three intentional filter exceptions in `GET /api/dashboard/aggregates` under `metrics.date_range_comparisons`:
+
+- `playbooks`: one row for every configured Playbook, in display order, including archived historical Playbooks and zero-trade Playbooks. Rows are grouped by immutable Playbook ID; each includes name/archive state, trade count, win rate, net P/L, average P/L, average R, profit factor, average recorded adherence, t-statistic, and workbook verdict.
+- `phases`: fixed Backtest and Forward-test rows.
+- `statuses`: fixed Taken and Missed rows; stored blank status is normalized to Taken.
+
+The comparison input is filtered by the inclusive From/To dates only and then by Phase 06 `all_statistics` eligibility. The selected Playbook, Phase, and Status filters do not affect these three tables. Missing Phase is warning-only: it remains in Playbook and Status comparisons but naturally matches neither Phase row. Missing adherence is omitted from the adherence average, not treated as zero. Empty groups return zero trades and null numeric metrics; Playbooks return the workbook's `No trades yet` verdict.
+
+The Playbook verdict preserves the Playbooks-sheet logic: fewer than `SettingsProfile.min_trades_playbook` trades is `Too early (n/min trades)`; otherwise positive average R plus profit factor greater than 1 (or the workbook's nonnumeric special state) is positive edge, with t-stat >= 2 marked significant. The t-stat uses sample variance and remains unavailable for fewer than three trades or zero variance. Phase/Status rows use `SettingsProfile.min_trades_breakdown` for the `low sample` flag. Decimal values are serialized as fixed-point strings; undefined values are null. All configured Playbooks are included dynamically, consistent with D-025; archived Playbooks remain available for historical calculations under D-026.
+
+The pure calculator and API regressions are authored. **Owner-run Ruff and pytest verification is pending**; GitHub Actions remains paused and was not triggered. This slice does not implement the remaining instrument, direction, concept, session, weekday, or entry-hour breakdowns. Dashboard rendering remains Phase 08.
+
+
+## 20. Phase 07 per-entity breakdown implementation mapping — 2026-11-27
+
+The authored metrics.per_entity_breakdowns API family maps Dashboard rows 96–179 to the already combined tl_inc population after Phase 06 all_statistics eligibility:
+
+- Instrument rows are generated from the current Settings instrument list in display order. The workbook's configured-symbol rows are retained even when their count is zero. Symbol matching uses the D-025 canonical key (NFC normalization, trim outer whitespace, uppercase); an unconfigured symbol remains eligible for overall metrics but does not receive a configured instrument row.
+- Direction rows are fixed Long and Short groups.
+- Concept contribution is generated for every current Concept, including archived Concepts. The present side is the Trade's true Concept-presence selection; the not-present side is the complement, matching the workbook's <>TRUE semantics for both false and blank. Each side reports count, win rate, and average R; the difference is present average R minus not-present average R. Flag the row if either side is below MinBreak, including zero. This is observational, not causal.
+- Session rows use the four configured Settings session start hours in ascending order. A Trade belongs to the session with the greatest start hour less than or equal to its local entry hour; exact boundary hours enter the new session.
+- Weekday rows use the date-only Trade date and Monday=1 through Sunday=7. Entry-hour rows cover 0–23.
+- Source-formula check (read-only, 2026-11-27): Trade Log!BH6 is =IF(AM6=1,WEEKDAY(B6,2),"") and Dashboard!E146 counts =COUNTIFS(tl_inc,1,tl_wd,1); neither requires entry time. By contrast, Trade Log!BJ6 derives the hour only when entry time is numeric, BK6 maps that hour to a session, and Dashboard session/hour tables filter on tl_sess/tl_hr. Therefore missing entry time excludes only session and entry-hour analysis, not weekday analysis.
+- Session and entry-hour tables use only Trades with Phase 06 time_of_day eligibility. Weekday rows use the date-only Trade date and include all statistically eligible filtered Trades, including those with missing entry time. Missing entry time is omitted from session and entry-hour groups only; it remains in instrument, direction, Concept, weekday, and core populations.
+- Standard instrument/direction/session/weekday/hour rows report trade count, win rate, net P/L, average P/L, average R, profit factor, average recorded adherence, and low-sample flag. Empty groups return zero count and null metrics; non-empty groups below MinBreak are flagged. Concept rows use their separate present/not-present metrics and flag if either side is below MinBreak.
+
+The API implementation and regression tests are authored on phase-07; owner-run Ruff and pytest verification is pending. This mapping does not implement Dashboard rendering (Phase 08).
+
+
+## Phase 07 per-entity Dashboard breakdown API — owner verification — 2026-11-27
+
+The per-entity breakdown API and its pure calculation/API regression tests are owner-verified by the full Windows 10 backend pytest suite at exact `phase-07` HEAD `28a42353ba81928b32b0d1f70ee4276759c83de1`: **170 passed, 1 skipped, 0 failed** in 11.47 seconds. The expected skip is `backend/tests/test_database_paths.py:72` (POSIX permission semantics only). The owner also reported a clean working tree on `phase-07` tracking `origin/phase-07`, and the tested HEAD matches the remote branch head. Ruff was not reported for this checkpoint and is not claimed. This is local owner-run evidence, not CI; GitHub Actions remains paused. Dashboard rendering remains Phase 08. See `TEST_RESULTS.md` for the evidence record.
+
+
+## Phase 07 approved dynamic MFE target ladder — 2026-11-27
+
+The source workbook's Dashboard!E29:E33 cells are editable target inputs initially set to 1R, 1.5R, 2R, 3R, and 4R. The target-test formulas use the combined tl_inc population: count eligible numeric MFE values (MFE R >= 0), count rows whose MFE R is at least the target, and calculate optimistic expectancy P(reach) × target − (1 − P(reach)) × 1R.
+
+The owner approved retaining those five defaults and automatically appending every missing whole-number target from 5R through floor(highest recorded MFE R) in the current combined Dashboard filter population after Phase 06 all_statistics eligibility. Thus 7.76R adds 5R, 6R, and 7R; 6.4R adds 5R and 6R. The target list is unique, cumulative across included historical Trades, and sorted ascending. Missing/negative MFE does not create targets. The API recalculates the original workbook statistics for every generated target.
+
+This is a derived response, not a persisted Settings value; no schema migration is needed. Changing Dashboard filters can change the included maximum MFE and generated target list. The target-test formula remains an optimistic estimate and does not establish target-before-stop ordering. Calculation/API tests are authored; owner verification is pending.
+
+
+## Phase 07 equity/drawdown chart-data API status — 2026-11-27
+
+The source workbook chart inventory specifies (1) Trade Log chart X (CB) vs chart equity (CC), and (2) chart X (CB) vs chart drawdown percentage (CD). The Phase 07 API already supplies these series through `GET /api/dashboard/aggregates` → `metrics.equity_curve`, with `trade_index`, `equity`, and `drawdown_pct`. The endpoint uses the combined `tl_inc`-equivalent population after Phase 06 all-statistics eligibility and retains persisted Trade order. Dedicated API regressions for the row-by-row sequence, invalid/ineligible Trade exclusion, combined filter behavior, and empty population were added in commit `9f5203db25bff296ac2321822431d0ae73e7c38a`; owner-run execution is pending. Values remain unrounded Decimal strings; whole-number equity and whole-percent drawdown are chart-axis presentation rules for Phase 08 only. No further Phase 07 chart-feed calculation is required.
+
+Owner-run Windows 10 verification before the equity/drawdown series addition: backend Ruff passed; full backend pytest **190 passed, 1 expected POSIX-permission skip, 0 failed** at code HEAD `bcea8e77deb0e7931548ea99162a853fa78367cf` plus the import-order-only correction now committed. The equity/drawdown series API was subsequently added in commit `cc96d33f863a343926bd8d62e4b189ccac9b7bed`, with dedicated tests in `9f5203db25bff296ac2321822431d0ae73e7c38a`; those new changes still require owner-run verification. See `TEST_RESULTS.md` and `PHASE_07_EXIT_AUDIT.md`. GitHub Actions remains paused and was not triggered.

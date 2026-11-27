@@ -1140,4 +1140,410 @@ This is owner-reported local Windows verification, not GitHub Actions CI. Exact 
 
 Latest backend verification was owner-reported as passed for backend Ruff, the focused Trade API module, and the full backend suite, with one expected Windows skip at `backend/tests/test_database_paths.py:72` (`POSIX permission semantics only`). This is local evidence, not CI. Exact pass counts, runtime versions, working-tree state, and tested SHA were not supplied. GitHub Actions remains paused and was not triggered.
 
-Phase 07 has **not** started. It owns statistical inclusion, Decimal calculations/display behavior, Playbook adherence/performance, D-033 runtime behavior, and calculation reference-vector execution. Phase 08 owns Dashboard analytics. Recovery/portability and release work remain separate. Continue using only `phase-06` for this closed-phase record; do not start Phase 07 or change branches until the owner gives an explicit next-phase branch instruction. Never merge, rebase, force-push, rewrite history, or modify another branch.
+Phase 07 has **not** started. It owns statistical inclusion, Decimal calculations/display behavior, Playbook adherence/performance, D-033 runtime behavior, and calculation reference-vector execution. Phase 08 owns Dashboard analytics. Recovery/portability and release work remain separate. Phase 06 is closed. The owner subsequently gave explicit authorization to merge `phase-06` into `main` and create `phase-07`; that handoff is recorded in Section 87. Phase 07 development is authorized only on `phase-07`. Do not modify `main`, `phase-06`, or any other branch during Phase 07. Do not merge, rebase, force-push, or rewrite branch history. At Phase 07 completion, stop and request explicit owner instruction before any merge or branch change.
+
+
+## 87. Phase 07 branch authorization and handoff — 2026-11-27
+
+The owner explicitly authorized the completed Phase 06 integration and Phase 07 branch creation:
+
+- Phase 06 was integrated into `main` through pull request [#9](https://github.com/Izakami0x/izakami-journal/pull/9), using a normal merge commit (not rebase or force-push).
+- Merge commit on `main`: `ce1cc43ed869757d1f3ceef4b582b021d7629a39`.
+- `phase-07` was created directly from the updated `main` at that exact commit.
+- **Sole authorized Phase 07 development branch: `phase-07`.** Do not modify `main`, `phase-06`, or any other branch during Phase 07. Do not merge, rebase, force-push, or rewrite branch history.
+- At Phase 07 completion, stop and ask the owner for explicit instructions before merging or changing branches.
+
+Phase 07 is now active as a workstream, but implementation has not yet begun. Its approved scope is to consume Phase 06 diagnostic classifications, implement statistical inclusion and the Decimal calculation engine, calculate workbook-derived trade metrics and Playbook adherence/performance, implement D-033 runtime behavior, and execute the independent calculation reference vectors. Phase 08 Dashboard rendering remains separate. Follow the workbook, D-020, D-018, D-019, D-025, D-026, D-033, and the literal vectors in `CALCULATION_REFERENCE_VECTORS.md`; never derive expected values from production functions. Keep intermediate financial calculations as exact `Decimal`; do not use binary floats or round intermediate values. GitHub Actions remains paused and must not be triggered. Owner-run local Windows 10 checks and any manual acceptance must be recorded separately from CI.
+
+
+## 88. Phase 07 first calculation slice authored — 2026-11-27
+
+The owner authorized Phase 07 development on `phase-07`. The backend architecture and the applicable source formula, D-020, validation, and literal V-PL reference-vector documents were inspected before implementation.
+
+- Added `backend/app/calculations.py`, a pure calculation-domain module with no database, ORM, API, or presentation dependencies.
+- Added `backend/tests/test_calculations.py` with literal expected-value regression cases for V-PL-01 through V-PL-09.
+- Implemented direction-aware risk-per-unit and price movement; R-only risk amount, gross/net P/L and R; Currency-mode risk amount, gross/net P/L and R; Currency multiplier fallback 1; and Win/Loss/BE classification.
+- R-only explicitly ignores Size, Fees/Slippage, and instrument multiplier. Currency mode requires positive Size, non-negative Fees/Slippage, and uses a configured positive multiplier or fallback 1.
+- The module accepts decimal strings and rejects binary-float inputs; it performs no display rounding or persistence.
+- Invalid core calculation inputs (unsupported direction/mode, invalid stop side/equality, non-finite decimals, invalid risk/size/fees/multiplier) raise `ValueError`. Statistical inclusion is not yet connected to Phase 06 diagnostics; callers must not treat this pure function as an eligibility evaluator.
+- No ORM/API/frontend integration, excursion/target metrics, adherence, aggregates, or Dashboard rendering were added in this slice.
+- Owner-run Windows 10 verification was reported passing at branch HEAD `a67c4e665d302a4cf7b1b5913900bfeb62362b9e`: backend Ruff, focused calculation tests, and the full backend suite passed. The full suite had one expected skip for POSIX permission semantics (`backend/tests/test_database_paths.py:72`). Exact pass counts and runtime versions were not supplied. This is local evidence, not CI. GitHub Actions remains paused and must not be triggered.
+- Source implementation commit: `60f127c220821e732eb1354217d3807019be5c2e`. Test implementation commit: `9a130424387cf66e047599cd7078bf1f7c736f9c`.
+
+Continue using only `phase-07`. Do not modify other branches, merge, rebase, force-push, or rewrite history. At Phase 07 completion, stop and request explicit owner instruction before any merge or branch change.
+
+
+
+## 89. Phase 07 diagnostics-driven eligibility follow-up — 2026-11-27
+
+- Added a pure `is_statistically_eligible` gate that requires the Phase 06 diagnostics mapping to contain an `exclusions` list and returns eligible only when that list is empty.
+- Warning-only diagnostics and analysis-specific omissions do not exclude a Trade from general statistics. The predicate deliberately does not use `draft.is_incomplete` or trust the derived `has_exclusions` convenience flag.
+- Added `calculate_trade_if_eligible`, which returns no calculation for excluded Trades and delegates to the pure single-Trade calculation for eligible Trades.
+- Currency gross P/L now uses direction-adjusted movement × Size × multiplier, algebraically equivalent to the audited workbook formula but avoiding an unnecessary repeating division before multiplication.
+- Regression tests for excluded/warning-only/analysis-omission/malformed diagnostics and a repeating-ratio Currency case passed in the owner's Windows 10 run at `a67c4e665d302a4cf7b1b5913900bfeb62362b9e`, together with backend Ruff and the full backend suite. The full suite had one expected POSIX-permission skip. Exact pass counts and runtime versions were not supplied; this is local evidence, not CI.
+- The slice remains pure domain logic; Trade/API serialization integration, time-analysis omission handling, remaining metrics, adherence/D-033, aggregates, and Dashboard rendering remain pending. Dashboard rendering remains Phase 08.
+- Continue using only `phase-07`. Do not modify other branches, merge, rebase, force-push, or rewrite history. GitHub Actions remains paused.
+
+
+## 90. Phase 07 first-slice owner verification — 2026-11-27
+
+The owner reported the following local Windows 10 checks passed against exact branch HEAD `a67c4e665d302a4cf7b1b5913900bfeb62362b9e`:
+
+- `python -m ruff check backend`
+- `python -m pytest backend/tests/test_calculations.py -v`
+- `python -m pytest backend/tests -v`
+
+The full backend suite had one expected skip: `backend/tests/test_database_paths.py:72` — POSIX permission semantics only. Exact pass counts and Python/Ruff/pytest versions were not supplied. These results are owner-reported local verification, not CI. GitHub Actions remains paused and was not triggered. The first single-Trade calculation and diagnostics eligibility slice is locally verified; end-to-end API/ORM orchestration, analysis-specific omission handling, remaining metrics, adherence/D-033, aggregates, and Phase 08 Dashboard remain open.
+
+Continue only on `phase-07`; do not modify other branches, merge, rebase, force-push, or rewrite history.
+
+
+
+## 91. Phase 07 persisted-Trade calculation orchestration authored — 2026-11-27
+
+- The Phase 07 Trade serialization path now consumes the existing Phase 06 diagnostics for every persisted Trade returned by create, list, detail, and update operations.
+- Responses expose `statistical_eligibility.all_statistics` and `statistical_eligibility.time_of_day`. The first is true only when the diagnostics `exclusions` list is empty. The time-of-day flag additionally requires no `time_of_day` analysis omission.
+- Responses expose a `calculation` object for eligible Trades and `null` for excluded Trades. The object contains exact Decimal strings for risk per unit, 1R risk amount, gross/net P/L, R multiple, outcome, and value-per-point (null in R-only mode).
+- Settings are read from the persisted default Settings profile. Currency calculations use the current configured instrument multiplier; an unconfigured symbol follows the existing warning and multiplier-1 fallback. R-only continues to ignore Size, Fees/Slippage, and instrument multipliers.
+- Warning-only conditions do not block calculations. Missing entry time blocks only time-of-day inclusion. Excluded drafts/Trades remain persisted and readable, with no calculation.
+- This is serialization-time calculation from current Settings/catalog configuration; no derived values are persisted. Existing Trade CRUD request fields and journal ordering are unchanged.
+- API regression tests cover R-only warning-only inclusion/time omission, excluded-record retention, Currency configured multiplier, and unknown-symbol fallback. Owner-reported Windows 10 verification passed backend Ruff, the focused Trade API module, and the full backend suite at exact `phase-07` HEAD `33ebe7943c62fd707a50a840e21b90817d6672ba`; the full suite had one expected skip (`backend/tests/test_database_paths.py:72`, POSIX permission semantics only). This is local evidence, not CI; exact pass counts and runtime versions were not supplied. GitHub Actions remains paused.
+- GitHub Actions remains paused and was not triggered. Continue only on `phase-07`; do not modify other branches, merge, rebase, force-push, or rewrite history.
+
+
+## 92. Phase 07 excursion and target metrics authored — 2026-11-27
+
+
+
+## Phase 07 excursion and target metrics authored — 2026-11-27
+
+Added pure Decimal domain functions in `backend/app/calculations.py`:
+
+- `calculate_excursions` calculates direction-aware MAE and MFE in R from the initial stop risk basis, floors adverse/favorable distances at zero, preserves missing excursion inputs as unavailable, and calculates capture only when realized R and MFE are both positive.
+- `calculate_target_test` evaluates recorded non-negative MFE values only, counts a target as reached at the inclusive `MFE >= target` boundary, and returns eligible/reached counts, reach probability, and the workbook's optimistic target expectancy formula.
+- The target estimate is not a realized-execution backtest and does not establish whether a target occurred before a stop or exit.
+- Added literal regressions for V-EX-01, V-EX-02, and V-EX-03 plus missing/zero/negative excursion boundaries and empty target populations.
+
+The new functions remain pure domain logic. They are not yet wired into Trade API serialization, aggregate analytics, or Dashboard presentation. The new tests are authored but have **not** been run by the owner; no Ruff or pytest pass is claimed for this commit. GitHub Actions remains paused and was not triggered. Continue only on `phase-07`; do not modify other branches, merge, rebase, force-push, or rewrite history.
+
+
+## Phase 07 excursion and target-test owner verification — 2026-11-27
+
+The owner reports that all requested checks passed locally on Windows 10 PowerShell at exact branch HEAD `e0d366fc9a2223649f73b6b9b0f3108956cbce10`:
+
+- `python -m ruff check backend` — PASS.
+- `python -m pytest backend/tests/test_calculations.py -v` — PASS.
+- `python -m pytest backend/tests -v` — PASS, with one expected skip.
+
+Expected skip: `backend/tests/test_database_paths.py:72` — POSIX permission semantics only. This is not a failure and is expected on Windows. Exact pass counts and Python/Ruff/pytest versions were not supplied. This is owner-reported local verification, not GitHub Actions CI. GitHub Actions remains paused and was not triggered.
+
+The pure Decimal excursion, capture, and MFE-frequency target-test domain functions and their regression tests are now owner-verified. They are not yet integrated into Trade API serialization, aggregate analytics, or Dashboard presentation. Playbook adherence/D-033 and ordered aggregate metrics remain outstanding. Continue only on `phase-07`; do not modify other branches, merge, rebase, force-push, or rewrite branch history.
+
+
+## Phase 07 Concept archive interval timestamp — 2026-11-27
+
+Added nullable `concept.archived_at` through Alembic migration `0005_concept_archive_timestamp`. It records the UTC ISO timestamp when a Concept enters its current archived interval; repeated archive requests preserve the original timestamp, and restoring an archived Concept clears it. Existing archived Concepts are assigned the migration timestamp as a conservative boundary: existing Trades remain historical, while Trades created after migration are within the known archived interval. Existing active Concepts retain `archived_at = NULL`. Concept API reads and archive/restore responses expose the field. This is timestamp infrastructure for D-033; the adherence calculation and historical/new-Trade interval classification remain pending implementation and owner verification. No CI was triggered; continue only on `phase-07`.
+
+
+## Phase 07 Concept archive timestamp — owner verification — 2026-11-27
+
+The owner reports that all requested tests passed locally on Windows 10 PowerShell at exact `phase-07` HEAD `a98b8029f10a435cff16fd6d417273782f2313fd`. The full backend suite passed with one expected skip: `backend/tests/test_database_paths.py:72` — `POSIX permission semantics only`. The skip is platform-specific and expected on Windows; it is not a failure. This verifies the authored Concept archive timestamp lifecycle and migration-boundary regression tests as part of the reported test run. Exact pass counts and Python/pytest versions were not supplied. This is owner-reported local verification, not GitHub Actions CI; CI remains paused and was not triggered. Backend Ruff was not explicitly reported in this verification message and is not marked passed here. Playbook adherence/D-033 runtime behavior remains outstanding.
+
+
+## Phase 07 Playbook adherence and D-033 implementation status — 2026-11-27
+
+The current implementation now includes `calculate_playbook_adherence` in `backend/app/calculations.py` and per-Trade adherence serialization in `backend/app/trades.py`. It follows the workbook semantics: each selected REQUIRED concept is one rule; all selected ANY_OF concepts form one rule; TAG concepts do not affect adherence; present selected VETO concepts block plan-followed; extra present concepts outside the Playbook selection are counted separately; plan-followed requires nonblank adherence at/above `SettingsProfile.plan_followed_threshold`, zero vetoes, and a blank or `None` mistake tag. A Playbook with no required rules has `rule_adherence = null` and `plan_followed = false`.
+
+D-033 runtime handling uses the current Concept archive interval: for each selected Concept with non-null `archived_at`, a Trade created at or after that timestamp excludes the Concept from its active adherence rule set. A Trade created before the timestamp retains the relationship in its calculation. The Playbook–Concept relationship and historical Trade presence rows are not rewritten. Restoring clears `archived_at`; because the application uses current-configuration recalculation rather than per-Trade snapshots, the restored relationship participates again for all Trade reads, including Trades created during the prior archive interval. This behavior is covered by authored pure and API regression tests.
+
+**Status:** implementation and regression tests authored on `phase-07`; owner execution is pending. The latest implementation is not verified by Ruff or pytest yet. GitHub Actions remains paused and was not triggered. Do not mark Phase 07 adherence/D-033 complete until the owner runs backend Ruff, focused calculation and Trade API tests, and the full backend suite and supplies the tested HEAD. No CI is to be triggered.
+
+
+## Phase 07 Playbook adherence and D-033 — owner verification — 2026-11-27
+
+The owner reports that backend Ruff, focused calculation tests, focused Trade API tests, and the full backend test suite passed locally on Windows 10 PowerShell at exact `phase-07` HEAD `82f2c1f70efa884fa379e528b96142686c39b9f2`. The full suite had one expected skip: `backend/tests/test_database_paths.py:72` — POSIX permission semantics only. This is expected on Windows and is not a failure. The reported checks verify the Playbook adherence evaluator, Trade adherence serialization, and D-033 archive-interval/restore behavior covered by the regression tests. Exact pass counts and Python/Ruff/pytest versions were not supplied. This is owner-reported local verification, not GitHub Actions CI; CI remains paused and was not triggered. REF-08 and REF-09 / D-033 runtime acceptance are locally verified; Phase 07 remains in progress because ordered aggregates, broader performance metrics, and other remaining Phase 07 gates are outstanding. Continue only on `phase-07`; do not modify other branches, merge, rebase, force-push, or rewrite branch history.
+
+
+## Phase 07 ordered equity, drawdown, and streak calculation — authored 2026-11-27
+
+The pure calculation domain now contains `calculate_equity_curve`, which consumes Trade rows in caller-supplied persisted sequence order and returns per-row equity, running peak, monetary drawdown, drawdown percentage, and signed streak. Only rows marked included add net P/L and advance/reset streaks. Excluded rows carry forward prior state; included break-even rows reset streak to zero. Calculations use Decimal without intermediate rounding. Literal vectors V-EQ-01 and V-EQ-02 cover filtered carry-forward and peak recovery. Implementation and tests are authored; owner-run Ruff/pytest verification is pending. This is not API aggregation or Dashboard integration.
+
+## Phase 07 ordered equity/drawdown/streak — owner verification — 2026-11-27
+
+The owner reports that the requested Windows 10 PowerShell verification passed at exact `phase-07` HEAD `0dfe26cc1c78be3d5585e3761edc2ffa67cbf1c6`: `python -m ruff check backend`, `python -m pytest backend/tests/test_calculations.py -v`, and `python -m pytest backend/tests -v`. The full backend suite reported one expected skip at `backend/tests/test_database_paths.py:72` because that test covers POSIX-only permission semantics; this is expected on Windows and is not a failure. This verifies the ordered equity, running peak, drawdown/drawdown percentage, filtered-row carry-forward, and signed win/loss/break-even streak behavior covered by V-EQ-01/V-EQ-02 and the added input-validation tests. Exact pass counts and Python/Ruff/pytest versions were not supplied. This is owner-reported local verification, not GitHub Actions CI; CI remains paused and was not triggered. Phase 07 remains in progress; broader aggregate metrics, Dashboard analytics/rendering, backup/import/export, and release packaging remain outstanding.
+
+
+## 93. Phase 07 core aggregate calculation layer authored — 2026-11-27
+
+Added `TradeAggregateInput`, `TradeAggregateMetrics`, and pure `calculate_trade_aggregates` in `backend/app/calculations.py`. The calculator accepts only an already-eligible, fully filtered population in persisted Trade Log order; caller owns Phase 06 eligibility and full Dashboard filter application. It computes trade/win/loss/breakeven counts, win rate, gross/net P/L, profit factor including the workbook's no-loss/en-dash states, average net P/L, average R, return on starting balance, daily win rate, equity/drawdown metrics, and recovery factor. It uses Decimal without intermediate rounding and validates date-only ISO dates and finite Decimal P/L/R inputs. Empty rates/averages are null; recovery factor is null when maximum drawdown is zero because the denominator is undefined. No API or Dashboard integration is claimed.
+
+Regression tests for the mixed-outcome aggregate fixture, profit-factor special states, recovery factor, daily win rate, empty population, and invalid inputs are authored but have **not** been run by the owner. GitHub Actions remains paused and was not triggered. Continue only on `phase-07`; no other branch may be modified.
+
+
+## 94. Phase 07 core aggregate calculation — owner verification — 2026-11-27
+
+Owner-reported local Windows 10 PowerShell verification at exact `phase-07` HEAD `bd5bedbf7b19d96d00664a21b599ffcab6643731`: the owner reports all requested tests passed. The full backend suite reported one expected skip: `backend/tests/test_database_paths.py:72` — POSIX permission semantics only. This platform-specific skip is expected on Windows and is not a failure. The supplied message did not include individual command transcripts, pass counts, or runtime versions, so those details are not inferred. This is local owner-reported evidence, not GitHub Actions CI; CI remains paused and was not triggered.
+
+This verifies the authored pure `calculate_trade_aggregates` domain function and its aggregate regression tests as reported by the owner. The exact individual commands were not included in the supplied message; do not claim specific Ruff or focused-test commands beyond the reported all-tests-passed result. The implementation still accepts an already-eligible, fully filtered Trade population in persisted order; caller-side Phase 06 eligibility and full Dashboard filter application remain integration responsibilities. No Trade API aggregate integration or Dashboard rendering is verified by this result. GitHub Actions remains paused. Continue only on `phase-07`; do not modify other branches, merge, rebase, force-push, or rewrite branch history.
+
+
+## 95. Phase 07 persisted Trade aggregate API — authored 2026-11-27
+
+Added `read_dashboard_aggregates` and `GET /api/dashboard/aggregates` on the authorized `phase-07` branch. Optional query filters are `playbook_id` (stable ID), `from_date`, `to_date` (inclusive ISO dates), `phase` (`BACKTEST` / `FORWARD_TEST`), and `status` (`TAKEN` / `MISSED`). The core population applies all five dimensions together, matching the workbook's `tl_inc` semantics. The query retains ascending persisted Trade sequence; each selected record is serialized through the existing Phase 06 diagnostics/calculation path; only records with `statistical_eligibility.all_statistics = true` enter the aggregate calculator. Decimal outputs are returned as strings. The endpoint uses current Settings starting balance.
+
+Regression tests cover valid/invalid record inclusion, mixed win/loss/breakeven metrics, inclusive dates, all optional filters, and invalid date/phase inputs. The implementation and tests were subsequently owner-verified locally on Windows 10 at exact HEAD `39b5ec5fce2e9f28051b8544dd9cdbd32da6feb0`; see the immediately following owner-verification record. GitHub Actions remains paused and was not triggered. This is a core aggregate endpoint only: do not imply full Dashboard KPI/table coverage, exception-population tables, per-entity breakdowns, or frontend rendering. Continue only on `phase-07`; no other branch may be modified.
+
+
+## Phase 07 persisted Trade aggregate API — owner verification — 2026-11-27
+
+The owner reports that the Windows 10 PowerShell verification passed at exact `phase-07` HEAD `39b5ec5fce2e9f28051b8544dd9cdbd32da6feb0`:
+
+- `python -m ruff check backend` — PASS.
+- `python -m pytest backend/tests/test_trades_api.py -v` — PASS.
+- `python -m pytest backend/tests -v` — PASS, with one expected skip.
+
+Expected skip: `backend/tests/test_database_paths.py:72` — POSIX permission semantics only. This is platform-specific and expected on Windows; it is not a failure. The run verifies the persisted `GET /api/dashboard/aggregates` service/route and its API regressions, including combined filters, statistical eligibility, persisted sequence order, and aggregate outputs. Exact pass counts and Python/Ruff/pytest versions were not supplied. This is owner-reported local verification, not GitHub Actions CI; CI remains paused and was not triggered.
+
+The core persisted aggregate API verification gate is now closed. Phase 07 remains in progress: remaining workbook Dashboard metric families, date-range-only comparison populations, per-entity breakdowns, and related acceptance work remain outstanding; Dashboard rendering remains Phase 08. Continue only on `phase-07`; do not modify other branches, merge, rebase, force-push, or rewrite branch history.
+
+
+
+## 96. Phase 07 Dashboard risk/reward and target-test API — authored 2026-11-27
+
+Extended `GET /api/dashboard/aggregates` with workbook rows 19–33 analytics. The same combined `tl_inc` filter population and Phase 06 all-statistics eligibility gate are used; missing entry time remains an analysis-only omission and does not remove a Trade from these metrics.
+
+The response's `metrics.risk_reward` includes average winner/loser R, realized reward/risk, average MAE/MFE for winners and losers, average winner capture, losing-trade MFE ≥1R ratio, winning-trade MAE ≥0.5R ratio, count with both excursions recorded, and total eligible Trade count. Recorded MAE/MFE prices are converted to R using each Trade's initial entry-stop risk basis through the existing pure `calculate_excursions` function. The two threshold ratios use their exact workbook denominators (losers with numeric MFE; winners with numeric MAE) and neutral non-temporal meanings; do not claim event order.
+
+The response's `metrics.target_tests` includes the workbook's five initial target rows (1R, 1.5R, 2R, 3R, 4R), eligible numeric-MFE count, reached count, reach probability, and optimistic expectancy `P(reach) × target − (1 − P(reach)) × 1R`. These are current workbook defaults; user-editable target persistence/UI is not implemented in this slice. The estimate is not realized-execution expectancy and does not prove target-before-stop ordering.
+
+Pure calculation and API regression tests have been authored, including missing-data denominators, positive/negative excursion thresholds, empty target populations, and literal target expectancy values. **Status: AUTHORED; NOT RUN / NOT VERIFIED.** Do not claim Ruff or pytest success until the owner supplies Windows 10 output and exact HEAD. GitHub Actions remains paused. Continue only on `phase-07`; Dashboard rendering remains Phase 08.
+
+
+## 97. Dashboard risk/reward and target API partial verification — 2026-11-27
+
+Owner supplied Windows 10 PowerShell output: calculation tests passed 78/78; Trade API tests reported 33 passed and one failed. The only failure was a string-format expectation mismatch: actual target expectancy was `"0.0"` while the test expected `"0"`. The API serializes Decimal values with fixed-point `format(value, "f")`; the test expectation was corrected to `"0.0"` without changing production behavior. The supplied output did not include the tested HEAD, Ruff result, or full backend-suite result. Therefore this Dashboard risk/reward and target-test API slice remains **NOT VERIFIED** until the owner reruns the checks against the corrected commit and supplies the exact HEAD. Python 3.15.2 and pytest 8.3.5 were shown in the supplied output. A stale editable-install `.pth` warning referenced a missing path under `E:\\Downloads\\...`; it did not block the displayed test runs. GitHub Actions remains paused. Continue only on `phase-07`; do not modify other branches, merge, rebase, force-push, or rewrite history.
+
+
+## 98. Dashboard risk/reward and target-test API — owner verification — 2026-11-27
+
+The owner supplied the exact tested Windows 10 PowerShell HEAD: `8139f8910213358dbb12afb3ae4a9fdb83b2a326` on the authorized `phase-07` branch. The complete backend test suite passed: **159 passed, 1 skipped, 0 failed**. The single skip is `backend/tests/test_database_paths.py:72` — POSIX permission semantics only; expected on Windows and not a failure.
+
+This verifies the Dashboard risk/reward and target-test API implementation and its regression tests as part of the full backend suite, including the corrected fixed-point Decimal expectation. This is owner-run local pytest evidence, not CI. GitHub Actions remains paused and was not triggered. The supplied verification did not include a Ruff result; do not mark Ruff passed for this checkpoint. Phase 07 remains in progress: remaining execution/behavior metrics, date-range-only comparison populations, and per-entity breakdowns remain outstanding. Dashboard rendering remains Phase 08. Continue only on `phase-07`; do not modify other branches, merge, rebase, force-push, or rewrite branch history.
+
+
+## 99. Phase 07 Dashboard execution and behaviour API — authored 2026-11-27
+
+Added pure `calculate_execution_behavior` and integrated it into `GET /api/dashboard/aggregates` under `metrics.execution_behavior`. The source workbook mapping is Dashboard rows 36–68:
+- KPIs: configured adherence target and below-target flag, average recorded rule adherence, plan-followed share/count, day win rate, maximum win/loss streak, days/weeks traded, average and maximum daily/weekly trade counts, days/weeks over configured limits, best/worst day net P/L, winning/losing days, mistake-tagged Trades, four-link screenshot evidence, veto presence, Backtest/Forward-test counts, and current signed streak.
+- Comparison tables: plan-followed vs. not-followed, four workbook adherence bands (100% uses >=0.9999; 75–99%, 50–74%, below 50%), and per-configured-mistake-tag performance.
+- The input population is the same fully combined date/Playbook/Phase/Status filtered population and Phase 06 all-statistics eligibility gate as core aggregates. Sequence-based streaks retain persisted Trade order. Daily buckets use calendar dates; weekly buckets start Monday. Settings mistake tags and max daily/weekly trade limits are read from current persisted Settings.
+- Missing adherence and plan-followed values remain unavailable and are not silently converted into adherence observations. Empty comparison rows return zero count and null metrics.
+
+Regression tests were added for pure calculation boundaries and API response integration. **Status: OWNER-VERIFIED by full backend pytest at exact HEAD `4acd65c3ef5de1a3f4e402b4c59e4bd1eb698f7e` (161 passed, 1 expected POSIX-only skip).** Ruff was subsequently confirmed clean by the owner: `python -m ruff check backend` — `All checks passed!`. GitHub Actions remains paused and was not triggered. Date-range-only comparison populations, per-entity breakdowns, and Dashboard rendering remain outstanding. Continue only on `phase-07`; do not modify other branches, merge, rebase, force-push, or rewrite history.
+
+
+## 100. Phase 07 Dashboard execution and behaviour API — owner verification — 2026-11-27
+
+The owner reports that the full backend pytest suite passed on Windows 10 PowerShell at exact authorized `phase-07` HEAD `4acd65c3ef5de1a3f4e402b4c59e4bd1eb698f7e`: **161 passed, 1 skipped, 0 failed**. The one skip is `backend/tests/test_database_paths.py:72` — POSIX permission semantics only; expected on Windows.
+
+This closes the pytest verification gate for the Dashboard execution/behaviour API extension described in section 99. The passing full suite covers the pure calculation tests and API integration tests along with the existing backend regression suite. The owner previously supplied Ruff output showing one fixable import-order issue in `backend/app/trades.py`; the recommended `ruff --fix` and clean rerun were not included in the subsequent report. The owner subsequently supplied the clean post-fix result: `python -m ruff check backend` — **All checks passed!** The editable-install `.pth` warning referenced a missing legacy path under `E:\\Downloads\\...`; it did not prevent Ruff from running and is separate from the lint finding.
+
+This is owner-run local Windows 10 pytest evidence, not CI. GitHub Actions remains paused and was not triggered. The date-range-only comparison populations, per-entity breakdowns, and Dashboard rendering remain outstanding. Continue only on `phase-07`; do not modify other branches, merge, rebase, force-push, or rewrite branch history.
+
+
+## Phase 07 execution/behaviour verification correction — 2026-11-27
+
+The owner subsequently supplied the clean post-fix Windows 10 PowerShell result at exact tested code HEAD `4acd65c3ef5de1a3f4e402b4c59e4bd1eb698f7e`: `python -m ruff check backend` — **All checks passed!**; `python -m pytest backend/tests -v` — **161 passed, 1 skipped, 0 failed**. The expected skip is `backend/tests/test_database_paths.py:72` (POSIX permission semantics only). This supersedes earlier statements that clean Ruff evidence was unavailable. The only local `backend/app/trades.py` diff was the Ruff import-order correction; the remote branch already contained that exact ordering. The owner discarded the duplicate local diff and pulled the documentation updates with `--ff-only`, confirming a clean local working tree at documentation branch HEAD `f8f13161d785aba9cd9e01d9de4d0bfe563abdca`. Test evidence remains tied to code HEAD `4acd65c3...`, not later code changes. A stale editable-install `.pth` warning referenced a missing legacy source path and did not block either check. These are owner-run Windows 10 results, not CI; GitHub Actions remains paused and was not triggered. Date-range-only comparison populations and per-entity breakdowns remain outstanding; Dashboard rendering remains Phase 08.
+
+
+## Phase 07 date-range-only Dashboard comparison populations — authored 2026-11-27
+
+Implemented the workbook's three intentional filter exceptions in `GET /api/dashboard/aggregates` under `metrics.date_range_comparisons`:
+
+- `playbooks`: one row for every configured Playbook, in display order, including archived historical Playbooks and zero-trade Playbooks. Rows are grouped by immutable Playbook ID; each includes name/archive state, trade count, win rate, net P/L, average P/L, average R, profit factor, average recorded adherence, t-statistic, and workbook verdict.
+- `phases`: fixed Backtest and Forward-test rows.
+- `statuses`: fixed Taken and Missed rows; stored blank status is normalized to Taken.
+
+The comparison input is filtered by the inclusive From/To dates only and then by Phase 06 `all_statistics` eligibility. The selected Playbook, Phase, and Status filters do not affect these three tables. Missing Phase is warning-only: it remains in Playbook and Status comparisons but naturally matches neither Phase row. Missing adherence is omitted from the adherence average, not treated as zero. Empty groups return zero trades and null numeric metrics; Playbooks return the workbook's `No trades yet` verdict.
+
+The Playbook verdict preserves the Playbooks-sheet logic: fewer than `SettingsProfile.min_trades_playbook` trades is `Too early (n/min trades)`; otherwise positive average R plus profit factor greater than 1 (or the workbook's nonnumeric special state) is positive edge, with t-stat >= 2 marked significant. The t-stat uses sample variance and remains unavailable for fewer than three trades or zero variance. Phase/Status rows use `SettingsProfile.min_trades_breakdown` for the `low sample` flag. Decimal values are serialized as fixed-point strings; undefined values are null. All configured Playbooks are included dynamically, consistent with D-025; archived Playbooks remain available for historical calculations under D-026.
+
+The pure calculator and API regressions are authored. **Owner-run Ruff and pytest verification is pending**; GitHub Actions remains paused and was not triggered. This slice does not implement the remaining instrument, direction, concept, session, weekday, or entry-hour breakdowns. Dashboard rendering remains Phase 08.
+
+
+This entry supersedes earlier Phase 07 status lines that described the Playbook/Phase/Status date-range-only tables as unimplemented. It does not supersede the outstanding per-entity breakdown or Dashboard-rendering work.
+
+
+## 2026-11-27 verification handoff — Dashboard date-range comparison assertion
+
+The owner supplied Windows 10 output for `python -m pytest backend/tests/test_trades_api.py -v`: **35 passed, 1 failed**. The failure is in `test_dashboard_aggregates_include_only_eligible_trades_in_journal_order`; its exact `metrics` dictionary assertion predates `metrics.date_range_comparisons`. The endpoint now returns that additional independent metric family. The dedicated API tests for filter-independent date-range comparisons and missing-Phase population semantics passed in the same run. The test has been corrected to pop the date-range comparison field, assert its three expected groups (`playbooks`, `phases`, `statuses`), and then retain the original exact assertion for core metrics. This is a test-only correction; production behavior was not changed. **The correction has not been run by the owner.** Require Ruff, focused calculation tests, focused Trade API tests, and the full backend suite at an exact `phase-07` HEAD before recording verification. The supplied run did not include `git rev-parse HEAD`; do not infer the tested commit. The stale editable-install `.pth` warning did not block pytest. GitHub Actions remains paused and must not be triggered. Continue only on `phase-07`; do not modify any other branch, merge, rebase, force-push, or rewrite branch history.
+
+
+## 2026-11-27 Ruff verification handoff — import ordering
+
+The owner supplied `python -m ruff check backend` output with one `I001` error in the import block of `backend/app/trades.py`; Ruff marked it fixable. The import block has been reordered in a follow-up commit on `phase-07`. This is a source-only import-order correction; no runtime logic changed. **No clean post-correction Ruff result has been supplied.** The owner must rerun `python -m ruff check backend`, followed by focused calculation tests, focused Trade API tests, and the full backend suite, and provide the exact tested HEAD. Do not infer that the original failing Ruff run was on the latest commit because the transcript omitted `git rev-parse HEAD`. The stale editable-install `.pth` warning is separate from Ruff's I001 result. GitHub Actions remains paused and must not be triggered; continue only on `phase-07`.
+
+
+## Phase 07 date-range-only Dashboard comparison verification — 2026-11-27
+
+Owner-run Windows 10 PowerShell verification was completed against local code based on exact authorized branch HEAD `74086cfca32a4451ed6e8b6ea57b55c6ab16c65f`. The owner reports that the requested Ruff, focused calculation tests, focused Trade API tests, and full backend test suite all passed. The supplied full-suite summary is **167 passed, 1 skipped, 0 failed** (11.76 seconds). The single expected skip is `backend/tests/test_database_paths.py:72` — POSIX permission semantics only, expected on Windows. The supplied `git status --short --branch` showed only the Ruff-generated import-order change in `backend/app/trades.py`; therefore the test evidence applies to the working tree based on that HEAD with this source-only import correction, not to the pristine commit alone. The correction changes import ordering only and has no runtime behavior impact.
+
+This closes the owner-verification gate for the date-range-only Playbook/Phase/Status comparison populations and their corrected API assertion. Ruff and pytest evidence is owner-run local Windows 10 evidence, not CI. GitHub Actions remains paused and was not triggered. The comparison slice is verified; remaining Phase 07 per-entity breakdowns (instrument, direction, concept, session, weekday, and entry hour) remain outstanding. Dashboard rendering remains Phase 08. Continue only on `phase-07`; do not modify other branches, merge, rebase, force-push, or rewrite branch history.
+
+
+## 101. Phase 07 per-entity Dashboard breakdowns — authored 2026-11-27
+
+Added the pure calculate_dashboard_entity_breakdowns calculation and integrated it into GET /api/dashboard/aggregates as metrics.per_entity_breakdowns. The response contains instrument, direction, Concept contribution, session, weekday, and entry-hour collections.
+
+- Instrument rows follow the configured Settings instrument list and display order, including empty configured symbols. Matching uses the D-025 normalized symbol key. Unconfigured symbols remain part of overall statistics but are not emitted as configured-instrument rows.
+- Direction rows are fixed LONG and SHORT.
+- Concept contribution is generated for all configured Concepts, including archived Concepts. Present and not_present populations preserve the workbook's TRUE / <>TRUE complement semantics. Each side reports count, win rate, and average R; the difference is present average R minus not-present average R. A low-sample flag is emitted when either side is below min_trades_breakdown, including an empty side. The comparison is observational, not causal.
+- Session rows use configured ascending Settings start hours and the Trade's local entry hour. Exact start-hour boundaries belong to the new session.
+- Weekday rows use the date-only Trade date, Monday through Sunday. Entry-hour rows cover all 24 hours.
+- All breakdowns use the combined Dashboard filter population and Phase 06 all_statistics eligibility. Session and entry-hour groups additionally require Phase 06 time_of_day eligibility. Weekday groups use the date-only Trade date and include statistically eligible Trades with missing entry time. Missing entry time does not exclude the Trade from instrument, direction, Concept, weekday, or core metrics.
+- Standard categorical rows report trade count, win rate, net P/L, average P/L, average R, profit factor, average recorded adherence, and low-sample flag. Empty groups return zero trades and null numeric metrics. Decimal values, including nested Concept metrics, serialize as fixed-point strings.
+
+Pure calculation and API regressions are authored in backend/tests/test_calculations.py and backend/tests/test_trades_api.py. **Status: AUTHORED; NOT RUN / NOT VERIFIED.** Do not claim Ruff or pytest success. Required owner-run Windows 10 checks: backend Ruff, focused calculation tests, focused Trade API tests, and the full backend suite, with exact tested HEAD. GitHub Actions remains paused and was not triggered. This section supersedes earlier Phase 07 status statements that list these six breakdowns as unimplemented; they are now authored, but remain unverified. Dashboard rendering remains Phase 08. Continue only on phase-07; do not modify other branches, merge, rebase, force-push, or rewrite branch history.
+
+
+## 102. Phase 07 per-entity Dashboard breakdowns — owner verification — 2026-11-27
+
+The owner supplied Windows 10 PowerShell verification at exact authorized `phase-07` HEAD `28a42353ba81928b32b0d1f70ee4276759c83de1`. The full backend pytest suite passed: **170 passed, 1 skipped, 0 failed** in 11.47 seconds. The expected skip is `backend/tests/test_database_paths.py:72` — POSIX permission semantics only; expected on Windows. The supplied `git status --short --branch` showed a clean working tree on `phase-07` tracking `origin/phase-07`; the reported HEAD matches the remote branch head.
+
+This verifies the per-entity Dashboard breakdown calculation/API regressions at that exact HEAD. The supplied message did not include backend Ruff output, so Ruff is not marked passed at this checkpoint. This is owner-run local evidence, not CI; GitHub Actions remains paused and was not triggered. Phase 07 remains in progress: do not treat this slice's passing test suite as completion of the entire phase or of the complete calculation-reference-vector exit gate. Dashboard rendering remains Phase 08. Continue only on `phase-07`; do not modify other branches, merge, rebase, force-push, or rewrite history.
+
+
+## 103. Phase 07 core Dashboard profitability/statistics — authored 2026-11-27
+
+The pure Decimal aggregate calculator and persisted `GET /api/dashboard/aggregates` response now include the Dashboard rows 9–15 metrics: average win, average loss magnitude, payoff ratio, currency expectancy, largest win/loss, loss rate, sample standard deviation of R, signed Dashboard t-statistic, and MinSample count/status. The MinSample value is read from `SettingsProfile.min_trades_playbook` (default 30).
+
+Important workbook semantics:
+- Average win uses positive net P/L only; average loss is returned as a positive magnitude from negative net P/L only. A missing outcome side yields zero.
+- Payoff ratio is average win / average loss magnitude; when average loss is zero the source displays an en dash.
+- Expectancy is win rate × average win − loss rate × average loss. Break-even Trades remain in the total denominator but in neither win nor loss counts.
+- Largest win/loss are MAXIFS/MINIFS over the entire filtered included population, not winner/loser-only subsets. The empty source-formula result is zero.
+- Standard deviation is sample STDEV (n−1). Dashboard t-stat is signed and returns numeric zero below two Trades or at zero sample SD. Do not unify it with the separate Playbook comparison t-stat behavior.
+- Dashboard sample indicator is count / MinSample and count >= MinSample. This is sample-size context, not a reliability guarantee.
+
+Regression tests are authored for V-FL-03 and V-ST-01–03, mixed outcome formulas, empty states, and API filter exclusion behavior. Exact source formulas were read from the supplied workbook without modifying it and transcribed into `WORKBOOK_DASHBOARD_AUDIT.md`.
+
+**Status:** authored; owner verification pending. Required owner-run Windows 10 checks: backend Ruff, focused calculation tests, focused Trade API tests, and full backend suite at exact `phase-07` HEAD. GitHub Actions remains paused and was not triggered. Dashboard rendering remains Phase 08. Continue only on `phase-07`; no other branches, merges, rebases, force-pushes, or history rewrites.
+
+
+## 104. Phase 07 Dashboard profitability/statistics — partial owner verification and test correction — 2026-11-27
+
+The owner supplied Windows 10 PowerShell output using Python 3.15.2 and pytest 8.3.5:
+
+- `python -m pytest backend/tests/test_calculations.py -v`: **96 passed, 0 failed**.
+- `python -m pytest backend/tests/test_trades_api.py -v`: **37 passed, 1 failed**.
+
+The sole API failure was `test_dashboard_largest_win_and_loss_ignore_trades_outside_full_filters`. The expected extrema were `"120"` and `"-80"`, while the endpoint returned `"120.0"` and `"-80.0"`. The response values preserve the Decimal exponent through the existing fixed-point serializer (`format(value, "f")`); the values and filter population were numerically correct. This is a test expectation mismatch, not a production calculation defect. The regression expectations were changed to `"120.0"` and `"-80.0"` in test-only commit `19f8e74c5a26b2185b91c962ccb488eec8fcb6a7`. No production code or API serialization behavior was changed.
+
+The owner-supplied output did not include `git rev-parse HEAD`, so the exact tested local commit is unknown and must not be inferred. The test-only correction has not yet been run by the owner. Ruff and the full backend suite were not included and remain unverified for this slice. Required next checks on the updated `phase-07` branch: backend Ruff, focused calculation tests, focused Trade API tests, full backend suite, and exact HEAD/status output. The editable-install `.pth` warning referenced a missing legacy source path; it did not prevent these displayed pytest modules from running. GitHub Actions remains paused and was not triggered. Continue only on `phase-07`; do not modify other branches, merge, rebase, force-push, or rewrite branch history.
+
+
+## 105. Phase 07 core Dashboard profitability/statistics — owner verification — 2026-11-27
+
+**Branch:** `phase-07`  
+**Exact tested HEAD:** `56fd1cdc05bf052617cb3eb886dbc0a5912672a5`  
+**Environment:** Windows 10, PowerShell; Python 3.15.2; pytest 8.3.5.  
+**Remote confirmation:** GitHub comparison reports this exact commit is identical to the current `phase-07` branch head (0 ahead / 0 behind).
+
+Owner-supplied results:
+
+- `python -m pytest backend/tests/test_calculations.py -v`: **96 passed, 0 failed**.
+- `python -m pytest backend/tests/test_trades_api.py -v`: the earlier focused run had **37 passed, 1 failed** because the expected Decimal strings omitted the serializer's trailing `.0`. The test-only expectations were corrected in the branch. The subsequent full backend suite passed, so the corrected regression is included in the passing full-suite result; a separate successful focused-module transcript was not supplied.
+- `python -m pytest backend/tests -v`: **181 passed, 1 skipped, 0 failed** in 11.83 seconds.
+- Expected skip: `backend/tests/test_database_paths.py:72` — POSIX permission semantics only; expected on Windows.
+- Backend Ruff: **not supplied / not verified** for this checkpoint.
+- Git working-tree status: **not supplied**; do not infer cleanliness.
+- GitHub Actions: paused by owner direction and not triggered.
+
+The full backend suite closes the owner-run pytest verification gate for the core Dashboard profitability/statistics slice, including the corrected largest-win/largest-loss API regression. This is owner-run local Windows 10 evidence, not CI. The editable-install warning references a missing legacy source path under `E:\\Downloads\\...`; it did not prevent pytest from running. Do not claim Ruff passed or that the working tree is clean. Phase 07 remains in progress: complete the remaining exit-criteria and reference-vector audit before considering phase closure. Continue only on `phase-07`; do not modify other branches, merge, rebase, force-push, or rewrite branch history.
+
+
+## 106. Phase 07 calculation reference-vector audit — authored 2026-11-27
+
+A source-to-test traceability index is recorded in `CALCULATION_REFERENCE_VECTORS.md`. The audit identified and added direct regression coverage for: (1) V-AG-02 row-by-row equity, peak, drawdown, and streak outputs; (2) all eight V-FL-04 local session boundary times; and (3) V-ST-05 negative-mean signed t-stat = -2, absolute magnitude = 2, and the Playbook `No edge / negative` verdict. The later filtered-equity sequence fixtures are uniquely named V-EQ-01/V-EQ-02 to avoid colliding with the original V-AG-01/V-AG-02 aggregate vectors. The three new tests have not been owner-run. The previous full backend pass (181 passed, 1 expected Windows skip) applies to code HEAD `56fd1cdc05bf052617cb3eb886dbc0a5912672a5`, before these audit tests were added. Require owner-run backend Ruff and full pytest on the updated exact `phase-07` HEAD. Keep the vector audit open until results and traceability are reviewed. GitHub Actions remains paused; work only on `phase-07`, with no merge, rebase, force-push, or history rewrite.
+
+
+## 107. Phase 07 reference-vector audit — owner verification — 2026-11-27
+
+**Branch:** `phase-07`  
+**Exact tested HEAD:** `ef04f1729134482c4137926f4c796411c039a5aa`  
+**Environment:** Windows 10, PowerShell.  
+**Owner-reported full backend suite:** **184 passed, 1 skipped, 0 failed** in 12.20 seconds.  
+**Expected skip:** `backend/tests/test_database_paths.py:72` — POSIX permission semantics only; expected on Windows.
+
+The owner confirmed `git rev-parse HEAD` equals the exact remote `phase-07` branch head. The complete backend pytest suite therefore verifies the three latest direct vector-audit regressions at this exact branch tip: V-AG-02 row-by-row equity/peak/drawdown/streak, V-FL-04's eight local session boundaries, and V-ST-05's negative signed t-stat and Playbook verdict. This supersedes the earlier statement that these three tests were awaiting owner verification.
+
+The supplied message did not include a Ruff result or `git status --short --branch`; neither is marked verified, and working-tree cleanliness is not inferred. This is owner-run local Windows 10 evidence, not CI. GitHub Actions remains paused and was not triggered. The Phase 07 vector-audit pytest gate is closed for the current tested HEAD, but Phase 07 itself remains in progress until all remaining exit criteria are reviewed. Continue only on `phase-07`; do not modify other branches, merge, rebase, force-push, or rewrite branch history.
+
+
+## 108. Phase 07 working exit audit — 2026-11-27
+
+The working requirement-by-requirement audit is recorded in `docs/PHASE_07_EXIT_AUDIT.md`. Current branch HEAD during that audit was `b90575e6732cbc8742aa678bad15c513c8554b2b`; the latest owner-tested code HEAD remains `ef04f1729134482c4137926f4c796411c039a5aa`, with only documentation commits after that code HEAD. The owner reports the full backend suite at the tested code HEAD passed: **184 passed, 1 expected POSIX-permission skip, 0 failed**. Ruff was not included in the supplied result and remains unverified; working-tree cleanliness is not inferred.
+
+The source workbook was re-opened read-only. One Phase 07 parity gap was found: `Dashboard!E29:E33` are five editable target inputs (defaults 1, 1.5, 2, 3, 4 R), but the Dashboard aggregate API currently hardcodes those defaults and cannot accept or persist edited values. The pure target calculator rejects target values <= 0, while the workbook cells have no exposed data-validation rule. The recommended resolution is to persist five configurable positive Decimal targets in Settings, with the workbook defaults and row positions. This requires owner approval before schema/validation changes; do not implement until approved.
+
+The workbook audit also contained an incorrect sentence describing five adherence bands. The source cells Dashboard rows 52–55 define four bands; implementation and tests already use the correct four bands. `docs/WORKBOOK_DASHBOARD_AUDIT.md` has been corrected.
+
+**Phase 07 is not closed.** The current full-suite pytest gate is closed for the implemented calculation/API slice, but the editable-target workflow must be resolved, implemented, and tested, and Ruff must be verified against the updated implementation. Dashboard rendering remains Phase 08; backup/import/export and release packaging remain later-phase work. Continue only on `phase-07`; do not modify other branches, merge, rebase, force-push, or rewrite branch history. At Phase 07 completion, stop and request explicit owner instruction before any merge or branch change.
+
+
+## 109. Owner-approved dynamic MFE target ladder — 2026-11-27
+
+The owner approved a dynamic MFE-derived target ladder, superseding the fixed-five persisted Settings proposal in section 108. Preserve the five workbook defaults: 1R, 1.5R, 2R, 3R, 4R. From the current combined date/Playbook/Phase/Status Dashboard filter population after Phase 06 all_statistics eligibility, find the highest recorded non-negative MFE R and append every missing whole-number target from 5R through floor(maximum MFE R). Sort ascending and deduplicate. A 7.76R Trade adds 5R, 6R, and 7R; a 6.4R maximum adds 5R and 6R. Use MFE, never realized/closed R. Missing/negative MFE does not generate targets. Recalculate the existing target-test statistics for every target; preserve inclusive reach (MFE >= target) and optimistic expectancy semantics. The list is derived per response, not persisted in Settings; no database migration or Settings API change is required. Higher targets remain while the Trade that established the maximum remains in the selected population; changing Dashboard filters may change the generated ladder.
+
+Implementation is authored on phase-07: pure generate_target_ladder helper plus aggregate API integration and focused unit/API regressions. **Not owner-verified yet.** Require Windows 10 Ruff, focused calculation tests, focused Trade API tests, full backend suite, exact HEAD, and working-tree status. GitHub Actions remains paused. Continue only on phase-07; do not modify other branches, merge, rebase, force-push, or rewrite history.
+
+
+## 110. Dynamic MFE target ladder — owner verification — 2026-11-27
+
+## 2026-11-27 — Dynamic MFE target ladder owner verification
+
+**Branch:** `phase-07`  
+**Exact tested commit:** `bcea8e77deb0e7931548ea99162a853fa78367cf`  
+**Environment:** Owner-run Windows 10 PowerShell.  
+**Working-tree qualification:** The owner tested this commit with one local, uncommitted import-order-only change in `backend/app/calculations.py` (Ruff I001 correction: `ROUND_FLOOR, Decimal, InvalidOperation`). The working tree was not clean; this source-only change does not alter runtime behavior. The reported HEAD was `bcea8e77deb0e7931548ea99162a853fa78367cf`, tracking `origin/phase-07`.
+
+Owner-supplied results:
+- `python -m ruff check backend`: **All checks passed**.
+- `python -m pytest backend/tests -v`: **190 passed, 1 skipped, 0 failed** in 19.15 seconds.
+- Expected skip: `backend/tests/test_database_paths.py:72` — POSIX permission semantics only; expected on Windows.
+- `git diff --check`: passed (no output).
+- `git status --short --branch`: `## phase-07...origin/phase-07` with only `M backend/app/calculations.py`.
+- The diff contains only the Ruff import-order correction; no calculation logic changed.
+
+The full backend suite includes the dynamic MFE-derived target-ladder calculation and API regressions. This closes the owner-run full-backend pytest and Ruff verification gates for the implementation at this commit plus the stated local import-order correction. Focused module results were not separately supplied in the transcript and are not independently claimed here. This is local Windows 10 evidence, not CI. GitHub Actions remains paused and was not triggered. Phase 07 remains open pending a complete exit-criteria review; this verification alone is not a phase-closure decision. Continue only on `phase-07`; do not modify other branches, merge, rebase, force-push, or rewrite branch history.
+
+
+## 111. Phase 07 current implementation and verification state — 2026-11-27
+
+The current authorized development branch is `phase-07` only. This current branch instruction in the repository README supersedes historical branch names and instructions in earlier dated baseline sections. Never modify another branch, merge, rebase, force-push, or rewrite history. At Phase 07 completion, stop and request explicit owner instruction before any merge or branch change.
+
+The Phase 07 implementation includes the Decimal calculation engine, Phase 06 statistical eligibility consumption, Playbook adherence and D-033 archive intervals, ordered equity/drawdown/streak calculations, all Dashboard aggregate families, the combined-filter and date-only comparison populations, six per-entity breakdowns, and the approved dynamic MFE-derived target ladder. The Dashboard aggregate API now exposes `metrics.equity_curve`, with sequential `trade_index`, exact Decimal-string `equity`, and exact Decimal-string `drawdown_pct`. The endpoint builds this series from the same filtered, all-statistics-eligible Trades in persisted sequence order. The API implementation was added in commit `cc96d33f863a343926bd8d62e4b189ccac9b7bed`; dedicated regressions for ordered points, invalid Trade exclusion, filtered populations, and empty populations were added in `9f5203db25bff296ac2321822431d0ae73e7c38a`. This data contract supplies the workbook's equity and drawdown chart series; chart rendering remains Phase 08. **The new endpoint/test commits post-date the last owner-run 190-pass/Ruff verification and require a fresh owner-run check.**
+
+Owner-run Windows 10 / PowerShell verification at code HEAD `bcea8e77deb0e7931548ea99162a853fa78367cf`, with only the Ruff I001 import-order correction (`ROUND_FLOOR, Decimal, InvalidOperation`) in the working tree: `python -m ruff check backend` — All checks passed; `python -m pytest backend/tests -v` — **190 passed, 1 skipped, 0 failed** in 19.15 seconds; `git diff --check` passed. The expected skip is `backend/tests/test_database_paths.py:72` (POSIX permission semantics only). The import correction is now committed. The owner confirmed local HEAD `0d12fda4f56841af64449a9681bffe493b2a7137` before the new equity/drawdown API and test commits were added. Those two source/test commits are therefore newer than the owner-tested code; the later documentation reconciliation follows them. This is local owner-run evidence, not CI. GitHub Actions remains paused and was not triggered.
+
+The prior owner-run verification at code HEAD `bcea8e77deb0e7931548ea99162a853fa78367cf` (plus the import-order-only correction now committed) closes the Ruff and full backend pytest gates for the code present at that checkpoint. It does **not** cover the later equity/drawdown chart-series API/test commits `cc96d33f863a343926bd8d62e4b189ccac9b7bed` and `9f5203db25bff296ac2321822431d0ae73e7c38a`. Those new changes require Windows 10 Ruff, focused Trade API tests, the full backend suite, exact HEAD, and working-tree evidence. The expected Windows skip is not a failure. No CI has been run; GitHub Actions remains paused. Phase 07 remains open until this new slice is verified and the current exit audit is formally reviewed. Dashboard rendering, charts, and interactive filters remain Phase 08; backup/import/export and release packaging remain later phases.
+
+
+## 112. Phase 07 verification and exit decision — 2026-11-27
+
+This section supersedes earlier dated Phase 07 notes that say the equity/drawdown chart-series API verification is pending or that Phase 07 remains open.
+
+Owner-run verification on Windows 10 / PowerShell at exact code HEAD ce3bd8b91cc436dcf640f2c5e54b4462afb7cf2a:
+- `python -m ruff check backend`: **All checks passed**.
+- `python -m pytest backend/tests/test_trades_api.py -v`: **40 passed, 0 failed** in 4.76s.
+- `python -m pytest backend/tests -v`: **190 passed, 1 skipped, 0 failed** in 12.19s.
+- Expected skip: `backend/tests/test_database_paths.py:72` — POSIX permission semantics only; expected on Windows.
+- `git diff --check`: passed (no output).
+- `git rev-parse HEAD`: exact match to the code HEAD above.
+- `git status --short --branch`: `## phase-07...origin/phase-07` (clean working tree, synchronized with origin).
+- GitHub Actions was not run; CI remains paused by owner direction.
+- Python emitted a stale editable-install `.pth` warning pointing to a missing legacy path under `E:\\Downloads\\izakami_trade_manager_full_mvp\\...`. It did not prevent Ruff or pytest from completing and is not a repository test failure.
+
+This verifies the equity/drawdown chart-series API and its dedicated regressions as part of the focused Trade API and full backend suites. It is local owner-run evidence, not CI.
+
+The owner-supplied evidence closes the remaining Phase 07 verification gate. The equity/drawdown chart-series API and dedicated regressions are covered by the focused Trade API suite and full backend suite at the exact code HEAD above. The Phase 07 requirement-by-requirement exit review is complete: workbook-derived Decimal calculations, statistical eligibility, adherence/archive behavior, ordered equity/drawdown/streak calculations, aggregate metrics, combined and date-only filter populations, per-entity breakdowns, dynamic MFE target ladder, equity/drawdown chart feed contract, and reference-vector regressions are implemented and covered by the passing backend suite. **Phase 07 is closed.** Phase 08 may begin as the next planned phase, but continue only on the currently authorized `phase-07` branch until the owner explicitly authorizes any branch change, merge, or integration. Do not merge, rebase, force-push, rewrite history, or modify another branch. CI remains paused.

@@ -1,5 +1,7 @@
 # ruff: noqa: I001
 
+from decimal import Decimal
+
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine, event
@@ -313,6 +315,14 @@ def test_trade_diagnostics_warn_when_playbook_has_no_required_rules(client):
     assert "playbook_has_no_required_rules" in {
         item["code"] for item in trade["diagnostics"]["warnings"]
     }
+    assert trade["adherence"] == {
+        "rules_required": 0,
+        "rules_met": 0,
+        "rule_adherence": None,
+        "veto_count": 0,
+        "extra_concept_count": 1,
+        "plan_followed": False,
+    }
 
 
 def test_trade_diagnostics_cover_stop_equality_and_zero_currency_size(client):
@@ -509,3 +519,794 @@ def test_unresolved_playbook_diagnostic_handles_defensive_missing_reference():
         for item in resolved["warnings"]
     )
 
+
+
+
+def test_trade_calculation_api_includes_warning_only_trade_and_omits_time_analysis(client):
+    response = client.post("/api/trades", json=complete_trade_payload(
+        entry_time=None,
+        phase=None,
+        entry_price="100",
+        initial_stop="95",
+        exit_price="110",
+        size=None,
+        fees="999",
+    ))
+
+    assert response.status_code == 201, response.text
+    trade = response.json()
+    assert trade["diagnostics"]["exclusions"] == []
+    assert trade["diagnostics"]["warnings"]
+    assert trade["statistical_eligibility"] == {
+        "all_statistics": True,
+        "time_of_day": False,
+    }
+    assert trade["calculation"] == {
+        "risk_per_unit": "5",
+        "risk_amount": "200",
+        "gross_pl": "400",
+        "net_pl": "400",
+        "r_multiple": "2",
+        "outcome": "WIN",
+        "value_per_point": None,
+    }
+
+
+def test_trade_calculation_api_excludes_invalid_trade_without_losing_journal_record(client):
+    response = client.post("/api/trades", json=complete_trade_payload(
+        entry_price="100",
+        initial_stop="100",
+        exit_price="110",
+    ))
+
+    assert response.status_code == 201, response.text
+    trade = response.json()
+    assert trade["id"]
+    assert trade["statistical_eligibility"] == {
+        "all_statistics": False,
+        "time_of_day": False,
+    }
+    assert trade["calculation"] is None
+    assert "initial_stop_wrong_side" in {
+        item["code"] for item in trade["diagnostics"]["exclusions"]
+    }
+    assert client.get(f"/api/trades/{trade['id']}").json()["id"] == trade["id"]
+
+
+def test_trade_calculation_api_uses_currency_settings_and_multiplier_fallback(client):
+    settings = client.get("/api/settings").json()
+    settings["profile"]["pnl_mode"] = "CURRENCY"
+    assert client.put("/api/settings", json=settings).status_code == 200
+
+    configured = client.post("/api/trades", json=complete_trade_payload(
+        entry_price="100",
+        initial_stop="95",
+        exit_price="110",
+        size="2",
+        fees="3",
+    ))
+    assert configured.status_code == 201, configured.text
+    configured_trade = configured.json()
+    assert configured_trade["statistical_eligibility"]["all_statistics"] is True
+    assert configured_trade["calculation"] == {
+        "risk_per_unit": "5",
+        "risk_amount": "1000000",
+        "gross_pl": "2000000",
+        "net_pl": "1999997",
+        "r_multiple": "1.999997",
+        "outcome": "WIN",
+        "value_per_point": "100000",
+    }
+
+    fallback = client.post("/api/trades", json=complete_trade_payload(
+        symbol="UNCONFIGURED",
+        entry_price="100",
+        initial_stop="95",
+        exit_price="110",
+        size="2",
+        fees="3",
+    ))
+    assert fallback.status_code == 201, fallback.text
+    fallback_trade = fallback.json()
+    assert "unconfigured_currency_symbol" in {
+        item["code"] for item in fallback_trade["diagnostics"]["warnings"]
+    }
+    assert fallback_trade["statistical_eligibility"]["all_statistics"] is True
+    assert fallback_trade["calculation"] == {
+        "risk_per_unit": "5",
+        "risk_amount": "10",
+        "gross_pl": "20",
+        "net_pl": "17",
+        "r_multiple": "1.7",
+        "outcome": "WIN",
+        "value_per_point": "1",
+    }
+
+
+def test_trade_api_adherence_applies_d033_archive_interval_and_restore(client):
+    present_without_c01 = ["C02", "C09", "C11", "C12", "C14", "C16"]
+    historical = client.post(
+        "/api/trades",
+        json=complete_trade_payload(
+            concept_ids=present_without_c01,
+            mistake_tag=None,
+        ),
+    )
+    assert historical.status_code == 201, historical.text
+    historical_trade = historical.json()
+    assert historical_trade["adherence"] == {
+        "rules_required": 6,
+        "rules_met": 5,
+        "rule_adherence": "0.8333333333333333333333333333",
+        "veto_count": 0,
+        "extra_concept_count": 1,
+        "plan_followed": False,
+    }
+
+    assert client.post("/api/concepts/C01/archive").status_code == 200
+
+    # A new Trade cannot select archived C01; D-033 removes that rule from
+    # this Trade's denominator without deleting the Playbook relationship.
+    during_archive = client.post(
+        "/api/trades",
+        json=complete_trade_payload(
+            concept_ids=present_without_c01,
+            mistake_tag=None,
+        ),
+    )
+    assert during_archive.status_code == 201, during_archive.text
+    during_archive_trade = during_archive.json()
+    assert during_archive_trade["adherence"] == {
+        "rules_required": 5,
+        "rules_met": 5,
+        "rule_adherence": "1",
+        "veto_count": 0,
+        "extra_concept_count": 1,
+        "plan_followed": True,
+    }
+
+    # Historical records continue using the retained relationship while the
+    # Concept is archived; restoring clears the interval and current config
+    # again applies to every Trade, including one created during the interval.
+    assert client.get(
+        f"/api/trades/{historical_trade['id']}"
+    ).json()["adherence"]["rules_required"] == 6
+    assert client.post("/api/concepts/C01/restore").status_code == 200
+    restored_view = client.get(
+        f"/api/trades/{during_archive_trade['id']}"
+    ).json()["adherence"]
+    assert restored_view["rules_required"] == 6
+    assert restored_view["rules_met"] == 5
+    assert restored_view["rule_adherence"] == "0.8333333333333333333333333333"
+    assert restored_view["plan_followed"] is False
+
+
+def test_trade_api_adherence_plan_followed_requires_no_veto_or_mistake(client):
+    vetoed = client.post(
+        "/api/trades",
+        json=complete_trade_payload(concept_ids=["C01", "C02", "C09", "C11", "C12", "C13", "C14"]),
+    )
+    assert vetoed.status_code == 201, vetoed.text
+    assert vetoed.json()["adherence"]["rule_adherence"] == "1"
+    assert vetoed.json()["adherence"]["veto_count"] == 1
+    assert vetoed.json()["adherence"]["plan_followed"] is False
+
+    mistaken = client.post(
+        "/api/trades",
+        json=complete_trade_payload(
+            concept_ids=["C01", "C02", "C09", "C11", "C12", "C14"],
+            mistake_tag="FOMO/chased",
+        ),
+    )
+    assert mistaken.status_code == 201, mistaken.text
+    assert mistaken.json()["adherence"]["rule_adherence"] == "1"
+    assert mistaken.json()["adherence"]["plan_followed"] is False
+
+
+def test_dashboard_aggregates_include_only_eligible_trades_in_journal_order(client):
+    win = client.post("/api/trades", json=complete_trade_payload(
+        trade_date="2026-11-24",
+        entry_time=None,
+        entry_price="100",
+        initial_stop="95",
+        exit_price="110",
+        phase=None,
+        status="TAKEN",
+    ))
+    loss = client.post("/api/trades", json=complete_trade_payload(
+        trade_date="2026-11-25",
+        entry_price="100",
+        initial_stop="95",
+        exit_price="95",
+        phase="FORWARD_TEST",
+        status="TAKEN",
+    ))
+    breakeven = client.post("/api/trades", json=complete_trade_payload(
+        trade_date="2026-11-25",
+        entry_price="100",
+        initial_stop="95",
+        exit_price="100",
+        phase="BACKTEST",
+        status="MISSED",
+    ))
+    invalid = client.post("/api/trades", json=complete_trade_payload(
+        trade_date="2026-11-25",
+        entry_price="100",
+        initial_stop="100",
+        exit_price="110",
+        phase="BACKTEST",
+        status="TAKEN",
+    ))
+    assert all(
+        response.status_code == 201
+        for response in (win, loss, breakeven, invalid)
+    )
+    assert win.json()["statistical_eligibility"] == {
+        "all_statistics": True,
+        "time_of_day": False,
+    }
+
+    response = client.get("/api/dashboard/aggregates")
+    assert response.status_code == 200, response.text
+    result = response.json()
+    assert result["filters"] == {
+        "playbook_id": None,
+        "from_date": None,
+        "to_date": None,
+        "phase": None,
+        "status": None,
+    }
+    assert result["eligible_trade_count"] == 3
+    equity_curve = result["metrics"].pop("equity_curve")
+    assert equity_curve == [
+        {"trade_index": 1, "equity": "10400", "drawdown_pct": "0"},
+        {
+            "trade_index": 2,
+            "equity": "10200",
+            "drawdown_pct": "-0.01923076923076923076923076923",
+        },
+        {
+            "trade_index": 3,
+            "equity": "10200",
+            "drawdown_pct": "-0.01923076923076923076923076923",
+        },
+    ]
+    execution = result["metrics"].pop("execution_behavior")
+    date_range_comparisons = result["metrics"].pop("date_range_comparisons")
+    assert set(date_range_comparisons) == {"playbooks", "phases", "statuses"}
+    entity_breakdowns = result["metrics"].pop("per_entity_breakdowns")
+    assert set(entity_breakdowns) == {
+        "instruments", "directions", "concepts", "sessions", "weekdays", "entry_hours",
+    }
+    expected_std_r = (Decimal("7") / Decimal("3")).sqrt()
+    expected_t_stat = (Decimal("1") / Decimal("3")) / (
+        expected_std_r / Decimal("3").sqrt()
+    )
+    assert result["metrics"] == {
+        "trade_count": 3,
+        "wins": 1,
+        "losses": 1,
+        "breakeven": 1,
+        "win_rate": "0.3333333333333333333333333333",
+        "gross_profit": "400",
+        "gross_loss": "200",
+        "profit_factor": "2",
+        "net_pl": "200",
+        "average_net_pl": "66.66666666666666666666666667",
+        "average_win_pl": "400",
+        "average_loss_pl": "200",
+        "payoff_ratio": "2",
+        "expectancy_pl": "66.66666666666666666666666667",
+        "largest_win": "400",
+        "largest_loss": "-200",
+        "loss_rate": "0.3333333333333333333333333333",
+        "average_r": "0.3333333333333333333333333333",
+        "standard_deviation_r": format(expected_std_r, "f"),
+        "t_stat": format(expected_t_stat, "f"),
+        "sample_vs_minimum": "3 / 30",
+        "sample_size_ok": False,
+        "return_on_starting_balance": "0.02",
+        "days_traded": 2,
+        "winning_days": 1,
+        "daily_win_rate": "0.5",
+        "current_equity": "10200",
+        "peak_equity": "10400",
+        "current_drawdown": "-200",
+        "current_drawdown_pct": "-0.01923076923076923076923076923",
+        "max_drawdown": "200",
+        "max_drawdown_pct": "0.01923076923076923076923076923",
+        "recovery_factor": "1",
+        "risk_reward": {
+            "average_winner_r": "2",
+            "average_loser_r": "-1",
+            "realized_reward_risk": "2",
+            "average_mae_winners": None,
+            "average_mae_losers": None,
+            "average_mfe_winners": None,
+            "average_mfe_losers": None,
+            "winner_capture_pct": None,
+            "losers_mfe_at_least_1r_pct": None,
+            "winners_mae_at_least_half_r_pct": None,
+            "trades_with_both_excursions": 0,
+            "eligible_trade_count": 3,
+        },
+        "target_tests": [
+            {
+                "target_r": "1", "eligible_count": 0, "reached_count": 0,
+                "reach_probability": None, "estimated_expectancy_r": None,
+            },
+            {
+                "target_r": "1.5", "eligible_count": 0, "reached_count": 0,
+                "reach_probability": None, "estimated_expectancy_r": None,
+            },
+            {
+                "target_r": "2", "eligible_count": 0, "reached_count": 0,
+                "reach_probability": None, "estimated_expectancy_r": None,
+            },
+            {
+                "target_r": "3", "eligible_count": 0, "reached_count": 0,
+                "reach_probability": None, "estimated_expectancy_r": None,
+            },
+            {
+                "target_r": "4", "eligible_count": 0, "reached_count": 0,
+                "reach_probability": None, "estimated_expectancy_r": None,
+            },
+        ],
+    }
+
+    assert execution["kpis"]["adherence_target"] == "0.7"
+    assert execution["kpis"]["days_traded"] == 2
+    assert execution["kpis"]["weeks_traded"] == 1
+    assert execution["kpis"]["max_win_streak"] == 1
+    assert execution["kpis"]["max_loss_streak"] == 1
+    assert isinstance(execution["kpis"]["trades_with_veto"], int)
+    assert "followed" in execution["plan_followed_comparison"]
+    assert "not_followed" in execution["plan_followed_comparison"]
+    assert "100_PERCENT" in execution["adherence_bands"]
+    assert "FOMO/chased" in execution["mistake_tag_performance"]
+
+
+def test_dashboard_aggregates_apply_inclusive_date_playbook_phase_and_status_filters(client):
+    client.post("/api/trades", json=complete_trade_payload(
+        trade_date="2026-11-24",
+        entry_price="100",
+        initial_stop="95",
+        exit_price="110",
+        phase="BACKTEST",
+        status="TAKEN",
+    ))
+    client.post("/api/trades", json=complete_trade_payload(
+        trade_date="2026-11-25",
+        entry_price="100",
+        initial_stop="95",
+        exit_price="95",
+        phase="FORWARD_TEST",
+        status="TAKEN",
+    ))
+    client.post("/api/trades", json=complete_trade_payload(
+        trade_date="2026-11-25",
+        entry_price="100",
+        initial_stop="95",
+        exit_price="100",
+        phase="BACKTEST",
+        status="MISSED",
+    ))
+
+    response = client.get(
+        "/api/dashboard/aggregates",
+        params={
+            "playbook_id": "PB01",
+            "from_date": "2026-11-25",
+            "to_date": "2026-11-25",
+            "phase": "backtest",
+            "status": "missed",
+        },
+    )
+    assert response.status_code == 200, response.text
+    result = response.json()
+    assert result["filters"] == {
+        "playbook_id": "PB01",
+        "from_date": "2026-11-25",
+        "to_date": "2026-11-25",
+        "phase": "BACKTEST",
+        "status": "MISSED",
+    }
+    assert result["eligible_trade_count"] == 1
+    assert result["metrics"]["trade_count"] == 1
+    assert result["metrics"]["breakeven"] == 1
+    assert result["metrics"]["wins"] == 0
+    assert result["metrics"]["losses"] == 0
+    assert result["metrics"]["profit_factor"] == "–"
+    assert result["metrics"]["net_pl"] == "0"
+    assert result["metrics"]["equity_curve"] == [
+        {"trade_index": 1, "equity": "10000", "drawdown_pct": "0"},
+    ]
+
+    empty_response = client.get(
+        "/api/dashboard/aggregates",
+        params={"from_date": "2027-01-01"},
+    )
+    assert empty_response.status_code == 200, empty_response.text
+    assert empty_response.json()["metrics"]["equity_curve"] == []
+
+
+
+def test_dashboard_largest_win_and_loss_ignore_trades_outside_full_filters(client):
+    included = [
+        ("103", "BACKTEST"),
+        ("98.875", "BACKTEST"),
+        ("100.75", "BACKTEST"),
+        ("98", "BACKTEST"),
+        ("122.5", "FORWARD_TEST"),
+        ("87.5", "FORWARD_TEST"),
+    ]
+    for exit_price, trade_phase in included:
+        response = client.post(
+            "/api/trades",
+            json=complete_trade_payload(
+                entry_price="100",
+                initial_stop="95",
+                exit_price=exit_price,
+                phase=trade_phase,
+                status="TAKEN",
+            ),
+        )
+        assert response.status_code == 201, response.text
+
+    response = client.get(
+        "/api/dashboard/aggregates",
+        params={"phase": "BACKTEST"},
+    )
+    assert response.status_code == 200, response.text
+    metrics = response.json()["metrics"]
+    assert metrics["trade_count"] == 4
+    assert metrics["largest_win"] == "120.0"
+    assert metrics["largest_loss"] == "-80.0"
+
+
+def test_dashboard_aggregates_reject_reversed_date_range_and_invalid_filters(client):
+    reversed_dates = client.get(
+        "/api/dashboard/aggregates",
+        params={"from_date": "2026-11-26", "to_date": "2026-11-25"},
+    )
+    assert reversed_dates.status_code == 422
+    assert "From date must not be later than To date." in reversed_dates.text
+
+    invalid_phase = client.get(
+        "/api/dashboard/aggregates",
+        params={"phase": "LIVE"},
+    )
+    assert invalid_phase.status_code == 422
+
+
+def test_dashboard_risk_reward_and_target_tests_use_recorded_mae_mfe(client):
+    winner = client.post("/api/trades", json=complete_trade_payload(
+        trade_date="2026-11-24",
+        entry_price="100",
+        initial_stop="95",
+        exit_price="110",
+        mae_price="98",
+        mfe_price="112",
+    ))
+    loser = client.post("/api/trades", json=complete_trade_payload(
+        trade_date="2026-11-25",
+        entry_price="100",
+        initial_stop="95",
+        exit_price="95",
+        mae_price="94",
+        mfe_price="104",
+    ))
+    assert winner.status_code == 201, winner.text
+    assert loser.status_code == 201, loser.text
+
+    response = client.get("/api/dashboard/aggregates")
+    assert response.status_code == 200, response.text
+    metrics = response.json()["metrics"]
+
+    assert metrics["risk_reward"] == {
+        "average_winner_r": "2",
+        "average_loser_r": "-1",
+        "realized_reward_risk": "2",
+        "average_mae_winners": "0.4",
+        "average_mae_losers": "1.2",
+        "average_mfe_winners": "2.4",
+        "average_mfe_losers": "0.8",
+        "winner_capture_pct": "0.8333333333333333333333333333",
+        "losers_mfe_at_least_1r_pct": "0",
+        "winners_mae_at_least_half_r_pct": "0",
+        "trades_with_both_excursions": 2,
+        "eligible_trade_count": 2,
+    }
+    assert metrics["target_tests"] == [
+        {
+            "target_r": "1", "eligible_count": 2, "reached_count": 1,
+            "reach_probability": "0.5", "estimated_expectancy_r": "0.0",
+        },
+        {
+            "target_r": "1.5", "eligible_count": 2, "reached_count": 1,
+            "reach_probability": "0.5", "estimated_expectancy_r": "0.25",
+        },
+        {
+            "target_r": "2", "eligible_count": 2, "reached_count": 1,
+            "reach_probability": "0.5", "estimated_expectancy_r": "0.5",
+        },
+        {
+            "target_r": "3", "eligible_count": 2, "reached_count": 0,
+            "reach_probability": "0", "estimated_expectancy_r": "-1",
+        },
+        {
+            "target_r": "4", "eligible_count": 2, "reached_count": 0,
+            "reach_probability": "0", "estimated_expectancy_r": "-1",
+        },
+    ]
+
+
+def test_dashboard_date_range_comparisons_ignore_playbook_phase_and_status_filters(client):
+    second_playbook = client.post(
+        "/api/playbooks", json={"name": "Second Playbook"}
+    )
+    assert second_playbook.status_code == 201, second_playbook.text
+    second_playbook_id = second_playbook.json()["id"]
+
+    records = [
+        complete_trade_payload(
+            trade_date="2026-11-24", entry_price="100",
+            initial_stop="95", exit_price="110",
+            phase="BACKTEST", status="TAKEN",
+        ),
+        complete_trade_payload(
+            trade_date="2026-11-25", entry_price="100",
+            initial_stop="95", exit_price="95",
+            phase="FORWARD_TEST", status="MISSED",
+        ),
+        complete_trade_payload(
+            trade_date="2026-11-25", entry_price="100",
+            initial_stop="95", exit_price="105",
+            phase="BACKTEST", status="MISSED",
+        ),
+        complete_trade_payload(
+            trade_date="2026-11-25", entry_price="100",
+            initial_stop="95", exit_price="95",
+            playbook_id=second_playbook_id,
+            phase="FORWARD_TEST", status="TAKEN",
+        ),
+        complete_trade_payload(
+            trade_date="2026-11-25", entry_price="100",
+            initial_stop="100", exit_price="110",
+            playbook_id=second_playbook_id,
+            phase="BACKTEST", status="TAKEN",
+        ),
+        complete_trade_payload(
+            trade_date="2026-11-23", entry_price="100",
+            initial_stop="95", exit_price="110",
+            playbook_id=second_playbook_id,
+            phase="BACKTEST", status="TAKEN",
+        ),
+    ]
+    created = [client.post("/api/trades", json=row) for row in records]
+    assert all(item.status_code == 201 for item in created)
+    assert client.post(
+        f"/api/playbooks/{second_playbook_id}/archive"
+    ).status_code == 200
+
+    response = client.get(
+        "/api/dashboard/aggregates",
+        params={
+            "playbook_id": "PB01",
+            "from_date": "2026-11-24",
+            "to_date": "2026-11-25",
+            "phase": "BACKTEST",
+            "status": "TAKEN",
+        },
+    )
+    assert response.status_code == 200, response.text
+    result = response.json()
+    assert result["eligible_trade_count"] == 1
+
+    comparisons = result["metrics"]["date_range_comparisons"]
+    assert [row["playbook_id"] for row in comparisons["playbooks"]] == [
+        "PB01", second_playbook_id,
+    ]
+    assert comparisons["playbooks"][0]["trades"] == 3
+    assert comparisons["playbooks"][0]["win_rate"] == (
+        "0.6666666666666666666666666667"
+    )
+    assert comparisons["playbooks"][0]["profit_factor"] == "3"
+    assert comparisons["playbooks"][0]["verdict"] == "Too early (3/30 trades)"
+    assert comparisons["playbooks"][1]["trades"] == 1
+    assert comparisons["playbooks"][1]["is_archived"] is True
+
+    assert [row["phase"] for row in comparisons["phases"]] == [
+        "BACKTEST", "FORWARD_TEST",
+    ]
+    assert [row["trades"] for row in comparisons["phases"]] == [2, 2]
+    assert comparisons["phases"][0]["profit_factor"] == "no losses"
+    assert comparisons["phases"][1]["profit_factor"] == "0"
+    assert all(row["flag"] == "low sample" for row in comparisons["phases"])
+
+    assert [row["status"] for row in comparisons["statuses"]] == [
+        "TAKEN", "MISSED",
+    ]
+    assert [row["trades"] for row in comparisons["statuses"]] == [2, 2]
+    assert comparisons["statuses"][0]["net_pl"] == "200"
+    assert comparisons["statuses"][1]["net_pl"] == "0"
+    assert all(row["flag"] == "low sample" for row in comparisons["statuses"])
+
+
+def test_dashboard_date_comparisons_keep_missing_phase_in_date_population(client):
+    created = client.post(
+        "/api/trades",
+        json=complete_trade_payload(phase=None, status="TAKEN"),
+    )
+    assert created.status_code == 201, created.text
+    assert created.json()["statistical_eligibility"]["all_statistics"] is True
+
+    response = client.get("/api/dashboard/aggregates")
+    assert response.status_code == 200, response.text
+    comparisons = response.json()["metrics"]["date_range_comparisons"]
+    assert comparisons["playbooks"][0]["trades"] == 1
+    assert [row["trades"] for row in comparisons["phases"]] == [0, 0]
+    assert comparisons["statuses"][0]["trades"] == 1
+
+
+def test_dashboard_per_entity_breakdowns_apply_combined_filters_and_time_eligibility(
+    client,
+):
+    other_playbook = client.post(
+        "/api/playbooks", json={"name": "Other breakdown playbook"}
+    )
+    assert other_playbook.status_code == 201, other_playbook.text
+    other_playbook_id = other_playbook.json()["id"]
+
+    first = client.post(
+        "/api/trades",
+        json=complete_trade_payload(
+            trade_date="2026-11-23",
+            entry_time="06:59",
+            symbol="EURUSD",
+            direction="LONG",
+            entry_price="100",
+            initial_stop="95",
+            exit_price="110",
+            phase="BACKTEST",
+            status="TAKEN",
+            concept_ids=["C01"],
+        ),
+    )
+    excluded_by_filters = client.post(
+        "/api/trades",
+        json=complete_trade_payload(
+            trade_date="2026-11-24",
+            entry_time="07:00",
+            symbol="XAUUSD",
+            direction="SHORT",
+            playbook_id=other_playbook_id,
+            entry_price="100",
+            initial_stop="105",
+            exit_price="110",
+            phase="BACKTEST",
+            status="TAKEN",
+            concept_ids=["C02"],
+        ),
+    )
+    missing_time = client.post(
+        "/api/trades",
+        json=complete_trade_payload(
+            trade_date="2026-11-25",
+            entry_time=None,
+            symbol="EURUSD",
+            direction="LONG",
+            entry_price="100",
+            initial_stop="95",
+            exit_price="100",
+            phase="BACKTEST",
+            status="TAKEN",
+            concept_ids=[],
+        ),
+    )
+    assert all(
+        response.status_code == 201
+        for response in (first, excluded_by_filters, missing_time)
+    )
+    assert missing_time.json()["statistical_eligibility"] == {
+        "all_statistics": True,
+        "time_of_day": False,
+    }
+
+    response = client.get(
+        "/api/dashboard/aggregates",
+        params={
+            "playbook_id": "PB01",
+            "from_date": "2026-11-23",
+            "to_date": "2026-11-25",
+            "phase": "BACKTEST",
+            "status": "TAKEN",
+        },
+    )
+    assert response.status_code == 200, response.text
+    result = response.json()
+    assert result["eligible_trade_count"] == 2
+    breakdowns = result["metrics"]["per_entity_breakdowns"]
+
+    eurusd = next(row for row in breakdowns["instruments"] if row["symbol"] == "EURUSD")
+    xauusd = next(row for row in breakdowns["instruments"] if row["symbol"] == "XAUUSD")
+    assert eurusd["trades"] == 2
+    assert eurusd["net_pl"] == "400"
+    assert xauusd["trades"] == 0
+    assert xauusd["net_pl"] is None
+
+    assert breakdowns["directions"][0]["direction"] == "LONG"
+    assert breakdowns["directions"][0]["trades"] == 2
+    assert breakdowns["directions"][1]["direction"] == "SHORT"
+    assert breakdowns["directions"][1]["trades"] == 0
+
+    structure = next(
+        row for row in breakdowns["concepts"] if row["concept_id"] == "C01"
+    )
+    assert structure["present"]["trades"] == 1
+    assert structure["present"]["average_r"] == "2"
+    assert structure["not_present"]["trades"] == 1
+    assert structure["not_present"]["average_r"] == "0"
+    assert structure["average_r_difference"] == "2"
+
+    assert breakdowns["sessions"][0]["session"] == "Asia"
+    assert breakdowns["sessions"][0]["trades"] == 1
+    assert breakdowns["sessions"][1]["session"] == "London"
+    assert breakdowns["sessions"][1]["trades"] == 0
+    assert breakdowns["weekdays"][0]["weekday"] == "Monday"
+    assert breakdowns["weekdays"][0]["trades"] == 1
+    assert breakdowns["weekdays"][1]["weekday"] == "Tuesday"
+    assert breakdowns["weekdays"][1]["trades"] == 0
+    assert breakdowns["weekdays"][2]["weekday"] == "Wednesday"
+    assert breakdowns["weekdays"][2]["trades"] == 1
+    assert breakdowns["entry_hours"][6]["trades"] == 1
+    assert breakdowns["entry_hours"][7]["trades"] == 0
+
+
+def test_dashboard_target_ladder_expands_from_maximum_mfe_and_keeps_prior_targets(client):
+    for mfe_price in ("138.8", "132"):
+        response = client.post(
+            "/api/trades",
+            json=complete_trade_payload(
+                entry_price="100",
+                initial_stop="95",
+                exit_price="110",
+                mfe_price=mfe_price,
+            ),
+        )
+        assert response.status_code == 201, response.text
+
+    response = client.get("/api/dashboard/aggregates")
+    assert response.status_code == 200, response.text
+    targets = response.json()["metrics"]["target_tests"]
+
+    assert [item["target_r"] for item in targets] == [
+        "1", "1.5", "2", "3", "4", "5", "6", "7"
+    ]
+    assert [item["reached_count"] for item in targets[-3:]] == [2, 2, 1]
+    assert [item["eligible_count"] for item in targets[-3:]] == [2, 2, 2]
+
+
+def test_dashboard_target_ladder_uses_the_combined_dashboard_filter_population(client):
+    for phase, mfe_price in (("BACKTEST", "138.8"), ("FORWARD_TEST", "146")):
+        response = client.post(
+            "/api/trades",
+            json=complete_trade_payload(
+                entry_price="100",
+                initial_stop="95",
+                exit_price="110",
+                phase=phase,
+                mfe_price=mfe_price,
+            ),
+        )
+        assert response.status_code == 201, response.text
+
+    response = client.get("/api/dashboard/aggregates", params={"phase": "BACKTEST"})
+    assert response.status_code == 200, response.text
+    targets = response.json()["metrics"]["target_tests"]
+
+    assert [item["target_r"] for item in targets] == [
+        "1", "1.5", "2", "3", "4", "5", "6", "7"
+    ]
+    assert targets[-1]["eligible_count"] == 1
+    assert targets[-1]["reached_count"] == 1
