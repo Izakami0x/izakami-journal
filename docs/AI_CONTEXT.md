@@ -1606,3 +1606,24 @@ Reworked `frontend/src/DashboardPage.tsx` so request loading/error status is der
 Correction commit: `4f12df42ee51eec0116ba29a12bf831bb4865081` on the sole authorized `phase-08` branch.
 
 **Verification remains pending:** rerun focused Dashboard tests, full frontend tests, ESLint, TypeScript typecheck, Vite production build, and owner visual review. No pass is inferred. GitHub Actions remains paused and was not triggered. Continue only on `phase-08`; do not modify another branch, merge, rebase, force-push, or rewrite history.
+
+
+## 118. Phase 08 Performance slice — automated owner verification — 2026-11-27
+
+This section supersedes the pending automated-verification statements in sections 114–117 for the current first Dashboard Performance slice.
+
+**Owner-run environment:** Windows 10 / PowerShell. Frontend commands were run from `frontend`; exact Node.js/npm versions and full test counts were not supplied.
+
+**Exact tested repository HEAD:** `860cf8867adb433f8accf9bab8da56ce1c8d3c71` on `phase-08`.
+
+**Owner-supplied results:**
+- `npm run lint`: passed; ESLint completed without reported errors.
+- `npm test`: passed; owner reports the full frontend test suite passed. Exact test/pass counts were not included.
+- `npm run typecheck`: passed; `tsc -b --pretty` completed without reported errors.
+- Vite production build: passed; output reported 33 modules transformed and generated `dist/index.html`, CSS, and JavaScript bundles. The transcript included the successful Vite build output; the separate build command banner was not included, so no unshown command details are inferred.
+- `git rev-parse HEAD`: `860cf8867adb433f8accf9bab8da56ce1c8d3c71`.
+- `git status --short --branch`: `## phase-08...origin/phase-08`; working tree clean and branch synchronized with origin.
+
+These are local owner-run Windows 10 results, not GitHub Actions CI. CI remains paused and was not triggered. No backend verification, cross-platform verification, or CI result is implied.
+
+**Remaining gate:** owner visual review of the Dashboard Performance slice on desktop in light and dark themes, including filter interactions, archived Playbook selection, reversed-date validation, loading, API error/retry, empty-state behavior, and responsive layout. Do not proceed to Risk, Execution & Discipline, Market Behaviour, comparison tables, per-entity breakdowns, or charts until this visual review is completed and approved. Continue only on `phase-08`; do not modify other branches, merge, rebase, force-push, or rewrite history. At Phase 08 completion, stop and request explicit owner instruction before integration.
