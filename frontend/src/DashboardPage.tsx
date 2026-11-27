@@ -387,7 +387,7 @@ function DashboardLineChart({ title, points, valueLabel, formatAxis, area = fals
   const areaPath = `${path} L ${xAt(points.length - 1).toFixed(2)} ${yAt(0).toFixed(2)} L ${xAt(0).toFixed(2)} ${yAt(0).toFixed(2)} Z`;
   const ticks = Array.from({ length: 5 }, (_, index) => max - ((max - min) * index) / 4);
   const xLabelIndexes = Array.from(new Set([0, Math.floor((points.length - 1) / 2), points.length - 1]));
-  return <DashboardChartCard title={title}>
+  return <DashboardChartCard title={title} note="Blank bars indicate unavailable values, not zero. Hours remain in API order.">
     <div className="dashboard-chart-viewport">
       <svg className="dashboard-chart-svg" viewBox={`0 0 ${width} ${height}`} role="img" aria-label={title}>
         <title>{title}</title>
@@ -421,7 +421,7 @@ function DashboardHorizontalBarChart({ title, rows, valueLabel }: {
   const negativeExtent = Math.abs(validValues.reduce((minimum, value) => Math.min(minimum, value), 0));
   const positiveExtent = validValues.reduce((maximum, value) => Math.max(maximum, value), 0);
   const totalExtent = negativeExtent + positiveExtent || 1;
-  const zeroPosition = (negativeExtent / totalExtent) * 100;
+  const zeroPosition = negativeExtent + positiveExtent === 0 ? 50 : (negativeExtent / totalExtent) * 100;
   return <DashboardChartCard title={title}>
     <div className="dashboard-chart-category-list" role="img" aria-label={title} aria-description={`${valueLabel} by every returned category: ${rows.map((row) => `${row.label}, ${row.value === null ? "unavailable" : formatNumber(row.value)}`).join("; ")}. Bars diverge from zero.`}>
       {rows.map((row, index) => {
