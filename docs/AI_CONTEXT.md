@@ -1565,3 +1565,22 @@ The owner explicitly authorized merging the completed `phase-07` branch into `ma
 Phase 07 is closed and integrated. Its owner-run verification evidence is recorded in Section 112 and `docs/TEST_RESULTS.md`; the exact tested application code HEAD was `ce3bd8b91cc436dcf640f2c5e54b4462afb7cf2a`. Subsequent Phase 07 documentation-only commits were included in the merge.
 
 Phase 08 is now the active workstream. Its planned scope is Dashboard presentation: charts, chart styling, responsive rendering, and interactive filters, consuming the Phase 07 aggregate API. Read the Phase 08 roadmap acceptance criteria and inspect the merged implementation before selecting the first vertical slice. Continue to use the source workbook and documented authority hierarchy; do not infer unimplemented workbook behavior.
+
+
+## 114. Phase 08 Dashboard Performance foundation — 2026-11-27
+
+The first Phase 08 implementation slice is authored on the sole authorized branch `phase-08`.
+
+- `frontend/src/DashboardPage.tsx` provides the first API-backed Dashboard page and Performance section.
+- The page loads all Playbooks through `GET /api/playbooks` and reads the active P/L mode from `GET /api/settings`.
+- It implements the workbook's Playbook, inclusive From/To date, Phase, and Status filters and sends them to `GET /api/dashboard/aggregates` using the existing query contract.
+- Reversed date ranges are blocked in the frontend before the aggregate request.
+- The Performance section renders core profitability, outcome, distribution, R-multiple, and sample-context metrics from backend response values. The frontend must not duplicate backend calculations; the API's Decimal strings remain authoritative.
+- Loading, API-error, empty-population, active-filter, and reset states are implemented.
+- Focused Dashboard tests and the application-shell regression update are authored.
+
+**Verification is pending.** The owner has not yet run frontend Vitest, ESLint, TypeScript typecheck, Vite production build, or manual UI review for this slice. Do not claim these checks passed. GitHub Actions remains paused and must not be triggered.
+
+No backend/domain logic, schema, dependency manifest/lockfile, source workbook, or workflow was changed. Remaining Phase 08 work includes Risk, Execution & Discipline, Market Behaviour, charts, and the workbook's intentional filter-population exceptions.
+
+**Branch safety remains unchanged:** operate only on `phase-08`; do not modify `main`, `phase-07`, or any other branch. Do not merge, rebase, force-push, or rewrite branch history. At Phase 08 completion, stop and request explicit owner instruction before any merge or branch change.
