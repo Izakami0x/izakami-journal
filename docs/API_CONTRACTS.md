@@ -396,7 +396,7 @@ The owner reports the full backend pytest suite passed on Windows 10 PowerShell 
 
 `GET /api/dashboard/aggregates` adds `metrics.execution_behavior` with four sections:
 
-- `kpis`: configured adherence target and below-target flag, average rule adherence, plan-followed rate/count, day win rate, maximum win/loss streak, days/weeks traded, average and maximum trades per day/week, over-limit day/week counts, best/worst day net P/L, winning/losing day counts, mistake-tagged Trades, full screenshot evidence count, veto count, Backtest/Forward-test counts, and current signed streak.
+- `kpis`: configured adherence target and below-target flag, average rule adherence, plan-followed rate/count, day win rate, maximum win/loss streak, days/weeks traded, average trades/day, maximum trades/day and week, over-limit day/week counts, best/worst day net P/L, winning/losing day counts, mistake-tagged Trades, full screenshot evidence count, veto count, Backtest/Forward-test counts, and current signed streak.
 - `plan_followed_comparison`: `followed` and `not_followed` performance summaries (trade count, win rate, net P/L, average P/L, average R, profit factor, average recorded adherence).
 - `adherence_bands`: `100_PERCENT`, `75_TO_99`, `50_TO_74`, and `BELOW_50` performance summaries. Boundaries preserve workbook semantics: 100% is >=0.9999; remaining bands are [0.75,0.9999), [0.5,0.75), and [0,0.5).
 - `mistake_tag_performance`: performance summaries keyed by every configured Settings mistake tag, including reserved `None` for clean Trades; configured tags with no matching Trades return zero count and null metrics.
