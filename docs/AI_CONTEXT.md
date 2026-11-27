@@ -1428,3 +1428,15 @@ Important workbook semantics:
 Regression tests are authored for V-FL-03 and V-ST-01–03, mixed outcome formulas, empty states, and API filter exclusion behavior. Exact source formulas were read from the supplied workbook without modifying it and transcribed into `WORKBOOK_DASHBOARD_AUDIT.md`.
 
 **Status:** authored; owner verification pending. Required owner-run Windows 10 checks: backend Ruff, focused calculation tests, focused Trade API tests, and full backend suite at exact `phase-07` HEAD. GitHub Actions remains paused and was not triggered. Dashboard rendering remains Phase 08. Continue only on `phase-07`; no other branches, merges, rebases, force-pushes, or history rewrites.
+
+
+## 104. Phase 07 Dashboard profitability/statistics — partial owner verification and test correction — 2026-11-27
+
+The owner supplied Windows 10 PowerShell output using Python 3.15.2 and pytest 8.3.5:
+
+- `python -m pytest backend/tests/test_calculations.py -v`: **96 passed, 0 failed**.
+- `python -m pytest backend/tests/test_trades_api.py -v`: **37 passed, 1 failed**.
+
+The sole API failure was `test_dashboard_largest_win_and_loss_ignore_trades_outside_full_filters`. The expected extrema were `"120"` and `"-80"`, while the endpoint returned `"120.0"` and `"-80.0"`. The response values preserve the Decimal exponent through the existing fixed-point serializer (`format(value, "f")`); the values and filter population were numerically correct. This is a test expectation mismatch, not a production calculation defect. The regression expectations were changed to `"120.0"` and `"-80.0"` in test-only commit `19f8e74c5a26b2185b91c962ccb488eec8fcb6a7`. No production code or API serialization behavior was changed.
+
+The owner-supplied output did not include `git rev-parse HEAD`, so the exact tested local commit is unknown and must not be inferred. The test-only correction has not yet been run by the owner. Ruff and the full backend suite were not included and remain unverified for this slice. Required next checks on the updated `phase-07` branch: backend Ruff, focused calculation tests, focused Trade API tests, full backend suite, and exact HEAD/status output. The editable-install `.pth` warning referenced a missing legacy source path; it did not prevent these displayed pytest modules from running. GitHub Actions remains paused and was not triggered. Continue only on `phase-07`; do not modify other branches, merge, rebase, force-push, or rewrite branch history.
