@@ -796,6 +796,7 @@ def test_trade_aggregates_match_mixed_outcome_reference_vector():
     assert result.average_loss_pl == Decimal("200")
     assert result.payoff_ratio == Decimal("1.5")
     assert result.expectancy_pl == Decimal("40")
+    assert result.expectancy_pl == result.average_net_pl
     assert result.largest_win == Decimal("400")
     assert result.largest_loss == Decimal("-200")
     assert result.loss_rate == Decimal("0.4")
@@ -869,6 +870,32 @@ def test_dashboard_largest_win_and_loss_use_entire_supplied_population():
     )
     assert result.largest_win == Decimal("120")
     assert result.largest_loss == Decimal("-80")
+
+
+def test_trade_aggregates_preserve_one_sided_payoff_and_expectancy_states():
+    winners_only = calculate_trade_aggregates(
+        [
+            _aggregate_trade("100", "1"),
+            _aggregate_trade("50", "0.5"),
+        ],
+        starting_balance="1000",
+    )
+    assert winners_only.average_win_pl == Decimal("75")
+    assert winners_only.average_loss_pl == Decimal("0")
+    assert winners_only.payoff_ratio == "–"
+    assert winners_only.expectancy_pl == Decimal("75")
+
+    losers_only = calculate_trade_aggregates(
+        [
+            _aggregate_trade("-100", "-1"),
+            _aggregate_trade("-50", "-0.5"),
+        ],
+        starting_balance="1000",
+    )
+    assert losers_only.average_win_pl == Decimal("0")
+    assert losers_only.average_loss_pl == Decimal("75")
+    assert losers_only.payoff_ratio == Decimal("0")
+    assert losers_only.expectancy_pl == Decimal("-75")
 
 
 def test_trade_aggregates_preserve_workbook_profitability_empty_states():
