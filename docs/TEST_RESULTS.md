@@ -1776,3 +1776,23 @@ Added tests for the core Dashboard rows 9–15 profitability/statistics extensio
 - Empty-population states and invalid MinSample validation.
 
 **Status: NOT RUN / NOT VERIFIED.** The implementation/test commits are on `phase-07`; no owner-run Ruff or pytest output has been supplied for this slice. Required Windows 10 PowerShell verification commands are listed in the current handoff. GitHub Actions remains paused and was not triggered. The expected Windows skip at `backend/tests/test_database_paths.py:72` may appear; record actual output and exact tested HEAD before marking this slice verified.
+
+
+## 2026-11-27 — Phase 07 core Dashboard profitability/statistics — partial owner verification
+
+**Environment:** Windows 10, PowerShell; Python 3.15.2; pytest 8.3.5.  
+**Evidence:** Owner-supplied focused pytest output. The supplied output did not include `git rev-parse HEAD`; exact tested local commit is unknown.
+
+| Check | Result |
+|---|---|
+| `python -m pytest backend/tests/test_calculations.py -v` | **96 passed, 0 failed** |
+| `python -m pytest backend/tests/test_trades_api.py -v` | **37 passed, 1 failed** |
+| `python -m ruff check backend` | **Not supplied / not verified** |
+| `python -m pytest backend/tests -v` | **Not supplied / not verified** |
+| GitHub Actions | **Paused by owner direction; not triggered** |
+
+The single API failure was `test_dashboard_largest_win_and_loss_ignore_trades_outside_full_filters`: the endpoint returned `"120.0"` and `"-80.0"`, while the test expected `"120"` and `"-80"`. The filtered extrema were numerically correct. Existing API serialization uses fixed-point Decimal formatting and preserves the trailing fractional zero. The regression expectations were corrected to `"120.0"` and `"-80.0"` in test-only commit `19f8e74c5a26b2185b91c962ccb488eec8fcb6a7`; production calculation and serializer code were not changed.
+
+The editable-install warning referenced `E:\\Downloads\\izakami_trade_manager_full_mvp\\izakami_trade_manager\\src`, which no longer exists. It did not prevent either displayed pytest module from collecting/running.
+
+**Status:** partial verification only. The test-only correction has not been owner-run. Pull the updated `phase-07` branch, rerun Ruff, focused calculation tests, focused Trade API tests, and the full backend suite, then provide exact `git rev-parse HEAD` and `git status --short --branch`. Do not treat this as full verification.
