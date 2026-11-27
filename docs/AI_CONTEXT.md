@@ -1647,3 +1647,26 @@ The owner completed and approved the manual visual/interaction review of the fir
 This closes the owner visual-review gate for Phase 08 Task 01. Together with the automated frontend results recorded in section 118, the first Dashboard Performance slice is accepted. The automated results remain local owner-run Windows 10 evidence, not CI; GitHub Actions remains paused and was not triggered. This acceptance is scoped only to the Performance slice and does not imply that the remaining Dashboard sections or charts are implemented or reviewed.
 
 **Next authorized work:** proceed with the next Phase 08 Dashboard slice according to the current roadmap, UI production specification, workbook audit, and API contracts. Keep API calculations authoritative; do not duplicate financial calculations in React. Continue only on `phase-08`; do not modify another branch, merge, rebase, force-push, or rewrite history. At Phase 08 completion, stop and request explicit owner instruction before integration.
+
+
+## 120. Phase 08 Task 02 — Risk & Reward presentation authored — 2026-11-27
+
+The next Dashboard vertical slice adds the workbook-defined Risk & Reward group to the existing API-backed Dashboard. It consumes the existing `GET /api/dashboard/aggregates` response only; no backend calculations, API contract, database, dependencies, or workbook files were changed.
+
+The UI renders:
+- Current and peak equity; current and maximum monetary/percentage drawdown; recovery factor.
+- Average winning/losing R and realized reward/risk.
+- Average recorded MAE and MFE for winners and losers.
+- Winner capture; the neutral D-019 excursion labels “Losers with MFE ≥1R” and “Winners with MAE ≥0.5R”.
+- The count of eligible trades with both MAE and MFE recorded, with the API-provided eligible denominator.
+- The API-provided dynamic target ladder, including eligible/reached counts, reach probability, and estimated expectancy.
+
+The target table preserves the API's target ordering and values. Its note explains that the expectancy is an optimistic upper-bound estimate, assumes target-before-stop and a 1R loss for non-reaching trades, and is not a realized-execution backtest. A separate note clarifies that MAE/MFE threshold percentages do not establish event ordering. Monetary values display to two decimals, percentage values to one decimal, and R/ratio values to two decimals; underlying API strings remain unchanged.
+
+The Risk & Reward group uses a native keyboard-operable disclosure. Target rows use a semantic table with horizontal overflow containment at narrow widths. Regression coverage was added to `DashboardPage.test.tsx`.
+
+**Implementation commits:** `1efc520816e8ae6a67acf94cf7bae3fbc9968fec` (Dashboard), `6a45db23225b6041c51bd0ab2dd6b703feefa449` (tests), `ffe22661eb90bfb964a2eac3df74b6eabfba8446` (styles), and `847d556d30b7fb0cec13e5610f99e8c7e7d6a472` (test assertion correction).
+
+**Verification status: PENDING.** The owner has not yet run frontend tests, lint, typecheck, production build, or manual visual/interaction review for Task 02. Do not claim the new slice passes. Required local Windows 10 checks: `npm test`, `npm run lint`, `npm run typecheck`, and `npm run build` from `frontend`; then visually review the expanded/collapsed Risk group, metric labels/precision/nulls, target table, and both themes. Confirm the exact tested HEAD and `git status --short --branch`. GitHub Actions remains paused and must not be triggered.
+
+Task 01 Performance acceptance remains intact. Task 02 does not implement the remaining Execution & Discipline, Market Behaviour, date-only comparison tables, per-entity breakdowns, or the eight charts. Continue only on `phase-08`; do not modify another branch, merge, rebase, force-push, or rewrite history. At Phase 08 completion, stop for explicit owner instruction before integration.
