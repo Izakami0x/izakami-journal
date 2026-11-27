@@ -290,3 +290,10 @@ This closes the owner-verification gate for the date-range-only Playbook/Phase/S
 ## Latest Phase 07 implementation — per-entity breakdowns authored
 
 The backend now includes an authored metrics.per_entity_breakdowns extension to GET /api/dashboard/aggregates for instruments, direction, Concept contribution, sessions, weekdays, and entry hours. The calculation/API regression tests are authored but have **not yet been run by the owner**. Do not treat this slice as verified until Windows 10 Ruff, focused calculation/API tests, and the full backend suite pass at an exact reported HEAD. GitHub Actions remains paused and was not triggered. Dashboard rendering remains Phase 08.
+
+
+## 2026-11-27 — Phase 07 Dashboard profitability/statistics partial verification
+
+The owner supplied Windows 10 / Python 3.15.2 output: focused calculation tests passed (**96 passed**); focused Trade API tests reported **37 passed, 1 failed**. The single API failure was only an exact string expectation mismatch in the largest-win/largest-loss regression: fixed-point Decimal serialization returned `"120.0"` where the test expected `"120"` (and the corresponding negative value retains `".0"`). The filtered population and numeric extrema were correct. The regression expectations have been corrected to `"120.0"` and `"-80.0"`; production calculation and serialization code were not changed. The test-only correction is committed on `phase-07` as `19f8e74c5a26b2185b91c962ccb488eec8fcb6a7`.
+
+The focused API test must be rerun after this correction. Ruff and the full backend suite remain unreported for this checkpoint. The supplied test output did not include the exact local HEAD, so do not attribute its results to a specific commit. The editable-install `.pth` warning referenced a missing legacy source path and did not prevent the displayed tests from running. GitHub Actions remains paused and was not triggered.
