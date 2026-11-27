@@ -1169,3 +1169,11 @@ Phase 09 is the UI integration/refinement phase under the owner-approved `docs/P
 **Proposed first implementation slice (awaiting owner approval):** establish the shared CSS token foundation and redesign only the Dashboard chart region as the representative sample. Preserve all eight charts, source/API populations, category completeness, chronology, zero baselines, null/unavailable semantics, and API-owned values. Use the approved hybrid layout and chart types. No backend/API/calculation, schema, persistence, dependency, or workflow changes are in scope.
 
 After the owner approves the plan and representative slice, implement and verify that slice on Windows 10, then request explicit visual acceptance at 1920 × 1080 and narrower widths in both themes before extending the design system to Journal, Playbooks, and Settings. Reports remains a placeholder; do not invent report features. No Phase 09 application code or tests have been authored/run as of this entry.
+
+### Phase 09 palette and first-slice direction — 2026-11-28
+
+- [x] Record the owner-supplied light palette: Stone Grey `#B8BECB`, Deep Indigo `#142950`, Vermillion `#E93D0D`.
+- [x] Record the owner-supplied dark palette: Black Basalt `#0B1013`, Bone `#E8F3F6`, Glacier Blue `#1BA8CD`.
+- [ ] Implement semantic theme tokens and the approved Dashboard chart layout on `phase-09`.
+- [ ] Complete owner-run Windows 10 frontend checks and visual review in both themes and responsive widths.
+- [ ] Do not propagate the visual system to other screens until the representative slice is explicitly accepted.
