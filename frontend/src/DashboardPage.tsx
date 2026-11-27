@@ -40,6 +40,56 @@ interface DashboardTargetTest {
   estimated_expectancy_r: string | null;
 }
 
+interface DashboardPerformanceSummary {
+  trades: number;
+  win_rate: string | null;
+  net_pl: string | null;
+  average_pl: string | null;
+  average_r: string | null;
+  profit_factor: string | null;
+  average_adherence: string | null;
+}
+
+interface DashboardExecutionBehavior {
+  kpis: {
+    adherence_target: string;
+    below_adherence_target: boolean;
+    average_rule_adherence: string | null;
+    plan_followed_rate: string | null;
+    plan_followed_count: number;
+    day_win_rate: string | null;
+    max_win_streak: number;
+    max_loss_streak: number;
+    days_traded: number;
+    weeks_traded: number;
+    average_trades_per_day: string | null;
+    most_trades_in_one_day: number;
+    most_trades_in_one_week: number;
+    days_over_daily_limit: number;
+    weeks_over_weekly_limit: number;
+    best_day_net_pl: string | null;
+    worst_day_net_pl: string | null;
+    winning_days: number;
+    losing_days: number;
+    trades_with_mistake_tag: number;
+    full_screenshot_evidence_trades: number;
+    trades_with_veto: number;
+    backtest_trades: number;
+    forward_test_trades: number;
+    current_streak: number;
+  };
+  plan_followed_comparison: {
+    followed: DashboardPerformanceSummary;
+    not_followed: DashboardPerformanceSummary;
+  };
+  adherence_bands: Record<string, DashboardPerformanceSummary>;
+  mistake_tag_performance: Record<string, DashboardPerformanceSummary>;
+}
+
+interface DashboardSettings {
+  profile: { losing_streak_alert: number };
+}
+
 interface DashboardMetrics {
   current_equity: string | null;
   peak_equity: string | null;
@@ -50,6 +100,7 @@ interface DashboardMetrics {
   recovery_factor: string | null;
   risk_reward: DashboardRiskReward;
   target_tests: DashboardTargetTest[];
+  execution_behavior: DashboardExecutionBehavior;
   trade_count: number;
   wins: number;
   losses: number;
@@ -139,10 +190,53 @@ function Metric({ label, value, note, emphasis = false }: {
   );
 }
 
+function PerformanceTable({ title, rows }: {
+  title: string;
+  rows: { label: string; summary: DashboardPerformanceSummary }[];
+}) {
+  return (
+    <section className="dashboard-execution-table" aria-label={title}>
+      <h3>{title}</h3>
+      <div className="dashboard-table-wrap">
+        <table className="dashboard-table">
+          <thead>
+            <tr>
+              <th scope="col">{title === "Mistake-tag performance" ? "Tag" : "Group"}</th>
+              <th scope="col">Trades</th>
+              <th scope="col">Win rate</th>
+              <th scope="col">Net P/L</th>
+              <th scope="col">Average P/L</th>
+              <th scope="col">Average R</th>
+              <th scope="col">Profit factor</th>
+              <th scope="col">Average adherence</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map(({ label, summary }) => (
+              <tr key={label}>
+                <th scope="row">{label}</th>
+                <td>{formatNumber(summary.trades, 0)}</td>
+                <td>{formatPercent(summary.win_rate)}</td>
+                <td>{formatNumber(summary.net_pl)}</td>
+                <td>{formatNumber(summary.average_pl)}</td>
+                <td>{formatR(summary.average_r)}</td>
+                <td>{formatNumber(summary.profit_factor)}</td>
+                <td>{formatPercent(summary.average_adherence)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      {rows.length === 0 && <p className="dashboard-note">No configured groups are available.</p>}
+    </section>
+  );
+}
+
 export default function DashboardPage() {
   const [filters, setFilters] = useState<DashboardFilters>(EMPTY_FILTERS);
   const [playbooks, setPlaybooks] = useState<PlaybookOption[]>([]);
   const [playbookError, setPlaybookError] = useState("");
+  const [losingStreakAlert, setLosingStreakAlert] = useState<number | null>(null);
   const [data, setData] = useState<DashboardResponse | null>(null);
   const [requestState, setRequestState] = useState<{
     key: string;
@@ -153,6 +247,22 @@ export default function DashboardPage() {
   const reversedDates = Boolean(
     filters.from_date && filters.to_date && filters.from_date > filters.to_date,
   );
+
+  useEffect(() => {
+    const controller = new AbortController();
+    fetch("/api/settings", { signal: controller.signal })
+      .then(async (response) => {
+        if (!response.ok) throw new Error(await readError(response));
+        return response.json() as Promise<DashboardSettings>;
+      })
+      .then((settings) => setLosingStreakAlert(settings.profile.losing_streak_alert))
+      .catch((reason: unknown) => {
+        if (reason instanceof Error && reason.name !== "AbortError") {
+          setLosingStreakAlert(null);
+        }
+      });
+    return () => controller.abort();
+  }, []);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -407,6 +517,105 @@ export default function DashboardPage() {
               <p className="dashboard-note">
                 MAE/MFE threshold metrics describe recorded excursion magnitudes only; they do not indicate whether an excursion happened before a stop or exit.
               </p>
+            </div>
+          </details>
+          <details className="dashboard-execution" open>
+            <summary className="dashboard-section-heading">
+              <div>
+                <span className="dashboard-eyebrow">03 / EXECUTION &amp; DISCIPLINE</span>
+                <h2>Execution &amp; discipline</h2>
+              </div>
+              <span className="dashboard-sample">FILTERED ELIGIBLE TRADES</span>
+            </summary>
+            <div className="dashboard-execution-content">
+              {(() => {
+                const execution = metrics.execution_behavior;
+                const kpis = execution.kpis;
+                const alerts = [
+                  ...(kpis.days_over_daily_limit > 0
+                    ? [`${kpis.days_over_daily_limit} days exceeded the configured daily trade limit.`]
+                    : []),
+                  ...(kpis.weeks_over_weekly_limit > 0
+                    ? [`${kpis.weeks_over_weekly_limit} weeks exceeded the configured weekly trade limit.`]
+                    : []),
+                  ...(losingStreakAlert !== null && kpis.current_streak < 0
+                    && Math.abs(kpis.current_streak) >= losingStreakAlert
+                    ? [`Current losing streak reached the configured alert threshold (${losingStreakAlert}).`]
+                    : []),
+                  ...(kpis.trades_with_veto > 0
+                    ? [`${kpis.trades_with_veto} eligible trades contain a veto.`]
+                    : []),
+                  ...(kpis.below_adherence_target
+                    ? [`Average rule adherence is below the configured ${formatPercent(kpis.adherence_target)} target.`]
+                    : []),
+                ];
+                const streakLabel = kpis.current_streak > 0
+                  ? `${kpis.current_streak} wins`
+                  : kpis.current_streak < 0
+                    ? `${Math.abs(kpis.current_streak)} losses`
+                    : "No active streak";
+                const bandLabels: Record<string, string> = {
+                  "100_PERCENT": "100% adherence",
+                  "75_TO_99": "75–99% adherence",
+                  "50_TO_74": "50–74% adherence",
+                  "BELOW_50": "Below 50% adherence",
+                };
+                const bandOrder = ["100_PERCENT", "75_TO_99", "50_TO_74", "BELOW_50"];
+                const bandRows = bandOrder.map((key) => ({
+                  label: bandLabels[key],
+                  summary: execution.adherence_bands[key],
+                })).filter((row) => row.summary !== undefined);
+                const mistakeRows = Object.entries(execution.mistake_tag_performance).map(([tag, summary]) => ({
+                  label: tag === "None" ? "No mistake tag" : tag,
+                  summary,
+                }));
+                return (
+                  <>
+                    <div className={alerts.length > 0 ? "dashboard-alerts" : "dashboard-alerts dashboard-alerts-clear"}
+                      role={alerts.length > 0 ? "alert" : "status"}>
+                      <strong>{alerts.length > 0 ? "Execution alerts" : "No execution alerts"}</strong>
+                      {alerts.length > 0 ? (
+                        <ul>{alerts.map((alert) => <li key={alert}>{alert}</li>)}</ul>
+                      ) : (
+                        <p>No configured limit, adherence, or veto alerts were triggered for this filtered population.</p>
+                      )}
+                    </div>
+                    <div className="dashboard-execution-metrics">
+                      <Metric label="Average rule adherence" value={formatPercent(kpis.average_rule_adherence)} note={`Configured target: ${formatPercent(kpis.adherence_target)}`} />
+                      <Metric label="Plan-followed share" value={formatPercent(kpis.plan_followed_rate)} note={`${formatNumber(kpis.plan_followed_count, 0)} trades marked followed`} />
+                      <Metric label="Day win rate" value={formatPercent(kpis.day_win_rate)} note={`${kpis.winning_days} winning · ${kpis.losing_days} losing days`} />
+                      <Metric label="Maximum win streak" value={formatNumber(kpis.max_win_streak, 0)} />
+                      <Metric label="Maximum loss streak" value={formatNumber(kpis.max_loss_streak, 0)} />
+                      <Metric label="Current streak" value={streakLabel} />
+                      <Metric label="Days traded" value={formatNumber(kpis.days_traded, 0)} />
+                      <Metric label="Weeks traded" value={formatNumber(kpis.weeks_traded, 0)} />
+                      <Metric label="Average trades / day" value={formatNumber(kpis.average_trades_per_day)} />
+                      <Metric label="Most trades in one day" value={formatNumber(kpis.most_trades_in_one_day, 0)} />
+                      <Metric label="Most trades in one week" value={formatNumber(kpis.most_trades_in_one_week, 0)} />
+                      <Metric label="Days over daily limit" value={formatNumber(kpis.days_over_daily_limit, 0)} />
+                      <Metric label="Weeks over weekly limit" value={formatNumber(kpis.weeks_over_weekly_limit, 0)} />
+                      <Metric label="Best day net P/L" value={formatNumber(kpis.best_day_net_pl)} />
+                      <Metric label="Worst day net P/L" value={formatNumber(kpis.worst_day_net_pl)} />
+                      <Metric label="Trades with mistake tag" value={formatNumber(kpis.trades_with_mistake_tag, 0)} />
+                      <Metric label="Full screenshot evidence" value={formatNumber(kpis.full_screenshot_evidence_trades, 0)} />
+                      <Metric label="Trades with veto" value={formatNumber(kpis.trades_with_veto, 0)} />
+                      <Metric label="Backtest trades" value={formatNumber(kpis.backtest_trades, 0)} />
+                      <Metric label="Forward-test trades" value={formatNumber(kpis.forward_test_trades, 0)} />
+                    </div>
+                    <div className="dashboard-execution-tables">
+                      <PerformanceTable title="Plan-followed performance" rows={[
+                        { label: "Plan followed", summary: execution.plan_followed_comparison.followed },
+                        { label: "Plan not followed", summary: execution.plan_followed_comparison.not_followed },
+                      ]} />
+                      <PerformanceTable title="Rule-adherence bands" rows={bandRows} />
+                      <PerformanceTable title="Mistake-tag performance" rows={mistakeRows} />
+                    </div>
+                    <p className="dashboard-note">
+                      All figures use the currently filtered, statistically eligible trades. Adherence bands preserve the workbook boundaries: 100% begins at 0.9999; the remaining bands begin at 0.75 and 0.50.
+                    </p>
+                  </>
+                );
+              })()}
             </div>
           </details>
         </>
