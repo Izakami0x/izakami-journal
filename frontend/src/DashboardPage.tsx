@@ -423,7 +423,7 @@ function DashboardHorizontalBarChart({ title, rows, valueLabel }: {
   const totalExtent = negativeExtent + positiveExtent || 1;
   const zeroPosition = (negativeExtent / totalExtent) * 100;
   return <DashboardChartCard title={title}>
-    <div className="dashboard-chart-category-list" role="img" aria-label={`${title}. ${valueLabel} by every configured category; bars diverge from zero.`}>
+    <div className="dashboard-chart-category-list" role="img" aria-label={title} aria-description={`${valueLabel} by every returned category: ${rows.map((row) => `${row.label}, ${row.value === null ? "unavailable" : formatNumber(row.value)}`).join("; ")}. Bars diverge from zero.`}>
       {rows.map((row, index) => {
         const value = values[index];
         const valid = value !== null && Number.isFinite(value);
