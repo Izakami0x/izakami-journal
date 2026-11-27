@@ -2430,3 +2430,12 @@ The owner explicitly accepted Task 05 as-is after reviewing the eight-chart Dash
 - `npm run build` — passed.
 
 These are owner-run local results, not GitHub Actions CI. CI remains paused and was not triggered. The acceptance reply did not include a fresh tested HEAD, `git status`, or runtime versions; none are inferred. Task 05 is accepted. Phase 08 remains in progress; continue with the next roadmap-defined slice, after reviewing its source-workbook and API requirements. Continue only on `phase-08`; preserve all branch-safety rules.
+
+
+## 2026-11-28 — Phase 08 residual Dashboard parity review
+
+Completed a source-to-API-to-UI review of the remaining Execution & Discipline Dashboard requirements after Task 05 acceptance. The review is documented in `docs/PHASE_08_RESIDUAL_PARITY_AUDIT.md`.
+
+Confirmed missing outputs are average trades/week, mistake-tag share, full-evidence share, a configured losing-streak alert result, and low-sample flags for Plan-followed, Adherence-band, and Cost-of-mistakes performance rows. Existing counts, streak values, daily/weekly limits, and current alert types are present. The frontend does not calculate any missing analytics. The API contract's previous summary wording overstates the current response by listing average trades/week; the implementation currently exposes average trades/day and maximum trades/day/week.
+
+**Proposed next slice:** Phase 08 Task 06 — backend/API parity for the missing outputs, with source workbook formula verification first, then pure calculation/API/UI regression coverage. This is not yet owner-authorized. No application source, tests, API, workbook, dependency, or CI workflow was changed during this review. GitHub Actions remains paused. Await explicit owner approval before implementing Task 06.
