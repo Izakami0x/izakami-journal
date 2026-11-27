@@ -1890,3 +1890,9 @@ The owner explicitly authorized correction of the Phase 08 exit-audit finding. O
 ## 2026-11-28 — P08-EXIT-01 native disclosure test follow-up
 
 The owner's first Windows 10 \`npm test\` run returned 39 passed and 1 failed (40 total, five test files). The sole failure was the Performance disclosure regression expecting a metric node to disappear from the DOM when native \`<details>\` closed. Native \`<details>\` keeps its content in the DOM and applies browser rendering behavior to hide it. The test was corrected to assert the \`open\` state toggles while metric content remains queryable. This is test-only; do not change the UI component/styles to satisfy the invalid DOM-removal expectation. Await owner rerun of \`npm test\`, plus lint, typecheck, build, and visual review. Phase 08 remains open; continue only on \`phase-08\`; CI remains paused; do not integrate or change branches.
+
+## 2026-11-28 — P08-EXIT-01 owner verification update
+
+The owner reports that, after the native \`<details>\` regression assertion correction, all four Windows 10 frontend checks passed: \`npm test\`, \`npm run lint\`, \`npm run typecheck\`, and \`npm run build\`. Exact rerun counts, transcripts, runtime versions, tested HEAD, and working-tree status were not supplied and are not inferred. These are owner-reported local results, not CI. GitHub Actions remains paused and was not triggered.
+
+The only remaining Phase 08 gate is the owner's visual review and explicit acceptance of the Performance disclosure (initially expanded, collapses/reopens, indicator/focus styling, themes, and narrow layout). Keep Phase 08 open until that approval. Then re-evaluate the full exit criteria, update all status documents, and stop for explicit owner direction before integration or branch changes. Continue only on \`phase-08\`.
