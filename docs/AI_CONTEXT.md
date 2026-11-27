@@ -1440,3 +1440,27 @@ The owner supplied Windows 10 PowerShell output using Python 3.15.2 and pytest 8
 The sole API failure was `test_dashboard_largest_win_and_loss_ignore_trades_outside_full_filters`. The expected extrema were `"120"` and `"-80"`, while the endpoint returned `"120.0"` and `"-80.0"`. The response values preserve the Decimal exponent through the existing fixed-point serializer (`format(value, "f")`); the values and filter population were numerically correct. This is a test expectation mismatch, not a production calculation defect. The regression expectations were changed to `"120.0"` and `"-80.0"` in test-only commit `19f8e74c5a26b2185b91c962ccb488eec8fcb6a7`. No production code or API serialization behavior was changed.
 
 The owner-supplied output did not include `git rev-parse HEAD`, so the exact tested local commit is unknown and must not be inferred. The test-only correction has not yet been run by the owner. Ruff and the full backend suite were not included and remain unverified for this slice. Required next checks on the updated `phase-07` branch: backend Ruff, focused calculation tests, focused Trade API tests, full backend suite, and exact HEAD/status output. The editable-install `.pth` warning referenced a missing legacy source path; it did not prevent these displayed pytest modules from running. GitHub Actions remains paused and was not triggered. Continue only on `phase-07`; do not modify other branches, merge, rebase, force-push, or rewrite branch history.
+
+
+## 105. Phase 07 core Dashboard profitability/statistics — owner verification — 2026-11-27
+
+
+
+## Phase 07 core Dashboard profitability/statistics — owner verification — 2026-11-27
+
+**Branch:** `phase-07`  
+**Exact tested HEAD:** `56fd1cdc05bf052617cb3eb886dbc0a5912672a5`  
+**Environment:** Windows 10, PowerShell; Python 3.15.2; pytest 8.3.5.  
+**Remote confirmation:** GitHub comparison reports this exact commit is identical to the current `phase-07` branch head (0 ahead / 0 behind).
+
+Owner-supplied results:
+
+- `python -m pytest backend/tests/test_calculations.py -v`: **96 passed, 0 failed**.
+- `python -m pytest backend/tests/test_trades_api.py -v`: the earlier focused run had **37 passed, 1 failed** because the expected Decimal strings omitted the serializer's trailing `.0`. The test-only expectations were corrected in the branch. The subsequent full backend suite passed, so the corrected regression is included in the passing full-suite result; a separate successful focused-module transcript was not supplied.
+- `python -m pytest backend/tests -v`: **181 passed, 1 skipped, 0 failed** in 11.83 seconds.
+- Expected skip: `backend/tests/test_database_paths.py:72` — POSIX permission semantics only; expected on Windows.
+- Backend Ruff: **not supplied / not verified** for this checkpoint.
+- Git working-tree status: **not supplied**; do not infer cleanliness.
+- GitHub Actions: paused by owner direction and not triggered.
+
+The full backend suite closes the owner-run pytest verification gate for the core Dashboard profitability/statistics slice, including the corrected largest-win/largest-loss API regression. This is owner-run local Windows 10 evidence, not CI. The editable-install warning references a missing legacy source path under `E:\\Downloads\\...`; it did not prevent pytest from running. Do not claim Ruff passed or that the working tree is clean. Phase 07 remains in progress: complete the remaining exit-criteria and reference-vector audit before considering phase closure. Continue only on `phase-07`; do not modify other branches, merge, rebase, force-push, or rewrite branch history.
