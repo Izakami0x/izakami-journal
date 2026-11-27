@@ -2458,3 +2458,14 @@ The shared CSS theme-token foundation and Dashboard chart redesign have been aut
 The owner ran `npm test -- src/DashboardPage.test.tsx` on Windows 10 from `frontend`. Vitest did not execute any tests because esbuild could not transform `DashboardPage.tsx` at the category chart's inline `style` prop (reported at line 435: `Expected "}" but found ">"`). The cause was a missing closing brace for the JSX expression around a TypeScript style assertion on the preceding line. The source was corrected on `phase-09` by closing the JSX expression; no chart logic or behavior was changed.
 
 **Verification status:** the reported run is a compile failure, not a test assertion failure; **0 tests ran**. The correction is authored but has not yet been rerun locally. Focused/full frontend tests, ESLint, TypeScript typecheck, Vite production build, and owner visual review remain pending. This is owner-run Windows 10 evidence, not CI. GitHub Actions remains paused and was not triggered.
+
+
+## 2026-11-28 — Phase 09 full frontend test run and regression update
+
+**Owner-run Windows 10 command:** `npm test` (from `frontend`).
+
+**Observed result:** 5 test files; 39 passed, 1 failed (40 tests total). App: 4/4; Settings: 4/4; Trade: 6/6; Dashboard: 11/11; Playbooks: 14/15. Vitest compiled and executed the suite. The single failure was `PlaybooksPage > keeps theme text, accent, and focus tokens above WCAG contrast thresholds`, at the assertion expecting `.nav-code` to reference `var(--sidebar-muted)`. The stylesheet now intentionally uses the Phase 09 shell tokens `--brand-sidebar-muted` and `--brand-muted`; the failure was a stale test contract, not a reported contrast-ratio failure.
+
+**Correction authored on `phase-09`:** updated the Playbooks regression to assert the current shell token references and verify the light sidebar utility text (`#B8BECB` on `#142950`) and dark sidebar utility text (`#91A9B2` on `#070B0D`) each meet the 4.5:1 text contrast threshold. This is test-only; no application CSS or behavior changed. The revised test has not been run by the owner.
+
+**Current status:** full frontend tests remain **PENDING RERUN**; lint, typecheck, production build, and owner visual review remain pending. This is owner-run local Windows 10 evidence, not CI. GitHub Actions remains paused and was not triggered.
