@@ -53,12 +53,12 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--focus-ring); ou
 .skip-link:focus { transform: translateY(0); }
 .sidebar { width: 248px; flex: 0 0 248px; min-height: 100vh; padding: 30px 18px 22px; display: flex; flex-direction: column; background: var(--brand-deep, #142950); color: #ffffff; }
 .brand { display: flex; align-items: center; gap: 12px; padding: 0 10px 46px; color: inherit; text-decoration: none; }
-.brand-mark { width: 36px; height: 36px; display: grid; place-items: center; border: 1px solid #777b80; font-size: 17px; font-weight: 700; letter-spacing: -2px; }
+.brand-mark { width: 36px; height: 36px; display: grid; place-items: center; border: 1px solid var(--sidebar-muted); font-size: 17px; font-weight: 700; letter-spacing: -2px; }
 .brand-copy { display: grid; gap: 4px; }
 .brand-copy strong { font-size: 12px; letter-spacing: .19em; }
-.brand-copy small { color: #9da2a8; font-size: 9px; letter-spacing: .16em; }
+.brand-copy small { color: var(--sidebar-muted); font-size: 9px; letter-spacing: .16em; }
 .nav-caption, .page-kicker, .panel-index { color: var(--muted); font-size: 9px; font-weight: 700; letter-spacing: .16em; }
-.nav-caption { padding: 0 12px 13px; color: #858b92; }
+.nav-caption { padding: 0 12px 13px; color: var(--sidebar-muted); }
 .primary-nav { display: grid; gap: 5px; }
 .nav-item { position: relative; width: 100%; min-height: 44px; display: flex; align-items: center; gap: 13px; padding: 0 12px; border: 0; border-radius: 3px; background: transparent; color: #d7deeb; text-align: left; cursor: pointer; font-size: 12px; }
 .nav-item:hover { background: rgb(255 255 255 / 10%); color: #fff; }
