@@ -608,7 +608,18 @@ class TradeAggregateMetrics:
     profit_factor: Decimal | Literal["no losses", "–"]
     net_pl: Decimal
     average_net_pl: Decimal | None
+    average_win_pl: Decimal
+    average_loss_pl: Decimal
+    payoff_ratio: Decimal | Literal["–"]
+    expectancy_pl: Decimal | None
+    largest_win: Decimal
+    largest_loss: Decimal
+    loss_rate: Decimal
     average_r: Decimal | None
+    standard_deviation_r: Decimal
+    t_stat: Decimal
+    sample_vs_minimum: str
+    sample_size_ok: bool
     return_on_starting_balance: Decimal
     days_traded: int
     winning_days: int
@@ -626,6 +637,7 @@ def calculate_trade_aggregates(
     trades: list[TradeAggregateInput] | tuple[TradeAggregateInput, ...],
     *,
     starting_balance: str,
+    min_sample: int = 30,
 ) -> TradeAggregateMetrics:
     """Aggregate an already-eligible, fully filtered population without rounding.
 
@@ -646,6 +658,8 @@ def calculate_trade_aggregates(
     balance = _decimal(starting_balance, "Starting balance")
     if balance <= 0:
         raise ValueError("Starting balance must be greater than zero.")
+    if type(min_sample) is not int or min_sample < 1:
+        raise ValueError("Minimum sample must be a positive integer.")
 
     daily_net: dict[date, Decimal] = {}
     net_pl_values: list[str] = []
@@ -654,6 +668,9 @@ def calculate_trade_aggregates(
     gross_loss = Decimal("0")
     total_net_pl = Decimal("0")
     total_r = Decimal("0")
+    r_values: list[Decimal] = []
+    winning_net_values: list[Decimal] = []
+    losing_net_values: list[Decimal] = []
 
     for trade in trades:
         if not isinstance(trade.trade_date, str):
@@ -672,15 +689,18 @@ def calculate_trade_aggregates(
         net_pl = trade.net_pl
         total_net_pl += net_pl
         total_r += trade.r_multiple
+        r_values.append(trade.r_multiple)
         net_pl_values.append(str(net_pl))
         daily_net[parsed_date] = daily_net.get(parsed_date, Decimal("0")) + net_pl
 
         if net_pl > 0:
             wins += 1
             gross_profit += net_pl
+            winning_net_values.append(net_pl)
         elif net_pl < 0:
             losses += 1
             gross_loss += abs(net_pl)
+            losing_net_values.append(net_pl)
         else:
             breakeven += 1
 
@@ -693,9 +713,44 @@ def calculate_trade_aggregates(
         None if trade_count == 0
         else total_net_pl / Decimal(trade_count)
     )
+    loss_rate = (
+        Decimal("0") if trade_count == 0
+        else Decimal(losses) / Decimal(trade_count)
+    )
+    average_win_pl = (
+        Decimal("0") if not winning_net_values
+        else sum(winning_net_values, Decimal("0")) / Decimal(wins)
+    )
+    average_loss_pl = (
+        Decimal("0") if not losing_net_values
+        else -sum(losing_net_values, Decimal("0")) / Decimal(losses)
+    )
+    expectancy_pl = (
+        None if trade_count == 0
+        else win_rate * average_win_pl - loss_rate * average_loss_pl
+    )
+    payoff_ratio: Decimal | Literal["–"] = (
+        "–" if average_loss_pl == 0
+        else average_win_pl / average_loss_pl
+    )
+    largest_win = max((item.net_pl for item in trades), default=Decimal("0"))
+    largest_loss = min((item.net_pl for item in trades), default=Decimal("0"))
     average_r = (
         None if trade_count == 0
         else total_r / Decimal(trade_count)
+    )
+    if trade_count < 2:
+        standard_deviation_r = Decimal("0")
+    else:
+        mean_r = total_r / Decimal(trade_count)
+        sample_variance = sum(
+            ((value - mean_r) ** 2 for value in r_values), Decimal("0")
+        ) / Decimal(trade_count - 1)
+        standard_deviation_r = sample_variance.sqrt()
+    t_stat = (
+        Decimal("0")
+        if trade_count < 2 or standard_deviation_r == 0
+        else average_r / (standard_deviation_r / Decimal(trade_count).sqrt())
     )
     if gross_loss > 0:
         profit_factor: Decimal | Literal["no losses", "–"] = (
@@ -752,7 +807,18 @@ def calculate_trade_aggregates(
         profit_factor=profit_factor,
         net_pl=total_net_pl,
         average_net_pl=average_net_pl,
+        average_win_pl=average_win_pl,
+        average_loss_pl=average_loss_pl,
+        payoff_ratio=payoff_ratio,
+        expectancy_pl=expectancy_pl,
+        largest_win=largest_win,
+        largest_loss=largest_loss,
+        loss_rate=loss_rate,
         average_r=average_r,
+        standard_deviation_r=standard_deviation_r,
+        t_stat=t_stat,
+        sample_vs_minimum=f"{trade_count} / {min_sample}",
+        sample_size_ok=trade_count >= min_sample,
         return_on_starting_balance=total_net_pl / balance,
         days_traded=days_traded,
         winning_days=winning_days,
