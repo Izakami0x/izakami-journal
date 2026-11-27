@@ -1,5 +1,7 @@
 # ruff: noqa: I001
 
+from decimal import Decimal
+
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine, event
@@ -762,6 +764,10 @@ def test_dashboard_aggregates_include_only_eligible_trades_in_journal_order(clie
     assert set(entity_breakdowns) == {
         "instruments", "directions", "concepts", "sessions", "weekdays", "entry_hours",
     }
+    expected_std_r = (Decimal("7") / Decimal("3")).sqrt()
+    expected_t_stat = (Decimal("1") / Decimal("3")) / (
+        expected_std_r / Decimal("3").sqrt()
+    )
     assert result["metrics"] == {
         "trade_count": 3,
         "wins": 1,
@@ -773,7 +779,18 @@ def test_dashboard_aggregates_include_only_eligible_trades_in_journal_order(clie
         "profit_factor": "2",
         "net_pl": "200",
         "average_net_pl": "66.66666666666666666666666667",
+        "average_win_pl": "400",
+        "average_loss_pl": "200",
+        "payoff_ratio": "2",
+        "expectancy_pl": "66.66666666666666666666666667",
+        "largest_win": "400",
+        "largest_loss": "-200",
+        "loss_rate": "0.3333333333333333333333333333",
         "average_r": "0.3333333333333333333333333333",
+        "standard_deviation_r": format(expected_std_r, "f"),
+        "t_stat": format(expected_t_stat, "f"),
+        "sample_vs_minimum": "3 / 30",
+        "sample_size_ok": False,
         "return_on_starting_balance": "0.02",
         "days_traded": 2,
         "winning_days": 1,
@@ -887,6 +904,40 @@ def test_dashboard_aggregates_apply_inclusive_date_playbook_phase_and_status_fil
     assert result["metrics"]["losses"] == 0
     assert result["metrics"]["profit_factor"] == "–"
     assert result["metrics"]["net_pl"] == "0"
+
+
+
+def test_dashboard_largest_win_and_loss_ignore_trades_outside_full_filters(client):
+    included = [
+        ("103", "BACKTEST"),
+        ("98.875", "BACKTEST"),
+        ("100.75", "BACKTEST"),
+        ("98", "BACKTEST"),
+        ("122.5", "FORWARD_TEST"),
+        ("87.5", "FORWARD_TEST"),
+    ]
+    for exit_price, trade_phase in included:
+        response = client.post(
+            "/api/trades",
+            json=complete_trade_payload(
+                entry_price="100",
+                initial_stop="95",
+                exit_price=exit_price,
+                phase=trade_phase,
+                status="TAKEN",
+            ),
+        )
+        assert response.status_code == 201, response.text
+
+    response = client.get(
+        "/api/dashboard/aggregates",
+        params={"phase": "BACKTEST"},
+    )
+    assert response.status_code == 200, response.text
+    metrics = response.json()["metrics"]
+    assert metrics["trade_count"] == 4
+    assert metrics["largest_win"] == "120"
+    assert metrics["largest_loss"] == "-80"
 
 
 def test_dashboard_aggregates_reject_reversed_date_range_and_invalid_filters(client):
