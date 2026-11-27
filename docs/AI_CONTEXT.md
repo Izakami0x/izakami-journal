@@ -1584,3 +1584,14 @@ The first owner-run frontend suite reported 29 passed and 6 failed; all six fail
 Correction commit: `09e6977a11f990483dfed9c6e903205b263fd725` on the sole authorized `phase-08` branch.
 
 **Verification remains pending.** The corrected focused and full frontend test suites have not yet been run by the owner. Do not claim the Dashboard slice verified or proceed to the remaining Dashboard sections until the focused tests, full test suite, ESLint, TypeScript typecheck, Vite production build, and manual rendered review are complete. GitHub Actions remains paused and was not triggered. No backend, schema, dependency, lockfile, workbook, or CI workflow changes were made.
+
+
+## 116. Phase 08 Dashboard invalid-date loading and lint correction — 2026-11-27
+
+The owner supplied Windows PowerShell output showing ESLint rejected the synchronous `setLoading(false)` call inside the Dashboard aggregate effect's reversed-date branch (`react-hooks/set-state-in-effect`). Corrected `frontend/src/DashboardPage.tsx` on the sole authorized `phase-08` branch: the effect now returns without a synchronous state update for reversed dates, and the visible loading state is derived as `loading && !reversedDates`. The existing reversed-date alert remains the user-facing validation feedback, and the aggregate request remains blocked while the date range is invalid.
+
+Correction commit: `a075507b45b79e8a71d15c2aeac77b1fe7c6940e`.
+
+The no-argument fetch failures reported earlier were caused by the test hook returning the mock function; the corrected block-bodied `beforeEach` hook is present in the branch. The supplied stack trace was from the diagnostic test version, while the current branch test file no longer contains that instrumentation. Therefore, rerun the focused Dashboard tests against the latest branch tip before drawing conclusions about the corrected fixture.
+
+**Verification remains pending:** focused Dashboard tests, full frontend tests, ESLint, TypeScript typecheck, Vite production build, and owner visual review. The owner's latest ESLint output is evidence of the pre-correction lint failure, not a pass after this change. No CI was triggered; CI remains paused. Continue only on `phase-08`; do not modify another branch, merge, rebase, force-push, or rewrite history.
