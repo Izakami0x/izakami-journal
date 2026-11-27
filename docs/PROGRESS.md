@@ -2531,3 +2531,21 @@ The owner reports that all four final Windows 10 frontend checks passed after th
 **Phase 08 is CLOSED.** Tasks 01–06 are owner-accepted; the Performance disclosure now conforms to the four-collapsible-group UI requirement and has owner-reported automated verification plus explicit visual approval. The earlier 39/40 first-run test result remains historical and is superseded by the corrected all-pass rerun. Exact rerun counts/transcripts, runtime versions, tested HEAD, and working-tree state were not supplied and are not inferred. These are owner-run local Windows 10 results, not CI. GitHub Actions remains paused and was not triggered.
 
 The eight-chart horizontal overflow remains an accepted Phase 09 deferral. Phase 09 design direction is approved but implementation has not started. Stop and request explicit owner instruction before integration or any branch change; do not merge, rebase, force-push, rewrite history, or modify another branch.
+
+
+## 2026-11-28 — Phase 09 kickoff: repository audit and implementation plan
+
+Phase 09 work begins on the owner-authorized `phase-09` branch, created from Phase 08 integration commit `aa1d2a262bfbc6d2322ce410e6e3ff5d502042bb`. Phase 08 is closed. This current branch authorization supersedes historical Phase 08-only instructions: work only on `phase-09`; do not modify other branches or perform integration/branch operations without new explicit owner approval. CI remains paused.
+
+Read the mandatory README and AI Context, the Phase 09 design direction, UI production specification, Dashboard workbook audit, roadmap, and current frontend shell/Dashboard/styles. The audit found:
+- Shared shell and five-area navigation are already implemented; the desktop content width is capped at 1180px.
+- CSS is concentrated in `frontend/src/styles.css`; existing variables cover only a partial set of design tokens.
+- Dashboard types, tables, and chart SVG renderers are colocated in `frontend/src/DashboardPage.tsx`.
+- The current chart grid is two columns. The equity/drawdown SVG uses a fixed viewBox, while category SVG width grows with row count; all six category charts currently use vertical columns.
+- The approved Phase 09 chart direction requires two prominent top charts, then two rows of three charts; four horizontal diverging Net P/L charts; chronological vertical Entry Hour Net P/L columns; and vertical Entry Hour Average R columns with a zero reference.
+- Existing API populations, workbook filter exceptions, category completeness, and frontend/backend calculation boundaries must remain unchanged.
+- Journal, Playbooks, and Settings already have functional surfaces; Reports remains a placeholder. Phase 09 is a presentation refinement, not permission to invent functionality.
+
+Authored `docs/PHASE_09_IMPLEMENTATION_PLAN.md` with the staged screen sequence, proposed token system, chart-specific requirements, verification gates, and first representative slice. Updated README, AI Context, and Roadmap to record the current branch authorization and kickoff state.
+
+**Current gate:** owner review/approval of the implementation plan and proposed first representative slice (shared tokens plus Dashboard chart region). No Phase 09 application code has been changed; no Phase 09 tests have been run. No CI was triggered.
