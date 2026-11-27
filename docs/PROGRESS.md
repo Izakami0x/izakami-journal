@@ -2180,3 +2180,11 @@ Owner-run verification on Windows 10 / PowerShell at exact code HEAD ce3bd8b91cc
 This verifies the equity/drawdown chart-series API and its dedicated regressions as part of the focused Trade API and full backend suites. It is local owner-run evidence, not CI.
 
 The focused Trade API suite includes the equity/drawdown series regressions (ordered points, exclusion of ineligible Trades, combined-filter population, and empty population). The full backend suite also passed at the same exact code HEAD. This closes the last outstanding implementation-verification gate. The final Phase 07 requirement review found the scoped calculation and aggregate API requirements implemented and covered by the source-derived regression suite. **Phase 07 is closed.** Phase 08 is next; dashboard rendering remains outside Phase 07. No CI was triggered. Continue only on `phase-07`; no merge, rebase, force-push, history rewrite, or other-branch changes are authorized.
+
+## 2026-11-27 — Phase 08 clean restart authorized and branch reset
+
+The owner approved a clean Phase 08 restart from `main` rather than continuing the previous Phase 08 implementation line. The old branch history was preserved on `phase-08-abandoned-2026-11-27` at `222469e4354c7d7f7ab089f209f361a320760441`. The `phase-08` branch ref was then moved to the Phase 07 merge commit `910044e6fb95fa5bb360e840abad727c15f1843f`, with an expected-old-SHA check; GitHub comparison confirmed the new `phase-08` was identical to `main` at that baseline. This is an intentional owner-authorized branch restart; the archived branch remains reference-only.
+
+The owner clarified that the previously discussed widget suggestion belongs in Phase 09 planning, not Phase 08. It is excluded from Phase 08 implementation and must not be scaffolded or included in this phase.
+
+No application source, tests, database schema, dependency manifests/lockfiles, source workbook, or CI workflow were changed during the restart. GitHub Actions remains paused. Next: reassess Phase 08 requirements from the workbook, roadmap, UI production specification, API contracts, and completed Phase 07 API before choosing an implementation slice.
