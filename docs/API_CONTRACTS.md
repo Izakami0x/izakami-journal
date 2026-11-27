@@ -475,3 +475,17 @@ The owner approved a dynamic MFE-derived target ladder. The API starts with the 
 The ladder is derived per API response rather than stored in Settings; a higher historical target remains present as long as its Trade remains in the selected population. Changing filters may change the generated ladder. Each row retains the workbook's eligible denominator, inclusive reach test, and optimistic expectancy formula. MFE does not establish target-before-stop ordering.
 
 Pure calculation and API regressions are authored. Owner-run Windows 10 Ruff and pytest verification is pending. No database migration or Settings API change is required. Dashboard rendering remains Phase 08.
+
+
+## Phase 07 equity and drawdown chart-data API — implementation and verification
+
+`GET /api/dashboard/aggregates` exposes `metrics.equity_curve` for the source workbook's two ordered charts:
+
+- Equity curve: `trade_index` on the horizontal axis and `equity` on the vertical axis.
+- Drawdown percentage: `trade_index` on the horizontal axis and `drawdown_pct` on the vertical axis.
+
+Each point is an object with a contiguous one-based `trade_index`, an exact fixed-point Decimal-string `equity`, and an exact fixed-point Decimal-string `drawdown_pct`. Drawdown percentage is a fraction, not a percentage-scaled integer; e.g. `-0.02` represents -2%. The values are not rounded to the workbook's chart-only axis precision in the API.
+
+The endpoint constructs this series from the same combined inclusive date/Playbook/Phase/Status population and Phase 06 `all_statistics` eligibility used by the core aggregate calculations. Persisted Trade order is retained. Ineligible Trades do not produce points or advance the chart index. An empty eligible population returns an empty array. Existing API regressions cover ordered equity values, invalid Trade exclusion, filter population behavior, and the empty result.
+
+This API contract is already implemented and included in the owner-run full backend suite at code HEAD `bcea8e77deb0e7931548ea99162a853fa78367cf` plus the import-order-only correction now committed. Dashboard chart rendering, formatting, and interactive filters remain Phase 08; do not duplicate these calculations in the frontend.
