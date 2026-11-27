@@ -3,7 +3,7 @@
 **Source:** `Trading_Playbook_Case_Study_Main.xlsx`  
 **Audit date:** 2026-11-25  
 **Source file size:** 905,388 bytes  
-**Status:** Structural/formula mapping, display-format audit, and owner disposition of the identified quirks are complete (D-018 through D-020). Independent calculation parity tests and spreadsheet-engine compatibility checks remain outstanding.
+**Status:** Structural/formula mapping, display-format audit, and owner disposition of the identified quirks are complete (D-018 through D-020). Production calculation parity is implemented and owner-verified by the latest Windows 10 backend suite (190 passed, 1 expected POSIX-permission skip); the source workbook remains read-only. LibreOffice compatibility evidence is recorded below; Microsoft Excel 365 was not tested.
 
 The source workbook was opened read-only with openpyxl. It was not saved or modified. openpyxl emitted warnings that Excel Data Validation and Conditional Formatting extensions are not fully supported by its reader; this is an important reason never to round-trip/save the original workbook through openpyxl. The counts and formulas below describe what the reader exposed, not a claim that every Excel extension feature was interpreted by openpyxl.
 
@@ -339,3 +339,10 @@ The source workbook's Dashboard!E29:E33 cells are editable target inputs initial
 The owner approved retaining those five defaults and automatically appending every missing whole-number target from 5R through floor(highest recorded MFE R) in the current combined Dashboard filter population after Phase 06 all_statistics eligibility. Thus 7.76R adds 5R, 6R, and 7R; 6.4R adds 5R and 6R. The target list is unique, cumulative across included historical Trades, and sorted ascending. Missing/negative MFE does not create targets. The API recalculates the original workbook statistics for every generated target.
 
 This is a derived response, not a persisted Settings value; no schema migration is needed. Changing Dashboard filters can change the included maximum MFE and generated target list. The target-test formula remains an optimistic estimate and does not establish target-before-stop ordering. Calculation/API tests are authored; owner verification is pending.
+
+
+## Phase 07 equity/drawdown chart-data API status — 2026-11-27
+
+The source workbook chart inventory specifies (1) Trade Log chart X (CB) vs chart equity (CC), and (2) chart X (CB) vs chart drawdown percentage (CD). The Phase 07 API already supplies these series through `GET /api/dashboard/aggregates` → `metrics.equity_curve`, with `trade_index`, `equity`, and `drawdown_pct`. The endpoint uses the combined `tl_inc`-equivalent population after Phase 06 all-statistics eligibility and retains persisted Trade order. The existing API regressions cover the row-by-row sequence, invalid/ineligible Trade exclusion, combined filter behavior, and empty population. Values remain unrounded Decimal strings; whole-number equity and whole-percent drawdown are chart-axis presentation rules for Phase 08 only. No further Phase 07 chart-feed calculation is required.
+
+Owner-run Windows 10 verification of the current calculation/API implementation: backend Ruff passed; full backend pytest **190 passed, 1 expected POSIX-permission skip, 0 failed** at code HEAD `bcea8e77deb0e7931548ea99162a853fa78367cf` plus the import-order-only correction now committed. See `TEST_RESULTS.md` and `PHASE_07_EXIT_AUDIT.md`. GitHub Actions remains paused and was not triggered.
