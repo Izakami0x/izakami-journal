@@ -12,7 +12,7 @@
 | 05 | Playbooks and concepts | Complete | Unbounded Concepts and Playbooks; stable IDs, editable roles/fields, archive lifecycle, and active-versus-historical dynamic references verified. Performance outputs are calculated and verified in Phase 07 |
 | 06 | Trade journal and validation | Complete | Trade CRUD/UI plus workbook-derived record diagnostics: all-statistics exclusions, warning-only conditions, and analysis-specific omissions; deterministic API and field-level UI feedback verified. No trading metrics or statistical aggregates are calculated in this phase |
 | 07 | Calculation engine | Complete — closed after owner-run Windows 10 verification at `ce3bd8b91cc436dcf640f2c5e54b4462afb7cf2a` (Ruff passed; focused Trade API 40 passed; full backend suite 190 passed, 1 expected Windows-only skip; clean working tree) | Consume Phase 06 diagnostic classifications; R-only and Currency P/L modes plus all derived metrics, statistical inclusion, and adherence pass reference test vectors |
-| 08 | Dashboard and analytics | In progress — Task 01 Performance slice implemented, automated checks passed, and owner visual review accepted; proceed to next Dashboard slice | All workbook dashboard sections, filters, charts, and intentional filter exceptions match source |
+| 08 | Dashboard and analytics | In progress — Task 01 Performance accepted; Task 02 Risk & Reward authored, owner verification pending | All workbook dashboard sections, filters, charts, and intentional filter exceptions match source |
 | 09 | UI integration and refinement | Design direction approved; implementation not started | Approved visual foundation and refinements implemented, responsive, accessible, workbook-correct, and interaction-tested |
 | 10 | Full verification | Not started | Unit, integration, end-to-end, regression, edge-case, and manual test suites pass |
 | 11 | Production hardening | Not started | Security, persistence, recovery, performance, error handling, and deployment checks pass |
@@ -945,3 +945,8 @@ This is local owner-run Windows 10 evidence, not CI. GitHub Actions remains paus
 ## 2026-11-27 — Phase 08 Task 01 acceptance
 
 The first Dashboard Performance slice has passed owner-run automated frontend verification and the owner's manual visual/interaction checklist. Task 01 is accepted; Phase 08 remains in progress. Continue with the next Dashboard slice. See `docs/TEST_RESULTS.md` for the exact owner-reported scenarios and evidence boundaries.
+
+
+## 2026-11-27 — Phase 08 Task 02
+
+Risk & Reward presentation is authored and awaiting owner-run automated checks and visual acceptance. Task 01 Performance remains accepted. See `docs/TEST_RESULTS.md` for the exact scope and pending gates.
