@@ -5,22 +5,25 @@
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
-  --brand-deep: #142950;
+  --palette-stone-grey: #b8becb;
+  --palette-deep-indigo: #142950;
+  --palette-vermillion: #e93d0d;
+  --brand-deep: var(--palette-deep-indigo);
   --canvas: #f5f6f8;
   --surface: #ffffff;
   --surface-raised: #ffffff;
-  --text: #142950;
+  --text: var(--palette-deep-indigo);
   --muted: #4f5e72;
   --subtle: #637187;
   --focus-ring: #142950;
-  --sidebar-muted: #b8becb;
+  --sidebar-muted: var(--palette-stone-grey);
   --danger: #b42318;
   --success: #16734b;
   --warning: #8a5700;
   --code: #344b70;
   --control-border: #8793a5;
   --line: #d9dee6;
-  --accent: #e93d0d;
+  --accent: var(--palette-vermillion);
   --chart-positive: #16734b;
   --chart-negative: #b42318;
   --chart-zero: #637187;
@@ -89,7 +92,7 @@ h1:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 5px; bo
 .panel-divider { margin-top: 50px; border-top: 1px solid var(--line); }
 .panel-foot { display: flex; justify-content: space-between; gap: 15px; padding-top: 15px; color: var(--muted); font-size: 8px; letter-spacing: .12em; }
 .page-footer { display: flex; justify-content: space-between; gap: 12px; padding-top: 25px; color: var(--subtle); font-size: 8px; letter-spacing: .12em; }
-.theme-dark { --canvas: #0b1013; --surface: #121b20; --surface-raised: #172329; --text: #e8f3f6; --muted: #b4c6cc; --subtle: #91a9b2; --focus-ring: #1ba8cd; --sidebar-muted: #91a9b2; --danger: #ff8a80; --success: #72c99b; --warning: #f0bd70; --code: #b9dce6; --control-border: #58717a; --line: #2b3c43; --accent: #1ba8cd; --chart-positive: #72c99b; --chart-negative: #ff8a80; --chart-zero: #91a9b2; }
+.theme-dark { --palette-black-basalt: #0b1013; --palette-bone: #e8f3f6; --palette-glacier-blue: #1ba8cd; --canvas: var(--palette-black-basalt); --surface: #121b20; --surface-raised: #172329; --text: var(--palette-bone); --muted: #b4c6cc; --subtle: #91a9b2; --focus-ring: #1ba8cd; --sidebar-muted: #91a9b2; --danger: #ff8a80; --success: #72c99b; --warning: #f0bd70; --code: #b9dce6; --control-border: #58717a; --line: #2b3c43; --accent: var(--palette-glacier-blue); --chart-positive: #72c99b; --chart-negative: #ff8a80; --chart-zero: #91a9b2; }
 .theme-dark .sidebar { background: #070b0d; }
 .theme-dark .foundation-panel { background: var(--surface); }
 @media (max-width: 760px) {
