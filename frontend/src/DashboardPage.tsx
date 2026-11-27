@@ -791,7 +791,7 @@ export default function DashboardPage() {
                     ? [`${kpis.weeks_over_weekly_limit} ${kpis.weeks_over_weekly_limit === 1 ? "week" : "weeks"} exceeded the configured weekly trade limit${dashboardSettings ? ` of ${dashboardSettings.max_trades_week} trades` : ""}.`]
                     : []),
                   ...(kpis.losing_streak_alert
-                    ? [`Current losing streak reached ${Math.abs(kpis.current_streak)} trades (configured threshold: ${kpis.losing_streak_alert_threshold}); step back / cut size.`]
+                    ? [`Current losing streak: ${Math.abs(kpis.current_streak)} trades (alert threshold: ${kpis.losing_streak_alert_threshold}). Step back / cut size.`]
                     : []),
                   ...(kpis.trades_with_veto > 0
                     ? [`${kpis.trades_with_veto} eligible trades contain a veto.`]
@@ -847,8 +847,8 @@ export default function DashboardPage() {
                       <Metric label="Weeks over weekly limit" value={formatNumber(kpis.weeks_over_weekly_limit, 0)} />
                       <Metric label="Best day net P/L" value={formatNumber(kpis.best_day_net_pl)} />
                       <Metric label="Worst day net P/L" value={formatNumber(kpis.worst_day_net_pl)} />
-                      <Metric label="Mistake-tag share" value={formatPercent(kpis.mistake_tag_share)} note={`${formatNumber(kpis.trades_with_mistake_tag, 0)} trades with a mistake tag`} />
-                      <Metric label="Full-evidence share" value={formatPercent(kpis.full_screenshot_evidence_share)} note={`${formatNumber(kpis.full_screenshot_evidence_trades, 0)} trades with all four required links`} />
+                      <Metric label="Mistake-tag share" value={formatPercent(kpis.mistake_tag_share)} note={`${formatNumber(kpis.trades_with_mistake_tag, 0)} ${kpis.trades_with_mistake_tag === 1 ? "trade" : "trades"} with a mistake tag`} />
+                      <Metric label="Full-evidence share" value={formatPercent(kpis.full_screenshot_evidence_share)} note={`${formatNumber(kpis.full_screenshot_evidence_trades, 0)} ${kpis.full_screenshot_evidence_trades === 1 ? "trade" : "trades"} with all four required links`} />
                       <Metric label="Trades with veto" value={formatNumber(kpis.trades_with_veto, 0)} />
                       <Metric label="Backtest trades" value={formatNumber(kpis.backtest_trades, 0)} />
                       <Metric label="Forward-test trades" value={formatNumber(kpis.forward_test_trades, 0)} />
