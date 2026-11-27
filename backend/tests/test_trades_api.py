@@ -866,6 +866,60 @@ def test_dashboard_aggregates_include_only_eligible_trades_in_journal_order(clie
     assert "FOMO/chased" in execution["mistake_tag_performance"]
 
 
+def test_dashboard_execution_behavior_exposes_workbook_shares_alert_and_low_sample_flags(client):
+    evidence = {
+        "WEEKLY_DAILY": "https://example.com/weekly",
+        "H4_H1": "https://example.com/h4",
+        "M15": "https://example.com/m15",
+        "ENTRY": "https://example.com/entry",
+    }
+    complete_rules = ["C01", "C02", "C09", "C11", "C12", "C14"]
+    trades = [
+        complete_trade_payload(
+            exit_price="1.09", concept_ids=complete_rules,
+            mistake_tag="FOMO/chased", evidence_links=evidence,
+        ),
+        complete_trade_payload(
+            exit_price="1.09", concept_ids=complete_rules,
+            mistake_tag=None,
+        ),
+        complete_trade_payload(
+            exit_price="1.09", concept_ids=complete_rules,
+            mistake_tag=None,
+        ),
+    ]
+    for payload in trades:
+        response = client.post("/api/trades", json=payload)
+        assert response.status_code == 201, response.text
+
+    response = client.get("/api/dashboard/aggregates")
+    assert response.status_code == 200, response.text
+    execution = response.json()["metrics"]["execution_behavior"]
+    kpis = execution["kpis"]
+    assert kpis["trades_with_mistake_tag"] == 1
+    assert kpis["mistake_tag_share"] == "0.3333333333333333333333333333"
+    assert kpis["full_screenshot_evidence_trades"] == 1
+    assert kpis["full_screenshot_evidence_share"] == "0.3333333333333333333333333333"
+    assert kpis["current_streak"] == -3
+    assert kpis["losing_streak_alert"] is True
+    assert kpis["losing_streak_alert_threshold"] == 3
+    assert execution["plan_followed_comparison"]["followed"]["flag"] == "low sample"
+    assert execution["plan_followed_comparison"]["not_followed"]["flag"] == "low sample"
+    assert execution["adherence_bands"]["100_PERCENT"]["flag"] == "low sample"
+    assert execution["mistake_tag_performance"]["None"]["flag"] == "low sample"
+    assert execution["mistake_tag_performance"]["FOMO/chased"]["flag"] == "low sample"
+
+
+def test_dashboard_execution_behavior_preserves_empty_share_and_alert_semantics(client):
+    response = client.get("/api/dashboard/aggregates")
+    assert response.status_code == 200, response.text
+    kpis = response.json()["metrics"]["execution_behavior"]["kpis"]
+    assert kpis["mistake_tag_share"] == "0"
+    assert kpis["full_screenshot_evidence_share"] is None
+    assert kpis["losing_streak_alert"] is False
+    assert kpis["losing_streak_alert_threshold"] == 3
+
+
 def test_dashboard_aggregates_apply_inclusive_date_playbook_phase_and_status_filters(client):
     client.post("/api/trades", json=complete_trade_payload(
         trade_date="2026-11-24",
