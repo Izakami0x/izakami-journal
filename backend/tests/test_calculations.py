@@ -1439,3 +1439,109 @@ def test_dashboard_entity_breakdowns_validate_session_boundaries_and_sample():
                 DashboardBreakdownSession("SESSION04", "After-hours", 21),
             ],
         )
+
+def test_aggregate_equity_vector_preserves_row_by_row_values():
+    from backend.app.calculations import calculate_equity_curve
+
+    points = calculate_equity_curve(
+        starting_balance="10000",
+        net_pl_values=["400", "-200", "0", "200", "-200"],
+        included=[True, True, True, True, True],
+    )
+
+    assert [point.equity for point in points] == [
+        Decimal("10400"), Decimal("10200"), Decimal("10200"),
+        Decimal("10400"), Decimal("10200"),
+    ]
+    assert [point.peak_equity for point in points] == [
+        Decimal("10400"), Decimal("10400"), Decimal("10400"),
+        Decimal("10400"), Decimal("10400"),
+    ]
+    assert [point.drawdown for point in points] == [
+        Decimal("0"), Decimal("-200"), Decimal("-200"),
+        Decimal("0"), Decimal("-200"),
+    ]
+    assert [point.streak for point in points] == [1, -1, 0, 1, -1]
+
+
+def test_negative_mean_t_stat_preserves_sign_and_playbook_verdict():
+    r_values = [Decimal("-1"), Decimal("-1"), Decimal("-4")]
+    aggregate = calculate_trade_aggregates(
+        [
+            _aggregate_trade("-100", "-1"),
+            _aggregate_trade("-100", "-1"),
+            _aggregate_trade("-400", "-4"),
+        ],
+        starting_balance="1000",
+        min_sample=3,
+    )
+
+    assert aggregate.average_r == Decimal("-2")
+    assert aggregate.standard_deviation_r == Decimal("3").sqrt()
+    assert aggregate.t_stat == Decimal("-2")
+    assert abs(aggregate.t_stat) == Decimal("2")
+
+    comparison = calculate_dashboard_date_comparisons(
+        [
+            DashboardComparisonTrade(
+                "pb-1", "BACKTEST", "TAKEN",
+                value * Decimal("100"), value, None,
+            )
+            for value in r_values
+        ],
+        [DashboardComparisonPlaybook("pb-1", "Primary", False)],
+        min_playbook_sample=3,
+    )["playbooks"][0]
+
+    assert comparison["t_stat"] == Decimal("-2")
+    assert comparison["verdict"] == "No edge / negative"
+
+
+def test_dashboard_session_boundaries_match_literal_local_hour_vector():
+    boundary_cases = [
+        ("00:00", "Asia"),
+        ("06:59", "Asia"),
+        ("07:00", "London"),
+        ("12:59", "London"),
+        ("13:00", "New York"),
+        ("20:59", "New York"),
+        ("21:00", "After-hours"),
+        ("23:59", "After-hours"),
+    ]
+    trades = [
+        DashboardBreakdownTrade(
+            symbol_key="EURUSD",
+            direction="LONG",
+            trade_date="2026-11-23",
+            entry_time=entry_time,
+            time_of_day_eligible=True,
+            net_pl=Decimal("10"),
+            r_multiple=Decimal("1"),
+            adherence=None,
+            concept_ids=(),
+        )
+        for entry_time, _ in boundary_cases
+    ]
+
+    result = calculate_dashboard_entity_breakdowns(
+        trades,
+        instruments=[DashboardBreakdownInstrument("EURUSD", "EURUSD")],
+        concepts=[],
+        sessions=[
+            DashboardBreakdownSession("SESSION01", "Asia", 0),
+            DashboardBreakdownSession("SESSION02", "London", 7),
+            DashboardBreakdownSession("SESSION03", "New York", 13),
+            DashboardBreakdownSession("SESSION04", "After-hours", 21),
+        ],
+        min_breakdown_sample=1,
+    )
+
+    assert [row["session"] for row in result["sessions"]] == [
+        "Asia", "London", "New York", "After-hours",
+    ]
+    assert [row["trades"] for row in result["sessions"]] == [2, 2, 2, 2]
+    assert [
+        result["entry_hours"][int(entry_time[:2])]["trades"]
+        for entry_time, _ in boundary_cases
+    ] == [1] * 8
+
