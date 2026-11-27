@@ -1,6 +1,6 @@
 # Phase 09 Implementation Plan
 
-**Status:** First representative implementation slice authored on `phase-09`; owner-run verification and visual review pending.  
+**Status:** First representative implementation slice authored on `phase-09`; owner-run verification and visual review pending. The owner's first full-suite run reported 39/40, and the stale Playbooks token assertions have been updated; rerun pending.  
 **Recorded:** 2026-11-28  
 **Development branch:** `phase-09`  
 **Primary target:** Windows 10 desktop, 1920 × 1080 visual review baseline; responsive narrow layouts remain required.
@@ -145,3 +145,8 @@ Phase 09 development is restricted to the existing `phase-09` branch. Do not mod
 ### Verification incident — 2026-11-28
 
 The first owner-run focused Dashboard test attempt failed during TSX transformation before test execution (0 tests). A missing closing brace in the category chart's inline style JSX expression was corrected on `phase-09`. Owner rerun is required before treating the focused test gate as passed. All other automated checks and visual review remain pending.
+
+
+### Full-suite regression follow-up — 2026-11-28
+
+The owner's first full `npm test` run compiled and executed five frontend test files: 39 passed and 1 failed. Dashboard passed all 11 tests. The sole failure was the Playbooks stylesheet test's literal expectations for pre-Phase 09 token names. The test now checks the approved Phase 09 token references and actual light/dark sidebar contrast. No application behavior or CSS was changed for this correction. The owner must rerun the test suite; no pass is claimed. Lint, typecheck, build, and visual review remain pending.
