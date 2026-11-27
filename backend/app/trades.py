@@ -836,6 +836,9 @@ def read_dashboard_aggregates(
     metrics = calculate_trade_aggregates(
         aggregate_rows,
         starting_balance=starting_balance,
+        min_sample=(
+            settings.min_trades_playbook if settings is not None else 30
+        ),
     )
     risk_reward = calculate_trade_risk_reward(risk_reward_rows)
     execution_rows = []
@@ -1002,7 +1005,22 @@ def read_dashboard_aggregates(
             ),
             "net_pl": decimal_value(metrics.net_pl),
             "average_net_pl": decimal_value(metrics.average_net_pl),
+            "average_win_pl": decimal_value(metrics.average_win_pl),
+            "average_loss_pl": decimal_value(metrics.average_loss_pl),
+            "payoff_ratio": (
+                metrics.payoff_ratio
+                if isinstance(metrics.payoff_ratio, str)
+                else format(metrics.payoff_ratio, "f")
+            ),
+            "expectancy_pl": decimal_value(metrics.expectancy_pl),
+            "largest_win": decimal_value(metrics.largest_win),
+            "largest_loss": decimal_value(metrics.largest_loss),
+            "loss_rate": decimal_value(metrics.loss_rate),
             "average_r": decimal_value(metrics.average_r),
+            "standard_deviation_r": decimal_value(metrics.standard_deviation_r),
+            "t_stat": decimal_value(metrics.t_stat),
+            "sample_vs_minimum": metrics.sample_vs_minimum,
+            "sample_size_ok": metrics.sample_size_ok,
             "return_on_starting_balance": decimal_value(
                 metrics.return_on_starting_balance
             ),
