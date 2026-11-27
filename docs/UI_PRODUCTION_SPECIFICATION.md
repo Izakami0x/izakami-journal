@@ -283,3 +283,8 @@ The fresh Phase 08 implementation adds an API-backed Dashboard page with the wor
 The filter panel displays active selections, provides Reset, blocks reversed date ranges before making an aggregate request, and preserves the workbook's date-only population note for the Playbook, Phase, and Taken/Missed comparisons. The Performance view renders the workbook-defined core KPI set and supporting profitability/sample metrics. Loading, API error/retry, and no-eligible-trade states are explicit.
 
 **Verification status:** implementation and component/App regression tests are authored. Owner-run Windows 10 frontend tests, lint, typecheck, and production build are pending. This is the first vertical slice only; Risk, Execution & Discipline, Market Behaviour, comparison/breakdown tables, and all eight charts remain unimplemented in Phase 08. GitHub Actions remains paused and was not triggered.
+
+
+## Phase 08 Task 02 — Risk & Reward implementation status (2026-11-27)
+
+The Risk & Reward Dashboard group is authored using the existing Phase 07 aggregate API. It presents drawdown/equity/recovery metrics, realized reward/risk, winner/loser MAE/MFE, capture and D-019 threshold diagnostics, recorded excursion coverage count, and the dynamic target-test table. The target estimate and MAE/MFE event-order caveats are displayed. The group uses a native disclosure and semantic responsive table. Automated verification and owner visual acceptance are pending; see `TEST_RESULTS.md`. No frontend calculation or API behavior was added.
