@@ -48,6 +48,7 @@ interface DashboardPerformanceSummary {
   average_r: string | null;
   profit_factor: string | null;
   average_adherence: string | null;
+  flag?: string | null;
 }
 
 interface DashboardExecutionBehavior {
@@ -72,11 +73,15 @@ interface DashboardExecutionBehavior {
     winning_days: number;
     losing_days: number;
     trades_with_mistake_tag: number;
+    mistake_tag_share: string;
     full_screenshot_evidence_trades: number;
+    full_screenshot_evidence_share: string | null;
     trades_with_veto: number;
     backtest_trades: number;
     forward_test_trades: number;
     current_streak: number;
+    losing_streak_alert: boolean;
+    losing_streak_alert_threshold: number;
   };
   plan_followed_comparison: {
     followed: DashboardPerformanceSummary;
@@ -244,6 +249,7 @@ function PerformanceTable({ title, rows }: {
               <th scope="col">Average R</th>
               <th scope="col">Profit factor</th>
               <th scope="col">Average adherence</th>
+              <th scope="col">Sample</th>
             </tr>
           </thead>
           <tbody>
@@ -257,6 +263,7 @@ function PerformanceTable({ title, rows }: {
                 <td>{formatR(summary.average_r)}</td>
                 <td>{formatNumber(summary.profit_factor)}</td>
                 <td>{formatPercent(summary.average_adherence)}</td>
+                <td>{summary.flag ?? "—"}</td>
               </tr>
             ))}
           </tbody>
@@ -783,6 +790,9 @@ export default function DashboardPage() {
                   ...(kpis.weeks_over_weekly_limit > 0
                     ? [`${kpis.weeks_over_weekly_limit} ${kpis.weeks_over_weekly_limit === 1 ? "week" : "weeks"} exceeded the configured weekly trade limit${dashboardSettings ? ` of ${dashboardSettings.max_trades_week} trades` : ""}.`]
                     : []),
+                  ...(kpis.losing_streak_alert
+                    ? [`Current losing streak reached ${Math.abs(kpis.current_streak)} trades (configured threshold: ${kpis.losing_streak_alert_threshold}); step back / cut size.`]
+                    : []),
                   ...(kpis.trades_with_veto > 0
                     ? [`${kpis.trades_with_veto} eligible trades contain a veto.`]
                     : []),
@@ -818,7 +828,7 @@ export default function DashboardPage() {
                       {alerts.length > 0 ? (
                         <ul>{alerts.map((alert) => <li key={alert}>{alert}</li>)}</ul>
                       ) : (
-                        <p>No daily/weekly limit, adherence, or veto alerts were triggered for this filtered population.</p>
+                        <p>No daily/weekly limit, losing-streak, adherence, or veto alerts were triggered for this filtered population.</p>
                       )}
                     </div>
                     <div className="dashboard-execution-metrics">
@@ -837,8 +847,8 @@ export default function DashboardPage() {
                       <Metric label="Weeks over weekly limit" value={formatNumber(kpis.weeks_over_weekly_limit, 0)} />
                       <Metric label="Best day net P/L" value={formatNumber(kpis.best_day_net_pl)} />
                       <Metric label="Worst day net P/L" value={formatNumber(kpis.worst_day_net_pl)} />
-                      <Metric label="Trades with mistake tag" value={formatNumber(kpis.trades_with_mistake_tag, 0)} />
-                      <Metric label="Trades with full evidence set" value={formatNumber(kpis.full_screenshot_evidence_trades, 0)} />
+                      <Metric label="Mistake-tag share" value={formatPercent(kpis.mistake_tag_share)} note={`${formatNumber(kpis.trades_with_mistake_tag, 0)} trades with a mistake tag`} />
+                      <Metric label="Full-evidence share" value={formatPercent(kpis.full_screenshot_evidence_share)} note={`${formatNumber(kpis.full_screenshot_evidence_trades, 0)} trades with all four required links`} />
                       <Metric label="Trades with veto" value={formatNumber(kpis.trades_with_veto, 0)} />
                       <Metric label="Backtest trades" value={formatNumber(kpis.backtest_trades, 0)} />
                       <Metric label="Forward-test trades" value={formatNumber(kpis.forward_test_trades, 0)} />
