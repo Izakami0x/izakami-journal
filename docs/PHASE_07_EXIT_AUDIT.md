@@ -1,71 +1,72 @@
-# Phase 07 Exit Audit — Updated Working Review
+# Phase 07 Exit Audit — Closed
 
 **Audit date:** 2026-11-27  
 **Authorized branch:** `phase-07` only  
- **Branch HEAD before the documentation reconciliation:** `9f5203db25bff296ac2321822431d0ae73e7c38a` (equity-series implementation and test commits included)  
-**Latest owner-tested code HEAD:** `bcea8e77deb0e7931548ea99162a853fa78367cf` plus the import-order-only Ruff correction now committed  
-**Owner-reported verification:** Windows 10 / PowerShell; backend Ruff passed; full backend suite **190 passed, 1 expected skip, 0 failed**.  
-**Audit outcome:** **CORE IMPLEMENTATION/VERIFICATION SATISFIED; NEW EQUITY-SERIES API VERIFICATION PENDING; PHASE CLOSURE OPEN.**
+**Exact owner-tested code HEAD:** `ce3bd8b91cc436dcf640f2c5e54b4462afb7cf2a`  
+**Environment:** Owner-run Windows 10 / PowerShell; Python 3.15.2; pytest 8.3.5  
+**Audit outcome:** **PASS — PHASE 07 CLOSED**
 
-## 1. Authority and method
+## 1. Authority and branch safety
 
-The audit follows the project authority hierarchy: current owner instructions, the original source workbook, approved project documentation, then implementation/tests. The workbook is authoritative and must remain unmodified. The current branch is `phase-07` only; do not modify any other branch, merge, rebase, force-push, or rewrite history. At Phase 07 completion, stop and request explicit owner instruction before any merge or branch change.
+This audit follows the repository authority hierarchy: current owner instructions, the supplied source workbook, approved documentation, then implementation/tests. The source workbook remains unmodified.
 
-Reviewed the current README and AI Context, roadmap, progress and test evidence; workbook formula/filter/dashboard audits; calculation reference vectors; API contracts; calculation and Trade API implementation; and corresponding backend tests. The source workbook Dashboard chart inventory defines the equity series (chart X vs. chart equity) and drawdown percentage series (chart X vs. chart DD%).
+Continue to operate only on `phase-07`. Do not modify another branch, merge, rebase, force-push, or rewrite history. Phase 07 closure does not itself authorize integration or a branch change. Obtain explicit owner instruction before any merge or branch change. GitHub Actions remains paused and was not triggered.
 
-## 2. Phase 07 acceptance matrix
+## 2. Acceptance review
 
-| Area | Acceptance | Current result |
+| Area | Phase 07 acceptance | Result |
 |---|---|---|
-| Single-Trade domain | R-only and Currency P/L; direction-aware Decimal arithmetic; settings multipliers; no intermediate rounding | **Implemented; regression covered; owner-verified in the full suite** |
-| Statistical eligibility | Consume Phase 06 exclusions; warnings remain counted; analysis-specific omissions remain scoped | **Implemented; regression covered; owner-verified** |
-| Excursions and capture | Direction-aware MAE/MFE; missing values remain unavailable; no invented event ordering | **Implemented; regression covered; owner-verified** |
-| Playbook adherence | REQUIRED, ANY_OF, TAG, VETO, mistake-tag behavior and no-required-rule behavior | **Implemented; regression covered; owner-verified** |
-| D-033 archive interval | Historical configuration behavior across archive and restore timestamps | **Implemented; regression covered; owner-verified** |
-| Ordered equity and drawdown | Persisted Trade order; running equity/peak; monetary and percentage drawdown; filtered sequence; streak behavior | **Implemented; direct vector and API regressions; owner-verified** |
-| Equity/drawdown chart data | API supplies sequential index, equity, and drawdown percentage for the workbook's two chart feeds | **Implementation added in `cc96d33f863a343926bd8d62e4b189ccac9b7bed`; dedicated API tests added in `9f5203db25bff296ac2321822431d0ae73e7c38a`; owner verification pending** |
-| Core aggregates | Outcomes, P/L, profit factor states, expectancy, payoff, return, daily win rate, recovery and drawdown | **Implemented; full backend suite owner-verified** |
-| Risk/reward | Winner/loser R, MAE/MFE, capture, threshold ratios and missing-data denominators | **Implemented; full backend suite owner-verified** |
-| Execution and behaviour | Activity, streaks, over-limit counts, evidence/veto, plan-followed, adherence bands and mistake-tag comparisons | **Implemented; full backend suite owner-verified** |
-| Filter populations | Combined date/Playbook/Phase/Status population and date-only comparison exceptions | **Implemented; full backend suite owner-verified** |
-| Per-entity breakdowns | Instrument, direction, Concept present/complement, session, weekday and entry hour; D-025/D-026 behavior | **Implemented; full backend suite owner-verified** |
-| Target tests | Five workbook defaults plus owner-approved dynamic MFE-derived whole-R targets; inclusive reach and optimistic expectancy | **Implemented; unit/API regressions; owner-verified** |
-| Statistical formulas | Dashboard signed t-stat and Playbook comparison signed t-stat/verdict/sample thresholds | **Implemented; direct regressions; owner-verified** |
-| Reference vectors | V-PL, V-EX, V-AG, V-PB, V-FL, V-ST source-to-test traceability | **Mapped; direct audit regressions included in owner-verified full suite** |
-| Backend lint | Ruff on the tested implementation | **PASS on owner-run Windows 10** |
+| Single-Trade calculations | Direction-aware Decimal R and currency P/L, settings multipliers, precision preservation | **PASS — implemented and regression-covered** |
+| Statistical eligibility | Phase 06 exclusions consumed; warnings remain included; analysis-specific omissions scoped | **PASS — implemented and regression-covered** |
+| Excursions and capture | Direction-aware MAE/MFE, missing-value behavior, capture metrics, no invented event ordering | **PASS — implemented and regression-covered** |
+| Playbook adherence | REQUIRED, ANY_OF, TAG, VETO, mistake-tag and no-required-rule semantics | **PASS — implemented and regression-covered** |
+| Archived references | D-033 historical archive/restore interval behavior and D-026 historical relationships | **PASS — implemented and regression-covered** |
+| Ordered equity/drawdown | Persisted Trade order, equity, peak, monetary/percentage drawdown, streak calculations | **PASS — implemented; direct vectors and API regressions** |
+| Dashboard aggregates | Outcomes, P/L, profit factor states, expectancy, payoff, return, win rate, recovery and drawdown metrics | **PASS — implemented and regression-covered** |
+| Risk/reward and execution | Winner/loser R, MAE/MFE, capture, threshold ratios, activity, streaks, over-limit and behavior metrics | **PASS — implemented and regression-covered** |
+| Filter populations | Combined inclusive date/Playbook/Phase/Status filters and date-range-only comparison exceptions | **PASS — implemented and regression-covered** |
+| Per-entity breakdowns | Instrument, direction, Concept present/complement, session, weekday and entry hour; configured/archived semantics | **PASS — implemented and regression-covered** |
+| Target tests | Five workbook defaults plus approved MFE-derived whole-R target ladder; inclusive reach and optimistic expectancy | **PASS — implemented and regression-covered** |
+| Statistical formulas | Dashboard signed t-stat and Playbook comparison t-stat, verdict and sample thresholds | **PASS — implemented and regression-covered** |
+| Reference vectors | V-PL, V-EX, V-AG, V-PB, V-FL and V-ST traceability and direct audit regressions | **PASS — mapped and regression-covered** |
+| Equity/drawdown chart data | `metrics.equity_curve` exposes contiguous index, equity and drawdown percentage for workbook chart feeds | **PASS — implementation and dedicated API tests verified** |
+| Backend lint | Ruff on complete backend | **PASS — owner-verified** |
 
-## 3. Equity and drawdown API contract — implementation added; verification pending
+Dashboard page rendering, chart styling, axis formatting and interactive filters are Phase 08, not Phase 07 exit requirements. Backup/import/export and release packaging remain later workstreams.
 
-The final source inspection identified the missing chart-data contract and it has now been implemented. `GET /api/dashboard/aggregates` includes `metrics.equity_curve`. Each point contains:
+## 3. Equity/drawdown chart-series contract
 
-- `trade_index`: contiguous one-based index within the filtered, eligible population.
+`GET /api/dashboard/aggregates` returns `metrics.equity_curve` with:
+- `trade_index`: contiguous one-based index within the filtered, Phase 06 all-statistics-eligible population.
 - `equity`: exact fixed-point Decimal string for running equity.
-- `drawdown_pct`: exact fixed-point Decimal string for drawdown percentage, represented as a negative-or-zero fraction (for example `-0.01923...` means approximately -1.923%).
+- `drawdown_pct`: exact fixed-point Decimal string for drawdown percentage, represented as a negative-or-zero fraction.
 
-The endpoint constructs the series from the same combined Dashboard filter population and Phase 06 `all_statistics` eligibility used by core metrics. The eligible records retain persisted Trade sequence. Ineligible records do not create chart points or increment the index. The empty population returns an empty list. Dedicated API regressions for ordered values, invalid-record exclusion, selected filter behavior, and empty result were added in commit `9f5203db25bff296ac2321822431d0ae73e7c38a`; owner-run execution is pending.
+The series uses the combined Dashboard filter population and persisted Trade order. Ineligible Trades do not create points or advance the index. An empty eligible population returns an empty array. Dedicated API tests cover ordering, invalid/ineligible Trade exclusion, combined filters and empty output. This API is the Phase 07 data contract; rendering remains Phase 08.
 
-This is the backend data contract for the workbook's equity and drawdown chart feeds. Chart rendering, chart styling, axis formatting, and interactive filters are Phase 08. The chart-only display precision must not be applied to calculation values or API data.
+## 4. Owner-run verification evidence
 
-## 4. Dynamic target ladder
+The owner supplied the following results at exact code HEAD `ce3bd8b91cc436dcf640f2c5e54b4462afb7cf2a`:
 
-The owner approved preserving the five workbook defaults (1R, 1.5R, 2R, 3R, 4R), then appending each missing whole-number target from 5R through floor(maximum recorded MFE R) in the current combined Dashboard population after Phase 06 all-statistics eligibility. Use MFE, not realized R; ignore missing/negative MFE; sort and deduplicate; retain a higher target while the Trade establishing it remains in the selected population. Recalculate eligible count, reached count, reach probability and optimistic expectancy for every target. No Settings persistence or migration is required. MFE does not prove target-before-stop ordering.
+| Check | Result |
+|---|---|
+| `python -m ruff check backend` | **PASS** — All checks passed |
+| `python -m pytest backend/tests/test_trades_api.py -v` | **PASS** — 40 passed in 4.76s |
+| `python -m pytest backend/tests -v` | **PASS** — 190 passed, 1 skipped, 0 failed in 12.19s |
+| Expected skip | **EXPECTED** — `backend/tests/test_database_paths.py:72`, POSIX permission semantics only; expected on Windows |
+| `git diff --check` | **PASS** — no output |
+| `git rev-parse HEAD` | **CONFIRMED** — equals the exact tested code HEAD above |
+| `git status --short --branch` | **CLEAN** — `## phase-07...origin/phase-07` |
 
-## 5. Owner-run verification evidence
+The focused Trade API suite includes the equity/drawdown chart-series regressions. The full backend suite verifies the complete backend test collection. The expected POSIX-only skip is not a failure on Windows.
 
-Owner-run Windows 10 / PowerShell verification at code HEAD `bcea8e77deb0e7931548ea99162a853fa78367cf`, with only the Ruff I001 import-order correction (`ROUND_FLOOR, Decimal, InvalidOperation`) in the working tree: `python -m ruff check backend` — All checks passed; `python -m pytest backend/tests -v` — **190 passed, 1 skipped, 0 failed** in 19.15 seconds; `git diff --check` passed. The expected skip is `backend/tests/test_database_paths.py:72` (POSIX permission semantics only). The import correction is now committed. The tested code is unchanged by the subsequent documentation-only commits; current documentation branch HEAD before this update was `0d12fda4f56841af64449a9681bffe493b2a7137`. This is local owner-run evidence, not CI. GitHub Actions remains paused and was not triggered.
+Python emitted a stale editable-install `.pth` warning referring to a missing legacy source path under `E:\\Downloads\\izakami_trade_manager_full_mvp\\...`. Ruff and pytest completed successfully; this is an environment warning, not a repository test failure.
 
-The full backend suite at the recorded code HEAD includes the dynamic target-ladder unit/API tests, aggregate/filter tests, and the direct V-AG-02, V-FL-04, and V-ST-05 audit regressions. It predates the equity/drawdown series API and its new regressions, so it does not verify that slice. Focused calculation/API module pass counts were not separately supplied and are not claimed. The stale editable-install `.pth` warning did not block the checks. This is local owner-run evidence, not CI. GitHub Actions remains paused and was not triggered.
+These are owner-run local Windows 10 results, not CI. GitHub Actions was not run and remains paused by owner direction.
 
-The exact Ruff import-order correction included in the tested working tree has since been committed. The owner confirmed local HEAD `0d12fda4f56841af64449a9681bffe493b2a7137`; the equity/drawdown API and test commits `cc96d33f863a343926bd8d62e4b189ccac9b7bed` and `9f5203db25bff296ac2321822431d0ae73e7c38a` were then added to `phase-07`. The branch tip immediately before this documentation reconciliation was `9f5203db25bff296ac2321822431d0ae73e7c38a`. The current documentation commits follow those source/test commits. The local checkout must be fast-forward-pulled before owner verification.
+## 5. Closure decision
 
-## 6. Phase boundaries
+**All Phase 07 implementation, regression, lint, and owner-verification gates are satisfied. Phase 07 is CLOSED.**
 
-**Phase 07 scope:** deterministic Decimal calculation domain, statistical inclusion, Trade adherence/calculation outputs, workbook Dashboard calculation/aggregation API, exact filter populations, chart data contracts, and source-to-test vector coverage.
+The tested source state is the exact code HEAD recorded above. Subsequent documentation-only commits may advance the remote `phase-07` branch without changing the verified application source; the verification evidence must continue to reference the exact tested code HEAD, not a later documentation commit.
 
-**Later phases:** Dashboard page/chart rendering and interactive filters are Phase 08. Backup, import, export, merge and recovery remain in their dedicated later workstream. Portable release packaging and bundled runtimes remain release work. These are not Phase 07 blockers.
-
-## 7. Closure decision
-
-**Phase 07 remains OPEN.** The equity/drawdown API implementation and dedicated regressions have now been added, but the latest owner-run Ruff/full pytest evidence predates them. The immediate remaining gate is owner-run Ruff, focused Trade API tests, and the full backend suite on the latest branch tip, followed by exact HEAD/working-tree evidence. Once those pass, complete the final requirement-by-requirement Phase 07 review and record the formal closure decision. Do not start Phase 08 until that review is complete.
-
-GitHub Actions remains paused. Continue only on `phase-07`; do not modify another branch, merge, rebase, force-push, or rewrite history. At Phase 07 completion, stop and request explicit owner instruction before any merge or branch change.
+Phase 08 is the next planned phase. Do not begin branch integration or change branches without explicit owner authorization. Continue to honor the current `phase-07`-only branch restriction until the owner directs otherwise.
