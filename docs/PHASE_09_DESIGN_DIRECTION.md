@@ -44,7 +44,7 @@ The owner's preferred direction is the hybrid analytical layout, subject to fina
   - Equity Curve: line chart; subtle area fill is optional and must not obscure the series.
   - Drawdown %: drawdown area/line chart with a clearly readable zero reference and negative drawdown direction.
   - Net P/L by Playbook, Instrument, Session, and Weekday: diverging horizontal bars with a visible zero baseline.
-  - Net P/L by Entry Hour: column chart when the time sequence remains legible; otherwise use an explicitly reviewed alternative that preserves chronological order.
+  - Net P/L by Entry Hour: chronological vertical column chart, preserving the complete hour sequence.
   - Average R by Entry Hour: column chart with a zero reference and readable R-axis formatting.
 - Use tabular numerals for chart ticks, tooltips, KPI values, and tables. Keep axis formatting faithful to workbook display conventions; API values remain authoritative and must not be changed by presentation code.
 - Loading, empty, unavailable, error, and refreshed states must be visually distinct and truthful. Never present missing data as zero.
@@ -70,3 +70,19 @@ Before implementation, audit the existing UI production specification and curren
 - Source-workbook and API semantic fidelity.
 
 Do not treat the mockup as blanket approval to redesign every screen. Review and approve the implementation plan and representative screen samples before broad application of the design system.
+
+
+## Approved chart-type assessment — 2026-11-28
+
+The owner explicitly approved the following chart-type assessment for the Phase 09 redesign:
+
+1. Equity Curve — line chart.
+2. Drawdown % — area + line chart, with a clear zero reference and negative drawdown direction.
+3. Net P/L by Playbook — horizontal diverging bars.
+4. Net P/L by Instrument — horizontal diverging bars.
+5. Net P/L by Session — horizontal diverging bars.
+6. Net P/L by Weekday — horizontal diverging bars.
+7. Net P/L by Entry Hour — chronological vertical columns.
+8. Average R by Entry Hour — vertical columns with a zero reference.
+
+This assessment is the approved Phase 09 design direction. It does not authorize changes to the currently accepted Phase 08 charts. Preserve the API's category populations, chronology, values, and source-workbook semantics in the redesign.
