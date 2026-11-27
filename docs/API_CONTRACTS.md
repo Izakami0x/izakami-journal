@@ -450,3 +450,19 @@ This section supersedes the earlier date-range comparison status note in this do
 ## Phase 07 per-entity Dashboard breakdown API — owner verification — 2026-11-27
 
 The per-entity breakdown API and its pure calculation/API regression tests are owner-verified by the full Windows 10 backend pytest suite at exact `phase-07` HEAD `28a42353ba81928b32b0d1f70ee4276759c83de1`: **170 passed, 1 skipped, 0 failed** in 11.47 seconds. The expected skip is `backend/tests/test_database_paths.py:72` (POSIX permission semantics only). The owner also reported a clean working tree on `phase-07` tracking `origin/phase-07`, and the tested HEAD matches the remote branch head. Ruff was not reported for this checkpoint and is not claimed. This is local owner-run evidence, not CI; GitHub Actions remains paused. Dashboard rendering remains Phase 08. See `TEST_RESULTS.md` for the evidence record.
+
+
+## Phase 07 core Dashboard profitability/statistics extension — authored 2026-11-27
+
+`GET /api/dashboard/aggregates` adds these fields under `metrics`, calculated from the same combined inclusive date/Playbook/Phase/Status population after Phase 06 `all_statistics` eligibility:
+
+- `average_win_pl`, `average_loss_pl`: mean positive net P/L and mean loss magnitude; workbook-compatible zero when that side has no rows.
+- `payoff_ratio`: average win / average loss magnitude, or the en dash string when average loss is zero.
+- `expectancy_pl`: win rate × average win − loss rate × average loss; null for an empty population.
+- `largest_win`, `largest_loss`: MAXIFS/MINIFS-equivalent over every included Trade's net P/L, including the source formula's behavior when the entire population is positive or negative; zero for an empty population.
+- `loss_rate`: losing Trades / all included Trades; zero for an empty population.
+- `standard_deviation_r`: sample standard deviation (n−1), numeric zero for fewer than two rows or zero variance.
+- `t_stat`: signed Dashboard mean-R t-statistic; numeric zero for fewer than two rows or zero standard deviation. Do not substitute the Playbook comparison's blank-below-three behavior.
+- `sample_vs_minimum`, `sample_size_ok`: count/minimum label and whether count meets `SettingsProfile.min_trades_playbook` (default 30).
+
+All Decimal values are fixed-point JSON strings. This implementation is authored; owner-run Windows 10 Ruff and pytest verification is pending. Dashboard rendering remains Phase 08.
