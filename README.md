@@ -318,3 +318,8 @@ Owner-supplied results:
 - GitHub Actions: paused by owner direction and not triggered.
 
 The full backend suite closes the owner-run pytest verification gate for the core Dashboard profitability/statistics slice, including the corrected largest-win/largest-loss API regression. This is owner-run local Windows 10 evidence, not CI. The editable-install warning references a missing legacy source path under `E:\\Downloads\\...`; it did not prevent pytest from running. Do not claim Ruff passed or that the working tree is clean. Phase 07 remains in progress: complete the remaining exit-criteria and reference-vector audit before considering phase closure. Continue only on `phase-07`; do not modify other branches, merge, rebase, force-push, or rewrite branch history.
+
+
+## Phase 08 verification follow-up — 2026-11-27
+
+The Dashboard test fixture correction is present on `phase-08`. The earlier no-argument fetch failures were traced to a mock function accidentally returned from `beforeEach`; the hook now uses a block body. A subsequent owner-reported ESLint run identified a synchronous state update in the reversed-date effect. The loading indicator now derives its visible state from the invalid-date condition instead of calling `setLoading(false)` in that effect. **The corrected focused/full frontend tests, ESLint, TypeScript typecheck, Vite build, and visual review remain pending owner rerun.** Do not treat the Dashboard slice as verified yet. CI remains paused.
