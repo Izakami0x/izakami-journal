@@ -1627,3 +1627,23 @@ This section supersedes the pending automated-verification statements in section
 These are local owner-run Windows 10 results, not GitHub Actions CI. CI remains paused and was not triggered. No backend verification, cross-platform verification, or CI result is implied.
 
 **Remaining gate:** owner visual review of the Dashboard Performance slice on desktop in light and dark themes, including filter interactions, archived Playbook selection, reversed-date validation, loading, API error/retry, empty-state behavior, and responsive layout. Do not proceed to Risk, Execution & Discipline, Market Behaviour, comparison tables, per-entity breakdowns, or charts until this visual review is completed and approved. Continue only on `phase-08`; do not modify other branches, merge, rebase, force-push, or rewrite history. At Phase 08 completion, stop and request explicit owner instruction before integration.
+
+
+## 119. Phase 08 Performance slice — owner visual acceptance — 2026-11-27
+
+The owner completed and approved the manual visual/interaction review of the first Dashboard Performance slice on Windows 10. All nine reported scenarios passed:
+
+- Light theme appearance.
+- Dark theme appearance.
+- All five filters.
+- Archived Playbook selection.
+- Reset behavior.
+- Reversed-date validation.
+- Loading state.
+- API error and retry behavior.
+- Empty state.
+- Responsive layout.
+
+This closes the owner visual-review gate for Phase 08 Task 01. Together with the automated frontend results recorded in section 118, the first Dashboard Performance slice is accepted. The automated results remain local owner-run Windows 10 evidence, not CI; GitHub Actions remains paused and was not triggered. This acceptance is scoped only to the Performance slice and does not imply that the remaining Dashboard sections or charts are implemented or reviewed.
+
+**Next authorized work:** proceed with the next Phase 08 Dashboard slice according to the current roadmap, UI production specification, workbook audit, and API contracts. Keep API calculations authoritative; do not duplicate financial calculations in React. Continue only on `phase-08`; do not modify another branch, merge, rebase, force-push, or rewrite history. At Phase 08 completion, stop and request explicit owner instruction before integration.
