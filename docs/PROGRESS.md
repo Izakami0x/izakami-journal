@@ -2267,3 +2267,10 @@ Manual visual review has not yet been reported. The owner must review the Perfor
 ## 2026-11-27 — Phase 08 Performance slice visually accepted
 
 The owner completed the Dashboard Performance slice visual review and marked every requested scenario as passing: light theme, dark theme, all five filters, archived Playbook selection, Reset, reversed-date validation, loading, API error/retry, empty state, and responsive layout. This closes the visual-review gate for Task 01. Combined with the owner-run automated frontend verification recorded in `docs/TEST_RESULTS.md`, the first Performance slice is accepted. This is scoped acceptance, not Phase 08 completion; remaining Dashboard sections, comparisons, breakdowns, and charts remain to be implemented and reviewed. GitHub Actions remains paused and was not triggered. Continue only on `phase-08` and follow the current README/AI Context branch restrictions.
+
+
+## 2026-11-27 — Phase 08 Task 02 Risk & Reward implementation authored
+
+Added the workbook-defined Risk & Reward presentation to the Dashboard. It renders API-supplied equity/drawdown/recovery metrics, reward/risk and excursion metrics, D-019 neutral MAE/MFE threshold labels, recorded-excursion coverage count, and the dynamic MFE target-test table. It includes the optimistic target-estimate and no-event-order caveats. A native disclosure and responsive semantic table are used. Dashboard component regression coverage is authored.
+
+**Owner verification pending:** frontend tests, ESLint, TypeScript typecheck, Vite production build, and manual review of the Risk disclosure/table in both themes and narrow widths. Do not infer a pass until exact local output and tested HEAD are supplied. Task 01 remains accepted. No backend/API, workbook, dependency, or CI workflow changes were made. CI remains paused.
