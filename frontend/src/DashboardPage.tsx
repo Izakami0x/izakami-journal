@@ -44,7 +44,7 @@ interface DashboardMetrics {
 }
 
 interface DashboardResponse {
-  filters: Omit<DashboardFilters, "playbook_id"> & { playbook_id: string | null };
+  filters: { playbook_id: string | null; from_date: string | null; to_date: string | null; phase: PhaseFilter | null; status: StatusFilter | null };
   eligible_trade_count: number;
   metrics: DashboardMetrics;
 }
