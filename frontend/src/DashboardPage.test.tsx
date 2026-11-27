@@ -40,22 +40,24 @@ const metrics = {
       days_over_daily_limit: 1, weeks_over_weekly_limit: 0,
       best_day_net_pl: "200", worst_day_net_pl: "-100",
       winning_days: 1, losing_days: 1, trades_with_mistake_tag: 1,
-      full_screenshot_evidence_trades: 1, trades_with_veto: 1,
-      backtest_trades: 1, forward_test_trades: 1, current_streak: -3,
+      mistake_tag_share: "0.5",
+      full_screenshot_evidence_trades: 1, full_screenshot_evidence_share: "0.5",
+      trades_with_veto: 1, backtest_trades: 1, forward_test_trades: 1,
+      current_streak: -3, losing_streak_alert: true, losing_streak_alert_threshold: 3,
     },
     plan_followed_comparison: {
-      followed: { trades: 1, win_rate: "1", net_pl: "200", average_pl: "200", average_r: "2", profit_factor: "no losses", average_adherence: "1" },
-      not_followed: { trades: 1, win_rate: "0", net_pl: "-100", average_pl: "-100", average_r: "-1", profit_factor: "–", average_adherence: "0.3" },
+      followed: { trades: 1, win_rate: "1", net_pl: "200", average_pl: "200", average_r: "2", profit_factor: "no losses", average_adherence: "1", flag: "low sample" },
+      not_followed: { trades: 1, win_rate: "0", net_pl: "-100", average_pl: "-100", average_r: "-1", profit_factor: "–", average_adherence: "0.3", flag: "low sample" },
     },
     adherence_bands: {
-      "100_PERCENT": { trades: 1, win_rate: "1", net_pl: "200", average_pl: "200", average_r: "2", profit_factor: "no losses", average_adherence: "1" },
+      "100_PERCENT": { trades: 1, win_rate: "1", net_pl: "200", average_pl: "200", average_r: "2", profit_factor: "no losses", average_adherence: "1", flag: "low sample" },
       "75_TO_99": { trades: 0, win_rate: null, net_pl: null, average_pl: null, average_r: null, profit_factor: null, average_adherence: null },
       "50_TO_74": { trades: 0, win_rate: null, net_pl: null, average_pl: null, average_r: null, profit_factor: null, average_adherence: null },
       "BELOW_50": { trades: 1, win_rate: "0", net_pl: "-100", average_pl: "-100", average_r: "-1", profit_factor: "–", average_adherence: "0.3" },
     },
     mistake_tag_performance: {
       "None": { trades: 1, win_rate: "1", net_pl: "200", average_pl: "200", average_r: "2", profit_factor: "no losses", average_adherence: "1" },
-      "FOMO/chased": { trades: 1, win_rate: "0", net_pl: "-100", average_pl: "-100", average_r: "-1", profit_factor: "–", average_adherence: "0.3" },
+      "FOMO/chased": { trades: 1, win_rate: "0", net_pl: "-100", average_pl: "-100", average_r: "-1", profit_factor: "–", average_adherence: "0.3", flag: "low sample" },
     },
   },
   equity_curve: [
@@ -146,6 +148,12 @@ describe("Dashboard", () => {
     expect(screen.getByText("3 losses")).toBeTruthy();
     expect(screen.getByText("Execution alerts")).toBeTruthy();
     expect(screen.getByText(/1 day exceeded the configured daily trade limit of 5 trades/)).toBeTruthy();
+    expect(screen.getByText(/Current losing streak reached 3 trades \(configured threshold: 3\)/)).toBeTruthy();
+    expect(screen.getByText("Mistake-tag share")).toBeTruthy();
+    expect(screen.getByText("Full-evidence share")).toBeTruthy();
+    expect(screen.getAllByText("50.0%").length).toBeGreaterThanOrEqual(2);
+    expect(screen.getByText("Sample")).toBeTruthy();
+    expect(screen.getAllByText("low sample").length).toBeGreaterThan(0);
     expect(screen.getByRole("region", { name: "Plan-followed performance" })).toBeTruthy();
     expect(screen.getByRole("region", { name: "Rule-adherence bands" })).toBeTruthy();
     expect(screen.getByRole("region", { name: "Mistake-tag performance" })).toBeTruthy();
