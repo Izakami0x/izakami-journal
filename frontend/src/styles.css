@@ -507,7 +507,8 @@ h1:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 5px; bo
 .dashboard-chart-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 16px; margin-top: 18px; }
 .dashboard-chart-card { grid-column: span 2; min-width: 0; overflow: hidden; padding: 18px; border: 1px solid var(--line); border-radius: var(--radius-card); background: var(--surface-raised); }
 .dashboard-chart-card h3 { margin: 0 0 12px; color: var(--text); font-size: 12px; font-weight: 650; }
-.dashboard-chart-card:nth-child(-n + 2) { grid-column: span 3; }\n.dashboard-chart-viewport { width: 100%; min-width: 0; overflow: hidden; }
+.dashboard-chart-card:nth-child(-n + 2) { grid-column: span 3; }
+.dashboard-chart-viewport { width: 100%; min-width: 0; overflow: hidden; }
 .dashboard-chart-svg { display: block; width: 100%; min-width: 0; height: auto; overflow: visible; }
 .dashboard-chart-svg-bars { width: 100%; }
 .dashboard-chart-gridline { stroke: var(--line); stroke-width: 1; }
