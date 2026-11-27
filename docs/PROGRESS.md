@@ -2327,3 +2327,10 @@ The owner confirmed **"yeah it works"** after receiving the Windows 10 verificat
 No exact tested HEAD, `git status`, command transcripts, test counts, runtime versions, screenshots, or itemized visual observations were supplied in the acceptance reply. These details are intentionally not inferred. This is owner-reported local verification/visual acceptance, not CI. GitHub Actions remains paused and was not triggered.
 
 The previously documented API parity gaps remain unresolved: average trades/week, mistake-tag share, full-evidence share, low-sample flags for the three performance tables, and a losing-streak alert result. The frontend does not derive these. **Next: Task 04**, following the workbook and roadmap sequence. Phase 08 remains in progress. No backend/API, database, dependency, workbook, or CI workflow changes are part of this acceptance record.
+
+
+## 2026-11-27 — Phase 08 Task 04 Market Behaviour authored
+
+Added the Market Behaviour Dashboard group in `frontend/src/DashboardPage.tsx`, styles in `frontend/src/styles.css`, and component regressions in `frontend/src/DashboardPage.test.tsx`. It consumes the existing Phase 07 date-range comparisons and per-entity breakdowns without computing analytics in the browser. The three comparison tables preserve the date-only filter exception; six breakdowns preserve combined filters and the API's time-of-day eligibility rules. Dynamic Concepts/Playbooks and archived labels are retained, Concept contribution is labeled observational, and the group remains available when combined filters produce zero eligible Trades.
+
+**Status:** authored; not yet owner-verified. No tests, lint, typecheck, or build are claimed as run. No backend/API/dependency/workbook changes. GitHub Actions remains paused and was not triggered. Continue only on `phase-08`.
