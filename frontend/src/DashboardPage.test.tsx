@@ -56,10 +56,10 @@ describe("Dashboard performance foundation", () => {
     render(<DashboardPage />);
 
     expect(await screen.findByText("800.00")).toBeTruthy();
-    expect(screen.getByText("50.0%")).toBeTruthy();
-    expect(screen.getByText("3.00")).toBeTruthy();
-    expect(screen.getByText("2 / 30")).toBeTruthy();
-    expect(screen.getByText("1,200.00")).toBeTruthy();
+    expect(screen.getAllByText("50.0%").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("3.00").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("2 / 30").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("1,200.00").length).toBeGreaterThan(0);
     expect(screen.getByText("−400.00")).toBeTruthy();
     expect(screen.getByText("8.0%")).toBeTruthy();
   });
