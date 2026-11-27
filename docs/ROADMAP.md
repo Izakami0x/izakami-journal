@@ -11,7 +11,7 @@
 | 04 | Settings | Complete | All workbook settings and lists configurable, persisted, validated, and tested |
 | 05 | Playbooks and concepts | Complete | Unbounded Concepts and Playbooks; stable IDs, editable roles/fields, archive lifecycle, and active-versus-historical dynamic references verified. Performance outputs are calculated and verified in Phase 07 |
 | 06 | Trade journal and validation | Complete | Trade CRUD/UI plus workbook-derived record diagnostics: all-statistics exclusions, warning-only conditions, and analysis-specific omissions; deterministic API and field-level UI feedback verified. No trading metrics or statistical aggregates are calculated in this phase |
-| 07 | Calculation engine | In progress — per-entity breakdown API owner-verified; remaining Phase 07 exit criteria open | Consume Phase 06 diagnostic classifications; R-only and Currency P/L modes plus all derived metrics, statistical inclusion, and adherence pass reference test vectors |
+| 07 | Calculation engine | In progress — per-entity breakdowns owner-verified; core Dashboard profitability/statistics authored, owner verification pending; reference-vector audit remains open | Consume Phase 06 diagnostic classifications; R-only and Currency P/L modes plus all derived metrics, statistical inclusion, and adherence pass reference test vectors |
 | 08 | Dashboard and analytics | Not started | All workbook dashboard sections, filters, and intentional filter exceptions match source |
 | 09 | UI integration and refinement | Design direction approved; implementation not started | Approved visual foundation and refinements implemented, responsive, accessible, workbook-correct, and interaction-tested |
 | 10 | Full verification | Not started | Unit, integration, end-to-end, regression, edge-case, and manual test suites pass |
@@ -778,3 +778,21 @@ This closes the owner-verification gate for the date-range-only Playbook/Phase/S
 The owner reports that all tests passed. The supplied full-suite summary is **170 passed, 1 skipped, 0 failed** in 11.47 seconds. The expected skip is `backend/tests/test_database_paths.py:72` — POSIX permission semantics only; expected on Windows. The reported HEAD matches the remote `phase-07` branch head, and `git status --short --branch` reports a clean working tree tracking `origin/phase-07`.
 
 This closes the pytest verification gate for the per-entity Dashboard breakdown implementation and its calculation/API regressions. The transcript did not include a Ruff result, so backend Ruff is **not marked verified by this checkpoint**. This is owner-run local Windows 10 evidence, not GitHub Actions CI. GitHub Actions remains paused and was not triggered. Phase 07 remains in progress; do not infer that the entire Phase 07 exit criteria or reference-vector audit is complete from this test result. Dashboard rendering remains Phase 08. Continue only on `phase-07`; do not modify other branches, merge, rebase, force-push, or rewrite branch history.
+
+
+## Phase 07 core Dashboard profitability/statistics — authored 2026-11-27
+
+Extended the pure Decimal `calculate_trade_aggregates` function and `GET /api/dashboard/aggregates` with the remaining Dashboard rows 9–15 fields:
+
+- Average win and average loss magnitude, loss rate, payoff ratio, and currency expectancy.
+- Largest win and largest loss using MAXIFS/MINIFS-equivalent extrema over the full combined-filter included population (not outcome-only subsets).
+- Sample standard deviation of R, signed Dashboard t-statistic, and the configured MinSample count/status indicator.
+- The API reads `SettingsProfile.min_trades_playbook` (default 30) for the Dashboard sample indicator.
+- Dashboard t-stat returns numeric zero for fewer than two included Trades or zero sample standard deviation. This remains distinct from Playbook comparison t-stat behavior, which is unavailable below three Trades or at zero variance.
+- Empty/missing outcome sides preserve the workbook's zero / en-dash behavior; undefined aggregate expectancy remains null for an empty population. Decimal values serialize as fixed-point strings.
+
+Added pure calculation tests for mixed outcomes, sample standard deviation, exact t=2 and below-threshold fixtures, small-sample/zero-variance behavior, empty states, and invalid MinSample values. Added an API regression for V-FL-03 proving excluded high/low P/L values do not affect the largest included win/loss, and expanded the existing aggregate response contract assertion.
+
+Source formula mapping is recorded in `WORKBOOK_DASHBOARD_AUDIT.md`; calculation semantics in `CALCULATIONS_AND_FORMULAS.md`; API fields in `API_CONTRACTS.md`; vector mapping in `CALCULATION_REFERENCE_VECTORS.md`.
+
+**Status:** implementation and tests authored on `phase-07`; owner-run Windows 10 Ruff, focused calculation tests, focused Trade API tests, and full backend suite are pending. GitHub Actions remains paused and was not triggered. Dashboard rendering remains Phase 08.
