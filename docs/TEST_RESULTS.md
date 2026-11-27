@@ -2052,3 +2052,27 @@ Node.js/npm versions, exact frontend test counts, and test duration were not sup
 All ten checklist items were explicitly marked complete by the owner. This closes the manual visual-review gate for the first Performance slice. Combined with the automated frontend checks recorded immediately above, Task 01 is accepted. The review does not verify the remaining Dashboard sections, comparison tables, per-entity breakdowns, or charts. No backend or cross-platform verification is implied. GitHub Actions remains paused and was not triggered.
 
 The owner visual review is qualitative owner acceptance; no screenshots, viewport dimensions, browser version, or device matrix were supplied, so none are inferred. Continue with the next Phase 08 Dashboard slice only, following the workbook and current specifications. Keep calculations in the API.
+
+
+## 2026-11-27 — Phase 08 Task 02 Risk & Reward — implementation authored, verification pending
+
+**Branch:** `phase-08`  
+**Owner verification:** Not yet supplied.  
+**Implementation scope:** Dashboard presentation only; existing Phase 07 aggregate API remains authoritative.
+
+Authored coverage for:
+- Risk & Reward aggregate metric rendering.
+- The API-provided target ladder and its target values.
+- The target-estimate caveat.
+
+| Check | Status |
+|---|---|
+| Focused Dashboard tests | **NOT RUN / NOT VERIFIED** |
+| Full frontend test suite | **NOT RUN / NOT VERIFIED** |
+| ESLint | **NOT RUN / NOT VERIFIED** |
+| TypeScript typecheck | **NOT RUN / NOT VERIFIED** |
+| Vite production build | **NOT RUN / NOT VERIFIED** |
+| Manual visual/interaction review | **NOT RUN / NOT VERIFIED** |
+| GitHub Actions | **NOT RUN** — paused by owner direction |
+
+Run from `frontend` on Windows 10: `npm test`, `npm run lint`, `npm run typecheck`, and `npm run build`. Review the expanded/collapsed disclosure, all Risk metrics and precision, null/unavailable values, target table, caveats, and both themes. Supply `git rev-parse HEAD` and `git status --short --branch`. Do not proceed to another Dashboard section until this slice is verified and visually accepted. These are owner-run local gates, not CI.
