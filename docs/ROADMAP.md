@@ -975,3 +975,23 @@ Task 02's automated and manual acceptance gates are closed.
 - [x] GitHub Actions — not run; CI remains paused by owner direction.
 
 Task 02 is accepted. Phase 08 remains in progress. **Next authorized Dashboard slice: Task 03 — Execution & Discipline**, following the source workbook, Dashboard audit, API contracts, and UI production specification. Do not skip the slice's verification and owner visual-review gate before proceeding to later Dashboard groups, comparisons, breakdowns, or charts. Continue only on `phase-08`; do not merge, rebase, force-push, rewrite history, or modify another branch.
+
+
+## 2026-11-27 — Phase 08 Task 03 Execution & Discipline — authored, verification pending
+
+The Task 03 Dashboard presentation is authored using the existing Phase 07 `metrics.execution_behavior` response. The group includes API-provided execution KPIs, supported alert states, plan-followed comparison, all four workbook adherence bands, and dynamic mistake-tag performance rows. Configured daily/weekly limit values are read from `GET /api/settings` only to label the API-computed over-limit counts. No frontend analytics calculations or backend/API changes were made.
+
+**Known API contract gaps — not filled by frontend inference:** average trades per week, mistake-tag share, full-evidence share, low-sample flags on the three execution performance tables, and a losing-streak alert boolean/threshold result are not exposed by the current aggregate API. These must remain visibly unclaimed until an explicitly authorized API contract correction supplies them.
+
+| Gate | Status |
+|---|---|
+| Implementation and Dashboard component regression coverage | **AUTHORED** |
+| Owner-run Windows 10 focused Dashboard tests | **PENDING** |
+| Owner-run full frontend test suite | **PENDING** |
+| ESLint | **PENDING** |
+| TypeScript typecheck | **PENDING** |
+| Vite production build | **PENDING** |
+| Owner visual review (both themes, responsive tables, alerts, disclosure) | **PENDING** |
+| GitHub Actions | **NOT RUN** — paused by owner direction |
+
+Task 03 is not accepted. Do not proceed to another Dashboard slice until the owner supplies local verification evidence and explicitly approves the visual review. Phase 08 remains in progress. Continue only on `phase-08`; no merge, rebase, force-push, history rewrite, or other-branch changes are authorized.
