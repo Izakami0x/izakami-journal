@@ -11,7 +11,7 @@
 | 04 | Settings | Complete | All workbook settings and lists configurable, persisted, validated, and tested |
 | 05 | Playbooks and concepts | Complete | Unbounded Concepts and Playbooks; stable IDs, editable roles/fields, archive lifecycle, and active-versus-historical dynamic references verified. Performance outputs are calculated and verified in Phase 07 |
 | 06 | Trade journal and validation | Complete | Trade CRUD/UI plus workbook-derived record diagnostics: all-statistics exclusions, warning-only conditions, and analysis-specific omissions; deterministic API and field-level UI feedback verified. No trading metrics or statistical aggregates are calculated in this phase |
-| 07 | Calculation engine | In progress — core Dashboard profitability/statistics pytest gate owner-verified at `56fd1cdc05bf052617cb3eb886dbc0a5912672a5` (181 passed, 1 expected skip); backend Ruff not reported; reference-vector audit remains open | Consume Phase 06 diagnostic classifications; R-only and Currency P/L modes plus all derived metrics, statistical inclusion, and adherence pass reference test vectors |
+| 07 | Calculation engine | In progress — core Dashboard profitability/statistics pytest gate owner-verified at `56fd1cdc05bf052617cb3eb886dbc0a5912672a5` (181 passed, 1 expected skip); three direct reference-vector regression gaps now authored; owner verification and final traceability review remain open | Consume Phase 06 diagnostic classifications; R-only and Currency P/L modes plus all derived metrics, statistical inclusion, and adherence pass reference test vectors |
 | 08 | Dashboard and analytics | Not started | All workbook dashboard sections, filters, and intentional filter exceptions match source |
 | 09 | UI integration and refinement | Design direction approved; implementation not started | Approved visual foundation and refinements implemented, responsive, accessible, workbook-correct, and interaction-tested |
 | 10 | Full verification | Not started | Unit, integration, end-to-end, regression, edge-case, and manual test suites pass |
@@ -635,7 +635,7 @@ The owner reports that backend Ruff, focused calculation tests, focused Trade AP
 ## Phase 07 ordered equity/drawdown/streak slice — 2026-11-27
 
 - [x] Author pure ordered equity, running peak, monetary/percentage drawdown, and signed streak calculation.
-- [x] Add literal vectors V-AG-01 and V-AG-02 and input-validation tests.
+- [x] Add literal vectors V-EQ-01 and V-EQ-02 and input-validation tests.
 - [ ] Owner-run Windows 10 Ruff, focused calculation tests, and full backend suite.
 - [ ] Integrate verified sequence outputs into the broader aggregate/filter layer; Dashboard rendering remains Phase 08.
 
@@ -643,7 +643,7 @@ The owner reports that backend Ruff, focused calculation tests, focused Trade AP
 
 ## Phase 07 ordered equity/drawdown/streak — owner verification — 2026-11-27
 
-The owner reports that the requested Windows 10 PowerShell verification passed at exact `phase-07` HEAD `0dfe26cc1c78be3d5585e3761edc2ffa67cbf1c6`: `python -m ruff check backend`, `python -m pytest backend/tests/test_calculations.py -v`, and `python -m pytest backend/tests -v`. The full backend suite reported one expected skip at `backend/tests/test_database_paths.py:72` because that test covers POSIX-only permission semantics; this is expected on Windows and is not a failure. This verifies the ordered equity, running peak, drawdown/drawdown percentage, filtered-row carry-forward, and signed win/loss/break-even streak behavior covered by V-AG-01/V-AG-02 and the added input-validation tests. Exact pass counts and Python/Ruff/pytest versions were not supplied. This is owner-reported local verification, not GitHub Actions CI; CI remains paused and was not triggered. Phase 07 remains in progress; broader aggregate metrics, Dashboard analytics/rendering, backup/import/export, and release packaging remain outstanding.
+The owner reports that the requested Windows 10 PowerShell verification passed at exact `phase-07` HEAD `0dfe26cc1c78be3d5585e3761edc2ffa67cbf1c6`: `python -m ruff check backend`, `python -m pytest backend/tests/test_calculations.py -v`, and `python -m pytest backend/tests -v`. The full backend suite reported one expected skip at `backend/tests/test_database_paths.py:72` because that test covers POSIX-only permission semantics; this is expected on Windows and is not a failure. This verifies the ordered equity, running peak, drawdown/drawdown percentage, filtered-row carry-forward, and signed win/loss/break-even streak behavior covered by V-EQ-01/V-EQ-02 and the added input-validation tests. Exact pass counts and Python/Ruff/pytest versions were not supplied. This is owner-reported local verification, not GitHub Actions CI; CI remains paused and was not triggered. Phase 07 remains in progress; broader aggregate metrics, Dashboard analytics/rendering, backup/import/export, and release packaging remain outstanding.
 
 
 #### Phase 07 core aggregate calculation slice — 2026-11-27
@@ -823,3 +823,8 @@ Owner-supplied results:
 - GitHub Actions: paused by owner direction and not triggered.
 
 The full backend suite closes the owner-run pytest verification gate for the core Dashboard profitability/statistics slice, including the corrected largest-win/largest-loss API regression. This is owner-run local Windows 10 evidence, not CI. The editable-install warning references a missing legacy source path under `E:\\Downloads\\...`; it did not prevent pytest from running. Do not claim Ruff passed or that the working tree is clean. Phase 07 remains in progress: complete the remaining exit-criteria and reference-vector audit before considering phase closure. Continue only on `phase-07`; do not modify other branches, merge, rebase, force-push, or rewrite branch history.
+
+
+## Phase 07 reference-vector audit — authored 2026-11-27
+
+The source-to-test traceability index is now recorded in `docs/CALCULATION_REFERENCE_VECTORS.md`. The audit added direct tests for V-AG-02 row-by-row equity/peak/drawdown/streak values, all eight V-FL-04 local session boundary times, and V-ST-05 negative-mean signed t-stat/Playbook verdict behavior. The later filtered-equity fixtures have been renamed V-EQ-01/V-EQ-02 to remove duplicate V-AG IDs. These tests and documentation are authored on `phase-07`; owner-run Ruff and full backend pytest verification are pending. Do not close Phase 07 until those checks pass and the full source-to-test matrix is reviewed. Dashboard rendering remains Phase 08. GitHub Actions remains paused and was not triggered.
