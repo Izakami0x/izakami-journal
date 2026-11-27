@@ -108,8 +108,10 @@ export default function DashboardPage() {
   const [playbooks, setPlaybooks] = useState<PlaybookOption[]>([]);
   const [playbookError, setPlaybookError] = useState("");
   const [data, setData] = useState<DashboardResponse | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
+  const [requestState, setRequestState] = useState<{
+    key: string;
+    error: string | null;
+  } | null>(null);
   const [retry, setRetry] = useState(0);
 
   const reversedDates = Boolean(
@@ -132,21 +134,22 @@ export default function DashboardPage() {
     return () => controller.abort();
   }, []);
 
-  useEffect(() => {
-    if (reversedDates) {
-      return;
-    }
-    const controller = new AbortController();
+  const queryString = useMemo(() => {
     const query = new URLSearchParams();
     if (filters.playbook_id) query.set("playbook_id", filters.playbook_id);
     if (filters.from_date) query.set("from_date", filters.from_date);
     if (filters.to_date) query.set("to_date", filters.to_date);
     if (filters.phase) query.set("phase", filters.phase);
     if (filters.status) query.set("status", filters.status);
+    return query.toString();
+  }, [filters]);
+  const requestKey = JSON.stringify([queryString, retry]);
 
-    const queryString = query.toString();
-    setLoading(true);
-    setError("");
+  useEffect(() => {
+    if (reversedDates) {
+      return;
+    }
+    const controller = new AbortController();
     fetch(`/api/dashboard/aggregates${queryString ? `?${queryString}` : ""}`, {
       signal: controller.signal,
     })
@@ -154,15 +157,19 @@ export default function DashboardPage() {
         if (!response.ok) throw new Error(await readError(response));
         return response.json() as Promise<DashboardResponse>;
       })
-      .then((result) => setData(result))
-      .catch((reason: unknown) => {
-        if (reason instanceof Error && reason.name !== "AbortError") setError(reason.message);
+      .then((result) => {
+        if (!controller.signal.aborted) {
+          setData(result);
+          setRequestState({ key: requestKey, error: null });
+        }
       })
-      .finally(() => {
-        if (!controller.signal.aborted) setLoading(false);
+      .catch((reason: unknown) => {
+        if (!controller.signal.aborted && reason instanceof Error && reason.name !== "AbortError") {
+          setRequestState({ key: requestKey, error: reason.message });
+        }
       });
     return () => controller.abort();
-  }, [filters, retry, reversedDates]);
+  }, [queryString, requestKey, reversedDates]);
 
   const activeFilters = useMemo(() => {
     const entries: string[] = [];
@@ -182,7 +189,8 @@ export default function DashboardPage() {
   }
 
   const metrics = data?.metrics;
-  const isLoading = loading && !reversedDates;
+  const isLoading = !reversedDates && requestState?.key !== requestKey;
+  const error = requestState?.key === requestKey ? requestState.error ?? "" : "";
 
   return (
     <div className="dashboard-page">
