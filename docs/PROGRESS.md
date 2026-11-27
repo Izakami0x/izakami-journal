@@ -2188,3 +2188,27 @@ The owner approved a clean Phase 08 restart from `main` rather than continuing t
 The owner clarified that the previously discussed widget suggestion belongs in Phase 09 planning, not Phase 08. It is excluded from Phase 08 implementation and must not be scaffolded or included in this phase.
 
 No application source, tests, database schema, dependency manifests/lockfiles, source workbook, or CI workflow were changed during the restart. GitHub Actions remains paused. Next: reassess Phase 08 requirements from the workbook, roadmap, UI production specification, API contracts, and completed Phase 07 API before choosing an implementation slice.
+
+
+## 2026-11-27 — Phase 08 Task 01 Dashboard Performance slice authored
+
+### Requirements reconciled
+- Re-read the current branch's README and mandatory AI Context before implementation.
+- Reconciled the workbook's five Dashboard filters, combined-filter population, date-only comparison exception, and Performance metric labels with the Phase 07 aggregate API and normative UI specification.
+- Confirmed the aggregate endpoint accepts `playbook_id`, `from_date`, `to_date`, `phase`, and `status`; `GET /api/playbooks` returns archived Playbooks as well as active ones.
+
+### Implementation authored
+- Added `frontend/src/DashboardPage.tsx` and mounted it in the Dashboard route of `App.tsx`.
+- Added five filter controls, active-filter indicators, Reset, reversed-date guard, aggregate API integration, and loading/error/retry/empty states.
+- Rendered the workbook-defined Performance KPIs and supporting profitability/sample metrics from API response values only. No frontend financial calculation engine or backend/schema change was added.
+- Added Dashboard component tests and updated App shell tests.
+- Added Dashboard styling consistent with the existing neutral light/graphite theme and responsive layout.
+- Updated README, API contract status, UI production specification, roadmap, and AI Context to record the implementation and its remaining verification gates.
+
+### Verification and limitations
+- **NOT RUN:** Windows 10 frontend Vitest suite, ESLint, TypeScript typecheck, and Vite production build. The GitHub connector can author and retrieve repository changes but does not provide execution evidence for the owner's local Windows environment.
+- **NOT RUN:** Owner visual review of the Dashboard in light and dark themes.
+- GitHub Actions was not triggered; CI remains paused by owner direction.
+- No backend, database, dependency, lockfile, source workbook, or CI workflow changes were made.
+
+Next: owner-run frontend checks on Windows 10 and report the complete terminal output, exact HEAD, and working-tree state before expanding the Dashboard into the remaining sections and charts.
