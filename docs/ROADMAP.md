@@ -1151,3 +1151,10 @@ The first owner-run Windows 10 frontend suite reported 39/40 tests passing; the 
 The owner reports that the corrected Windows 10 frontend checks all passed: \`npm test\`, \`npm run lint\`, \`npm run typecheck\`, and \`npm run build\`. The earlier 39/40 test run and its invalid native-\`<details>\` DOM-removal assertion are retained in the audit history; the regression now verifies the native \`open\` state transitions. Exact rerun counts/transcripts, runtime versions, tested HEAD, and working-tree state are not inferred. No CI was triggered.
 
 The remaining Phase 08 gate is explicit owner visual acceptance of the Performance disclosure. Phase 08 stays open until the owner approves the visual review and all other exit criteria are reconfirmed.
+
+
+## 2026-11-28 — Phase 08 closed
+
+**Status: CLOSED after owner verification and explicit visual approval.** The final P08-EXIT-01 Performance disclosure correction was verified by the owner on Windows 10: `npm test`, `npm run lint`, `npm run typecheck`, and `npm run build` all passed. The owner explicitly approved the visual result. Tasks 01–06 were already owner-accepted. See `docs/PHASE_08_EXIT_AUDIT.md` for the final exit decision and evidence limitations.
+
+The horizontal chart-overflow redesign remains deferred to Phase 09 under the owner's earlier acceptance. Phase 09 design direction is approved; implementation has not started. **Stop after Phase 08 closure and request explicit owner instruction before integration or any branch operation.** GitHub Actions remains paused and was not triggered.
