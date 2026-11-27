@@ -1918,3 +1918,11 @@ The owner-approved Phase 09 design direction is in `docs/PHASE_09_DESIGN_DIRECTI
 The first proposed implementation slice is the shared CSS token foundation and Dashboard chart region, subject to explicit owner approval of the implementation plan and representative sample. Do not broadly refactor other screens before the representative sample is visually accepted. Windows 10 is primary; Phase 09 responsive requirements apply at narrower widths despite older status language in the UI specification. The accepted chart-type matrix is authoritative for presentation: Equity line; Drawdown area + line; Playbook/Instrument/Session/Weekday Net P/L horizontal diverging bars; Entry Hour Net P/L chronological vertical columns; Entry Hour Average R vertical columns with zero reference.
 
 No Phase 09 application code or tests have been authored/run at this kickoff. Record owner-run test and visual-review evidence only when supplied.
+
+## Phase 09 owner brand palette (2026-11-28)
+
+The owner supplied these exact visual palette anchors for Phase 09:
+- Light: Stone Grey `#B8BECB`, Deep Indigo `#142950`, Vermillion `#E93D0D`.
+- Dark: Black Basalt `#0B1013`, Bone `#E8F3F6`, Glacier Blue `#1BA8CD`.
+
+Use semantic CSS tokens and verify contrast. Brand accents must not replace distinct positive, negative, warning, neutral, border, muted-text, or focus semantics. See `PHASE_09_DESIGN_DIRECTION.md` and `PHASE_09_IMPLEMENTATION_PLAN.md`.
