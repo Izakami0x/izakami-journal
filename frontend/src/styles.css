@@ -516,8 +516,8 @@ h1:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 5px; bo
 .dashboard-chart-svg-bars { width: 100%; }
 .dashboard-chart-gridline { stroke: var(--line); stroke-width: 1; }
 .dashboard-chart-zero { stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 3 3; }
-.dashboard-chart-axis-text { fill: var(--muted); font-size: 10px; }
-.dashboard-chart-axis-title { fill: var(--muted); font-size: 10px; font-weight: 600; }
+.dashboard-chart-axis-text { fill: var(--muted); font-size: 10px; font-variant-numeric: tabular-nums; }
+.dashboard-chart-axis-title { fill: var(--muted); font-size: 10px; font-weight: 600; font-variant-numeric: tabular-nums; }
 .dashboard-chart-line { fill: none; stroke: var(--accent); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
 .dashboard-chart-point { fill: var(--surface); stroke: var(--accent); stroke-width: 1.8; }
 .dashboard-chart-bar { fill: var(--chart-positive); }
