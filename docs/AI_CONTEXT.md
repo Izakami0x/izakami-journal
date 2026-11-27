@@ -1411,3 +1411,20 @@ Pure calculation and API regressions are authored in backend/tests/test_calculat
 The owner supplied Windows 10 PowerShell verification at exact authorized `phase-07` HEAD `28a42353ba81928b32b0d1f70ee4276759c83de1`. The full backend pytest suite passed: **170 passed, 1 skipped, 0 failed** in 11.47 seconds. The expected skip is `backend/tests/test_database_paths.py:72` — POSIX permission semantics only; expected on Windows. The supplied `git status --short --branch` showed a clean working tree on `phase-07` tracking `origin/phase-07`; the reported HEAD matches the remote branch head.
 
 This verifies the per-entity Dashboard breakdown calculation/API regressions at that exact HEAD. The supplied message did not include backend Ruff output, so Ruff is not marked passed at this checkpoint. This is owner-run local evidence, not CI; GitHub Actions remains paused and was not triggered. Phase 07 remains in progress: do not treat this slice's passing test suite as completion of the entire phase or of the complete calculation-reference-vector exit gate. Dashboard rendering remains Phase 08. Continue only on `phase-07`; do not modify other branches, merge, rebase, force-push, or rewrite history.
+
+
+## 103. Phase 07 core Dashboard profitability/statistics — authored 2026-11-27
+
+The pure Decimal aggregate calculator and persisted `GET /api/dashboard/aggregates` response now include the Dashboard rows 9–15 metrics: average win, average loss magnitude, payoff ratio, currency expectancy, largest win/loss, loss rate, sample standard deviation of R, signed Dashboard t-statistic, and MinSample count/status. The MinSample value is read from `SettingsProfile.min_trades_playbook` (default 30).
+
+Important workbook semantics:
+- Average win uses positive net P/L only; average loss is returned as a positive magnitude from negative net P/L only. A missing outcome side yields zero.
+- Payoff ratio is average win / average loss magnitude; when average loss is zero the source displays an en dash.
+- Expectancy is win rate × average win − loss rate × average loss. Break-even Trades remain in the total denominator but in neither win nor loss counts.
+- Largest win/loss are MAXIFS/MINIFS over the entire filtered included population, not winner/loser-only subsets. The empty source-formula result is zero.
+- Standard deviation is sample STDEV (n−1). Dashboard t-stat is signed and returns numeric zero below two Trades or at zero sample SD. Do not unify it with the separate Playbook comparison t-stat behavior.
+- Dashboard sample indicator is count / MinSample and count >= MinSample. This is sample-size context, not a reliability guarantee.
+
+Regression tests are authored for V-FL-03 and V-ST-01–03, mixed outcome formulas, empty states, and API filter exclusion behavior. Exact source formulas were read from the supplied workbook without modifying it and transcribed into `WORKBOOK_DASHBOARD_AUDIT.md`.
+
+**Status:** authored; owner verification pending. Required owner-run Windows 10 checks: backend Ruff, focused calculation tests, focused Trade API tests, and full backend suite at exact `phase-07` HEAD. GitHub Actions remains paused and was not triggered. Dashboard rendering remains Phase 08. Continue only on `phase-07`; no other branches, merges, rebases, force-pushes, or history rewrites.
