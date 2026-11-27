@@ -305,3 +305,10 @@ The owner reports that focused Dashboard tests, the full frontend test suite, ES
 The owner visually accepted the implemented Risk & Reward Dashboard group after the owner-run Windows 10 automated frontend checks were reported passed at code HEAD `4c45c6fa53fd0df0a6efed7d31cb97410b892639`. Accepted review scope: native disclosure expansion/collapse; metric labels and precision; null/unavailable values; target-test table and explanatory caveats; light and dark themes; and narrow-screen layout/table overflow.
 
 The slice continues to use existing API-provided values; no frontend financial calculations are authorized. This is owner acceptance of Task 02 only, not a full Dashboard, accessibility, cross-platform, or Phase 08 sign-off. See `docs/TEST_RESULTS.md` for the evidence boundary. The next implementation slice is Execution & Discipline, subject to the workbook and roadmap sequence.
+
+
+## Phase 08 Task 03 — Execution & Discipline implementation status (2026-11-27)
+
+The Execution & Discipline group is authored using the existing API response. It renders available KPIs, API-supported alert states, the plan-followed comparison, four workbook adherence bands, and dynamic configured mistake-tag performance. The configured daily/weekly limits are read from Settings for alert labels; no browser-side analytics are calculated.
+
+The current API does not supply average trades/week, mistake-tag/full-evidence shares, low-sample flags for the execution tables, or a losing-streak alert result. Do not invent these values or derive them in the UI. Task 03 remains pending owner-run automated verification and visual acceptance in both themes and narrow widths. See `docs/TEST_RESULTS.md`.
