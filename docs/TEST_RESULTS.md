@@ -1943,3 +1943,30 @@ This is a repository integration record, not a new test run.
 - No tests were rerun as part of the merge or branch creation. GitHub Actions remains paused and was not triggered.
 
 Phase 08 development is authorized only on `phase-08`.
+
+## 2026-11-27 — Phase 08 Dashboard Performance foundation — verification pending
+
+**Branch:** `phase-08`  
+**Code authoring checkpoint:** `1545695e24670dba6c074dc24a1aa2da9aa45d3e`  
+**Environment:** Owner-run Windows 10 verification not yet supplied.
+
+Authored focused frontend regressions in `frontend/src/DashboardPage.test.tsx` for:
+- Performance metric rendering and decimal-string display formatting.
+- Combined Playbook/date/Phase/Status query parameter submission.
+- Reversed date-range rejection before an invalid aggregate request.
+- Aggregate API error presentation without stale metric rendering.
+- Explicit empty eligible-population state.
+
+Updated `frontend/src/App.test.tsx` to assert that the initial Dashboard workspace renders the Performance section while retaining the existing navigation, Journal, and theme-toggle checks.
+
+| Check | Status |
+|---|---|
+| Focused Dashboard tests | **NOT RUN — owner execution required** |
+| Full frontend Vitest suite | **NOT RUN — owner execution required** |
+| ESLint | **NOT RUN — owner execution required** |
+| TypeScript typecheck | **NOT RUN — owner execution required** |
+| Vite production build | **NOT RUN — owner execution required** |
+| Manual Dashboard / filter review | **NOT RUN — owner review required** |
+| GitHub Actions | **NOT RUN — paused by owner direction** |
+
+No test pass is claimed. The code authoring checkpoint is not a verification result. Run the owner-side Windows 10 checks after synchronizing the branch and report the exact tested HEAD and output.
