@@ -927,3 +927,16 @@ The owner-run ESLint check identified `react-hooks/set-state-in-effect` in the r
 A second owner-run ESLint result showed that removing only the reversed-date branch's `setLoading(false)` was insufficient: the aggregate effect still synchronously called `setLoading(true)` (and cleared the error). Replaced the effect-driven loading/error toggles with request-key-derived status. The request key includes the current serialized filters and retry counter; asynchronous success/failure callbacks record the matching completion. Obsolete requests are aborted, invalid date ranges still block fetching, and retry still presents a loading state. No API or calculation behavior changed.
 
 Correction authored in commit `4f12df42ee51eec0116ba29a12bf831bb4865081` on `phase-08`. **Owner verification remains pending.** Rerun focused/full frontend tests, ESLint, typecheck, production build, and visual review before expanding Dashboard scope. CI remains paused.
+
+
+## 2026-11-27 — Phase 08 Performance slice automated verification
+
+The owner reports the first Dashboard Performance slice passed its Windows 10 frontend automated checks at exact repository HEAD `860cf8867adb433f8accf9bab8da56ce1c8d3c71` on the sole authorized `phase-08` branch. The owner also confirmed the working tree is clean and synchronized with `origin/phase-08`.
+
+- [x] Full frontend test suite (`npm test`) — owner reports passed; exact counts were not supplied.
+- [x] ESLint (`npm run lint`) — passed with no reported errors.
+- [x] TypeScript typecheck (`npm run typecheck`) — passed.
+- [x] Vite production build — successful; output reported 33 modules transformed and generated the production bundles.
+- [ ] Owner visual review of the Performance slice in desktop light and dark themes, including filters, archived Playbook selection, reversed dates, loading/error/retry/empty states, and responsive behavior.
+
+This is local owner-run Windows 10 evidence, not CI. GitHub Actions remains paused and was not triggered. The Performance slice is **automated-check verified but not yet visually accepted or complete**. Do not expand to the other Dashboard sections or charts until the owner completes and approves the visual review. Continue only on `phase-08`; no merge, rebase, force-push, history rewrite, or other-branch changes are authorized.
