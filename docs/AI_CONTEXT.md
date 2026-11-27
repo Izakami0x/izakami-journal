@@ -1835,3 +1835,14 @@ The earlier five-item residual proposal was corrected against the actual formula
 - Add low-sample flags to Plan-followed (`Dashboard!L47:L48`), adherence-band (`L52:L55`), and configured mistake-tag (`L59:L68`) rows. Non-empty counts strictly below `MinBreak` (`Settings!C9`) are flagged; zero-trade rows remain blank; equality is not flagged.
 
 Exact formula evidence is recorded in `WORKBOOK_DASHBOARD_AUDIT.md`, `WORKBOOK_FORMULA_AUDIT.md`, and `PHASE_08_RESIDUAL_PARITY_AUDIT.md`. Implement only the narrowed authorized scope, keep calculations in the backend, preserve combined-filter/statistical-eligibility and persisted-sequence semantics, update required docs, and add boundary/empty-population regression coverage. Do not change accepted Dashboard slices, workbook, dependencies, workflows, or branches. Continue only on `phase-08`; no merge/rebase/force-push/history rewrite. CI remains paused and must not be triggered. Windows 10 is primary. Owner-run tests and visual review are still required; never claim they passed until evidence is supplied.
+
+
+## 2026-11-28 — Phase 08 Task 06 implementation handoff
+
+Task 06's narrowed implementation is authored on `phase-08`:
+- Backend `calculate_execution_behavior` returns the workbook-defined mistake-tag share, full-evidence share, losing-streak alert and applied threshold; it receives the current Settings `min_trades_breakdown` and `losing_streak_alert`.
+- The three Execution & Discipline performance summary families return `flag` with the exact non-empty / strictly-less-than low-sample rule.
+- The Dashboard renders the two shares (retaining the existing counts as notes), the API-provided losing-streak alert, and a Sample column for the three tables.
+- Pure calculation, API, and frontend regression tests have been authored for the new outputs and important boundaries.
+
+**No local tests are claimed.** The owner must run backend Ruff and focused/full pytest, then frontend focused/full tests, lint, typecheck, and build on Windows 10. The owner must visually review the changed Execution & Discipline group before accepting Task 06. GitHub Actions remains paused. Do not change the source workbook, dependencies, workflows, accepted Dashboard slices, or branches. Continue only on `phase-08`; do not merge, rebase, force-push, or rewrite history.
