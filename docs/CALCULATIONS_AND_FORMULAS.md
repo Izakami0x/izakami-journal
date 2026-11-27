@@ -326,7 +326,7 @@ The pure aggregate calculator and `GET /api/dashboard/aggregates` use the alread
 
 - Average win and average loss magnitude use only positive and negative net P/L rows respectively; a missing side returns numeric zero.
 - Payoff ratio is average win divided by average loss magnitude; when average loss is zero, the workbook displays an en dash.
-- Currency expectancy is win rate × average win − loss rate × average loss. Break-even Trades remain in the total-trade denominator but contribute to neither win nor loss rate.
+- Currency expectancy is win rate × average win − loss rate × average loss. Break-even Trades remain in the total-trade denominator but contribute to neither win nor loss rate. The implementation uses the algebraically equivalent `(gross profit − gross loss) / trade count` form to avoid repeating intermediate divisions and keep currency expectancy equal to the average-net-P/L cross-check under Decimal arithmetic.
 - Largest win/loss use MAXIFS/MINIFS over the entire included population, not winner/loser-only subsets. Empty population returns zero for these source formulas.
 - Average R and sample standard deviation of R use the same filtered population. STDEV is sample standard deviation (n−1).
 - Dashboard t-stat is signed mean R divided by (sample standard deviation / square root of included count). It returns numeric zero for fewer than two included Trades or zero standard deviation. This differs intentionally from Playbook comparison t-stat behavior.
