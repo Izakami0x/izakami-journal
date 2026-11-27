@@ -866,3 +866,17 @@ Owner-supplied results:
 - The diff contains only the Ruff import-order correction; no calculation logic changed.
 
 The full backend suite includes the dynamic MFE-derived target-ladder calculation and API regressions. This closes the owner-run full-backend pytest and Ruff verification gates for the implementation at this commit plus the stated local import-order correction. Focused module results were not separately supplied in the transcript and are not independently claimed here. This is local Windows 10 evidence, not CI. GitHub Actions remains paused and was not triggered. Phase 07 remains open pending a complete exit-criteria review; this verification alone is not a phase-closure decision. Continue only on `phase-07`; do not modify other branches, merge, rebase, force-push, or rewrite branch history.
+
+
+## 2026-11-27 — Phase 07 final API and evidence reconciliation
+
+- [x] Implement workbook-derived single-Trade Decimal calculations, statistical inclusion, adherence, D-033 historical archive behavior, and all Phase 07 calculation/domain requirements.
+- [x] Implement ordered aggregate equity, peak, drawdown, recovery, and streak calculations using the persisted Trade sequence.
+- [x] Expose the workbook equity and drawdown chart feeds through `GET /api/dashboard/aggregates` at `metrics.equity_curve`: `trade_index`, `equity`, and `drawdown_pct`. This was already implemented before the final review; do not add a duplicate API or recalculate financial values in the frontend.
+- [x] Verify existing API regressions cover ordered series, Phase 06-ineligible Trade exclusion, filtered populations, and empty populations.
+- [x] Implement and cover core Dashboard metrics, risk/reward, execution/behaviour, date-range-only comparisons, six per-entity breakdowns, and the owner-approved dynamic MFE target ladder.
+- [x] Complete the source-to-test reference-vector traceability mapping and direct regressions for V-AG-02, V-FL-04, and V-ST-05.
+- [x] Record owner-run Windows 10 backend Ruff and full pytest evidence: 190 passed, 1 expected POSIX-permission skip; Ruff passed at tested code HEAD `bcea8e77deb0e7931548ea99162a853fa78367cf` plus the import-order-only correction now committed.
+- [ ] Complete the final requirement-by-requirement Phase 07 exit audit and record the explicit closure decision. Do not start Phase 08 before this review is complete.
+
+The current `metrics.equity_curve` API is a Phase 07 data contract; chart rendering, chart styling, and interactive Dashboard filters remain Phase 08. This is local owner-run verification, not CI. GitHub Actions remains paused. Backup/import/export and portable release packaging remain later-phase work. Continue only on `phase-07`; at Phase 07 completion, stop and request explicit owner instruction before any merge or branch change.
