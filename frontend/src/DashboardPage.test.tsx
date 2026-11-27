@@ -18,7 +18,12 @@ function response(body: unknown, status = 200): Response {
 }
 
 function mockApi() {
-  const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
+  const fetchMock = vi.fn(async (input?: RequestInfo | URL) => {
+    if (input === undefined) {
+      throw new Error(
+        `Unexpected fetch() call without a URL. Invocation stack:\n${new Error().stack ?? "Stack unavailable"}`,
+      );
+    }
     const url = String(input);
     if (url === "/api/playbooks") {
       return response([
