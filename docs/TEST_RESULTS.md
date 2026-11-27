@@ -2421,3 +2421,17 @@ The earlier first-run result (39 passed, 1 failed) remains recorded above for au
 Exact rerun test counts/transcripts, runtime versions, tested HEAD, and working-tree status were not supplied and are not inferred. These are owner-reported local Windows 10 results, not CI. GitHub Actions remains paused and was not triggered.
 
 **Remaining gate:** explicit owner visual review and acceptance of the Performance disclosure in the normal viewport/theme workflow, including collapsed/expanded appearance, indicator, keyboard focus, and narrow layout. Phase 08 remains open pending that approval.
+
+
+## 2026-11-28 — P08-EXIT-01 final Windows 10 verification and visual acceptance
+
+The owner reports all requested final frontend checks passed on Windows 10 / PowerShell after the regression assertion was corrected:
+- `npm test` — PASS (owner reported all tests passed; exact rerun count/transcript not supplied).
+- `npm run lint` — PASS.
+- `npm run typecheck` — PASS.
+- `npm run build` — PASS.
+- Performance disclosure visual review — explicitly approved by owner.
+
+The first test run (39 passed, 1 failed) remains recorded above as historical evidence. Its only failure was an invalid DOM-removal expectation for closed native `<details>` content; the corrected test verifies native `open` state transitions. The later all-pass result supersedes that failure.
+
+**Evidence boundary:** Owner-run local Windows 10 results, not GitHub Actions CI. Exact rerun counts/transcripts, runtime versions, tested HEAD, and working-tree state were not supplied and are not inferred. CI remains paused and was not triggered. These results satisfy the final Phase 08 local frontend verification and visual-acceptance gate. Phase 08 is closed; see `docs/PHASE_08_EXIT_AUDIT.md`.
