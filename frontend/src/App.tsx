@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import SettingsPage from "./SettingsPage";
 import PlaybooksPage from "./PlaybooksPage";
 import TradePage from "./TradePage";
+import DashboardPage from "./DashboardPage";
 
 const areas = [
   { id: "dashboard", label: "Dashboard", code: "01" },
@@ -95,7 +96,9 @@ export default function App() {
               LOCAL MODE
             </div>
           </div>
-          {activeArea === "settings" ? (
+          {activeArea === "dashboard" ? (
+            <DashboardPage />
+          ) : activeArea === "settings" ? (
             <SettingsPage />
           ) : activeArea === "playbooks" ? (
             <PlaybooksPage />
