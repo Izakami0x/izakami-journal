@@ -414,7 +414,6 @@ function DashboardHorizontalBarChart({ title, rows, valueLabel }: {
   valueLabel: string;
 }) {
   const values = rows.map((row) => row.value === null ? null : Number(row.value));
-  const validValues = values.filter((value): value is number => value !== null && Number.isFinite(value));
   if (rows.length === 0) {
     return <DashboardChartCard title={title}><p className="dashboard-chart-empty">No configured categories are available.</p></DashboardChartCard>;
   }
