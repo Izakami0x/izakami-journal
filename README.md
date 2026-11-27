@@ -2,7 +2,7 @@
 
 A trading-playbook research and journaling web application derived from the supplied Excel workbook `Trading_Playbook_Case_Study_Main.xlsx`.
 
-> **Project status (2026-11-28):** Phases 00–08 are closed. Phase 08 Tasks 01–06 are implemented and owner-accepted on `phase-08`; the final Performance disclosure correction passed the owner's Windows 10 frontend tests, lint, typecheck, and build, and received explicit visual approval. See [Phase 08 Exit Audit](docs/PHASE_08_EXIT_AUDIT.md). The eight-chart horizontal overflow is an explicitly accepted Phase 09 deferral. All latest verification is owner-run local Windows 10 evidence, not CI; GitHub Actions remains paused. Phase 09 design direction is approved but implementation has not started.
+> **Project status (2026-11-28):** Phases 00–08 are closed. Phase 08 Tasks 01–06 are implemented and owner-accepted; see [Phase 08 Exit Audit](docs/PHASE_08_EXIT_AUDIT.md). Phase 09 is active on `phase-09`; its design direction and initial implementation plan are documented, but no Phase 09 application code has been changed. The eight-chart horizontal-overflow redesign is the first proposed implementation slice. All latest verification is owner-run local Windows 10 evidence, not CI; GitHub Actions remains paused.
 
 ## Source of truth
 
@@ -19,7 +19,8 @@ A trading-playbook research and journaling web application derived from the supp
 - [Calculation Reference Vectors](docs/CALCULATION_REFERENCE_VECTORS.md) — hand-derived expected values and the Phase 07 source-to-test traceability index; the latest direct audit tests are owner-verified locally; see `docs/TEST_RESULTS.md`.
 - [UI Draft Audit](docs/UI_DRAFT_AUDIT.md) — review of the owner's Edge Ledger prototype, approved visual direction, and required corrections.
 - [UI Production Specification](docs/UI_PRODUCTION_SPECIFICATION.md) — normative production UI layout, interaction, accessibility, and implementation requirements.
-- [Phase 09 Design Direction](docs/PHASE_09_DESIGN_DIRECTION.md) — owner-approved 17 design principles and preferred 1080p Hybrid Analytical Dashboard direction; planning reference only until Phase 09.
+- [Phase 09 Design Direction](docs/PHASE_09_DESIGN_DIRECTION.md) — owner-approved 17 design principles and preferred 1080p Hybrid Analytical Dashboard direction.
+- [Phase 09 Implementation Plan](docs/PHASE_09_IMPLEMENTATION_PLAN.md) — repository audit, proposed screen sequence, chart redesign requirements, and review gates.
 - [API Contracts](docs/API_CONTRACTS.md) — implemented local Settings, Concept/Playbook catalog, archive semantics, and Trade CRUD/reference API behavior.
 - [Trade Reference Acceptance Matrix](docs/TRADE_REFERENCE_ACCEPTANCE_MATRIX.md) — separates implemented API behavior from pending Trade workflow and calculation acceptance, including the owner-approved archived-Concept/new-Trade adherence rule.
 - [Unbounded Catalog Audit](docs/UNBOUNDED_CATALOG_AUDIT.md) — evidence-based D-025 implementation review and Phase 05/06/07/08 boundaries.
@@ -85,7 +86,7 @@ The original reference files are preserved in [design/WebUI](design/WebUI/). The
 4. A feature is not complete because code exists. It is complete only after the defined tests pass and evidence is recorded.
 5. Preserve source workbook semantics; document ambiguities instead of guessing.
 6. Do not overwrite or modify the original source workbook.
-7. **Branch discipline (current owner instruction, 2026-11-27):** Phase 07 is closed and integrated into `main` through PR #10 using normal merge commit `910044e6fb95fa5bb360e840abad727c15f1843f`. The owner authorized a clean Phase 08 restart from that exact `main` commit. The prior Phase 08 line was preserved as `phase-08-abandoned-2026-11-27`; the new `phase-08` ref now points directly to `910044e6fb95fa5bb360e840abad727c15f1843f` before fresh-start documentation commits. Use `phase-08` as the sole development branch for Phase 08. Do not modify `main`, `phase-07`, or any other branch during Phase 08. Do not merge, rebase, force-push, or rewrite history. At Phase 08 completion, stop and request explicit owner instruction before any integration or branch change. The abandoned branch is reference-only and must not be used as a development base.
+7. **Branch discipline (current owner instruction, 2026-11-28):** Phase 08 is closed and integrated into `main` through PR #11 using normal merge commit `aa1d2a262bfbc6d2322ce410e6e3ff5d502042bb`. The owner authorized creation of `phase-09` from that exact merge commit and designated it as the sole Phase 09 development branch. Work only on `phase-09`; do not modify `main`, `phase-08`, or any other branch. Never merge, rebase, force-push, rewrite branch history, or perform any other integration/branch operation without a new explicit owner instruction. The local Windows checkout's synchronization state must not be assumed until the owner confirms it.
 
 ## Manual testing
 
