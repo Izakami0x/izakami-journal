@@ -350,11 +350,12 @@ function DashboardChartCard({ title, children, note }: {
   </section>;
 }
 
-function DashboardLineChart({ title, points, valueLabel, formatAxis }: {
+function DashboardLineChart({ title, points, valueLabel, formatAxis, area = false }: {
   title: string;
   points: { x: number; y: number }[];
   valueLabel: string;
   formatAxis: (value: number) => string;
+  area?: boolean;
 }) {
   const width = 720;
   const height = 280;
@@ -368,8 +369,8 @@ function DashboardLineChart({ title, points, valueLabel, formatAxis }: {
     return <DashboardChartCard title={title}><p className="dashboard-chart-empty">No eligible chart data for these filters.</p></DashboardChartCard>;
   }
   const values = points.map((point) => point.y);
-  let min = values.reduce((current, value) => Math.min(current, value), Number.POSITIVE_INFINITY);
-  let max = values.reduce((current, value) => Math.max(current, value), Number.NEGATIVE_INFINITY);
+  let min = values.reduce((current, value) => Math.min(current, value), area ? 0 : Number.POSITIVE_INFINITY);
+  let max = values.reduce((current, value) => Math.max(current, value), area ? 0 : Number.NEGATIVE_INFINITY);
   if (min === max) {
     const padding = Math.abs(min) * 0.05 || 1;
     min -= padding;
@@ -379,9 +380,11 @@ function DashboardLineChart({ title, points, valueLabel, formatAxis }: {
     min -= padding;
     max += padding;
   }
+  if (area) min = Math.min(0, min);
   const xAt = (index: number) => left + (points.length === 1 ? plotWidth / 2 : (index / (points.length - 1)) * plotWidth);
   const yAt = (value: number) => top + ((max - value) / (max - min)) * plotHeight;
   const path = points.map((point, index) => `${index === 0 ? "M" : "L"} ${xAt(index).toFixed(2)} ${yAt(point.y).toFixed(2)}`).join(" ");
+  const areaPath = `${path} L ${xAt(points.length - 1).toFixed(2)} ${yAt(0).toFixed(2)} L ${xAt(0).toFixed(2)} ${yAt(0).toFixed(2)} Z`;
   const ticks = Array.from({ length: 5 }, (_, index) => max - ((max - min) * index) / 4);
   const xLabelIndexes = Array.from(new Set([0, Math.floor((points.length - 1) / 2), points.length - 1]));
   return <DashboardChartCard title={title}>
@@ -393,7 +396,8 @@ function DashboardLineChart({ title, points, valueLabel, formatAxis }: {
           <line x1={left} x2={width - right} y1={yAt(tick)} y2={yAt(tick)} className="dashboard-chart-gridline" />
           <text x={left - 10} y={yAt(tick) + 4} textAnchor="end" className="dashboard-chart-axis-text">{formatAxis(tick)}</text>
         </g>)}
-        {min <= 0 && max >= 0 && <line x1={left} x2={width - right} y1={yAt(0)} y2={yAt(0)} className="dashboard-chart-zero" />}
+        {(area || (min <= 0 && max >= 0)) && <line x1={left} x2={width - right} y1={yAt(0)} y2={yAt(0)} className="dashboard-chart-zero" />}
+        {area && <path d={areaPath} className="dashboard-chart-area" />}
         <path d={path} className="dashboard-chart-line" />
         {points.length <= 60 && points.map((point, index) => <circle key={point.x} cx={xAt(index)} cy={yAt(point.y)} r="3" className="dashboard-chart-point" />)}
         {xLabelIndexes.map((pointIndex, index) => <text key={points[pointIndex].x} x={xAt(pointIndex)} y={height - 15} textAnchor={index === 0 ? "start" : index === xLabelIndexes.length - 1 ? "end" : "middle"} className="dashboard-chart-axis-text">{points[pointIndex].x}</text>)}
@@ -404,57 +408,81 @@ function DashboardLineChart({ title, points, valueLabel, formatAxis }: {
   </DashboardChartCard>;
 }
 
-function DashboardBarChart({ title, rows, valueLabel }: {
+function DashboardHorizontalBarChart({ title, rows, valueLabel }: {
   title: string;
   rows: DashboardChartValue[];
   valueLabel: string;
 }) {
-  const validValues = rows.map((row) => row.value === null ? null : Number(row.value)).filter((value): value is number => value !== null && Number.isFinite(value));
+  const values = rows.map((row) => row.value === null ? null : Number(row.value));
+  const validValues = values.filter((value): value is number => value !== null && Number.isFinite(value));
   if (validValues.length === 0) {
     return <DashboardChartCard title={title}><p className="dashboard-chart-empty">No numeric chart data for these filters.</p></DashboardChartCard>;
   }
-  const width = Math.max(720, rows.length * 42 + 96);
-  const height = 300;
-  const left = 76;
-  const right = 20;
-  const top = 18;
-  const bottom = rows.length > 8 ? 82 : 54;
-  const plotWidth = width - left - right;
-  const plotHeight = height - top - bottom;
+  const negativeExtent = Math.abs(validValues.reduce((minimum, value) => Math.min(minimum, value), 0));
+  const positiveExtent = validValues.reduce((maximum, value) => Math.max(maximum, value), 0);
+  const totalExtent = negativeExtent + positiveExtent || 1;
+  const zeroPosition = (negativeExtent / totalExtent) * 100;
+  return <DashboardChartCard title={title}>
+    <div className="dashboard-chart-category-list" role="img" aria-label={`${title}. ${valueLabel} by every configured category; bars diverge from zero.`}>
+      {rows.map((row, index) => {
+        const value = values[index];
+        const valid = value !== null && Number.isFinite(value);
+        const negativeWidth = valid && value < 0 && negativeExtent > 0 ? (Math.abs(value) / negativeExtent) * zeroPosition : 0;
+        const positiveWidth = valid && value > 0 && positiveExtent > 0 ? (value / positiveExtent) * (100 - zeroPosition) : 0;
+        return <div className="dashboard-chart-category-row" key={row.label} aria-label={`${row.label}: ${valid ? formatNumber(row.value) : "unavailable"}`}>
+          <span className="dashboard-chart-category-label">{row.label}</span>
+          <div className="dashboard-chart-track" style={{ "--zero-position": `${zeroPosition}%` } as React.CSSProperties}>
+            {negativeWidth > 0 && <span className="dashboard-chart-fill dashboard-chart-fill-negative" style={{ left: `${zeroPosition - negativeWidth}%`, width: `${negativeWidth}%` }} />}
+            {positiveWidth > 0 && <span className="dashboard-chart-fill dashboard-chart-fill-positive" style={{ left: `${zeroPosition}%`, width: `${positiveWidth}%` }} />}
+          </div>
+          <span className="dashboard-chart-category-value">{valid ? formatNumber(row.value, 0) : <em className="dashboard-chart-null">—</em>}</span>
+        </div>;
+      })}
+    </div>
+    <p className="dashboard-note">Zero baseline · all returned categories shown</p>
+  </DashboardChartCard>;
+}
+
+function DashboardColumnChart({ title, rows, valueLabel, formatAxis }: {
+  title: string;
+  rows: DashboardChartValue[];
+  valueLabel: string;
+  formatAxis: (value: number) => string;
+}) {
+  const values = rows.map((row) => row.value === null ? null : Number(row.value));
+  const validValues = values.filter((value): value is number => value !== null && Number.isFinite(value));
+  if (validValues.length === 0) {
+    return <DashboardChartCard title={title}><p className="dashboard-chart-empty">No numeric chart data for these filters.</p></DashboardChartCard>;
+  }
+  const width = 720, height = 280, left = 58, right = 14, top = 18, bottom = 42;
+  const plotWidth = width - left - right, plotHeight = height - top - bottom;
   let min = validValues.reduce((current, value) => Math.min(current, value), 0);
   let max = validValues.reduce((current, value) => Math.max(current, value), 0);
-  if (min === max) { min -= 1; max += 1; }
+  if (min === max) { min = -1; max = 1; }
   const yAt = (value: number) => top + ((max - value) / (max - min)) * plotHeight;
   const zeroY = yAt(0);
   const band = plotWidth / Math.max(rows.length, 1);
-  const barWidth = Math.min(26, band * 0.62);
+  const barWidth = Math.max(2, Math.min(18, band * 0.66));
   const ticks = Array.from({ length: 5 }, (_, index) => max - ((max - min) * index) / 4);
   return <DashboardChartCard title={title}>
     <div className="dashboard-chart-viewport">
-      <svg className="dashboard-chart-svg dashboard-chart-svg-bars" style={{ minWidth: `${width}px` }} viewBox={`0 0 ${width} ${height}`} role="img" aria-label={title}>
+      <svg className="dashboard-chart-svg" viewBox={`0 0 ${width} ${height}`} role="img" aria-label={title}>
         <title>{title}</title>
-        <desc>{`${valueLabel} by configured category, using the Dashboard API results.`}</desc>
+        <desc>{`${valueLabel} by entry hour in chronological order. All returned hour slots are retained; unavailable values are not plotted as zero.`}</desc>
         {ticks.map((tick, index) => <g key={index}>
           <line x1={left} x2={width - right} y1={yAt(tick)} y2={yAt(tick)} className="dashboard-chart-gridline" />
-          <text x={left - 10} y={yAt(tick) + 4} textAnchor="end" className="dashboard-chart-axis-text">{Math.round(tick).toLocaleString("en-US")}</text>
+          <text x={left - 8} y={yAt(tick) + 4} textAnchor="end" className="dashboard-chart-axis-text">{formatAxis(tick)}</text>
         </g>)}
         <line x1={left} x2={width - right} y1={zeroY} y2={zeroY} className="dashboard-chart-zero" />
         {rows.map((row, index) => {
-          const value = row.value === null ? null : Number(row.value);
+          const value = values[index];
           if (value === null || !Number.isFinite(value) || value === 0) return null;
           const x = left + band * index + (band - barWidth) / 2;
           const y = Math.min(yAt(value), zeroY);
-          const barHeight = Math.max(1, Math.abs(zeroY - yAt(value)));
-          return <rect key={`${row.label}-bar`} x={x} y={y} width={barWidth} height={barHeight} className={value < 0 ? "dashboard-chart-bar-negative" : "dashboard-chart-bar"} />;
+          return <rect key={row.label} x={x} y={y} width={barWidth} height={Math.max(0, Math.abs(zeroY - yAt(value)))} className={value < 0 ? "dashboard-chart-bar-negative" : "dashboard-chart-bar"} />;
         })}
-        {rows.map((row, index) => {
-          const showLabel = rows.length <= 8 || index % (rows.length > 16 ? 4 : 2) === 0 || index === rows.length - 1;
-          if (!showLabel) return null;
-          const x = left + band * (index + 0.5);
-          const y = height - (rows.length > 8 ? 22 : 18);
-          return <text key={`${row.label}-label`} x={x} y={y} textAnchor={rows.length > 8 ? "end" : "middle"} transform={rows.length > 8 ? `rotate(-42 ${x} ${y})` : undefined} className="dashboard-chart-axis-text">{row.label}</text>;
-        })}
-        <text transform={`translate(16 ${top + plotHeight / 2}) rotate(-90)`} textAnchor="middle" className="dashboard-chart-axis-title">{valueLabel}</text>
+        {rows.map((row, index) => <text key={row.label} x={left + band * (index + 0.5)} y={height - 13} textAnchor="middle" className="dashboard-chart-hour-label">{row.label.slice(0, 2)}</text>)}
+        <text transform={`translate(15 ${top + plotHeight / 2}) rotate(-90)`} textAnchor="middle" className="dashboard-chart-axis-title">{valueLabel}</text>
       </svg>
     </div>
   </DashboardChartCard>;
@@ -473,13 +501,13 @@ function DashboardCharts({ metrics }: { metrics: Pick<DashboardMetrics, "equity_
     <p className="dashboard-note">Charts use the workbook's chart populations: the Playbook comparison is date-range only; the other category charts and both trade-sequence charts use the combined filters. Axis labels follow the workbook's chart precision; source values remain unrounded.</p>
     <div className="dashboard-chart-grid">
       <DashboardLineChart title="Equity curve" points={equityPoints} valueLabel="Equity" formatAxis={wholeNumber} />
-      <DashboardLineChart title="Drawdown percentage" points={drawdownPoints} valueLabel="Drawdown %" formatAxis={wholePercent} />
-      <DashboardBarChart title="Net P/L by playbook" valueLabel="Net P/L" rows={metrics.date_range_comparisons.playbooks.map((row) => ({ label: row.name, value: row.net_pl }))} />
-      <DashboardBarChart title="Net P/L by instrument" valueLabel="Net P/L" rows={metrics.per_entity_breakdowns.instruments.map((row) => ({ label: row.symbol, value: row.net_pl }))} />
-      <DashboardBarChart title="Net P/L by session" valueLabel="Net P/L" rows={metrics.per_entity_breakdowns.sessions.map((row) => ({ label: row.session, value: row.net_pl }))} />
-      <DashboardBarChart title="Net P/L by weekday" valueLabel="Net P/L" rows={metrics.per_entity_breakdowns.weekdays.map((row) => ({ label: row.weekday, value: row.net_pl }))} />
-      <DashboardBarChart title="Net P/L by entry hour" valueLabel="Net P/L" rows={metrics.per_entity_breakdowns.entry_hours.map((row) => ({ label: `${String(row.hour).padStart(2, "0")}:00`, value: row.net_pl }))} />
-      <DashboardBarChart title="Average R by entry hour" valueLabel="Average R" rows={metrics.per_entity_breakdowns.entry_hours.map((row) => ({ label: `${String(row.hour).padStart(2, "0")}:00`, value: row.average_r }))} />
+      <DashboardLineChart title="Drawdown percentage" points={drawdownPoints} valueLabel="Drawdown %" formatAxis={wholePercent} area />
+      <DashboardHorizontalBarChart title="Net P/L by playbook" valueLabel="Net P/L" rows={metrics.date_range_comparisons.playbooks.map((row) => ({ label: row.name, value: row.net_pl }))} />
+      <DashboardHorizontalBarChart title="Net P/L by instrument" valueLabel="Net P/L" rows={metrics.per_entity_breakdowns.instruments.map((row) => ({ label: row.symbol, value: row.net_pl }))} />
+      <DashboardHorizontalBarChart title="Net P/L by session" valueLabel="Net P/L" rows={metrics.per_entity_breakdowns.sessions.map((row) => ({ label: row.session, value: row.net_pl }))} />
+      <DashboardHorizontalBarChart title="Net P/L by weekday" valueLabel="Net P/L" rows={metrics.per_entity_breakdowns.weekdays.map((row) => ({ label: row.weekday, value: row.net_pl }))} />
+      <DashboardColumnChart title="Net P/L by entry hour" valueLabel="Net P/L" formatAxis={wholeNumber} rows={metrics.per_entity_breakdowns.entry_hours.map((row) => ({ label: `${String(row.hour).padStart(2, "0")}:00`, value: row.net_pl }))} />
+      <DashboardColumnChart title="Average R by entry hour" valueLabel="Average R" formatAxis={(value) => formatNumber(value, 1)} rows={metrics.per_entity_breakdowns.entry_hours.map((row) => ({ label: `${String(row.hour).padStart(2, "0")}:00`, value: row.average_r }))} />
     </div>
   </section>;
 }
