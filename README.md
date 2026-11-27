@@ -323,3 +323,10 @@ The full backend suite closes the owner-run pytest verification gate for the cor
 ## Phase 08 verification follow-up — 2026-11-27
 
 The Dashboard test fixture correction is present on `phase-08`. The earlier no-argument fetch failures were traced to a mock function accidentally returned from `beforeEach`; the hook now uses a block body. A subsequent owner-reported ESLint run identified a synchronous state update in the reversed-date effect. The loading indicator now derives its visible state from the invalid-date condition instead of calling `setLoading(false)` in that effect. **The corrected focused/full frontend tests, ESLint, TypeScript typecheck, Vite build, and visual review remain pending owner rerun.** Do not treat the Dashboard slice as verified yet. CI remains paused.
+
+
+## Phase 08 Dashboard request-state lint correction — 2026-11-27
+
+The owner reran ESLint and reported a second `react-hooks/set-state-in-effect` error at the aggregate effect's synchronous `setLoading(true)`. The Dashboard request lifecycle has now been revised: loading and error are derived from the current filter/retry request key and the last asynchronously completed request state. The effect no longer synchronously sets loading or clears errors; it only starts/aborts the fetch and records success or failure from asynchronous callbacks. Reversed date ranges still block the request, and retry creates a distinct request key. Correction is authored on `phase-08` in commit `4f12df42ee51eec0116ba29a12bf831bb4865081`.
+
+**Verification remains pending.** The owner must rerun focused Dashboard tests, the full frontend suite, ESLint, TypeScript typecheck, Vite production build, and visual review. No local pass is inferred from the source change. GitHub Actions remains paused and was not triggered.
