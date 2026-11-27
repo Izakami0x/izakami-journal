@@ -86,6 +86,29 @@ interface DashboardExecutionBehavior {
   mistake_tag_performance: Record<string, DashboardPerformanceSummary>;
 }
 
+
+interface DashboardComparisonRow extends DashboardPerformanceSummary { flag?: string | null; }
+interface DashboardDateComparisons {
+  playbooks: (DashboardComparisonRow & { playbook_id: string; name: string; is_archived: boolean; t_stat: string | null; verdict: string })[];
+  phases: (DashboardComparisonRow & { phase: string })[];
+  statuses: (DashboardComparisonRow & { status: string })[];
+}
+interface DashboardStandardBreakdownRow extends DashboardPerformanceSummary { flag: string | null; }
+interface DashboardConceptBreakdown {
+  concept_id: string; name: string; role: string; is_archived: boolean;
+  present: { trades: number; win_rate: string | null; average_r: string | null };
+  not_present: { trades: number; win_rate: string | null; average_r: string | null };
+  average_r_difference: string | null; flag: string | null;
+}
+interface DashboardEntityBreakdowns {
+  instruments: (DashboardStandardBreakdownRow & { symbol: string; symbol_key: string })[];
+  directions: (DashboardStandardBreakdownRow & { direction: string })[];
+  concepts: DashboardConceptBreakdown[];
+  sessions: (DashboardStandardBreakdownRow & { session: string; session_id: string; start_hour: number })[];
+  weekdays: (DashboardStandardBreakdownRow & { weekday: string; weekday_number: number })[];
+  entry_hours: (DashboardStandardBreakdownRow & { hour: number })[];
+}
+
 interface DashboardSettings {
   profile: {
     max_trades_day: number;
@@ -104,6 +127,8 @@ interface DashboardMetrics {
   risk_reward: DashboardRiskReward;
   target_tests: DashboardTargetTest[];
   execution_behavior: DashboardExecutionBehavior;
+  date_range_comparisons: DashboardDateComparisons;
+  per_entity_breakdowns: DashboardEntityBreakdowns;
   trade_count: number;
   wins: number;
   losses: number;
@@ -233,6 +258,56 @@ function PerformanceTable({ title, rows }: {
       {rows.length === 0 && <p className="dashboard-note">No configured groups are available.</p>}
     </section>
   );
+}
+
+
+function MarketTable({ title, rows, keyName }: {
+  title: string;
+  rows: { label: string; summary: DashboardPerformanceSummary; flag?: string | null; archived?: boolean }[];
+  keyName?: string;
+}) {
+  return <section className="dashboard-market-table" aria-label={title}>
+    <h3>{title}</h3><div className="dashboard-table-wrap"><table className="dashboard-table">
+      <thead><tr><th scope="col">{keyName ?? "Group"}</th><th scope="col">Trades</th><th scope="col">Win rate</th><th scope="col">Net P/L</th><th scope="col">Average P/L</th><th scope="col">Average R</th><th scope="col">Profit factor</th><th scope="col">Average adherence</th><th scope="col">Sample</th></tr></thead>
+      <tbody>{rows.map((row) => <tr key={row.label}><th scope="row">{row.label}{row.archived ? " (Archived)" : ""}</th><td>{formatNumber(row.summary.trades, 0)}</td><td>{formatPercent(row.summary.win_rate)}</td><td>{formatNumber(row.summary.net_pl)}</td><td>{formatNumber(row.summary.average_pl)}</td><td>{formatR(row.summary.average_r)}</td><td>{formatNumber(row.summary.profit_factor)}</td><td>{formatPercent(row.summary.average_adherence)}</td><td>{row.flag ?? "—"}</td></tr>)}</tbody>
+    </table></div>{rows.length === 0 && <p className="dashboard-note">No configured groups are available.</p>}
+  </section>;
+}
+function MarketComparison({ title, rows, labelKey, playbook = false }: {
+  title: string; rows: (DashboardComparisonRow & Record<string, unknown>)[];
+  labelKey: "name" | "phase" | "status"; playbook?: boolean;
+}) {
+  return <section className="dashboard-market-table" aria-label={title}><h3>{title}</h3>
+    <div className="dashboard-table-wrap"><table className="dashboard-table">
+      <thead><tr><th scope="col">{labelKey === "name" ? "Playbook" : labelKey === "phase" ? "Phase" : "Status"}</th><th scope="col">Trades</th><th scope="col">Win rate</th><th scope="col">Net P/L</th><th scope="col">Average P/L</th><th scope="col">Average R</th><th scope="col">Profit factor</th><th scope="col">Average adherence</th>{playbook ? <><th scope="col">t-stat</th><th scope="col">Verdict</th></> : <th scope="col">Sample</th>}</tr></thead>
+      <tbody>{rows.map((row, index) => <tr key={String(row.playbook_id ?? row.phase ?? row.status ?? index)}><th scope="row">{String(row[labelKey] ?? "—")}{row.is_archived === true ? " (Archived)" : ""}</th><td>{formatNumber(row.trades, 0)}</td><td>{formatPercent(row.win_rate)}</td><td>{formatNumber(row.net_pl)}</td><td>{formatNumber(row.average_pl)}</td><td>{formatR(row.average_r)}</td><td>{formatNumber(row.profit_factor)}</td><td>{formatPercent(row.average_adherence)}</td>{playbook ? <><td>{formatNumber(row.t_stat as string | null)}</td><td>{String(row.verdict ?? "—")}</td></> : <td>{String(row.flag ?? "—")}</td>}</tr>)}</tbody>
+    </table></div>
+  </section>;
+}
+function MarketBehaviour({ comparisons, breakdowns }: { comparisons: DashboardDateComparisons; breakdowns: DashboardEntityBreakdowns }) {
+  const standardRows = (rows: Record<string, unknown>[], key: string) => rows.map((row) => ({
+    label: String(row[key] ?? "—"), summary: row as unknown as DashboardPerformanceSummary,
+    flag: typeof row.flag === "string" ? row.flag : null, archived: row.is_archived === true,
+  }));
+  return <details className="dashboard-market" open><summary className="dashboard-section-heading">
+    <div><span className="dashboard-eyebrow">04 / MARKET BEHAVIOUR</span><h2>Market behaviour</h2></div><span className="dashboard-sample">WORKBOOK BREAKDOWNS</span>
+  </summary><div className="dashboard-market-content">
+    <p className="dashboard-note">Playbook, Phase, and Taken/Missed comparisons use the selected date range only and intentionally ignore the Playbook, Phase, and Status filters. Other breakdowns use all selected filters.</p>
+    <div className="dashboard-market-grid">
+      <MarketComparison title="Playbook comparison · date range only" rows={comparisons.playbooks as (DashboardComparisonRow & Record<string, unknown>)[]} labelKey="name" playbook />
+      <MarketComparison title="Phase comparison · date range only" rows={comparisons.phases as (DashboardComparisonRow & Record<string, unknown>)[]} labelKey="phase" />
+      <MarketComparison title="Taken vs. Missed · date range only" rows={comparisons.statuses as (DashboardComparisonRow & Record<string, unknown>)[]} labelKey="status" />
+      <MarketTable title="Instrument breakdown" rows={standardRows(breakdowns.instruments, "symbol")} />
+      <MarketTable title="Direction breakdown" rows={standardRows(breakdowns.directions, "direction")} />
+      <section className="dashboard-market-table" aria-label="Concept contribution"><h3>Concept contribution · observational, not causal</h3><div className="dashboard-table-wrap"><table className="dashboard-table">
+        <thead><tr><th scope="col">Concept</th><th scope="col">Present trades</th><th scope="col">Present win rate</th><th scope="col">Present avg R</th><th scope="col">Not-present trades</th><th scope="col">Not-present win rate</th><th scope="col">Not-present avg R</th><th scope="col">Difference (R)</th><th scope="col">Sample</th></tr></thead>
+        <tbody>{breakdowns.concepts.map((row) => <tr key={row.concept_id}><th scope="row">{row.name} ({row.role}){row.is_archived ? " (Archived)" : ""}</th><td>{formatNumber(row.present.trades, 0)}</td><td>{formatPercent(row.present.win_rate)}</td><td>{formatR(row.present.average_r)}</td><td>{formatNumber(row.not_present.trades, 0)}</td><td>{formatPercent(row.not_present.win_rate)}</td><td>{formatR(row.not_present.average_r)}</td><td>{formatR(row.average_r_difference)}</td><td>{row.flag ?? "—"}</td></tr>)}</tbody>
+      </table></div>{breakdowns.concepts.length === 0 && <p className="dashboard-note">No configured concepts are available.</p>}<p className="dashboard-note">“Not present” includes false and unset Concept selections. Differences are descriptive associations, not causal effects.</p></section>
+      <MarketTable title="Session / killzone breakdown" rows={standardRows(breakdowns.sessions, "session")} />
+      <MarketTable title="Day-of-week breakdown" rows={standardRows(breakdowns.weekdays, "weekday")} />
+      <MarketTable title="Entry-hour breakdown" rows={standardRows(breakdowns.entry_hours, "hour").map((row) => ({ ...row, label: row.label + ":00" }))} />
+    </div>
+  </div></details>;
 }
 
 export default function DashboardPage() {
@@ -617,6 +692,7 @@ export default function DashboardPage() {
               })()}
             </div>
           </details>
+          <MarketBehaviour comparisons={metrics.date_range_comparisons} breakdowns={metrics.per_entity_breakdowns} />
         </>
       )}
     </div>
