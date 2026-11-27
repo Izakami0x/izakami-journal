@@ -434,3 +434,34 @@ h1:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 5px; bo
   .dashboard-section-heading { align-items: flex-start; flex-direction: column; }
   .dashboard-filter-grid, .dashboard-metric-grid, .dashboard-secondary-metrics, .dashboard-risk-metrics { grid-template-columns: 1fr; }
 }
+
+
+/* Dashboard Execution & Discipline */
+.dashboard-execution { min-width: 0; padding: 22px; border: 1px solid var(--line); background: var(--surface); }
+.dashboard-execution > summary { cursor: pointer; list-style: none; }
+.dashboard-execution > summary::-webkit-details-marker { display: none; }
+.dashboard-execution > summary::after { content: "+"; color: var(--muted); font-size: 18px; line-height: 1; }
+.dashboard-execution[open] > summary::after { content: "−"; }
+.dashboard-execution > summary:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 3px; }
+.dashboard-alerts { margin: 0 0 16px; padding: 13px 15px; border: 1px solid var(--danger); color: var(--danger); font-size: 10px; line-height: 1.6; }
+.dashboard-alerts strong { display: block; margin-bottom: 5px; font-size: 11px; }
+.dashboard-alerts ul { margin: 0; padding-left: 17px; }
+.dashboard-alerts-clear { border-color: var(--line); color: var(--muted); }
+.dashboard-alerts-clear p { margin: 0; }
+.dashboard-execution-metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.dashboard-execution-metrics .dashboard-metric { min-width: 0; padding: 12px; background: transparent; }
+.dashboard-execution-metrics .dashboard-metric > strong { font-size: 15px; overflow-wrap: anywhere; }
+.dashboard-execution-tables { display: grid; gap: 20px; margin-top: 24px; }
+.dashboard-execution-table { min-width: 0; }
+.dashboard-execution-table h3 { margin: 0 0 9px; font-size: 12px; font-weight: 600; }
+.dashboard-execution-table .dashboard-table { min-width: 760px; }
+@media (max-width: 1050px) {
+  .dashboard-execution-metrics { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 760px) {
+  .dashboard-execution { padding: 18px 15px; }
+  .dashboard-execution-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 440px) {
+  .dashboard-execution-metrics { grid-template-columns: 1fr; }
+}
