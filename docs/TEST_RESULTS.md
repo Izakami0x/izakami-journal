@@ -2029,3 +2029,26 @@ Rerun the focused Dashboard test, full frontend suite, lint, typecheck, producti
 | GitHub Actions | **NOT RUN** | CI remains paused by owner direction; no workflow was triggered. |
 
 Node.js/npm versions, exact frontend test counts, and test duration were not supplied and are intentionally not inferred. These are local owner-run Windows 10 results, not CI. The automated frontend gates are satisfied at the exact current branch tip. The first Performance slice is not considered complete until manual visual review is approved. Do not expand the Dashboard scope before that review.
+
+
+## 2026-11-27 — Phase 08 Dashboard Performance slice — owner visual acceptance
+
+**Environment:** Owner-run Windows 10; manual review performed by the owner.  
+**Scope:** First Dashboard Performance data-integration slice only.
+
+| Manual scenario | Owner-reported result |
+|---|---|
+| Light theme | **PASS** |
+| Dark theme | **PASS** |
+| All five filters | **PASS** |
+| Archived Playbook selection | **PASS** |
+| Reset | **PASS** |
+| Reversed-date validation | **PASS** |
+| Loading state | **PASS** |
+| API error and retry | **PASS** |
+| Empty state | **PASS** |
+| Responsive layout | **PASS** |
+
+All ten checklist items were explicitly marked complete by the owner. This closes the manual visual-review gate for the first Performance slice. Combined with the automated frontend checks recorded immediately above, Task 01 is accepted. The review does not verify the remaining Dashboard sections, comparison tables, per-entity breakdowns, or charts. No backend or cross-platform verification is implied. GitHub Actions remains paused and was not triggered.
+
+The owner visual review is qualitative owner acceptance; no screenshots, viewport dimensions, browser version, or device matrix were supplied, so none are inferred. Continue with the next Phase 08 Dashboard slice only, following the workbook and current specifications. Keep calculations in the API.
