@@ -1,6 +1,6 @@
 # Phase 08 Exit Audit
 
-**Status: OPEN — owner disposition required for one UI-specification gap.**  
+**Status: AWAITING OWNER VERIFICATION — the authorized UI-specification correction is implemented; Windows 10 checks and visual review remain.**  
 **Reviewed:** 2026-11-28  
 **Branch:** `phase-08`  
 **Audited branch HEAD:** `0d67bf5b54506b32b6c0612dc30d65f31bde7cb3`  
@@ -45,17 +45,19 @@ The UI exposes Playbook, From date, To date, Phase, and Status filters; selected
 
 The API constructs the combined filtered population in persisted sequence order and applies Phase 06 all-statistics eligibility. The three date-range-only comparison tables are built separately and ignore Playbook/Phase/Status filters as the workbook requires. Session/hour rows use time-of-day eligibility; weekday rows use date-only eligibility. Static review found no frontend calculation of workbook analytics. Numeric conversion and reductions in the React chart code are used for SVG coordinates and axis geometry, not to derive trading metrics.
 
-## Open finding
+## Resolved implementation finding — verification pending
 
-### P08-EXIT-01 — Performance group is not collapsible
+### P08-EXIT-01 — Performance group is now collapsible
 
 **Requirement:** `docs/UI_PRODUCTION_SPECIFICATION.md`, section 3, requires the Dashboard to be organized into four collapsible groups.
 
-**Observed implementation:** Risk, Execution & Discipline, and Market Behaviour use native `<details>` disclosures. Performance is rendered as a plain `<section>` and cannot be collapsed.
+**Correction:** Following explicit owner authorization on 2026-11-28, `frontend/src/DashboardPage.tsx` now renders Performance as a native `<details open>` disclosure with a `<summary>` heading. It starts expanded, matching the other Dashboard groups. `frontend/src/styles.css` adds the matching plus/minus affordance and visible keyboard-focus outline. No metrics, API calls, calculations, filter scope, or chart behavior were changed.
 
-**Impact:** Workbook metric parity is not affected, but the Dashboard does not fully meet its approved interaction/organization specification. Task 01 visual acceptance did not explicitly record an exception to the four-collapsible-groups requirement.
+**Regression coverage:** `DashboardPage.test.tsx` verifies the disclosure starts expanded, collapses to hide Performance metrics, and reopens to restore them.
 
-**Disposition required:** Either authorize a minimal Performance disclosure correction and then run the affected Windows 10 frontend checks/visual review, or explicitly approve this as a specification exception and update the UI specification/decision record. Do not silently waive the requirement or alter the already accepted slice without owner direction.
+**Implementation commit:** `d0434316154cbc4c596790344930f4c4ae2b2f10` (includes the UI component, styles, and regression test commits on `phase-08`).
+
+**Remaining acceptance gate:** Owner must run the Windows 10 frontend test suite, ESLint, TypeScript typecheck, and production build, then visually review the Dashboard in the normal viewport/theme workflow. These checks have not been run by the assistant and are not claimed passed. Keep Phase 08 open until the owner reports results and approves the visual change.
 
 ## Deferred item — not a Phase 08 blocker
 
@@ -63,4 +65,4 @@ The current horizontal chart overflow/scrollbar behavior was explicitly accepted
 
 ## Exit decision
 
-**Phase 08 is not closed.** Tasks 01–06 are owner-accepted and no source-to-API metric/filter/chart parity defect was identified in this review. The phase remains open solely pending owner disposition of P08-EXIT-01. After the owner authorizes a correction or approves the documented exception, reconcile the Roadmap and repeat only the affected acceptance gate. At Phase 08 completion, stop and request explicit owner instruction before any integration or branch change.
+**Phase 08 is not closed.** Tasks 01–06 are owner-accepted and no source-to-API metric/filter/chart parity defect was identified. P08-EXIT-01 has been corrected under explicit owner authorization; the only remaining Phase 08 gate is owner-run Windows 10 frontend verification and visual acceptance of that correction. After acceptance, reconcile the Roadmap and close Phase 08 only if all other recorded exit criteria remain satisfied. At Phase 08 completion, stop and request explicit owner instruction before any integration or branch change.
