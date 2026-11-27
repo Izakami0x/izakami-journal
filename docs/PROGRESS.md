@@ -2162,3 +2162,21 @@ The equity/drawdown chart-series API was added in commit `cc96d33f863a343926bd8d
 The prior owner-run Windows 10 verification at code HEAD `bcea8e77deb0e7931548ea99162a853fa78367cf`, with the Ruff import-order-only correction in the working tree, was: Ruff passed; full backend pytest **190 passed, 1 skipped, 0 failed**; `git diff --check` passed. The expected skip is `backend/tests/test_database_paths.py:72` (POSIX permission semantics only). That evidence predates the equity/drawdown API and test commits above and does not verify them. The import-order correction is now committed. GitHub Actions remains paused and was not triggered.
 
 Updated README, AI_CONTEXT, ROADMAP, TEST_RESULTS, Phase 07 exit audit, API contracts, calculation reference vectors, workbook Dashboard audit, and calculation formula documentation to make the chart-data contract explicit and distinguish implementation from verification. No additional application source, database schema, workbook, or CI workflow was changed in this documentation reconciliation. GitHub Actions remains paused. Phase 07 remains open until the final exit audit is reviewed and an explicit closure decision is recorded.
+
+
+## 2026-11-27 — Phase 07 final owner verification and closure
+
+Owner-run verification on Windows 10 / PowerShell at exact code HEAD ce3bd8b91cc436dcf640f2c5e54b4462afb7cf2a:
+- `python -m ruff check backend`: **All checks passed**.
+- `python -m pytest backend/tests/test_trades_api.py -v`: **40 passed, 0 failed** in 4.76s.
+- `python -m pytest backend/tests -v`: **190 passed, 1 skipped, 0 failed** in 12.19s.
+- Expected skip: `backend/tests/test_database_paths.py:72` — POSIX permission semantics only; expected on Windows.
+- `git diff --check`: passed (no output).
+- `git rev-parse HEAD`: exact match to the code HEAD above.
+- `git status --short --branch`: `## phase-07...origin/phase-07` (clean working tree, synchronized with origin).
+- GitHub Actions was not run; CI remains paused by owner direction.
+- Python emitted a stale editable-install `.pth` warning pointing to a missing legacy path under `E:\\Downloads\\izakami_trade_manager_full_mvp\\...`. It did not prevent Ruff or pytest from completing and is not a repository test failure.
+
+This verifies the equity/drawdown chart-series API and its dedicated regressions as part of the focused Trade API and full backend suites. It is local owner-run evidence, not CI.
+
+The focused Trade API suite includes the equity/drawdown series regressions (ordered points, exclusion of ineligible Trades, combined-filter population, and empty population). The full backend suite also passed at the same exact code HEAD. This closes the last outstanding implementation-verification gate. The final Phase 07 requirement review found the scoped calculation and aggregate API requirements implemented and covered by the source-derived regression suite. **Phase 07 is closed.** Phase 08 is next; dashboard rendering remains outside Phase 07. No CI was triggered. Continue only on `phase-07`; no merge, rebase, force-push, history rewrite, or other-branch changes are authorized.
