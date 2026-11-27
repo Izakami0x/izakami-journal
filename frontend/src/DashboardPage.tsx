@@ -426,8 +426,8 @@ function DashboardHorizontalBarChart({ title, rows, valueLabel }: {
       {rows.map((row, index) => {
         const value = values[index];
         const valid = value !== null && Number.isFinite(value);
-        const negativeWidth = valid && value < 0 && negativeExtent > 0 ? (Math.abs(value) / negativeExtent) * zeroPosition : 0;
-        const positiveWidth = valid && value > 0 && positiveExtent > 0 ? (value / positiveExtent) * (100 - zeroPosition) : 0;
+        const negativeWidth = value !== null && Number.isFinite(value) && value < 0 && negativeExtent > 0 ? (Math.abs(value) / negativeExtent) * zeroPosition : 0;
+        const positiveWidth = value !== null && Number.isFinite(value) && value > 0 && positiveExtent > 0 ? (value / positiveExtent) * (100 - zeroPosition) : 0;
         return <div className="dashboard-chart-category-row" key={row.label} aria-label={`${row.label}: ${valid ? formatNumber(row.value) : "unavailable"}`}>
           <span className="dashboard-chart-category-label">{row.label}</span>
           <div className="dashboard-chart-track" style={{ "--zero-position": `${zeroPosition}%` } as CSSProperties}>
