@@ -12,7 +12,7 @@
 | 05 | Playbooks and concepts | Complete | Unbounded Concepts and Playbooks; stable IDs, editable roles/fields, archive lifecycle, and active-versus-historical dynamic references verified. Performance outputs are calculated and verified in Phase 07 |
 | 06 | Trade journal and validation | Complete | Trade CRUD/UI plus workbook-derived record diagnostics: all-statistics exclusions, warning-only conditions, and analysis-specific omissions; deterministic API and field-level UI feedback verified. No trading metrics or statistical aggregates are calculated in this phase |
 | 07 | Calculation engine | Complete — closed after owner-run Windows 10 verification at `ce3bd8b91cc436dcf640f2c5e54b4462afb7cf2a` (Ruff passed; focused Trade API 40 passed; full backend suite 190 passed, 1 expected Windows-only skip; clean working tree) | Consume Phase 06 diagnostic classifications; R-only and Currency P/L modes plus all derived metrics, statistical inclusion, and adherence pass reference test vectors |
-| 08 | Dashboard and analytics | In progress — Tasks 01–05 accepted; residual Execution & Discipline parity review complete; proposed Task 06 awaits owner authorization | All workbook dashboard sections, filters, charts, and intentional filter exceptions match source |
+| 08 | Dashboard and analytics | In progress — Tasks 01–05 accepted; Task 06 authorized with source-verified narrowed scope (mistake/evidence shares, losing-streak alert output, Execution & Discipline low-sample flags) | All workbook dashboard sections, filters, charts, and intentional filter exceptions match source |
 | 09 | UI integration and refinement | Design direction approved; implementation not started | Approved visual foundation and refinements implemented, responsive, accessible, workbook-correct, and interaction-tested |
 | 10 | Full verification | Not started | Unit, integration, end-to-end, regression, edge-case, and manual test suites pass |
 | 11 | Production hardening | Not started | Security, persistence, recovery, performance, error handling, and deployment checks pass |
@@ -1097,3 +1097,16 @@ Task 05 (eight source-workbook charts) is owner-accepted. The owner reports Wind
 The residual workbook/API/UI review is documented in `docs/PHASE_08_RESIDUAL_PARITY_AUDIT.md`. It identifies missing Execution & Discipline outputs: average trades/week, mistake-tag share, full-evidence share, a losing-streak threshold alert result, and low-sample flags for the Plan-followed, Adherence-band, and Cost-of-mistakes tables. The earlier API contract wording that implied average trades/week was present is inaccurate; the actual calculator/response currently supplies average trades/day and maximum trades/day/week only.
 
 Proposed next slice: **Task 06 — Execution & Discipline residual API parity**, including exact workbook formula verification, backend calculation/API fields, and corresponding UI display/tests. This is a proposal, not authorization. Do not implement until the owner explicitly approves. If declined, retain documented limitations and do not mark full workbook Dashboard parity complete. No code or workbook changes were made for this review.
+
+
+## 2026-11-28 — Phase 08 Task 06 authorization and source formula verification
+
+The owner authorized the residual Execution & Discipline follow-up after supplying the authoritative workbook. The source was reopened read-only and the earlier five-item proposal was corrected before implementation:
+
+- Average trades/week is not a workbook-defined metric and is excluded.
+- Mistake-tag share is `Dashboard!M41`; empty population returns 0.
+- Full-evidence share is `Dashboard!D42`; numerator is at least four evidence links, denominator is all included Trades; empty population displays an en dash.
+- Losing-streak alert is in `Dashboard!B43`, using `StreakAlert` = `Settings!C14`, inclusive threshold comparison, and the signed `Trade Log!BV` sequence (break-even resets; filter-excluded rows carry the prior streak).
+- Low-sample flags are in `Dashboard!L47:L48`, `L52:L55`, and `L59:L68`; non-empty groups are flagged only when count is strictly less than `MinBreak` = `Settings!C9`; zero-trade groups remain blank.
+
+See `docs/PHASE_08_RESIDUAL_PARITY_AUDIT.md`, `docs/WORKBOOK_DASHBOARD_AUDIT.md`, and `docs/WORKBOOK_FORMULA_AUDIT.md`. Task 06 implementation and owner verification are in progress. Continue only on `phase-08`; do not change branches, merge, rebase, force-push, rewrite history, or trigger CI.
