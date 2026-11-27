@@ -11,8 +11,8 @@
 | 04 | Settings | Complete | All workbook settings and lists configurable, persisted, validated, and tested |
 | 05 | Playbooks and concepts | Complete | Unbounded Concepts and Playbooks; stable IDs, editable roles/fields, archive lifecycle, and active-versus-historical dynamic references verified. Performance outputs are calculated and verified in Phase 07 |
 | 06 | Trade journal and validation | Complete | Trade CRUD/UI plus workbook-derived record diagnostics: all-statistics exclusions, warning-only conditions, and analysis-specific omissions; deterministic API and field-level UI feedback verified. No trading metrics or statistical aggregates are calculated in this phase |
-| 07 | Calculation engine | In progress — core Dashboard profitability/statistics pytest gate owner-verified at `56fd1cdc05bf052617cb3eb886dbc0a5912672a5` (181 passed, 1 expected skip); three direct reference-vector regression gaps now authored; owner verification and final traceability review remain open | Consume Phase 06 diagnostic classifications; R-only and Currency P/L modes plus all derived metrics, statistical inclusion, and adherence pass reference test vectors |
-| 08 | Dashboard and analytics | Not started | All workbook dashboard sections, filters, and intentional filter exceptions match source |
+| 07 | Calculation engine | Complete — closed after owner-run Windows 10 verification at `ce3bd8b91cc436dcf640f2c5e54b4462afb7cf2a` (Ruff passed; focused Trade API 40 passed; full backend suite 190 passed, 1 expected Windows-only skip; clean working tree) | Consume Phase 06 diagnostic classifications; R-only and Currency P/L modes plus all derived metrics, statistical inclusion, and adherence pass reference test vectors |
+| 08 | Dashboard and analytics | Authorized — clean restart from `main` commit `910044e6fb95fa5bb360e840abad727c15f1843f`; requirements reassessment pending | All workbook dashboard sections, filters, charts, and intentional filter exceptions match source |
 | 09 | UI integration and refinement | Design direction approved; implementation not started | Approved visual foundation and refinements implemented, responsive, accessible, workbook-correct, and interaction-tested |
 | 10 | Full verification | Not started | Unit, integration, end-to-end, regression, edge-case, and manual test suites pass |
 | 11 | Production hardening | Not started | Security, persistence, recovery, performance, error handling, and deployment checks pass |
@@ -882,3 +882,12 @@ The full backend suite includes the dynamic MFE-derived target-ladder calculatio
 - [x] Complete the requirement-by-requirement Phase 07 exit audit and record the closure decision. Phase 07 is closed; Phase 08 is the next planned phase.
 
 The `metrics.equity_curve` API is a Phase 07 data contract and is owner-verified. Chart rendering, chart styling, and interactive Dashboard filters remain Phase 08. Verification is local owner-run evidence, not CI. GitHub Actions remains paused. Backup/import/export and portable release packaging remain later-phase work. Continue only on `phase-07`; at Phase 07 completion, stop and request explicit owner instruction before any merge or branch change.
+
+
+## 2026-11-27 — Phase 08 clean restart and scope boundary
+
+The owner approved abandoning the previous Phase 08 development line and restarting from the Phase 07 merge commit `910044e6fb95fa5bb360e840abad727c15f1843f`. The previous line is preserved on `phase-08-abandoned-2026-11-27` for reference only. The new `phase-08` branch starts from the clean `main` baseline; the old Dashboard implementation is not accepted as part of the fresh-start implementation.
+
+Phase 08 remains limited to the roadmap's Dashboard and analytics presentation requirements: workbook-aligned sections, charts, responsive presentation, interactive filters, and use of the completed Phase 07 aggregate API. The previously discussed widget suggestion is explicitly deferred to Phase 09 planning and is excluded from Phase 08. Do not scaffold or implement it during this phase. Revisit it during Phase 09 planning against the then-current roadmap and owner approval.
+
+No application implementation or test changes have been made as part of this restart. Complete the source-workbook/specification/API/roadmap reassessment before selecting the first implementation slice.
