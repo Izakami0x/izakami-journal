@@ -25,6 +25,7 @@ from .calculations import (
     TradeRiskRewardInput,
     calculate_dashboard_date_comparisons,
     calculate_dashboard_entity_breakdowns,
+    calculate_equity_curve,
     calculate_excursions,
     calculate_execution_behavior,
     calculate_playbook_adherence,
@@ -841,6 +842,19 @@ def read_dashboard_aggregates(
             settings.min_trades_playbook if settings is not None else 30
         ),
     )
+    equity_points = calculate_equity_curve(
+        net_pl_values=[format(row.net_pl, "f") for row in aggregate_rows],
+        included=[True] * len(aggregate_rows),
+        starting_balance=starting_balance,
+    )
+    equity_curve = [
+        {
+            "trade_index": index,
+            "equity": format(point.equity, "f"),
+            "drawdown_pct": format(point.drawdown_pct, "f"),
+        }
+        for index, point in enumerate(equity_points, start=1)
+    ]
     risk_reward = calculate_trade_risk_reward(risk_reward_rows)
     execution_rows = []
     for item in serialized:
@@ -1036,6 +1050,7 @@ def read_dashboard_aggregates(
             "max_drawdown": decimal_value(metrics.max_drawdown),
             "max_drawdown_pct": decimal_value(metrics.max_drawdown_pct),
             "recovery_factor": decimal_value(metrics.recovery_factor),
+            "equity_curve": equity_curve,
             "risk_reward": {
                 "average_winner_r": decimal_value(risk_reward.average_winner_r),
                 "average_loser_r": decimal_value(risk_reward.average_loser_r),
