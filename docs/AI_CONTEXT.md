@@ -1803,3 +1803,14 @@ Added a negative instrument P/L fixture and an assertion that the SVG chart rend
 ## Phase 09 design direction — owner instruction (2026-11-28)
 
 The owner supplied 17 UI/UX principles for Phase 09 and selected the Hybrid Analytical Dashboard direction for a 1920 × 1080 desktop baseline. The complete owner-approved design brief, chart-section layout, chart-type rationale, responsive/no-chart-scrollbar requirements, design-system expectations, and acceptance checklist are recorded in [docs/PHASE_09_DESIGN_DIRECTION.md](PHASE_09_DESIGN_DIRECTION.md). Read that document before Phase 09 UI planning or implementation. This is future-phase planning only: do not redesign or modify the current Phase 08 chart implementation on the basis of this brief unless the owner separately authorizes a Phase 08 correction. Keep workbook and API semantics authoritative, preserve all dynamic data, and do not fabricate or truncate chart categories to avoid overflow.
+
+
+## Phase 08 current handoff — Task 05 accepted; Phase 09 chart redesign deferred (2026-11-28)
+
+The owner explicitly accepted Phase 08 Task 05 as-is after reviewing the eight-chart implementation. This closes Task 05's acceptance gate and authorizes progression to the next Phase 08 roadmap item. Treat the existing charts as an interim implementation; the owner specifically acknowledged the current horizontal chart scrollbars and agreed that the redesign belongs in Phase 09. Do not make Phase 08 chart-layout corrections unless separately authorized.
+
+**Owner-reported Windows 10 automated verification:** `npm test` passed (5 test files, 39 tests); `npm run lint`, `npm run typecheck`, and `npm run build` passed. These are owner-run local results, not CI. GitHub Actions remains paused and was not triggered. The owner did not provide a fresh tested HEAD or working-tree output in the acceptance reply; do not infer either.
+
+**Accepted Phase 09 chart architecture:** Equity Curve — line; Drawdown — area + line; Net P/L by Playbook, Instrument, Session, and Weekday — horizontal diverging bars; Net P/L by Entry Hour — chronological vertical columns; Average R by Entry Hour — vertical columns with a zero reference. The chart-type assessment is approved design direction, not Phase 08 implementation authorization. Update `docs/PHASE_09_DESIGN_DIRECTION.md` to reflect this specific chart-type recommendation. Preserve all source/API populations and semantics.
+
+Phase 08 Task 05 is accepted; Phase 08 remains in progress. Continue only on `phase-08`. Do not merge, rebase, force-push, rewrite history, or modify another branch. CI remains paused. Keep README, AI_CONTEXT, ROADMAP, PROGRESS, TEST_RESULTS, and relevant specifications synchronized as state changes.
