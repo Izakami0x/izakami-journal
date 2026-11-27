@@ -2281,3 +2281,16 @@ Added the workbook-defined Risk & Reward presentation to the Dashboard. It rende
 Reviewed the Risk & Reward presentation against the workbook Dashboard audit, UI production specification, and Phase 07 API contract. Found one display edge case: target-test estimated_expectancy_r is nullable when no eligible MFE observations exist, so appending the unit unconditionally produced —R. Added a reusable optional-R formatter that displays unavailable values as — and numeric estimates with the R suffix. Extended the Dashboard fixture with a target row whose denominator and expectancy are unavailable, and added an assertion that the UI does not display —R.
 
 Implementation and test corrections are authored on phase-08; current source/test correction commits include e523d08e2aadb9bb4258924215134ebdc7d594d9, b51cb6de6a03116968ada5e2fc8bb24596b4afe6, and e57e5e75ea9bf8545919dbd86a10aeefc2f8e380. Owner-run Windows 10 verification remains pending. No backend, API, database, dependency, workbook, or CI workflow changes were made. CI remains paused.
+
+
+## 2026-11-27 — Phase 08 Task 02 Risk & Reward — owner-run automated verification
+
+The owner reports that the Risk & Reward frontend verification passed locally on Windows 10 / PowerShell at exact repository HEAD `4c45c6fa53fd0df0a6efed7d31cb97410b892639` on `phase-08`. The owner supplied matching `git rev-parse HEAD` output and `git status --short --branch` returned `## phase-08...origin/phase-08`, confirming a clean, synchronized checkout.
+
+- Focused Dashboard tests — passed; exact count not supplied.
+- Full frontend suite (`npm test`) — passed; exact count not supplied.
+- ESLint (`npm run lint`) — passed.
+- TypeScript typecheck (`npm run typecheck`) — passed.
+- Vite production build (`npm run build`) — passed.
+
+This is owner-run local Windows 10 evidence, not CI. Runtime versions and detailed test/build counts were not supplied. GitHub Actions remains paused and was not triggered. Task 02 automated verification is closed; visual acceptance remains pending for the expanded/collapsed disclosure, all Risk metric labels and precision, null/unavailable values, target table and caveats, both themes, and narrow widths. Do not start Task 03 until the owner explicitly approves that review.
