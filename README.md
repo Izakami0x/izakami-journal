@@ -19,6 +19,7 @@ A trading-playbook research and journaling web application derived from the supp
 - [Calculation Reference Vectors](docs/CALCULATION_REFERENCE_VECTORS.md) — hand-derived expected values and the Phase 07 source-to-test traceability index; the latest direct audit tests are owner-verified locally; see `docs/TEST_RESULTS.md`.
 - [UI Draft Audit](docs/UI_DRAFT_AUDIT.md) — review of the owner's Edge Ledger prototype, approved visual direction, and required corrections.
 - [UI Production Specification](docs/UI_PRODUCTION_SPECIFICATION.md) — normative production UI layout, interaction, accessibility, and implementation requirements.
+- [Phase 09 Design Direction](docs/PHASE_09_DESIGN_DIRECTION.md) — owner-approved 17 design principles and preferred 1080p Hybrid Analytical Dashboard direction; planning reference only until Phase 09.
 - [API Contracts](docs/API_CONTRACTS.md) — implemented local Settings, Concept/Playbook catalog, archive semantics, and Trade CRUD/reference API behavior.
 - [Trade Reference Acceptance Matrix](docs/TRADE_REFERENCE_ACCEPTANCE_MATRIX.md) — separates implemented API behavior from pending Trade workflow and calculation acceptance, including the owner-approved archived-Concept/new-Trade adherence rule.
 - [Unbounded Catalog Audit](docs/UNBOUNDED_CATALOG_AUDIT.md) — evidence-based D-025 implementation review and Phase 05/06/07/08 boundaries.
