@@ -125,7 +125,7 @@ describe("Dashboard", () => {
     expect(screen.getByText("65.0%")).toBeTruthy();
     expect(screen.getByText("3 losses")).toBeTruthy();
     expect(screen.getByText("Execution alerts")).toBeTruthy();
-    expect(screen.getByText(/1 day exceeded the configured limit of 5 trades/)).toBeTruthy();
+    expect(screen.getByText(/1 day exceeded the configured daily trade limit of 5 trades/)).toBeTruthy();
     expect(await screen.findByText(/Current losing streak reached the configured alert threshold/)).toBeTruthy();
     expect(screen.getByRole("region", { name: "Plan-followed performance" })).toBeTruthy();
     expect(screen.getByRole("region", { name: "Rule-adherence bands" })).toBeTruthy();
