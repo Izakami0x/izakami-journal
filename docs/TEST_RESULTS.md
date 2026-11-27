@@ -2407,3 +2407,17 @@ The assistant did not execute these checks. No test pass is claimed. GitHub Acti
 The owner ran \`npm test\` from \`frontend\` on Windows 10. Result: **4 test files passed, 1 failed; 39 tests passed, 1 failed (40 total)**. The only failure was \`Dashboard > renders Performance as an initially expanded collapsible group\` at \`frontend/src/DashboardPage.test.tsx:142\`: after the native \`<details>\` element's \`open\` property changed to \`false\`, the test expected \`Net profit / loss\` to be absent from the DOM. Native \`<details>\` retains closed content in the DOM and hides it through browser rendering, so that assertion was invalid; the failure does not establish a disclosure interaction defect.
 
 **Correction authored:** the regression now checks the native disclosure's \`open\` state transitions and treats the metric content as remaining in the DOM while closed. No application component, styles, API, or calculations changed. The owner must rerun \`npm test\`, then complete \`npm run lint\`, \`npm run typecheck\`, \`npm run build\`, and visual review. All remain pending; no pass is claimed.
+
+## 2026-11-28 — P08-EXIT-01 Windows 10 verification rerun — owner reported passed
+
+After the test-only correction to the native Performance disclosure regression, the owner reports all four checks passed on Windows 10 from \`frontend\`:
+- \`npm test\` — passed.
+- \`npm run lint\` — passed.
+- \`npm run typecheck\` — passed.
+- \`npm run build\` — passed.
+
+The earlier first-run result (39 passed, 1 failed) remains recorded above for audit history; the failure was the invalid expectation that native closed \`<details>\` content is removed from the DOM. The corrected regression verifies the native \`open\` state transition.
+
+Exact rerun test counts/transcripts, runtime versions, tested HEAD, and working-tree status were not supplied and are not inferred. These are owner-reported local Windows 10 results, not CI. GitHub Actions remains paused and was not triggered.
+
+**Remaining gate:** explicit owner visual review and acceptance of the Performance disclosure in the normal viewport/theme workflow, including collapsed/expanded appearance, indicator, keyboard focus, and narrow layout. Phase 08 remains open pending that approval.
