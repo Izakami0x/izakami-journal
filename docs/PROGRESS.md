@@ -2241,3 +2241,24 @@ Changed `DashboardPage.tsx` to derive loading/error presentation from a serializ
 Source correction commit: `4f12df42ee51eec0116ba29a12bf831bb4865081`.
 
 **Verification pending:** focused Dashboard tests, full frontend tests, ESLint, TypeScript typecheck, Vite production build, and manual visual review. No test or lint pass is claimed. CI remains paused and was not triggered.
+
+
+## 2026-11-27 — Phase 08 Performance slice automated verification
+
+### Owner-supplied Windows 10 results
+
+Exact repository HEAD: `860cf8867adb433f8accf9bab8da56ce1c8d3c71`  
+Branch: `phase-08`  
+Working tree: clean and synchronized — `## phase-08...origin/phase-08`
+
+- `npm run lint` — passed; no ESLint errors were reported.
+- `npm test` — owner reports the full frontend suite passed; exact counts were not supplied.
+- `npm run typecheck` — passed.
+- Vite production build — successful; the supplied output reported 33 modules transformed and emitted the production HTML/CSS/JS bundles. The transcript did not include a separate `npm run build` command banner.
+- GitHub Actions — not run; CI remains paused by owner direction.
+
+These results verify automated frontend checks at the exact current branch tip. They are owner-run local Windows 10 evidence, not CI. Node.js/npm versions and detailed test counts were not supplied.
+
+### Remaining acceptance gate
+
+Manual visual review has not yet been reported. The owner must review the Performance slice on desktop in light and dark themes, including all five filters, archived Playbook selection, Reset, reversed-date validation, loading, API error/retry, empty state, and responsive layout. Do not proceed to remaining Dashboard sections, tables, breakdowns, or charts until the owner approves this first slice.
