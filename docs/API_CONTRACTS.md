@@ -489,3 +489,10 @@ Each point is an object with a contiguous one-based `trade_index`, an exact fixe
 The endpoint constructs this series from the same combined inclusive date/Playbook/Phase/Status population and Phase 06 `all_statistics` eligibility used by the core aggregate calculations. Persisted Trade order is retained. Ineligible Trades do not produce points or advance the chart index. An empty eligible population returns an empty array. Dedicated API regressions for ordered equity values, invalid Trade exclusion, filter population behavior, and the empty result were added in the test commit noted below; owner-run execution is pending.
 
 The API implementation was added in commit `cc96d33f863a343926bd8d62e4b189ccac9b7bed` and its dedicated regressions in `9f5203db25bff296ac2321822431d0ae73e7c38a`. The previously recorded owner-run full backend suite at code HEAD `bcea8e77deb0e7931548ea99162a853fa78367cf` predates these commits; owner-run verification for this API addition is pending. Dashboard chart rendering, formatting, and interactive filters remain Phase 08; do not duplicate these calculations in the frontend.
+
+
+## Phase 08 Dashboard Performance frontend integration — 2026-11-27
+
+The initial Dashboard UI consumes the existing `GET /api/dashboard/aggregates` contract without backend changes. It maps the five controls to `playbook_id`, `from_date`, `to_date`, `phase`, and `status`. Dates remain inclusive. The Playbook selector reads the existing `GET /api/playbooks` collection (including archived historical Playbooks for filter selection); the displayed P/L mode is read from `GET /api/settings`.
+
+The Performance section reads the aggregate response's core fields and formats decimal strings for presentation. It does not perform P/L or statistical calculations. This frontend slice does not yet render risk/reward, execution/behaviour, date-range comparisons, per-entity breakdowns, or charts. Frontend owner verification is pending; no CI was triggered.
