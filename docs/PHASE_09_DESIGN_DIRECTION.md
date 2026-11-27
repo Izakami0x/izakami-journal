@@ -50,6 +50,21 @@ The owner's preferred direction is the hybrid analytical layout, subject to fina
 - Loading, empty, unavailable, error, and refreshed states must be visually distinct and truthful. Never present missing data as zero.
 - Tooltips and animations must add useful information or feedback, remain keyboard/touch accessible where applicable, and respect reduced-motion settings.
 
+## Owner brand palette — 2026-11-28
+
+The owner supplied the following brand colors for Phase 09. These are named palette anchors; map them to semantic tokens according to contrast and purpose rather than using every anchor as a text or surface color.
+
+| Theme | Name | Hex | Intended role |
+|---|---|---|---|
+| Light | Stone Grey | `#B8BECB` | Neutral palette anchor |
+| Light | Deep Indigo | `#142950` | Primary dark brand/surface anchor |
+| Light | Vermillion | `#E93D0D` | Restrained brand accent |
+| Dark | Black Basalt | `#0B1013` | Primary dark canvas anchor |
+| Dark | Bone | `#E8F3F6` | Primary light text/surface anchor |
+| Dark | Glacier Blue | `#1BA8CD` | Restrained dark-theme accent |
+
+Implementation must retain separate semantic tokens for positive, negative, warning, neutral, border, muted text, and focus states. Do not collapse status meaning into the brand accent. Verify WCAG contrast for text and focus indicators in both themes.
+
 ## Visual reference and implementation boundary
 
 The approved direction is represented by the owner's 2026-11-28 1080p desktop hybrid Dashboard mockup: prominent equity/drawdown charts, two rows of three breakdown charts, dark neutral surfaces, restrained yellow accent, consistent iconography, specific headings, readable contrast, and deliberate spacing.
