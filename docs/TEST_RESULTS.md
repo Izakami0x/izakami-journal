@@ -1857,3 +1857,10 @@ The owner supplied `git rev-parse HEAD` and confirmed it equals the exact curren
 | GitHub Actions | **Paused by owner direction; not triggered** |
 
 This is owner-run local Windows 10 evidence, not CI. Do not infer Ruff success or a clean working tree. The Phase 07 reference-vector audit pytest gate is closed for this tested HEAD. Phase 07 remains in progress pending review of all remaining exit criteria.
+
+
+## 2026-11-27 — dynamic MFE target ladder — tests authored, not run
+
+Added calculation tests for the five defaults, integer target expansion, floor-not-round-up behavior, maximum MFE selection across multiple Trades, missing/negative MFE handling, and invalid MFE input. Added API tests proving that 7.76R and 6.4R Trades produce the cumulative 5R/6R/7R ladder with workbook target statistics, and that target generation respects the combined Dashboard filter population.
+
+**No owner-run verification has been supplied for this change.** Required on Windows 10 / PowerShell at the exact updated phase-07 HEAD: python -m ruff check backend, focused calculation tests, focused Trade API tests, full backend suite, git rev-parse HEAD, and git status --short --branch. GitHub Actions remains paused and must not be triggered.

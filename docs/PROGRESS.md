@@ -2126,3 +2126,10 @@ The owner-reported full backend suite remains **184 passed, 1 skipped, 0 failed*
 **Documentation correction:** Source cells Dashboard rows 52–55 define four adherence bands (100%, 75–99%, 50–74%, below 50%). The implementation already uses four; corrected the inaccurate five-band statement in `docs/WORKBOOK_DASHBOARD_AUDIT.md`.
 
 Phase 07 remains open pending owner decision and implementation/test coverage for editable target inputs, plus backend Ruff verification. Dashboard rendering remains Phase 08; backup/import/export and release packaging remain later-phase work. GitHub Actions remains paused and was not triggered. All work remains on `phase-07`; no other branch was changed.
+
+
+## 2026-11-27 — approved dynamic MFE target ladder — authored
+
+The owner approved retaining the five workbook default targets (1R, 1.5R, 2R, 3R, 4R) and automatically appending each missing whole-number target from 5R through floor(highest recorded MFE R) in the current combined Dashboard filter population after Phase 06 all_statistics eligibility. A 7.76R MFE adds 5R, 6R, and 7R; a 6.4R MFE adds 5R and 6R. The ladder is cumulative within the selected population, unique, and ascending. It uses MFE rather than realized R and preserves the workbook's existing target-test formulas. No Settings persistence or database migration is required.
+
+Added pure generate_target_ladder calculation and integrated the dynamic target list into GET /api/dashboard/aggregates. Added unit regressions for defaults, floor boundaries, missing/negative values, and maximum-MFE selection, plus API regressions for multi-Trade accumulation and combined Dashboard filter behavior. **Status: AUTHORED; NOT RUN / NOT VERIFIED.** Owner-run Windows 10 Ruff, focused calculation tests, focused Trade API tests, and full backend suite are required.
