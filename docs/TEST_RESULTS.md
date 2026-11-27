@@ -2306,3 +2306,21 @@ Added a negative instrument P/L fixture and an assertion that the SVG chart rend
 | GitHub Actions | **NOT RUN** | CI remains paused by owner direction |
 
 Task 05 is accepted. The owner acknowledged the current horizontal chart scrollbars and explicitly deferred the chart-layout redesign to Phase 09. The Phase 08 implementation remains unchanged and is considered an interim presentation. The acceptance reply did not include a fresh tested HEAD, working-tree state, or runtime versions; do not infer them. These results are local owner-run evidence, not CI. Phase 08 remains in progress.
+
+
+## 2026-11-28 — Phase 08 Task 06 source verification and authored regressions
+
+| Check | Result | Evidence / notes |
+|---|---|---|
+| Source workbook formula inspection | PASS | Reopened owner-uploaded workbook read-only; verified Dashboard M41, D42, B43, low-sample ranges, Settings MinBreak/StreakAlert, and Trade Log BV6 streak semantics. Source workbook not modified. |
+| Backend implementation | AUTHORED — NOT RUN | Added share, losing-streak alert/threshold, and low-sample API/domain outputs. |
+| Backend calculation regressions | AUTHORED — NOT RUN | Added numerator/denominator, empty-population, threshold, break-even, and sample-boundary cases. |
+| Backend API regressions | AUTHORED — NOT RUN | Added aggregate API coverage for shares, threshold alert, and low-sample flags. |
+| Frontend implementation | AUTHORED — NOT RUN | Added API types, share/alert/flag rendering, and table Sample column. |
+| Frontend rendering regression | AUTHORED — NOT RUN | Extended Dashboard fixture/assertions for API-supplied shares, alert, and low-sample flags. |
+| Backend Ruff and pytest | PENDING OWNER RUN | Windows 10 / PowerShell. |
+| Frontend tests, lint, typecheck, build | PENDING OWNER RUN | Windows 10 / PowerShell. |
+| Owner visual acceptance | PENDING | Execution & Discipline section, both themes and responsive layout. |
+| GitHub Actions | NOT RUN | Paused by owner direction; do not trigger. |
+
+No automated software test pass is claimed in this entry.
