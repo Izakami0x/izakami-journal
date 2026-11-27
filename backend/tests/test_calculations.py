@@ -1440,6 +1440,7 @@ def test_dashboard_entity_breakdowns_validate_session_boundaries_and_sample():
             ],
         )
 
+
 def test_aggregate_equity_vector_preserves_row_by_row_values():
     from backend.app.calculations import calculate_equity_curve
 
@@ -1515,12 +1516,12 @@ def test_dashboard_session_boundaries_match_literal_local_hour_vector():
             trade_date="2026-11-23",
             entry_time=entry_time,
             time_of_day_eligible=True,
-            net_pl=Decimal("10"),
+            net_pl=Decimal(str(index)),
             r_multiple=Decimal("1"),
             adherence=None,
             concept_ids=(),
         )
-        for entry_time, _ in boundary_cases
+        for index, (entry_time, _) in enumerate(boundary_cases, start=1)
     ]
 
     result = calculate_dashboard_entity_breakdowns(
@@ -1536,10 +1537,15 @@ def test_dashboard_session_boundaries_match_literal_local_hour_vector():
         min_breakdown_sample=1,
     )
 
-    assert [row["session"] for row in result["sessions"]] == [
-        "Asia", "London", "New York", "After-hours",
+    assert [
+        (row["session"], row["trades"], row["net_pl"])
+        for row in result["sessions"]
+    ] == [
+        ("Asia", 2, Decimal("3")),
+        ("London", 2, Decimal("7")),
+        ("New York", 2, Decimal("11")),
+        ("After-hours", 2, Decimal("15")),
     ]
-    assert [row["trades"] for row in result["sessions"]] == [2, 2, 2, 2]
     assert [
         result["entry_hours"][int(entry_time[:2])]["trades"]
         for entry_time, _ in boundary_cases
