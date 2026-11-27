@@ -12,7 +12,7 @@
 | 05 | Playbooks and concepts | Complete | Unbounded Concepts and Playbooks; stable IDs, editable roles/fields, archive lifecycle, and active-versus-historical dynamic references verified. Performance outputs are calculated and verified in Phase 07 |
 | 06 | Trade journal and validation | Complete | Trade CRUD/UI plus workbook-derived record diagnostics: all-statistics exclusions, warning-only conditions, and analysis-specific omissions; deterministic API and field-level UI feedback verified. No trading metrics or statistical aggregates are calculated in this phase |
 | 07 | Calculation engine | Complete — closed after owner-run Windows 10 verification at `ce3bd8b91cc436dcf640f2c5e54b4462afb7cf2a` (Ruff passed; focused Trade API 40 passed; full backend suite 190 passed, 1 expected Windows-only skip; clean working tree) | Consume Phase 06 diagnostic classifications; R-only and Currency P/L modes plus all derived metrics, statistical inclusion, and adherence pass reference test vectors |
-| 08 | Dashboard and analytics | Authorized — clean restart from `main` commit `910044e6fb95fa5bb360e840abad727c15f1843f`; requirements reassessment pending | All workbook dashboard sections, filters, charts, and intentional filter exceptions match source |
+| 08 | Dashboard and analytics | In progress — fresh restart; Task 01 Performance data integration authored, owner verification pending | All workbook dashboard sections, filters, charts, and intentional filter exceptions match source |
 | 09 | UI integration and refinement | Design direction approved; implementation not started | Approved visual foundation and refinements implemented, responsive, accessible, workbook-correct, and interaction-tested |
 | 10 | Full verification | Not started | Unit, integration, end-to-end, regression, edge-case, and manual test suites pass |
 | 11 | Production hardening | Not started | Security, persistence, recovery, performance, error handling, and deployment checks pass |
@@ -891,3 +891,18 @@ The owner approved abandoning the previous Phase 08 development line and restart
 Phase 08 remains limited to the roadmap's Dashboard and analytics presentation requirements: workbook-aligned sections, charts, responsive presentation, interactive filters, and use of the completed Phase 07 aggregate API. The previously discussed widget suggestion is explicitly deferred to Phase 09 planning and is excluded from Phase 08. Do not scaffold or implement it during this phase. Revisit it during Phase 09 planning against the then-current roadmap and owner approval.
 
 No application implementation or test changes have been made as part of this restart. Complete the source-workbook/specification/API/roadmap reassessment before selecting the first implementation slice.
+
+
+## 2026-11-27 — Phase 08 Task 01 implementation status
+
+- [x] Reassess workbook Dashboard filters, filter-population exceptions, Performance metrics, Phase 07 aggregate API, and UI production requirements from the fresh branch.
+- [x] Add the Dashboard page to the app shell.
+- [x] Load archived and active Playbook options for historical filtering.
+- [x] Connect the five Dashboard filters to `GET /api/dashboard/aggregates`.
+- [x] Display active filters, Reset, reversed-date validation, loading, error/retry, and no-eligible-trade states.
+- [x] Render the workbook-defined Performance KPI and supporting metric set using API values only.
+- [x] Author Dashboard component and App integration regression tests.
+- [ ] Run Windows 10 frontend tests, ESLint, TypeScript typecheck, and Vite production build; record exact HEAD and working-tree state.
+- [ ] Review the rendered Performance section on the owner's desktop and both themes.
+
+The first vertical slice is authored. No test pass is claimed yet; execution is pending on the owner's Windows 10 checkout. Risk, Execution & Discipline, Market Behaviour, the eight workbook charts, and later filter-dependent tables remain Phase 08 work. The widget proposal remains deferred to Phase 09. GitHub Actions remains paused.
