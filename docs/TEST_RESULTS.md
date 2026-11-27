@@ -2340,3 +2340,18 @@ No automated software test pass is claimed in this entry.
 | GitHub Actions | **NOT RUN** | CI remains paused by owner direction. |
 
 The backend and frontend test-suite gates are owner-reported passed. Do not infer lint, typecheck, build, or visual acceptance. Task 06 remains open pending those remaining checks and owner visual review. The owner did not provide tested HEAD, working-tree status, or runtime versions; none are inferred. These are local owner-run results, not CI.
+
+
+## 2026-11-28 — Phase 08 Task 06 remaining automated checks owner-reported passed
+
+The owner confirms the remaining commands previously provided were also run and all passed:
+- `python -m ruff check backend`
+- `npm run lint`
+- `npm run typecheck`
+- `npm run build`
+
+Combined with the previously reported backend pytest result (**193 passed, 1 expected POSIX-only skip**) and frontend test suite pass, all Task 06 automated local-check categories are now owner-reported passed on the owner's Windows 10 environment.
+
+Exact tested HEAD, runtime versions, full command transcripts, frontend test counts, and working-tree/synchronization state were not supplied and are not inferred. These are local owner-run results, not CI. GitHub Actions remains paused and was not triggered.
+
+**Remaining gate:** owner visual review and explicit acceptance of the Execution & Discipline changes (shares/count notes, losing-streak alert, and Sample columns in all three relevant tables). Task 06 remains open until that review is accepted.
