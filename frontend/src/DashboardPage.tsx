@@ -666,14 +666,14 @@ export default function DashboardPage() {
       )}
       {!isLoading && !error && !reversedDates && metrics && data && data.eligible_trade_count > 0 && (
         <>
-          <section className="dashboard-performance" aria-labelledby="performance-title">
-            <div className="dashboard-section-heading">
+          <details className="dashboard-performance" open>
+            <summary className="dashboard-section-heading">
               <div>
                 <span className="dashboard-eyebrow">01 / PERFORMANCE</span>
                 <h2 id="performance-title">Performance overview</h2>
               </div>
               <span className="dashboard-sample">{data.eligible_trade_count} ELIGIBLE TRADES</span>
-            </div>
+            </summary>
             <div className="dashboard-metric-grid">
               <Metric label="Net profit / loss" value={formatNumber(metrics.net_pl)} note="After fees and slippage where applicable" emphasis />
               <Metric label="Win rate" value={formatPercent(metrics.win_rate)} note={`W ${metrics.wins} · L ${metrics.losses} · BE ${metrics.breakeven}`} />
@@ -699,7 +699,7 @@ export default function DashboardPage() {
               <Metric label="Std deviation of R" value={formatNumber(metrics.standard_deviation_r)} />
               <Metric label="t-stat of average R" value={formatNumber(metrics.t_stat)} note="Rule-of-thumb indicator only; not proof of a genuine edge." />
             </div>
-          </section>
+          </details>
           <details className="dashboard-risk" open>
             <summary className="dashboard-section-heading">
               <div>
