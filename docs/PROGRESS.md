@@ -2047,3 +2047,21 @@ Regression tests were added to backend/tests/test_calculations.py and backend/te
 The owner reports that the full backend pytest suite passed locally on Windows 10 PowerShell at exact authorized `phase-07` HEAD `28a42353ba81928b32b0d1f70ee4276759c83de1`: **170 passed, 1 skipped, 0 failed** in 11.47 seconds. The expected skip is `backend/tests/test_database_paths.py:72` — POSIX permission semantics only; expected on Windows. The supplied `git status --short --branch` showed a clean working tree on `phase-07` tracking `origin/phase-07`; the tested HEAD matches the remote branch head.
 
 This closes the per-entity Dashboard breakdown pytest gate. Ruff output was not included in this verification report and is not claimed. This is owner-run local verification, not CI; GitHub Actions remains paused and was not triggered. Phase 07 remains in progress pending review and evidence for its remaining exit criteria/reference-vector coverage. Dashboard rendering remains Phase 08. Continue only on `phase-07`; no other branch changes, merges, rebases, force-pushes, or history rewrites are authorized.
+
+
+## Phase 07 core Dashboard profitability/statistics — authored 2026-11-27
+
+Extended the pure Decimal `calculate_trade_aggregates` function and `GET /api/dashboard/aggregates` with the remaining Dashboard rows 9–15 fields:
+
+- Average win and average loss magnitude, loss rate, payoff ratio, and currency expectancy.
+- Largest win and largest loss using MAXIFS/MINIFS-equivalent extrema over the full combined-filter included population (not outcome-only subsets).
+- Sample standard deviation of R, signed Dashboard t-statistic, and the configured MinSample count/status indicator.
+- The API reads `SettingsProfile.min_trades_playbook` (default 30) for the Dashboard sample indicator.
+- Dashboard t-stat returns numeric zero for fewer than two included Trades or zero sample standard deviation. This remains distinct from Playbook comparison t-stat behavior, which is unavailable below three Trades or at zero variance.
+- Empty/missing outcome sides preserve the workbook's zero / en-dash behavior; undefined aggregate expectancy remains null for an empty population. Decimal values serialize as fixed-point strings.
+
+Added pure calculation tests for mixed outcomes, sample standard deviation, exact t=2 and below-threshold fixtures, small-sample/zero-variance behavior, empty states, and invalid MinSample values. Added an API regression for V-FL-03 proving excluded high/low P/L values do not affect the largest included win/loss, and expanded the existing aggregate response contract assertion.
+
+Source formula mapping is recorded in `WORKBOOK_DASHBOARD_AUDIT.md`; calculation semantics in `CALCULATIONS_AND_FORMULAS.md`; API fields in `API_CONTRACTS.md`; vector mapping in `CALCULATION_REFERENCE_VECTORS.md`.
+
+**Status:** implementation and tests authored on `phase-07`; owner-run Windows 10 Ruff, focused calculation tests, focused Trade API tests, and full backend suite are pending. GitHub Actions remains paused and was not triggered. Dashboard rendering remains Phase 08.
