@@ -1883,3 +1883,21 @@ Owner-supplied results:
 - The diff contains only the Ruff import-order correction; no calculation logic changed.
 
 The full backend suite includes the dynamic MFE-derived target-ladder calculation and API regressions. This closes the owner-run full-backend pytest and Ruff verification gates for the implementation at this commit plus the stated local import-order correction. Focused module results were not separately supplied in the transcript and are not independently claimed here. This is local Windows 10 evidence, not CI. GitHub Actions remains paused and was not triggered. Phase 07 remains open pending a complete exit-criteria review; this verification alone is not a phase-closure decision. Continue only on `phase-07`; do not modify other branches, merge, rebase, force-push, or rewrite branch history.
+
+
+## 2026-11-27 — Phase 07 latest full backend and lint verification
+
+**Branch:** `phase-07`  
+**Exact tested code HEAD:** `bcea8e77deb0e7931548ea99162a853fa78367cf`  
+**Environment:** Owner-run Windows 10 / PowerShell.  
+**Working-tree qualification:** The owner tested the code HEAD with one uncommitted Ruff I001 import-order-only correction in `backend/app/calculations.py`. That exact correction is now committed on `phase-07`; the owner subsequently fast-forward-pulled the documentation commits and confirmed a clean local tree at `0d12fda4f56841af64449a9681bffe493b2a7137` before this documentation reconciliation.
+
+| Check | Result | Evidence |
+|---|---|---|
+| Backend Ruff | **PASS** | `python -m ruff check backend` — All checks passed. |
+| Full backend pytest | **PASS** | `python -m pytest backend/tests -v` — **190 passed, 1 skipped, 0 failed** in 19.15 seconds. |
+| Expected skip | **EXPECTED** | `backend/tests/test_database_paths.py:72` — POSIX permission semantics only; expected on Windows. |
+| Diff whitespace | **PASS** | `git diff --check` produced no errors. |
+| GitHub Actions | **NOT RUN** | Paused by owner direction; no workflow was triggered. |
+
+The full suite includes the calculation, Dashboard aggregate, equity/drawdown series, dynamic target-ladder, filter-population, and reference-vector regressions. The equity/drawdown API series already existed at this code checkpoint and was not changed in this documentation-only reconciliation. Focused calculation and Trade API module pass counts were not separately supplied and are not claimed. A stale editable-install `.pth` warning referenced a missing legacy path but did not prevent Ruff or pytest from completing. This is owner-run local Windows 10 evidence, not CI. The subsequent branch commits are documentation-only; no production code changed after the tested code.
