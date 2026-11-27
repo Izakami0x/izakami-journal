@@ -2356,3 +2356,19 @@ The owner reports that all requested checks passed on their Windows 10 checkout 
 - `npm run build` — owner reports passed.
 
 Exact tested HEAD, command transcripts, test/build counts, runtime versions, and `git status` were not supplied. These details are intentionally not inferred. This is owner-reported local verification, not CI. GitHub Actions remains paused and was not triggered. Automated verification is closed; visual review and explicit owner acceptance remain pending. Do not begin charts yet.
+
+
+## 2026-11-27 — Phase 08 Task 04 Market Behaviour — owner accepted
+
+The owner reports that all requested frontend checks passed after the incomplete-aggregate guard and typed comparison-row correction, then explicitly accepted Task 04. Record this as owner-reported Windows 10 verification and owner visual acceptance. The owner did not supply exact command transcripts, test counts, runtime versions, tested local HEAD, screenshots, or itemized visual observations; do not infer those details. This is local verification, not GitHub Actions CI. GitHub Actions remains paused and was not triggered.
+
+| Gate | Result |
+|---|---|
+| Full frontend tests (npm test) | **OWNER REPORTED PASS** |
+| ESLint (npm run lint) | **OWNER REPORTED PASS** |
+| TypeScript typecheck (npm run typecheck) | **OWNER REPORTED PASS** |
+| Vite production build (npm run build) | **OWNER REPORTED PASS** |
+| Market Behaviour visual acceptance | **OWNER ACCEPTED**; detailed checklist observations were not supplied |
+| GitHub Actions | **NOT RUN** — paused by owner direction |
+
+Task 04 is accepted. No API, backend, database, dependency, workflow, or workbook changes are authorized by this acceptance. **Next Dashboard slice: Task 05 — the eight source-workbook charts**, subject to a fresh review of the workbook chart definitions, existing Phase 07 chart-series API, API contracts, and UI production specification. Keep chart rendering presentation-only; do not calculate analytics in the frontend. Do not proceed to later filter-dependent tables until Task 05 passes its own automated and owner visual-acceptance gates. Continue only on phase-08; do not merge, rebase, force-push, rewrite history, or modify another branch.
