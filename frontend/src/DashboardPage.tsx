@@ -286,7 +286,7 @@ function MarketComparison({ title, rows, labelKey, playbook = false }: {
 }
 function MarketBehaviour({ comparisons, breakdowns }: { comparisons: DashboardDateComparisons; breakdowns: DashboardEntityBreakdowns }) {
   const standardRows = (rows: object[], key: string) => rows.map((item) => { const row = item as Record<string, unknown>; return ({
-    label: String(row[key] ?? "—"), summary: row as unknown as DashboardPerformanceSummary,
+    label: key === "hour" ? String(row[key] ?? "—").padStart(2, "0") + ":00" : String(row[key] ?? "—"), summary: row as unknown as DashboardPerformanceSummary,
     flag: typeof row.flag === "string" ? row.flag : null, archived: row.is_archived === true,
   }); });
   return <details className="dashboard-market" open><summary className="dashboard-section-heading">
@@ -305,7 +305,7 @@ function MarketBehaviour({ comparisons, breakdowns }: { comparisons: DashboardDa
       </table></div>{breakdowns.concepts.length === 0 && <p className="dashboard-note">No configured concepts are available.</p>}<p className="dashboard-note">“Not present” includes false and unset Concept selections. Differences are descriptive associations, not causal effects.</p></section>
       <MarketTable title="Session / killzone breakdown" rows={standardRows(breakdowns.sessions, "session")} />
       <MarketTable title="Day-of-week breakdown" rows={standardRows(breakdowns.weekdays, "weekday")} />
-      <MarketTable title="Entry-hour breakdown" rows={standardRows(breakdowns.entry_hours, "hour").map((row) => ({ ...row, label: row.label + ":00" }))} />
+      <MarketTable title="Entry-hour breakdown" rows={standardRows(breakdowns.entry_hours, "hour")} />
     </div>
   </div></details>;
 }
