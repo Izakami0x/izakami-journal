@@ -1736,3 +1736,8 @@ The Market Behaviour group is rendered independently of the combined `eligible_t
 ### Task 04 verification feedback — compatibility guard added (2026-11-27)
 
 Owner-run full frontend test output exposed a runtime crash in the application-shell test because its minimal dashboard aggregate fixture supplies `metrics: {}` without Market Behaviour groups. The Dashboard now renders Market Behaviour only when both `date_range_comparisons` and `per_entity_breakdowns` are present. This is a defensive presentation guard for incomplete/older payloads; it does not change the API contract or calculations and valid populated responses still render the complete group. The reported run before this correction was 37/38 tests passing, with the App shell test failing. The correction has not yet been rerun by the owner. Task 04 remains pending owner verification and visual acceptance.
+
+
+## Phase 08 Task 04 type-safety follow-up — 2026-11-27
+
+The Market Behaviour comparison renderer must preserve the API's explicit typed row contracts. Do not coerce typed comparison arrays to `Record<string, unknown>` merely to support dynamic label selection. The display adapter may declare the known optional identity/display fields (`playbook_id`, `name`, `is_archived`, `t_stat`, `verdict`, `phase`, `status`) while retaining the shared summary shape. The current corrective implementation removes the three unsafe casts; owner-run verification is pending. All existing branch, workbook, API-authority, and CI-pause rules remain in force.

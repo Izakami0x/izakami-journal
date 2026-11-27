@@ -2204,3 +2204,21 @@ No test or build pass is claimed. Owner-run Windows 10 verification and explicit
 The owner ran the full frontend suite before the compatibility fix: **4 test files passed, 1 failed; 37 tests passed, 1 failed (38 total)**. `DashboardPage.test.tsx` passed all 9 tests. The failing `App.test.tsx` application-shell test supplied a minimal dashboard response with `metrics: {}`, causing MarketBehaviour to access missing `date_range_comparisons.playbooks`. Added a guard so the section mounts only when both Market Behaviour response groups exist. Fix commit: `94fe40716d3e39fbb1ae7623d02d1242fe6b45db`.
 
 **Post-fix verification: NOT YET RUN.** The previous 37/38 result is not evidence that the correction works. Owner must rerun `npm test`, then complete lint, typecheck, production build, and visual review. Task 04 remains pending.
+
+
+### Task 04 TypeScript error and correction — 2026-11-27
+
+**Owner-reported result:** `npm run typecheck` failed with three TS2352 errors at the Playbook, Phase, and Status comparison props in `frontend/src/DashboardPage.tsx`. Each source array has a concrete intersection row type but does not implement the arbitrary string index signature required by `Record<string, unknown>`.
+
+**Correction authored:** Introduced `DashboardComparisonDisplayRow`, declaring the shared performance summary plus known optional fields (`playbook_id`, `name`, `is_archived`, `t_stat`, `verdict`, `phase`, `status`). `MarketComparison` now accepts that structural display type, and the three unsafe type assertions were removed. No `unknown` bridge, runtime conversion, API change, or frontend analytics were introduced.
+
+| Check | Status |
+|---|---|
+| Full frontend tests (`npm test`) after latest correction | **PENDING** |
+| ESLint (`npm run lint`) after latest correction | **PENDING** |
+| TypeScript (`npm run typecheck`) after latest correction | **PENDING** |
+| Vite production build (`npm run build`) after latest correction | **PENDING** |
+| Owner visual review of Market Behaviour (both themes and responsive tables) | **PENDING** |
+| GitHub Actions | **NOT RUN** — paused by owner direction |
+
+Task 04 remains unaccepted. The previous owner-reported 37/38 test result predates the aggregate-payload guard; the three TypeScript errors predate this type-contract correction. Neither is evidence of the latest source passing. Owner must rerun the checks and supply results. Do not start charts until Task 04 is accepted.

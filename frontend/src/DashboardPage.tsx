@@ -273,8 +273,18 @@ function MarketTable({ title, rows, keyName }: {
     </table></div>{rows.length === 0 && <p className="dashboard-note">No configured groups are available.</p>}
   </section>;
 }
+interface DashboardComparisonDisplayRow extends DashboardComparisonRow {
+  playbook_id?: string;
+  name?: string;
+  is_archived?: boolean;
+  t_stat?: string | null;
+  verdict?: string;
+  phase?: string;
+  status?: string;
+}
+
 function MarketComparison({ title, rows, labelKey, playbook = false }: {
-  title: string; rows: (DashboardComparisonRow & Record<string, unknown>)[];
+  title: string; rows: DashboardComparisonDisplayRow[];
   labelKey: "name" | "phase" | "status"; playbook?: boolean;
 }) {
   return <section className="dashboard-market-table" aria-label={title}><h3>{title}</h3>
@@ -294,9 +304,9 @@ function MarketBehaviour({ comparisons, breakdowns }: { comparisons: DashboardDa
   </summary><div className="dashboard-market-content">
     <p className="dashboard-note">Playbook, Phase, and Taken/Missed comparisons use the selected date range only and intentionally ignore the Playbook, Phase, and Status filters. Other breakdowns use all selected filters.</p>
     <div className="dashboard-market-grid">
-      <MarketComparison title="Playbook comparison · date range only" rows={comparisons.playbooks as (DashboardComparisonRow & Record<string, unknown>)[]} labelKey="name" playbook />
-      <MarketComparison title="Phase comparison · date range only" rows={comparisons.phases as (DashboardComparisonRow & Record<string, unknown>)[]} labelKey="phase" />
-      <MarketComparison title="Taken vs. Missed · date range only" rows={comparisons.statuses as (DashboardComparisonRow & Record<string, unknown>)[]} labelKey="status" />
+      <MarketComparison title="Playbook comparison · date range only" rows={comparisons.playbooks} labelKey="name" playbook />
+      <MarketComparison title="Phase comparison · date range only" rows={comparisons.phases} labelKey="phase" />
+      <MarketComparison title="Taken vs. Missed · date range only" rows={comparisons.statuses} labelKey="status" />
       <MarketTable title="Instrument breakdown" rows={standardRows(breakdowns.instruments, "symbol")} />
       <MarketTable title="Direction breakdown" rows={standardRows(breakdowns.directions, "direction")} />
       <section className="dashboard-market-table" aria-label="Concept contribution"><h3>Concept contribution · observational, not causal</h3><div className="dashboard-table-wrap"><table className="dashboard-table">

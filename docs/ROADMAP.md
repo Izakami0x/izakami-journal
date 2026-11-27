@@ -1016,3 +1016,8 @@ No new calculations, API behavior, dependencies, or workbook changes were made. 
 ### Task 04 follow-up — incomplete aggregate payload guard (2026-11-27)
 
 The owner's first full frontend test run found that the App shell's minimal aggregate mock (`metrics: {}`) crashed the Market Behaviour renderer. Added a render guard requiring both Market Behaviour response groups before mounting that section. The initial reported run was 37/38 passing; rerun after the fix is pending. Task 04 is not accepted until the full checks and visual review pass.
+
+
+### Task 04 follow-up — typed comparison row correction (2026-11-27)
+
+The owner-run Windows 10 TypeScript check reported three TS2352 errors at the Playbook, Phase, and Status comparison props. The renderer previously required `Record<string, unknown>`, although each API collection has a concrete row type without a string index signature. Replaced that requirement with a narrow display-row interface containing the known optional comparison identity fields and removed all three assertions. This is presentation typing only; no API or analytical behavior changed. The owner's full frontend test suite, lint, typecheck, build, and visual review remain pending. Task 04 is not accepted; charts remain blocked.

@@ -329,3 +329,8 @@ The Dashboard Market Behaviour group is authored using the existing Phase 07 agg
 ### Task 04 robustness follow-up (2026-11-27)
 
 The Market Behaviour group is conditionally mounted only when both `date_range_comparisons` and `per_entity_breakdowns` are available. This protects the application shell and older/incomplete aggregate fixtures from runtime errors without suppressing valid Market Behaviour data. Owner-reported full-suite test failure identified the missing-data case; post-fix verification and visual acceptance remain pending.
+
+
+### Task 04 comparison typing robustness — 2026-11-27
+
+The Market Behaviour comparison display adapter uses a structural row type with the known optional Playbook/Phase/Status identity fields. Do not require `Record<string, unknown>` or cast the concrete API comparison collections to an arbitrary index-signature type. This preserves the typed API contract while allowing the table to render its selected label and Playbook-only metadata. The corrective source change is authored; owner-run typecheck, remaining automated checks, and visual acceptance are pending. See `docs/TEST_RESULTS.md`.

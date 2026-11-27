@@ -2339,3 +2339,8 @@ Added the Market Behaviour Dashboard group in `frontend/src/DashboardPage.tsx`, 
 ### Task 04 owner test feedback — fix committed, rerun pending (2026-11-27)
 
 Owner ran `npm test`: DashboardPage tests passed 9/9 and total result was 37/38, with the App shell test failing because its minimal aggregate mock contains `metrics: {}`. Runtime error was an undefined `date_range_comparisons.playbooks` access in MarketBehaviour. Added a defensive render guard requiring both Market Behaviour response groups. Commit: `94fe40716d3e39fbb1ae7623d02d1242fe6b45db`. No local test pass is claimed after this change. Owner must rerun the full suite and remaining checks; visual acceptance is pending.
+
+
+### Task 04 TypeScript feedback — correction authored, rerun pending (2026-11-27)
+
+Owner ran `npm run typecheck` and reported three TS2352 errors in `DashboardPage.tsx` where the Playbook, Phase, and Status comparison arrays were asserted to `DashboardComparisonRow & Record<string, unknown>[]`. The concrete row interfaces intentionally do not carry an arbitrary string index signature. Replaced the cast-based component contract with `DashboardComparisonDisplayRow`, a narrow structural interface that declares the known optional display fields, and removed the three assertions. This preserves the source API types and changes no runtime behavior or calculations. No local check is claimed after the correction. Task 04 remains unaccepted pending owner reruns and visual review.
