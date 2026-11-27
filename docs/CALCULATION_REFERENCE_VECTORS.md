@@ -1,5 +1,7 @@
 # Calculation Reference Vectors
 
+**Current verification update (2026-11-27):** The latest owner-run Windows 10 full backend suite passed with **190 passed, 1 expected POSIX-permission skip, 0 failed**, and backend Ruff passed. This includes the direct V-AG-02, V-FL-04, and V-ST-05 tests and the Dashboard equity/drawdown API regressions. See the current evidence record in `TEST_RESULTS.md` and the Phase 07 audit. The older dated status notes below are historical checkpoints and are superseded by this update.
+
 **Status (2026-11-27):** This remains an independent expected-value specification and an open Phase 07 exit gate. The owner-reported full backend suite passed at code HEAD `56fd1cdc05bf052617cb3eb886dbc0a5912672a5` (181 passed, 1 expected Windows skip). A source-to-test audit identified missing direct assertions for the original V-AG-02 row-by-row equity sequence, V-FL-04's complete eight boundary times, and V-ST-05's negative-mean signed t-stat/verdict. Those direct regressions have now been authored; they are **not yet owner-run**. The audit also reconciles the duplicated equity-vector IDs by naming the later filtered-equity fixtures V-EQ-01/V-EQ-02. The mapping below is the current one-to-one traceability index. Do not close Phase 07 until the updated tests pass locally at an exact HEAD and all source semantics are reviewed.  
 **Source of truth:** `Trading_Playbook_Case_Study_Main.xlsx`, transcribed formula behavior, and owner-approved decision D-018.  
 **Purpose:** Establish hand-calculable expected values before implementing the Python Decimal calculation engine.
@@ -630,3 +632,8 @@ The following table maps each literal reference-vector family to its production 
 - Dashboard rendering, charts, interactive filters, and visual presentation remain Phase 08, not Phase 07 calculation-vector acceptance.
 
 **Verification status — owner-verified locally:** The owner reports the full backend suite passed on Windows 10 at exact `phase-07` HEAD `ef04f1729134482c4137926f4c796411c039a5aa`: **184 passed, 1 skipped, 0 failed** in 12.20 seconds. The one expected skip is `backend/tests/test_database_paths.py:72` (POSIX permission semantics only; expected on Windows). This verifies the direct V-AG-02, V-FL-04, and V-ST-05 regressions mapped above, along with the complete backend pytest suite. The tested HEAD matches the remote `phase-07` branch head. This is owner-run local evidence, not CI; GitHub Actions remains paused and was not triggered. Ruff output was not supplied and is not claimed. The Phase 07 reference-vector audit pytest gate is closed for this tested HEAD; overall Phase 07 closure still depends on the remaining phase exit criteria.
+
+
+## Phase 07 equity/drawdown API traceability — 2026-11-27
+
+The source workbook's chart feeds are supported by the existing `GET /api/dashboard/aggregates` response at `metrics.equity_curve`: sequential `trade_index`, exact Decimal-string `equity`, and exact Decimal-string `drawdown_pct`. The series is generated from the filtered, Phase 06 all-statistics-eligible Trades in persisted order. Existing API regression coverage asserts the row-by-row ordered values, exclusion of an invalid Trade, the selected filter population, contiguous index behavior, and empty-population output. The API data contract is Phase 07; chart rendering is Phase 08.
