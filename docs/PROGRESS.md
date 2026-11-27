@@ -2522,3 +2522,12 @@ The owner's first Windows 10 \`npm test\` run reported 39 passed and 1 failed ac
 The owner reports all four corrected frontend checks passed on Windows 10: \`npm test\`, \`npm run lint\`, \`npm run typecheck\`, and \`npm run build\`. The initial 39/40 run remains documented above; its single failure was the incorrect test expectation that closed native \`<details>\` content disappears from the DOM. The assertion was corrected to test native \`open\` state transitions.
 
 Exact rerun counts/transcripts, runtime versions, tested HEAD, and working-tree status were not supplied and are not inferred. This is owner-reported local verification, not CI. GitHub Actions remains paused. The only remaining P08-EXIT-01 gate is explicit owner visual acceptance of the Performance disclosure, including expanded/collapsed states, indicator/focus styling, themes, and narrow layout. Phase 08 remains open.
+
+
+## 2026-11-28 — Phase 08 final verification and owner acceptance
+
+The owner reports that all four final Windows 10 frontend checks passed after the test-only correction to the native Performance disclosure regression: `npm test`, `npm run lint`, `npm run typecheck`, and `npm run build`. The owner then explicitly approved the visual result. This closes the only remaining Phase 08 exit gate, P08-EXIT-01.
+
+**Phase 08 is CLOSED.** Tasks 01–06 are owner-accepted; the Performance disclosure now conforms to the four-collapsible-group UI requirement and has owner-reported automated verification plus explicit visual approval. The earlier 39/40 first-run test result remains historical and is superseded by the corrected all-pass rerun. Exact rerun counts/transcripts, runtime versions, tested HEAD, and working-tree state were not supplied and are not inferred. These are owner-run local Windows 10 results, not CI. GitHub Actions remains paused and was not triggered.
+
+The eight-chart horizontal overflow remains an accepted Phase 09 deferral. Phase 09 design direction is approved but implementation has not started. Stop and request explicit owner instruction before integration or any branch change; do not merge, rebase, force-push, rewrite history, or modify another branch.
