@@ -1552,6 +1552,9 @@ def test_generate_target_ladder_keeps_defaults_and_adds_each_missing_whole_r():
     assert tuple(map(str, generate_target_ladder([]))) == defaults
     assert tuple(map(str, generate_target_ladder(["4.999"]))) == defaults
     assert tuple(map(str, generate_target_ladder(["5"]))) == defaults + ("5",)
+    assert tuple(map(str, generate_target_ladder(["7"]))) == (
+        "1", "1.5", "2", "3", "4", "5", "6", "7"
+    )
     assert tuple(map(str, generate_target_ladder(["7.76"]))) == (
         "1", "1.5", "2", "3", "4", "5", "6", "7"
     )
