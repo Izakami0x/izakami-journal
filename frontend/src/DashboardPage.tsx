@@ -208,6 +208,7 @@ export default function DashboardPage() {
     const controller = new AbortController();
     setLoading(true);
     setError("");
+    setData(null);
     const url = queryString
       ? `/api/dashboard/aggregates?${queryString}`
       : "/api/dashboard/aggregates";
