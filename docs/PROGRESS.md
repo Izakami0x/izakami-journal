@@ -2334,3 +2334,8 @@ The previously documented API parity gaps remain unresolved: average trades/week
 Added the Market Behaviour Dashboard group in `frontend/src/DashboardPage.tsx`, styles in `frontend/src/styles.css`, and component regressions in `frontend/src/DashboardPage.test.tsx`. It consumes the existing Phase 07 date-range comparisons and per-entity breakdowns without computing analytics in the browser. The three comparison tables preserve the date-only filter exception; six breakdowns preserve combined filters and the API's time-of-day eligibility rules. Dynamic Concepts/Playbooks and archived labels are retained, Concept contribution is labeled observational, and the group remains available when combined filters produce zero eligible Trades.
 
 **Status:** authored; not yet owner-verified. No tests, lint, typecheck, or build are claimed as run. No backend/API/dependency/workbook changes. GitHub Actions remains paused and was not triggered. Continue only on `phase-08`.
+
+
+### Task 04 owner test feedback — fix committed, rerun pending (2026-11-27)
+
+Owner ran `npm test`: DashboardPage tests passed 9/9 and total result was 37/38, with the App shell test failing because its minimal aggregate mock contains `metrics: {}`. Runtime error was an undefined `date_range_comparisons.playbooks` access in MarketBehaviour. Added a defensive render guard requiring both Market Behaviour response groups. Commit: `94fe40716d3e39fbb1ae7623d02d1242fe6b45db`. No local test pass is claimed after this change. Owner must rerun the full suite and remaining checks; visual acceptance is pending.
