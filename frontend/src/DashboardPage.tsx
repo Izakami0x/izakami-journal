@@ -44,7 +44,7 @@ interface DashboardMetrics {
 }
 
 interface DashboardResponse {
-  filters: DashboardFilters;
+  filters: Omit<DashboardFilters, "playbook_id"> & { playbook_id: string | null };
   eligible_trade_count: number;
   metrics: DashboardMetrics;
 }
