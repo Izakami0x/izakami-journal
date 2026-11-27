@@ -17,7 +17,39 @@ interface DashboardFilters {
   status: StatusFilter;
 }
 
+interface DashboardRiskReward {
+  average_winner_r: string | null;
+  average_loser_r: string | null;
+  realized_reward_risk: string | null;
+  average_mae_winners: string | null;
+  average_mae_losers: string | null;
+  average_mfe_winners: string | null;
+  average_mfe_losers: string | null;
+  winner_capture_pct: string | null;
+  losers_mfe_at_least_1r_pct: string | null;
+  winners_mae_at_least_half_r_pct: string | null;
+  trades_with_both_excursions: number;
+  eligible_trade_count: number;
+}
+
+interface DashboardTargetTest {
+  target_r: string;
+  eligible_count: number;
+  reached_count: number;
+  reach_probability: string | null;
+  estimated_expectancy_r: string | null;
+}
+
 interface DashboardMetrics {
+  current_equity: string | null;
+  peak_equity: string | null;
+  current_drawdown: string | null;
+  current_drawdown_pct: string | null;
+  max_drawdown: string | null;
+  max_drawdown_pct: string | null;
+  recovery_factor: string | null;
+  risk_reward: DashboardRiskReward;
+  target_tests: DashboardTargetTest[];
   trade_count: number;
   wins: number;
   losses: number;
@@ -302,6 +334,77 @@ export default function DashboardPage() {
               <Metric label="t-stat of average R" value={formatNumber(metrics.t_stat)} note="Rule-of-thumb indicator only; not proof of a genuine edge." />
             </div>
           </section>
+          <details className="dashboard-risk" open>
+            <summary className="dashboard-section-heading">
+              <div>
+                <span className="dashboard-eyebrow">02 / RISK</span>
+                <h2>Risk &amp; reward</h2>
+              </div>
+              <span className="dashboard-sample">FILTERED ELIGIBLE TRADES</span>
+            </summary>
+            <div className="dashboard-risk-metrics">
+              <Metric label="Maximum drawdown" value={formatNumber(metrics.max_drawdown)} />
+              <Metric label="Maximum drawdown %" value={formatPercent(metrics.max_drawdown_pct)} />
+              <Metric label="Current drawdown" value={formatNumber(metrics.current_drawdown)} />
+              <Metric label="Current drawdown %" value={formatPercent(metrics.current_drawdown_pct)} />
+              <Metric label="Current equity" value={formatNumber(metrics.current_equity)} />
+              <Metric label="Peak equity" value={formatNumber(metrics.peak_equity)} />
+              <Metric label="Recovery factor" value={formatNumber(metrics.recovery_factor)} note="Net P/L ÷ maximum drawdown" />
+              <Metric label="Average winning R" value={formatNumber(metrics.risk_reward.average_winner_r)} />
+              <Metric label="Average losing R" value={formatNumber(metrics.risk_reward.average_loser_r)} />
+              <Metric label="Realized reward / risk" value={formatNumber(metrics.risk_reward.realized_reward_risk)} />
+              <Metric label="Average MAE — winners" value={formatNumber(metrics.risk_reward.average_mae_winners)} />
+              <Metric label="Average MAE — losers" value={formatNumber(metrics.risk_reward.average_mae_losers)} />
+              <Metric label="Average MFE — winners" value={formatNumber(metrics.risk_reward.average_mfe_winners)} />
+              <Metric label="Average MFE — losers" value={formatNumber(metrics.risk_reward.average_mfe_losers)} />
+              <Metric label="Winner capture" value={formatPercent(metrics.risk_reward.winner_capture_pct)} />
+              <Metric label="Losers with MFE ≥1R" value={formatPercent(metrics.risk_reward.losers_mfe_at_least_1r_pct)} />
+              <Metric label="Winners with MAE ≥0.5R" value={formatPercent(metrics.risk_reward.winners_mae_at_least_half_r_pct)} />
+              <Metric
+                label="Trades with both MAE & MFE"
+                value={formatNumber(metrics.risk_reward.trades_with_both_excursions, 0)}
+                note={`Of ${metrics.risk_reward.eligible_trade_count} eligible trades`}
+              />
+            </div>
+            <div className="dashboard-target-tests">
+              <div className="dashboard-section-heading">
+                <div>
+                  <span className="dashboard-eyebrow">MFE DISTRIBUTION</span>
+                  <h3>Target reach tests</h3>
+                </div>
+              </div>
+              <div className="dashboard-table-wrap">
+                <table className="dashboard-table">
+                  <thead>
+                    <tr>
+                      <th scope="col">Target</th>
+                      <th scope="col">Eligible</th>
+                      <th scope="col">Reached</th>
+                      <th scope="col">Reach rate</th>
+                      <th scope="col">Estimated expectancy</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {metrics.target_tests.map((item) => (
+                      <tr key={item.target_r}>
+                        <th scope="row">{formatNumber(item.target_r)}R</th>
+                        <td>{formatNumber(item.eligible_count, 0)}</td>
+                        <td>{formatNumber(item.reached_count, 0)}</td>
+                        <td>{formatPercent(item.reach_probability)}</td>
+                        <td>{formatNumber(item.estimated_expectancy_r)}R</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              <p className="dashboard-note">
+                Optimistic upper-bound estimate only: it assumes a reached target occurred before the stop and that every non-reaching trade lost exactly 1R. MFE does not establish event order, so this is not a realized-execution backtest.
+              </p>
+              <p className="dashboard-note">
+                MAE/MFE threshold metrics describe recorded excursion magnitudes only; they do not indicate whether an excursion happened before a stop or exit.
+              </p>
+            </div>
+          </details>
         </>
       )}
     </div>
