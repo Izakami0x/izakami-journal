@@ -1174,6 +1174,6 @@ After the owner approves the plan and representative slice, implement and verify
 
 - [x] Record the owner-supplied light palette: Stone Grey `#B8BECB`, Deep Indigo `#142950`, Vermillion `#E93D0D`.
 - [x] Record the owner-supplied dark palette: Black Basalt `#0B1013`, Bone `#E8F3F6`, Glacier Blue `#1BA8CD`.
-- [ ] Implement semantic theme tokens and the approved Dashboard chart layout on `phase-09`.
+- [x] Author semantic theme tokens and the approved Dashboard chart layout on `phase-09`.
 - [ ] Complete owner-run Windows 10 frontend checks and visual review in both themes and responsive widths.
 - [ ] Do not propagate the visual system to other screens until the representative slice is explicitly accepted.
