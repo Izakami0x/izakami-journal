@@ -342,3 +342,10 @@ The owner approved retaining the workbook's five defaults (1R, 1.5R, 2R, 3R, 4R)
 The maximum comes from the current combined date/Playbook/Phase/Status Dashboard population after Phase 06 all_statistics eligibility, matching tl_inc. Missing and negative MFE do not contribute. Targets are unique, cumulative within that population, and sorted ascending. Inclusive reach (MFE >= target) and optimistic expectancy remain unchanged. No Settings persistence or migration is required. Changing Dashboard filters can change the derived maximum and target list.
 
 The target test remains an optimistic MFE-frequency estimate and does not establish target-before-stop ordering. Pure calculation and API regressions are authored; owner-run Windows 10 verification is pending.
+
+
+## Phase 07 equity/drawdown series and API contract — 2026-11-27
+
+The ordered equity calculation is also exposed to Phase 08 through `GET /api/dashboard/aggregates` → `metrics.equity_curve`. Each point has a contiguous one-based `trade_index`, exact fixed-point Decimal-string `equity`, and exact fixed-point Decimal-string `drawdown_pct`. The series is derived from the same combined Dashboard filter population after Phase 06 `all_statistics` eligibility and follows persisted Trade order. Ineligible rows do not contribute or advance the index; an empty population returns an empty list. The equity chart uses `equity`; the drawdown chart uses `drawdown_pct`. API values remain unrounded; chart-axis whole-number/whole-percent display formatting belongs to Phase 08 and must not alter calculation values.
+
+The API implementation and regressions are included in the latest owner-run Windows 10 full backend suite: **190 passed, 1 expected POSIX-permission skip**, with Ruff passing at code HEAD `bcea8e77deb0e7931548ea99162a853fa78367cf` plus the import-order-only correction now committed. This is local verification, not CI.
