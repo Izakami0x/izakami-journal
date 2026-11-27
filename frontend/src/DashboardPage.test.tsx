@@ -59,7 +59,7 @@ function mockApi() {
   return fetchMock;
 }
 
-describe("Dashboard Performance slice", () => {
+describe("Dashboard", () => {
   beforeEach(() => { mockApi(); });
   afterEach(() => vi.unstubAllGlobals());
 
@@ -81,7 +81,7 @@ describe("Dashboard Performance slice", () => {
     expect(screen.getByRole("heading", { name: "Target reach tests" })).toBeTruthy();
     expect(screen.getByText("1.00R")).toBeTruthy();
     expect(screen.getByText("1.50R")).toBeTruthy();
-    expect(screen.getByText("Optimistic upper-bound estimate only")).toBeTruthy();
+    expect(screen.getByText(/Optimistic upper-bound estimate only/)).toBeTruthy();
   });
 
   it("includes selected filters in the aggregate API request and exposes archived Playbooks", async () => {
