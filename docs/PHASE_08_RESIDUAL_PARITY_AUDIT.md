@@ -1,6 +1,6 @@
 # Phase 08 Residual Dashboard Parity Audit
 
-**Status:** Source formulas verified; owner authorized the narrowed Task 06 follow-up on 2026-11-28.  
+**Status:** Source formulas verified; narrowed Task 06 implementation authored; owner-run verification and visual acceptance pending.  
 **Reviewed:** 2026-11-28  
 **Branch:** `phase-08`  
 **Workbook:** owner-uploaded `Trading_Playbook_Case_Study_Main.xlsx`, opened read-only.
@@ -48,3 +48,16 @@ Do **not** implement average trades/week. Do not alter existing counts, accepted
 4. Owner visually reviews the changed Execution & Discipline KPIs, alerts, and sample flags before accepting Task 06.
 
 This work is a Phase 08 API/presentation follow-up against the closed Phase 07 calculation layer. It does not reopen Phase 07 or authorize integration/branch changes.
+
+
+## Implementation status — authored on phase-08
+
+The narrowed source-defined follow-up is now authored:
+
+- `calculate_execution_behavior` returns `mistake_tag_share`, `full_screenshot_evidence_share`, `losing_streak_alert`, and `losing_streak_alert_threshold`.
+- The calculator receives `min_trades_breakdown` and `losing_streak_alert` from the persisted Settings profile, with workbook defaults only as defensive fallbacks.
+- Plan-followed, adherence-band, and configured mistake-tag performance summaries include `flag` with the verified non-empty/strictly-less-than semantics.
+- The Dashboard displays the two shares with their existing counts as notes, renders the API-provided losing-streak alert, and adds the Sample column to the three Execution & Discipline tables.
+- Calculation, API, and frontend regression cases were authored for shares, empty populations, configured thresholds, streak reset, low-sample boundaries, and display.
+
+**Verification is not claimed.** The assistant did not run the repository's backend or frontend test suites. The owner must run backend Ruff/focused and full pytest, frontend focused/full tests/lint/typecheck/build on Windows 10, and visually review the changed Execution & Discipline group. CI remains paused.
