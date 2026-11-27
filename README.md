@@ -2,7 +2,7 @@
 
 A trading-playbook research and journaling web application derived from the supplied Excel workbook `Trading_Playbook_Case_Study_Main.xlsx`.
 
-> **Project status (2026-11-28):** Phases 00–07 are closed. Phase 08 Tasks 01–06 are implemented and owner-accepted on `phase-08`. The formal exit audit's Performance disclosure gap has been corrected in code with regression coverage; the owner reports the Windows 10 frontend tests, lint, typecheck, and build all pass; final visual acceptance of the Performance disclosure remains pending. Phase 08 remains open; see [Phase 08 Exit Audit](docs/PHASE_08_EXIT_AUDIT.md). The eight-chart horizontal overflow is an explicitly accepted Phase 09 deferral. All reported checks are owner-run local Windows 10 results, not CI; GitHub Actions remains paused. Phase 09 design direction is approved but implementation has not started.
+> **Project status (2026-11-28):** Phases 00–08 are closed. Phase 08 Tasks 01–06 are implemented and owner-accepted on `phase-08`; the final Performance disclosure correction passed the owner's Windows 10 frontend tests, lint, typecheck, and build, and received explicit visual approval. See [Phase 08 Exit Audit](docs/PHASE_08_EXIT_AUDIT.md). The eight-chart horizontal overflow is an explicitly accepted Phase 09 deferral. All latest verification is owner-run local Windows 10 evidence, not CI; GitHub Actions remains paused. Phase 09 design direction is approved but implementation has not started.
 
 ## Source of truth
 
