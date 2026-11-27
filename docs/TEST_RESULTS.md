@@ -2370,3 +2370,19 @@ The owner explicitly approved the updated Execution & Discipline section after v
 The owner explicitly approved the visual presentation. No itemized screenshot checklist was supplied. Exact tested HEAD, runtime versions, full command transcripts, frontend test counts, and working-tree/synchronization state remain unknown and are not inferred. This is owner-run local evidence, not CI. GitHub Actions remains paused and was not triggered.
 
 **Task 06 status: OWNER ACCEPTED.** The workbook-defined mistake-tag share, full-evidence share, configured current losing-streak alert/threshold, and low-sample flags are implemented and accepted. Average trades/week remains intentionally excluded because the workbook does not define it. Phase 08 remains in progress; this acceptance does not authorize integration, branch changes, CI, or work outside the next roadmap-defined slice. Continue only on `phase-08`; preserve all branch-safety rules.
+
+
+## 2026-11-28 — Phase 08 exit audit evidence
+
+| Audit item | Result | Evidence / boundary |
+|---|---|---|
+| Source workbook structure | PASS | Reopened `Trading_Playbook_Case_Study_Main.xlsx` read-only: five sheets; Dashboard is 179 rows × 13 columns; eight embedded charts. Workbook was not modified. |
+| Source formula/filter mapping | PASS | Reviewed Dashboard rows 9–179, named filter population, evidence count, streak sequence, low-sample rules, and chart source ranges against `WORKBOOK_DASHBOARD_AUDIT.md` and `WORKBOOK_FORMULA_AUDIT.md`. |
+| API population/authority | PASS — static review | `read_dashboard_aggregates` and calculation functions preserve combined-filter eligible rows, date-only comparison exceptions, time-of-day-only session/hour eligibility, and persisted sequence. |
+| Frontend analytics boundary | PASS — static review | Dashboard renders API values; numeric conversions/reductions are used for formatting and SVG chart geometry only. |
+| Dashboard charts | PASS — static review | All eight workbook charts have matching API-fed series/populations; dynamic categories are not capped. Horizontal overflow is an accepted Phase 09 deferral. |
+| Owner-run automated checks | OWNER REPORTED PASS | Windows 10 backend Ruff, full pytest (193 passed, 1 expected POSIX-only skip), frontend tests, ESLint, typecheck, and build are recorded under Task 06. Exact tested HEAD and frontend test count were not supplied. Earlier slice-specific evidence remains recorded above. |
+| GitHub Actions | NOT RUN | Paused by owner direction; no CI triggered. |
+| UI specification conformance | OPEN | Performance uses a plain `<section>`; UI Production Specification requires four collapsible groups. See `docs/PHASE_08_EXIT_AUDIT.md` (P08-EXIT-01). |
+
+No application tests were executed by the assistant in this audit. No source code, workbook, dependency, workflow, or branch was changed. Phase 08 is not closed pending owner disposition of P08-EXIT-01.
