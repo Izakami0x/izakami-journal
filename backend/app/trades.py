@@ -896,6 +896,12 @@ def read_dashboard_aggregates(
         adherence_target=(
             settings.rule_adherence_target if settings is not None else "0.7"
         ),
+        min_trades_breakdown=(
+            settings.min_trades_breakdown if settings is not None else 10
+        ),
+        losing_streak_alert=(
+            settings.losing_streak_alert if settings is not None else 3
+        ),
     )
 
     breakdown_rows = []
