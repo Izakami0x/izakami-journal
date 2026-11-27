@@ -1457,12 +1457,12 @@ Expected skip: `backend/tests/test_database_paths.py:72` — POSIX permission se
 
 ## Phase 07 ordered equity/drawdown/streak tests authored — 2026-11-27
 
-Added `calculate_equity_curve` and literal regression coverage for V-AG-01 (filtered row carry-forward, cumulative equity, peak, drawdown, percentage, win/loss/BE streak) and V-AG-02 (new peak and recovery), plus input validation. These tests are authored but have not been run by the owner. No test pass is claimed. GitHub Actions remains paused and was not triggered.
+Added `calculate_equity_curve` and literal regression coverage for V-EQ-01 (filtered row carry-forward, cumulative equity, peak, drawdown, percentage, win/loss/BE streak) and V-AG-02 (new peak and recovery), plus input validation. These tests are authored but have not been run by the owner. No test pass is claimed. GitHub Actions remains paused and was not triggered.
 
 
 ## Phase 07 ordered equity/drawdown/streak — owner verification — 2026-11-27
 
-The owner reports that the requested Windows 10 PowerShell verification passed at exact `phase-07` HEAD `0dfe26cc1c78be3d5585e3761edc2ffa67cbf1c6`: `python -m ruff check backend`, `python -m pytest backend/tests/test_calculations.py -v`, and `python -m pytest backend/tests -v`. The full backend suite reported one expected skip at `backend/tests/test_database_paths.py:72` because that test covers POSIX-only permission semantics; this is expected on Windows and is not a failure. This verifies the ordered equity, running peak, drawdown/drawdown percentage, filtered-row carry-forward, and signed win/loss/break-even streak behavior covered by V-AG-01/V-AG-02 and the added input-validation tests. Exact pass counts and Python/Ruff/pytest versions were not supplied. This is owner-reported local verification, not GitHub Actions CI; CI remains paused and was not triggered. Phase 07 remains in progress; broader aggregate metrics, Dashboard analytics/rendering, backup/import/export, and release packaging remain outstanding.
+The owner reports that the requested Windows 10 PowerShell verification passed at exact `phase-07` HEAD `0dfe26cc1c78be3d5585e3761edc2ffa67cbf1c6`: `python -m ruff check backend`, `python -m pytest backend/tests/test_calculations.py -v`, and `python -m pytest backend/tests -v`. The full backend suite reported one expected skip at `backend/tests/test_database_paths.py:72` because that test covers POSIX-only permission semantics; this is expected on Windows and is not a failure. This verifies the ordered equity, running peak, drawdown/drawdown percentage, filtered-row carry-forward, and signed win/loss/break-even streak behavior covered by V-EQ-01/V-EQ-02 and the added input-validation tests. Exact pass counts and Python/Ruff/pytest versions were not supplied. This is owner-reported local verification, not GitHub Actions CI; CI remains paused and was not triggered. Phase 07 remains in progress; broader aggregate metrics, Dashboard analytics/rendering, backup/import/export, and release packaging remain outstanding.
 
 
 ## 2026-11-27 — Phase 07 core aggregate tests authored
@@ -1815,3 +1815,24 @@ Owner-supplied results:
 - GitHub Actions: paused by owner direction and not triggered.
 
 The full backend suite closes the owner-run pytest verification gate for the core Dashboard profitability/statistics slice, including the corrected largest-win/largest-loss API regression. This is owner-run local Windows 10 evidence, not CI. The editable-install warning references a missing legacy source path under `E:\\Downloads\\...`; it did not prevent pytest from running. Do not claim Ruff passed or that the working tree is clean. Phase 07 remains in progress: complete the remaining exit-criteria and reference-vector audit before considering phase closure. Continue only on `phase-07`; do not modify other branches, merge, rebase, force-push, or rewrite branch history.
+
+
+## 2026-11-27 — Phase 07 reference-vector audit tests authored; verification pending
+
+The owner-run Windows 10 full backend suite previously passed at exact code HEAD `56fd1cdc05bf052617cb3eb886dbc0a5912672a5`: **181 passed, 1 skipped, 0 failed**. The skip is `backend/tests/test_database_paths.py:72` — POSIX permission semantics only. That result predates the three audit tests below and must not be attributed to the updated branch tip.
+
+New tests authored in `backend/tests/test_calculations.py`:
+
+- `test_aggregate_equity_vector_preserves_row_by_row_values` — direct V-AG-02 row-by-row equity, peak, drawdown, and signed streak values.
+- `test_dashboard_session_boundaries_match_literal_local_hour_vector` — all eight V-FL-04 local HH:MM boundaries across the four configured sessions.
+- `test_negative_mean_t_stat_preserves_sign_and_playbook_verdict` — V-ST-05 signed t-stat, absolute threshold magnitude, and negative Playbook verdict.
+
+The later filtered-equity vectors are now V-EQ-01/V-EQ-02 to eliminate duplicate identifiers. The source-to-test mapping is in `CALCULATION_REFERENCE_VECTORS.md`.
+
+| Check | Result |
+|---|---|
+| Owner-run backend Ruff on updated tests | **Pending** |
+| Owner-run full backend pytest on updated tests | **Pending** |
+| GitHub Actions | **Paused by owner direction; not triggered** |
+
+Do not claim the three new tests pass until the owner runs them on the updated exact `phase-07` HEAD and supplies the output. The known editable-install `.pth` warning is an environment warning, not a Ruff/pytest result.
