@@ -1,6 +1,6 @@
 # Calculation Reference Vectors
 
-**Status:** V-PL and V-EX implementation tests are authored in the backend; owner execution against the current implementation remains pending. Other vector families remain specification-only.  
+**Status (2026-11-27):** This remains an independent expected-value specification, not a completed phase gate. V-PL-01–09 and V-EX-01–03 have owner-reported local test verification at earlier Phase 07 checkpoints; V-PB-01–07 and ordered/core aggregate behavior also have owner-reported test verification. The current backend suite additionally contains regression coverage for Dashboard execution/behaviour, date-range comparisons, and per-entity breakdowns. However, a complete one-to-one audit mapping every vector in this document to production tests and exact owner verification is still pending. In particular, review the V-FL/V-ST coverage and reconcile the duplicated V-AG labels before claiming the full reference-vector exit criterion complete. See `TEST_RESULTS.md` for checkpoint-specific evidence.  
 **Source of truth:** `Trading_Playbook_Case_Study_Main.xlsx`, transcribed formula behavior, and owner-approved decision D-018.  
 **Purpose:** Establish hand-calculable expected values before implementing the Python Decimal calculation engine.
 
