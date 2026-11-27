@@ -481,3 +481,29 @@ h1:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 5px; bo
   .dashboard-market-content { padding: 0 14px 16px; }
   .dashboard-market-table { padding: 14px; }
 }
+
+
+/* Phase 08 Task 05 — workbook Dashboard charts */
+.dashboard-charts { min-width: 0; margin-top: 14px; padding: 22px; border: 1px solid var(--line); background: var(--surface); }
+.dashboard-charts > .dashboard-section-heading { margin-bottom: 10px; }
+.dashboard-charts > .dashboard-section-heading h2 { margin: 7px 0 0; font-size: 17px; font-weight: 600; }
+.dashboard-chart-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 16px; }
+.dashboard-chart-card { min-width: 0; overflow: hidden; padding: 16px; border: 1px solid var(--line); background: color-mix(in srgb, var(--surface) 94%, var(--canvas)); }
+.dashboard-chart-card h3 { margin: 0 0 12px; color: var(--text); font-size: 12px; font-weight: 650; }
+.dashboard-chart-viewport { width: 100%; min-width: 0; overflow-x: auto; }
+.dashboard-chart-svg { display: block; width: 100%; min-width: 520px; height: auto; overflow: visible; }
+.dashboard-chart-svg-bars { width: 100%; }
+.dashboard-chart-gridline { stroke: var(--line); stroke-width: 1; }
+.dashboard-chart-zero { stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 3 3; }
+.dashboard-chart-axis-text { fill: var(--muted); font-size: 10px; }
+.dashboard-chart-axis-title { fill: var(--muted); font-size: 10px; font-weight: 600; }
+.dashboard-chart-line { fill: none; stroke: var(--accent); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
+.dashboard-chart-point { fill: var(--surface); stroke: var(--accent); stroke-width: 1.8; }
+.dashboard-chart-bar { fill: var(--accent); }
+.dashboard-chart-bar-negative { fill: var(--danger); }
+.dashboard-chart-empty { margin: 0; padding: 42px 12px; color: var(--muted); font-size: 10px; text-align: center; }
+@media (max-width: 760px) {
+  .dashboard-charts { padding: 18px 15px; }
+  .dashboard-chart-grid { grid-template-columns: 1fr; }
+  .dashboard-chart-card { padding: 13px; }
+}
