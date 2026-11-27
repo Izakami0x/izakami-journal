@@ -144,14 +144,19 @@ describe("PlaybooksPage", () => {
       }
     }
 
-    const sidebarMuted = cssToken(":root", "--sidebar-muted");
-    for (const background of ["#202328", "#141619"]) {
-      expect(contrastRatio(sidebarMuted, background), `sidebar text on ${background}`)
-        .toBeGreaterThanOrEqual(4.5);
-    }
-    expect(stylesheet).toContain(".nav-code { width: 19px; color: var(--sidebar-muted);");
-    expect(stylesheet).toContain(".sidebar-footer small { grid-column: 2; color: var(--sidebar-muted);");
-    expect(stylesheet).toContain(".panel-foot { display: flex; justify-content: space-between; gap: 15px; padding-top: 15px; color: var(--muted);");
+    const lightSidebarMuted = cssToken(":root", "--palette-stone-grey");
+    const lightSidebar = cssToken(":root", "--palette-deep-indigo");
+    expect(contrastRatio(lightSidebarMuted, lightSidebar), "light-theme sidebar utility text")
+      .toBeGreaterThanOrEqual(4.5);
+
+    const darkSidebarMuted = cssToken(".theme-dark", "--brand-sidebar-muted");
+    const darkSidebar = cssToken(".theme-dark", "--brand-sidebar");
+    expect(contrastRatio(darkSidebarMuted, darkSidebar), "dark-theme sidebar utility text")
+      .toBeGreaterThanOrEqual(4.5);
+
+    expect(stylesheet).toContain(".nav-code { width: 19px; color: var(--brand-sidebar-muted);");
+    expect(stylesheet).toContain(".sidebar-footer small { grid-column: 2; color: var(--brand-sidebar-muted);");
+    expect(stylesheet).toContain(".panel-foot { display: flex; justify-content: space-between; gap: 15px; padding-top: 15px; color: var(--brand-muted);");
   });
 
   it("loads the baseline catalog and presents distinct management tabs", async () => {
