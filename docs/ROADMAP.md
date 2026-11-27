@@ -1145,3 +1145,9 @@ Following explicit owner authorization, the Performance group now uses a native 
 ### 2026-11-28 — P08-EXIT-01 verification follow-up
 
 The first owner-run Windows 10 frontend suite reported 39/40 tests passing; the sole failure was an incorrect assertion that closed native \`<details>\` content disappears from the DOM. The regression now checks the disclosure's \`open\` state transition instead; browser-level visual hiding remains part of owner visual review. This is a test-only correction. The full frontend test rerun, lint, typecheck, build, and visual acceptance are still required before Phase 08 can close.
+
+### 2026-11-28 — P08-EXIT-01 automated verification passed; visual approval pending
+
+The owner reports that the corrected Windows 10 frontend checks all passed: \`npm test\`, \`npm run lint\`, \`npm run typecheck\`, and \`npm run build\`. The earlier 39/40 test run and its invalid native-\`<details>\` DOM-removal assertion are retained in the audit history; the regression now verifies the native \`open\` state transitions. Exact rerun counts/transcripts, runtime versions, tested HEAD, and working-tree state are not inferred. No CI was triggered.
+
+The remaining Phase 08 gate is explicit owner visual acceptance of the Performance disclosure. Phase 08 stays open until the owner approves the visual review and all other exit criteria are reconfirmed.
