@@ -537,10 +537,10 @@ export default function DashboardPage() {
                 const kpis = execution.kpis;
                 const alerts = [
                   ...(kpis.days_over_daily_limit > 0
-                    ? [`${kpis.days_over_daily_limit} ${kpis.days_over_daily_limit === 1 ? "day" : "days"} exceeded the configured limit of ${dashboardSettings?.max_trades_day ?? "—"} trades.`]
+                    ? [`${kpis.days_over_daily_limit} ${kpis.days_over_daily_limit === 1 ? "day" : "days"} exceeded the configured daily trade limit${dashboardSettings ? ` of ${dashboardSettings.max_trades_day} trades` : ""}.`]
                     : []),
                   ...(kpis.weeks_over_weekly_limit > 0
-                    ? [`${kpis.weeks_over_weekly_limit} ${kpis.weeks_over_weekly_limit === 1 ? "week" : "weeks"} exceeded the configured limit of ${dashboardSettings?.max_trades_week ?? "—"} trades.`]
+                    ? [`${kpis.weeks_over_weekly_limit} ${kpis.weeks_over_weekly_limit === 1 ? "week" : "weeks"} exceeded the configured weekly trade limit${dashboardSettings ? ` of ${dashboardSettings.max_trades_week} trades` : ""}.`]
                     : []),
                   ...(dashboardSettings !== null && kpis.current_streak < 0
                     && Math.abs(kpis.current_streak) >= dashboardSettings.losing_streak_alert
