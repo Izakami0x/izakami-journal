@@ -53,7 +53,7 @@
 - [x] Draft the proposed implementation sequence and per-OS release verification matrix in `docs/RELEASE_PACKAGING_PLAN.md`; runtime bundler and other implementation details remain candidates, not approved decisions.
 - [ ] Implement and verify platform archives, bundled runtimes, launch scripts, migration safety, and manual update behavior on each supported OS, following `docs/RELEASE_PACKAGING_PLAN.md`.
 - [x] Verify the two source-workbook `_xlfn.MAXIFS` / `_xlfn.MINIFS` formulas in LibreOffice Calc 25.2.3.2 using the original workbook and controlled fixture values; see `WORKBOOK_FORMULA_AUDIT.md` and `TEST_RESULTS.md`. Microsoft Excel 365 was not available and is not claimed as tested.
-- [ ] Execute independent calculation reference vectors against the production Decimal engine in Phase 07; no production engine exists yet.
+- [ ] Complete the Phase 07 one-to-one source-to-test reference-vector audit and owner verification. The Decimal engine and Dashboard calculation APIs are implemented; the prior full backend suite passed at code HEAD `56fd1cdc05bf052617cb3eb886dbc0a5912672a5` (181 passed, 1 expected Windows skip). Three direct vector regressions and the traceability matrix have since been authored and await owner-run Ruff/full pytest at the updated branch tip.
 - [ ] Implement and regression-test D-021 canonical trade comparison, duplicate UUID validation, conflict review, and all-or-nothing merge.
 - [x] Complete the Phase 00–02 documentary exit audit and close all three phases after the source-workbook spreadsheet compatibility check passed in LibreOffice; see `docs/PHASE_00_02_EXIT_AUDIT.md`.
 - [x] Begin Phase 03 application foundation on `sakai-rihito`: add React/TypeScript/Vite shell, FastAPI health endpoint, loopback development proxy, lint/type/test/build configuration, Playwright smoke-test configuration, and GitHub Actions CI baseline.
@@ -112,7 +112,7 @@ See `docs/UNBOUNDED_CATALOG_AUDIT.md` for the source-level audit and explicit ph
 
 - [x] Identify and document the D-018 absolute-threshold wording versus the transcribed Playbook verdict `AG >= 2` distinction.
 - [x] Re-open and verify exact source formulas for Playbooks AG/AH and Dashboard J15; confirm the signed Playbooks positive-edge verdict and absolute Dashboard explanatory indicator are separate, compatible behaviors.
-- [x] Add V-ST-05 negative-mean t-stat regression specification using the verified source formulas. Production execution remains pending.
+- [x] Add V-ST-05 negative-mean t-stat regression specification using the verified source formulas. A direct production regression is now authored in `backend/tests/test_calculations.py`; owner-run verification is pending.
 
 
 ### Operating-system decision (2026-11-25, D-028; priority clarified later the same day)
