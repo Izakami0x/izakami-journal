@@ -1,96 +1,50 @@
 # Phase 08 Residual Dashboard Parity Audit
 
-**Status:** Review completed; residual API parity work requires owner authorization before implementation.  
+**Status:** Source formulas verified; owner authorized the narrowed Task 06 follow-up on 2026-11-28.  
 **Reviewed:** 2026-11-28  
 **Branch:** `phase-08`  
-**Baseline:** `c3139f7d3248c94a8e32e58479845fa316593cb6` (review baseline; subsequent documentation commits may advance the branch)
+**Workbook:** owner-uploaded `Trading_Playbook_Case_Study_Main.xlsx`, opened read-only.
 
-## Purpose and scope
+## Purpose
 
-After owner acceptance of Phase 08 Task 05, this audit reconciles the remaining Execution & Discipline Dashboard requirements against:
+Reconcile the accepted Phase 08 Task 03 Execution & Discipline presentation against the authoritative workbook formulas, Phase 07 aggregate calculator/API, and current Dashboard UI. This follow-up does not reopen Phase 07 or alter accepted Dashboard slices. It adds only source-defined outputs omitted from the existing API/UI.
 
-- `docs/WORKBOOK_DASHBOARD_AUDIT.md` (workbook requirement transcription);
-- `backend/app/calculations.py` (`calculate_execution_behavior`);
-- `backend/app/trades.py` (`read_dashboard_aggregates`);
-- `frontend/src/DashboardPage.tsx` (API response types and rendered metrics/tables);
-- `docs/API_CONTRACTS.md`.
+## Corrected findings from source verification
 
-This is a parity review, not authorization to change calculations or reopen the accepted Phase 08 slices. The source workbook remains authoritative. The workbook file itself remains read-only.
+The earlier five-item gap list contained two incorrect assumptions and one item that is not a workbook requirement:
 
-## Findings
+1. **Average trades/week — not a workbook metric.** The workbook defines average trades/day (`Dashboard!G39`), most trades in one week (`Dashboard!G40`), weeks traded (`Dashboard!D40`), and weeks over weekly limit (`Dashboard!J40`). It contains no average trades/week formula. Do not implement one as parity work.
+2. **Mistake-tag share — genuine API/UI gap.** `Dashboard!M41` divides included Trades with normalized tag other than `None` by all included Trades. If there are no included Trades, it returns numeric zero.
+3. **Full-evidence share — genuine API/UI gap.** `Dashboard!D42` divides included Trades with at least four evidence links by all included Trades. If there are no included Trades, the workbook displays an en dash. The API currently exposes only the qualifying count, and the UI displays that count rather than the percentage.
+4. **Losing-streak alert — source behavior exists, API/UI output is missing.** `Dashboard!B43` compares the current signed streak to named range `StreakAlert` (`Settings!$C$14)); it triggers when the current streak is negative and its absolute magnitude is greater than or equal to the configured threshold. The default is 3. `Trade Log!BV6` establishes sequence semantics: included wins/losses extend or restart the signed streak, included break-even resets to zero, and filtered-out rows carry the previous streak forward. The API currently exposes current/max streaks but not the configured threshold result.
+5. **Low-sample flags — genuine API/UI gap for the Execution & Discipline tables.** The workbook flags non-empty Plan-followed rows (`Dashboard!L47:L48`), adherence bands (`L52:L55`), and configured mistake-tag rows including `None` (`L59:L68`) with `low sample` only when count is strictly less than named range `MinBreak` (`Settings!$C$9`). Zero-trade rows remain blank; count equal to the minimum is not flagged. The API's generic execution performance summaries currently omit this flag, although other Dashboard breakdown families already expose their own low-sample flags.
 
-### A. Confirmed backend/API calculation gaps
+## Verified source formulas and edge behavior
 
-| Workbook requirement | Current API / implementation evidence | Gap and required owner-approved work |
-|---|---|---|
-| Average trades per week | `calculate_execution_behavior` returns `weeks_traded` and `most_trades_in_one_week`, but no `average_trades_per_week`; the response interface and Dashboard also have no such field. | Add the workbook-faithful weekly average only after rechecking the exact source formula and denominator (for example, whether it uses active weeks or another basis). |
-| Mistake-tag share | API returns `trades_with_mistake_tag` count; Dashboard displays that count. No share field is returned or displayed. | Add the workbook-defined percentage using its exact numerator, denominator, and empty-population behavior. Do not calculate it in React. |
-| Full-evidence share | API returns `full_screenshot_evidence_trades` count; Dashboard displays that count. No share field is returned or displayed. | Add the workbook-defined percentage using its exact evidence definition, denominator, and empty-population behavior. Do not calculate it in React. |
-| Losing-streak alert | API returns `current_streak`, `max_loss_streak`, and `max_win_streak`; the current UI alerts on daily/weekly limits, vetoes, and adherence only. The execution calculator receives no losing-streak alert threshold and returns no threshold result. | Read the configured workbook Settings threshold and return an explicit API-computed alert result (and, if useful, the applied threshold). Preserve persisted trade sequence and the workbook's streak semantics. |
-| Low-sample flags in Execution & Discipline tables | The workbook audit requires a low-sample flag for Plan-followed, Adherence-band, and Cost-of-mistakes rows. The execution `performance()` summaries currently return trade count and performance metrics but no low-sample flag. The frontend `DashboardPerformanceSummary` type and `PerformanceTable` rendering have no execution-table flag. | Return the source-workbook `MinBreak`/configured minimum flag per applicable row, including the workbook's empty/zero-trade behavior; render the supplied flag without deriving it in the frontend. |
+- `Dashboard!M41`: `=IF(COUNTIFS(tl_inc,1)=0,0,COUNTIFS(tl_inc,1,tl_tagn,"<>None")/COUNTIFS(tl_inc,1))`.
+- `Dashboard!D42`: `=IF(COUNTIFS(tl_inc,1)=0,"–",COUNTIFS(tl_inc,1,tl_evid,">=4")/COUNTIFS(tl_inc,1))`.
+- `Dashboard!B43`: losing alert term is `-MIN(0,IFERROR(LOOKUP(1E+99,tl_streak),0))>=StreakAlert`.
+- `Trade Log!BV6`: `=IF(A6="","",IF(BN6=1,IF(BB6>0,IF(N(BV5)>0,N(BV5)+1,1),IF(BB6<0,IF(N(BV5)<0,N(BV5)-1,-1),0)),N(BV5)))`.
+- `Dashboard!L47` (copied across the three table families): `=IF(OR($B47="",$E47=0),"",IF($E47<MinBreak,"low sample",""))`.
+- `MinBreak` resolves to `Settings!$C$9` (default 10); `StreakAlert` resolves to `Settings!$C$14` (default 3).
 
-These are genuine API/domain parity gaps, not chart-layout issues. The current API contract's earlier summary says “average and maximum trades per day/week”; that wording overstates the implemented response. The implemented response currently contains average trades/day, maximum trades/day, and maximum trades/week, but not average trades/week.
+## Narrowed Task 06 — authorized scope
 
-### B. Frontend presentation gaps
+The owner approved proceeding with the recommended correction, subject to the workbook-derived scope above. Implement only:
 
-| Workbook requirement | Current UI | Classification |
-|---|---|---|
-| Average trades/week | No field in the response type or UI | Blocked by API gap A1 |
-| Mistake-tag share | Count is displayed; share is absent | Blocked by API gap A2 |
-| Full-evidence share | Count is displayed; share is absent | Blocked by API gap A3 |
-| Losing-streak alert | Current streak and maximum loss streak are displayed; no threshold alert | Blocked by API gap A4 |
-| Low-sample indication for the three Execution & Discipline performance tables | No flag is rendered | Blocked by API gap A5 |
+- Backend/API mistake-tag share and full-screenshot-evidence share, preserving their distinct empty-population semantics.
+- Backend/API losing-streak alert boolean and applied threshold, using the configured `SettingsProfile.losing_streak_alert`.
+- Backend low-sample flags for Plan-followed, adherence-band, and configured mistake-tag performance rows; render API-supplied flags in the three Execution & Discipline tables.
+- Pure calculation tests, API regression tests, and frontend rendering tests for numerators, denominators, configured thresholds, inclusive/strict boundaries, empty groups, and break-even/filter-sequence behavior.
+- Update API contracts and project documentation; keep analytics in the backend and React presentation-only.
 
-No separate Phase 08 frontend-only calculation should be added to fill these gaps. The existing UI must remain a presentation layer over authoritative API values.
+Do **not** implement average trades/week. Do not alter existing counts, accepted Performance/Risk & Reward/Market Behaviour/chart slices, workbook contents, dependencies, workflows, or branch structure. Preserve the combined Dashboard filters, Phase 06 all-statistics eligibility, persisted Trade order, and configured Settings values. CI remains paused and must not be triggered.
 
-### C. Items already present; not residual gaps
+## Acceptance gates
 
-- Average trades per day.
-- Maximum trades in one day and one week.
-- Days/weeks traded and over-limit day/week counts.
-- Current, maximum winning, and maximum losing streak values.
-- Trade counts for mistake-tagged Trades and Trades with a full evidence set.
-- Dynamic configured mistake-tag performance rows.
-- Plan-followed and adherence-band performance summaries.
-- Existing daily-limit, weekly-limit, veto, and adherence alerts.
+1. Source formula evidence recorded in `WORKBOOK_DASHBOARD_AUDIT.md` and `WORKBOOK_FORMULA_AUDIT.md` before implementation.
+2. Backend Ruff, focused calculation/API tests, and full backend tests run by the owner on Windows 10.
+3. Frontend focused/full tests, lint, typecheck, and build run by the owner on Windows 10.
+4. Owner visually reviews the changed Execution & Discipline KPIs, alerts, and sample flags before accepting Task 06.
 
-Do not duplicate or recalculate these existing values.
-
-## Required source verification before implementation
-
-Before coding the API follow-up, re-open the authoritative workbook formulas and record the exact source cells/formulas for:
-
-1. Average trades per week and its denominator/zero-week behavior.
-2. Mistake-tag share and full-evidence share, including their denominators and empty-population behavior.
-3. Low-sample flag boundaries for Plan-followed, Adherence bands, and Cost of mistakes.
-4. Losing-streak alert comparison, including threshold inclusivity, treatment of break-even trades, and the configured Settings cell/name.
-
-The current audit transcribes the required KPI/table/alert concepts but does not, by itself, establish every formula detail above. Do not infer formulas from metric names or from industry convention. Update `WORKBOOK_DASHBOARD_AUDIT.md` and `WORKBOOK_FORMULA_AUDIT.md` with the verified source evidence before implementation.
-
-## Recommended next slice
-
-**Proposed Phase 08 Task 06 — Execution & Discipline residual API parity.**
-
-Scope, only after owner authorization:
-
-- Complete the four missing API KPI/alert outputs listed above (average trades/week, two shares, losing-streak alert result).
-- Add low-sample flags to the three Execution & Discipline performance table families.
-- Extend pure calculation tests, API regression tests, response types, and Dashboard rendering tests.
-- Keep all calculations and thresholds in the backend; React displays returned values only.
-- Preserve combined Dashboard filters, Phase 06 statistical eligibility, persisted trade sequence, configured Settings values, and the source workbook's exact empty/null behavior.
-- Do not change the accepted Performance, Risk & Reward, Market Behaviour, or eight-chart slices.
-- No workbook edits, dependency additions, CI/workflow changes, or branch changes.
-
-Verification would use the repository's Windows 10 local test policy; CI remains paused. After implementation, the owner must run backend Ruff/pytest and frontend tests/lint/typecheck/build, then visually review the affected Execution & Discipline group before Task 06 can be accepted.
-
-## Decision gate
-
-This audit does **not** authorize reopening Phase 07 or implementing Task 06. The owner must explicitly approve the proposed API parity follow-up. If the owner declines, retain these items as documented, known Dashboard parity limitations; do not mark full workbook Dashboard parity complete.
-
-## Evidence inspected
-
-- `docs/WORKBOOK_DASHBOARD_AUDIT.md`, Sections 2, 6, and 7.
-- `backend/app/calculations.py`, `calculate_execution_behavior`.
-- `backend/app/trades.py`, `read_dashboard_aggregates` and response assembly.
-- `frontend/src/DashboardPage.tsx`, Execution & Discipline response types and render block.
-- `docs/API_CONTRACTS.md`, Phase 07 execution/behaviour API contract.
+This work is a Phase 08 API/presentation follow-up against the closed Phase 07 calculation layer. It does not reopen Phase 07 or authorize integration/branch changes.
