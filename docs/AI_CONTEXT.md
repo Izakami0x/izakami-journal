@@ -1846,3 +1846,10 @@ Task 06's narrowed implementation is authored on `phase-08`:
 - Pure calculation, API, and frontend regression tests have been authored for the new outputs and important boundaries.
 
 **No local tests are claimed.** The owner must run backend Ruff and focused/full pytest, then frontend focused/full tests, lint, typecheck, and build on Windows 10. The owner must visually review the changed Execution & Discipline group before accepting Task 06. GitHub Actions remains paused. Do not change the source workbook, dependencies, workflows, accepted Dashboard slices, or branches. Continue only on `phase-08`; do not merge, rebase, force-push, or rewrite history.
+
+
+## 2026-11-28 — Task 06 test-suite verification update
+
+Owner reports full Windows 10 backend pytest passed: **193 passed, 1 skipped in 13.49s**; the skip is `backend/tests/test_database_paths.py:72` (POSIX permission semantics only). Owner also reports all frontend tests passed; no exact frontend count/transcript was supplied.
+
+This confirms pytest and frontend test-suite gates only. Backend Ruff, frontend ESLint, TypeScript typecheck, production build, and owner visual review remain pending/unreported. Do not infer these from the test-suite passes. Task 06 remains unaccepted until the remaining checks and visual review are complete. CI remains paused. No tested HEAD, runtime versions, or working-tree status were supplied.
