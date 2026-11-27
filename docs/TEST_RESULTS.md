@@ -1948,3 +1948,22 @@ The focused Trade API run covers the new equity/drawdown chart-series regression
 | GitHub Actions | NOT RUN | Paused by owner direction; do not trigger. |
 
 No test pass is claimed. Record the exact tested HEAD, environment versions, command output, and working-tree state when the owner runs these checks.
+
+
+## 2026-11-27 — Dashboard test fixture failure and correction — rerun pending
+
+**Owner-run environment:** Windows 10 / PowerShell; Node.js/npm/Vitest versions were not re-reported in this run.  
+**Branch / tested commit:** The owner had pulled the diagnostic commit `62a1e90a27acf72b02b59ac6e3c68f99dff0dfd6` before the focused rerun. No separate `git rev-parse HEAD` or working-tree status was supplied.
+
+| Check | Owner-reported result |
+|---|---|
+| Full frontend suite before diagnosis | **29 passed, 6 failed**; all six failures were in Dashboard tests. |
+| Focused Dashboard suite with expanded stack | **6 failed**; same no-argument fetch invocation during Vitest cleanup. |
+| Root cause | `beforeEach(() => mockApi())` returned the fetch mock. Vitest treated the returned function as a cleanup callback and invoked it with no URL. |
+| Correction | Changed to a block-bodied hook that calls `mockApi()` without returning the mock; removed temporary stack-trace instrumentation. |
+| Corrected focused/full suite | **NOT YET RUN** |
+| ESLint / TypeScript / Vite build | **NOT RUN** |
+| Manual rendered review | **NOT RUN** |
+| GitHub Actions | **NOT RUN** — paused by owner direction. |
+
+The correction is authored in commit `09e6977a11f990483dfed9c6e903205b263fd725` on `phase-08`. The prior failures were caused by the test lifecycle fixture, not evidence of a Dashboard API failure. Do not mark the slice verified until the owner reruns the corrected tests and remaining gates. No CI workflow was triggered.
