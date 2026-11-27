@@ -88,6 +88,42 @@ describe("Dashboard performance foundation", () => {
     });
   });
 
+  it("resets all five filters and reloads the unfiltered population", async () => {
+    const fetchMock = installFetch();
+    render(<DashboardPage />);
+    await screen.findByText("800.00");
+
+    fireEvent.change(screen.getByLabelText("Playbook"), { target: { value: "pb-one" } });
+    fireEvent.change(screen.getByLabelText("From date"), { target: { value: "2026-01-01" } });
+    fireEvent.change(screen.getByLabelText("To date"), { target: { value: "2026-01-31" } });
+    fireEvent.change(screen.getByLabelText("Phase"), { target: { value: "BACKTEST" } });
+    fireEvent.change(screen.getByLabelText("Status"), { target: { value: "TAKEN" } });
+
+    await waitFor(() => {
+      expect(fetchMock.mock.calls.some(([url]) =>
+        String(url).includes("playbook_id=pb-one") &&
+        String(url).includes("status=TAKEN"),
+      )).toBe(true);
+    });
+
+    const unfilteredCallsBeforeReset = fetchMock.mock.calls.filter(
+      ([url]) => String(url) === "/api/dashboard/aggregates",
+    ).length;
+    fireEvent.click(screen.getByRole("button", { name: "Reset filters" }));
+
+    await waitFor(() => {
+      const unfilteredCallsAfterReset = fetchMock.mock.calls.filter(
+        ([url]) => String(url) === "/api/dashboard/aggregates",
+      ).length;
+      expect(unfilteredCallsAfterReset).toBeGreaterThan(unfilteredCallsBeforeReset);
+    });
+    expect((screen.getByLabelText("Playbook") as HTMLSelectElement).value).toBe("");
+    expect((screen.getByLabelText("From date") as HTMLInputElement).value).toBe("");
+    expect((screen.getByLabelText("To date") as HTMLInputElement).value).toBe("");
+    expect((screen.getByLabelText("Phase") as HTMLSelectElement).value).toBe("");
+    expect((screen.getByLabelText("Status") as HTMLSelectElement).value).toBe("");
+  });
+
   it("rejects a reversed date range without requesting invalid filters", async () => {
     const fetchMock = installFetch();
     render(<DashboardPage />);
