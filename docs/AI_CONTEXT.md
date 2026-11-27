@@ -1547,3 +1547,21 @@ Owner-run verification on Windows 10 / PowerShell at exact code HEAD ce3bd8b91cc
 This verifies the equity/drawdown chart-series API and its dedicated regressions as part of the focused Trade API and full backend suites. It is local owner-run evidence, not CI.
 
 The owner-supplied evidence closes the remaining Phase 07 verification gate. The equity/drawdown chart-series API and dedicated regressions are covered by the focused Trade API suite and full backend suite at the exact code HEAD above. The Phase 07 requirement-by-requirement exit review is complete: workbook-derived Decimal calculations, statistical eligibility, adherence/archive behavior, ordered equity/drawdown/streak calculations, aggregate metrics, combined and date-only filter populations, per-entity breakdowns, dynamic MFE target ladder, equity/drawdown chart feed contract, and reference-vector regressions are implemented and covered by the passing backend suite. **Phase 07 is closed.** Phase 08 may begin as the next planned phase, but continue only on the currently authorized `phase-07` branch until the owner explicitly authorizes any branch change, merge, or integration. Do not merge, rebase, force-push, rewrite history, or modify another branch. CI remains paused.
+
+## 113. Phase 07 integration and Phase 08 branch handoff — 2026-11-27
+
+The owner explicitly authorized merging the completed `phase-07` branch into `main` and creating a new `phase-08` branch for Phase 08 development.
+
+- Phase 07 was merged into `main` through pull request [#10](https://github.com/Izakami0x/izakami-journal/pull/10).
+- Merge method: normal merge commit (not squash, rebase, or force-push).
+- Merge commit: `910044e6fb95fa5bb360e840abad727c15f1843f`.
+- The merge commit was verified identical to the updated `main` HEAD.
+- `phase-08` was created directly from that exact merge commit.
+- **Sole authorized Phase 08 development branch: `phase-08`.**
+- Do not modify `main`, `phase-07`, or any other branch during Phase 08. Do not merge, rebase, force-push, or rewrite branch history.
+- At Phase 08 completion, stop and request explicit owner instruction before any merge or branch change.
+- GitHub Actions remains paused; no CI was triggered for the merge or branch creation.
+
+Phase 07 is closed and integrated. Its owner-run verification evidence is recorded in Section 112 and `docs/TEST_RESULTS.md`; the exact tested application code HEAD was `ce3bd8b91cc436dcf640f2c5e54b4462afb7cf2a`. Subsequent Phase 07 documentation-only commits were included in the merge.
+
+Phase 08 is now the active workstream. Its planned scope is Dashboard presentation: charts, chart styling, responsive rendering, and interactive filters, consuming the Phase 07 aggregate API. Read the Phase 08 roadmap acceptance criteria and inspect the merged implementation before selecting the first vertical slice. Continue to use the source workbook and documented authority hierarchy; do not infer unimplemented workbook behavior.
