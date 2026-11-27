@@ -1836,3 +1836,24 @@ The later filtered-equity vectors are now V-EQ-01/V-EQ-02 to eliminate duplicate
 | GitHub Actions | **Paused by owner direction; not triggered** |
 
 Do not claim the three new tests pass until the owner runs them on the updated exact `phase-07` HEAD and supplies the output. The known editable-install `.pth` warning is an environment warning, not a Ruff/pytest result.
+
+
+## 2026-11-27 — Phase 07 full backend verification at current branch tip
+
+**Branch:** `phase-07`  
+**Exact tested HEAD:** `ef04f1729134482c4137926f4c796411c039a5aa`  
+**Environment:** Windows 10, PowerShell.  
+**Command:** `python -m pytest backend/tests -v`  
+**Result:** **184 passed, 1 skipped, 0 failed** in 12.20 seconds.  
+**Expected skip:** `backend/tests/test_database_paths.py:72` — POSIX permission semantics only; expected on Windows.
+
+The owner supplied `git rev-parse HEAD` and confirmed it equals the exact current remote `phase-07` branch head. This run verifies the three additional reference-vector regressions added after the earlier 181-pass checkpoint: V-AG-02 row-by-row equity/peak/drawdown/streak values, V-FL-04's eight local session boundaries, and V-ST-05's negative signed t-stat and Playbook verdict. The complete backend pytest suite passes at this exact branch tip.
+
+| Check | Result |
+|---|---|
+| Full backend pytest | **184 passed, 1 expected skip, 0 failed** |
+| Backend Ruff | **Not supplied / not verified** |
+| Git working-tree status | **Not supplied / not verified** |
+| GitHub Actions | **Paused by owner direction; not triggered** |
+
+This is owner-run local Windows 10 evidence, not CI. Do not infer Ruff success or a clean working tree. The Phase 07 reference-vector audit pytest gate is closed for this tested HEAD. Phase 07 remains in progress pending review of all remaining exit criteria.
