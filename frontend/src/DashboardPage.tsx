@@ -301,7 +301,7 @@ function MarketComparison({ title, rows, labelKey, playbook = false }: {
     </table></div>
   </section>;
 }
-function MarketBehaviour({ comparisons, breakdowns, charts }: { comparisons: DashboardDateComparisons; breakdowns: DashboardEntityBreakdowns; charts: Pick<DashboardMetrics, "equity_curve" | "date_range_comparisons" | "per_entity_breakdowns"> }) {
+function MarketBehaviour({ comparisons, breakdowns, charts }: { comparisons: DashboardDateComparisons; breakdowns: DashboardEntityBreakdowns; charts?: Pick<DashboardMetrics, "equity_curve" | "date_range_comparisons" | "per_entity_breakdowns"> }) {
   const standardRows = (rows: object[], key: string) => rows.map((item) => { const row = item as Record<string, unknown>; return ({
     label: key === "hour" ? String(row[key] ?? "—").padStart(2, "0") + ":00" : String(row[key] ?? "—"), summary: row as unknown as DashboardPerformanceSummary,
     flag: typeof row.flag === "string" ? row.flag : null, archived: row.is_archived === true,
@@ -324,7 +324,7 @@ function MarketBehaviour({ comparisons, breakdowns, charts }: { comparisons: Das
       <MarketTable title="Day-of-week breakdown" rows={standardRows(breakdowns.weekdays, "weekday")} />
       <MarketTable title="Entry-hour breakdown" rows={standardRows(breakdowns.entry_hours, "hour")} />
     </div>
-    <DashboardCharts metrics={charts} />
+    {charts && charts.equity_curve && <DashboardCharts metrics={charts} />}
   </div></details>;
 }
 
@@ -861,7 +861,7 @@ export default function DashboardPage() {
           </details>
         </>
       )}
-      {!isLoading && !error && !reversedDates && metrics && data && metrics.date_range_comparisons && metrics.per_entity_breakdowns && metrics.equity_curve && <MarketBehaviour comparisons={metrics.date_range_comparisons} breakdowns={metrics.per_entity_breakdowns} charts={metrics} />}
+      {!isLoading && !error && !reversedDates && metrics && data && metrics.date_range_comparisons && metrics.per_entity_breakdowns && <MarketBehaviour comparisons={metrics.date_range_comparisons} breakdowns={metrics.per_entity_breakdowns} charts={metrics.equity_curve ? metrics : undefined} />}
     </div>
   );
 }
