@@ -2516,3 +2516,9 @@ Following explicit owner authorization, `frontend/src/DashboardPage.tsx` now ren
 ### 2026-11-28 — P08-EXIT-01 test assertion correction
 
 The owner's first Windows 10 \`npm test\` run reported 39 passed and 1 failed across 5 files. The isolated failure was the new Performance disclosure test expecting closed native \`<details>\` content to be removed from the DOM. That is not native disclosure behavior: closed content remains in the DOM and is hidden by the browser. The regression assertion was corrected to verify the \`open\` state toggles while the metric remains queryable. This changes test expectations only; application UI code/styles are unchanged. Rerun and all other Phase 08 verification/visual acceptance remain pending.
+
+### 2026-11-28 — P08-EXIT-01 Windows 10 verification rerun reported passed
+
+The owner reports all four corrected frontend checks passed on Windows 10: \`npm test\`, \`npm run lint\`, \`npm run typecheck\`, and \`npm run build\`. The initial 39/40 run remains documented above; its single failure was the incorrect test expectation that closed native \`<details>\` content disappears from the DOM. The assertion was corrected to test native \`open\` state transitions.
+
+Exact rerun counts/transcripts, runtime versions, tested HEAD, and working-tree status were not supplied and are not inferred. This is owner-reported local verification, not CI. GitHub Actions remains paused. The only remaining P08-EXIT-01 gate is explicit owner visual acceptance of the Performance disclosure, including expanded/collapsed states, indicator/focus styling, themes, and narrow layout. Phase 08 remains open.
