@@ -288,3 +288,6 @@ The filter panel displays active selections, provides Reset, blocks reversed dat
 ## Phase 08 Task 02 — Risk & Reward implementation status (2026-11-27)
 
 The Risk & Reward Dashboard group is authored using the existing Phase 07 aggregate API. It presents drawdown/equity/recovery metrics, realized reward/risk, winner/loser MAE/MFE, capture and D-019 threshold diagnostics, recorded excursion coverage count, and the dynamic target-test table. The target estimate and MAE/MFE event-order caveats are displayed. The group uses a native disclosure and semantic responsive table. Automated verification and owner visual acceptance are pending; see `TEST_RESULTS.md`. No frontend calculation or API behavior was added.
+
+
+**Nullable presentation detail (2026-11-27):** The API target-test estimated_expectancy_r may be null when no eligible recorded MFE values exist. Render this unavailable value as an em dash without an R suffix; render numeric estimates to two decimals with the R suffix. The regression fixture covers the zero-eligible case.
