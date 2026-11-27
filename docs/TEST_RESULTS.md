@@ -2161,3 +2161,20 @@ Added regression fixture/assertions for the new section, supported alert wording
 | GitHub Actions | **NOT RUN** — paused by owner direction |
 
 Run the owner-local checks on Windows 10 and supply exact `git rev-parse HEAD` and `git status --short --branch`. Review the Execution & Discipline group in both themes and at narrow widths, including horizontal table scrolling, alert states, and disclosure behavior. Do not start another Dashboard slice until the automated checks pass and the owner explicitly accepts the visual review. These are owner-run local gates, not CI.
+
+
+## 2026-11-27 — Phase 08 Task 03 Execution & Discipline — owner acceptance
+
+**Owner confirmation:** The owner replied **"yeah it works"** after receiving the requested Windows 10 verification commands and visual-review checklist. Task 03 is recorded as accepted.
+
+**Evidence limitations:** The acceptance reply did not include exact tested `git rev-parse HEAD`, `git status --short --branch`, command transcripts, test counts, Node/npm versions, screenshots, or itemized visual-review observations. No exact commit or individual test result is inferred from this brief confirmation. Classify this as owner-reported local verification and visual acceptance, not CI. GitHub Actions remains paused and was not triggered.
+
+| Gate | Recorded status |
+|---|---|
+| Task 03 implementation | **OWNER ACCEPTED** |
+| Windows 10 automated verification | **OWNER CONFIRMED WORKING; detailed outputs not supplied** |
+| Owner visual review | **OWNER ACCEPTED; itemized findings not supplied** |
+| Exact tested HEAD / clean checkout evidence | **NOT PROVIDED** |
+| GitHub Actions | **NOT RUN** — paused by owner direction |
+
+Task 03 is accepted. Known API gaps remain: average trades/week, mistake-tag share, full-evidence share, low-sample flags for the execution tables, and a losing-streak alert result. These must not be inferred in the frontend. Task 04 is the next slice. Do not proceed beyond its own verification and owner-review gate. Phase 08 remains in progress.
