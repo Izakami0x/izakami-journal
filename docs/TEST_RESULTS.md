@@ -1930,3 +1930,21 @@ The filtered equity/drawdown series was added to `GET /api/dashboard/aggregates`
 The focused Trade API run covers the new equity/drawdown chart-series regressions. The full backend run includes the entire Phase 07 calculation, aggregate, filter, target-ladder, and reference-vector suite. A stale editable-install `.pth` warning points to a missing legacy source path under `E:\\Downloads\\...`; it did not block either check and is an environment warning, not a repository failure. These results are local owner-run Windows 10 evidence, not CI.
 
 **Phase 07 verification gates are satisfied and the Phase 07 exit audit is closed.**
+
+## 2026-11-27 — Phase 08 Task 01 Dashboard Performance slice
+
+**Branch:** `phase-08`  
+**Implementation status:** Authored; owner verification pending.
+
+| Check | Result | Evidence / notes |
+|---|---|---|
+| Dashboard component tests | NOT RUN | `frontend/src/DashboardPage.test.tsx` authored; execute with `cd frontend; npm test`. |
+| App shell tests | NOT RUN | `frontend/src/App.test.tsx` updated for the live Dashboard workspace. |
+| Full frontend test suite | NOT RUN | Owner-run Windows 10 execution required. |
+| ESLint | NOT RUN | Run `npm run lint` from `frontend`. |
+| TypeScript typecheck | NOT RUN | Run `npm run typecheck` from `frontend`. |
+| Vite production build | NOT RUN | Run `npm run build` from `frontend`. |
+| Manual Dashboard review | NOT RUN | Check filter interactions, archived Playbook option, loading/error/empty states, and light/dark themes. |
+| GitHub Actions | NOT RUN | Paused by owner direction; do not trigger. |
+
+No test pass is claimed. Record the exact tested HEAD, environment versions, command output, and working-tree state when the owner runs these checks.
