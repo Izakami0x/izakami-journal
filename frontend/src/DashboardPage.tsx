@@ -88,7 +88,6 @@ interface DashboardExecutionBehavior {
 
 interface DashboardSettings {
   profile: {
-    losing_streak_alert: number;
     max_trades_day: number;
     max_trades_week: number;
   };
@@ -542,13 +541,6 @@ export default function DashboardPage() {
                   ...(kpis.weeks_over_weekly_limit > 0
                     ? [`${kpis.weeks_over_weekly_limit} ${kpis.weeks_over_weekly_limit === 1 ? "week" : "weeks"} exceeded the configured weekly trade limit${dashboardSettings ? ` of ${dashboardSettings.max_trades_week} trades` : ""}.`]
                     : []),
-                  ...(dashboardSettings !== null && kpis.current_streak < 0
-                    && Math.abs(kpis.current_streak) >= dashboardSettings.losing_streak_alert
-                    ? [`Current losing streak reached the configured alert threshold (${dashboardSettings.losing_streak_alert}).`]
-                    : []),
-                  ...(dashboardSettings === null && kpis.current_streak < 0
-                    ? ["The losing-streak alert could not be evaluated because Settings are unavailable."]
-                    : []),
                   ...(kpis.trades_with_veto > 0
                     ? [`${kpis.trades_with_veto} eligible trades contain a veto.`]
                     : []),
@@ -584,7 +576,7 @@ export default function DashboardPage() {
                       {alerts.length > 0 ? (
                         <ul>{alerts.map((alert) => <li key={alert}>{alert}</li>)}</ul>
                       ) : (
-                        <p>No evaluated limit, adherence, veto, or losing-streak alerts were triggered for this filtered population.</p>
+                        <p>No daily/weekly limit, adherence, or veto alerts were triggered for this filtered population.</p>
                       )}
                     </div>
                     <div className="dashboard-execution-metrics">
