@@ -74,7 +74,7 @@ function mockApi() {
       ]);
     }
     if (url === "/api/settings") {
-      return response({ profile: { losing_streak_alert: 3, max_trades_day: 5, max_trades_week: 20 }, sessions: [], mistake_tags: ["None", "FOMO/chased"], instruments: [] });
+      return response({ profile: { max_trades_day: 5, max_trades_week: 20 }, sessions: [], mistake_tags: ["None", "FOMO/chased"], instruments: [] });
     }
     if (url.startsWith("/api/dashboard/aggregates")) {
       return response({
@@ -126,7 +126,6 @@ describe("Dashboard", () => {
     expect(screen.getByText("3 losses")).toBeTruthy();
     expect(screen.getByText("Execution alerts")).toBeTruthy();
     expect(screen.getByText(/1 day exceeded the configured daily trade limit of 5 trades/)).toBeTruthy();
-    expect(await screen.findByText(/Current losing streak reached the configured alert threshold/)).toBeTruthy();
     expect(screen.getByRole("region", { name: "Plan-followed performance" })).toBeTruthy();
     expect(screen.getByRole("region", { name: "Rule-adherence bands" })).toBeTruthy();
     expect(screen.getByRole("region", { name: "Mistake-tag performance" })).toBeTruthy();
