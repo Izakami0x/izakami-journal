@@ -2196,3 +2196,23 @@ The owner explicitly authorized integration and Phase 08 branch creation.
 Phase 07's final owner-run verification remains tied to exact tested code HEAD `ce3bd8b91cc436dcf640f2c5e54b4462afb7cf2a`, with the results recorded in `TEST_RESULTS.md`. The later Phase 07 documentation-only commits were also included in the merge.
 
 **Phase 08 is now active.** The sole authorized development branch is `phase-08`. Do not modify `main`, `phase-07`, or any other branch during this phase. Do not merge, rebase, force-push, or rewrite history. At Phase 08 completion, stop and ask the owner before any merge or branch change.
+
+
+## 2026-11-27 — Phase 08 Dashboard foundation and Performance authored
+
+**Branch:** `phase-08`  
+**Code authoring checkpoint:** `1545695e24670dba6c074dc24a1aa2da9aa45d3e`
+
+Implemented the first Phase 08 vertical slice:
+
+- Added `frontend/src/DashboardPage.tsx` and mounted it in the existing Dashboard workspace.
+- Loaded Playbook filter options from `GET /api/playbooks` and the current P/L mode from `GET /api/settings`.
+- Added the five workbook filters (Playbook, inclusive From/To dates, Phase, and Status), active-filter count, and reset behavior.
+- Connected the filters to the existing `GET /api/dashboard/aggregates` query contract. Reversed date ranges are rejected before an aggregate request is sent.
+- Rendered the workbook's core Performance metrics from backend response values. The frontend does not calculate P/L, expectancy, win rate, profit factor, or other trading statistics.
+- Added loading, API-error, empty-population, and date-validation states, plus responsive metric/filter layout styling.
+- Added focused Dashboard tests and updated the application-shell test for the new initial Dashboard page.
+
+**Verification status:** tests are authored but have not been run by the owner. Frontend unit tests, ESLint, TypeScript typecheck, production build, and rendered UI review remain pending. This is not CI evidence. GitHub Actions remains paused and was not triggered.
+
+**Scope boundary:** no backend/domain code, database schema, source workbook, dependency manifest/lockfile, or CI workflow was changed. Risk, Execution & Discipline, Market Behaviour, charts, and workbook filter exceptions remain subsequent Phase 08 slices. Continue only on `phase-08`.
