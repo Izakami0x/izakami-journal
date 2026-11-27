@@ -1896,3 +1896,12 @@ The owner's first Windows 10 \`npm test\` run returned 39 passed and 1 failed (4
 The owner reports that, after the native \`<details>\` regression assertion correction, all four Windows 10 frontend checks passed: \`npm test\`, \`npm run lint\`, \`npm run typecheck\`, and \`npm run build\`. Exact rerun counts, transcripts, runtime versions, tested HEAD, and working-tree status were not supplied and are not inferred. These are owner-reported local results, not CI. GitHub Actions remains paused and was not triggered.
 
 The only remaining Phase 08 gate is the owner's visual review and explicit acceptance of the Performance disclosure (initially expanded, collapses/reopens, indicator/focus styling, themes, and narrow layout). Keep Phase 08 open until that approval. Then re-evaluate the full exit criteria, update all status documents, and stop for explicit owner direction before integration or branch changes. Continue only on \`phase-08\`.
+
+
+## 2026-11-28 — Phase 08 final closure handoff
+
+Phase 08 is **CLOSED**. The owner reports the final Windows 10 frontend checks passed after correcting the native `<details>` regression assertion: `npm test`, `npm run lint`, `npm run typecheck`, and `npm run build`. The owner explicitly approved the Performance disclosure visual result. Tasks 01–06 were already owner-accepted. The final decision and evidence boundaries are recorded in `docs/PHASE_08_EXIT_AUDIT.md`, `docs/ROADMAP.md`, `docs/PROGRESS.md`, and `docs/TEST_RESULTS.md`.
+
+Do not infer exact rerun counts, transcripts, runtime versions, tested HEAD, or working-tree synchronization; these were not supplied. These are owner-run local Windows 10 results, not CI. GitHub Actions remains paused and was not triggered. The eight-chart horizontal overflow remains an accepted Phase 09 deferral. Phase 09 design direction is approved, but implementation has not started.
+
+**Mandatory stop:** Phase 08 completion does not authorize integration or branch changes. Stop and obtain explicit owner instruction before any merge, rebase, force-push, history rewrite, or branch modification. Preserve all README branch-safety rules; never change any branch except the explicitly authorized development branch. Continue to treat README and this AI Context as mandatory instructions.
