@@ -1011,3 +1011,8 @@ Known API parity gaps remain explicitly unresolved: average trades/week, mistake
 The next source-defined Dashboard group is Market Behaviour. The frontend now renders the API's three date-range-only comparison collections (configured Playbooks, Backtest/Forward test, Taken/Missed) and six combined-filter entity breakdown collections (configured instruments, Long/Short, all configured Concepts, configured sessions, Monday–Sunday, and hours 0–23). The display preserves archived historical labels, API low-sample flags, null values, dynamic configured collections, observational Concept-contribution wording, and the workbook's distinct date-only versus time-of-day populations. The group remains visible when the combined filtered population is empty, preserving date-range-only comparisons.
 
 No new calculations, API behavior, dependencies, or workbook changes were made. The eight source workbook charts remain a separate later Phase 08 slice. Owner-run Windows 10 focused/full frontend tests, ESLint, TypeScript typecheck, Vite production build, and visual review are pending. Do not begin charts until Task 04 is accepted. GitHub Actions remains paused and was not triggered.
+
+
+### Task 04 follow-up — incomplete aggregate payload guard (2026-11-27)
+
+The owner's first full frontend test run found that the App shell's minimal aggregate mock (`metrics: {}`) crashed the Market Behaviour renderer. Added a render guard requiring both Market Behaviour response groups before mounting that section. The initial reported run was 37/38 passing; rerun after the fix is pending. Task 04 is not accepted until the full checks and visual review pass.
