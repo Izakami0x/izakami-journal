@@ -82,7 +82,7 @@ describe("Dashboard", () => {
     expect(screen.getByRole("heading", { name: "Target reach tests" })).toBeTruthy();
     expect(screen.getByText("1.00R")).toBeTruthy();
     expect(screen.getByText("1.50R")).toBeTruthy();
-    expect(screen.getByText("—")).toBeTruthy();
+    expect(screen.getAllByText("—").length).toBeGreaterThanOrEqual(2);
     expect(screen.queryByText("—R")).toBeNull();
     expect(screen.getByText(/Optimistic upper-bound estimate only/)).toBeTruthy();
   });
