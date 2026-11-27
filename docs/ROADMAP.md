@@ -882,3 +882,17 @@ The full backend suite includes the dynamic MFE-derived target-ladder calculatio
 - [x] Complete the requirement-by-requirement Phase 07 exit audit and record the closure decision. Phase 07 is closed; Phase 08 is the next planned phase.
 
 The `metrics.equity_curve` API is a Phase 07 data contract and is owner-verified. Chart rendering, chart styling, and interactive Dashboard filters remain Phase 08. Verification is local owner-run evidence, not CI. GitHub Actions remains paused. Backup/import/export and portable release packaging remain later-phase work. Continue only on `phase-07`; at Phase 07 completion, stop and request explicit owner instruction before any merge or branch change.
+
+
+## 2026-11-27 — Phase 07 integration and Phase 08 authorization
+
+- [x] Merge completed `phase-07` into `main` through PR [#10](https://github.com/Izakami0x/izakami-journal/pull/10), using a normal merge commit.
+- [x] Verify merge commit `910044e6fb95fa5bb360e840abad727c15f1843f` is the updated `main` HEAD.
+- [x] Create `phase-08` directly from that exact `main` merge commit.
+- [x] Record the owner authorization and branch restriction in README and AI Context.
+
+**Current active phase:** Phase 08.  
+**Sole authorized development branch:** `phase-08`.  
+**Branch restrictions:** Do not modify `main`, `phase-07`, or any other branch during Phase 08. Do not merge, rebase, force-push, or rewrite branch history. At Phase 08 completion, stop and request explicit owner instruction before any merge or branch change.
+
+Phase 08 owns Dashboard presentation, charts, responsive rendering, and interactive filters over the Phase 07 aggregate API. GitHub Actions remains paused; the merge and branch creation did not trigger CI. Review the Phase 08 acceptance criteria and current implementation before choosing the first development slice.
