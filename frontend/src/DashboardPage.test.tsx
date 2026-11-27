@@ -78,7 +78,7 @@ const metrics = {
     concepts: [{ concept_id: "C01", name: "Structure bias", role: "REQUIRED", is_archived: false, present: { trades: 1, win_rate: "1", average_r: "2" }, not_present: { trades: 1, win_rate: "0", average_r: "-1" }, average_r_difference: "3", flag: "low sample" }],
     sessions: [{ session: "Asia", session_id: "asia", start_hour: 0, trades: 2, win_rate: "0.5", net_pl: "100", average_pl: "50", average_r: "0.5", profit_factor: "2", average_adherence: "0.8", flag: "low sample" }],
     weekdays: [{ weekday: "Monday", weekday_number: 1, trades: 2, win_rate: "0.5", net_pl: "100", average_pl: "50", average_r: "0.5", profit_factor: "2", average_adherence: "0.8", flag: "low sample" }],
-    entry_hours: [{ hour: 9, trades: 2, win_rate: "0.5", net_pl: "100", average_pl: "50", average_r: "0.5", profit_factor: "2", average_adherence: "0.8", flag: "low sample" }],
+    entry_hours: [\n      { hour: 9, trades: 2, win_rate: "0.5", net_pl: "100", average_pl: "50", average_r: "0.5", profit_factor: "2", average_adherence: "0.8", flag: "low sample" },\n      { hour: 10, trades: 0, win_rate: null, net_pl: null, average_pl: null, average_r: null, profit_factor: null, average_adherence: null, flag: null },\n      { hour: 11, trades: 1, win_rate: "0", net_pl: "-25", average_pl: "-25", average_r: "-0.25", profit_factor: "0", average_adherence: "0.5", flag: "low sample" },\n    ],
   },
 };
 
@@ -198,7 +198,7 @@ describe("Dashboard", () => {
       expect(screen.getByRole("img", { name: title })).toBeTruthy();
     }
     expect(screen.getByText(/Playbook comparison is date-range only/)).toBeTruthy();
-    expect(container.querySelector(".dashboard-chart-bar-negative")).toBeTruthy();
+    expect(container.querySelector(".dashboard-chart-fill-negative")).toBeTruthy();\n    expect(container.querySelectorAll(".dashboard-chart-category-row").length).toBeGreaterThanOrEqual(6);\n    expect(screen.getByRole("img", { name: "Average R by entry hour" }).getAttribute("aria-label")).toBe("Average R by entry hour");\n    const hourLabels = Array.from(container.querySelectorAll(".dashboard-chart-hour-label")).map((label) => label.textContent);\n    expect(hourLabels).toEqual(["09", "10", "11", "09", "10", "11"]);
   });
 
   it("renders date-range comparisons and all workbook Market Behaviour breakdowns", async () => {
