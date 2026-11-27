@@ -60,6 +60,10 @@ Create a small, CSS-native token layer in `styles.css`, grouped by purpose and m
 
 Use existing class-based component patterns and CSS custom properties rather than introducing a component library or styling dependency. Extract a shared React component only when it removes real duplication and does not broaden the refactor.
 
+### Owner-supplied brand palette
+
+The owner supplied these exact anchors on 2026-11-28: light Stone Grey `#B8BECB`, Deep Indigo `#142950`, Vermillion `#E93D0D`; dark Black Basalt `#0B1013`, Bone `#E8F3F6`, and Glacier Blue `#1BA8CD`. Map them to semantic CSS variables with contrast checks. Positive/negative/warning states remain distinct from brand accents.
+
 ## 4. Screen-by-screen refinement plan
 
 | Order | Surface | Planned refinement | Explicit non-goals |
