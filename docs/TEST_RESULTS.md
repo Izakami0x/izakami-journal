@@ -2451,3 +2451,10 @@ The owner supplied the Phase 09 light/dark brand palette and the exact values ar
 ## 2026-11-28 — Phase 09 first implementation slice authored (verification pending)
 
 The shared CSS theme-token foundation and Dashboard chart redesign have been authored on `phase-09`. Dashboard regression coverage now includes all eight chart names, diverging negative category bars, category-row retention, null hourly values, and chronological hour labels. These tests have been edited but have **not** been executed in the owner's local environment. No pass is claimed for focused/full frontend tests, ESLint, TypeScript typecheck, or Vite production build. Owner visual review is also pending for 1920 × 1080 and narrower layouts in both themes. GitHub Actions remains paused and was not triggered.
+
+
+## 2026-11-28 — Phase 09 first focused test attempt and TSX correction
+
+The owner ran `npm test -- src/DashboardPage.test.tsx` on Windows 10 from `frontend`. Vitest did not execute any tests because esbuild could not transform `DashboardPage.tsx` at the category chart's inline `style` prop (reported at line 435: `Expected "}" but found ">"`). The cause was a missing closing brace for the JSX expression around a TypeScript style assertion on the preceding line. The source was corrected on `phase-09` by closing the JSX expression; no chart logic or behavior was changed.
+
+**Verification status:** the reported run is a compile failure, not a test assertion failure; **0 tests ran**. The correction is authored but has not yet been rerun locally. Focused/full frontend tests, ESLint, TypeScript typecheck, Vite production build, and owner visual review remain pending. This is owner-run Windows 10 evidence, not CI. GitHub Actions remains paused and was not triggered.
