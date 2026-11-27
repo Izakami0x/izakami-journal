@@ -2294,3 +2294,12 @@ The owner reports that the Risk & Reward frontend verification passed locally on
 - Vite production build (`npm run build`) — passed.
 
 This is owner-run local Windows 10 evidence, not CI. Runtime versions and detailed test/build counts were not supplied. GitHub Actions remains paused and was not triggered. Task 02 automated verification is closed; visual acceptance remains pending for the expanded/collapsed disclosure, all Risk metric labels and precision, null/unavailable values, target table and caveats, both themes, and narrow widths. Do not start Task 03 until the owner explicitly approves that review.
+
+
+## 2026-11-27 — Phase 08 Task 02 Risk & Reward visually accepted
+
+The owner explicitly replied **Accepted** after the Task 02 visual-review instructions. This closes the manual acceptance gate for the Risk & Reward Dashboard slice.
+
+The accepted review scope was the expanded/collapsed native disclosure, metric labels and precision, null/unavailable values, target-test table and caveats, light and dark themes, and narrow-screen layout/table overflow. The owner-run Windows 10 automated verification had already been reported passed at exact code HEAD `4c45c6fa53fd0df0a6efed7d31cb97410b892639`; the owner reported a clean working tree synchronized with `origin/phase-08` at that tested HEAD. Exact test counts and runtime versions were not supplied. These are local owner-run results, not CI. GitHub Actions remains paused and was not triggered.
+
+**Task 02 status: ACCEPTED.** The next Phase 08 slice is Task 03 — Execution & Discipline. Phase 08 remains in progress; later Dashboard groups, comparisons, breakdowns, and charts remain gated by the roadmap and per-slice owner review. No application source, tests, API, database, dependency, workbook, or workflow files changed in this acceptance update.
