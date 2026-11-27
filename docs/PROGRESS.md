@@ -2133,3 +2133,23 @@ Phase 07 remains open pending owner-run verification of the approved dynamic MFE
 The owner approved retaining the five workbook default targets (1R, 1.5R, 2R, 3R, 4R) and automatically appending each missing whole-number target from 5R through floor(highest recorded MFE R) in the current combined Dashboard filter population after Phase 06 all_statistics eligibility. A 7.76R MFE adds 5R, 6R, and 7R; a 6.4R MFE adds 5R and 6R. The ladder is cumulative within the selected population, unique, and ascending. It uses MFE rather than realized R and preserves the workbook's existing target-test formulas. No Settings persistence or database migration is required.
 
 Added pure generate_target_ladder calculation and integrated the dynamic target list into GET /api/dashboard/aggregates. Added unit regressions for defaults, floor boundaries, missing/negative values, and maximum-MFE selection, plus API regressions for multi-Trade accumulation and combined Dashboard filter behavior. **Status: AUTHORED; NOT RUN / NOT VERIFIED.** Owner-run Windows 10 Ruff, focused calculation tests, focused Trade API tests, and full backend suite are required.
+
+
+## 2026-11-27 — Phase 07 dynamic MFE target ladder — owner verification
+
+## 2026-11-27 — Dynamic MFE target ladder owner verification
+
+**Branch:** `phase-07`  
+**Exact tested commit:** `bcea8e77deb0e7931548ea99162a853fa78367cf`  
+**Environment:** Owner-run Windows 10 PowerShell.  
+**Working-tree qualification:** The owner tested this commit with one local, uncommitted import-order-only change in `backend/app/calculations.py` (Ruff I001 correction: `ROUND_FLOOR, Decimal, InvalidOperation`). The working tree was not clean; this source-only change does not alter runtime behavior. The reported HEAD was `bcea8e77deb0e7931548ea99162a853fa78367cf`, tracking `origin/phase-07`.
+
+Owner-supplied results:
+- `python -m ruff check backend`: **All checks passed**.
+- `python -m pytest backend/tests -v`: **190 passed, 1 skipped, 0 failed** in 19.15 seconds.
+- Expected skip: `backend/tests/test_database_paths.py:72` — POSIX permission semantics only; expected on Windows.
+- `git diff --check`: passed (no output).
+- `git status --short --branch`: `## phase-07...origin/phase-07` with only `M backend/app/calculations.py`.
+- The diff contains only the Ruff import-order correction; no calculation logic changed.
+
+The full backend suite includes the dynamic MFE-derived target-ladder calculation and API regressions. This closes the owner-run full-backend pytest and Ruff verification gates for the implementation at this commit plus the stated local import-order correction. Focused module results were not separately supplied in the transcript and are not independently claimed here. This is local Windows 10 evidence, not CI. GitHub Actions remains paused and was not triggered. Phase 07 remains open pending a complete exit-criteria review; this verification alone is not a phase-closure decision. Continue only on `phase-07`; do not modify other branches, merge, rebase, force-push, or rewrite branch history.
