@@ -58,6 +58,10 @@ const metrics = {
       "FOMO/chased": { trades: 1, win_rate: "0", net_pl: "-100", average_pl: "-100", average_r: "-1", profit_factor: "–", average_adherence: "0.3" },
     },
   },
+  equity_curve: [
+    { trade_index: 1, equity: "10200", drawdown_pct: "0" },
+    { trade_index: 2, equity: "10100", drawdown_pct: "-0.009803921568627450980392156863" },
+  ],
   date_range_comparisons: {
     playbooks: [{ playbook_id: "PB01", name: "Reversal Setup", is_archived: false, trades: 2, win_rate: "0.5", net_pl: "100", average_pl: "50", average_r: "0.5", profit_factor: "2", average_adherence: "0.8", t_stat: "0.7", verdict: "Too early (2/30)" }],
     phases: [{ phase: "BACKTEST", trades: 1, win_rate: "1", net_pl: "200", average_pl: "200", average_r: "2", profit_factor: "no losses", average_adherence: "1", flag: "low sample" }, { phase: "FORWARD_TEST", trades: 1, win_rate: "0", net_pl: "-100", average_pl: "-100", average_r: "-1", profit_factor: "–", average_adherence: "0.3", flag: "low sample" }],
@@ -144,6 +148,24 @@ describe("Dashboard", () => {
     expect(screen.getByRole("region", { name: "Mistake-tag performance" })).toBeTruthy();
     expect(screen.getByText("No mistake tag")).toBeTruthy();
     expect(screen.getByText("FOMO/chased")).toBeTruthy();
+  });
+
+  it("renders all eight workbook charts from API-provided series", async () => {
+    render(<DashboardPage />);
+    expect(await screen.findByRole("region", { name: "Dashboard charts" })).toBeTruthy();
+    for (const title of [
+      "Equity curve",
+      "Drawdown percentage",
+      "Net P/L by playbook",
+      "Net P/L by instrument",
+      "Net P/L by session",
+      "Net P/L by weekday",
+      "Net P/L by entry hour",
+      "Average R by entry hour",
+    ]) {
+      expect(screen.getByRole("img", { name: title })).toBeTruthy();
+    }
+    expect(screen.getByText(/Playbook comparison is date-range only/)).toBeTruthy();
   });
 
   it("renders date-range comparisons and all workbook Market Behaviour breakdowns", async () => {
