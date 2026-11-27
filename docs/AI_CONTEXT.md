@@ -1814,3 +1814,10 @@ The owner explicitly accepted Phase 08 Task 05 as-is after reviewing the eight-c
 **Accepted Phase 09 chart architecture:** Equity Curve — line; Drawdown — area + line; Net P/L by Playbook, Instrument, Session, and Weekday — horizontal diverging bars; Net P/L by Entry Hour — chronological vertical columns; Average R by Entry Hour — vertical columns with a zero reference. The chart-type assessment is approved design direction, not Phase 08 implementation authorization. Update `docs/PHASE_09_DESIGN_DIRECTION.md` to reflect this specific chart-type recommendation. Preserve all source/API populations and semantics.
 
 Phase 08 Task 05 is accepted; Phase 08 remains in progress. Continue only on `phase-08`. Do not merge, rebase, force-push, rewrite history, or modify another branch. CI remains paused. Keep README, AI_CONTEXT, ROADMAP, PROGRESS, TEST_RESULTS, and relevant specifications synchronized as state changes.
+
+
+## Phase 08 residual parity review — 2026-11-28
+
+The owner authorized a residual parity review after accepting Task 05. The review is recorded in `docs/PHASE_08_RESIDUAL_PARITY_AUDIT.md`. It found five Execution & Discipline parity items: average trades/week; mistake-tag share; full-evidence share; a losing-streak threshold alert result; and low-sample flags for Plan-followed, Adherence-band, and Cost-of-mistakes tables. These are API/domain gaps with corresponding UI omissions, not frontend-only work. The existing response provides the related counts/current streak/maximum streaks and existing daily/weekly/veto/adherence alerts. Do not calculate missing analytics in React.
+
+The audit identifies required source-formula verification before coding and proposes Phase 08 Task 06 (backend/API parity plus display/tests). **Task 06 is proposed only and is not authorized.** Do not reopen Phase 07, alter accepted Dashboard slices, or implement these gaps until the owner explicitly approves the follow-up. If declined, retain the limitations and do not claim full workbook Dashboard parity. Continue only on `phase-08`; preserve all branch/CI rules.
