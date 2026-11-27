@@ -906,3 +906,10 @@ No application implementation or test changes have been made as part of this res
 - [ ] Review the rendered Performance section on the owner's desktop and both themes.
 
 The first vertical slice is authored. No test pass is claimed yet; execution is pending on the owner's Windows 10 checkout. Risk, Execution & Discipline, Market Behaviour, the eight workbook charts, and later filter-dependent tables remain Phase 08 work. The widget proposal remains deferred to Phase 09. GitHub Actions remains paused.
+
+
+## 2026-11-27 — Phase 08 Dashboard test-fixture correction — authored; rerun pending
+
+The first owner-run frontend suite reported 29 passed and 6 failed; all six failures were in `DashboardPage.test.tsx`. A focused rerun reproduced the six failures. The expanded stack showed Vitest invoking the fetch mock during test cleanup with no URL. Root cause: `beforeEach(() => mockApi())` returned the mock function, which Vitest treated as a per-test cleanup callback. Corrected the hook to use a block body so it calls `mockApi()` without returning the function, and removed the temporary stack-trace diagnostic.
+
+**Verification remains pending.** The corrected tests have not yet been rerun by the owner. Do not expand the Dashboard slice until the focused and full frontend test suites pass, followed by lint, typecheck, build, and manual rendered review. GitHub Actions remains paused.
