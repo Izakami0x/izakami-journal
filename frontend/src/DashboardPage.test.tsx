@@ -68,7 +68,10 @@ const metrics = {
     statuses: [{ status: "TAKEN", trades: 2, win_rate: "0.5", net_pl: "100", average_pl: "50", average_r: "0.5", profit_factor: "2", average_adherence: "0.8", flag: "low sample" }, { status: "MISSED", trades: 0, win_rate: null, net_pl: null, average_pl: null, average_r: null, profit_factor: null, average_adherence: null, flag: null }],
   },
   per_entity_breakdowns: {
-    instruments: [{ symbol: "EURUSD", symbol_key: "EURUSD", trades: 2, win_rate: "0.5", net_pl: "100", average_pl: "50", average_r: "0.5", profit_factor: "2", average_adherence: "0.8", flag: "low sample" }],
+    instruments: [
+      { symbol: "EURUSD", symbol_key: "EURUSD", trades: 2, win_rate: "0.5", net_pl: "100", average_pl: "50", average_r: "0.5", profit_factor: "2", average_adherence: "0.8", flag: "low sample" },
+      { symbol: "GBPUSD", symbol_key: "GBPUSD", trades: 1, win_rate: "0", net_pl: "-50", average_pl: "-50", average_r: "-0.5", profit_factor: "0", average_adherence: "0.5", flag: "low sample" },
+    ],
     directions: [{ direction: "LONG", trades: 2, win_rate: "0.5", net_pl: "100", average_pl: "50", average_r: "0.5", profit_factor: "2", average_adherence: "0.8", flag: "low sample" }, { direction: "SHORT", trades: 0, win_rate: null, net_pl: null, average_pl: null, average_r: null, profit_factor: null, average_adherence: null, flag: null }],
     concepts: [{ concept_id: "C01", name: "Structure bias", role: "REQUIRED", is_archived: false, present: { trades: 1, win_rate: "1", average_r: "2" }, not_present: { trades: 1, win_rate: "0", average_r: "-1" }, average_r_difference: "3", flag: "low sample" }],
     sessions: [{ session: "Asia", session_id: "asia", start_hour: 0, trades: 2, win_rate: "0.5", net_pl: "100", average_pl: "50", average_r: "0.5", profit_factor: "2", average_adherence: "0.8", flag: "low sample" }],
@@ -151,7 +154,7 @@ describe("Dashboard", () => {
   });
 
   it("renders all eight workbook charts from API-provided series", async () => {
-    render(<DashboardPage />);
+    const { container } = render(<DashboardPage />);
     expect(await screen.findByRole("region", { name: "Dashboard charts" })).toBeTruthy();
     for (const title of [
       "Equity curve",
@@ -166,6 +169,7 @@ describe("Dashboard", () => {
       expect(screen.getByRole("img", { name: title })).toBeTruthy();
     }
     expect(screen.getByText(/Playbook comparison is date-range only/)).toBeTruthy();
+    expect(container.querySelector(".dashboard-chart-bar-negative")).toBeTruthy();
   });
 
   it("renders date-range comparisons and all workbook Market Behaviour breakdowns", async () => {
