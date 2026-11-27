@@ -2442,3 +2442,7 @@ The first test run (39 passed, 1 failed) remains recorded above as historical ev
 No Phase 09 application implementation or tests have been authored at this kickoff. No Phase 09 test, lint, typecheck, build, manual, browser, or visual-review result is claimed.
 
 The existing Phase 08 Windows 10 results remain historical owner-reported evidence and are not Phase 09 verification. GitHub Actions remains paused and was not triggered. The proposed first Phase 09 slice and its required Windows 10 commands/review gates are documented in `docs/PHASE_09_IMPLEMENTATION_PLAN.md`.
+
+## 2026-11-28 — Phase 09 palette baseline
+
+The owner supplied the Phase 09 light/dark brand palette and the exact values are recorded in `docs/PHASE_09_DESIGN_DIRECTION.md`. This is a design input, not a verification result. Phase 09 frontend tests, lint, typecheck, production build, and owner visual review remain pending until the first implementation slice is authored and run locally. GitHub Actions remains paused and was not triggered.
