@@ -757,6 +757,20 @@ def test_dashboard_aggregates_include_only_eligible_trades_in_journal_order(clie
         "status": None,
     }
     assert result["eligible_trade_count"] == 3
+    equity_curve = result["metrics"].pop("equity_curve")
+    assert equity_curve == [
+        {"trade_index": 1, "equity": "10400", "drawdown_pct": "0"},
+        {
+            "trade_index": 2,
+            "equity": "10200",
+            "drawdown_pct": "-0.01923076923076923076923076923",
+        },
+        {
+            "trade_index": 3,
+            "equity": "10200",
+            "drawdown_pct": "-0.01923076923076923076923076923",
+        },
+    ]
     execution = result["metrics"].pop("execution_behavior")
     date_range_comparisons = result["metrics"].pop("date_range_comparisons")
     assert set(date_range_comparisons) == {"playbooks", "phases", "statuses"}
@@ -904,6 +918,16 @@ def test_dashboard_aggregates_apply_inclusive_date_playbook_phase_and_status_fil
     assert result["metrics"]["losses"] == 0
     assert result["metrics"]["profit_factor"] == "–"
     assert result["metrics"]["net_pl"] == "0"
+    assert result["metrics"]["equity_curve"] == [
+        {"trade_index": 1, "equity": "10000", "drawdown_pct": "0"},
+    ]
+
+    empty_response = client.get(
+        "/api/dashboard/aggregates",
+        params={"from_date": "2027-01-01"},
+    )
+    assert empty_response.status_code == 200, empty_response.text
+    assert empty_response.json()["metrics"]["equity_curve"] == []
 
 
 
