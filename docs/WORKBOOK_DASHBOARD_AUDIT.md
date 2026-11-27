@@ -120,7 +120,7 @@ Alert text combines:
 
 Subtables:
 - Plan followed vs. not followed: counts, win rate, net/average P/L, average R, profit factor, average adherence, low-sample flag.
-- Adherence bands: 100%, 75–99%, 50–74%, 25–49%, and below 25%; same performance measures.
+- Adherence bands: 100% (≥0.9999), 75–99% (≥0.75 and <0.9999), 50–74% (≥0.5 and <0.75), and below 50% (<0.5); same performance measures.
 - Cost of mistakes: each configured Settings tag, same performance measures.
 
 ## 7. Setup and context breakdowns (rows 70–134)
@@ -330,3 +330,12 @@ The API implementation and regression tests are authored on phase-07; owner-run 
 ## Phase 07 per-entity Dashboard breakdown API — owner verification — 2026-11-27
 
 The per-entity breakdown API and its pure calculation/API regression tests are owner-verified by the full Windows 10 backend pytest suite at exact `phase-07` HEAD `28a42353ba81928b32b0d1f70ee4276759c83de1`: **170 passed, 1 skipped, 0 failed** in 11.47 seconds. The expected skip is `backend/tests/test_database_paths.py:72` (POSIX permission semantics only). The owner also reported a clean working tree on `phase-07` tracking `origin/phase-07`, and the tested HEAD matches the remote branch head. Ruff was not reported for this checkpoint and is not claimed. This is local owner-run evidence, not CI; GitHub Actions remains paused. Dashboard rendering remains Phase 08. See `TEST_RESULTS.md` for the evidence record.
+
+
+## Phase 07 exit audit finding — editable target inputs — 2026-11-27
+
+Read-only inspection of the original workbook confirms `Dashboard!E29:E33` contains five editable target inputs, initially 1, 1.5, 2, 3, and 4 R. The Dashboard sheet is not protected and the exposed data-validation inventory contains no rule for these five cells. The target labels and calculations reference the corresponding cell values.
+
+The current application calculation function accepts a target value, but `GET /api/dashboard/aggregates` supplies a hard-coded tuple of the five defaults and does not accept or persist edited target values. The pure function also rejects target values <= 0, while the source cells have no corresponding validation rule. Therefore the current default target rows do not yet reproduce the full editable-input workflow.
+
+This is an open Phase 07 parity item. See `docs/PHASE_07_EXIT_AUDIT.md` for the recommended owner decision: persist five configurable positive Decimal targets in Settings, retaining the five defaults and row positions. Do not implement a schema or validation change until the owner approves the proposed behavior.
