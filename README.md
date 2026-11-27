@@ -2,7 +2,7 @@
 
 A trading-playbook research and journaling web application derived from the supplied Excel workbook `Trading_Playbook_Case_Study_Main.xlsx`.
 
-> **Project status (2026-11-27):** Phases 00–07 are closed. Phase 07 calculation/domain logic, Dashboard aggregate API, and equity/drawdown chart-series API are implemented and owner-verified on Windows 10. At exact code HEAD `ce3bd8b91cc436dcf640f2c5e54b4462afb7cf2a`, backend Ruff passed, the focused Trade API suite passed (**40 passed**), and the full backend suite passed (**190 passed, 1 expected POSIX-permission skip, 0 failed**); `git diff --check` passed and the owner confirmed a clean, synchronized `phase-07` working tree. The expected skip is Windows-specific. This is local owner-run verification, not CI; GitHub Actions remains paused by owner direction. The Phase 07 exit audit is closed. Dashboard rendering and interactive filters are Phase 08; backup/import/export and release packaging remain later work.
+> **Project status (2026-11-27):** Phases 00–07 are closed. Phase 07 was merged into `main` through PR #10 (normal merge commit `910044e6fb95fa5bb360e840abad727c15f1843f`). The new `phase-08` development branch was created directly from that updated `main` commit and is the sole authorized branch for Phase 08. Phase 07's backend Ruff, focused Trade API suite (40 passed), and full backend suite (190 passed, 1 expected Windows-only POSIX-permission skip) were owner-verified on Windows 10 at code HEAD `ce3bd8b91cc436dcf640f2c5e54b4462afb7cf2a`; `git diff --check` passed. This is local owner-run evidence, not CI; GitHub Actions remains paused by owner direction. Phase 08 covers Dashboard rendering, charts, and interactive filters. Backup/import/export and release packaging remain later work.
 
 ## Source of truth
 
@@ -84,7 +84,7 @@ The original reference files are preserved in [design/WebUI](design/WebUI/). The
 4. A feature is not complete because code exists. It is complete only after the defined tests pass and evidence is recorded.
 5. Preserve source workbook semantics; document ambiguities instead of guessing.
 6. Do not overwrite or modify the original source workbook.
-7. **Branch discipline (current owner instruction, 2026-11-27):** Phase 06 was completed on `phase-06` and explicitly integrated into `main` through PR #9. The owner then explicitly authorized `phase-07`, created from the merged `main` commit `ce1cc43ed869757d1f3ceef4b582b021d7629a39`. Use `phase-07` as the sole development branch for all Phase 07 work. Do not modify `main`, `phase-06`, or any other branch during Phase 07. Do not merge, rebase, force-push, or rewrite branch history. At Phase 07 completion, stop and request explicit owner instruction before any merge or branch change. This current authorization supersedes the earlier Phase 06-only branch restriction; it does not authorize work on other branches.
+7. **Branch discipline (current owner instruction, 2026-11-27):** Phase 07 was completed on `phase-07` and integrated into `main` through PR #10 using a normal merge commit. The owner then explicitly authorized creation of `phase-08` from the updated `main` commit `910044e6fb95fa5bb360e840abad727c15f1843f`. Use `phase-08` as the sole development branch for all Phase 08 work. Do not modify `main`, `phase-07`, or any other branch during Phase 08. Do not merge, rebase, force-push, or rewrite branch history. At Phase 08 completion, stop and request explicit owner instruction before any merge or branch change. This supersedes the Phase 07-only branch instruction.
 
 ## Manual testing
 
