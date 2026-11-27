@@ -338,3 +338,5 @@ The owner reports that the Risk & Reward frontend checks passed locally on Windo
 
 
 **Phase 08 Task 04 — Market Behaviour:** the Dashboard now renders the three workbook date-range-only comparison tables (Playbooks, Phase, Taken/Missed) and six combined-filter breakdowns (instrument, direction, Concept contribution, session, weekday, entry hour) from the existing Phase 07 API. The Market Behaviour group remains visible when the combined filter population is empty so the date-range-only comparison tables are not hidden. Automated verification and owner visual acceptance are pending; no CI was triggered.
+
+**Task 04 verification follow-up (2026-11-27):** the owner's first full frontend test run exposed a compatibility issue in the application-shell test's intentionally minimal aggregate mock (`metrics: {}`). The Market Behaviour render now checks that both Market Behaviour response groups exist before rendering. This avoids a crash on incomplete/older aggregate payloads while leaving valid payload rendering unchanged. The reported full-suite result before this fix was 37/38 passing; rerun is pending, and Task 04 remains unaccepted.
