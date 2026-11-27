@@ -454,7 +454,7 @@ function DashboardColumnChart({ title, rows, valueLabel, formatAxis }: {
   if (rows.length === 0) {
     return <DashboardChartCard title={title}><p className="dashboard-chart-empty">No entry-hour rows are available.</p></DashboardChartCard>;
   }
-  const width = 720, height = 280, left = 58, right = 14, top = 18, bottom = 42;
+  const width = 560, height = 280, left = 54, right = 12, top = 18, bottom = 42;
   const plotWidth = width - left - right, plotHeight = height - top - bottom;
   let min = validValues.reduce((current, value) => Math.min(current, value), 0);
   let max = validValues.reduce((current, value) => Math.max(current, value), 0);
