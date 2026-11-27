@@ -1930,3 +1930,16 @@ The filtered equity/drawdown series was added to `GET /api/dashboard/aggregates`
 The focused Trade API run covers the new equity/drawdown chart-series regressions. The full backend run includes the entire Phase 07 calculation, aggregate, filter, target-ladder, and reference-vector suite. A stale editable-install `.pth` warning points to a missing legacy source path under `E:\\Downloads\\...`; it did not block either check and is an environment warning, not a repository failure. These results are local owner-run Windows 10 evidence, not CI.
 
 **Phase 07 verification gates are satisfied and the Phase 07 exit audit is closed.**
+
+## 2026-11-27 — Phase 07 integration and Phase 08 branch handoff
+
+This is a repository integration record, not a new test run.
+
+- PR [#10](https://github.com/Izakami0x/izakami-journal/pull/10), `phase-07` → `main`, was merged successfully using a normal merge commit.
+- Merge commit: `910044e6fb95fa5bb360e840abad727c15f1843f`.
+- The merge commit was verified identical to the updated `main` HEAD.
+- Branch `phase-08` was created directly from that merge commit.
+- The Phase 07 verification evidence remains the owner-run Windows 10 results at exact tested code HEAD `ce3bd8b91cc436dcf640f2c5e54b4462afb7cf2a`: Ruff passed; focused Trade API tests 40 passed; full backend suite 190 passed, 1 expected POSIX-permission skip; `git diff --check` passed.
+- No tests were rerun as part of the merge or branch creation. GitHub Actions remains paused and was not triggered.
+
+Phase 08 development is authorized only on `phase-08`.
