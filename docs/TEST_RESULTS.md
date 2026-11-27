@@ -1764,3 +1764,15 @@ This pending verification record supersedes earlier status notes that listed the
 The owner reports that all tests passed. The supplied full-suite summary is **170 passed, 1 skipped, 0 failed** in 11.47 seconds. The expected skip is `backend/tests/test_database_paths.py:72` — POSIX permission semantics only; expected on Windows. The reported HEAD matches the remote `phase-07` branch head, and `git status --short --branch` reports a clean working tree tracking `origin/phase-07`.
 
 This closes the pytest verification gate for the per-entity Dashboard breakdown implementation and its calculation/API regressions. The transcript did not include a Ruff result, so backend Ruff is **not marked verified by this checkpoint**. This is owner-run local Windows 10 evidence, not GitHub Actions CI. GitHub Actions remains paused and was not triggered. Phase 07 remains in progress; do not infer that the entire Phase 07 exit criteria or reference-vector audit is complete from this test result. Dashboard rendering remains Phase 08. Continue only on `phase-07`; do not modify other branches, merge, rebase, force-push, or rewrite branch history.
+
+
+## 2026-11-27 — Phase 07 core Dashboard profitability/statistics — authored, verification pending
+
+Added tests for the core Dashboard rows 9–15 profitability/statistics extension:
+- Mixed outcomes: average win/loss magnitude, payoff ratio, weighted currency expectancy, loss rate, extrema, sample SD, signed t-stat, and MinSample status.
+- V-ST-01 exact inclusive t-stat threshold (+2) and V-ST-02 below-threshold example.
+- V-ST-03 Dashboard numeric-zero behavior for fewer than two Trades and zero sample variance.
+- V-FL-03 API-level filter regression: excluded +900 / -500 outcomes do not alter the largest included win/loss (+120 / -80).
+- Empty-population states and invalid MinSample validation.
+
+**Status: NOT RUN / NOT VERIFIED.** The implementation/test commits are on `phase-07`; no owner-run Ruff or pytest output has been supplied for this slice. Required Windows 10 PowerShell verification commands are listed in the current handoff. GitHub Actions remains paused and was not triggered. The expected Windows skip at `backend/tests/test_database_paths.py:72` may appear; record actual output and exact tested HEAD before marking this slice verified.
