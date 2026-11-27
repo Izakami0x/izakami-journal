@@ -10,7 +10,7 @@ A trading-playbook research and journaling web application derived from the supp
 - [Product Specification](docs/PRODUCT_SPECIFICATION.md) — workbook-derived functional requirements.
 - [Scope and Constraints](docs/SCOPE_AND_CONSTRAINTS.md) — strict feature boundaries and non-goals.
 - [Roadmap](docs/ROADMAP.md) — phase gates and completion criteria.
-- [Database Schema](docs/DATABASE_SCHEMA.md) — approved relational SQLite schema; Settings, Concepts/Playbooks, and the Trade persistence schema are implemented; Trade persistence APIs and the initial Journal UI are implemented; statistical eligibility and later domain areas remain pending.
+- [Database Schema](docs/DATABASE_SCHEMA.md) — approved relational SQLite schema; Settings, Concepts/Playbooks, Trade persistence, Phase 06 diagnostics, and Phase 07 calculations are implemented; Dashboard presentation is active in Phase 08.
 - [Progress Log](docs/PROGRESS.md) — dated, evidence-based project history.
 - [Test Results](docs/TEST_RESULTS.md) — test commands, verified outcomes, and known gaps.
 - [Decisions](docs/DECISIONS.md) — approved decisions and unresolved questions.
