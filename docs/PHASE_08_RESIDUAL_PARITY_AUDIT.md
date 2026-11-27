@@ -1,6 +1,6 @@
 # Phase 08 Residual Dashboard Parity Audit
 
-**Status:** Source formulas verified; narrowed Task 06 implementation authored; owner-run verification and visual acceptance pending.  
+**Status:** Source formulas verified; narrowed Task 06 implementation and owner-reported verification complete; Task 06 owner accepted.  
 **Reviewed:** 2026-11-28  
 **Branch:** `phase-08`  
 **Workbook:** owner-uploaded `Trading_Playbook_Case_Study_Main.xlsx`, opened read-only.
@@ -61,3 +61,18 @@ The narrowed source-defined follow-up is now authored:
 - Calculation, API, and frontend regression cases were authored for shares, empty populations, configured thresholds, streak reset, low-sample boundaries, and display.
 
 **Verification is not claimed.** The assistant did not run the repository's backend or frontend test suites. The owner must run backend Ruff/focused and full pytest, frontend focused/full tests/lint/typecheck/build on Windows 10, and visually review the changed Execution & Discipline group. CI remains paused.
+
+
+## 2026-11-28 — Phase 08 Task 06 Execution & Discipline — owner accepted
+
+The owner explicitly approved the updated Execution & Discipline section after visual review. Together with the previously reported Windows 10 automated checks, this closes Task 06's implementation, automated-verification, and visual-acceptance gates.
+
+**Owner-reported Windows 10 automated results:**
+- Backend Ruff: passed.
+- Full backend pytest: **193 passed, 1 skipped in 13.49s**. The expected skip is `backend/tests/test_database_paths.py:72`, which checks POSIX-only permission semantics.
+- Full frontend test suite: passed; exact test-file/test counts were not supplied.
+- Frontend ESLint, TypeScript typecheck, and Vite production build: passed.
+
+The owner explicitly approved the visual presentation. No itemized screenshot checklist was supplied. Exact tested HEAD, runtime versions, full command transcripts, frontend test counts, and working-tree/synchronization state remain unknown and are not inferred. This is owner-run local evidence, not CI. GitHub Actions remains paused and was not triggered.
+
+**Task 06 status: OWNER ACCEPTED.** The workbook-defined mistake-tag share, full-evidence share, configured current losing-streak alert/threshold, and low-sample flags are implemented and accepted. Average trades/week remains intentionally excluded because the workbook does not define it. Phase 08 remains in progress; this acceptance does not authorize integration, branch changes, CI, or work outside the next roadmap-defined slice. Continue only on `phase-08`; preserve all branch-safety rules.
