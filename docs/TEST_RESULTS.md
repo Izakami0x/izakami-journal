@@ -2117,3 +2117,22 @@ Run npm test, npm run lint, npm run typecheck, and npm run build from frontend o
 This is local owner-run Windows 10 evidence, not CI. Node.js/npm versions, test counts, and detailed build statistics were not supplied and are not inferred. The exact tested HEAD is confirmed by the owner and matches the clean synchronized branch state.
 
 **Remaining visual acceptance checklist:** review expanded/collapsed disclosure; metric labels and decimal precision; unavailable/null values; target reach table and explanatory caveats; light and dark themes; narrow-screen layout and horizontal table overflow. Task 02 is automated-check verified, but not accepted or complete until the owner explicitly approves this review. Do not proceed to Task 03 before acceptance.
+
+
+## 2026-11-27 — Phase 08 Task 02 Risk & Reward — owner visual acceptance
+
+**Environment:** Owner-run Windows 10; visual review performed by the owner.  
+**Branch / tested code HEAD for automated checks:** `phase-08` / `4c45c6fa53fd0df0a6efed7d31cb97410b892639`.  
+**Automated evidence:** The owner previously reported focused Dashboard tests, the full frontend suite (`npm test`), ESLint (`npm run lint`), TypeScript typecheck (`npm run typecheck`), and Vite production build (`npm run build`) all passed. Exact test counts and runtime versions were not supplied. The owner confirmed the working tree was clean and synchronized with `origin/phase-08` at that tested HEAD.
+
+**Manual acceptance:** The owner explicitly approved Task 02 after reviewing the Risk & Reward presentation. The review checklist covered:
+- Expanded and collapsed disclosure behavior.
+- Risk metric labels and numeric precision.
+- Null/unavailable values, including the em-dash presentation without an incorrect R suffix.
+- Target-test table and its optimistic-estimate / no-event-order caveats.
+- Light and dark themes.
+- Narrow-screen layout and table overflow behavior.
+
+**Result: ACCEPTED.** The automated and visual gates for Task 02 are closed. This remains local owner-run Windows 10 evidence, not GitHub Actions CI. No screenshots, exact viewport dimensions, browser version, or device matrix were supplied and none are inferred. GitHub Actions remains paused and was not triggered. No additional automated test run is claimed as part of the acceptance reply.
+
+Task 03 — Execution & Discipline — is the next Dashboard slice. Do not proceed to later groups, comparisons, breakdowns, or charts until the next slice's implementation, automated checks, and owner visual review satisfy the roadmap gates.
