@@ -2324,3 +2324,19 @@ Task 05 is accepted. The owner acknowledged the current horizontal chart scrollb
 | GitHub Actions | NOT RUN | Paused by owner direction; do not trigger. |
 
 No automated software test pass is claimed in this entry.
+
+
+## 2026-11-28 — Phase 08 Task 06 owner-run test update
+
+| Check | Owner-reported result | Evidence boundary |
+|---|---|---|
+| Full backend pytest (`python -m pytest backend/tests -v`) | **PASS — 193 passed, 1 skipped, 13.49s** | Windows 10 / PowerShell. Expected skip: `backend/tests/test_database_paths.py:72`, POSIX permission semantics only. |
+| Frontend full test suite (`npm test`) | **PASS — owner reports all frontend tests passed** | Exact test-file/test counts and transcript were not supplied. |
+| Backend Ruff (`python -m ruff check backend`) | **NOT YET REPORTED** | Do not infer from pytest pass. |
+| Frontend ESLint (`npm run lint`) | **NOT YET REPORTED** | Distinct from frontend tests. |
+| Frontend TypeScript (`npm run typecheck`) | **NOT YET REPORTED** | Distinct from frontend tests. |
+| Frontend production build (`npm run build`) | **NOT YET REPORTED** | Distinct from frontend tests. |
+| Owner visual acceptance | **PENDING** | Execution & Discipline group; both themes and responsive widths. |
+| GitHub Actions | **NOT RUN** | CI remains paused by owner direction. |
+
+The backend and frontend test-suite gates are owner-reported passed. Do not infer lint, typecheck, build, or visual acceptance. Task 06 remains open pending those remaining checks and owner visual review. The owner did not provide tested HEAD, working-tree status, or runtime versions; none are inferred. These are local owner-run results, not CI.
