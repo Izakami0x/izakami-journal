@@ -1762,3 +1762,34 @@ The owner reports that all requested frontend checks passed after the incomplete
 | GitHub Actions | **NOT RUN** — paused by owner direction |
 
 Task 04 is accepted. No API, backend, database, dependency, workflow, or workbook changes are authorized by this acceptance. **Next Dashboard slice: Task 05 — the eight source-workbook charts**, subject to a fresh review of the workbook chart definitions, existing Phase 07 chart-series API, API contracts, and UI production specification. Keep chart rendering presentation-only; do not calculate analytics in the frontend. Do not proceed to later filter-dependent tables until Task 05 passes its own automated and owner visual-acceptance gates. Continue only on phase-08; do not merge, rebase, force-push, rewrite history, or modify another branch.
+
+
+## 2026-11-27 — Phase 08 Task 05 — eight workbook charts authored; verification pending
+
+Task 04 Market Behaviour is owner-accepted. Task 05 adds all eight source-workbook charts to the Market Behaviour group using only existing Phase 07 aggregate API response fields. No API/backend/database/dependency/workbook/workflow changes were made. The source workbook was inspected read-only; the original workbook remains unchanged.
+
+**Chart-to-source/API mapping:**
+1. Equity curve — `metrics.equity_curve[].trade_index` × `equity`.
+2. Drawdown percentage — `metrics.equity_curve[].trade_index` × `drawdown_pct`.
+3. Net P/L by Playbook — date-range-only `metrics.date_range_comparisons.playbooks` (`name` / `net_pl`).
+4. Net P/L by instrument — combined-filter `metrics.per_entity_breakdowns.instruments` (`symbol` / `net_pl`).
+5. Net P/L by session — combined-filter `sessions` (`session` / `net_pl`).
+6. Net P/L by weekday — combined-filter date-only `weekdays` (`weekday` / `net_pl`).
+7. Net P/L by entry hour — combined-filter time-of-day `entry_hours` (`hour` / `net_pl`).
+8. Average R by entry hour — the same API `entry_hours` rows (`hour` / `average_r`).
+
+The two trade-sequence charts use the API's persisted-order, statistically eligible combined-filter equity series; no equity, drawdown, grouping, or performance calculations were added to React. The six category charts consume the API's existing date-only or combined-filter populations as appropriate. SVG chart geometry is presentation-only. Axis formatting follows the workbook: equity and category-chart value axes display whole numbers; drawdown chart axis displays whole percentages. API/source values are not rounded or mutated. The eight charts are nested inside the collapsible Market Behaviour group, preserving the four-group Dashboard information architecture. Category collections are not capped; long category axes scroll horizontally and dense labels are thinned for readability without dropping data points.
+
+**Implementation files:** `frontend/src/DashboardPage.tsx`, `frontend/src/DashboardPage.test.tsx`, and `frontend/src/styles.css`. Regression coverage asserts all eight accessible chart images render from the API fixture. No test, lint, typecheck, build, or visual-review pass is claimed yet.
+
+| Gate | Status |
+|---|---|
+| Focused Dashboard tests | **PENDING OWNER RUN** |
+| Full frontend tests (`npm test`) | **PENDING OWNER RUN** |
+| ESLint (`npm run lint`) | **PENDING OWNER RUN** |
+| TypeScript typecheck (`npm run typecheck`) | **PENDING OWNER RUN** |
+| Vite production build (`npm run build`) | **PENDING OWNER RUN** |
+| Owner visual review (desktop, light/dark, responsive and chart overflow) | **PENDING** |
+| GitHub Actions | **NOT RUN** — paused by owner direction |
+
+Task 05 is not accepted. Do not proceed to later Dashboard work until the owner-run checks pass and the owner explicitly accepts the chart presentation. Continue only on `phase-08`; do not merge, rebase, force-push, rewrite history, or modify another branch.
