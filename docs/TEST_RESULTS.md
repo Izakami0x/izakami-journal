@@ -1908,3 +1908,25 @@ The full suite includes the calculation, Dashboard aggregate, dynamic target-lad
 The filtered equity/drawdown series was added to `GET /api/dashboard/aggregates` in commit `cc96d33f863a343926bd8d62e4b189ccac9b7bed`, with dedicated API regressions in commit `9f5203db25bff296ac2321822431d0ae73e7c38a`. The response adds `metrics.equity_curve` containing sequential `trade_index`, exact Decimal-string `equity`, and exact Decimal-string `drawdown_pct`. Tests assert the ordered series, exclusion of an invalid Trade, the combined filter population, and empty-population output.
 
 **Verification status: NOT RUN / NOT VERIFIED.** The previously recorded 190-pass full backend suite and Ruff result at code HEAD `bcea8e77deb0e7931548ea99162a853fa78367cf` predate these two commits. Run backend Ruff, the focused Trade API test module, and the full backend suite on the latest `phase-07` checkout. Record the exact HEAD and working-tree status. GitHub Actions remains paused and must not be triggered.
+
+
+## 2026-11-27 — Phase 07 final verification at exact branch tip
+
+**Branch:** `phase-07`  
+**Exact tested code HEAD:** `ce3bd8b91cc436dcf640f2c5e54b4462afb7cf2a`  
+**Environment:** Owner-run Windows 10 / PowerShell; Python 3.15.2; pytest 8.3.5.
+
+| Check | Result |
+|---|---|
+| Backend Ruff | **PASS** — `python -m ruff check backend`, All checks passed. |
+| Focused Trade API tests | **PASS** — `python -m pytest backend/tests/test_trades_api.py -v`, 40 passed in 4.76s. |
+| Full backend tests | **PASS** — `python -m pytest backend/tests -v`, 190 passed, 1 skipped, 0 failed in 12.19s. |
+| Expected skip | **EXPECTED** — `backend/tests/test_database_paths.py:72`, POSIX permission semantics only; expected on Windows. |
+| Whitespace diff | **PASS** — `git diff --check`, no output. |
+| Exact HEAD | **CONFIRMED** — `git rev-parse HEAD` equals the tested code HEAD above. |
+| Working tree | **CLEAN** — `git status --short --branch`: `## phase-07...origin/phase-07`. |
+| GitHub Actions | **NOT RUN** — paused by owner direction. |
+
+The focused Trade API run covers the new equity/drawdown chart-series regressions. The full backend run includes the entire Phase 07 calculation, aggregate, filter, target-ladder, and reference-vector suite. A stale editable-install `.pth` warning points to a missing legacy source path under `E:\\Downloads\\...`; it did not block either check and is an environment warning, not a repository failure. These results are local owner-run Windows 10 evidence, not CI.
+
+**Phase 07 verification gates are satisfied and the Phase 07 exit audit is closed.**
