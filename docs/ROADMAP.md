@@ -1078,3 +1078,10 @@ Task 05 is not accepted. Do not proceed to later Dashboard work until the owner-
 ### Task 05 chart regression follow-up — 2026-11-27
 
 Added a negative instrument P/L fixture and an assertion that the SVG chart renders a distinct negative-value bar. Chart axis scaling now uses reductions rather than spreading dynamic value arrays into function arguments, and exact-zero values do not draw a misleading one-pixel bar. These are presentation/robustness changes only; the API values remain authoritative. All automated verification and visual review remain pending owner execution. GitHub Actions remains paused.
+
+
+## Phase 09 owner-approved design direction — 2026-11-28
+
+The owner supplied 17 UI/UX quality principles and selected the Hybrid Analytical Dashboard direction for a 1920 × 1080 desktop baseline. The direction prioritizes Equity Curve and Drawdown %, followed by two three-column rows for the six remaining workbook charts; it uses chart types suited to each data series, a restrained yellow accent, consistent design tokens/icons, tabular numerals, accessible contrast, explicit loading/empty/error states, and useful reduced-motion-aware feedback. The owner also wants to eliminate horizontal chart scrollbars without dropping or silently truncating dynamic categories. See [PHASE_09_DESIGN_DIRECTION.md](PHASE_09_DESIGN_DIRECTION.md) for the full requirements and acceptance checklist.
+
+This is Phase 09 planning, not authorization to change Phase 08 implementation or acceptance gates. Phase 08 Task 05 remains subject to its own owner visual review and acceptance. Phase 09 implementation has not started.
