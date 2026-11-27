@@ -20,8 +20,12 @@ function response(body: unknown, status = 200): Response {
 function mockApi() {
   const fetchMock = vi.fn(async (input?: RequestInfo | URL) => {
     if (input === undefined) {
+      const previousStackTraceLimit = Error.stackTraceLimit;
+      Error.stackTraceLimit = 40;
+      const invocationStack = new Error().stack ?? "Stack unavailable";
+      Error.stackTraceLimit = previousStackTraceLimit;
       throw new Error(
-        `Unexpected fetch() call without a URL. Invocation stack:\n${new Error().stack ?? "Stack unavailable"}`,
+        `Unexpected fetch() call without a URL. Invocation stack:\n${invocationStack}`,
       );
     }
     const url = String(input);
