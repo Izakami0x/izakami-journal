@@ -2065,3 +2065,15 @@ Added pure calculation tests for mixed outcomes, sample standard deviation, exac
 Source formula mapping is recorded in `WORKBOOK_DASHBOARD_AUDIT.md`; calculation semantics in `CALCULATIONS_AND_FORMULAS.md`; API fields in `API_CONTRACTS.md`; vector mapping in `CALCULATION_REFERENCE_VECTORS.md`.
 
 **Status:** implementation and tests authored on `phase-07`; owner-run Windows 10 Ruff, focused calculation tests, focused Trade API tests, and full backend suite are pending. GitHub Actions remains paused and was not triggered. Dashboard rendering remains Phase 08.
+
+
+## 2026-11-27 — Phase 07 Dashboard profitability/statistics partial verification and test-only correction
+
+The owner supplied Windows 10 / Python 3.15.2 / pytest 8.3.5 output:
+
+- Focused calculation tests: **96 passed, 0 failed**.
+- Focused Trade API tests: **37 passed, 1 failed**.
+
+The one API failure was `test_dashboard_largest_win_and_loss_ignore_trades_outside_full_filters`. The endpoint returned fixed-point Decimal strings `"120.0"` and `"-80.0"`; the regression expected `"120"` and `"-80"`. The values represent the expected largest included win/loss; only the string representation differed. Updated the test expectations to retain the `.0` representation. This is test-only; production calculation and serializer behavior are unchanged. Committed on `phase-07` as `19f8e74c5a26b2185b91c962ccb488eec8fcb6a7`.
+
+The owner output omitted exact local HEAD, so the run cannot be attributed to a specific commit. The corrected API test has not yet been rerun. Ruff and the full backend suite were not supplied and remain unverified. The stale editable-install `.pth` warning did not prevent the displayed test modules from running. GitHub Actions remains paused and was not triggered.
