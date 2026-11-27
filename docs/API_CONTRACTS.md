@@ -382,7 +382,7 @@ MAE/MFE R is derived from recorded excursion prices using the Trade's initial en
 
 An array of five rows for the workbook's initial target values 1R, 1.5R, 2R, 3R, and 4R. Each row contains `target_r`, `eligible_count` (numeric MFE R >= 0), `reached_count` (MFE R >= target), `reach_probability`, and `estimated_expectancy_r` = `P(reach) × target − (1 − P(reach)) × 1R`. When no included Trade has recorded MFE, counts are zero and probability/expectancy are null.
 
-The target estimate is an optimistic upper-bound guide, not realized-execution expectancy; it assumes target-reaching Trades reached target before stop and all others lost exactly 1R. MFE alone does not establish event ordering. The five target values are current workbook defaults; editable target persistence and UI are not implemented here.
+The target estimate is an optimistic upper-bound guide, not realized-execution expectancy; it assumes target-reaching Trades reached target before stop and all others lost exactly 1R. MFE alone does not establish event ordering. The five target values are currently hard-coded workbook defaults. The source workbook cells `Dashboard!E29:E33` are editable, but the API does not yet accept or persist changed target values; this is an open Phase 07 parity item. See `docs/PHASE_07_EXIT_AUDIT.md`.
 
 Both additions use the existing full-filter `tl_inc` population and Phase 06 statistical eligibility. Missing entry time does not remove a Trade from these metrics. Implementation and tests are authored. Owner-run Windows 10 calculation tests passed (78/78); the Trade API module had 33 passes and one Decimal string-format assertion failure (`0.0` returned versus `0` expected). The assertion was corrected to match fixed-point Decimal serialization; rerun verification is pending. Dashboard rendering remains Phase 08.
 
@@ -466,3 +466,10 @@ The per-entity breakdown API and its pure calculation/API regression tests are o
 - `sample_vs_minimum`, `sample_size_ok`: count/minimum label and whether count meets `SettingsProfile.min_trades_playbook` (default 30).
 
 All Decimal values are fixed-point JSON strings. This implementation is authored; owner-run Windows 10 Ruff and pytest verification is pending. Dashboard rendering remains Phase 08.
+
+
+## Phase 07 exit audit — target input contract gap — 2026-11-27
+
+The current `target_tests` response contains the five workbook defaults only. The original workbook's `Dashboard!E29:E33` cells are editable inputs and have no exposed data-validation rule. The API currently has no target-input parameter or persisted Settings field; the pure calculator rejects targets <= 0. This is not full source-workbook input parity.
+
+The working recommendation is to persist exactly five configurable positive Decimal targets in Settings, defaulting to 1, 1.5, 2, 3, and 4 R, preserving row positions and allowing duplicates. This requires owner approval before schema/validation changes. Do not treat the recommendation as approved. See `docs/PHASE_07_EXIT_AUDIT.md`.
