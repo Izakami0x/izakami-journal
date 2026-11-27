@@ -1140,7 +1140,7 @@ The formal audit is recorded in `docs/PHASE_08_EXIT_AUDIT.md`. Tasks 01–06 are
 
 ## 2026-11-28 — P08-EXIT-01 Performance disclosure correction
 
-Following explicit owner authorization, the Performance group now uses a native initially-expanded `<details>/<summary>` disclosure. Matching plus/minus and keyboard-focus styles were added, and a frontend regression test covers initial expanded state, collapse, and reopen. Implementation is committed on `phase-08` (`d0434316154cbc4c596790344930f4c4ae2b2f10`). No metric, API, filter, chart, or workbook behavior changed. Windows 10 frontend tests, lint, typecheck, production build, and owner visual acceptance remain pending. Phase 08 stays open until those checks are reported and the UI is approved. See `docs/PHASE_08_EXIT_AUDIT.md`.
+Following explicit owner authorization, the Performance group now uses a native initially-expanded `<details>/<summary>` disclosure. Matching plus/minus and keyboard-focus styles were added, and a frontend regression test covers initial expanded state, native `open` state transitions, and reopen; browser-level hiding remains part of visual review. Implementation is committed on `phase-08` (`d0434316154cbc4c596790344930f4c4ae2b2f10`). No metric, API, filter, chart, or workbook behavior changed. Windows 10 frontend tests, lint, typecheck, production build, and owner visual acceptance remain pending. Phase 08 stays open until those checks are reported and the UI is approved. See `docs/PHASE_08_EXIT_AUDIT.md`.
 
 ### 2026-11-28 — P08-EXIT-01 verification follow-up
 
