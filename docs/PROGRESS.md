@@ -2274,3 +2274,10 @@ The owner completed the Dashboard Performance slice visual review and marked eve
 Added the workbook-defined Risk & Reward presentation to the Dashboard. It renders API-supplied equity/drawdown/recovery metrics, reward/risk and excursion metrics, D-019 neutral MAE/MFE threshold labels, recorded-excursion coverage count, and the dynamic MFE target-test table. It includes the optimistic target-estimate and no-event-order caveats. A native disclosure and responsive semantic table are used. Dashboard component regression coverage is authored.
 
 **Owner verification pending:** frontend tests, ESLint, TypeScript typecheck, Vite production build, and manual review of the Risk disclosure/table in both themes and narrow widths. Do not infer a pass until exact local output and tested HEAD are supplied. Task 01 remains accepted. No backend/API, workbook, dependency, or CI workflow changes were made. CI remains paused.
+
+
+## 2026-11-27 — Phase 08 Task 02 Risk & Reward nullable-value review correction
+
+Reviewed the Risk & Reward presentation against the workbook Dashboard audit, UI production specification, and Phase 07 API contract. Found one display edge case: target-test estimated_expectancy_r is nullable when no eligible MFE observations exist, so appending the unit unconditionally produced —R. Added a reusable optional-R formatter that displays unavailable values as — and numeric estimates with the R suffix. Extended the Dashboard fixture with a target row whose denominator and expectancy are unavailable, and added an assertion that the UI does not display —R.
+
+Implementation and test corrections are authored on phase-08; current source/test correction commits include e523d08e2aadb9bb4258924215134ebdc7d594d9, b51cb6de6a03116968ada5e2fc8bb24596b4afe6, and e57e5e75ea9bf8545919dbd86a10aeefc2f8e380. Owner-run Windows 10 verification remains pending. No backend, API, database, dependency, workbook, or CI workflow changes were made. CI remains paused.
