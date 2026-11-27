@@ -2113,3 +2113,16 @@ The owner reports that the complete backend pytest suite passed locally on Windo
 This verifies the three latest direct reference-vector regressions: V-AG-02 row-by-row equity/peak/drawdown/streak values, all eight V-FL-04 local session boundaries, and V-ST-05 negative-mean signed t-stat/Playbook verdict behavior. It also records a passing full backend regression suite at the exact current branch tip.
 
 Ruff output and `git status --short --branch` were not supplied; they are not claimed. This is owner-run local evidence, not CI. GitHub Actions remains paused and was not triggered. The reference-vector audit pytest gate is closed for this tested HEAD; Phase 07 remains in progress pending review of all remaining exit criteria. Continue only on `phase-07`; no other branch changes, merges, rebases, force-pushes, or history rewrites are authorized.
+
+
+## 2026-11-27 — Phase 07 working exit audit
+
+Reviewed the source workbook read-only, current Phase 07 roadmap/decisions, calculation and Dashboard formula audits, reference vectors, production calculation/API code, and calculation/API regression tests. Created `docs/PHASE_07_EXIT_AUDIT.md` as the current requirement-by-requirement status record.
+
+The owner-reported full backend suite remains **184 passed, 1 skipped, 0 failed** in 12.20 seconds at tested code HEAD `ef04f1729134482c4137926f4c796411c039a5aa`. The single expected Windows skip is `backend/tests/test_database_paths.py:72` (POSIX permission semantics only). The branch had advanced to `b90575e6732cbc8742aa678bad15c513c8554b2b` through documentation-only commits; no production source changes occurred after the tested code HEAD. Ruff and current working-tree cleanliness were not supplied and are not claimed.
+
+**New parity finding:** The source workbook's `Dashboard!E29:E33` are five editable target inputs, defaulting to 1, 1.5, 2, 3, and 4 R. The current aggregate API hardcodes these defaults and cannot accept/persist user-edited targets; the pure calculator also rejects values <= 0 despite no corresponding exposed source-cell validation. The recommended resolution is five configurable positive Decimal values persisted in Settings, retaining the five defaults and allowing duplicate values. This requires explicit owner approval before schema or validation changes.
+
+**Documentation correction:** Source cells Dashboard rows 52–55 define four adherence bands (100%, 75–99%, 50–74%, below 50%). The implementation already uses four; corrected the inaccurate five-band statement in `docs/WORKBOOK_DASHBOARD_AUDIT.md`.
+
+Phase 07 remains open pending owner decision and implementation/test coverage for editable target inputs, plus backend Ruff verification. Dashboard rendering remains Phase 08; backup/import/export and release packaging remain later-phase work. GitHub Actions remains paused and was not triggered. All work remains on `phase-07`; no other branch was changed.
