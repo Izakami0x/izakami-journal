@@ -1967,3 +1967,24 @@ No test pass is claimed. Record the exact tested HEAD, environment versions, com
 | GitHub Actions | **NOT RUN** — paused by owner direction. |
 
 The correction is authored in commit `09e6977a11f990483dfed9c6e903205b263fd725` on `phase-08`. The prior failures were caused by the test lifecycle fixture, not evidence of a Dashboard API failure. Do not mark the slice verified until the owner reruns the corrected tests and remaining gates. No CI workflow was triggered.
+
+
+## 2026-11-27 — Dashboard test-fixture and lint corrections; verification pending
+
+**Environment:** Owner-run Windows 10 / PowerShell; frontend commands executed from `frontend`.  
+**Branch state supplied by owner:** `phase-08`, HEAD `931fab16f133cb6a6b19d0cd10719295d7b6cbb1`, clean and synchronized with `origin/phase-08` at the time reported.
+
+| Check / observation | Result |
+|---|---|
+| Earlier full frontend suite | **29 passed, 6 failed**; all failures were Dashboard tests. |
+| Focused Dashboard diagnostic rerun | **6 failed** with a no-argument fetch mock invocation during Vitest cleanup. |
+| Test fixture diagnosis | The expression-bodied `beforeEach(() => mockApi())` returned the mock function, which Vitest treated as a cleanup callback. |
+| Test fixture correction | **AUTHORED** — changed to `beforeEach(() => { mockApi(); })` and removed diagnostic stack instrumentation in commit `09e6977a11f990483dfed9c6e903205b263fd725`. Corrected focused rerun is pending. |
+| ESLint before latest source correction | **FAIL** — one `react-hooks/set-state-in-effect` error for synchronous `setLoading(false)` in the reversed-date effect. |
+| ESLint after correction | **NOT RUN** — source correction authored in commit `a075507b45b79e8a71d15c2aeac77b1fe7c6940e`; rerun required. |
+| Focused Dashboard / full frontend tests after corrections | **NOT RUN** |
+| TypeScript typecheck / Vite production build | **NOT RUN** |
+| Manual Dashboard review | **NOT RUN** |
+| GitHub Actions | **NOT RUN** — paused by owner direction. |
+
+The lint correction removes the synchronous state update from the reversed-date effect and derives the displayed loading state from `loading && !reversedDates`. No test pass is inferred from authored corrections. The supplied earlier diagnostic trace predates the current corrected test fixture; rerun the focused test against the latest `phase-08` branch tip. These are local owner-run checks, not CI. No workflow was triggered.
