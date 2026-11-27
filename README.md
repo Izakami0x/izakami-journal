@@ -2,7 +2,7 @@
 
 A trading-playbook research and journaling web application derived from the supplied Excel workbook `Trading_Playbook_Case_Study_Main.xlsx`.
 
-> **Project status (2026-11-28):** Phases 00–08 are closed. Phase 08 Tasks 01–06 are implemented and owner-accepted; see [Phase 08 Exit Audit](docs/PHASE_08_EXIT_AUDIT.md). Phase 09 is active on `phase-09`; its design direction, owner-supplied brand palette, and initial implementation plan are documented. The first approved implementation slice is the shared token foundation and Dashboard chart redesign; implementation and owner verification status are tracked in the Phase 09 documents. All latest verification is owner-run local Windows 10 evidence, not CI; GitHub Actions remains paused.
+> **Project status (2026-11-28):** Phases 00–08 are closed. Phase 08 Tasks 01–06 are implemented and owner-accepted; see [Phase 08 Exit Audit](docs/PHASE_08_EXIT_AUDIT.md). Phase 09 is active on `phase-09`; its design direction, owner-supplied brand palette, and initial implementation plan are documented. The first approved slice (shared token foundation and Dashboard chart redesign) is authored; owner-run verification and visual review remain pending. See the Phase 09 implementation plan and test results. All latest verification is owner-run local Windows 10 evidence, not CI; GitHub Actions remains paused.
 
 ## Source of truth
 
