@@ -81,3 +81,19 @@ The owner reports all four frontend checks passed after the assertion correction
 Exact rerun counts/transcripts, runtime versions, tested HEAD, and working-tree status were not supplied and are not inferred. These are local owner-reported results, not CI. GitHub Actions remains paused.
 
 **Current exit status:** P08-EXIT-01 implementation and automated verification are complete; owner visual acceptance remains pending. Phase 08 is not closed. After visual approval, reconcile all exit criteria and stop for explicit owner instruction before any integration or branch change.
+
+
+## 2026-11-28 — P08-EXIT-01 owner verification and Phase 08 closure
+
+**Owner verification (Windows 10 / PowerShell, local frontend):**
+- `npm test` — owner reports all tests passed after the native-disclosure assertion correction.
+- `npm run lint` — owner reports passed.
+- `npm run typecheck` — owner reports passed.
+- `npm run build` — owner reports passed.
+- Visual review of the Performance disclosure — explicitly approved by the owner.
+
+The first test run's 39/40 result remains in the audit history; its sole failure was the invalid expectation that closed native `<details>` content is removed from the DOM. After the regression was corrected to assert native `open` state transitions, the owner reports all checks passed. Exact rerun counts/transcripts, runtime versions, tested HEAD, and working-tree state were not supplied and are not inferred. These are owner-run local results, not CI. GitHub Actions remains paused and was not triggered.
+
+**Exit decision: PHASE 08 CLOSED.** Tasks 01–06 remain owner-accepted; P08-EXIT-01 is corrected, locally verified, and visually accepted. The eight-chart horizontal overflow remains an explicitly accepted Phase 09 deferral, not a Phase 08 blocker. No source workbook, dependency, workflow, or unrelated application behavior was changed for the final correction.
+
+**Handoff boundary:** Phase 09 design direction is approved, but Phase 09 implementation has not started. Stop here and request explicit owner instruction before any integration, merge, rebase, force-push, history rewrite, or branch change. Do not modify any branch other than the authorized active branch after receiving new instructions.
