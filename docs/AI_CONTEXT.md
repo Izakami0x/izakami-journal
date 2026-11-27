@@ -1741,3 +1741,8 @@ Owner-run full frontend test output exposed a runtime crash in the application-s
 ## Phase 08 Task 04 type-safety follow-up — 2026-11-27
 
 The Market Behaviour comparison renderer must preserve the API's explicit typed row contracts. Do not coerce typed comparison arrays to `Record<string, unknown>` merely to support dynamic label selection. The display adapter may declare the known optional identity/display fields (`playbook_id`, `name`, `is_archived`, `t_stat`, `verdict`, `phase`, `status`) while retaining the shared summary shape. The current corrective implementation removes the three unsafe casts; owner-run verification is pending. All existing branch, workbook, API-authority, and CI-pause rules remain in force.
+
+
+### Task 04 owner verification update — 2026-11-27
+
+The owner reports all requested Windows 10 frontend checks passed after the incomplete-aggregate render guard and typed comparison-row correction: `npm test`, `npm run lint`, `npm run typecheck`, and `npm run build`. Exact command transcripts, test/build counts, runtime versions, and tested local HEAD were not supplied; do not infer them. Treat this as owner-reported local verification, not CI. GitHub Actions remains paused. Task 04 is not accepted until the owner completes visual review and explicitly approves it. Do not start charts before that gate closes.

@@ -1021,3 +1021,8 @@ The owner's first full frontend test run found that the App shell's minimal aggr
 ### Task 04 follow-up — typed comparison row correction (2026-11-27)
 
 The owner-run Windows 10 TypeScript check reported three TS2352 errors at the Playbook, Phase, and Status comparison props. The renderer previously required `Record<string, unknown>`, although each API collection has a concrete row type without a string index signature. Replaced that requirement with a narrow display-row interface containing the known optional comparison identity fields and removed all three assertions. This is presentation typing only; no API or analytical behavior changed. The owner's full frontend test suite, lint, typecheck, build, and visual review remain pending. Task 04 is not accepted; charts remain blocked.
+
+
+### Task 04 automated verification — owner reported pass (2026-11-27)
+
+The owner reports all requested Windows 10 checks passed after the compatibility and TypeScript corrections: full frontend tests (`npm test`), ESLint (`npm run lint`), TypeScript typecheck (`npm run typecheck`), and Vite production build (`npm run build`). Exact transcripts, test/build counts, runtime versions, and tested local HEAD were not supplied and are not inferred. This is local owner-run evidence, not CI; GitHub Actions remains paused and was not triggered. **Remaining gate:** owner visual review of Market Behaviour in light/dark themes and responsive widths, followed by explicit acceptance. Charts remain blocked until then.

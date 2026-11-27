@@ -334,3 +334,8 @@ The Market Behaviour group is conditionally mounted only when both `date_range_c
 ### Task 04 comparison typing robustness — 2026-11-27
 
 The Market Behaviour comparison display adapter uses a structural row type with the known optional Playbook/Phase/Status identity fields. Do not require `Record<string, unknown>` or cast the concrete API comparison collections to an arbitrary index-signature type. This preserves the typed API contract while allowing the table to render its selected label and Playbook-only metadata. The corrective source change is authored; owner-run typecheck, remaining automated checks, and visual acceptance are pending. See `docs/TEST_RESULTS.md`.
+
+
+### Task 04 automated verification update — 2026-11-27
+
+The owner reports that the Windows 10 full frontend test suite, ESLint, TypeScript typecheck, and Vite production build all passed after the Market Behaviour incomplete-payload guard and typed comparison-row correction. Exact tested HEAD, transcripts, test/build counts, and runtime versions were not supplied; treat this as owner-reported local verification, not CI. Visual review of Market Behaviour in both themes and at responsive widths remains pending, as does explicit owner acceptance. See `docs/TEST_RESULTS.md`.

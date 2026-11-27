@@ -345,3 +345,8 @@ The owner reports that the Risk & Reward frontend checks passed locally on Windo
 ## Phase 08 Task 04 TypeScript correction — 2026-11-27
 
 The owner-run Windows 10 `npm run typecheck` reported three TS2352 errors caused by casting the strongly typed Playbook, Phase, and Status comparison arrays to `DashboardComparisonRow & Record<string, unknown>`. The display component now accepts an explicit optional-field display row shape matching those three source row types; the unsafe casts are removed. This is a type-contract correction only and does not change API behavior or analytics. Owner rerun of the frontend checks remains pending; Task 04 is not accepted. GitHub Actions remains paused and was not triggered.
+
+
+## Phase 08 Task 04 automated verification — owner reported pass (2026-11-27)
+
+The owner reports that all requested Windows 10 frontend checks passed after the aggregate-payload guard and typed comparison-row correction: `npm test`, `npm run lint`, `npm run typecheck`, and `npm run build`. Exact transcripts, counts, runtime versions, and tested local HEAD were not supplied; do not infer them. This is owner-reported local verification, not CI. GitHub Actions remains paused and was not triggered. Task 04 still awaits owner visual review and explicit acceptance.

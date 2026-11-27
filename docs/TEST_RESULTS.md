@@ -2222,3 +2222,21 @@ The owner ran the full frontend suite before the compatibility fix: **4 test fil
 | GitHub Actions | **NOT RUN** — paused by owner direction |
 
 Task 04 remains unaccepted. The previous owner-reported 37/38 test result predates the aggregate-payload guard; the three TypeScript errors predate this type-contract correction. Neither is evidence of the latest source passing. Owner must rerun the checks and supply results. Do not start charts until Task 04 is accepted.
+
+
+### Task 04 post-correction automated verification — owner reported pass (2026-11-27)
+
+**Environment:** Owner-run Windows 10 / PowerShell. **Evidence type:** owner report; exact transcripts and local repository metadata were not supplied.
+
+The owner reports that all requested frontend checks passed after both corrective changes (the incomplete aggregate payload guard and typed comparison-row contract):
+
+| Check | Owner-reported result |
+|---|---|
+| Full frontend test suite (`npm test`) | **PASS** |
+| ESLint (`npm run lint`) | **PASS** |
+| TypeScript typecheck (`npm run typecheck`) | **PASS** |
+| Vite production build (`npm run build`) | **PASS** |
+| Market Behaviour visual review in light/dark themes and responsive widths | **PENDING** |
+| GitHub Actions | **NOT RUN** — paused by owner direction |
+
+The owner did not provide exact tested HEAD, `git status`, test counts, build output, or runtime versions. Do not infer these. The previous 37/38 test result and three TS2352 errors were superseded by this reported rerun. Automated verification is closed based on the owner's report, but Task 04 remains unaccepted until visual review and explicit approval. Do not start charts before acceptance.
