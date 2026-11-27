@@ -11,6 +11,24 @@ const metrics = {
   loss_rate: "0.5", average_r: "0.5", standard_deviation_r: "1",
   t_stat: "0.7", sample_vs_minimum: "2 / 30", sample_size_ok: false,
   return_on_starting_balance: "0.01",
+  current_equity: "10100", peak_equity: "10200",
+  current_drawdown: "-100", current_drawdown_pct: "-0.0098",
+  max_drawdown: "-150", max_drawdown_pct: "-0.0147",
+  recovery_factor: "0.6667",
+  risk_reward: {
+    average_winner_r: "2", average_loser_r: "-1",
+    realized_reward_risk: "2",
+    average_mae_winners: "0.2", average_mae_losers: "0.3",
+    average_mfe_winners: "2.5", average_mfe_losers: "0.8",
+    winner_capture_pct: "0.8",
+    losers_mfe_at_least_1r_pct: "0.25",
+    winners_mae_at_least_half_r_pct: "0.1",
+    trades_with_both_excursions: 1, eligible_trade_count: 2,
+  },
+  target_tests: [
+    { target_r: "1", eligible_count: 2, reached_count: 1, reach_probability: "0.5", estimated_expectancy_r: "0" },
+    { target_r: "1.5", eligible_count: 2, reached_count: 1, reach_probability: "0.5", estimated_expectancy_r: "0.25" },
+  ],
 };
 
 function response(body: unknown, status = 200): Response {
@@ -52,6 +70,18 @@ describe("Dashboard Performance slice", () => {
     expect(screen.getByText("Expectancy / trade")).toBeTruthy();
     expect(screen.getByText("W 1 · L 1 · BE 0")).toBeTruthy();
     expect(screen.getByText("Below minimum sample · 2 / 30")).toBeTruthy();
+  });
+
+  it("renders Risk & Reward metrics and the API-provided target ladder", async () => {
+    render(<DashboardPage />);
+    expect(await screen.findByRole("heading", { name: "Risk & reward" })).toBeTruthy();
+    expect(screen.getByText("Maximum drawdown")).toBeTruthy();
+    expect(screen.getByText("Realized reward / risk")).toBeTruthy();
+    expect(screen.getByText("Losers with MFE ≥1R")).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Target reach tests" })).toBeTruthy();
+    expect(screen.getByText("1.00R")).toBeTruthy();
+    expect(screen.getByText("1.50R")).toBeTruthy();
+    expect(screen.getByText("Optimistic upper-bound estimate only")).toBeTruthy();
   });
 
   it("includes selected filters in the aggregate API request and exposes archived Playbooks", async () => {
