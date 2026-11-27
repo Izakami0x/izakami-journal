@@ -26,13 +26,13 @@ from .calculations import (
     calculate_dashboard_date_comparisons,
     calculate_dashboard_entity_breakdowns,
     calculate_excursions,
-    generate_target_ladder,
     calculate_execution_behavior,
     calculate_playbook_adherence,
     calculate_target_test,
     calculate_trade_aggregates,
     calculate_trade_if_eligible,
     calculate_trade_risk_reward,
+    generate_target_ladder,
     is_statistically_eligible,
 )
 from .models import (
