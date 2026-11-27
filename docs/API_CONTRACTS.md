@@ -1,11 +1,11 @@
 # Local API Contracts
 
-**Status:** Implemented contract for Settings, Concept/Playbook catalog APIs, Trade CRUD, and Phase 06 Trade diagnostics. 
+**Status:** Implemented contract for Settings, Concept/Playbook catalog APIs, Trade CRUD, Phase 06 Trade diagnostics, and Phase 07 Dashboard aggregates. 
 **Date:** 2026-11-25  
 **Authority:** Product requirements and approved decisions D-025, D-026, and D-031.  
 **Runtime:** FastAPI, same-origin local service, loopback-only.
 
-This document records the API behavior implemented in `backend/app/main.py`, `backend/app/catalog.py`, `backend/app/trade_references.py`, and `backend/app/trades.py`. Owner reports the Trade API regression module, full backend test suite, and backend Ruff passed locally after the MAE/MFE diagnostic implementation. The initial Trade Journal UI also passed owner-reported frontend tests, lint, typecheck, build, and manual desktop/theme acceptance. These are local results, not CI. Statistical calculations are not implemented.
+This document records the API behavior implemented in `backend/app/main.py`, `backend/app/catalog.py`, `backend/app/trade_references.py`, and `backend/app/trades.py`. Owner reports the Trade API regression module, full backend test suite, and backend Ruff passed locally after the MAE/MFE diagnostic implementation. The initial Trade Journal UI also passed owner-reported frontend tests, lint, typecheck, build, and manual desktop/theme acceptance. These are local results, not CI. Phase 07 statistical calculations and Dashboard aggregate APIs are implemented. The `GET /api/dashboard/aggregates` contract is documented in the Phase 07 sections below; Dashboard rendering and filter controls are Phase 08.
 
 ## General behavior
 
