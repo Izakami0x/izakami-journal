@@ -2511,3 +2511,8 @@ Completed the formal source-workbook-to-API-to-UI exit review; see `docs/PHASE_0
 ## 2026-11-28 — P08-EXIT-01 Performance disclosure correction authored
 
 Following explicit owner authorization, `frontend/src/DashboardPage.tsx` now renders Performance as an initially expanded native `<details>/<summary>` disclosure. `frontend/src/styles.css` provides a plus/minus state indicator and visible keyboard-focus outline. `frontend/src/DashboardPage.test.tsx` covers initial expansion, collapse/hide, and reopen. The change is presentation-only; no API, metrics, calculations, filter scope, chart data, or workbook behavior changed. Code/test/style commits are on `phase-08`, with the final implementation commit `d0434316154cbc4c596790344930f4c4ae2b2f10`. Windows 10 frontend tests, lint, typecheck, production build, and owner visual review remain pending. No CI was triggered. Phase 08 remains open until owner verification and approval.
+
+
+### 2026-11-28 — P08-EXIT-01 test assertion correction
+
+The owner's first Windows 10 \`npm test\` run reported 39 passed and 1 failed across 5 files. The isolated failure was the new Performance disclosure test expecting closed native \`<details>\` content to be removed from the DOM. That is not native disclosure behavior: closed content remains in the DOM and is hidden by the browser. The regression assertion was corrected to verify the \`open\` state toggles while the metric remains queryable. This changes test expectations only; application UI code/styles are unchanged. Rerun and all other Phase 08 verification/visual acceptance remain pending.
