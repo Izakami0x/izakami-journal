@@ -139,7 +139,8 @@ describe("Dashboard", () => {
 
     fireEvent.click(summary as HTMLElement);
     expect((disclosure as HTMLDetailsElement).open).toBe(false);
-    expect(screen.queryByText("Net profit / loss")).toBeNull();
+    // Native <details> hides its closed content visually; it does not remove it from the DOM.
+    expect(screen.getByText("Net profit / loss")).toBeTruthy();
 
     fireEvent.click(summary as HTMLElement);
     expect((disclosure as HTMLDetailsElement).open).toBe(true);
