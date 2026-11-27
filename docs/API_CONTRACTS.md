@@ -489,3 +489,10 @@ Each point is an object with a contiguous one-based `trade_index`, an exact fixe
 The endpoint constructs this series from the same combined inclusive date/Playbook/Phase/Status population and Phase 06 `all_statistics` eligibility used by the core aggregate calculations. Persisted Trade order is retained. Ineligible Trades do not produce points or advance the chart index. An empty eligible population returns an empty array. Dedicated API regressions for ordered equity values, invalid Trade exclusion, filter population behavior, and the empty result were added in the test commit noted below; owner-run execution is pending.
 
 The API implementation was added in commit `cc96d33f863a343926bd8d62e4b189ccac9b7bed` and its dedicated regressions in `9f5203db25bff296ac2321822431d0ae73e7c38a`. The previously recorded owner-run full backend suite at code HEAD `bcea8e77deb0e7931548ea99162a853fa78367cf` predates these commits; owner-run verification for this API addition is pending. Dashboard chart rendering, formatting, and interactive filters remain Phase 08; do not duplicate these calculations in the frontend.
+
+
+## Execution & Discipline residual contract correction — 2026-11-28
+
+The earlier `metrics.execution_behavior.kpis` summary above says “average and maximum trades per day/week.” That wording is broader than the implemented response. The current implementation exposes `average_trades_per_day`, `most_trades_in_one_day`, and `most_trades_in_one_week`; it does **not** expose average trades/week. It exposes counts `trades_with_mistake_tag` and `full_screenshot_evidence_trades`, not their percentage shares. It exposes current and maximum streak values, but no configured losing-streak alert boolean/threshold result. The execution performance summaries do not currently include low-sample flags.
+
+These are known parity gaps, not implemented contract fields. The frontend must not derive them. See `docs/PHASE_08_RESIDUAL_PARITY_AUDIT.md` for the source/UI reconciliation and proposed owner-approval gate. Exact workbook formulas and denominator/empty-population behavior must be verified before any API implementation.
