@@ -1,6 +1,6 @@
 # Phase 09 Implementation Plan
 
-**Status:** Proposed for owner review; no Phase 09 application implementation is authorized by this plan alone.  
+**Status:** First representative implementation slice authored on `phase-09`; owner-run verification and visual review pending.  
 **Recorded:** 2026-11-28  
 **Development branch:** `phase-09`  
 **Primary target:** Windows 10 desktop, 1920 × 1080 visual review baseline; responsive narrow layouts remain required.
@@ -134,7 +134,9 @@ Phase 09 development is restricted to the existing `phase-09` branch. Do not mod
 
 - Phase 09 branch exists and is based on the Phase 08 merge commit.
 - Owner-approved design principles and chart types are documented.
-- Repository/UI audit and this implementation plan are authored as planning documentation.
-- No Phase 09 application code has been changed.
-- No Phase 09 tests have been run.
-- The next gate is owner approval of this plan and the first representative implementation slice.
+- Owner supplied and approved the light/dark brand palette; exact values are recorded in `PHASE_09_DESIGN_DIRECTION.md`.
+- Shared CSS theme tokens, shell palette mapping, wider content canvas, and responsive eight-chart Dashboard redesign are authored on `phase-09`.
+- Four category breakdowns now use horizontal diverging bars; entry-hour charts use chronological columns; drawdown uses an area + line treatment.
+- Regression coverage was updated for the eight charts, negative category bars, null hourly values, and chronological hour labels.
+- No local frontend test, lint, typecheck, production build, or owner visual-review pass is claimed.
+- Next gate: owner-run Windows 10 checks and owner visual review in light/dark themes at 1920 × 1080 and narrower widths.
