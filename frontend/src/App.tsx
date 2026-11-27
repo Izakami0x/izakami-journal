@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import DashboardPage from "./DashboardPage";
 import SettingsPage from "./SettingsPage";
 import PlaybooksPage from "./PlaybooksPage";
 import TradePage from "./TradePage";
@@ -95,7 +96,9 @@ export default function App() {
               LOCAL MODE
             </div>
           </div>
-          {activeArea === "settings" ? (
+          {activeArea === "dashboard" ? (
+            <DashboardPage />
+          ) : activeArea === "settings" ? (
             <SettingsPage />
           ) : activeArea === "playbooks" ? (
             <PlaybooksPage />
