@@ -1500,14 +1500,8 @@ def test_negative_mean_t_stat_preserves_sign_and_playbook_verdict():
 
 def test_dashboard_session_boundaries_match_literal_local_hour_vector():
     boundary_cases = [
-        ("00:00", "Asia"),
-        ("06:59", "Asia"),
-        ("07:00", "London"),
-        ("12:59", "London"),
-        ("13:00", "New York"),
-        ("20:59", "New York"),
-        ("21:00", "After-hours"),
-        ("23:59", "After-hours"),
+        "00:00", "06:59", "07:00", "12:59",
+        "13:00", "20:59", "21:00", "23:59",
     ]
     trades = [
         DashboardBreakdownTrade(
@@ -1521,7 +1515,7 @@ def test_dashboard_session_boundaries_match_literal_local_hour_vector():
             adherence=None,
             concept_ids=(),
         )
-        for index, (entry_time, _) in enumerate(boundary_cases, start=1)
+        for index, entry_time in enumerate(boundary_cases, start=1)
     ]
 
     result = calculate_dashboard_entity_breakdowns(
@@ -1548,6 +1542,6 @@ def test_dashboard_session_boundaries_match_literal_local_hour_vector():
     ]
     assert [
         result["entry_hours"][int(entry_time[:2])]["trades"]
-        for entry_time, _ in boundary_cases
+        for entry_time in boundary_cases
     ] == [1] * 8
 
