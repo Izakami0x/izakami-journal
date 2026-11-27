@@ -1158,3 +1158,14 @@ The remaining Phase 08 gate is explicit owner visual acceptance of the Performan
 **Status: CLOSED after owner verification and explicit visual approval.** The final P08-EXIT-01 Performance disclosure correction was verified by the owner on Windows 10: `npm test`, `npm run lint`, `npm run typecheck`, and `npm run build` all passed. The owner explicitly approved the visual result. Tasks 01–06 were already owner-accepted. See `docs/PHASE_08_EXIT_AUDIT.md` for the final exit decision and evidence limitations.
 
 The horizontal chart-overflow redesign remains deferred to Phase 09 under the owner's earlier acceptance. Phase 09 design direction is approved; implementation has not started. **Stop after Phase 08 closure and request explicit owner instruction before integration or any branch operation.** GitHub Actions remains paused and was not triggered.
+
+
+## 2026-11-28 — Phase 09 kickoff and proposed first slice
+
+Phase 08 is closed and integrated into `main` through PR #11 (normal merge commit `aa1d2a262bfbc6d2322ce410e6e3ff5d502042bb`). The owner authorized `phase-09` from that commit as the sole Phase 09 development branch. No other branch may be modified; no merge, rebase, force-push, history rewrite, or integration operation is authorized without a new explicit instruction. GitHub Actions remains paused.
+
+Phase 09 is the UI integration/refinement phase under the owner-approved `docs/PHASE_09_DESIGN_DIRECTION.md`. The repository/UI audit and proposed staged screen plan are recorded in `docs/PHASE_09_IMPLEMENTATION_PLAN.md`. The audit found that the shared shell has only a partial token set, styling is concentrated in `frontend/src/styles.css`, Dashboard chart rendering is colocated in `DashboardPage.tsx`, and the six current category charts share a vertical-column renderer that expands width with category count. The current chart treatment creates the horizontal overflow that Phase 09 is intended to remove.
+
+**Proposed first implementation slice (awaiting owner approval):** establish the shared CSS token foundation and redesign only the Dashboard chart region as the representative sample. Preserve all eight charts, source/API populations, category completeness, chronology, zero baselines, null/unavailable semantics, and API-owned values. Use the approved hybrid layout and chart types. No backend/API/calculation, schema, persistence, dependency, or workflow changes are in scope.
+
+After the owner approves the plan and representative slice, implement and verify that slice on Windows 10, then request explicit visual acceptance at 1920 × 1080 and narrower widths in both themes before extending the design system to Journal, Playbooks, and Settings. Reports remains a placeholder; do not invent report features. No Phase 09 application code or tests have been authored/run as of this entry.
