@@ -19,6 +19,7 @@ from backend.app.calculations import (
     calculate_trade,
     calculate_trade_aggregates,
     calculate_trade_risk_reward,
+    generate_target_ladder,
 )
 
 
@@ -1545,3 +1546,32 @@ def test_dashboard_session_boundaries_match_literal_local_hour_vector():
         for entry_time in boundary_cases
     ] == [1] * 8
 
+
+
+
+def test_generate_target_ladder_keeps_defaults_and_adds_each_missing_whole_r():
+    defaults = ("1", "1.5", "2", "3", "4")
+    assert tuple(map(str, generate_target_ladder([]))) == defaults
+    assert tuple(map(str, generate_target_ladder(["4.999"]))) == defaults
+    assert tuple(map(str, generate_target_ladder(["5"]))) == defaults + ("5",)
+    assert tuple(map(str, generate_target_ladder(["7.76"]))) == (
+        "1", "1.5", "2", "3", "4", "5", "6", "7"
+    )
+
+
+def test_generate_target_ladder_uses_maximum_recorded_mfe_and_ignores_missing_or_negative():
+    targets = generate_target_ladder([None, "-1", "6.4", "7.76", "5.2"])
+    assert tuple(map(str, targets)) == (
+        "1", "1.5", "2", "3", "4", "5", "6", "7"
+    )
+
+
+def test_generate_target_ladder_does_not_round_up_fractional_maximum_mfe():
+    assert tuple(map(str, generate_target_ladder(["6.999999"]))) == (
+        "1", "1.5", "2", "3", "4", "5", "6"
+    )
+
+
+def test_generate_target_ladder_rejects_invalid_mfe_values():
+    with pytest.raises(ValueError, match="MFE R"):
+        generate_target_ladder(["not-a-number"])

@@ -8,7 +8,7 @@ from __future__ import annotations
 from collections.abc import Mapping
 from dataclasses import dataclass
 from datetime import UTC, date, datetime, timedelta
-from decimal import Decimal, InvalidOperation
+from decimal import ROUND_FLOOR, Decimal, InvalidOperation
 from typing import Literal
 
 PnlMode = Literal["R_ONLY", "CURRENCY"]
@@ -308,6 +308,33 @@ def calculate_excursions(
         mfe_r=mfe_r,
         capture_pct=capture_pct,
     )
+
+
+DEFAULT_TARGET_RS = (Decimal("1"), Decimal("1.5"), Decimal("2"), Decimal("3"), Decimal("4"))
+
+
+def generate_target_ladder(
+    mfe_values: list[str | None] | tuple[str | None, ...],
+) -> tuple[Decimal, ...]:
+    """Return workbook defaults plus whole-R targets through the highest MFE."""
+    if not isinstance(mfe_values, list | tuple):
+        raise ValueError("MFE values must be a list or tuple.")
+
+    eligible = []
+    for value in mfe_values:
+        if value is None:
+            continue
+        mfe = _decimal(value, "MFE R")
+        if mfe >= 0:
+            eligible.append(mfe)
+
+    targets = set(DEFAULT_TARGET_RS)
+    if eligible:
+        highest_whole_target = int(
+            max(eligible).to_integral_value(rounding=ROUND_FLOOR)
+        )
+        targets.update(Decimal(value) for value in range(5, highest_whole_target + 1))
+    return tuple(sorted(targets))
 
 
 def calculate_target_test(

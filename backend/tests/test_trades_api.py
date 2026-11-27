@@ -1237,3 +1237,53 @@ def test_dashboard_per_entity_breakdowns_apply_combined_filters_and_time_eligibi
     assert breakdowns["weekdays"][2]["trades"] == 1
     assert breakdowns["entry_hours"][6]["trades"] == 1
     assert breakdowns["entry_hours"][7]["trades"] == 0
+
+
+
+def test_dashboard_target_ladder_expands_from_maximum_mfe_and_keeps_prior_targets(client):
+    for mfe_price in ("138.8", "132"):
+        response = client.post(
+            "/api/trades",
+            json=complete_trade_payload(
+                entry_price="100",
+                initial_stop="95",
+                exit_price="110",
+                mfe_price=mfe_price,
+            ),
+        )
+        assert response.status_code == 201, response.text
+
+    response = client.get("/api/dashboard/aggregates")
+    assert response.status_code == 200, response.text
+    targets = response.json()["metrics"]["target_tests"]
+
+    assert [item["target_r"] for item in targets] == [
+        "1", "1.5", "2", "3", "4", "5", "6", "7"
+    ]
+    assert [item["reached_count"] for item in targets[-3:]] == [2, 2, 1]
+    assert [item["eligible_count"] for item in targets[-3:]] == [2, 2, 2]
+
+
+def test_dashboard_target_ladder_uses_the_combined_dashboard_filter_population(client):
+    for phase, mfe_price in (("BACKTEST", "138.8"), ("FORWARD_TEST", "146")):
+        response = client.post(
+            "/api/trades",
+            json=complete_trade_payload(
+                entry_price="100",
+                initial_stop="95",
+                exit_price="110",
+                phase=phase,
+                mfe_price=mfe_price,
+            ),
+        )
+        assert response.status_code == 201, response.text
+
+    response = client.get("/api/dashboard/aggregates", params={"phase": "BACKTEST"})
+    assert response.status_code == 200, response.text
+    targets = response.json()["metrics"]["target_tests"]
+
+    assert [item["target_r"] for item in targets] == [
+        "1", "1.5", "2", "3", "4", "5", "6", "7"
+    ]
+    assert targets[-1]["eligible_count"] == 1
+    assert targets[-1]["reached_count"] == 1

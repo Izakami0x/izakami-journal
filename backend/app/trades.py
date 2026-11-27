@@ -26,6 +26,7 @@ from .calculations import (
     calculate_dashboard_date_comparisons,
     calculate_dashboard_entity_breakdowns,
     calculate_excursions,
+    generate_target_ladder,
     calculate_execution_behavior,
     calculate_playbook_adherence,
     calculate_target_test,
@@ -946,7 +947,8 @@ def read_dashboard_aggregates(
         for item in risk_reward_rows
     ]
     target_tests = []
-    for target_r in ("1", "1.5", "2", "3", "4"):
+    for target_value in generate_target_ladder(mfe_values):
+        target_r = format(target_value, "f")
         target_test = calculate_target_test(mfe_values, target_r)
         target_tests.append({
             "target_r": target_r,
