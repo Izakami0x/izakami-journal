@@ -431,7 +431,7 @@ function DashboardHorizontalBarChart({ title, rows, valueLabel }: {
         const positiveWidth = value !== null && Number.isFinite(value) && value > 0 && positiveExtent > 0 ? (value / positiveExtent) * (100 - zeroPosition) : 0;
         return <div className="dashboard-chart-category-row" key={row.label} aria-label={`${row.label}: ${valid ? formatNumber(row.value) : "unavailable"}`}>
           <span className="dashboard-chart-category-label">{row.label}</span>
-          <div className="dashboard-chart-track" style={{ "--zero-position": `${zeroPosition}%` } as CSSProperties}>
+          <div className="dashboard-chart-track" style={{ "--zero-position": `${zeroPosition}%` } as CSSProperties & { "--zero-position": string }>
             {negativeWidth > 0 && <span className="dashboard-chart-fill dashboard-chart-fill-negative" style={{ left: `${zeroPosition - negativeWidth}%`, width: `${negativeWidth}%` }} />}
             {positiveWidth > 0 && <span className="dashboard-chart-fill dashboard-chart-fill-positive" style={{ left: `${zeroPosition}%`, width: `${positiveWidth}%` }} />}
           </div>
