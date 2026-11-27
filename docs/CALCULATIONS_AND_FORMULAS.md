@@ -269,7 +269,7 @@ The risk/reward aggregate:
 - Calculates winning-trade MAE >=0.5R as count(MAE >=0.5R) / count(recorded winning MAE >=0R).
 - Counts Trades with both excursions recorded.
 
-The target-test rows use the workbook's initial values 1R, 1.5R, 2R, 3R, and 4R. Eligible count is the number of included Trades with recorded MFE R >=0; reached count uses inclusive MFE R >= target; expectancy is P(reach) × target − (1 − P(reach)) × 1R. The output is an optimistic upper-bound guide only, not a realized-execution backtest and not evidence of target-before-stop ordering. Target values are defaults in this slice; editable target persistence/UI remains unimplemented.
+The target-test rows use the workbook's initial values 1R, 1.5R, 2R, 3R, and 4R. Eligible count is the number of included Trades with recorded MFE R >=0; reached count uses inclusive MFE R >= target; expectancy is P(reach) × target − (1 − P(reach)) × 1R. The output is an optimistic upper-bound guide only, not a realized-execution backtest and not evidence of target-before-stop ordering. The target ladder retains the five workbook defaults and appends every missing whole-number target from 5R through floor(maximum recorded MFE R) in the current combined Dashboard filter population.
 
 All metrics use the same full combined Dashboard filter population and Phase 06 all-statistics eligibility as the core aggregate endpoint. Missing entry time is not a general-statistics exclusion. Decimal calculations remain unrounded; API Decimal values are strings or null.
 
@@ -335,8 +335,10 @@ The pure aggregate calculator and `GET /api/dashboard/aggregates` use the alread
 All numeric API values are serialized as fixed-point Decimal strings. Empty-population values follow the source formulas where they return zero; the API retains null for undefined aggregate expectancy/average fields where no population exists. See `WORKBOOK_DASHBOARD_AUDIT.md`, `WORKBOOK_FORMULA_AUDIT.md`, and V-FL-03 / V-ST-01–03.
 
 
-## Phase 07 exit audit — editable target inputs — 2026-11-27
+## Phase 07 approved dynamic MFE target ladder — 2026-11-27
 
-The pure target-test calculator accepts a caller-supplied target R, but the persisted Dashboard aggregate API currently supplies only the hard-coded workbook defaults (1, 1.5, 2, 3, and 4 R). The source workbook's `Dashboard!E29:E33` cells are editable and are not protected or covered by an exposed data-validation rule. The current API therefore does not yet preserve user-edited target values across the calculation boundary. The pure calculator currently rejects target values <= 0, which is stricter than the source cells' absence of validation.
+The owner approved retaining the workbook's five defaults (1R, 1.5R, 2R, 3R, 4R) and appending every missing integer target from 5R through floor(highest recorded MFE R). A highest MFE of 7.76R adds 5R, 6R, and 7R; a highest MFE of 6.4R adds 5R and 6R.
 
-This is an open Phase 07 parity item, not an approved behavior change. The working exit audit recommends five configurable positive Decimal target values persisted in Settings, defaulting to the five workbook values; owner approval is required before changing schema or validation behavior. See `docs/PHASE_07_EXIT_AUDIT.md`.
+The maximum comes from the current combined date/Playbook/Phase/Status Dashboard population after Phase 06 all_statistics eligibility, matching tl_inc. Missing and negative MFE do not contribute. Targets are unique, cumulative within that population, and sorted ascending. Inclusive reach (MFE >= target) and optimistic expectancy remain unchanged. No Settings persistence or migration is required. Changing Dashboard filters can change the derived maximum and target list.
+
+The target test remains an optimistic MFE-frequency estimate and does not establish target-before-stop ordering. Pure calculation and API regressions are authored; owner-run Windows 10 verification is pending.

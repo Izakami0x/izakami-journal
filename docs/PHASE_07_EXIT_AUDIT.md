@@ -26,7 +26,7 @@ The current branch contains eight documentation-only commits after the latest ow
 | Single-Trade calculations | R-only and Currency P/L; Decimal arithmetic; Settings multipliers; no intermediate rounding | **Implemented and historically owner-verified** |
 | Statistical eligibility | Consume Phase 06 exclusions; warnings remain counted; analysis-specific time omissions | **Implemented and historically owner-verified** |
 | Excursions and capture | Direction-aware MAE/MFE; missing values remain unavailable; no invented event ordering | **Implemented and historically owner-verified** |
-| Target test calculation | MFE eligibility, inclusive target reach, optimistic expectancy formula | **Calculation and default API integration implemented and covered by tests; editable target workflow remains open — see §3** |
+| Target test calculation | MFE eligibility, inclusive target reach, optimistic expectancy formula, dynamic whole-R ladder | **Implementation and focused regressions authored; owner verification pending** |
 | Playbook adherence | REQUIRED, ANY_OF, TAG, VETO, mistake-tag behavior, no-required-rule behavior | **Implemented and historically owner-verified** |
 | D-033 archive interval | Historical/current configuration behavior across archive timestamp and restore | **Implemented and historically owner-verified** |
 | Ordered equity | Persisted order, running equity/peak, drawdown, filtered-row carry-forward, signed streaks | **Implemented and historically owner-verified** |
@@ -39,24 +39,22 @@ The current branch contains eight documentation-only commits after the latest ow
 | Reference-vector traceability | V-PL, V-EX, V-AG, V-PB, V-FL, V-ST mapping to production tests | **Mapped; latest direct audit tests included in the 184-pass full suite** |
 | Backend lint gate | Ruff on the current implementation | **Not verified at the latest owner-tested code HEAD; pending** |
 
-## 3. Open workbook parity gap — editable target inputs
+## 3. Approved target-ladder enhancement — dynamic MFE-derived targets
 
-The source workbook has five target input cells:
-- `Dashboard!E29:E33` — defaults 1, 1.5, 2, 3, and 4 R.
-- The Dashboard sheet is not protected, and these cells have no data-validation rule in the exposed workbook validation inventory. They are editable inputs, not formula outputs.
-- Each row's target label and reach/expectancy formulas derive from that row's target cell.
+The source workbook has five target input cells, Dashboard!E29:E33, initially 1R, 1.5R, 2R, 3R, and 4R. The owner approved retaining these five defaults, then automatically appending every missing whole-number target from 5R through the floor of the highest recorded MFE R in the current combined Dashboard filter population.
 
-Current implementation:
-- `calculate_target_test(mfe_values, target_r)` accepts a supplied target and implements the MFE-frequency formula.
-- `GET /api/dashboard/aggregates` currently loops over a hard-coded tuple `("1", "1.5", "2", "3", "4")`.
-- The pure calculation function rejects target values less than or equal to zero.
-- The current endpoint does not accept a caller-supplied target list or read target values from persistent settings.
+Examples: a highest included MFE of 6.4R adds 5R and 6R; 7.76R adds 5R, 6R, and 7R. A later included Trade with lower MFE does not remove a higher target while the earlier higher-MFE Trade remains in the filtered population.
 
-**Finding:** The default five-row target calculation is covered, but the workbook's editable-target workflow is not. This is a Phase 07 calculation/API parity gap, not Dashboard rendering alone.
+Implementation contract:
+- Use recorded MFE R, never realized/closed R.
+- Use the combined date/Playbook/Phase/Status Dashboard population after Phase 06 all_statistics eligibility, matching tl_inc.
+- Ignore missing and negative MFE values.
+- Preserve the five defaults; add every whole integer from 5 through floor(maximum MFE), deduplicate, and sort ascending.
+- Recalculate eligible count, reached count, reach probability, and optimistic expectancy for every target.
+- Derive the ladder per response; do not persist it in Settings. Changing Dashboard filters can change the maximum and generated ladder.
+- No database migration or Settings API change is required. Dashboard presentation remains Phase 08.
 
-**Recommended resolution for owner approval:** Persist exactly five configurable positive Decimal target values in the user's Settings profile, defaulting to 1, 1.5, 2, 3, and 4. Preserve the five row positions; allow duplicate values because the workbook does not enforce uniqueness; reject non-finite and non-positive values; do not round stored or calculated values. Expose them through the Settings API and use them in the Dashboard aggregate response. The Dashboard UI editor belongs to Phase 08, but the backend contract and persistence must support it.
-
-This recommendation introduces a Settings persistence/schema change. It is **not authorized for implementation until the owner approves it**. If the owner prefers a different persistence or validation policy, record that decision before coding.
+This extends the workbook's five editable target rows with automatic MFE-derived whole-R rows without changing the target-test formula or implying target-before-stop ordering.
 
 ## 4. Documentation correction discovered during audit
 
@@ -83,7 +81,7 @@ The supplied result did not include `python -m ruff check backend` or `git statu
 In scope for Phase 07:
 - Statistical inclusion and Decimal calculation domain.
 - Trade calculation/adherence responses.
-- Workbook Dashboard calculation/aggregation API, including exact filter populations and configurable target inputs.
+- Workbook Dashboard calculation/aggregation API, including exact filter populations and the dynamic MFE-derived target ladder.
 - Source-to-test reference-vector coverage.
 
 Out of scope for Phase 07 and reserved for later phases:
@@ -97,7 +95,7 @@ The backend must expose the calculation data and configuration needed by later p
 
 **Phase 07 remains OPEN.** The current 184-pass backend suite closes the full pytest/reference-vector verification gate for the implemented calculation/API slice. It does not close the phase because:
 
-1. The editable target input workflow must be resolved with the owner, implemented, and regression-tested.
+1. The approved dynamic MFE-derived target ladder must pass focused calculation/API regressions and full backend verification.
 2. Backend Ruff must be run and reported against the updated implementation after the target-workflow change (or the owner must explicitly approve a different lint gate).
 3. After implementation, run focused calculation tests, focused Trade API tests, the full backend suite, and Ruff on Windows 10; record exact HEAD and working-tree status.
 

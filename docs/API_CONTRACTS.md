@@ -380,9 +380,9 @@ MAE/MFE R is derived from recorded excursion prices using the Trade's initial en
 
 ### `target_tests`
 
-An array of five rows for the workbook's initial target values 1R, 1.5R, 2R, 3R, and 4R. Each row contains `target_r`, `eligible_count` (numeric MFE R >= 0), `reached_count` (MFE R >= target), `reach_probability`, and `estimated_expectancy_r` = `P(reach) × target − (1 − P(reach)) × 1R`. When no included Trade has recorded MFE, counts are zero and probability/expectancy are null.
+An array beginning with the five workbook default targets (1R, 1.5R, 2R, 3R, and 4R). The API appends every missing whole-number target from 5R through floor(highest recorded MFE R) in the current combined Dashboard filter population after Phase 06 all_statistics eligibility. Each row contains `target_r`, `eligible_count` (numeric MFE R >= 0), `reached_count` (MFE R >= target), `reach_probability`, and `estimated_expectancy_r` = `P(reach) × target − (1 − P(reach)) × 1R`. Missing or negative MFE values do not create targets.
 
-The target estimate is an optimistic upper-bound guide, not realized-execution expectancy; it assumes target-reaching Trades reached target before stop and all others lost exactly 1R. MFE alone does not establish event ordering. The five target values are currently hard-coded workbook defaults. The source workbook cells `Dashboard!E29:E33` are editable, but the API does not yet accept or persist changed target values; this is an open Phase 07 parity item. See `docs/PHASE_07_EXIT_AUDIT.md`.
+The target estimate is an optimistic upper-bound guide, not realized-execution expectancy; it assumes target-reaching Trades reached target before stop and all others lost exactly 1R. MFE alone does not establish event ordering. The five workbook defaults remain, and additional whole-R targets are generated from the highest recorded MFE in the current filtered eligible population.
 
 Both additions use the existing full-filter `tl_inc` population and Phase 06 statistical eligibility. Missing entry time does not remove a Trade from these metrics. Implementation and tests are authored. Owner-run Windows 10 calculation tests passed (78/78); the Trade API module had 33 passes and one Decimal string-format assertion failure (`0.0` returned versus `0` expected). The assertion was corrected to match fixed-point Decimal serialization; rerun verification is pending. Dashboard rendering remains Phase 08.
 
@@ -468,8 +468,10 @@ The per-entity breakdown API and its pure calculation/API regression tests are o
 All Decimal values are fixed-point JSON strings. This implementation is authored; owner-run Windows 10 Ruff and pytest verification is pending. Dashboard rendering remains Phase 08.
 
 
-## Phase 07 exit audit — target input contract gap — 2026-11-27
+## Phase 07 approved target-ladder behavior — 2026-11-27
 
-The current `target_tests` response contains the five workbook defaults only. The original workbook's `Dashboard!E29:E33` cells are editable inputs and have no exposed data-validation rule. The API currently has no target-input parameter or persisted Settings field; the pure calculator rejects targets <= 0. This is not full source-workbook input parity.
+The owner approved a dynamic MFE-derived target ladder. The API starts with the five workbook defaults (1R, 1.5R, 2R, 3R, 4R), then adds every missing whole-number target from 5R through floor(maximum recorded MFE R) in the current combined date/Playbook/Phase/Status Dashboard filter population after Phase 06 all_statistics eligibility. A highest MFE of 7.76R produces targets 5R, 6R, and 7R. Targets are unique and ascending.
 
-The working recommendation is to persist exactly five configurable positive Decimal targets in Settings, defaulting to 1, 1.5, 2, 3, and 4 R, preserving row positions and allowing duplicates. This requires owner approval before schema/validation changes. Do not treat the recommendation as approved. See `docs/PHASE_07_EXIT_AUDIT.md`.
+The ladder is derived per API response rather than stored in Settings; a higher historical target remains present as long as its Trade remains in the selected population. Changing filters may change the generated ladder. Each row retains the workbook's eligible denominator, inclusive reach test, and optimistic expectancy formula. MFE does not establish target-before-stop ordering.
+
+Pure calculation and API regressions are authored. Owner-run Windows 10 Ruff and pytest verification is pending. No database migration or Settings API change is required. Dashboard rendering remains Phase 08.
