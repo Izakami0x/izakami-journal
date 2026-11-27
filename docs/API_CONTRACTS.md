@@ -491,8 +491,21 @@ The endpoint constructs this series from the same combined inclusive date/Playbo
 The API implementation was added in commit `cc96d33f863a343926bd8d62e4b189ccac9b7bed` and its dedicated regressions in `9f5203db25bff296ac2321822431d0ae73e7c38a`. The previously recorded owner-run full backend suite at code HEAD `bcea8e77deb0e7931548ea99162a853fa78367cf` predates these commits; owner-run verification for this API addition is pending. Dashboard chart rendering, formatting, and interactive filters remain Phase 08; do not duplicate these calculations in the frontend.
 
 
-## Execution & Discipline residual contract correction — 2026-11-28
+## Phase 08 Task 06 — Execution & Discipline parity extension (authored; owner verification pending)
 
-The earlier `metrics.execution_behavior.kpis` summary above says “average and maximum trades per day/week.” That wording is broader than the implemented response. The current implementation exposes `average_trades_per_day`, `most_trades_in_one_day`, and `most_trades_in_one_week`; it does **not** expose average trades/week. It exposes counts `trades_with_mistake_tag` and `full_screenshot_evidence_trades`, not their percentage shares. It exposes current and maximum streak values, but no configured losing-streak alert boolean/threshold result. The execution performance summaries do not currently include low-sample flags.
+The `metrics.execution_behavior.kpis` response retains its existing counts and now adds the source-workbook percentage/alert outputs:
 
-These are known parity gaps, not implemented contract fields. The frontend must not derive them. See `docs/PHASE_08_RESIDUAL_PARITY_AUDIT.md` for the source/UI reconciliation and proposed owner-approval gate. Exact workbook formulas and denominator/empty-population behavior must be verified before any API implementation.
+| Field | Type | Workbook behavior |
+|---|---|---|
+| `mistake_tag_share` | decimal string | Included Trades with normalized mistake tag other than `None` / all included Trades. Returns `"0"` for an empty population, matching `Dashboard!M41`. |
+| `full_screenshot_evidence_share` | decimal string or null | Included Trades with at least four links in WEEKLY_DAILY, H4_H1, M15, and ENTRY / all included Trades. Returns null for an empty population, matching the workbook's en dash at `Dashboard!D42`. |
+| `losing_streak_alert` | boolean | True only when the current signed streak is negative and its magnitude is greater than or equal to the configured threshold. |
+| `losing_streak_alert_threshold` | integer | The applied `SettingsProfile.losing_streak_alert` value (source `StreakAlert`, `Settings!C14`). |
+
+Existing integer counts `trades_with_mistake_tag` and `full_screenshot_evidence_trades` remain available. Streaks retain persisted sequence order; a break-even included Trade resets the streak, and filtering continues to define the included population. The alert compares the current streak, not the historical maximum.
+
+The three Execution & Discipline performance summary families now include `flag`: `"low sample"` only when the row has at least one Trade and its count is strictly less than `SettingsProfile.min_trades_breakdown` (`MinBreak`, source `Settings!C9`); otherwise null. This applies to Plan-followed, adherence-band, and every configured mistake-tag row including `None`. Zero-trade rows return null flag. The frontend renders this API field; it does not derive the threshold.
+
+The workbook does **not** define average trades/week. It defines average trades/day, most trades in one week, and weeks over the weekly limit; no `average_trades_per_week` field is part of the contract.
+
+All new values use the same combined Dashboard filter population and Phase 06 all-statistics eligibility as the existing Execution & Discipline metrics. The pure calculation, API, and frontend regression changes are authored on `phase-08`; owner-run Windows 10 backend Ruff/pytest and frontend tests/lint/typecheck/build, followed by owner visual review, remain pending. GitHub Actions remains paused and was not triggered. See `docs/PHASE_08_RESIDUAL_PARITY_AUDIT.md` and the source formula audits.
