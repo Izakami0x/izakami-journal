@@ -1699,3 +1699,12 @@ Source/test changes are authored on phase-08 in commits e523d08e2aadb9bb42589242
 These are owner-run local Windows 10 results, not GitHub Actions CI. CI remains paused and was not triggered. No backend, API, database, dependency, workbook, or workflow verification is implied.
 
 **Remaining gate:** explicit owner visual/interaction acceptance of the Risk & Reward disclosure and target table, including metric labels/precision, unavailable/null values, explanatory caveats, both light and dark themes, and narrow-screen behavior/overflow. Task 02 is automated-check verified but is not accepted or complete until this review is approved. Do not start Task 03 before acceptance. Continue only on `phase-08`; do not modify other branches, merge, rebase, force-push, or rewrite history. At Phase 08 completion, stop for explicit owner instruction before integration.
+
+
+## Phase 08 current handoff — Task 02 accepted (2026-11-27)
+
+The owner explicitly accepted the Task 02 Risk & Reward Dashboard slice after completing its visual/interaction review. The owner-run Windows 10 automated checks were already reported passed at exact tested code HEAD `4c45c6fa53fd0df0a6efed7d31cb97410b892639`, with a clean working tree synchronized to `origin/phase-08` at that time. The accepted review covered the expanded/collapsed disclosure, metric labels and precision, null/unavailable values, target table and explanatory caveats, light and dark themes, and narrow-screen layout/table overflow. This closes Task 02's visual acceptance gate; it does not imply additional test runs, CI, cross-platform verification, or Phase 08 completion.
+
+Continue Phase 08 only on `phase-08`. Task 03 Execution & Discipline is the next Dashboard slice, subject to the workbook, `WORKBOOK_DASHBOARD_AUDIT.md`, API contracts, roadmap, and UI production specification. Keep all calculations and filter-population semantics in the authoritative API; the frontend renders supplied values only. Do not begin later Dashboard groups, comparisons, breakdowns, or charts ahead of the roadmap sequence and owner-review gates.
+
+The README branch-safety rule remains mandatory: do not modify `main`, `phase-07`, or any other branch; never merge, rebase, force-push, or rewrite history. At Phase 08 completion, stop and request explicit owner instruction before integration or any branch change. GitHub Actions remains paused by owner direction and must not be triggered. Update README, AI_CONTEXT, ROADMAP, PROGRESS, TEST_RESULTS, and relevant specifications when project state changes.
