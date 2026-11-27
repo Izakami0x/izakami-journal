@@ -148,7 +148,7 @@ describe("Dashboard", () => {
     expect(screen.getByText("3 losses")).toBeTruthy();
     expect(screen.getByText("Execution alerts")).toBeTruthy();
     expect(screen.getByText(/1 day exceeded the configured daily trade limit of 5 trades/)).toBeTruthy();
-    expect(screen.getByText(/Current losing streak reached 3 trades \(configured threshold: 3\)/)).toBeTruthy();
+    expect(screen.getByText(/Current losing streak: 3 trades \(alert threshold: 3\)/)).toBeTruthy();
     expect(screen.getByText("Mistake-tag share")).toBeTruthy();
     expect(screen.getByText("Full-evidence share")).toBeTruthy();
     expect(screen.getAllByText("50.0%").length).toBeGreaterThanOrEqual(2);
