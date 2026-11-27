@@ -1575,3 +1575,12 @@ The filter UI displays active filters, provides Reset, blocks reversed date rang
 **Verification is pending.** No local Windows 10 frontend tests, ESLint, TypeScript typecheck, Vite build, or manual rendered review have been run for this slice. Do not describe the implementation as verified until the owner supplies those results. GitHub Actions remains paused and was not triggered. No backend, database schema, dependency, lockfile, source workbook, or CI workflow changes were made.
 
 Remaining Phase 08 scope includes Risk, Execution & Discipline, Market Behaviour, date-only comparison tables, per-entity breakdown presentation, and all eight source-workbook charts. The widget proposal remains excluded and deferred to Phase 09 planning. Continue only on `phase-08`; never modify `main`, `phase-07`, or another branch; never merge, rebase, force-push, or rewrite history. At Phase 08 completion, stop and request explicit owner instruction before integration.
+
+
+## 115. Phase 08 Dashboard test fixture correction — 2026-11-27
+
+The first owner-run frontend suite reported 29 passed and 6 failed; all six failures were in `DashboardPage.test.tsx`. The focused rerun with expanded stack instrumentation showed that Vitest invoked the test's fetch mock with no URL during cleanup. The root cause was `beforeEach(() => mockApi())`: the expression-bodied hook returned the mock function, which Vitest treated as a cleanup callback. Corrected the hook to `beforeEach(() => { mockApi(); })` so the mock is installed without returning it. Removed the temporary stack-trace instrumentation.
+
+Correction commit: `09e6977a11f990483dfed9c6e903205b263fd725` on the sole authorized `phase-08` branch.
+
+**Verification remains pending.** The corrected focused and full frontend test suites have not yet been run by the owner. Do not claim the Dashboard slice verified or proceed to the remaining Dashboard sections until the focused tests, full test suite, ESLint, TypeScript typecheck, Vite production build, and manual rendered review are complete. GitHub Actions remains paused and was not triggered. No backend, schema, dependency, lockfile, workbook, or CI workflow changes were made.
