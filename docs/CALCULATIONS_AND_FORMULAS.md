@@ -333,3 +333,10 @@ The pure aggregate calculator and `GET /api/dashboard/aggregates` use the alread
 - The Dashboard sample indicator compares included count with `SettingsProfile.min_trades_playbook` (source `MinSample`, default 30) and exposes the count/minimum label. This is a sample-size context indicator, not a reliability guarantee.
 
 All numeric API values are serialized as fixed-point Decimal strings. Empty-population values follow the source formulas where they return zero; the API retains null for undefined aggregate expectancy/average fields where no population exists. See `WORKBOOK_DASHBOARD_AUDIT.md`, `WORKBOOK_FORMULA_AUDIT.md`, and V-FL-03 / V-ST-01–03.
+
+
+## Phase 07 exit audit — editable target inputs — 2026-11-27
+
+The pure target-test calculator accepts a caller-supplied target R, but the persisted Dashboard aggregate API currently supplies only the hard-coded workbook defaults (1, 1.5, 2, 3, and 4 R). The source workbook's `Dashboard!E29:E33` cells are editable and are not protected or covered by an exposed data-validation rule. The current API therefore does not yet preserve user-edited target values across the calculation boundary. The pure calculator currently rejects target values <= 0, which is stricter than the source cells' absence of validation.
+
+This is an open Phase 07 parity item, not an approved behavior change. The working exit audit recommends five configurable positive Decimal target values persisted in Settings, defaulting to the five workbook values; owner approval is required before changing schema or validation behavior. See `docs/PHASE_07_EXIT_AUDIT.md`.
