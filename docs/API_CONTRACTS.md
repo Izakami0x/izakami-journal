@@ -445,3 +445,8 @@ All six collections use the combined inclusive date/Playbook/Phase/Status filter
 Pure calculation and API regression tests are authored. **Owner-run Ruff and pytest verification is pending** at the current phase-07 tip. GitHub Actions remains paused and was not triggered. Dashboard rendering remains Phase 08.
 
 This section supersedes the earlier date-range comparison status note in this document that described the six per-entity breakdowns as unimplemented. Their code and regression tests are now authored; owner verification remains pending.
+
+
+## Phase 07 per-entity Dashboard breakdown API — owner verification — 2026-11-27
+
+The per-entity breakdown API and its pure calculation/API regression tests are owner-verified by the full Windows 10 backend pytest suite at exact `phase-07` HEAD `28a42353ba81928b32b0d1f70ee4276759c83de1`: **170 passed, 1 skipped, 0 failed** in 11.47 seconds. The expected skip is `backend/tests/test_database_paths.py:72` (POSIX permission semantics only). The owner also reported a clean working tree on `phase-07` tracking `origin/phase-07`, and the tested HEAD matches the remote branch head. Ruff was not reported for this checkpoint and is not claimed. This is local owner-run evidence, not CI; GitHub Actions remains paused. Dashboard rendering remains Phase 08. See `TEST_RESULTS.md` for the evidence record.
