@@ -154,7 +154,7 @@ function MetricCard({
 
 export default function DashboardPage() {
   const [playbooks, setPlaybooks] = useState<PlaybookOption[]>([]);
-  const [pnlMode, setPnlMode] = useState<"R_ONLY" | "CURRENCY">("R_ONLY");
+  const [pnlMode, setPnlMode] = useState<"R_ONLY" | "CURRENCY" | null>(null);
   const [metadataLoading, setMetadataLoading] = useState(true);
   const [metadataError, setMetadataError] = useState("");
   const [filters, setFilters] = useState<DashboardFilters>(emptyFilters);
@@ -333,7 +333,13 @@ export default function DashboardPage() {
             <h2 id="dashboard-performance-title">Performance</h2>
             <p>Profitability and edge metrics for the selected eligible Trade population.</p>
           </div>
-          <span className="dashboard-mode">{pnlMode === "R_ONLY" ? "R-ONLY MODE" : "CURRENCY MODE"}</span>
+          <span className="dashboard-mode">
+            {pnlMode === "R_ONLY"
+              ? "R-ONLY MODE"
+              : pnlMode === "CURRENCY"
+                ? "CURRENCY MODE"
+                : "P/L MODE UNAVAILABLE"}
+          </span>
         </div>
 
         <div className="dashboard-status-line" role="status" aria-live="polite">
@@ -350,7 +356,9 @@ export default function DashboardPage() {
           <>
             <div className="dashboard-metric-grid dashboard-metric-grid-primary">
               <MetricCard label="Net P/L" value={formatDecimal(metrics.net_pl)} emphasis={
-                metrics.net_pl && metrics.net_pl.startsWith("-") ? "negative" : "positive"
+                !metrics.net_pl || /^-?0(?:\.0*)?$/.test(metrics.net_pl)
+                  ? "normal"
+                  : metrics.net_pl.startsWith("-") ? "negative" : "positive"
               } note="Included Trade outcomes" />
               <MetricCard label="Win rate" value={formatPercent(metrics.win_rate)} note="Break-even Trades are not wins" />
               <MetricCard label="Profit factor" value={formatSpecial(metrics.profit_factor)} note="Gross profit ÷ gross loss" />
@@ -386,8 +394,16 @@ export default function DashboardPage() {
             <div className="dashboard-metric-group">
               <h3>R-multiple and sample context</h3>
               <div className="dashboard-metric-grid">
-                <MetricCard label="Average R" value={`${formatDecimal(metrics.average_r)} R`} />
-                <MetricCard label="Standard deviation" value={`${formatDecimal(metrics.standard_deviation_r)} R`} />
+                <MetricCard
+                  label="Average R"
+                  value={metrics.average_r === null ? "—" : `${formatDecimal(metrics.average_r)} R`}
+                />
+                <MetricCard
+                  label="Standard deviation"
+                  value={metrics.standard_deviation_r === null
+                    ? "—"
+                    : `${formatDecimal(metrics.standard_deviation_r)} R`}
+                />
                 <MetricCard label="Dashboard t-stat" value={formatDecimal(metrics.t_stat)} note="Rule-of-thumb context; not proof of an edge" />
                 <MetricCard
                   label="Minimum sample"
