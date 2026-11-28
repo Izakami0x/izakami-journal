@@ -1219,3 +1219,8 @@ The owner reports all requested Windows 10 frontend automated checks passed for 
 ### Phase 09 — monthly R calendar implementation status (2026-11-28)
 
 The owner visually accepted the revised Performance chart placement and approved the WebUI-style monthly R calendar (D-036). The backend aggregate response now includes exact daily R/trade counts and Sunday-first month-scoped weekly totals for the same combined-filter, all-statistics-eligible population. The frontend adds month navigation and calendar rendering after the eight-chart matrix. Focused backend/frontend regressions are authored. Owner-run Ruff, backend tests, frontend tests, lint, typecheck, build, and visual review remain pending for this slice; do not proceed to the next page until it passes its own verification and visual-acceptance gate. CI remains paused.
+
+
+### Phase 09 monthly R calendar verification update — 2026-11-28
+
+The owner reports that the full backend and full frontend test suites passed locally on Windows 10 after the monthly R calendar implementation and import-order correction. Record these as owner-reported local test passes, not CI; exact counts/transcripts, tested HEAD, runtime versions, and local synchronization are not inferred. Backend/frontend test-suite gates are cleared. Do not infer a Ruff pass from the test-suite report: the rerun of `python -m ruff check backend` remains unconfirmed. Frontend lint, typecheck, and production build after the calendar change also remain unconfirmed. Owner visual review/explicit acceptance of the calendar remains the active gate before proceeding to Journal or another page. GitHub Actions remains paused; continue only on `phase-09`.
