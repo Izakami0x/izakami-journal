@@ -1436,3 +1436,14 @@ Do not begin Playbooks until the Journal checks are reconciled and the owner exp
 ### 2026-11-29 — Journal verification correction
 
 The first owner run failed to compile `TradePage.tsx` at line 250 because the filtered-trade `.filter(...).sort(...)` expression had an extra closing parenthesis. TradePage/App tests did not collect; the full suite reported 32 passing tests and two failed suites. ESLint completed with a React Fast Refresh warning; typecheck/build stopped at the parser error. The syntax correction is authored on `phase-09-v2` (`b116173627402d38ee4518965eb5489d2ed3b664`). All corrected checks remain pending owner rerun. Do not advance to Playbooks.
+
+### 2026-11-29 — Journal focus and lint correction checkpoint
+
+The owner reran the syntax-corrected Journal on Windows 10:
+- Focused TradePage: 12 passed / 1 failed (editor-cancel focus restoration).
+- Focused App: 7 passed.
+- Full frontend suite: 51 passed / 1 failed (52 total), same focus failure.
+- ESLint: two React-hook errors in `TradePage.tsx` (`set-state-in-effect`, `refs`) and one existing Dashboard Fast Refresh warning.
+- Typecheck and production build: passed.
+
+The focus and lint corrections are authored on `phase-09-v2` in `1edebb831330b16307dd8e4047fdd95b126908bd`. They have not been rerun. Keep the Journal gate open until focused/full tests, lint, typecheck, build, and owner visual acceptance are confirmed. Do not advance to Playbooks. CI remains paused.
