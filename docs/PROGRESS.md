@@ -2643,3 +2643,7 @@ Implemented the first Journal layout slice on `phase-09`: compact API-backed Tra
 ## 2026-11-28 — Dashboard accepted; Journal slice active
 
 The owner visually accepted the corrected monthly R calendar header (Month Year left; previous/next arrows right). The Dashboard visual gate is cleared. The first Journal composition pass is now authored and awaits owner-run verification and visual acceptance. Do not proceed to Playbooks or another page until the Journal slice is accepted. CI remains paused; continue only on `phase-09`.
+
+## 2026-11-28 — Journal layout direction corrected by owner
+
+Owner screenshots supersede the interim persistent list/editor split pane. Required composition: full-width Journal Trade View by default; substantial right-side overlay drawer for existing Trades while retaining visible Journal context; large centered overlay for NEW TRADE; Whole page and By timeframe evidence modes using existing fields. The interim split-pane is unaccepted and must be replaced before review. No production data/API semantics change. Continue only on phase-09; CI remains paused.
