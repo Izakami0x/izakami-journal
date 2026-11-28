@@ -1214,3 +1214,8 @@ This is a staged page-layout refinement, not a blanket simultaneous rewrite. Fir
 ### Phase 09 verification status — 2026-11-28
 
 The owner reports all requested Windows 10 frontend automated checks passed for the Performance chart-placement follow-up (focused Dashboard tests, full test suite, lint, typecheck, and production build). The visual review of this revised placement is still an explicit gate. After visual acceptance, continue with the monthly R calendar requested from `design/WebUI/`, then proceed page-by-page through the remaining WebUI composition work. Do not treat this automated pass as visual acceptance. CI remains paused.
+
+
+### Phase 09 — monthly R calendar implementation status (2026-11-28)
+
+The owner visually accepted the revised Performance chart placement and approved the WebUI-style monthly R calendar (D-036). The backend aggregate response now includes exact daily R/trade counts and Sunday-first month-scoped weekly totals for the same combined-filter, all-statistics-eligible population. The frontend adds month navigation and calendar rendering after the eight-chart matrix. Focused backend/frontend regressions are authored. Owner-run Ruff, backend tests, frontend tests, lint, typecheck, build, and visual review remain pending for this slice; do not proceed to the next page until it passes its own verification and visual-acceptance gate. CI remains paused.
