@@ -2638,3 +2638,8 @@ Owner corrected the header preference: Month Year left, previous/next arrows rig
 ## 2026-11-28 — Phase 09 Journal composition implementation
 
 Implemented the first Journal layout slice on `phase-09`: compact API-backed Trade cards at left, persistent editor panel at right, identity/classification and price/sizing groupings, separate Concept checklist, and Summary/notes with Weekly/Daily, 4H/1H, M15, then side-by-side Entry/Exit links. Narrow layouts stack list before editor. Existing API/persistence/validation/draft/diagnostic/archived-reference behavior remains unchanged; prototype-only mock data/calculations and image paste/drop are excluded. Focused tests updated/added. Owner local checks and visual acceptance remain pending. CI remains paused.
+
+
+## 2026-11-28 — Dashboard accepted; Journal slice active
+
+The owner visually accepted the corrected monthly R calendar header (Month Year left; previous/next arrows right). The Dashboard visual gate is cleared. The first Journal composition pass is now authored and awaits owner-run verification and visual acceptance. Do not proceed to Playbooks or another page until the Journal slice is accepted. CI remains paused; continue only on `phase-09`.
