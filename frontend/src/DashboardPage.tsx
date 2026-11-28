@@ -143,7 +143,15 @@ interface DashboardMonthlyRCalendar {
   weeks: DashboardCalendarWeek[];
 }
 
+interface DashboardVerdict { code:string; label:string; detail:string }
+interface DashboardExpectancy { expectancy_r:string|null; winners_add_r:string|null; losers_take_r:string|null; next_100_trades_r:string|null; break_even_win_rate:string|null }
+interface DashboardCumulativePoint { trade_index:number; cumulative_r:string; peak_r:string; drawdown_r:string }
+interface DashboardCumulativeCurve { points:DashboardCumulativePoint[]; peak_r:string; max_drawdown_r:string }
+interface DashboardDailyR { date:string; net_r:string; trade_count:number }
+interface DashboardRecentTrade { id:string; trade_date:string; symbol:string; r_multiple:string }
+
 interface DashboardMetrics {
+  overall_verdict:DashboardVerdict; net_r:string; expectancy:DashboardExpectancy; cumulative_r_curve:DashboardCumulativeCurve; daily_r_series:DashboardDailyR[]; recent_trades:DashboardRecentTrade[];
   equity_curve: DashboardEquityPoint[];
   monthly_r_calendar: DashboardMonthlyRCalendar[];
   current_equity: string | null;
@@ -184,6 +192,7 @@ interface DashboardMetrics {
 }
 
 interface DashboardResponse {
+  logged_trade_count:number;
   filters: { playbook_id: string | null; from_date: string | null; to_date: string | null; phase: PhaseFilter | null; status: StatusFilter | null };
   eligible_trade_count: number;
   metrics: DashboardMetrics;
@@ -641,7 +650,15 @@ function DashboardCharts({ metrics }: { metrics: Pick<DashboardMetrics, "equity_
   </section>;
 }
 
-export default function DashboardPage() {
+
+function EdgeGauge({value,label}:{value:string|null;label:string}){const f=value===null?0:Math.max(0,Math.min(1,Number(value)));return <svg className="edge-gauge" viewBox="0 0 100 58" role="img" aria-label={`${label}: ${formatPercent(value)}`}><path d="M10 50 A40 40 0 0 1 90 50" pathLength="100" className="edge-gauge-track"/><path d="M10 50 A40 40 0 0 1 90 50" pathLength="100" strokeDasharray={`${f*100} 100`} className="edge-gauge-value"/></svg>}
+function EdgeRing({value}:{value:string|null}){const n=value===null?0:Math.max(0,Number(value)),f=n===0?0:n/(1+n);return <svg className="edge-ring" viewBox="0 0 84 84" role="img" aria-label={`Profit factor ${formatNumber(value)}`}><circle cx="42" cy="42" r="32" className="edge-ring-track"/><circle cx="42" cy="42" r="32" pathLength="100" strokeDasharray={`${f*100} 100`} className="edge-ring-value"/></svg>}
+function EdgeSpark({values}:{values:string[]}){const ns=values.map(Number).filter(Number.isFinite);if(ns.length<2)return <svg className="edge-sparkline" viewBox="0 0 180 34"/>;const lo=Math.min(0,...ns),hi=Math.max(0,...ns),r=hi-lo||1;return <svg className="edge-sparkline" viewBox="0 0 180 34" role="img" aria-label="Cumulative R sparkline"><polyline points={ns.map((v,i)=>`${i/(ns.length-1)*180},${30-(v-lo)/r*26}`).join(" ")}/></svg>}
+function EdgeCurve({curve}:{curve:DashboardCumulativeCurve}){const ns=curve.points.map(p=>Number(p.cumulative_r));if(!ns.length)return <p className="edge-empty">No cumulative R data for these filters.</p>;const lo=Math.min(0,...ns),hi=Math.max(0,...ns),r=hi-lo||1,pts=ns.map((v,i)=>({x:24+i/Math.max(1,ns.length-1)*592,y:18+(hi-v)/r*166})),line=pts.map(p=>`${p.x},${p.y}`).join(" "),zero=18+hi/r*166;return <svg className="edge-chart" viewBox="0 0 640 245" role="img" aria-label="Cumulative R curve and drawdown"><line x1="24" x2="616" y1={zero} y2={zero} className="edge-zero"/><polygon points={`24,${zero} ${line} 616,${zero}`} className="edge-area"/><polyline points={line} className="edge-line"/><rect x="24" y="198" width="592" height="36" className="edge-drawdown-bg"/>{curve.points.map((p,i)=>{const d=Math.abs(Number(p.drawdown_r)),w=592/curve.points.length;return d>0?<rect key={p.trade_index} x={24+i*w} y="198" width={Math.max(1,w-1)} height={d/Math.max(1,Number(curve.max_drawdown_r))*36} className="edge-drawdown"/>:null})}</svg>}
+function EdgeDaily({rows}:{rows:DashboardDailyR[]}){if(!rows.length)return <p className="edge-empty">No daily R data for these filters.</p>;const ns=rows.map(r=>Number(r.net_r)),hi=Math.max(0,...ns),lo=Math.min(0,...ns),range=hi-lo||1,z=16+hi/range*126,slot=592/rows.length,w=Math.max(2,Math.min(18,slot-3));return <svg className="edge-chart edge-daily-chart" viewBox="0 0 640 170" role="img" aria-label="Net daily R signed bars"><line x1="24" x2="616" y1={z} y2={z} className="edge-zero"/>{rows.map((r,i)=>{const v=Number(r.net_r),h=Math.abs(v)/range*126;return <rect key={r.date} x={24+i*slot+(slot-w)/2} y={v>=0?z-h:z} width={w} height={Math.max(1,h)} className={v>=0?"edge-positive-bar":"edge-negative-bar"}><title>{r.date}: {formatSignedR(r.net_r)} · {r.trade_count} trades</title></rect>})}</svg>}
+function EdgeMetric({label,value,note,children}:{label:string;value:string;note?:string;children?:ReactNode}){return <article className="edge-kpi"><span>{label}</span><div className="edge-kpi-main"><strong>{value}</strong>{children}</div>{note&&<small>{note}</small>}</article>}
+
+export default function DashboardPage({onSelectTrade}:{onSelectTrade?:(id:string)=>void}) {
   const [filters, setFilters] = useState<DashboardFilters>(EMPTY_FILTERS);
   const [playbooks, setPlaybooks] = useState<PlaybookOption[]>([]);
   const [playbookError, setPlaybookError] = useState("");
@@ -747,290 +764,74 @@ export default function DashboardPage() {
   const isLoading = !reversedDates && requestState?.key !== requestKey;
   const error = requestState?.key === requestKey ? requestState.error ?? "" : "";
 
-  return (
-    <div className="dashboard-page">
-      <section className="dashboard-filter-panel" aria-labelledby="dashboard-filters-title">
-        <div className="dashboard-section-heading">
-          <div>
-            <span className="dashboard-eyebrow">ANALYSIS CONTROLS</span>
-            <h2 id="dashboard-filters-title">Dashboard filters</h2>
-          </div>
-          <button className="dashboard-reset" type="button" onClick={() => setFilters(EMPTY_FILTERS)} disabled={activeFilters.length === 0}>
-            RESET FILTERS
-          </button>
-        </div>
-        <div className="dashboard-filter-grid">
-          <label className="dashboard-filter">
-            <span>Playbook</span>
-            <select value={filters.playbook_id} onChange={(event) => updateFilter("playbook_id", event.target.value)}>
-              <option value="">All playbooks</option>
-              {playbooks.map((item) => (
-                <option key={item.id} value={item.id}>
-                  {item.name}{item.is_archived ? " (Archived)" : ""}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className="dashboard-filter">
-            <span>From date</span>
-            <input type="date" value={filters.from_date} onChange={(event) => updateFilter("from_date", event.target.value)} />
-          </label>
-          <label className="dashboard-filter">
-            <span>To date</span>
-            <input type="date" value={filters.to_date} onChange={(event) => updateFilter("to_date", event.target.value)} />
-          </label>
-          <label className="dashboard-filter">
-            <span>Phase</span>
-            <select value={filters.phase} onChange={(event) => updateFilter("phase", event.target.value as PhaseFilter)}>
-              <option value="">All phases</option>
-              <option value="BACKTEST">Backtest</option>
-              <option value="FORWARD_TEST">Forward test</option>
-            </select>
-          </label>
-          <label className="dashboard-filter">
-            <span>Status</span>
-            <select value={filters.status} onChange={(event) => updateFilter("status", event.target.value as StatusFilter)}>
-              <option value="">All setups</option>
-              <option value="TAKEN">Taken</option>
-              <option value="MISSED">Missed</option>
-            </select>
-          </label>
-        </div>
-        {reversedDates && <p className="dashboard-error" role="alert">From date must not be later than To date. Adjust the date range to load results.</p>}
-        {playbookError && <p className="dashboard-note" role="status">Playbook options could not be loaded: {playbookError}</p>}
-        {activeFilters.length > 0 && (
-          <div className="dashboard-active-filters" aria-label="Active filters">
-            <span>ACTIVE</span>
-            {activeFilters.map((item) => <span className="dashboard-filter-chip" key={item}>{item}</span>)}
-          </div>
-        )}
-        <p className="dashboard-filter-note">Most metrics use all selected filters. Playbook, Phase, and Taken/Missed comparison tables retain the workbook's date-only comparison population.</p>
-      </section>
 
-      {isLoading && <div className="dashboard-state" role="status">Loading Dashboard metrics…</div>}
-      {!isLoading && error && (
-        <div className="dashboard-state dashboard-state-error" role="alert">
-          <strong>Dashboard data unavailable</strong>
-          <p>{error}</p>
-          <button className="dashboard-reset" type="button" onClick={() => setRetry((value) => value + 1)}>RETRY</button>
-        </div>
-      )}
-      {!isLoading && !error && !reversedDates && data && data.eligible_trade_count === 0 && (
-        <div className="dashboard-state" role="status">
-          <strong>No eligible trades match these filters.</strong>
-          <p>Try a wider date range or reset one or more filters. Incomplete or statistically excluded trades are not included.</p>
-        </div>
-      )}
-      {!isLoading && !error && !reversedDates && metrics && data && data.eligible_trade_count > 0 && (
-        <>
-          <details className="dashboard-performance" open>
-            <summary className="dashboard-section-heading">
-              <div>
-                <span className="dashboard-eyebrow">01 / PERFORMANCE</span>
-                <h2 id="performance-title">Performance overview</h2>
-              </div>
-              <span className="dashboard-sample">{data.eligible_trade_count} ELIGIBLE TRADES</span>
-            </summary>
-            <div className="dashboard-metric-grid">
-              <Metric label="Net profit / loss" value={formatNumber(metrics.net_pl)} note="After fees and slippage where applicable" emphasis />
-              <Metric label="Win rate" value={formatPercent(metrics.win_rate)} note={`W ${metrics.wins} · L ${metrics.losses} · BE ${metrics.breakeven}`} />
-              <Metric label="Profit factor" value={formatNumber(metrics.profit_factor)} note="Gross profit ÷ gross loss" />
-              <Metric label="Expectancy / trade" value={formatNumber(metrics.expectancy_pl)} note="Expected net P/L per eligible trade" />
-              <Metric label="Average P/L per trade" value={formatNumber(metrics.average_net_pl)} note="Net P/L ÷ trades" />
-              <Metric label="Total trades" value={formatNumber(metrics.trade_count, 0)} note={metrics.sample_size_ok ? "Sample size meets configured minimum" : `Below minimum sample · ${metrics.sample_vs_minimum}`} />
-            </div>
-            <DashboardCharts metrics={metrics} />
-            <DashboardMonthlyRCalendar key={queryString} months={metrics.monthly_r_calendar} />
-            <div className="dashboard-secondary-metrics">
-              <Metric label="Winning trades" value={formatNumber(metrics.wins, 0)} />
-              <Metric label="Losing trades" value={formatNumber(metrics.losses, 0)} />
-              <Metric label="Break-even trades" value={formatNumber(metrics.breakeven, 0)} />
-              <Metric label="Average win" value={formatNumber(metrics.average_win_pl)} />
-              <Metric label="Average loss (magnitude)" value={formatNumber(metrics.average_loss_pl)} />
-              <Metric label="Payoff ratio" value={formatNumber(metrics.payoff_ratio)} />
-              <Metric label="Gross profit" value={formatNumber(metrics.gross_profit)} />
-              <Metric label="Gross loss (magnitude)" value={formatNumber(metrics.gross_loss)} />
-              <Metric label="Largest win" value={formatNumber(metrics.largest_win)} />
-              <Metric label="Largest loss" value={formatNumber(metrics.largest_loss)} />
-              <Metric label="Loss rate" value={formatPercent(metrics.loss_rate)} />
-              <Metric label="Return on starting balance" value={formatPercent(metrics.return_on_starting_balance)} />
-              <Metric label="Average R-multiple" value={formatNumber(metrics.average_r)} />
-              <Metric label="Std deviation of R" value={formatNumber(metrics.standard_deviation_r)} />
-              <Metric label="t-stat of average R" value={formatNumber(metrics.t_stat)} note="Rule-of-thumb indicator only; not proof of a genuine edge." />
-            </div>
-          </details>
-          <details className="dashboard-risk" open>
-            <summary className="dashboard-section-heading">
-              <div>
-                <span className="dashboard-eyebrow">02 / RISK</span>
-                <h2>Risk &amp; reward</h2>
-              </div>
-              <span className="dashboard-sample">FILTERED ELIGIBLE TRADES</span>
-            </summary>
-            <div className="dashboard-risk-metrics">
-              <Metric label="Maximum drawdown" value={formatNumber(metrics.max_drawdown)} />
-              <Metric label="Maximum drawdown %" value={formatPercent(metrics.max_drawdown_pct)} />
-              <Metric label="Current drawdown" value={formatNumber(metrics.current_drawdown)} />
-              <Metric label="Current drawdown %" value={formatPercent(metrics.current_drawdown_pct)} />
-              <Metric label="Current equity" value={formatNumber(metrics.current_equity)} />
-              <Metric label="Peak equity" value={formatNumber(metrics.peak_equity)} />
-              <Metric label="Recovery factor" value={formatNumber(metrics.recovery_factor)} note="Net P/L ÷ maximum drawdown" />
-              <Metric label="Average winning R" value={formatNumber(metrics.risk_reward.average_winner_r)} />
-              <Metric label="Average losing R" value={formatNumber(metrics.risk_reward.average_loser_r)} />
-              <Metric label="Realized reward / risk" value={formatNumber(metrics.risk_reward.realized_reward_risk)} />
-              <Metric label="Average MAE — winners" value={formatNumber(metrics.risk_reward.average_mae_winners)} />
-              <Metric label="Average MAE — losers" value={formatNumber(metrics.risk_reward.average_mae_losers)} />
-              <Metric label="Average MFE — winners" value={formatNumber(metrics.risk_reward.average_mfe_winners)} />
-              <Metric label="Average MFE — losers" value={formatNumber(metrics.risk_reward.average_mfe_losers)} />
-              <Metric label="Winner capture" value={formatPercent(metrics.risk_reward.winner_capture_pct)} />
-              <Metric label="Losers with MFE ≥1R" value={formatPercent(metrics.risk_reward.losers_mfe_at_least_1r_pct)} />
-              <Metric label="Winners with MAE ≥0.5R" value={formatPercent(metrics.risk_reward.winners_mae_at_least_half_r_pct)} />
-              <Metric
-                label="Trades with both MAE & MFE"
-                value={formatNumber(metrics.risk_reward.trades_with_both_excursions, 0)}
-                note={`Of ${metrics.risk_reward.eligible_trade_count} eligible trades`}
-              />
-            </div>
-            <div className="dashboard-target-tests">
-              <div className="dashboard-section-heading">
-                <div>
-                  <span className="dashboard-eyebrow">MFE DISTRIBUTION</span>
-                  <h3>Target reach tests</h3>
-                </div>
-              </div>
-              <div className="dashboard-table-wrap">
-                <table className="dashboard-table">
-                  <thead>
-                    <tr>
-                      <th scope="col">Target</th>
-                      <th scope="col">Eligible</th>
-                      <th scope="col">Reached</th>
-                      <th scope="col">Reach rate</th>
-                      <th scope="col">Estimated expectancy</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {metrics.target_tests.map((item) => (
-                      <tr key={item.target_r}>
-                        <th scope="row">{formatNumber(item.target_r)}R</th>
-                        <td>{formatNumber(item.eligible_count, 0)}</td>
-                        <td>{formatNumber(item.reached_count, 0)}</td>
-                        <td>{formatPercent(item.reach_probability)}</td>
-                        <td>{formatR(item.estimated_expectancy_r)}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-              <p className="dashboard-note">
-                Optimistic upper-bound estimate only: it assumes a reached target occurred before the stop and that every non-reaching trade lost exactly 1R. MFE does not establish event order, so this is not a realized-execution backtest.
-              </p>
-              <p className="dashboard-note">
-                MAE/MFE threshold metrics describe recorded excursion magnitudes only; they do not indicate whether an excursion happened before a stop or exit.
-              </p>
-            </div>
-          </details>
-          <details className="dashboard-execution" open>
-            <summary className="dashboard-section-heading">
-              <div>
-                <span className="dashboard-eyebrow">03 / EXECUTION &amp; DISCIPLINE</span>
-                <h2>Execution &amp; discipline</h2>
-              </div>
-              <span className="dashboard-sample">FILTERED ELIGIBLE TRADES</span>
-            </summary>
-            <div className="dashboard-execution-content">
-              {(() => {
-                const execution = metrics.execution_behavior;
-                const kpis = execution.kpis;
-                const alerts = [
-                  ...(kpis.days_over_daily_limit > 0
-                    ? [`${kpis.days_over_daily_limit} ${kpis.days_over_daily_limit === 1 ? "day" : "days"} exceeded the configured daily trade limit${dashboardSettings ? ` of ${dashboardSettings.max_trades_day} trades` : ""}.`]
-                    : []),
-                  ...(kpis.weeks_over_weekly_limit > 0
-                    ? [`${kpis.weeks_over_weekly_limit} ${kpis.weeks_over_weekly_limit === 1 ? "week" : "weeks"} exceeded the configured weekly trade limit${dashboardSettings ? ` of ${dashboardSettings.max_trades_week} trades` : ""}.`]
-                    : []),
-                  ...(kpis.losing_streak_alert
-                    ? [`Current losing streak: ${Math.abs(kpis.current_streak)} trades (alert threshold: ${kpis.losing_streak_alert_threshold}). Step back / cut size.`]
-                    : []),
-                  ...(kpis.trades_with_veto > 0
-                    ? [`${kpis.trades_with_veto} eligible trades contain a veto.`]
-                    : []),
-                  ...(kpis.below_adherence_target
-                    ? [`Average rule adherence is below the configured ${formatPercent(kpis.adherence_target)} target.`]
-                    : []),
-                ];
-                const streakLabel = kpis.current_streak > 0
-                  ? `${kpis.current_streak} wins`
-                  : kpis.current_streak < 0
-                    ? `${Math.abs(kpis.current_streak)} losses`
-                    : "No active streak";
-                const bandLabels: Record<string, string> = {
-                  "100_PERCENT": "100% adherence",
-                  "75_TO_99": "75–99% adherence",
-                  "50_TO_74": "50–74% adherence",
-                  "BELOW_50": "Below 50% adherence",
-                };
-                const bandOrder = ["100_PERCENT", "75_TO_99", "50_TO_74", "BELOW_50"];
-                const bandRows = bandOrder.map((key) => ({
-                  label: bandLabels[key],
-                  summary: execution.adherence_bands[key],
-                })).filter((row) => row.summary !== undefined);
-                const mistakeRows = Object.entries(execution.mistake_tag_performance).map(([tag, summary]) => ({
-                  label: tag === "None" ? "No mistake tag" : tag,
-                  summary,
-                }));
-                return (
-                  <>
-                    <div className={alerts.length > 0 ? "dashboard-alerts" : "dashboard-alerts dashboard-alerts-clear"}
-                      role={alerts.length > 0 ? "alert" : "status"}>
-                      <strong>{alerts.length > 0 ? "Execution alerts" : "No execution alerts"}</strong>
-                      {alerts.length > 0 ? (
-                        <ul>{alerts.map((alert) => <li key={alert}>{alert}</li>)}</ul>
-                      ) : (
-                        <p>No daily/weekly limit, losing-streak, adherence, or veto alerts were triggered for this filtered population.</p>
-                      )}
-                    </div>
-                    <div className="dashboard-execution-metrics">
-                      <Metric label="Average rule adherence" value={formatPercent(kpis.average_rule_adherence)} note={`Configured target: ${formatPercent(kpis.adherence_target)}`} />
-                      <Metric label="Plan-followed share" value={formatPercent(kpis.plan_followed_rate)} note={`${formatNumber(kpis.plan_followed_count, 0)} trades marked followed`} />
-                      <Metric label="Day win rate" value={formatPercent(kpis.day_win_rate)} note={`${kpis.winning_days} winning · ${kpis.losing_days} losing days`} />
-                      <Metric label="Maximum win streak" value={formatNumber(kpis.max_win_streak, 0)} />
-                      <Metric label="Maximum loss streak" value={formatNumber(kpis.max_loss_streak, 0)} />
-                      <Metric label="Current streak" value={streakLabel} />
-                      <Metric label="Days traded" value={formatNumber(kpis.days_traded, 0)} />
-                      <Metric label="Weeks traded" value={formatNumber(kpis.weeks_traded, 0)} />
-                      <Metric label="Average trades / day" value={formatNumber(kpis.average_trades_per_day)} />
-                      <Metric label="Most trades in one day" value={formatNumber(kpis.most_trades_in_one_day, 0)} />
-                      <Metric label="Most trades in one week" value={formatNumber(kpis.most_trades_in_one_week, 0)} />
-                      <Metric label="Days over daily limit" value={formatNumber(kpis.days_over_daily_limit, 0)} />
-                      <Metric label="Weeks over weekly limit" value={formatNumber(kpis.weeks_over_weekly_limit, 0)} />
-                      <Metric label="Best day net P/L" value={formatNumber(kpis.best_day_net_pl)} />
-                      <Metric label="Worst day net P/L" value={formatNumber(kpis.worst_day_net_pl)} />
-                      <Metric label="Mistake-tag share" value={formatPercent(kpis.mistake_tag_share)} note={`${formatNumber(kpis.trades_with_mistake_tag, 0)} ${kpis.trades_with_mistake_tag === 1 ? "trade" : "trades"} with a mistake tag`} />
-                      <Metric label="Full-evidence share" value={formatPercent(kpis.full_screenshot_evidence_share)} note={`${formatNumber(kpis.full_screenshot_evidence_trades, 0)} ${kpis.full_screenshot_evidence_trades === 1 ? "trade" : "trades"} with all four required links`} />
-                      <Metric label="Trades with veto" value={formatNumber(kpis.trades_with_veto, 0)} />
-                      <Metric label="Backtest trades" value={formatNumber(kpis.backtest_trades, 0)} />
-                      <Metric label="Forward-test trades" value={formatNumber(kpis.forward_test_trades, 0)} />
-                    </div>
-                    <div className="dashboard-execution-tables">
-                      <PerformanceTable title="Plan-followed performance" rows={[
-                        { label: "Plan followed", summary: execution.plan_followed_comparison.followed },
-                        { label: "Plan not followed", summary: execution.plan_followed_comparison.not_followed },
-                      ]} />
-                      <PerformanceTable title="Rule-adherence bands" rows={bandRows} />
-                      <PerformanceTable title="Mistake-tag performance" rows={mistakeRows} />
-                    </div>
-                    <p className="dashboard-note">
-                      All figures use the currently filtered, statistically eligible trades. Adherence bands preserve the workbook boundaries: 100% begins at 0.9999; the remaining bands begin at 0.75 and 0.50.
-                    </p>
-                  </>
-                );
-              })()}
-            </div>
-          </details>
-        </>
-      )}
-      {!isLoading && !error && !reversedDates && metrics && data && metrics.date_range_comparisons && metrics.per_entity_breakdowns && <MarketBehaviour comparisons={metrics.date_range_comparisons} breakdowns={metrics.per_entity_breakdowns} />}
+  const kpis=metrics?.execution_behavior.kpis;
+  const [breakdownTab,setBreakdownTab]=useState<"Playbook"|"Symbol"|"Session"|"Direction"|"Phase"|"Status"|"Weekday">("Playbook");
+  const breakdownRows=metrics?({
+    Playbook:metrics.date_range_comparisons.playbooks.map(r=>({label:r.name,trades:r.trades,win_rate:r.win_rate,average_r:r.average_r,profit_factor:r.profit_factor})),
+    Symbol:metrics.per_entity_breakdowns.instruments.map(r=>({label:r.symbol,trades:r.trades,win_rate:r.win_rate,average_r:r.average_r,profit_factor:r.profit_factor})),
+    Session:metrics.per_entity_breakdowns.sessions.map(r=>({label:r.session,trades:r.trades,win_rate:r.win_rate,average_r:r.average_r,profit_factor:r.profit_factor})),
+    Direction:metrics.per_entity_breakdowns.directions.map(r=>({label:r.direction,trades:r.trades,win_rate:r.win_rate,average_r:r.average_r,profit_factor:r.profit_factor})),
+    Phase:metrics.date_range_comparisons.phases.map(r=>({label:r.phase,trades:r.trades,win_rate:r.win_rate,average_r:r.average_r,profit_factor:r.profit_factor})),
+    Status:metrics.date_range_comparisons.statuses.map(r=>({label:r.status,trades:r.trades,win_rate:r.win_rate,average_r:r.average_r,profit_factor:r.profit_factor})),
+    Weekday:metrics.per_entity_breakdowns.weekdays.map(r=>({label:r.weekday,trades:r.trades,win_rate:r.win_rate,average_r:r.average_r,profit_factor:r.profit_factor})),
+  })[breakdownTab]:[];
+  const alerts=kpis?[
+    ...(kpis.losing_streak_alert?[`Losing streak of ${Math.abs(kpis.current_streak)}: step back`]:[]),
+    ...(kpis.days_over_daily_limit>0?[`${kpis.days_over_daily_limit} day(s) over daily trade limit`]:[]),
+    ...(kpis.trades_with_veto>0?[`${kpis.trades_with_veto} trade(s) with a veto ticked`]:[]),
+    ...(kpis.trades_with_mistake_tag>0?[`${kpis.trades_with_mistake_tag} trade(s) with a mistake tag`]:[]),
+  ]:[];
+  return (
+    <div className="dashboard-page edge-dashboard">
+      <section className="edge-filter-bar" aria-label="Dashboard filters">
+        <label><span>Playbook</span><select value={filters.playbook_id} onChange={e=>updateFilter("playbook_id",e.target.value)}><option value="">All playbooks</option>{playbooks.map(p=><option key={p.id} value={p.id}>{p.name}{p.is_archived?" (Archived)":""}</option>)}</select></label>
+        <label><span>Phase</span><select value={filters.phase} onChange={e=>updateFilter("phase",e.target.value as PhaseFilter)}><option value="">All phases</option><option value="BACKTEST">Backtest</option><option value="FORWARD_TEST">Forward test</option></select></label>
+        <label><span>Status</span><select value={filters.status} onChange={e=>updateFilter("status",e.target.value as StatusFilter)}><option value="">All setups</option><option value="TAKEN">Taken</option><option value="MISSED">Missed</option></select></label>
+        <label><span>From</span><input type="date" value={filters.from_date} onChange={e=>updateFilter("from_date",e.target.value)}/></label>
+        <label><span>To</span><input type="date" value={filters.to_date} onChange={e=>updateFilter("to_date",e.target.value)}/></label>
+        <button type="button" onClick={()=>setFilters(EMPTY_FILTERS)} disabled={!activeFilters.length}>Reset</button>
+      </section>
+      {reversedDates&&<p className="dashboard-error" role="alert">From date must not be later than To date.</p>}
+      {playbookError&&<p className="dashboard-note" role="status">Playbook options could not be loaded: {playbookError}</p>}
+      {activeFilters.length>0&&<div className="edge-active-filters" aria-label="Active filters">{activeFilters.map(f=><span key={f}>{f}</span>)}</div>}
+      {isLoading&&<div className="dashboard-state" role="status">Loading Dashboard metrics…</div>}
+      {!isLoading&&error&&<div className="dashboard-state dashboard-state-error" role="alert"><strong>Dashboard data unavailable</strong><p>{error}</p><button className="dashboard-reset" onClick={()=>setRetry(v=>v+1)}>Retry</button></div>}
+      {!isLoading&&!error&&!reversedDates&&metrics&&data&&<>
+        <section className="edge-verdict"><div><span className="edge-kicker">{data.eligible_trade_count} COUNTED OF {data.logged_trade_count} LOGGED TRADES</span><h2>{metrics.overall_verdict.label}</h2><p>{metrics.overall_verdict.detail}</p></div><div className="edge-sample"><span>Sample size</span><div className="edge-progress"><i style={{width:`${Math.min(100,data.eligible_trade_count/30*100)}%`}}/></div><strong>{data.eligible_trade_count} / 30 trades for a verdict</strong></div></section>
+        {alerts.length>0&&<div className="edge-alerts" aria-label="Active alerts">{alerts.map(a=><span key={a}>{a}</span>)}</div>}
+        <section className="edge-kpi-grid" aria-label="Dashboard key performance indicators">
+          <EdgeMetric label="Net P/L" value={formatNumber(metrics.net_pl)} note={`${metrics.trade_count} counted trades · ${formatSignedR(metrics.net_r)} total Net R`}><EdgeSpark values={metrics.cumulative_r_curve.points.map(p=>p.cumulative_r)}/></EdgeMetric>
+          <EdgeMetric label="Trade win %" value={formatPercent(metrics.win_rate)} note={`W ${metrics.wins} · L ${metrics.losses} · BE ${metrics.breakeven}`}><EdgeGauge value={metrics.win_rate} label="Trade win rate"/></EdgeMetric>
+          <EdgeMetric label="Profit factor" value={formatNumber(metrics.profit_factor)}><EdgeRing value={metrics.profit_factor}/></EdgeMetric>
+          <EdgeMetric label="Day win %" value={formatPercent(kpis?.day_win_rate??null)} note={`${kpis?.winning_days??0} winning · ${kpis?.losing_days??0} losing days`}><EdgeGauge value={kpis?.day_win_rate??null} label="Day win rate"/></EdgeMetric>
+          <EdgeMetric label="Average win / loss" value={formatNumber(metrics.payoff_ratio)} note={`Avg win ${formatNumber(metrics.average_win_pl)} · avg loss ${formatNumber(metrics.average_loss_pl)}`}><div className="edge-contribution"><i style={{width:`${metrics.payoff_ratio===null?0:Math.min(100,Number(metrics.payoff_ratio)/(1+Number(metrics.payoff_ratio))*100)}%`}}/></div></EdgeMetric>
+        </section>
+        <section className="edge-analytics-grid" aria-label="Performance analytics">
+          <article className="edge-card"><h3>Trade expectancy</h3><strong className="edge-expectancy-value">{formatR(metrics.expectancy.expectancy_r)}</strong><p>Win % × average win R − loss % × average loss R</p><div className="edge-expectancy-parts"><div><span>Winners add</span><b className="edge-positive-text">{formatR(metrics.expectancy.winners_add_r)}</b></div><div><span>Losers take</span><b className="edge-negative-text">{formatR(metrics.expectancy.losers_take_r)}</b></div></div><div className="edge-expectancy-foot"><div><span>Next 100 trades</span><b>{formatR(metrics.expectancy.next_100_trades_r)}</b></div><div><span>Break-even win rate</span><b>{formatPercent(metrics.expectancy.break_even_win_rate)}</b></div></div></article>
+          <article className="edge-card"><h3>Cumulative R</h3><EdgeCurve curve={metrics.cumulative_r_curve}/><div className="edge-chart-summary"><span>Peak {formatSignedR(metrics.cumulative_r_curve.peak_r)}</span><span>Max drawdown {formatNumber(metrics.cumulative_r_curve.max_drawdown_r)}R</span></div></article>
+          <article className="edge-card"><h3>Net daily R</h3><EdgeDaily rows={metrics.daily_r_series}/><p className="edge-card-note">{metrics.daily_r_series.length} trading days · zero reference</p></article>
+        </section>
+        <section className="edge-activity-grid" aria-label="Recent activity">
+          <article className="edge-card"><h3>Recent trades</h3><div className="dashboard-table-wrap"><table className="edge-table"><thead><tr><th>Date</th><th>Symbol</th><th>Net R</th></tr></thead><tbody>{metrics.recent_trades.map(t=><tr key={t.id}><td><button className="edge-row-link" type="button" onClick={()=>onSelectTrade?.(t.id)}>{t.trade_date}</button></td><td>{t.symbol}</td><td className={Number(t.r_multiple)>0?"edge-positive-text":Number(t.r_multiple)<0?"edge-negative-text":""}>{formatSignedR(t.r_multiple)}</td></tr>)}</tbody></table></div>{!metrics.recent_trades.length&&<p className="edge-empty">No recent eligible trades.</p>}</article>
+          <article className="edge-card"><h3>Monthly activity</h3><DashboardMonthlyRCalendar key={queryString} months={metrics.monthly_r_calendar}/></article>
+        </section>
+        <h2 className="edge-section-title">Playbook analysis</h2>
+        <section className="edge-analysis-grid">
+          <article className="edge-card"><h3>Does discipline pay?</h3><div className="dashboard-table-wrap"><table className="edge-table"><thead><tr><th></th><th>Trades</th><th>Win rate</th><th>Avg R</th><th>Profit factor</th></tr></thead><tbody>{[{label:"Plan followed",row:metrics.execution_behavior.plan_followed_comparison.followed},{label:"Plan not followed",row:metrics.execution_behavior.plan_followed_comparison.not_followed}].map(x=><tr key={x.label}><th>{x.label}</th><td>{x.row.trades}</td><td>{formatPercent(x.row.win_rate)}</td><td>{formatR(x.row.average_r)}</td><td>{formatNumber(x.row.profit_factor)}</td></tr>)}</tbody></table></div><h3 className="edge-subheading">Cost of mistakes</h3><div className="dashboard-table-wrap"><table className="edge-table"><thead><tr><th>Mistake tag</th><th>Trades</th><th>Avg R</th></tr></thead><tbody>{Object.entries(metrics.execution_behavior.mistake_tag_performance).map(([tag,row])=><tr key={tag}><th>{tag==="None"?"No mistake tag":tag}</th><td>{row.trades}</td><td>{formatR(row.average_r)}</td></tr>)}</tbody></table></div></article>
+          <article className="edge-card"><h3>Which concept carries the edge?</h3><p className="edge-card-note">Average R with the box ticked vs. not ticked. Descriptive association, not causal evidence.</p>{metrics.per_entity_breakdowns.concepts.map(c=><div className="edge-concept-row" key={c.concept_id}><span>{c.name}<small>{c.role} · n={c.present.trades}</small></span><b>{formatR(c.present.average_r)}</b><span>vs.</span><b>{formatR(c.not_present.average_r)}</b></div>)}</article>
+        </section>
+        <section className="edge-final-grid">
+          <article className="edge-card"><div className="edge-tabs" role="tablist" aria-label="Breakdown dimension">{(["Playbook","Symbol","Session","Direction","Phase","Status","Weekday"] as const).map(tab=><button key={tab} type="button" role="tab" aria-selected={breakdownTab===tab} className={breakdownTab===tab?"active":""} onClick={()=>setBreakdownTab(tab)}>{tab}</button>)}</div><div className="dashboard-table-wrap"><table className="edge-table"><thead><tr><th>{breakdownTab}</th><th>Trades</th><th>Win rate</th><th>Avg R</th><th>Profit factor</th></tr></thead><tbody>{breakdownRows.map(row=><tr key={row.label}><th>{row.label}</th><td>{row.trades}</td><td>{formatPercent(row.win_rate)}</td><td>{formatR(row.average_r)}</td><td>{formatNumber(row.profit_factor)}</td></tr>)}</tbody></table></div></article>
+          <article className="edge-card"><h3>Target test</h3><p className="edge-card-note">How often MFE reached a fixed target. Optimistic upper bound.</p><div className="dashboard-table-wrap"><table className="edge-table"><thead><tr><th>Target</th><th>With MFE</th><th>Reached</th><th>Est. expectancy</th></tr></thead><tbody>{metrics.target_tests.map(t=><tr key={t.target_r}><th>{formatNumber(t.target_r)}R</th><td>{t.eligible_count}</td><td>{t.reached_count}</td><td>{formatR(t.estimated_expectancy_r)}</td></tr>)}</tbody></table></div><p className="edge-card-note">Optimistic upper-bound only; MFE does not establish event order relative to stop or exit.</p></article>
+        </section>
+        <details className="dashboard-legacy-analysis"><summary>Additional workbook analysis and comparison detail</summary>
+          <details className="dashboard-performance"><summary><h2>Detailed performance statistics</h2></summary><DashboardCharts metrics={metrics}/><div className="dashboard-secondary-metrics">{[["Gross profit",formatNumber(metrics.gross_profit)],["Gross loss",formatNumber(metrics.gross_loss)],["Largest win",formatNumber(metrics.largest_win)],["Largest loss",formatNumber(metrics.largest_loss)],["Average R",formatNumber(metrics.average_r)],["t-stat",formatNumber(metrics.t_stat)]].map(([label,value])=><Metric key={label} label={label} value={value}/>)}</div></details>
+          <details className="dashboard-risk"><summary><h2>Risk and excursion metrics</h2></summary><div className="dashboard-risk-metrics">{[["Maximum drawdown",formatNumber(metrics.max_drawdown)],["Current equity",formatNumber(metrics.current_equity)],["Peak equity",formatNumber(metrics.peak_equity)],["Recovery factor",formatNumber(metrics.recovery_factor)],["Average MAE winners",formatNumber(metrics.risk_reward.average_mae_winners)],["Average MAE losers",formatNumber(metrics.risk_reward.average_mae_losers)],["Average MFE winners",formatNumber(metrics.risk_reward.average_mfe_winners)],["Average MFE losers",formatNumber(metrics.risk_reward.average_mfe_losers)],["Winner capture",formatPercent(metrics.risk_reward.winner_capture_pct)]].map(([label,value])=><Metric key={label} label={label} value={value}/>)}</div></details>
+          <details className="dashboard-execution"><summary><h2>Detailed execution and discipline</h2></summary><div className="dashboard-execution-tables"><PerformanceTable title="Plan-followed performance" rows={[{label:"Plan followed",summary:metrics.execution_behavior.plan_followed_comparison.followed},{label:"Plan not followed",summary:metrics.execution_behavior.plan_followed_comparison.not_followed}]}/></div></details>
+          <MarketBehaviour comparisons={metrics.date_range_comparisons} breakdowns={metrics.per_entity_breakdowns}/>
+        </details>
+      </>}
     </div>
   );
 }
