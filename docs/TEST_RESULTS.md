@@ -2812,3 +2812,8 @@ New/updated frontend coverage:
 The owner subsequently confirmed that all frontend tests passed after the incomplete-response and optional-label corrections. This is an owner-reported local Windows 10 result for the corrected Reports revision. Exact command transcript, test counts, tested commit SHA, and runtime details were not supplied.
 
 This confirmation clears the corrected frontend test gate on an owner-reported basis. It does **not** independently confirm `npm run lint`, `npm run typecheck`, or `npm run build`; the previous run had a React Fast Refresh lint warning and failed typecheck/build before the correction. Those checks remain unconfirmed until their corrected-run output is supplied. Reports visual review and explicit owner acceptance also remain pending. GitHub Actions remains paused and was not triggered; work remains restricted to `phase-09-v2`.
+
+
+## 2026-11-28 — D-040 Reports owner visual acceptance
+
+The owner reports that all frontend tests passed after the Reports incomplete-response and optional-label corrections. The owner confirms the Reports visual review is satisfactory and explicitly states that screenshots are not required as documentation evidence; this verbal confirmation is accepted as the visual-acceptance record. The Reports screen gate is cleared. Exact test transcript, counts, tested commit SHA, runtime details, and itemized visual observations were not supplied. This does not independently confirm corrected-run `npm run lint`, `npm run typecheck`, or `npm run build`; those results remain unconfirmed. GitHub Actions remains paused and was not triggered.
