@@ -1049,3 +1049,11 @@ h1:focus-visible { outline:2px solid var(--brand-focus); outline-offset:4px; bor
 .trade-editor-identity .trade-field input,.trade-editor-identity .trade-field select{min-width:0}
 @media(max-width:900px){.trade-editor-identity .trade-form-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:600px){.trade-editor-identity .trade-form-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+
+.trade-editor form{grid-template-areas:"identity identity" "result evidence" "prices evidence" "concepts evidence" "actions actions"}
+.trade-editor form>.trade-editor-result{grid-area:result;min-width:0;padding:13px;border:1px solid var(--line);background:var(--canvas)}
+.trade-editor-result>span{color:var(--muted);font-size:8px;font-weight:700;letter-spacing:.12em}
+.trade-editor-result>div{display:flex;align-items:center;flex-wrap:wrap;gap:8px 14px;margin-top:8px;color:var(--muted);font-size:9px}
+.trade-editor-result>div strong{color:var(--text);font-size:19px;font-variant-numeric:tabular-nums}
+.trade-editor-result p{margin:8px 0 0;color:var(--muted);font-size:9px;line-height:1.5}
