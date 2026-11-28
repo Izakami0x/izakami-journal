@@ -456,3 +456,8 @@ The owner visually accepted the monthly R calendar and requested a compact heade
 ## Phase 09 monthly R calendar header alignment correction — 2026-11-28
 
 The owner corrected the compact header arrangement: Month Year on the left and previous/next arrows grouped on the right, on the same row. The redundant eyebrow/title/subtitle remain removed. This supersedes the previous alignment instruction. The corrected UI and regression are authored on phase-09; rerun frontend checks and obtain owner confirmation before Journal work. GitHub Actions remains paused.
+
+
+## Phase 09 Journal layout update — 2026-11-28
+
+The first Journal composition pass is authored on `phase-09` using the approved WebUI reference: compact Trade cards at left, persistent editor panel at right, grouped trade fields, and the specified notes/evidence order. Existing production behavior is preserved. Owner-run checks and visual acceptance are pending; see the Phase 09 implementation plan and test results. GitHub Actions remains paused.
