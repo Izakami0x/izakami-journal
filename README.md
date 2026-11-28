@@ -2,7 +2,7 @@
 
 A trading-playbook research and journaling web application derived from the supplied Excel workbook `Trading_Playbook_Case_Study_Main.xlsx`.
 
-> **Project status (2026-11-28):** Phases 00–08 are closed. Phase 08 Tasks 01–06 are implemented and owner-accepted; see [Phase 08 Exit Audit](docs/PHASE_08_EXIT_AUDIT.md). Phase 09 UI-guidance iteration is active on `phase-09-v2`; `phase-09` remains the unchanged baseline. The first representative slice and the follow-up placement of the eight charts directly below the first six primary Performance KPI cards are owner-accepted; the owner reports the focused/full frontend tests, ESLint, typecheck, and production build passed for that placement. The WebUI-style monthly R calendar and corrected compact header are visually owner-accepted; the owner reports the full backend and frontend test suites passed for the prior header arrangement, while Ruff and frontend checks after the calendar/header changes remain partly unconfirmed. The Journal layout slice is now authored on `phase-09` and awaits owner verification and visual acceptance. The owner has also selected `design/WebUI/` as the exact five-page card/section composition target for the staged Phase 09 rollout. See the Phase 09 design direction, implementation plan, and test results. All verification evidence is local owner-run evidence, not CI; GitHub Actions remains paused.
+> **Project status (2026-11-28):** Phase 09 UI-guidance iteration is active only on `phase-09-v2`; `phase-09` is preserved as the unchanged baseline. The owner-designated sole UI reference is `design/edge-ledger/`, superseding `design/WebUI/` and all earlier screen-layout directions. The reference has been documented in `docs/EDGE_LEDGER_UI_REFERENCE.md`. Existing production UI has not yet been revalidated or reimplemented against this reference. The first planned implementation slice is the shared application shell: navigation rail, page frame, theme tokens, and responsive navigation. No production source code has changed during the Edge Ledger reference-adoption/audit step. Local owner-run verification remains distinct from CI; GitHub Actions is paused.
 
 ## Source of truth
 
@@ -20,8 +20,8 @@ A trading-playbook research and journaling web application derived from the supp
 - [Edge Ledger UI Reference](docs/EDGE_LEDGER_UI_REFERENCE.md) — **authoritative application-wide UI specification** for all five production areas, including layout, labels, interactions, visual tokens, screenshots, and responsive behavior.
 - [UI Draft Audit](docs/UI_DRAFT_AUDIT.md) — source-workbook/product-scope audit of the prototype; subordinate to the Edge Ledger UI Reference for UI decisions.
 - [UI Production Specification](docs/UI_PRODUCTION_SPECIFICATION.md) — production implementation constraints and accessibility requirements, reconciled with the Edge Ledger UI Reference.
-- [Phase 09 Design Direction](docs/PHASE_09_DESIGN_DIRECTION.md) — owner-approved 17 design principles and preferred 1080p Hybrid Analytical Dashboard direction.
-- [Phase 09 Implementation Plan](docs/PHASE_09_IMPLEMENTATION_PLAN.md) — repository audit, proposed screen sequence, chart redesign requirements, and review gates.
+- [Phase 09 Design Direction](docs/PHASE_09_DESIGN_DIRECTION.md) — current UI direction and Edge Ledger conformance strategy.
+- [Phase 09 Implementation Plan](docs/PHASE_09_IMPLEMENTATION_PLAN.md) — staged Edge Ledger implementation sequence, repository audit, and owner review gates.
 - [API Contracts](docs/API_CONTRACTS.md) — implemented local Settings, Concept/Playbook catalog, archive semantics, and Trade CRUD/reference API behavior.
 - [Trade Reference Acceptance Matrix](docs/TRADE_REFERENCE_ACCEPTANCE_MATRIX.md) — separates implemented API behavior from pending Trade workflow and calculation acceptance, including the owner-approved archived-Concept/new-Trade adherence rule.
 - [Unbounded Catalog Audit](docs/UNBOUNDED_CATALOG_AUDIT.md) — evidence-based D-025 implementation review and Phase 05/06/07/08 boundaries.
@@ -87,7 +87,7 @@ The owner-designated, sole UI reference is [design/edge-ledger](design/edge-ledg
 4. A feature is not complete because code exists. It is complete only after the defined tests pass and evidence is recorded.
 5. Preserve source workbook semantics; document ambiguities instead of guessing.
 6. Do not overwrite or modify the original source workbook.
-7. **Branch discipline (current owner instruction, 2026-11-28):** Phase 08 is closed and integrated into `main` through PR #11 using normal merge commit `aa1d2a262bfbc6d2322ce410e6e3ff5d502042bb`. The owner authorized creation of `phase-09` from that exact merge commit and designated it as the sole Phase 09 development branch. Work only on `phase-09`; do not modify `main`, `phase-08`, or any other branch. Never merge, rebase, force-push, rewrite branch history, or perform any other integration/branch operation without a new explicit owner instruction. The local Windows checkout's synchronization state must not be assumed until the owner confirms it.
+7. **Branch discipline (latest owner instruction, 2026-11-28):** Work only on `phase-09-v2`. It was created from `phase-09` HEAD `5e9ba6a7b988019b6f5ca8291c584e994759cf98` specifically for the owner's new UI-guidance iteration. Preserve `phase-09` as the unchanged baseline; do not modify `phase-09`, `main`, `phase-08`, or any other branch. Never merge, rebase, force-push, rewrite history, or perform branch integration without new explicit owner instruction. Do not assume the local Windows checkout is synchronized until the owner confirms it.
 
 ## Manual testing
 
