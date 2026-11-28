@@ -151,3 +151,16 @@ Correction to the previous header refinement: the active Month Year label belong
 ## Journal composition implementation — 2026-11-28
 
 The Journal slice now follows the selected WebUI composition: persistent desktop two-pane layout, compact record cards at left, selected Trade editor/empty selection panel at right, grouped identity/classification and prices/sizing fields, separate Concept checklist, and a Summary/notes + Weekly/Daily, 4H/1H, M15 evidence group above side-by-side Entry/Exit links. The production API, field inventory, draft semantics, validation, diagnostics, archived-reference rules, and persistence remain unchanged. Prototype mock data, calculations, and image paste/drop behavior are excluded. Narrow layouts stack the list before the editor; all records remain available through vertical list scrolling.
+
+## Journal interaction correction — owner reference screenshots, 2026-11-28
+
+This section **supersedes the earlier persistent list-left/editor-right Journal composition**. The owner clarified the intended interaction with five reference screenshots:
+
+- **Journal default view:** a full-width, compact Trade View/list/table is the primary workspace. Do not reserve a permanent editor column when no Trade is being edited.
+- **Existing Trade selection:** open a Notion-like right-side detail drawer over the Journal. It should occupy a substantial portion of the viewport while leaving a visible portion of the underlying list; it must not become a full-screen takeover. The list remains the contextual background.
+- **New Trade:** open a centered, large editor overlay/workspace, visually distinct from the existing-Trade side drawer. It should use the available center space without becoming a full-screen route.
+- **Evidence presentation:** provide explicit **Whole page** and **By timeframe** modes. Whole page displays Summary, Weekly/Daily, 4H/1H, M15, and Entry/Exit evidence together, with Entry and Exit paired. By timeframe provides focused navigation among those same evidence sections. These are presentation modes over the existing persisted notes/evidence-link fields, not new data fields.
+- Keep all production Trade fields, diagnostics, archived references, draft behavior, server validation, persistence, keyboard focus restoration, and API authority. Do not add image paste/drop or prototype-only data/behavior. The reference screenshots determine composition and interaction only.
+- Responsive behavior: the drawer and centered editor must remain usable on narrower screens; a narrow viewport may use a near-full-width panel, but preserve a close affordance and a clear return to the Journal.
+
+The first persistent split-pane implementation is an interim pass and is **not owner-accepted**. Replace that composition before requesting Journal visual review. Keep the work on phase-09; CI remains paused.
