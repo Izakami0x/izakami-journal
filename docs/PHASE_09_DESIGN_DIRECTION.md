@@ -164,3 +164,7 @@ This section **supersedes the earlier persistent list-left/editor-right Journal 
 - Responsive behavior: the drawer and centered editor must remain usable on narrower screens; a narrow viewport may use a near-full-width panel, but preserve a close affordance and a clear return to the Journal.
 
 The first persistent split-pane implementation is an interim pass and is **not owner-accepted**. Replace that composition before requesting Journal visual review. Keep the work on phase-09; CI remains paused.
+
+## Journal overlay implementation status — 2026-11-28
+
+The corrected implementation is authored: full-width default Trade View; right-side existing-Trade drawer overlay; centered NEW TRADE overlay; Whole page and By timeframe evidence modes over the current production fields. This replaces the interim persistent split-pane. Automated checks and owner visual acceptance remain pending.
