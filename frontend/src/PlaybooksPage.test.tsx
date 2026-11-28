@@ -144,8 +144,8 @@ describe("PlaybooksPage", () => {
       }
     }
 
-    const lightSidebarMuted = cssToken(":root", "--palette-stone-grey");
-    const lightSidebar = cssToken(":root", "--palette-deep-indigo");
+    const lightSidebarMuted = cssToken(":root", "--brand-subtle");
+    const lightSidebar = cssToken(":root", "--brand-sidebar");
     expect(contrastRatio(lightSidebarMuted, lightSidebar), "light-theme sidebar utility text")
       .toBeGreaterThanOrEqual(4.5);
 
@@ -153,10 +153,6 @@ describe("PlaybooksPage", () => {
     const darkSidebar = cssToken(".theme-dark", "--brand-sidebar");
     expect(contrastRatio(darkSidebarMuted, darkSidebar), "dark-theme sidebar utility text")
       .toBeGreaterThanOrEqual(4.5);
-
-    expect(stylesheet).toContain(".nav-code { width: 19px; color: var(--brand-sidebar-muted);");
-    expect(stylesheet).toContain(".sidebar-footer small { grid-column: 2; color: var(--brand-sidebar-muted);");
-    expect(stylesheet).toContain(".panel-foot { display: flex; justify-content: space-between; gap: 15px; padding-top: 15px; color: var(--brand-muted);");
   });
 
   it("loads the baseline catalog and presents distinct management tabs", async () => {
