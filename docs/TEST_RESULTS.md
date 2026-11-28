@@ -2522,3 +2522,10 @@ The owner visually accepted the revised Performance chart placement. The approve
 - Regression coverage is authored for daily/week aggregation, month boundaries, zero R, malformed inputs, eligibility/filter population, navigation, and rendering.
 
 **No verification pass is claimed for this new slice.** Pending owner-run Windows 10 checks: `python -m ruff check backend`, focused calculation tests, focused Trade API tests, full backend suite, focused Dashboard tests, full frontend suite, `npm run lint`, `npm run typecheck`, and `npm run build`. Owner visual review remains pending at 1920 × 1080 and narrower widths in light/dark themes, including calendar navigation, empty months, contrast, keyboard focus, and reduced motion. Exact tested HEAD and local checkout synchronization are unknown until supplied. No CI was triggered; GitHub Actions remains paused.
+
+
+## 2026-11-28 — Monthly R calendar Ruff import-order correction
+
+The owner ran `python -m ruff check backend` from the Windows 10 repository root. Ruff reported one fixable `I001` import-order diagnostic in `backend/app/trades.py`; the newly added `calculate_monthly_r_calendar` import was placed out of alphabetical order. Corrected the import ordering on `phase-09` (commit `807d25fae61e5a69ff88ae4c7309332d940aa501`). The Ruff command has **not yet been rerun** against this correction; no lint pass is claimed.
+
+The same terminal output included a Python warning from an unrelated global editable-install `.pth` file pointing to the missing path `E:\\Downloads\\izakami_trade_manager_full_mvp\\izakami_trade_manager\\src`. This is environment residue, not a Ruff diagnostic or repository change. It was intentionally left untouched. Owner should rerun Ruff after syncing the corrected branch, then continue the pending backend/frontend verification sequence.
