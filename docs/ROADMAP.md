@@ -1278,9 +1278,9 @@ The focused App test passed. The full frontend suite found one contrast-token re
 - [x] Implement the shared shell on `phase-09-v2` only.
 - [x] Correct light/dark contrast tokens without weakening contrast thresholds.
 - [x] Remove stale legacy-layout assertions from the Playbooks contrast test; preserve the contrast checks.
-- [ ] Owner reruns focused Playbooks tests and the full frontend suite against the corrected test.
-- [ ] Confirm frontend lint; the latest supplied transcript omitted its result.
-- [x] Owner-reported TypeScript typecheck and production build completed successfully on the pre-test-correction checkout.
+- [ ] Owner reruns focused Playbooks tests and the full frontend suite against the CSS three-digit-hex parser correction.
+- [x] Owner-reported frontend lint passed on pre-correction commit `10acd9b`.
+- [x] Owner-reported TypeScript typecheck and production build completed successfully on pre-correction commit `10acd9b`.
 - [ ] Owner visual review and explicit acceptance of the shell at 1440 × 900 in light/dark themes and a narrow viewport.
 - [ ] Only after shell acceptance, begin the Dashboard top-composition slice.
 
