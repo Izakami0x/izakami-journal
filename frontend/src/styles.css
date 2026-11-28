@@ -863,9 +863,6 @@ h1:focus-visible { outline:2px solid var(--brand-focus); outline-offset:4px; bor
 .edge-dashboard .dashboard-r-calendar-empty {
   color: var(--brand-muted);
 }
-.edge-dashboard .dashboard-chart-null {
-  font-style: normal;
-}
 @media (max-width: 900px) {
   .edge-dashboard .edge-verdict,
   .edge-dashboard .edge-analytics-grid,
