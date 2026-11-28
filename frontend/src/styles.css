@@ -1057,3 +1057,5 @@ h1:focus-visible { outline:2px solid var(--brand-focus); outline-offset:4px; bor
 .trade-editor-result>div{display:flex;align-items:center;flex-wrap:wrap;gap:8px 14px;margin-top:8px;color:var(--muted);font-size:9px}
 .trade-editor-result>div strong{color:var(--text);font-size:19px;font-variant-numeric:tabular-nums}
 .trade-editor-result p{margin:8px 0 0;color:var(--muted);font-size:9px;line-height:1.5}
+
+@media(max-width:900px){.trade-evidence-entry-exit{grid-template-columns:1fr}}
