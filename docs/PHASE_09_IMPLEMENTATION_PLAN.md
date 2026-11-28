@@ -43,9 +43,11 @@ The eight-chart horizontal-overflow redesign is the first major product-facing t
 
 ### Other screens and scope
 
-- Journal, Playbooks, and Settings are implemented as distinct page components with existing workflows and validation behavior. Their data behavior is not a Phase 09 redesign target.
-- Reports remains a scheduled placeholder surface. Phase 09 may refine its shared shell presentation only; it must not invent report functionality or duplicate Dashboard calculations.
-- The normative UI specification contains older narrow-screen status language and a chart rule that allowed horizontal scrolling. The newer owner-approved Phase 09 design direction supersedes those presentation constraints for Phase 09 work: narrow layouts must reflow, and redesigned charts must avoid chart-level horizontal scrolling without truncating data.
+- Journal, Playbooks, and Settings are existing production page components with established workflows, validation, and persistence. Their **data behavior** remains out of scope for layout refinement; their card/section arrangement is now explicitly in scope under the owner's 2026-11-28 direction to reproduce the five-page `design/WebUI/` composition.
+- Reports remains a scheduled placeholder surface. Match the reference page's compact tabbed/report-panel composition only when its approved production surface is implemented; do not invent report functionality, analytics, exports, or duplicate Dashboard calculations.
+- `design/WebUI/` is the normative source for page composition, content grouping, relative sizing, card placement, two-/three-column grids, and compact density across Dashboard, Journal, Reports, Playbooks, and Settings. It is **not** authoritative for mock data, domain logic, calculations, persistence, field inventory, or prototype-only interactions. The source workbook, API contracts, product specification, and documented authority hierarchy remain authoritative for behavior.
+- The normative UI specification's general density requirement is reinforced: avoid unnecessary vertical scrolling and oversized cards. At 1920 × 1080, use the reference's compact spatial arrangement and available width. Preserve normal page scrolling where real content exceeds the viewport; do not clip, hide, cap, or silently discard records, settings, rules, or analytical rows to force a one-screen fit.
+- The newer owner-approved Phase 09 direction continues to govern responsive behavior: reflow grids at narrower widths and avoid nested horizontal scrolling where practicable. Keep the reference's desktop two-pane relationships where appropriate, then stack them cleanly on narrow screens.
 
 ## 3. Proposed design-system foundation
 
@@ -68,15 +70,14 @@ The owner supplied these exact anchors on 2026-11-28: light Stone Grey `#B8BECB`
 
 | Order | Surface | Planned refinement | Explicit non-goals |
 |---|---|---|---|
-| 1 | Shared shell | Apply tokens to navigation, top bar, page headings, content width, theme control, and narrow navigation; establish the shared visual baseline. | No new navigation areas, routing system, or account/cloud UI. |
-| 2 | Dashboard charts | Redesign the eight charts to the approved chart types and hybrid grid; preserve complete categories, chronology, zero references, API values, and population semantics. | No backend/API/calculation changes; no category caps, aggregation, truncation, or fabricated values. |
-| 3 | Dashboard sections | Refine KPI hierarchy, filter grouping, disclosure headings, tables, chart/table spacing, and empty/loading/error states using shared tokens. | No metric changes, filter changes, or workbook parity changes. |
-| 4 | Journal | Apply the shared visual system to the existing list/editor split, form groups, diagnostics, evidence links, validation and request states. | No workflow, field, validation, or persistence changes; no image upload. |
-| 5 | Playbooks | Apply shared tokens to the Concept/Playbook catalog, tabs, list/editor, archive states, and dense forms. | No catalog behavior, role semantics, or relationship changes. |
-| 6 | Settings | Apply shared tokens to settings groups, fields, list editors, and save/error feedback. | No settings schema/default/validation changes. |
-| 7 | Reports placeholder | Align its foundation/placeholder surface with the shared shell and clearly communicate its current state. | No invented reports, analytics, exports, or duplicate calculation path. |
+| 1 | Shared shell | Match the reference's compact desktop shell, persistent left navigation, content width, heading rhythm, theme control, and narrow bottom navigation. | No new navigation areas, routing system, or account/cloud UI. |
+| 2 | Dashboard | Match the reference's compact KPI-first hierarchy, filter/hero placement, chart and analytical-panel grouping; retain the owner-approved eight-chart hybrid matrix and the requested placement directly after the first six primary KPI cards. | No metric, filter, population, calculation, or workbook parity changes. No category caps, aggregation, truncation, or fabricated values. |
+| 3 | Journal | Match the reference's two-pane trade list/editor arrangement; compact trade toolbar; editor/checklist and evidence panel grouping; whole-page evidence order with Summary/HTF/M15 above side-by-side Entry and Exit at desktop widths. | No workflow, field, validation, evidence-storage, or persistence changes; no image upload. |
+| 4 | Reports | When the scheduled surface is implemented, match the reference's compact tab bar and grouped two-column analytical panels/tables. | No invented report functionality, analytics, exports, or duplicate calculation path. |
+| 5 | Playbooks | Match the reference's selected-Playbook header/thesis grouping, compact two-column descriptive fields, and full-width rules table. Keep the production Concept/Playbook library workflows and accessible tab behavior. | No catalog behavior, role semantics, archive lifecycle, or relationship changes. |
+| 6 | Settings | Match the reference's compact configuration panel and two-column field arrangement, while grouping all required production settings into clear compact sections. | No settings schema/default/validation changes; do not omit production-required settings. |
 
-This is a staged plan, not blanket authorization to change all screens at once. Each surface receives its own focused implementation, tests, and review checkpoint.
+This is a staged plan, not blanket authorization to change all screens at once. The owner has now explicitly selected the five-page WebUI layout as the target for Phase 09. Complete the current Dashboard chart-placement follow-up verification first; then implement the remaining page compositions in roadmap order, each with focused tests and an owner review checkpoint. Do not treat the five-page direction as permission to change data behavior or prototype-only functionality.
 
 ## 5. First representative implementation slice
 
@@ -168,3 +169,21 @@ The owner reports all four frontend automated checks passed locally on Windows 1
 The owner accepted the visual result of the first representative slice and requested a focused layout refinement: move the complete eight-chart block into the Performance disclosure, immediately after the first six primary KPI cards and before the secondary metric grid. Remove the chart block from Market Behaviour; leave Market Behaviour's comparison and breakdown tables intact.
 
 **Implementation boundary:** frontend presentation order and regression coverage only. Do not change API contracts, calculations, filters, chart populations, chart types, series values, null/zero semantics, category completeness, or dependencies. Keep work on `phase-09`. The previous four automated frontend checks and visual acceptance refer to the pre-follow-up layout; the owner must rerun local checks and visually review the updated placement before this follow-up is considered accepted. GitHub Actions remains paused.
+
+
+## Owner-directed five-page WebUI layout alignment — 2026-11-28
+
+The owner explicitly directs that production card and section arrangements across all five pages match the composition in `design/WebUI/`: Dashboard, Journal, Reports, Playbooks, and Settings. This is stronger than merely borrowing its colors or general visual style. Treat the reference's page composition, section order, compact card density, relative sizing, desktop grids, and split-pane relationships as the layout target.
+
+The implementation mapping is recorded in Section 4. In particular:
+- Dashboard: compact KPI-first composition, filters and verdict area, approved eight-chart matrix, then grouped analytical panels/tables.
+- Journal: persistent trade list on the left and selected-trade editor on the right; group trade details/checklist separately from evidence and notes; preserve the desktop Summary/Weekly-Daily/4H-1H/M15 then side-by-side Entry/Exit arrangement.
+- Reports: compact tabs and grouped two-column analytical panels/tables when the scheduled Reports surface is implemented; retain its current placeholder status until its roadmap authorization.
+- Playbooks: compact selected-Playbook/thesis header, grouped descriptive fields, and full-width rules table, while preserving production Concept/Playbook catalog workflows.
+- Settings: compact grouped configuration panel and two-column field layouts, without omitting any production-required setting groups.
+
+The goal is to remove **unnecessary** vertical page length by using the reference's spatial composition and available desktop width. It is not a requirement to force every page into one viewport. Preserve normal page scrolling for genuinely long content and large unbounded collections; never clip, hide, cap, or discard records or fields to imitate a screenshot. Responsive layouts must reflow rather than create unusable nested scroll areas.
+
+The prototype remains a layout reference only. Its synthetic records, mock calculations, in-memory persistence, unsupported features, and incomplete workbook behavior must not be ported. Preserve all existing backend/API authority, workbook semantics, accessibility, keyboard behavior, and persisted data workflows.
+
+**Gate:** finish the currently authored Dashboard chart-placement follow-up and obtain owner-run automated verification plus visual acceptance before extending layout changes to the other pages. Then proceed page-by-page with focused tests and review; no simultaneous all-screen rewrite.
