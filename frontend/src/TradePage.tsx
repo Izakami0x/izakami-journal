@@ -134,11 +134,21 @@ export default function TradePage({ initialTradeId, onInitialTradeHandled }: { i
       setTrades(nextTrades);
       setOptions(nextOptions);
       setMistakeTags(settings.mistake_tags);
+      if (initialTradeId) {
+        const selected = nextTrades.find((item) => item.id === initialTradeId);
+        if (selected) {
+          setEditingId(selected.id);
+          setDraft(toDraft(selected));
+          setEvidenceMode("page");
+          setActiveEvidenceSection("SUMMARY");
+        }
+        onInitialTradeHandled?.();
+      }
     }).catch((reason: unknown) => {
       if (active) setError(reason instanceof Error ? reason.message : "Journal could not be loaded.");
     }).finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
-  }, []);
+  }, [initialTradeId, onInitialTradeHandled]);
 
   useEffect(() => {
     if (editingId !== null) {
@@ -154,19 +164,6 @@ export default function TradePage({ initialTradeId, onInitialTradeHandled }: { i
   }, [editingId]);
 
 
-  useEffect(() => {
-    if (!initialTradeId || !trades.length) return;
-    const selected = trades.find((item) => item.id === initialTradeId);
-    if (!selected) { onInitialTradeHandled?.(); return; }
-    editTriggerRef.current = null;
-    setEditingId(selected.id);
-    setDraft(toDraft(selected));
-    setEvidenceMode("page");
-    setActiveEvidenceSection("SUMMARY");
-    setError("");
-    setNotice("");
-    onInitialTradeHandled?.();
-  }, [initialTradeId, trades, onInitialTradeHandled]);
 
   const filteredTrades = useMemo(() => {
     const query = search.trim().toLocaleLowerCase();
