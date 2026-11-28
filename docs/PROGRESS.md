@@ -2854,3 +2854,18 @@ The owner reran the focused Dashboard and full frontend suites after the expecta
 The owner also supplied successful results for `npm run lint`, `npm run typecheck`, and `npm run build`. No lint diagnostics were reported; TypeScript completed; Vite produced the production bundle. These are owner-run Windows 10 results, not CI.
 
 Corrected the test only in commit `477855294d7d164f17d89f46aef5ec9474ff3eeb`: imported `within` and scoped the KPI label checks to the named `Dashboard key performance indicators` region. No production component, styling, API, calculation, or test threshold changed. The focused/full test rerun is pending; do not mark the frontend test gate passed yet. Dashboard visual review remains blocked pending a full automated pass, and Reports remains blocked pending Dashboard visual acceptance. GitHub Actions remains paused; work only on `phase-09-v2`.
+
+
+## 2026-11-28 — D-039 Dashboard refinement authored; hybrid matrix removed
+
+The owner confirmed that the exact Edge Ledger Dashboard layout remains authoritative and explicitly rejected the hybrid eight-chart Dashboard layout. D-039 records that clarification and supersedes the earlier hybrid Dashboard direction.
+
+**Authored on phase-09-v2:**
+- Removed the legacy eight-chart matrix from the Dashboard's collapsed supplementary section, along with its now-unused chart-rendering helpers and dedicated CSS. The Dashboard retains the Edge Ledger five-KPI, three-card analytics, recent-Trades/calendar, Playbook-analysis, breakdown-tab, and target-test structure.
+- Added Dashboard-scoped light/dark palette tokens: Stone Grey neutral borders, Deep Indigo light-theme primary text, restrained Vermillion brand highlight, Black Basalt dark canvas, Bone dark-theme primary text, and Glacier Blue dark-theme highlight/focus. Profit/loss/warning semantics and Edge Ledger interactive accent remain distinct.
+- Refined Dashboard card/row spacing, table and calendar density, numeric alignment, text wrapping, focus indicators, theme contrast, and reduced-motion behavior without changing calculations or API behavior.
+- Added a Dashboard regression assertion that the rejected chart-matrix region and heading are absent.
+
+Existing workbook-backed detailed metrics remain available in the collapsed supplementary area. No API/backend/domain/workbook/schema/dependency/workflow changes were made. The hybrid matrix is excluded from Dashboard; its removal does not alter source metrics or their calculation populations.
+
+**Verification:** focused/full frontend tests, lint, typecheck, production build, and owner visual review of this new revision have not yet been run. Do not claim a pass. GitHub Actions remains paused and was not triggered. Reports remains blocked until Dashboard is verified and explicitly accepted.
