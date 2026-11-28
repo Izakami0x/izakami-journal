@@ -1,6 +1,6 @@
 # Phase 09 — Dashboard and Reports Content Placement Audit
 
-**Status:** Owner-approved exact Dashboard clone direction (D-037/D-038). Backend/API parity extension is authorized; Dashboard UI remains gated on shared-shell owner verification and visual acceptance.  
+**Status:** Owner-approved exact Dashboard clone direction (D-037/D-038). Backend/API parity implementation is authored; owner-run backend verification is pending. Dashboard UI remains gated on shared-shell owner verification and visual acceptance.  
 **Branch:** `phase-09-v2` only  
 **Reference:** `design/edge-ledger/` and `docs/EDGE_LEDGER_UI_REFERENCE.md`  
 **Production inventory:** `frontend/src/DashboardPage.tsx`, `GET /api/dashboard/aggregates`, and the current API contracts.
