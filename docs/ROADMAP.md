@@ -1453,3 +1453,8 @@ The existing Dashboard Fast Refresh lint warning was also addressed in source by
 ### Journal rework — verification correction (2026-11-29)
 
 The owner-reported checks exposed one React refs lint error, stale Reports type imports, and an ambiguous repeated-value test assertion. These have been corrected on `phase-09-v2`; the corrected revision requires a fresh Windows 10 run of focused/full frontend tests, lint, typecheck, and build. Journal visual acceptance remains a separate required gate. Playbooks work remains blocked until both are complete and the owner accepts the Journal.
+
+
+### 2026-11-29 — Journal focus restoration follow-up
+
+The owner's Windows 10 rerun after `566ab4e` reported the decimal-display regression passing, focused TradePage tests 13 passed / 1 failed, and full frontend tests 52 passed / 1 failed. The sole failure was editor-cancel focus restoration; ESLint also reported one `react-hooks/refs` error caused by passing the drawer button's `event.currentTarget` into `editTrade`. The helper/callback correction is authored on `phase-09-v2` in `7a5cfe58c3b7476bbc0395ba845da6614d349340`: retain and restore the originating row action, with a drawer-button fallback for programmatic opens, without passing a DOM ref through the render callback. The fix is unverified. Typecheck/build output was not included. Keep the Journal gate open pending focused/full frontend tests, lint, typecheck, build, and explicit visual acceptance. Do not begin Playbooks; CI remains paused.
