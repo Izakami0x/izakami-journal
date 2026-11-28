@@ -112,3 +112,20 @@ The owner requests that the eight Performance charts appear **immediately below 
 3. Remaining secondary Performance metrics.
 
 The charts belong to Performance, not Market Behaviour. Market Behaviour continues to own its workbook comparison and breakdown tables. This changes presentation hierarchy only; it does not change chart populations, calculations, filters, API values, category rows, null handling, or source-workbook behavior. This is an approved Phase 09 refinement and should be verified in the same light/dark and responsive review workflow.
+
+
+## Owner-directed five-page layout target — 2026-11-28
+
+The owner explicitly selected the existing `design/WebUI/` prototype as the **exact page-composition reference** for all five primary areas: Dashboard, Journal, Reports, Playbooks, and Settings. This direction applies to arrangement, not only color or styling. Match its compact information density, section hierarchy/order, card proportions, two-/three-column grouping, and split-pane relationships in the production React pages.
+
+| Page | Required composition to reproduce |
+|---|---|
+| Dashboard | Compact KPI-first layout; filters and verdict/sample context; first six primary Performance KPI cards; approved eight charts immediately below those cards; remaining analytical sections grouped in compact paired/grid arrangements. |
+| Journal | Desktop two-pane layout with trade list at left and selected Trade editor at right; compact Trade toolbar; separate editor/checklist and evidence/notes regions; Summary, Weekly/Daily, 4H/1H, and M15 above side-by-side Entry and Exit evidence sections. |
+| Reports | Compact tab navigation and grouped two-column analytical panels/tables when the Reports page is authorized and implemented. It remains a placeholder until then. |
+| Playbooks | Compact selected-Playbook/thesis header; grouped descriptive fields in two columns; full-width rules table. Preserve the production Concept/Playbook management model and workflows. |
+| Settings | Compact configuration composition with two-column field groupings and clear sections for every required production setting. Do not drop required groups to match the smaller prototype's incomplete settings. |
+
+The purpose is to reduce avoidable vertical scrolling by reproducing the reference's deliberate use of width and grouping. Do not force all content into one screen: normal page scrolling is expected for genuinely long records, tables, or unbounded collections. Never hide, clip, cap, truncate, or silently omit production data to mimic the prototype's sample viewport. On narrower screens, reflow split panes and grids into a readable sequence.
+
+**Authority boundary:** `design/WebUI/` controls the layout target only. It does not authorize synthetic data, prototype calculations, prototype-only controls, memory-only persistence, new fields, or new product features. The source workbook, backend APIs, product specification, UI production specification, and existing persisted workflows remain authoritative for behavior. Apply this target progressively after the current Dashboard chart-placement follow-up is verified and visually accepted; keep the work on `phase-09` and retain page-by-page review gates.
