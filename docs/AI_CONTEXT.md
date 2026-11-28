@@ -2153,3 +2153,12 @@ The first owner-run Reports verification passed the focused Reports and Dashboar
 ## 2026-11-28 — D-040 Reports incomplete-response correction
 
 Owner subsequently reports all frontend tests passed after the correction and confirms the Reports visual review is satisfactory; screenshots are not required as documentation evidence. This clears the Reports screen gate by owner confirmation. Exact transcript, counts, and tested HEAD were not supplied. Corrected-run lint, typecheck, and build remain unconfirmed. See README and TEST_RESULTS for the evidence boundary.
+
+
+## 2026-11-28 — Current Phase 09 Journal slice
+
+D-040 Reports is owner-accepted. The owner reports all corrected frontend tests passed and verbally confirms Reports visual review is satisfactory; screenshots are not required as documentation evidence. Exact transcript/count/tested HEAD and corrected-run lint/typecheck/build remain unconfirmed.
+
+The next active slice is the Edge Ledger Journal rework on `phase-09-v2`. The authored UI in `frontend/src/TradePage.tsx` and `frontend/src/styles.css` replaces the previous card-list presentation with the reference Trade View: shared Dashboard filters, API-backed four-KPI row, full-width compact table, keyboard/click row activation, contextual right-side drawer with Notes/Stats/Playbook tabs, and centered Add/Edit modal. Evidence uses only existing persisted notes and the five existing evidence-link fields; no image upload, rich-text HTML, or new persistence fields were added. The Playbook drawer reads existing `GET /api/playbooks` and `GET /api/concepts` definitions and the Trade's existing adherence response; it does not fabricate rule state. Dashboard aggregate values remain backend-owned and are presented without recomputing financial metrics.
+
+The Journal implementation and regression updates are authored, not verified. Focused/full frontend tests, lint, typecheck, production build, and owner visual acceptance are pending. Do not advance to Playbooks until the Journal slice passes owner-run checks and receives explicit owner acceptance. GitHub Actions remains paused. Continue only on `phase-09-v2`; do not modify other branches or integrate history.
