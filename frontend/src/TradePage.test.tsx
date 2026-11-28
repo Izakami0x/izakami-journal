@@ -41,11 +41,38 @@ describe("TradePage", () => {
   });
   afterEach(() => vi.unstubAllGlobals());
 
-  it("keeps the trade library and selected-record panel in a desktop split-pane composition", async () => {
+  it("keeps the Journal Trade View full-width until a record is opened", async () => {
     render(<TradePage />);
     expect(await screen.findByText("No trades recorded yet.")).toBeTruthy();
-    expect(screen.getByRole("region", { name: "Selected Trade editor" })).toBeTruthy();
-    expect(screen.getByRole("heading", { name: "Choose a Trade to review" })).toBeTruthy();
+    expect(screen.getByRole("region", { name: "Trade records" })).toBeTruthy();
+    expect(screen.queryByRole("dialog")).toBeNull();
+  });
+
+  it("opens an existing Trade in a right-side detail drawer over the Journal", async () => {
+    fetchMock.mockImplementation(async (input) => {
+      if (String(input) === "/api/trades") return jsonResponse([archivedTrade]);
+      if (String(input) === "/api/trade-options") return jsonResponse(activeOptions);
+      if (String(input) === "/api/settings") return jsonResponse(settings);
+      return jsonResponse({ detail: "Unexpected test request" }, 404);
+    });
+    render(<TradePage />);
+    fireEvent.click(await screen.findByRole("button", { name: "Edit Trade #1" }));
+    expect(await screen.findByRole("dialog", { name: "Trade #1" })).toBeTruthy();
+    expect(document.querySelector(".trade-editor-overlay-drawer")).toBeTruthy();
+    expect(screen.getByRole("region", { name: "Trade records" })).toBeTruthy();
+  });
+
+  it("opens NEW TRADE in a centered editor with Whole page and By timeframe evidence modes", async () => {
+    render(<TradePage />);
+    await screen.findByText("No trades recorded yet.");
+    fireEvent.click(screen.getByRole("button", { name: "NEW TRADE" }));
+    expect(await screen.findByRole("dialog", { name: "Record a trade" })).toBeTruthy();
+    expect(document.querySelector(".trade-editor-overlay-new")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Whole page" })).toHaveAttribute("aria-pressed", "true");
+    fireEvent.click(screen.getByRole("button", { name: "By timeframe" }));
+    expect(screen.getByRole("tablist", { name: "Evidence sections" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("tab", { name: "M15" }));
+    expect(screen.getByLabelText("M15 URL")).toBeTruthy();
   });
 
   it("groups notes and timeframe evidence before side-by-side Entry and Exit links", async () => {
