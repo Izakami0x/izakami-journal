@@ -2960,3 +2960,17 @@ The owner supplied Windows 10 PowerShell output after pulling `566ab4e`:
 - The supplied output did not include `npm run typecheck` or `npm run build` results; do not infer either result.
 
 The cause was that clicking EDIT TRADE overwrote the saved table-row trigger with the drawer button. Corrected `TradePage.tsx` on `phase-09-v2` in commit `7a5cfe58c3b7476bbc0395ba845da6614d349340`: the helper now selects the previously saved row action, falling back to a dedicated drawer Edit ref only when no row trigger exists (for example, a programmatically opened Trade). The callback no longer passes `event.currentTarget`. This fix is authored and awaits owner rerun; no test or lint pass is claimed. Journal visual review/acceptance remains pending. Do not proceed to Playbooks. No backend/API/calculation/database/workbook/dependency/CI changes; GitHub Actions remains paused.
+
+
+## 2026-11-29 — Edge Ledger New/Edit Trade editor refinement
+
+The owner reports the first four Journal visual checks complete: desktop light theme, desktop dark theme, narrow responsive layout, and Trade drawer/navigation. The next requested slice was to make New Trade and Edit Trade match the actual Edge Ledger editor prototype.
+
+Authored on `phase-09-v2`:
+- Replaced the vertically stacked editor sections with the Edge Ledger centered modal structure: Add/Edit header with Save and Close, selector bar in Symbol / Direction / Date / Time / Playbook / Phase / Status order, and a two-column editor.
+- Left column uses the reference 320px composition: backend-supplied saved result summary, Entry / Initial stop (1R) / Exit / Size / MAE / MFE / Fees + slippage / Mistake tag inputs, and Playbook checklist grouped Required / Any of / Veto / Tag.
+- Right column retains Evidence and notes with Whole page / By timeframe controls and existing Summary, Weekly / Daily, 4H / 1H, M15, Entry, and Exit link fields.
+- Kept persisted fields, incomplete drafts, API validation/save behavior, diagnostic display, active-versus-archived reference handling, and focus restoration. No prototype demo data, image upload, rich-text editor, new persisted field, client-side financial calculation, backend/API/domain/database/workbook/dependency/workflow change was introduced.
+- Added a regression test for selector order and the two-column composition; updated existing editor tests for the reference Save/Close labels and preserved historical Concept access.
+
+Relevant commits: `beaee5a`, `bbe901c`, `fad9491`, `f84a0f0`, `ea97f62`, `eb33dcb`. These are authored changes only. No local test, lint, typecheck, or build has been run for this revision. The owner has not yet visually reviewed the New/Edit editor; Journal acceptance remains pending. Do not begin Playbooks. GitHub Actions remains paused; work remains restricted to `phase-09-v2`.
