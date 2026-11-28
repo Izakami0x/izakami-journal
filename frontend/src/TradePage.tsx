@@ -293,7 +293,7 @@ export default function TradePage({ initialTradeId, filters, onFiltersChange }: 
         const index = filteredTrades.findIndex((item) => item.id === selected.id);
         const result = selected.calculation;
         const adherence = selected.adherence;
-        const sections = [["SUMMARY", "Summary", null], ...evidenceFields.map(([key, label]) => [key, label, key] as const)];
+        const sections: Array<[string, string]> = [["SUMMARY", "Summary"], ...evidenceFields.map(([key, label]) => [key, label])];
         const sectionContent = (key: string, label: string) => key === "SUMMARY"
           ? <article className="trade-evidence-section"><h4>{label}</h4><p>{selected.notes?.trim() || "No summary notes recorded."}</p></article>
           : <article className="trade-evidence-section"><h4>{label}</h4>{selected.evidence_links[key] ? <a href={selected.evidence_links[key]} target="_blank" rel="noreferrer">{selected.evidence_links[key]}</a> : <p>No {label} link recorded.</p>}</article>;
