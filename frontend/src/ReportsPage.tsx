@@ -139,14 +139,16 @@ export default function ReportsPage({filters}:{filters:DashboardFilters}){
  const canRender=Boolean(kpis&&metrics?.per_entity_breakdowns&&metrics?.date_range_comparisons&&metrics?.risk_reward);
  const compareRows=useMemo(()=>{
   if(!metrics)return [];
+  const dateComparisons=metrics.date_range_comparisons;
+  const entityBreakdowns=metrics.per_entity_breakdowns;
   switch(compareDimension){
-   case "Playbook":return rowsFrom(metrics.date_range_comparisons.playbooks,row=>row.name,row=>row.is_archived);
-   case "Symbol":return rowsFrom(metrics.per_entity_breakdowns.instruments,row=>row.symbol);
-   case "Session":return rowsFrom(metrics.per_entity_breakdowns.sessions,row=>row.session);
-   case "Direction":return rowsFrom(metrics.per_entity_breakdowns.directions,row=>row.direction);
-   case "Phase":return rowsFrom(metrics.date_range_comparisons.phases,row=>row.phase==="BACKTEST"?"Backtest":"Forward test");
-   case "Status":return rowsFrom(metrics.date_range_comparisons.statuses,row=>row.status==="TAKEN"?"Taken":"Missed");
-   case "Weekday":return rowsFrom(metrics.per_entity_breakdowns.weekdays,row=>row.weekday);
+   case "Playbook":return rowsFrom(dateComparisons?.playbooks??[],row=>row.name,row=>row.is_archived);
+   case "Symbol":return rowsFrom(entityBreakdowns?.instruments??[],row=>row.symbol);
+   case "Session":return rowsFrom(entityBreakdowns?.sessions??[],row=>row.session);
+   case "Direction":return rowsFrom(entityBreakdowns?.directions??[],row=>row.direction);
+   case "Phase":return rowsFrom(dateComparisons?.phases??[],row=>row.phase==="BACKTEST"?"Backtest":"Forward test");
+   case "Status":return rowsFrom(dateComparisons?.statuses??[],row=>row.status==="TAKEN"?"Taken":"Missed");
+   case "Weekday":return rowsFrom(entityBreakdowns?.weekdays??[],row=>row.weekday);
   }
  },[metrics,compareDimension]);
  const overviewRows:[string,string,string?][] = metrics&&kpis?[
@@ -177,7 +179,7 @@ export default function ReportsPage({filters}:{filters:DashboardFilters}){
   ["Trades with veto",numberText(kpis.trades_with_veto,0)],
   ["Backtest / forward-test trades",kpis.backtest_trades+" / "+kpis.forward_test_trades],
  ]:[];
- const standardRows=(rows:EntityRow[],label:(row:EntityRow)=>string)=>rows.map(row=>({label:label(row),summary:row}));
+ const standardRows=(rows:EntityRow[],label:(row:EntityRow)=>string|undefined)=>rows.map(row=>({label:label(row)??"—",summary:row}));
  return <div className="edge-dashboard edge-reports">
   {reversedDates&&<p className="dashboard-error" role="alert">From date must not be later than To date.</p>}
   <div className="reports-context"><span>Same filters as the Dashboard. Currently {data?data.eligible_trade_count:0} eligible trades.</span><span>Workbook-backed statistics · API-calculated</span></div>
