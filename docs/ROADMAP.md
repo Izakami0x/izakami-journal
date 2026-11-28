@@ -1548,3 +1548,15 @@ The owner has not yet rerun local checks or confirmed the rendered result after 
 - [x] Replace the danger-colored `.trade-kpi-gauge, .trade-kpi-wl` track background with neutral `var(--line)`; retain green value fill.
 - [ ] Owner rerun frontend tests, lint, typecheck, and build; visually verify both themes.
 - [ ] Obtain explicit Journal visual acceptance before Playbooks. CI remains paused.
+
+
+## 2026-11-29 — Remove Trade win % gauge track background entirely
+
+Owner clarification: do not replace the danger-colored gauge track background with another color. The `background` declaration is now removed entirely from the shared `.trade-kpi-gauge, .trade-kpi-wl` rule. The rule retains only its height, overflow, and border-radius declarations. The KPI card surface remains unchanged; the green value/fill styling remains governed by its separate existing rule. This is a CSS-only change with no data or calculation impact.
+
+Owner local verification and visual confirmation for this exact revision remain pending. GitHub Actions remains paused; continue only on `phase-09-v2`.
+
+### Gauge track background removal
+- [x] Remove the `background` declaration entirely from `.trade-kpi-gauge, .trade-kpi-wl`; do not substitute a neutral background.
+- [ ] Owner rerun frontend checks and visually verify the gauge in both themes.
+- [ ] Obtain explicit Journal visual acceptance before Playbooks. CI remains paused.
