@@ -13,7 +13,7 @@
 | 06 | Trade journal and validation | Complete | Trade CRUD/UI plus workbook-derived record diagnostics: all-statistics exclusions, warning-only conditions, and analysis-specific omissions; deterministic API and field-level UI feedback verified. No trading metrics or statistical aggregates are calculated in this phase |
 | 07 | Calculation engine | Complete — closed after owner-run Windows 10 verification at `ce3bd8b91cc436dcf640f2c5e54b4462afb7cf2a` (Ruff passed; focused Trade API 40 passed; full backend suite 190 passed, 1 expected Windows-only skip; clean working tree) | Consume Phase 06 diagnostic classifications; R-only and Currency P/L modes plus all derived metrics, statistical inclusion, and adherence pass reference test vectors |
 | 08 | Dashboard and analytics | In progress — Tasks 01–06 owner-accepted; P08-EXIT-01 correction authored, Windows 10 verification and visual acceptance pending | All workbook dashboard sections, filters, charts, intentional filter exceptions, and four collapsible Dashboard groups match the approved source/specification |
-| 09 | UI integration and refinement | In progress — shared shell owner-accepted; D-038 backend/API parity owner-reported full pytest pass (212 passed, 1 expected Windows skip); first Edge Ledger Dashboard composition authored, with Dashboard-specific verification and visual acceptance pending. | Implement the sole Edge Ledger reference across all five screens, preserve workbook/API behavior, and pass responsive/accessibility checks with owner review per slice |
+| 09 | UI integration and refinement | In progress — shared shell, Dashboard, and D-040 Reports owner-accepted; Journal Trade View/drawer authored; owner reports first four Journal visual checks complete; Edge Ledger New/Edit modal refinement authored and awaiting owner-run checks and editor visual acceptance. | Implement the sole Edge Ledger reference across all five screens, preserve workbook/API behavior, and pass responsive/accessibility checks with owner review per slice |
 | 10 | Full verification | Not started | Unit, integration, end-to-end, regression, edge-case, and manual test suites pass |
 | 11 | Production hardening | Not started | Security, persistence, recovery, performance, error handling, and deployment checks pass |
 | 12 | Release | Not started | Production build, deployment/runbook, release notes, known limitations, and sign-off complete |
@@ -1458,3 +1458,18 @@ The owner-reported checks exposed one React refs lint error, stale Reports type 
 ### 2026-11-29 — Journal focus restoration follow-up
 
 The owner's Windows 10 rerun after `566ab4e` reported the decimal-display regression passing, focused TradePage tests 13 passed / 1 failed, and full frontend tests 52 passed / 1 failed. The sole failure was editor-cancel focus restoration; ESLint also reported one `react-hooks/refs` error caused by passing the drawer button's `event.currentTarget` into `editTrade`. The helper/callback correction is authored on `phase-09-v2` in `7a5cfe58c3b7476bbc0395ba845da6614d349340`: retain and restore the originating row action, with a drawer-button fallback for programmatic opens, without passing a DOM ref through the render callback. The fix is unverified. Typecheck/build output was not included. Keep the Journal gate open pending focused/full frontend tests, lint, typecheck, build, and explicit visual acceptance. Do not begin Playbooks; CI remains paused.
+
+
+### 2026-11-29 — Journal New/Edit Trade editor refinement
+
+- [x] Owner reports desktop light-theme, desktop dark-theme, narrow responsive, and Trade drawer/navigation checks complete.
+- [x] Compare the current production modal against `design/edge-ledger/app.js`, `design/edge-ledger/style.css`, and `docs/EDGE_LEDGER_UI_REFERENCE.md`.
+- [x] Rebuild New/Edit layout as Edge Ledger selector bar + 320px left result/prices/Playbook checklist + right Evidence and notes column.
+- [x] Preserve production Trade fields, backend-owned calculations, API validation/persistence, incomplete drafts, diagnostics, archived-reference semantics, and focus behavior.
+- [x] Add/update frontend regression coverage for selector order, two-column structure, Save/Close actions, and archived historical Concept retention.
+- [ ] Owner-run focused TradePage tests, App tests, and full frontend suite on the new revision.
+- [ ] Owner-run frontend lint, typecheck, and production build on the new revision.
+- [ ] Owner visual review of New Trade and Edit Trade modal in light/dark at 1440 × 900 and narrow viewport.
+- [ ] Explicit owner acceptance of the Journal screen.
+
+No test/static-check pass is claimed for this editor revision. Do not begin Playbooks until Journal verification and explicit visual acceptance are complete. GitHub Actions remains paused; work only on `phase-09-v2`.
