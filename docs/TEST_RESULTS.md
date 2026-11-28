@@ -2556,3 +2556,7 @@ The Journal UI now has a persistent desktop list/editor split, compact record ca
 ## 2026-11-28 — Dashboard header visual acceptance
 
 The owner confirmed the corrected monthly R calendar header visually and authorized proceeding to the Journal slice. The previous frontend test pass predates the final Month Year-left/arrows-right correction, so automated verification of that final Dashboard header revision remains pending. The Journal layout changes also await owner-run focused/full frontend checks, lint, typecheck, build, and visual review. No CI was triggered.
+
+## 2026-11-28 — Journal interaction direction corrected
+
+The owner supplied reference screenshots clarifying the intended layout. The persistent split-pane implementation is now explicitly superseded and unaccepted. The revised full-width list, existing-Trade side drawer, centered NEW TRADE overlay, and Whole page/By timeframe evidence modes have not yet been implemented or verified. Do not reuse any prior Journal test status as evidence for the corrected layout. Focused/full frontend tests, lint, typecheck, build, and visual review will be required after the correction. GitHub Actions remains paused.
