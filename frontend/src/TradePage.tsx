@@ -193,6 +193,8 @@ export default function TradePage({ initialTradeId, filters = EMPTY_DASHBOARD_FI
   }, [initialTradeId]);
 
   useEffect(() => {
+    setSummary(null);
+    setSummaryError("");
     const query = new URLSearchParams();
     if (filters.playbook_id) query.set("playbook_id", filters.playbook_id);
     if (filters.from_date) query.set("from_date", filters.from_date);
