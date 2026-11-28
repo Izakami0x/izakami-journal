@@ -2896,3 +2896,20 @@ The owner supplied PowerShell output after pulling `566ab4e`:
 | `npm run typecheck` / `npm run build` | NOT REPORTED | The supplied transcript contains no results for these commands; do not infer pass/fail. |
 
 Cause: the drawer Edit action overwrote the row trigger captured when the Trade drawer opened. Corrected on `phase-09-v2` in commit `7a5cfe58c3b7476bbc0395ba845da6614d349340`: `editTrade` now resolves the saved originating row trigger, falling back to a dedicated drawer Edit ref only if the Trade was opened without a row trigger. The JSX callback no longer passes `event.currentTarget` into the helper. This correction has not been owner-verified. Rerun focused TradePage/App tests, full frontend tests, lint, typecheck, and build. Journal visual review/acceptance remains pending. No CI was triggered.
+
+
+## 2026-11-29 — Journal editor revision owner-run Windows 10 checks
+
+**Tested code commit:** `cfe8698262472a640482ed8e8c699f60bb6dfe48` (`phase-09-v2`).  
+**Environment:** Owner-reported Windows 10 PowerShell. Node/npm versions were not included in the supplied transcript.
+
+| Command | Result | Evidence |
+|---|---|---|
+| `npm test -- src/TradePage.test.tsx` | PASS | 15 tests passed |
+| `npm test -- src/App.test.tsx` | PASS | 7 tests passed |
+| `npm test` | PASS | 6 test files; 54 tests passed |
+| `npm run lint` | FAIL | One `react-hooks/refs` error in `TradePage.tsx:403`; drawer Edit callback called `editTrade`, which read a ref |
+| `npm run typecheck` | FAIL | One TS2554 error in `TradePage.tsx:417`; Stats numeric-edit callback supplied a second argument to a one-argument function |
+| `npm run build` | BLOCKED | TypeScript compilation failed on the same TS2554 error |
+
+A follow-up correction changes `editTrade` to accept the invoking button explicitly, removes the drawer Edit ref read, and adds focus-restoration coverage for drawer Edit and Stats numeric Edit. That correction has not yet been run locally; no pass is claimed for the corrected revision. This is owner-reported local evidence, not GitHub Actions CI. CI remains paused and was not triggered.
