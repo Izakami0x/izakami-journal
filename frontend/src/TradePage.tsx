@@ -262,32 +262,40 @@ export default function TradePage() {
             </section>;
           })()}
           <form onSubmit={saveTrade}>
-            <div className="trade-form-grid">
-              <label className="trade-field"><span>Date</span><input type="date" value={draft.trade_date} onChange={(e) => update("trade_date", e.target.value)} /></label>
-              <label className="trade-field"><span>Entry time (local)</span><input type="time" value={draft.entry_time} onChange={(e) => update("entry_time", e.target.value)} /></label>
-              <label className="trade-field"><span>Symbol</span><input ref={symbolRef} value={draft.symbol} onChange={(e) => update("symbol", e.target.value)} /></label>
-              <label className="trade-field"><span>Direction</span><select value={draft.direction} onChange={(e) => update("direction", e.target.value)}><option value="">Not set</option><option value="LONG">Long</option><option value="SHORT">Short</option></select></label>
-              <label className="trade-field"><span>Playbook</span><select value={draft.playbook_id} onChange={(e) => update("playbook_id", e.target.value)}><option value="">Not set</option>
-                {options.playbooks.map((item) => <option key={item.id} value={item.id}>{item.name} ({item.id})</option>)}
-                {draft.playbook_id && !options.playbooks.some((item) => item.id === draft.playbook_id) && (
-                  <option value={draft.playbook_id}>{trades.find((item) => item.id === editingId)?.playbook?.name ?? draft.playbook_id} — archived historical reference</option>
-                )}
-              </select>
-              {draft.playbook_id && trades.find((item) => item.id === editingId)?.playbook?.is_archived && draft.playbook_id === trades.find((item) => item.id === editingId)?.playbook_id && <small className="trade-archived-note">ARCHIVED — retained from this historical Trade; choose an active Playbook to replace it.</small>}
-              </label>
-              <label className="trade-field"><span>Phase</span><select value={draft.phase} onChange={(e) => update("phase", e.target.value)}><option value="">Not set</option><option value="BACKTEST">Backtest</option><option value="FORWARD_TEST">Forward test</option></select></label>
-              <label className="trade-field"><span>Status</span><select value={draft.status} onChange={(e) => update("status", e.target.value)}><option value="TAKEN">Taken</option><option value="MISSED">Missed</option></select></label>
-              {([
-                ["entry_price", "Entry price"], ["initial_stop", "Initial stop"],
-                ["exit_price", "Exit price"], ["size", "Size"],
-                ["fees", "Fees + slippage"], ["mae_price", "MAE price"], ["mfe_price", "MFE price"],
-              ] as const).map(([key, label]) => (
-                <label className="trade-field" key={key}><span>{label}</span>
-                  <input inputMode="decimal" type="text" value={draft[key]} onChange={(e) => update(key, e.target.value)} />
+            <fieldset className="trade-editor-section">
+              <legend>Trade identity & classification</legend>
+              <div className="trade-form-grid">
+                <label className="trade-field"><span>Date</span><input type="date" value={draft.trade_date} onChange={(e) => update("trade_date", e.target.value)} /></label>
+                <label className="trade-field"><span>Entry time (local)</span><input type="time" value={draft.entry_time} onChange={(e) => update("entry_time", e.target.value)} /></label>
+                <label className="trade-field"><span>Symbol</span><input ref={symbolRef} value={draft.symbol} onChange={(e) => update("symbol", e.target.value)} /></label>
+                <label className="trade-field"><span>Direction</span><select value={draft.direction} onChange={(e) => update("direction", e.target.value)}><option value="">Not set</option><option value="LONG">Long</option><option value="SHORT">Short</option></select></label>
+                <label className="trade-field"><span>Playbook</span><select value={draft.playbook_id} onChange={(e) => update("playbook_id", e.target.value)}><option value="">Not set</option>
+                  {options.playbooks.map((item) => <option key={item.id} value={item.id}>{item.name} ({item.id})</option>)}
+                  {draft.playbook_id && !options.playbooks.some((item) => item.id === draft.playbook_id) && (
+                    <option value={draft.playbook_id}>{trades.find((item) => item.id === editingId)?.playbook?.name ?? draft.playbook_id} — archived historical reference</option>
+                  )}
+                </select>
+                {draft.playbook_id && trades.find((item) => item.id === editingId)?.playbook?.is_archived && draft.playbook_id === trades.find((item) => item.id === editingId)?.playbook_id && <small className="trade-archived-note">ARCHIVED — retained from this historical Trade; choose an active Playbook to replace it.</small>}
                 </label>
-              ))}
-              <label className="trade-field"><span>Mistake tag</span><select value={draft.mistake_tag} onChange={(e) => update("mistake_tag", e.target.value)}><option value="">Not set</option>{mistakeTags.map((tag) => <option key={tag} value={tag}>{tag}</option>)}</select></label>
-            </div>
+                <label className="trade-field"><span>Phase</span><select value={draft.phase} onChange={(e) => update("phase", e.target.value)}><option value="">Not set</option><option value="BACKTEST">Backtest</option><option value="FORWARD_TEST">Forward test</option></select></label>
+                <label className="trade-field"><span>Status</span><select value={draft.status} onChange={(e) => update("status", e.target.value)}><option value="TAKEN">Taken</option><option value="MISSED">Missed</option></select></label>
+              </div>
+            </fieldset>
+            <fieldset className="trade-editor-section">
+              <legend>Prices & sizing</legend>
+              <div className="trade-form-grid">
+                {([
+                  ["entry_price", "Entry price"], ["initial_stop", "Initial stop"],
+                  ["exit_price", "Exit price"], ["size", "Size"],
+                  ["fees", "Fees + slippage"], ["mae_price", "MAE price"], ["mfe_price", "MFE price"],
+                ] as const).map(([key, label]) => (
+                  <label className="trade-field" key={key}><span>{label}</span>
+                    <input inputMode="decimal" type="text" value={draft[key]} onChange={(e) => update(key, e.target.value)} />
+                  </label>
+                ))}
+                <label className="trade-field"><span>Mistake tag</span><select value={draft.mistake_tag} onChange={(e) => update("mistake_tag", e.target.value)}><option value="">Not set</option>{mistakeTags.map((tag) => <option key={tag} value={tag}>{tag}</option>)}</select></label>
+              </div>
+            </fieldset>
 
             <fieldset className="trade-concepts">
               <legend>Concepts present on this Trade</legend>
@@ -307,19 +315,31 @@ export default function TradePage() {
             </fieldset>
 
             <fieldset className="trade-evidence">
-              <legend>Chart evidence links</legend>
-              <div className="trade-form-grid">
-                {evidenceFields.map(([key, label]) => <label className="trade-field" key={key}>
+              <legend>Summary & chart evidence</legend>
+              <label className="trade-field"><span>Notes / summary</span><textarea rows={3} value={draft.notes} onChange={(e) => update("notes", e.target.value)} /></label>
+              <div className="trade-evidence-context">
+                {evidenceFields.slice(0, 3).map(([key, label]) => <label className="trade-field" key={key}>
+                  <span>{label} URL</span><input type="url" value={draft.evidence_links[key] ?? ""} onChange={(e) => updateEvidence(key, e.target.value)} placeholder="https://" />
+                </label>)}
+              </div>
+              <div className="trade-evidence-entry-exit">
+                {evidenceFields.slice(3).map(([key, label]) => <label className="trade-field" key={key}>
                   <span>{label} URL</span><input type="url" value={draft.evidence_links[key] ?? ""} onChange={(e) => updateEvidence(key, e.target.value)} placeholder="https://" />
                 </label>)}
               </div>
             </fieldset>
-            <label className="trade-field"><span>Notes</span><textarea rows={4} value={draft.notes} onChange={(e) => update("notes", e.target.value)} /></label>
             <div className="trade-form-actions">
               <button className="trade-primary" type="submit" disabled={saving}>{saving ? "SAVING…" : editingId === "new" ? "SAVE TRADE" : "SAVE CHANGES"}</button>
               <button className="trade-secondary" type="button" onClick={cancelEdit} disabled={saving}>CANCEL</button>
             </div>
           </form>
+        </section>
+      ) : (
+        <section className="trade-card trade-editor-empty" aria-label="Selected Trade editor">
+          <span>JOURNAL / TRADE DETAIL</span>
+          <h2>Choose a Trade to review</h2>
+          <p>Select a record from the list to open its editable fields, workbook diagnostics, concept checklist, notes, and evidence links. You can also create a new Trade.</p>
+          <button className="trade-primary" type="button" onClick={startNew} disabled={saving}>NEW TRADE</button>
         </section>
       )}
 
@@ -333,25 +353,25 @@ export default function TradePage() {
         {loading ? <p className="trade-state">Loading journal…</p> : trades.length === 0 ? (
           <div className="trade-empty"><strong>No trades recorded yet.</strong><p>Create a Trade entry to begin. Incomplete entries are saved as drafts and are not automatically counted in statistics.</p></div>
         ) : filteredTrades.length === 0 ? <p className="trade-state">No trades match this search.</p> : (
-          <div className="trade-table-wrap"><table className="trade-table">
-            <thead><tr><th>SEQ</th><th>DATE</th><th>SYMBOL / DIRECTION</th><th>PLAYBOOK</th><th>CONCEPTS PRESENT</th><th>STATUS</th><th>RECORD</th><th>DATA CHECK</th><th><span className="sr-only">Actions</span></th></tr></thead>
-            <tbody>{filteredTrades.map((trade) => <tr key={trade.id}>
-              <td className="trade-sequence">#{trade.sequence}</td>
-              <td>{trade.trade_date ?? "—"}</td>
-              <td><strong>{trade.symbol ?? "Unspecified"}</strong><small>{trade.direction ?? "Direction not set"}</small></td>
-              <td><strong>{trade.playbook?.name ?? "No Playbook"}</strong><small>{trade.playbook?.id ?? ""}</small>{trade.playbook?.is_archived && <span className="trade-archived-label">ARCHIVED</span>}</td>
-              <td><div className="trade-concept-chips">{trade.concepts.map((concept) => <span className={concept.is_archived ? "trade-concept-chip archived" : "trade-concept-chip"} key={concept.id}>{concept.name}{concept.is_archived ? " · ARCHIVED" : ""}</span>)}</div></td>
-              <td>{trade.status === "MISSED" ? "Missed" : "Taken"}</td>
-              <td>{trade.draft.is_incomplete ? <span className="trade-draft-label">DRAFT · INCOMPLETE</span> : <span className="trade-complete-label">CORE FIELDS PRESENT</span>}</td>
-              <td><div className="trade-diagnostic-counts">
-                {trade.diagnostics.exclusions.length > 0 && <span className="trade-diagnostic-count-exclusion">{trade.diagnostics.exclusions.length} EXCL.</span>}
-                {trade.diagnostics.warnings.length > 0 && <span>{trade.diagnostics.warnings.length} WARN.</span>}
-                {trade.diagnostics.analysis_omissions.length > 0 && <span>{trade.diagnostics.analysis_omissions.length} OMIT.</span>}
-                {trade.diagnostics.exclusions.length + trade.diagnostics.warnings.length + trade.diagnostics.analysis_omissions.length === 0 && <span>—</span>}
-              </div></td>
-              <td><button className="trade-row-action" type="button" onClick={(event) => editTrade(trade, event.currentTarget)} aria-label={`Edit Trade #${trade.sequence}`}>EDIT</button></td>
-            </tr>)}</tbody>
-          </table></div>
+          <div className="trade-record-list" aria-label="Trade records">
+            {filteredTrades.map((trade) => <article className="trade-record" key={trade.id}>
+              <button className="trade-record-open" type="button" onClick={(event) => editTrade(trade, event.currentTarget)} aria-label={`Edit Trade #${trade.sequence}`}>
+                <span className="trade-record-topline"><strong>{trade.symbol ?? "Unspecified symbol"}</strong><span>#{trade.sequence}</span></span>
+                <span className="trade-record-meta">{trade.trade_date ?? "Date not set"} · {trade.direction ?? "Direction not set"} · {trade.status === "MISSED" ? "Missed" : "Taken"}</span>
+                <span className="trade-record-playbook">{trade.playbook?.name ?? "No Playbook"}{trade.playbook?.is_archived ? " · ARCHIVED" : ""}</span>
+                <span className="trade-record-concepts">{trade.concepts.map((concept) => <span className={concept.is_archived ? "trade-concept-chip archived" : "trade-concept-chip"} key={concept.id}>{concept.name}{concept.is_archived ? " · ARCHIVED" : ""}</span>)}</span>
+                <span className="trade-record-bottomline">
+                  {trade.draft.is_incomplete ? <span className="trade-draft-label">DRAFT · INCOMPLETE</span> : <span className="trade-complete-label">CORE FIELDS PRESENT</span>}
+                  <span className="trade-diagnostic-counts">
+                    {trade.diagnostics.exclusions.length > 0 && <span className="trade-diagnostic-count-exclusion">{trade.diagnostics.exclusions.length} EXCL.</span>}
+                    {trade.diagnostics.warnings.length > 0 && <span>{trade.diagnostics.warnings.length} WARN.</span>}
+                    {trade.diagnostics.analysis_omissions.length > 0 && <span>{trade.diagnostics.analysis_omissions.length} OMIT.</span>}
+                    {trade.diagnostics.exclusions.length + trade.diagnostics.warnings.length + trade.diagnostics.analysis_omissions.length === 0 && <span>NO DATA FLAGS</span>}
+                  </span>
+                </span>
+              </button>
+            </article>)}
+          </div>
         )}
         <p className="trade-list-note">The incomplete indicator reflects only the seven required core fields. It is not the workbook's complete statistical eligibility evaluation. Archived labels identify historical references and do not imply deletion.</p>
       </section>
