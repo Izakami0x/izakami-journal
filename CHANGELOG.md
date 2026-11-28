@@ -41,3 +41,11 @@ Verification and owner visual acceptance are pending; see docs/TEST_RESULTS.md a
 - Added Whole page / By timeframe presentation for existing notes and persisted evidence links; no new evidence storage or fields were introduced.
 - Preserved backend-owned analytics, Trade persistence, draft handling, diagnostics, validation, and archived-reference behavior.
 - Verification and owner visual acceptance are pending.
+
+## 2026-11-29 — Edge Ledger New/Edit Trade editor refinement
+
+- Reorganized New Trade and Edit Trade into the Edge Ledger centered modal structure: ordered identity selector bar, 320px left-side result/prices/Playbook checklist, and right-side Evidence and notes workspace.
+- Added role-grouped Required, Any of, Veto, and Tag Playbook checklist controls, with active outside-Playbook Concepts separately available and archived historical tags preserved under the existing rules.
+- Matched the reference Save trade / Close header actions and modal sizing while retaining the production data model and existing evidence-link fields.
+- Kept calculations backend-owned; new or changed results are shown after persistence rather than approximated in the browser.
+- Added/updated regression coverage. Local tests, lint, typecheck, build, and editor visual acceptance are pending.
