@@ -54,7 +54,7 @@ export default function App() {
       const keyboardFocus = Boolean(
         (focused && toolbarRef.current?.contains(focused)) || focused === revealZoneRef.current,
       );
-      const nearLeftEdge = event.clientX <= 26
+      const nearLeftEdge = event.clientX <= 44
         && Math.abs(event.clientY - window.innerHeight / 2) <= 190;
       if (keyboardFocus) return;
       setToolbarVisible(overToolbar || overRevealZone || nearLeftEdge);
