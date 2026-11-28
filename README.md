@@ -17,8 +17,9 @@ A trading-playbook research and journaling web application derived from the supp
 - [Workbook Mapping](docs/WORKBOOK_MAPPING.md) — sheet-by-sheet source mapping.
 - [Formula Audit](docs/WORKBOOK_FORMULA_AUDIT.md) — workbook formula transcription and compatibility notes.
 - [Calculation Reference Vectors](docs/CALCULATION_REFERENCE_VECTORS.md) — hand-derived expected values and the Phase 07 source-to-test traceability index; the latest direct audit tests are owner-verified locally; see `docs/TEST_RESULTS.md`.
-- [UI Draft Audit](docs/UI_DRAFT_AUDIT.md) — review of the owner's Edge Ledger prototype, approved visual direction, and required corrections.
-- [UI Production Specification](docs/UI_PRODUCTION_SPECIFICATION.md) — normative production UI layout, interaction, accessibility, and implementation requirements.
+- [Edge Ledger UI Reference](docs/EDGE_LEDGER_UI_REFERENCE.md) — **authoritative application-wide UI specification** for all five production areas, including layout, labels, interactions, visual tokens, screenshots, and responsive behavior.
+- [UI Draft Audit](docs/UI_DRAFT_AUDIT.md) — source-workbook/product-scope audit of the prototype; subordinate to the Edge Ledger UI Reference for UI decisions.
+- [UI Production Specification](docs/UI_PRODUCTION_SPECIFICATION.md) — production implementation constraints and accessibility requirements, reconciled with the Edge Ledger UI Reference.
 - [Phase 09 Design Direction](docs/PHASE_09_DESIGN_DIRECTION.md) — owner-approved 17 design principles and preferred 1080p Hybrid Analytical Dashboard direction.
 - [Phase 09 Implementation Plan](docs/PHASE_09_IMPLEMENTATION_PLAN.md) — repository audit, proposed screen sequence, chart redesign requirements, and review gates.
 - [API Contracts](docs/API_CONTRACTS.md) — implemented local Settings, Concept/Playbook catalog, archive semantics, and Trade CRUD/reference API behavior.
@@ -76,7 +77,7 @@ The Excel workbook is the authoritative product specification for the initial ap
 
 ## Owner UI draft
 
-The original reference files are preserved in [design/WebUI](design/WebUI/). The owner approved their visual direction subject to the [UI audit](docs/UI_DRAFT_AUDIT.md) and [production UI specification](docs/UI_PRODUCTION_SPECIFICATION.md). Use them as visual/interaction references only. Do not carry over synthetic data, incorrect business logic, unsafe rendering, or in-memory-only persistence.
+The owner-designated, sole UI reference is [design/edge-ledger](design/edge-ledger/), with screenshot targets under `design/edge-ledger/reference/`. Follow [Edge Ledger UI Reference](docs/EDGE_LEDGER_UI_REFERENCE.md) for every screen. Match its screenshots, layout, labels, section order, and interactions, then adapt to this repository's React/TypeScript/Vite stack and production conventions. `design/WebUI/` is superseded and must not be used as a UI reference. The workbook, backend APIs, product specification, validation rules, and persisted data model remain authoritative for business behavior. Never port demo data, mock calculations, memory-only persistence, or unapproved image storage.
 
 ## Working rules
 
