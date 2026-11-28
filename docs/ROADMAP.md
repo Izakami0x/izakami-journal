@@ -1415,3 +1415,20 @@ The owner reports all frontend tests passed after the incomplete-response/type c
 ### D-040 Reports acceptance — 2026-11-28
 
 The owner reports all corrected frontend tests passed and confirms the Reports visual review is satisfactory. The owner explicitly states screenshots are not required as documentation evidence and asks that their confirmation be accepted. Reports is therefore visually accepted and the screen gate is cleared. Exact test transcript/count/tested HEAD and corrected-run lint/typecheck/build outputs were not supplied; do not infer them. GitHub Actions remains paused; work remains on `phase-09-v2`.
+
+## 2026-11-28 — Current Phase 09 gate: Journal
+
+D-040 Reports is owner-accepted. The owner reports the corrected frontend test suite passed and verbally confirms the Reports visual review is satisfactory; screenshots are not required as documentation evidence. Exact test transcript/count/HEAD and corrected-run lint/typecheck/build remain unconfirmed.
+
+The active slice is now the Edge Ledger Journal rework on `phase-09-v2`:
+- [x] Full-width Trade View and compact reference-style table authored.
+- [x] Shared Dashboard filters and existing aggregate API-backed KPI values wired into Journal.
+- [x] Contextual right-side Trade drawer with Notes, Stats, and Playbook tabs authored.
+- [x] Centered Add/Edit modal retained as a distinct interaction.
+- [x] Whole page / By timeframe evidence presentation uses only existing persisted notes and link fields.
+- [x] Existing draft, validation, diagnostic, archive-reference, and persistence paths retained.
+- [ ] Owner-run focused TradePage/App tests and full frontend suite.
+- [ ] Owner-run frontend lint, typecheck, and production build.
+- [ ] Owner visual review and explicit Journal acceptance.
+
+Do not begin Playbooks until the Journal checks are reconciled and the owner explicitly accepts the Journal screen. GitHub Actions remains paused; work only on `phase-09-v2`.
