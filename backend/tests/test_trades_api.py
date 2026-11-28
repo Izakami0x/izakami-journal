@@ -923,7 +923,8 @@ def test_dashboard_aggregates_include_only_eligible_trades_in_journal_order(clie
     }
 
     assert execution["kpis"]["adherence_target"] == "0.7"
-    assert execution["kpis"]["days_traded"] == 2
+    assert execution["kpis"]["days_traded"] == 3
+    assert execution["kpis"]["day_win_rate"] == "0.3333333333333333333333333333"
     assert execution["kpis"]["weeks_traded"] == 1
     assert execution["kpis"]["max_win_streak"] == 1
     assert execution["kpis"]["max_loss_streak"] == 1
