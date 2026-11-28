@@ -1,0 +1,106 @@
+#toolbar {
+  --tb-bg: #17212a;
+  --tb-border: #2c3845;
+  --tb-icon: #8794a3;
+  --tb-icon-hover: #e6edf3;
+  --tb-add: #8d8df5;
+  --tb-add-hover: #a3a4f8;
+  --tb-add-ink: #121a21;
+  --tb-active: #34c79a;
+  --tb-tip-ink: #e6edf3;
+
+  position: fixed;
+  left: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 8px;
+  background: var(--tb-bg);
+  border: 1px solid var(--tb-border);
+  border-radius: 20px;
+}
+:root[data-theme="light"] #toolbar {
+  --tb-bg: #ffffff;
+  --tb-border: #d5dce4;
+  --tb-icon: #5b6876;
+  --tb-icon-hover: #14202b;
+  --tb-add: #5b5bd6;
+  --tb-add-hover: #4a4ac2;
+  --tb-add-ink: #ffffff;
+  --tb-active: #0f9d76;
+  --tb-tip-ink: #14202b;
+}
+
+#toolbar .tb-btn {
+  position: relative;
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--tb-icon);
+  cursor: pointer;
+  transition: color .15s, background-color .15s;
+}
+#toolbar .tb-btn:hover { color: var(--tb-icon-hover); }
+#toolbar .tb-btn:focus-visible { outline: 2px solid var(--tb-add); outline-offset: 2px; }
+#toolbar .tb-ico { width: 20px; height: 20px; pointer-events: none; }
+
+#toolbar .tb-add { background: var(--tb-add); color: var(--tb-add-ink); }
+#toolbar .tb-add:hover { background: var(--tb-add-hover); color: var(--tb-add-ink); }
+#toolbar .tb-add .tb-ico { width: 22px; height: 22px; }
+
+#toolbar .tb-btn.is-active { color: var(--tb-active); box-shadow: inset 0 0 0 1.5px var(--tb-active); }
+
+#toolbar .tb-sep { width: 22px; height: 1px; background: var(--tb-border); margin: 2px 0; }
+
+/* Label that appears beside an icon */
+#toolbar .tb-tip {
+  position: absolute;
+  left: calc(100% + 10px);
+  top: 50%;
+  transform: translate(-4px, -50%);
+  padding: 4px 8px;
+  border: 1px solid var(--tb-border);
+  border-radius: 6px;
+  background: var(--tb-bg);
+  color: var(--tb-tip-ink);
+  font: 500 12px/1.3 system-ui, sans-serif;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity .15s, transform .15s;
+}
+#toolbar .tb-btn:hover .tb-tip,
+#toolbar .tb-btn:focus-visible .tb-tip { opacity: 1; transform: translate(0, -50%); }
+
+/* data-label="always": active page keeps its label. "flash": shows briefly after you switch. "off": hover only. */
+#toolbar[data-label="always"] .is-active .tb-tip,
+#toolbar[data-label="flash"] .is-active.is-flashing .tb-tip { opacity: 1; transform: translate(0, -50%); }
+
+/* Narrow screens: the toolbar becomes a bottom bar */
+@media (max-width: 720px) {
+  #toolbar {
+    left: 50%;
+    top: auto;
+    bottom: 12px;
+    transform: translateX(-50%);
+    flex-direction: row;
+  }
+  #toolbar .tb-sep { width: 1px; height: 22px; margin: 0 2px; }
+  #toolbar .tb-tip { left: 50%; top: auto; bottom: calc(100% + 10px); transform: translate(-50%, 4px); }
+  #toolbar .tb-btn:hover .tb-tip,
+  #toolbar .tb-btn:focus-visible .tb-tip { transform: translate(-50%, 0); }
+  #toolbar[data-label] .is-active:not(:hover):not(:focus-visible) .tb-tip { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #toolbar .tb-btn, #toolbar .tb-tip { transition: none; }
+}
