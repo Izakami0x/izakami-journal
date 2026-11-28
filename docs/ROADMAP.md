@@ -1239,3 +1239,8 @@ The owner corrected the desired header arrangement: Month Year at the left, prev
 ### Phase 09 Journal layout slice — 2026-11-28
 
 The first Journal composition pass is authored on `phase-09` using the approved WebUI split-pane reference. Owner-run focused/full frontend checks, lint, typecheck, build, and visual review remain pending. Do not proceed to the next page until this Journal slice is accepted. No backend/API/data changes; CI remains paused.
+
+
+### Phase 09 Dashboard acceptance and Journal gate — 2026-11-28
+
+The owner visually accepted the corrected monthly R calendar header, clearing the Dashboard visual gate. The Journal split-pane composition is now the active slice; focused/full frontend tests, lint, typecheck, build, and owner visual review remain pending. Do not proceed to Playbooks or another page until Journal acceptance. CI remains paused.
