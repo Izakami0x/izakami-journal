@@ -101,3 +101,14 @@ The owner explicitly approved the following chart-type assessment for the Phase 
 8. Average R by Entry Hour — vertical columns with a zero reference.
 
 This assessment is the approved Phase 09 design direction. It does not authorize changes to the currently accepted Phase 08 charts. Preserve the API's category populations, chronology, values, and source-workbook semantics in the redesign.
+
+
+## Owner-approved Performance chart placement — 2026-11-28
+
+The owner requests that the eight Performance charts appear **immediately below the first six primary Performance KPI cards** in the Performance disclosure. The intended order is:
+
+1. Performance heading and first six primary KPI cards (Net P/L, win rate, profit factor, expectancy, average P/L, and total trades).
+2. Performance charts: the two equity/drawdown charts and six breakdown/hour charts, retaining the approved hybrid chart grid and all existing API series semantics.
+3. Remaining secondary Performance metrics.
+
+The charts belong to Performance, not Market Behaviour. Market Behaviour continues to own its workbook comparison and breakdown tables. This changes presentation hierarchy only; it does not change chart populations, calculations, filters, API values, category rows, null handling, or source-workbook behavior. This is an approved Phase 09 refinement and should be verified in the same light/dark and responsive review workflow.
