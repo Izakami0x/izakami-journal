@@ -377,6 +377,7 @@ export default function TradePage({ initialTradeId, filters = EMPTY_DASHBOARD_FI
         <section className="trade-card trade-editor" role="dialog" aria-modal="true" aria-labelledby="trade-editor-title" onKeyDown={(event) => { if (event.key === "Escape" && !saving) cancelEdit(); }}>
           <div className="trade-editor-topbar">
             <span>{editingId === "new" ? "NEW TRADE" : "TRADE DETAILS"}</span>
+            <button className="trade-primary" type="submit" form="trade-editor-form" disabled={saving}>{saving ? "SAVING…" : editingId === "new" ? "SAVE TRADE" : "SAVE CHANGES"}</button>
             <button className="trade-editor-close" type="button" onClick={cancelEdit} disabled={saving} aria-label="Close trade editor">×</button>
           </div>
           <div className="trade-card-heading">
@@ -412,7 +413,7 @@ export default function TradePage({ initialTradeId, filters = EMPTY_DASHBOARD_FI
               <p className="trade-diagnostics-note">These are workbook input/data-quality classifications, not calculated P/L, R, adherence, or final statistical aggregates.</p>
             </section>;
           })()}
-          <form onSubmit={saveTrade}>
+          <form id="trade-editor-form" onSubmit={saveTrade}>
             <fieldset className="trade-editor-section trade-editor-identity">
               <legend>Trade identity & classification</legend>
               <div className="trade-form-grid">
@@ -506,7 +507,6 @@ export default function TradePage({ initialTradeId, filters = EMPTY_DASHBOARD_FI
               })()}
             </fieldset>
             <div className="trade-form-actions">
-              <button className="trade-primary" type="submit" disabled={saving}>{saving ? "SAVING…" : editingId === "new" ? "SAVE TRADE" : "SAVE CHANGES"}</button>
               <button className="trade-secondary" type="button" onClick={cancelEdit} disabled={saving}>CANCEL</button>
             </div>
           </form>
