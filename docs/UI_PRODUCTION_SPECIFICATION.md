@@ -4,7 +4,7 @@
 
 **Status (2026-11-27):** Concept/Playbook UI and initial API-backed Trade Journal UI implemented. Owner-reported frontend tests, lint, typecheck, build, PC desktop workflow, and dark/light theme acceptance passed locally. Phase 06 workbook diagnostics are displayed by category and affected field. Mobile/narrow-screen compatibility is out of scope by owner direction; no NVDA/screen-reader result is claimed.  
 **Approved:** 2026-11-25  
-**Reference:** `design/WebUI/` (Edge Ledger prototype)  
+**Authoritative UI reference:** `design/edge-ledger/` (owner-selected; see `docs/EDGE_LEDGER_UI_REFERENCE.md`)  
 **Related:** `UI_DRAFT_AUDIT.md`, `PRODUCT_SPECIFICATION.md`, `WORKBOOK_MAPPING.md`, `VALIDATION_RULES.md`, `DATABASE_SCHEMA.md`
 
 This is the normative UI contract for production implementation. The original prototype is a visual reference only. Workbook behavior and approved architecture decisions remain authoritative.
