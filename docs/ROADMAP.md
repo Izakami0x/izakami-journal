@@ -1406,3 +1406,7 @@ GitHub Actions remains paused; do not trigger CI or edit workflows. Work only on
 ## 2026-11-28 — Phase 09 Reports checkpoint
 
 D-039 Dashboard frontend tests are owner-reported passed and Dashboard visual acceptance is explicit. D-040 Reports implementation is authored. The first Windows 10 owner run passed focused Reports and Dashboard tests (6 each), but the full suite failed (46 passed / 1 failed) due to an incomplete aggregate fixture exposing an unsafe Reports dereference; typecheck/build failed on two optional Session/Weekday label errors. A defensive correction and regression test are authored; corrected verification and Reports visual acceptance remain pending. Do not begin another screen until both gates are cleared. See `docs/TEST_RESULTS.md`.
+
+### D-040 corrected frontend test confirmation — 2026-11-28
+
+The owner reports all frontend tests passed after the incomplete-response/type corrections. Exact transcript, counts, and tested HEAD were not supplied. The frontend test gate is therefore owner-reported passed; corrected-run lint, typecheck, and build are not independently confirmed. Reports visual review and explicit acceptance remain pending. Do not proceed to another screen before Reports is visually accepted.
