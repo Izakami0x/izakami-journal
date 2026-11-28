@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent, type MouseEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent, type MouseEvent } from "react";
 import { EMPTY_DASHBOARD_FILTERS, type DashboardFilters } from "./dashboardFilters";
 
 type CatalogReference = { id: string; name: string; role?: string; is_archived: boolean };
@@ -146,7 +146,7 @@ function TradeSparkline({ points }: { points: Array<{ cumulative_r: string }> })
   return <svg className="trade-kpi-sparkline" viewBox="0 0 100 32" preserveAspectRatio="none" aria-label="Cumulative R trend" role="img"><path d={path} /></svg>;
 }
 
-export default function TradePage({ initialTradeId, addTradeRequest = 0, filters = EMPTY_DASHBOARD_FILTERS, onFiltersChange = () => undefined }: { initialTradeId?: string | null; addTradeRequest?: number; filters?: DashboardFilters; onFiltersChange?: (filters: DashboardFilters) => void }) {
+export default function TradePage({ initialTradeId, addTradeRequest = 0, initialAddTradeFocusTarget = null, filters = EMPTY_DASHBOARD_FILTERS, onFiltersChange = () => undefined }: { initialTradeId?: string | null; addTradeRequest?: number; initialAddTradeFocusTarget?: HTMLElement | null; filters?: DashboardFilters; onFiltersChange?: (filters: DashboardFilters) => void }) {
   const [trades, setTrades] = useState<Trade[]>([]);
   const [options, setOptions] = useState<Options>({ concepts: [], playbooks: [] });
   const [playbooks, setPlaybooks] = useState<PlaybookDetail[]>([]);
@@ -162,14 +162,14 @@ export default function TradePage({ initialTradeId, addTradeRequest = 0, filters
   const [summaryState, setSummaryState] = useState<{ key: string; value: JournalSummary | null; error: string }>({ key: "", value: null, error: "" });
   const rowTriggerRef = useRef<HTMLButtonElement | null>(null);
   const drawerCloseRef = useRef<HTMLButtonElement>(null);
-  const [editingId, setEditingId] = useState<string | null>(null);
-  const [draft, setDraft] = useState<TradeDraft>(blankDraft);
+  const [editingId, setEditingId] = useState<string | null>(addTradeRequest > 0 ? "new" : null);
+  const [draft, setDraft] = useState<TradeDraft>(() => addTradeRequest > 0 ? { ...blankDraft, evidence_links: {} } : blankDraft);
   const [evidenceMode, setEvidenceMode] = useState<"page" | "timeframe">("page");
   const [activeEvidenceSection, setActiveEvidenceSection] = useState("SUMMARY");
   const symbolRef = useRef<HTMLInputElement>(null);
   const searchRef = useRef<HTMLInputElement>(null);
   const newTradeButtonRef = useRef<HTMLButtonElement>(null);
-  const [editTrigger, setEditTrigger] = useState<HTMLElement | null>(null);
+  const [editTrigger, setEditTrigger] = useState<HTMLElement | null>(initialAddTradeFocusTarget);
   const restoreFocusRef = useRef(false);
   const summaryQuery = useMemo(() => {
     const query = new URLSearchParams();
@@ -293,16 +293,12 @@ export default function TradePage({ initialTradeId, addTradeRequest = 0, filters
     setSelectedTradeId(trade.id); setDrawerTab("Notes");
   }
   function closeDrawer() { setSelectedTradeId(null); }
-  const startNew = useCallback(() => {
+  function startNew() {
     setEditTrigger(newTradeButtonRef.current);
     setEditingId("new"); setDraft({ ...blankDraft, evidence_links: {} });
     setEvidenceMode("page"); setActiveEvidenceSection("SUMMARY");
     setError(""); setNotice("");
-  }, []);
-
-  useEffect(() => {
-    if (addTradeRequest > 0) startNew();
-  }, [addTradeRequest, startNew]);
+  }
   function handleEditTrade(event: MouseEvent<HTMLButtonElement>) {
     const trade = trades.find((item) => item.id === selectedTradeId);
     if (!trade) return;

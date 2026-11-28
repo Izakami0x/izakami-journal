@@ -30,6 +30,7 @@ export default function App() {
   const [selectedTradeId, setSelectedTradeId] = useState<string | null>(null);
   const [dashboardFilters, setDashboardFilters] = useState<DashboardFilters>(EMPTY_DASHBOARD_FILTERS);
   const [addTradeRequest, setAddTradeRequest] = useState(0);
+  const [addTradeFocusTarget, setAddTradeFocusTarget] = useState<HTMLElement | null>(null);
   const [toolbarVisible, setToolbarVisible] = useState(false);
   const pageTitleRef = useRef<HTMLHeadingElement>(null);
   const toolbarRef = useRef<HTMLElement>(null);
@@ -73,6 +74,7 @@ export default function App() {
       if (target instanceof HTMLElement && target.closest('input, textarea, select, [contenteditable=""], [contenteditable="true"]')) return;
       if (event.key === "n" || event.key === "N") {
         event.preventDefault();
+        setAddTradeFocusTarget(null);
         setSelectedTradeId(null);
         setAddTradeRequest((current) => current + 1);
         setActiveArea("journal");
@@ -137,7 +139,8 @@ export default function App() {
           className="toolbar-button toolbar-add"
           type="button"
           aria-label="Add trade (N)"
-          onClick={() => {
+          onClick={(event) => {
+            setAddTradeFocusTarget(event.currentTarget);
             setSelectedTradeId(null);
             setAddTradeRequest((current) => current + 1);
             setActiveArea("journal");
@@ -209,7 +212,7 @@ export default function App() {
           ) : activeArea === "playbooks" ? (
             <PlaybooksPage />
           ) : activeArea === "journal" ? (
-            <TradePage initialTradeId={selectedTradeId} addTradeRequest={addTradeRequest} filters={dashboardFilters} onFiltersChange={setDashboardFilters} />
+            <TradePage key={addTradeRequest} initialTradeId={selectedTradeId} addTradeRequest={addTradeRequest} initialAddTradeFocusTarget={addTradeFocusTarget} filters={dashboardFilters} onFiltersChange={setDashboardFilters} />
           ) : (
             <div className="foundation-panel">
               <div className="panel-index">FOUNDATION / 00{active.code}</div>
