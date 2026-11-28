@@ -2932,3 +2932,9 @@ Corrected `TradePage.tsx` in commit `1edebb831330b16307dd8e4047fdd95b126908bd`: 
 ### Journal lint-warning cleanup follow-up
 
 Moved shared Dashboard filter types/defaults from `DashboardPage.tsx` into `frontend/src/dashboardFilters.ts` and updated App, Dashboard, TradePage, and Dashboard test imports. This addresses the existing Fast Refresh warning caused by exporting non-component values from a component module. It is a module-boundary-only cleanup; no filter semantics or runtime behavior are intended to change. Owner rerun is required; no lint/test pass is claimed.
+
+## 2026-11-29 — Journal numeric display precision
+- Owner reported that the Journal exposed a calculated value with excessive decimal places (`1022.784810126582278481012658`) and explicitly requested two decimal places only.
+- Updated read-only Journal numeric displays to exactly two decimals using decimal-string ROUND_HALF_UP formatting, avoiding binary floating-point rounding for presentation.
+- Added a TradePage regression test for the reported long-decimal value and the two-decimal display in Journal summary and Trade detail.
+- No backend calculations, API values, persisted data, input values, workbook formulas, or dependencies were changed. Verification is pending owner run.
