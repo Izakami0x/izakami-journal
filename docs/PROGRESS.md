@@ -2601,3 +2601,8 @@ The owner clarified that Phase 09 must reproduce the **card and section arrangem
 The intent is to reduce unnecessary vertical scrolling by matching the prototype's compact KPI-first Dashboard, two-pane Journal, tabbed/two-column Reports composition when implemented, selected-Playbook/thesis plus rules-table layout, and compact grouped/two-column Settings. This is layout-only: the prototype's mock data, calculations, in-memory state, and incomplete behavior are not production authority. Preserve workbook/API behavior, all required production settings and fields, unbounded catalog content, accessibility, and normal scrolling for genuinely long data. Do not clip or omit content to force a one-screen fit.
 
 No application code changed for this design-direction update. The current Dashboard chart-placement follow-up remains the active implementation/verification gate; complete its owner-run checks and visual acceptance before proceeding to another page. Then implement page-by-page on `phase-09`. CI remains paused.
+
+
+## 2026-11-28 — Phase 09 Performance chart placement automated verification
+
+The owner reports that the focused Dashboard tests, full frontend suite, ESLint, TypeScript typecheck, and production build all passed on Windows 10 after the eight-chart block was moved directly below the first six Performance KPI cards. Exact test counts/transcripts, tested HEAD SHA, runtime versions, and local checkout synchronization were not supplied. This is local owner-run evidence, not CI. The revised layout still requires explicit owner visual acceptance before work advances to the monthly R view or another page. GitHub Actions remains paused.
