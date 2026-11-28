@@ -2477,4 +2477,15 @@ The owner ran `npm test -- src/DashboardPage.test.tsx` on Windows 10 from `front
 
 **Observed result:** the owner reports that the corrected full frontend test suite passed. This supersedes the earlier 39-passed/1-failed run for current test status; the earlier failure and test-only correction remain documented above as audit history. Exact test counts, full transcript, runtime versions, tested HEAD SHA, and working-tree/synchronization state were not supplied and are not inferred.
 
-**Verification status:** full frontend test-suite gate for the first Phase 09 representative slice is **OWNER-REPORTED PASS**. ESLint (`npm run lint`), TypeScript typecheck (`npm run typecheck`), Vite production build (`npm run build`), and owner visual review at 1920 × 1080 and narrower widths in light/dark themes remain pending. This is local owner-run evidence, not CI. GitHub Actions remains paused and was not triggered.
+**Verification status:** full frontend test-suite gate for the first Phase 09 representative slice is **OWNER-REPORTED PASS**. ESLint, TypeScript typecheck, and Vite production build are now owner-reported passed in the subsequent verification entry. Owner visual review at 1920 × 1080 and narrower widths in light/dark themes remains pending. This is local owner-run evidence, not CI. GitHub Actions remains paused and was not triggered.
+
+
+## 2026-11-28 — Phase 09 frontend automated checks passed
+
+**Owner-reported Windows 10 commands** (from `frontend`):
+- `npm test` — passed (reported in the preceding verification entry; exact counts/transcript not supplied).
+- `npm run lint` — passed; ESLint completed with no reported diagnostics.
+- `npm run typecheck` — passed; `tsc -b --pretty` completed with no reported diagnostics.
+- `npm run build` — passed; `tsc -b && vite build` completed successfully. Reported Vite version: 6.4.6; 33 modules transformed; output bundles: `dist/index.html` 0.55 kB (0.33 kB gzip), CSS 39.15 kB (7.18 kB gzip), JS 268.66 kB (77.97 kB gzip); build completed in 1.15 seconds.
+
+**Verification status:** all four frontend automated checks for the first Phase 09 representative slice are **OWNER-REPORTED PASS**. Exact full test counts/transcript, Node/npm/TypeScript versions, tested HEAD SHA, and local working-tree/synchronization state were not supplied and are not inferred. This is local owner-run evidence, not CI. GitHub Actions remains paused and was not triggered. The remaining gate is owner visual review/explicit acceptance at 1920 × 1080 and narrower widths in light/dark themes, including keyboard focus and reduced-motion behavior.
