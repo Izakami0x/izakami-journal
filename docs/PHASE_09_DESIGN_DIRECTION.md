@@ -121,7 +121,7 @@ The owner explicitly selected the existing `design/WebUI/` prototype as the **ex
 | Page | Required composition to reproduce |
 |---|---|
 | Dashboard | Compact KPI-first layout; filters and verdict/sample context; first six primary Performance KPI cards; approved eight charts immediately below those cards; remaining analytical sections grouped in compact paired/grid arrangements. |
-| Journal | Desktop two-pane layout with trade list at left and selected Trade editor at right; compact Trade toolbar; separate editor/checklist and evidence/notes regions; Summary, Weekly/Daily, 4H/1H, and M15 above side-by-side Entry and Exit evidence sections. |
+| Journal | Full-width Trade View by default; existing Trade opens in a substantial right-side overlay drawer while the list remains visible; NEW TRADE opens in a large centered editor overlay; Whole page and By timeframe evidence modes. |
 | Reports | Compact tab navigation and grouped two-column analytical panels/tables when the Reports page is authorized and implemented. It remains a placeholder until then. |
 | Playbooks | Compact selected-Playbook/thesis header; grouped descriptive fields in two columns; full-width rules table. Preserve the production Concept/Playbook management model and workflows. |
 | Settings | Compact configuration composition with two-column field groupings and clear sections for every required production setting. Do not drop required groups to match the smaller prototype's incomplete settings. |
