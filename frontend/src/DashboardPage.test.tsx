@@ -153,6 +153,8 @@ describe("Dashboard", () => {
     expect(within(kpis).getByText("Day win %")).toBeTruthy();
     expect(within(kpis).getByText("Average win / loss")).toBeTruthy();
     expect(screen.getByRole("region", { name: "Performance analytics" })).toBeTruthy();
+    expect(screen.queryByRole("region", { name: "Dashboard charts" })).toBeNull();
+    expect(screen.queryByRole("heading", { name: "Performance charts" })).toBeNull();
     expect(screen.getByRole("heading", { name: "Trade expectancy" })).toBeTruthy();
     expect(screen.getByRole("heading", { name: "Cumulative R" })).toBeTruthy();
     expect(screen.getByRole("heading", { name: "Net daily R" })).toBeTruthy();
