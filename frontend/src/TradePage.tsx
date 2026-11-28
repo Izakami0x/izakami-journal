@@ -108,6 +108,15 @@ function averageWinLossWidth(summary: JournalSummary | null): number {
   return total > 0 ? Math.max(0, Math.min(100, winnerMagnitude / total * 100)) : 50;
 }
 
+function TradeGauge({ value }: { value: number }) {
+  const ratio = Math.max(0, Math.min(1, value));
+  const angle = Math.PI * (1 - ratio);
+  const x = 30 + 25 * Math.cos(angle);
+  const y = 30 - 25 * Math.sin(angle);
+  const endpoint = x.toFixed(2) + " " + y.toFixed(2);
+  return <svg className="trade-kpi-gauge" viewBox="0 0 60 35" role="img" aria-label={"Trade win rate gauge " + (ratio * 100).toFixed(1) + "%"}><path className="track" d="M5 30 A25 25 0 0 1 55 30" /><path className="value" d={"M5 30 A25 25 0 " + (ratio > 0.5 ? "1" : "0") + " 1 " + endpoint} /></svg>;
+}
+
 function TradeSparkline({ points }: { points: Array<{ cumulative_r: string }> }) {
   if (points.length < 2) return null;
   const values = points.map((point) => Number(point.cumulative_r));
@@ -319,7 +328,7 @@ export default function TradePage({ initialTradeId, filters = EMPTY_DASHBOARD_FI
       <section className="trade-kpis" aria-label="Journal key performance indicators">
         <article className="trade-kpi-net"><div><span>Net P/L</span><small>{summary ? (summary.trade_count ?? 0) + " counted trades" : "Filtered population"}</small></div><strong>{summary?.net_pl ?? "—"}</strong><TradeSparkline points={summary?.cumulative_r_curve?.points ?? []}/><div className="trade-kpi-foot"><span>Net R</span><b>{summary?.net_r ?? "—"}{summary?.net_r == null ? "" : "R"}</b></div></article>
         <article><span>Profit factor</span><div className="trade-kpi-value-row"><strong>{summary?.profit_factor ?? "—"}</strong><div className="trade-kpi-ring" aria-hidden="true"><i style={{ "--trade-kpi-value": summary?.profit_factor === "no losses" ? "100%" : (summary?.profit_factor == null ? "0%" : Math.max(0, Math.min(100, Number(summary.profit_factor) / (1 + Number(summary.profit_factor)) * 100)) + "%") } as CSSProperties} /></div></div><small>Gross profit ÷ gross loss</small></article>
-        <article><span>Trade win %</span><strong>{summary?.win_rate == null ? "—" : (Number(summary.win_rate) * 100).toFixed(1) + "%"}</strong><div className="trade-kpi-gauge"><i style={{ width: (summary?.win_rate == null ? 0 : Math.max(0, Math.min(100, Number(summary.win_rate) * 100))) + "%" }} /></div><small>{summary?.wins ?? 0}W · {summary?.losses ?? 0}L</small></article>
+        <article><span>Trade win %</span><strong>{summary?.win_rate == null ? "—" : (Number(summary.win_rate) * 100).toFixed(1) + "%"}</strong><TradeGauge value={summary?.win_rate == null ? 0 : Number(summary.win_rate)} /><small>{summary?.wins ?? 0}W · {summary?.losses ?? 0}L</small></article>
         <article><span>Avg win/loss trade</span><strong>{summary?.risk_reward?.realized_reward_risk ?? "—"}</strong><div className="trade-kpi-wl"><i style={{ width: averageWinLossWidth(summary) + "%" }} /></div><small><span>{summary?.risk_reward?.average_winner_r ?? "—"}R</span><span>{summary?.risk_reward?.average_loser_r ?? "—"}R</span></small></article>
       </section>
       {summaryError && <p className="trade-state" role="status">Journal summary unavailable: {summaryError}</p>}
