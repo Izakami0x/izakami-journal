@@ -413,13 +413,13 @@ export default function TradePage({ initialTradeId, filters = EMPTY_DASHBOARD_FI
             </section>;
           })()}
           <form onSubmit={saveTrade}>
-            <fieldset className="trade-editor-section">
+            <fieldset className="trade-editor-section trade-editor-identity">
               <legend>Trade identity & classification</legend>
               <div className="trade-form-grid">
-                <label className="trade-field"><span>Date</span><input type="date" value={draft.trade_date} onChange={(e) => update("trade_date", e.target.value)} /></label>
-                <label className="trade-field"><span>Entry time (local)</span><input type="time" value={draft.entry_time} onChange={(e) => update("entry_time", e.target.value)} /></label>
                 <label className="trade-field"><span>Symbol</span><input ref={symbolRef} value={draft.symbol} onChange={(e) => update("symbol", e.target.value)} /></label>
                 <label className="trade-field"><span>Direction</span><select value={draft.direction} onChange={(e) => update("direction", e.target.value)}><option value="">Not set</option><option value="LONG">Long</option><option value="SHORT">Short</option></select></label>
+                <label className="trade-field"><span>Date</span><input type="date" value={draft.trade_date} onChange={(e) => update("trade_date", e.target.value)} /></label>
+                <label className="trade-field"><span>Entry time (local)</span><input type="time" value={draft.entry_time} onChange={(e) => update("entry_time", e.target.value)} /></label>
                 <label className="trade-field"><span>Playbook</span><select value={draft.playbook_id} onChange={(e) => update("playbook_id", e.target.value)}><option value="">Not set</option>
                   {options.playbooks.map((item) => <option key={item.id} value={item.id}>{item.name} ({item.id})</option>)}
                   {draft.playbook_id && !options.playbooks.some((item) => item.id === draft.playbook_id) && (
