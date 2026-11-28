@@ -2587,3 +2587,6 @@ Reviewed the mandatory project instructions, owner-designated Edge Ledger refere
 Added regression assertions for the five-area navigation shell, compact page heading/description, absence of the old topbar, and light/dark toggle state. The implementation adds Edge Ledger shell tokens, 200px desktop navigation rail, 1320px content frame, and bottom navigation below 900px.
 
 **Not run by assistant:** focused App tests, full frontend tests, ESLint, TypeScript typecheck, production build, or browser visual review. No CI was triggered. Owner must run the checks locally and review both themes at 1440 × 900 plus a narrow viewport. Earlier test/visual evidence predates this shell change and does not verify it.
+
+
+**Source-edit recovery note:** A first CSS replacement attempt used stale character offsets after changing the root token block. Fetch-back inspection caught the malformed stylesheet before any local test or owner handoff. The stylesheet was restored from the immediately preceding `App.tsx` commit and the shell replacement was reapplied using boundaries recalculated after the root replacement. Final fetch-back checks confirm balanced CSS braces (515 opening / 515 closing), the Settings styles remain present, and the malformed fragment is absent. This source inspection is not a substitute for the owner's frontend test/lint/typecheck/build run.
