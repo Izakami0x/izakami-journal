@@ -370,10 +370,7 @@ h1:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 5px; bo
 .trade-evidence-context { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
 .trade-evidence-entry-exit { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .theme-dark .trade-primary { border-color: #d1a45f; background: #d1a45f; color: #17191c; }
-@media (max-width: 1050px) {
-  .trade-page { grid-template-columns: minmax(210px, .7fr) minmax(0, 1.3fr); }
-}
-@media (max-width: 760px) {
+@media (max-width: 1000px) {
   .trade-page { grid-template-columns: 1fr; grid-template-areas: "toolbar" "feedback" "library" "editor"; }
 }
 @media (max-width: 900px) {
