@@ -2551,3 +2551,8 @@ The owner corrected the alignment preference after the previous implementation: 
 ## 2026-11-28 — Phase 09 Journal composition authored
 
 The Journal UI now has a persistent desktop list/editor split, compact record cards, grouped form sections, and the specified evidence order. Focused regressions were updated/added. No tests, lint, typecheck, or build have been run by the assistant; owner verification and visual review are pending. The previous test evidence applies to the earlier Journal layout and is not evidence for this change. GitHub Actions remains paused.
+
+
+## 2026-11-28 — Dashboard header visual acceptance
+
+The owner confirmed the corrected monthly R calendar header visually and authorized proceeding to the Journal slice. The previous frontend test pass predates the final Month Year-left/arrows-right correction, so automated verification of that final Dashboard header revision remains pending. The Journal layout changes also await owner-run focused/full frontend checks, lint, typecheck, build, and visual review. No CI was triggered.
