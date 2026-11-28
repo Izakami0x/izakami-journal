@@ -2651,3 +2651,8 @@ Owner screenshots supersede the interim persistent list/editor split pane. Requi
 ## 2026-11-28 — Journal overlays and evidence modes authored
 
 Replaced the rejected interim split pane with full-width Journal default, contextual existing-Trade right drawer, centered NEW TRADE editor, and Whole page/By timeframe evidence navigation. Added close/Escape controls, responsive overlay styling, and focused regressions. Production fields and behavior remain unchanged. Focused/full frontend checks, lint, typecheck, build, and owner visual acceptance are pending. Do not advance to another page; CI remains paused.
+
+
+## 2026-11-28 — Owner replaced the project-wide UI reference with Edge Ledger
+
+Owner uploaded `design/edge-ledger/` and explicitly designated it the sole UI reference across Dashboard, Journal, Reports, Playbooks, and Settings. The source comments, CSS visual spec/tokens, reference README, and light/dark screenshots were reviewed. Created `docs/EDGE_LEDGER_UI_REFERENCE.md` with screen-by-screen composition and implementation boundaries. This supersedes WebUI-based composition and prior Journal layout directions. No production UI screen has yet been reimplemented against this newly authoritative reference; existing Phase 09 UI work is a baseline to compare, not presumed accepted against Edge Ledger. Current work branch: `phase-09-v2` only. Four owner-authored commits adding the reference artifact are preserved. CI remains paused.
