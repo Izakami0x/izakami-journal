@@ -2793,3 +2793,11 @@ Both pytest failures are the same assertion in `test_dashboard_aggregates_includ
 Corrected only `backend/tests/test_trades_api.py` in commit `b773040a119b2977e8ba99706c645b002e007d83`. The corrected API test and full backend suite have not yet been rerun; do not claim those gates passed. The transcript also includes an unrelated stale editable-install `.pth` warning pointing to a missing legacy path under `E:\Downloads\izakami_trade_manager_full_mvp\...`; it did not prevent Ruff or pytest from running and was not changed.
 
 GitHub Actions was not triggered. The shared-shell frontend rerun and explicit visual acceptance remain pending. Dashboard UI remains gated on shared-shell acceptance.
+
+## 2026-11-28 — D-038 execution KPI assertion correction
+
+The owner's first rerun at local HEAD `9548d65` confirmed that the focused API suite and full backend suite share one failure: `execution_behavior.kpis.days_traded` expected 2 but returned 3. The fixture has three distinct eligible trade dates, including a valid break-even-only day. The execution-behavior implementation groups all included trades by date and counts all populated dates; its `day_win_rate` is winning dates divided by all traded dates. This matches workbook invariant V-AG-06: a zero-net day remains a traded day but is not a winning day.
+
+Inspection found that the prior correction commit updated the core aggregate expectation but missed this separate Execution & Discipline KPI assertion. Corrected the API regression to expect `days_traded = 3` and `day_win_rate = 0.3333333333333333333333333333` in commit `4c220be81b3dc1babb7fe970dfedbcd8008158ba`. No production calculation code changed.
+
+The corrected test and full backend suite have not yet been rerun. Ruff and the 121 calculation tests passed on the owner's supplied run; the API and full-suite gates remain pending. The stale editable-install `.pth` warning is unrelated to the repository and did not stop test execution. GitHub Actions remains paused and was not triggered. Shared-shell frontend rerun and visual acceptance remain pending; Dashboard UI remains gated on shell acceptance.
