@@ -1449,3 +1449,7 @@ The owner reran the syntax-corrected Journal on Windows 10:
 The focus and lint corrections are authored on `phase-09-v2` in `1edebb831330b16307dd8e4047fdd95b126908bd`. They have not been rerun. Keep the Journal gate open until focused/full tests, lint, typecheck, build, and owner visual acceptance are confirmed. Do not advance to Playbooks. CI remains paused.
 
 The existing Dashboard Fast Refresh lint warning was also addressed in source by extracting the shared filter types/defaults to `frontend/src/dashboardFilters.ts` and updating imports. This cleanup is not yet verified; the Journal lint gate remains open until owner-run ESLint confirms the result.
+ 
+### Journal rework — verification correction (2026-11-29)
+
+The owner-reported checks exposed one React refs lint error, stale Reports type imports, and an ambiguous repeated-value test assertion. These have been corrected on `phase-09-v2`; the corrected revision requires a fresh Windows 10 run of focused/full frontend tests, lint, typecheck, and build. Journal visual acceptance remains a separate required gate. Playbooks work remains blocked until both are complete and the owner accepts the Journal.
