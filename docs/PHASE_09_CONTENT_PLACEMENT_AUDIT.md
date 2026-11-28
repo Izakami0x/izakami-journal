@@ -1,6 +1,6 @@
 # Phase 09 — Dashboard and Reports Content Placement Audit
 
-**Status:** Owner-approved exact Dashboard clone direction (D-037/D-038). Backend/API parity implementation is authored; owner-run backend verification is pending. Dashboard UI remains gated on shared-shell owner verification and visual acceptance.  
+**Status:** Owner-approved exact Dashboard clone direction (D-037/D-038). Backend/API parity is authored and the owner reports the full backend suite passed (212 passed, 1 expected Windows skip). The owner reports corrected frontend tests passed and explicitly accepts the shared shell. The first Dashboard UI composition is authored; Dashboard verification and visual acceptance remain pending.  
 **Branch:** `phase-09-v2` only  
 **Reference:** `design/edge-ledger/` and `docs/EDGE_LEDGER_UI_REFERENCE.md`  
 **Production inventory:** `frontend/src/DashboardPage.tsx`, `GET /api/dashboard/aggregates`, and the current API contracts.
@@ -95,10 +95,10 @@ The production workbook has eight chart series, while Edge Ledger's Dashboard us
 
 ## 5. Implementation and acceptance order
 
-1. Complete the shared-shell focused/full test rerun and owner visual review in light/dark at 1440 × 900 and a narrow viewport; obtain explicit shell acceptance before Dashboard UI work.
+1. Shared-shell gate completed: owner reports corrected full frontend test suite passed and explicitly accepts the shell visually. Exact counts/transcript/HEAD and itemized screenshot observations were not supplied.
 2. In parallel with that UI gate, implement the D-038 backend/domain response additions and focused calculation/API regressions on `phase-09-v2`.
 3. Run backend Ruff, focused calculation/API tests, and the full backend suite locally; record exact owner-supplied Windows 10 results. Do not trigger CI.
-4. After the shell gate is complete and the API contract is verified, implement the Dashboard clone in exact Edge Ledger order using only API response values.
+4. Implement and verify the Dashboard clone in exact Edge Ledger order using only API response values. The first composition is authored; automated checks and visual acceptance remain pending.
 5. Run focused/full frontend tests, lint, typecheck, and build; obtain owner visual acceptance of Dashboard in both themes and responsive widths.
 6. Implement Reports Overview, Market behaviour, Risk, and Compare from the same mapping and production API authority only after Dashboard acceptance.
 7. Verify Reports and obtain explicit owner visual acceptance before proceeding to another screen.
