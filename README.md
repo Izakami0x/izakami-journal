@@ -428,4 +428,9 @@ The owner ran `npm test` on Windows 10: 39 passed and 1 failed across five files
 
 ## 2026-11-28 — Phase 09 frontend test suite passed
 
-The owner reports that the corrected full frontend `npm test` suite passed on Windows 10. This clears the full frontend test-suite gate for the first Phase 09 representative slice. Exact test counts/transcript, runtime versions, tested HEAD SHA, and local working-tree synchronization were not supplied and are not inferred. ESLint, TypeScript typecheck, production build, and owner visual review at 1920 × 1080 and narrower widths in both themes remain pending. GitHub Actions remains paused; continue only on `phase-09`.
+The owner reports that the corrected full frontend `npm test` suite passed on Windows 10. This clears the full frontend test-suite gate for the first Phase 09 representative slice. Exact test counts/transcript, runtime versions, tested HEAD SHA, and local working-tree synchronization were not supplied and are not inferred. ESLint, TypeScript typecheck, and production build are now owner-reported passed; owner visual review at 1920 × 1080 and narrower widths in both themes remains pending. GitHub Actions remains paused; continue only on `phase-09`.
+
+
+## 2026-11-28 — Phase 09 frontend automated checks passed
+
+The owner reports that all four frontend automated checks passed locally on Windows 10: `npm test`, `npm run lint`, `npm run typecheck`, and `npm run build`. The reported production build used Vite 6.4.6, transformed 33 modules, and completed successfully in 1.15 seconds. Exact test counts/transcript, runtime versions beyond the reported Vite version, tested HEAD SHA, and local working-tree synchronization were not supplied and are not inferred. This is owner-run local evidence, not CI. The remaining gate is explicit owner visual acceptance at 1920 × 1080 and narrower widths in both themes, including keyboard focus and reduced-motion behavior. GitHub Actions remains paused; continue only on `phase-09`.
