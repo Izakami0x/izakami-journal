@@ -2784,3 +2784,25 @@ New/updated frontend coverage:
 - App.test.tsx: asserts Reports navigation opens the Reports workspace.
 
 **Status: NOT RUN for this Reports revision.** No owner-run focused Dashboard/Reports tests, full frontend suite, lint, typecheck, or production build has been supplied for the D-040 changes. No visual review of Reports has been supplied. Do not treat authored tests as passed. GitHub Actions remains paused and was not triggered.
+
+## 2026-11-28 — D-040 Reports verification failure and defensive correction
+
+**Owner-run Windows 10 PowerShell results** (from `frontend`; exact tested HEAD SHA and local working-tree state were not supplied):
+
+| Command | Result | Observed output |
+|---|---|---|
+| `npm test -- src/ReportsPage.test.tsx` | PASS | 1 file / 6 tests passed |
+| `npm test -- src/DashboardPage.test.tsx` | PASS | 1 file / 6 tests passed |
+| `npm test` | FAIL | 5 files passed / 1 failed; 46 passed / 1 failed (47 total). The failing App Reports-navigation test received the deliberately minimal `metrics: {}` fixture. Two unhandled React errors occurred when Reports dereferenced `date_range_comparisons.playbooks` before its incomplete-response fallback could render. |
+| `npm run lint` | Completed with warning | ESLint reported the React Fast Refresh `react-refresh/only-export-components` warning for a module exporting non-component values. No lint error was reported. |
+| `npm run typecheck` | FAIL | Two TS2322 errors: Session and Weekday row label callbacks returned `string | undefined` where `string` was required. |
+| `npm run build` | FAIL | Same two TS2322 errors; production bundle was not built. |
+
+**Diagnosis:** the focused Reports tests used a complete aggregate fixture and passed, but the App shell intentionally exercises the empty/incomplete response state. Reports calculated comparison rows before checking whether all required nested aggregate objects existed. Separately, the session and weekday labels were typed as optional in the shared entity shape.
+
+**Correction authored on `phase-09-v2`:**
+- `frontend/src/ReportsPage.tsx` now treats absent date-range comparison and entity-breakdown collections as empty arrays while the existing `canRender` guard displays the incomplete-response state. Session/weekday row labels now safely fall back to an em dash.
+- `frontend/src/ReportsPage.test.tsx` adds a regression test for an incomplete `{ eligible_trade_count: 0, metrics: {} }` aggregate response.
+- No API, backend, calculation, workbook, database, dependency, workflow, or CI changes were made.
+
+**Verification status:** the correction has not yet been owner-run. Focused Reports/Dashboard tests, full frontend tests, lint, typecheck, and build must be rerun on the corrected checkout. Reports visual review/acceptance remains pending. Dashboard acceptance remains intact. GitHub Actions remains paused and was not triggered; work remains only on `phase-09-v2`.
