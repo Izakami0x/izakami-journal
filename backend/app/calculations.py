@@ -268,7 +268,10 @@ def calculate_cumulative_r_curve(
     """
     if not isinstance(r_values, list | tuple):
         raise ValueError("R values must be a list or tuple.")
-    if any(type(value) is not Decimal or not value.is_finite() for value in r_values):
+    if any(
+        type(value) is not Decimal or not value.is_finite()
+        for value in r_values
+    ):
         raise ValueError("Every R value must be a finite Decimal.")
 
     cumulative = Decimal("0")
@@ -315,7 +318,9 @@ def calculate_daily_r_series(
         except ValueError:
             raise ValueError("Daily-R Trade dates must use YYYY-MM-DD.") from None
         if parsed_date.isoformat() != trade_date_value:
-            raise ValueError("Daily-R Trade dates must use canonical YYYY-MM-DD format.")
+            raise ValueError(
+                "Daily-R Trade dates must use canonical YYYY-MM-DD format."
+            )
         r_multiple = _decimal(r_value, "R multiple")
         total, count = grouped.get(trade_date_value, (Decimal("0"), 0))
         grouped[trade_date_value] = (total + r_multiple, count + 1)
@@ -1113,7 +1118,11 @@ def calculate_dashboard_expectancy(
         raise ValueError("Expectancy requires TradeAggregateMetrics.")
     if not isinstance(risk_reward, TradeRiskRewardMetrics):
         raise ValueError("Expectancy requires TradeRiskRewardMetrics.")
-    if metrics.trade_count == 0 or metrics.average_r is None or metrics.win_rate is None:
+    if (
+        metrics.trade_count == 0
+        or metrics.average_r is None
+        or metrics.win_rate is None
+    ):
         return {
             "expectancy_r": None,
             "winners_add_r": None,
