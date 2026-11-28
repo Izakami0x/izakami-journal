@@ -2618,3 +2618,8 @@ Added pure calculation, Trade API, and Dashboard UI regressions; updated the API
 ## 2026-11-28 — Monthly R calendar import-order correction
 
 Owner-run Ruff identified one fixable import-order issue in the newly added `backend/app/trades.py` calculation imports. Corrected the ordering on `phase-09` (commit `807d25fae61e5a69ff88ae4c7309332d940aa501`). Ruff has not yet been rerun, so the monthly R calendar verification gate remains open. Owner also observed an unrelated stale global Python editable-install `.pth` warning referencing a missing Downloads path; no environment or repository change was made for that warning.
+
+
+## 2026-11-28 — Phase 09 monthly R calendar test suites passed
+
+The owner reports that the full backend and full frontend test suites both passed locally on Windows 10 after the monthly R calendar implementation and Ruff import-order correction. This is owner-reported local evidence, not CI. Exact commands/transcripts, counts, runtime versions, tested HEAD SHA, and local checkout synchronization were not supplied and are not inferred. Backend/frontend test-suite gates are cleared for this slice. The Ruff rerun result was not explicitly reported and is not marked passed; frontend lint, typecheck, and production build after the calendar change also remain unverified. Owner visual review is still required before advancing to another page. GitHub Actions remains paused; continue only on `phase-09`.
