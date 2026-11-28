@@ -64,6 +64,21 @@ const metrics = {
     { trade_index: 1, equity: "10200", drawdown_pct: "0" },
     { trade_index: 2, equity: "10100", drawdown_pct: "-0.009803921568627450980392156863" },
   ],
+  monthly_r_calendar: [
+    {
+      month: "2026-11",
+      days: [
+        { date: "2026-11-24", net_r: "2", trade_count: 1 },
+        { date: "2026-11-25", net_r: "-1", trade_count: 1 },
+      ],
+      weeks: [{ week_index: 3, net_r: "1", trade_count: 2 }],
+    },
+    {
+      month: "2026-12",
+      days: [{ date: "2026-12-01", net_r: "2", trade_count: 1 }],
+      weeks: [{ week_index: 0, net_r: "2", trade_count: 1 }],
+    },
+  ],
   date_range_comparisons: {
     playbooks: [{ playbook_id: "PB01", name: "Reversal Setup", is_archived: false, trades: 2, win_rate: "0.5", net_pl: "100", average_pl: "50", average_r: "0.5", profit_factor: "2", average_adherence: "0.8", t_stat: "0.7", verdict: "Too early (2/30)" }],
     phases: [{ phase: "BACKTEST", trades: 1, win_rate: "1", net_pl: "200", average_pl: "200", average_r: "2", profit_factor: "no losses", average_adherence: "1", flag: "low sample" }, { phase: "FORWARD_TEST", trades: 1, win_rate: "0", net_pl: "-100", average_pl: "-100", average_r: "-1", profit_factor: "–", average_adherence: "0.3", flag: "low sample" }],
@@ -149,6 +164,24 @@ describe("Dashboard", () => {
     fireEvent.click(summary as HTMLElement);
     expect((disclosure as HTMLDetailsElement).open).toBe(true);
     expect(screen.getByText("Net profit / loss")).toBeTruthy();
+  });
+
+  it("renders the API-backed monthly R calendar and navigates between months", async () => {
+    render(<DashboardPage />);
+    const calendar = await screen.findByRole("region", { name: "Monthly R calendar" });
+    expect(calendar).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "R per month" })).toBeTruthy();
+    expect(screen.getByText("December 2026")).toBeTruthy();
+    expect(screen.getByLabelText("2026-12-01: +2.00R, 1 trade")).toBeTruthy();
+
+    fireEvent.click(screen.getByRole("button", { name: "Previous month" }));
+    expect(screen.getByText("November 2026")).toBeTruthy();
+    expect(screen.getByLabelText("2026-11-24: +2.00R, 1 trade")).toBeTruthy();
+    expect(screen.getByLabelText("2026-11-25: −1.00R, 1 trade")).toBeTruthy();
+    expect(screen.getByLabelText("Week 4: +1.00R, 2 trades")).toBeTruthy();
+
+    fireEvent.click(screen.getByRole("button", { name: "Next month" }));
+    expect(screen.getByText("December 2026")).toBeTruthy();
   });
 
   it("renders Risk & Reward metrics and the API-provided target ladder", async () => {
