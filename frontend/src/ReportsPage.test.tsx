@@ -1,7 +1,7 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import ReportsPage from "./ReportsPage";
-import type { DashboardFilters } from "./DashboardPage";
+import type { DashboardFilters } from "./dashboardFilters";
 const filters:DashboardFilters={playbook_id:"",from_date:"",to_date:"",phase:"",status:""};
 const summary={trades:2,win_rate:"0.5",net_pl:"100",average_pl:"50",average_r:"0.5",profit_factor:"2",average_adherence:"0.8",flag:"low sample"};
 const metrics={
