@@ -1963,3 +1963,10 @@ This layout direction is owner-approved for Phase 09, but execution remains stag
 ## Phase 09 latest owner verification — 2026-11-28
 
 The owner reports the focused Dashboard test, full frontend test suite, lint, typecheck, and production build all passed on Windows 10 after the Performance chart-placement refinement. This is local owner-run evidence, not CI; exact counts/transcripts, tested HEAD, and local checkout synchronization are not inferred. Visual acceptance of the revised placement remains pending. The owner additionally selected the month-navigable monthly R calendar from `design/WebUI/` for the Dashboard; it should show per-day net R and trade count and weekly R/trade totals, using production API data and existing filter semantics only. Keep the current visual-review gate before implementing it. GitHub Actions remains paused.
+
+
+## Phase 09 monthly R calendar — owner-approved 2026-11-28
+
+The owner approved the WebUI-style monthly R calendar for the Dashboard Performance section (D-036). Place it after the eight Performance charts and before secondary Performance metrics. It opens on the latest month with eligible Trades, supports previous/next month navigation, shows daily net realized R and Trade count, and shows Sunday-first weekly totals limited to each month's dates. Break-even Trades count and remain numeric zero; empty dates/months are not represented as zero-trade records.
+
+The backend owns exact daily/weekly aggregation in `GET /api/dashboard/aggregates` using the same combined filters and Phase 06 `all_statistics` eligibility. Frontend is presentation/navigation only. Do not port the prototype's synthetic data or mock calculations. No database migration, workbook change, or dependency is authorized. Implementation is on `phase-09`; local verification and owner review are required. GitHub Actions remains paused.
