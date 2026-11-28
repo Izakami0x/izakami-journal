@@ -2896,3 +2896,8 @@ Corrected `frontend/src/ReportsPage.tsx` to guard absent comparison/breakdown co
 ## 2026-11-28 — D-040 corrected frontend tests reported passed
 
 The owner reports that all frontend tests passed after the Reports incomplete-response guard, safe optional Session/Weekday labels, and new incomplete-payload regression were committed. Exact transcript, counts, tested HEAD, and environment details were not supplied, so this is recorded as owner-reported confirmation without invented counts. This clears the corrected frontend test gate on that basis only. Lint, typecheck, and production-build results for the corrected revision remain unconfirmed; the prior run had a Fast Refresh lint warning and typecheck/build failures. Reports visual review and explicit acceptance remain outstanding. No CI was triggered; only `phase-09-v2` was changed.
+
+
+## 2026-11-28 — D-040 Reports owner acceptance
+
+The owner confirmed that all frontend tests passed after the incomplete-response guard and optional Session/Weekday label corrections. The owner also confirmed that the Reports visual review is satisfactory and instructed that screenshots are not required as documentation evidence; the owner's confirmation is accepted as the visual-acceptance record. This clears the Reports screen gate. Exact test transcript, counts, tested HEAD, and itemized visual observations were not supplied. Corrected-run lint, typecheck, and production-build results remain unconfirmed and are not inferred. No CI was triggered; work remains restricted to `phase-09-v2`.
