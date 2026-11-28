@@ -2647,3 +2647,7 @@ The owner visually accepted the corrected monthly R calendar header (Month Year 
 ## 2026-11-28 — Journal layout direction corrected by owner
 
 Owner screenshots supersede the interim persistent list/editor split pane. Required composition: full-width Journal Trade View by default; substantial right-side overlay drawer for existing Trades while retaining visible Journal context; large centered overlay for NEW TRADE; Whole page and By timeframe evidence modes using existing fields. The interim split-pane is unaccepted and must be replaced before review. No production data/API semantics change. Continue only on phase-09; CI remains paused.
+
+## 2026-11-28 — Journal overlays and evidence modes authored
+
+Replaced the rejected interim split pane with full-width Journal default, contextual existing-Trade right drawer, centered NEW TRADE editor, and Whole page/By timeframe evidence navigation. Added close/Escape controls, responsive overlay styling, and focused regressions. Production fields and behavior remain unchanged. Focused/full frontend checks, lint, typecheck, build, and owner visual acceptance are pending. Do not advance to another page; CI remains paused.
