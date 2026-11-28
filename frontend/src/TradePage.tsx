@@ -328,7 +328,7 @@ export default function TradePage({ initialTradeId, filters = EMPTY_DASHBOARD_FI
           ["OMITTED FROM SPECIFIC ANALYSIS", selected.diagnostics.analysis_omissions],
         ];
         return <div className="trade-drawer-overlay" onMouseDown={(event) => { if (event.target === event.currentTarget) closeDrawer(); }}>
-          <section className="trade-drawer" role="dialog" aria-modal="true" aria-labelledby="trade-drawer-title" onKeyDown={(event) => { if (event.key === "Escape" && editingId === null) closeDrawer(); }}>
+          <section className="trade-drawer" role="dialog" aria-modal={editingId === null} aria-labelledby="trade-drawer-title" onKeyDown={(event) => { if (event.key === "Escape" && editingId === null) closeDrawer(); }}>
             <header className="trade-drawer-header">
               <div className="trade-drawer-navigation">
                 <button type="button" onClick={() => { const next = filteredTrades[index - 1]; if (next) setSelectedTradeId(next.id); }} disabled={index <= 0} aria-label="Newer trade">‹</button>
