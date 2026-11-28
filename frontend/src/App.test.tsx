@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import App from "./App";
 
@@ -11,15 +11,17 @@ function dashboardResponse() {
 }
 
 function mockApi() {
-  vi.stubGlobal("fetch", vi.fn(async (input: RequestInfo | URL) => {
+  const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
     const url = String(input);
     const body = url === "/api/playbooks" ? []
-      : url === "/api/dashboard/aggregates" ? dashboardResponse()
+      : url.startsWith("/api/dashboard/aggregates") ? dashboardResponse()
         : url === "/api/trades" ? []
           : url === "/api/trade-options" ? { concepts: [], playbooks: [] }
             : { mistake_tags: ["None"] };
     return { ok: true, status: 200, json: async () => body } as Response;
-  }));
+  });
+  vi.stubGlobal("fetch", fetchMock);
+  return fetchMock;
 }
 
 describe("application shell", () => {
@@ -67,6 +69,18 @@ describe("application shell", () => {
     fireEvent.click(screen.getByRole("button", { name: /Reports/ }));
     expect(screen.getByRole("heading", { name: "Reports" })).toBeTruthy();
     expect(await screen.findByText("Report data is unavailable for this response.")).toBeTruthy();
+  });
+
+  it("carries the Dashboard filter selection into Reports", async () => {
+    const fetchMock = mockApi();
+    render(<App />);
+    fireEvent.change(await screen.findByLabelText("Playbook"), { target: { value: "PB01" } });
+    fireEvent.click(screen.getByRole("button", { name: /Reports/ }));
+    expect(await screen.findByText(/Same filters as the Dashboard/)).toBeTruthy();
+    await waitFor(() => {
+      const urls = fetchMock.mock.calls.map(([input]) => String(input));
+      expect(urls).toContain("/api/dashboard/aggregates?playbook_id=PB01");
+    });
   });
 
   it("exposes an accessible theme toggle", () => {

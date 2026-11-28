@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 
 type PhaseFilter = "" | "BACKTEST" | "FORWARD_TEST";
 type StatusFilter = "" | "TAKEN" | "MISSED";
@@ -9,7 +9,7 @@ interface PlaybookOption {
   is_archived: boolean;
 }
 
-interface DashboardFilters {
+export interface DashboardFilters {
   playbook_id: string;
   from_date: string;
   to_date: string;
@@ -199,7 +199,7 @@ interface DashboardResponse {
   metrics: DashboardMetrics;
 }
 
-const EMPTY_FILTERS: DashboardFilters = {
+export const EMPTY_DASHBOARD_FILTERS: DashboardFilters = {
   playbook_id: "",
   from_date: "",
   to_date: "",
@@ -363,8 +363,7 @@ function EdgeDaily({rows}:{rows:DashboardDailyR[]}){if(!rows.length)return <p cl
 function EdgeExpectancyBars({winners,losers}:{winners:string|null;losers:string|null}){const w=winners===null?0:Math.abs(Number(winners)),l=losers===null?0:Math.abs(Number(losers)),max=Math.max(w,l,0.000001);return <div className="edge-expectancy-bars"><div><span>Winners add</span><div className="edge-expectancy-track"><i className="edge-expectancy-win" style={{width:`${w/max*100}%`}}/></div><b className="edge-positive-text">{formatR(winners)}</b></div><div><span>Losers take</span><div className="edge-expectancy-track"><i className="edge-expectancy-loss" style={{width:`${l/max*100}%`}}/></div><b className="edge-negative-text">{formatR(losers)}</b></div></div>}
 function EdgeMetric({label,value,note,children}:{label:string;value:string;note?:string;children?:ReactNode}){return <article className="edge-kpi"><span>{label}</span><div className="edge-kpi-main"><strong>{value}</strong>{children}</div>{note&&<small>{note}</small>}</article>}
 
-export default function DashboardPage({onSelectTrade}:{onSelectTrade?:(id:string)=>void}) {
-  const [filters, setFilters] = useState<DashboardFilters>(EMPTY_FILTERS);
+export default function DashboardPage({onSelectTrade,filters,onFiltersChange}:{onSelectTrade?:(id:string)=>void;filters:DashboardFilters;onFiltersChange:(filters:DashboardFilters)=>void}) {
   const [playbooks, setPlaybooks] = useState<PlaybookOption[]>([]);
   const [playbookError, setPlaybookError] = useState("");
   const [dashboardSettings, setDashboardSettings] = useState<DashboardSettings["profile"] | null>(null);
@@ -462,7 +461,7 @@ export default function DashboardPage({onSelectTrade}:{onSelectTrade?:(id:string
   }, [filters, playbooks]);
 
   function updateFilter<K extends keyof DashboardFilters>(key: K, value: DashboardFilters[K]) {
-    setFilters((current) => ({ ...current, [key]: value }));
+    onFiltersChange({ ...filters, [key]: value });
   }
 
   const metrics = data?.metrics;
@@ -495,7 +494,7 @@ export default function DashboardPage({onSelectTrade}:{onSelectTrade?:(id:string
         <label><span>Status</span><select value={filters.status} onChange={e=>updateFilter("status",e.target.value as StatusFilter)}><option value="">All setups</option><option value="TAKEN">Taken</option><option value="MISSED">Missed</option></select></label>
         <label><span>From</span><input type="date" value={filters.from_date} onChange={e=>updateFilter("from_date",e.target.value)}/></label>
         <label><span>To</span><input type="date" value={filters.to_date} onChange={e=>updateFilter("to_date",e.target.value)}/></label>
-        <button type="button" onClick={()=>setFilters(EMPTY_FILTERS)} disabled={!activeFilters.length}>Reset</button>
+        <button type="button" onClick={()=>onFiltersChange(EMPTY_DASHBOARD_FILTERS)} disabled={!activeFilters.length}>Reset</button>
       </section>
       {reversedDates&&<p className="dashboard-error" role="alert">From date must not be later than To date.</p>}
       {playbookError&&<p className="dashboard-note" role="status">Playbook options could not be loaded: {playbookError}</p>}

@@ -1,6 +1,8 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import ReportsPage from "./ReportsPage";
+import type { DashboardFilters } from "./DashboardPage";
+const filters:DashboardFilters={playbook_id:"",from_date:"",to_date:"",phase:"",status:""};
 const summary={trades:2,win_rate:"0.5",net_pl:"100",average_pl:"50",average_r:"0.5",profit_factor:"2",average_adherence:"0.8",flag:"low sample"};
 const metrics={
  net_r:"1",trade_count:2,wins:1,losses:1,breakeven:0,win_rate:"0.5",loss_rate:"0.5",
@@ -26,7 +28,6 @@ function response(body:unknown,status=200):Response{return {ok:status>=200&&stat
 function mockApi(){
  const fetchMock=vi.fn(async(input:RequestInfo|URL)=>{
   const url=String(input);
-  if(url==="/api/playbooks")return response([{id:"pb-1",name:"Reversal",is_archived:false}]);
   if(url.startsWith("/api/dashboard/aggregates"))return response({eligible_trade_count:2,metrics});
   throw new Error("Unexpected request: "+url);
  });
@@ -35,41 +36,39 @@ function mockApi(){
 describe("Reports",()=>{
  beforeEach(()=>{mockApi();});afterEach(()=>vi.unstubAllGlobals());
  it("renders detailed workbook statistics and execution comparisons in Overview",async()=>{
-  render(<ReportsPage/>);expect(await screen.findByRole("heading",{name:"Your stats"})).toBeTruthy();
+  render(<ReportsPage filters={filters}/>);expect(await screen.findByRole("heading",{name:"Your stats"})).toBeTruthy();
   expect(screen.getByText("t-stat of average R")).toBeTruthy();
   expect(screen.getByText("Rule-of-thumb only; not proof of a genuine edge.")).toBeTruthy();
   expect(screen.getByText("Plan-followed performance")).toBeTruthy();expect(screen.getByText("Mistake-tag performance")).toBeTruthy();
  });
  it("renders the paired Market behaviour tables and retained concept and entry-hour details",async()=>{
-  render(<ReportsPage/>);fireEvent.click(await screen.findByRole("tab",{name:"Market behaviour"}));
+  render(<ReportsPage filters={filters}/>);fireEvent.click(await screen.findByRole("tab",{name:"Market behaviour"}));
   expect(screen.getByRole("heading",{name:"By session"})).toBeTruthy();expect(screen.getByRole("heading",{name:"By weekday"})).toBeTruthy();
   expect(screen.getByRole("heading",{name:"By entry hour"})).toBeTruthy();expect(screen.getByText("Asia")).toBeTruthy();
   expect(screen.getByText("Monday")).toBeTruthy();expect(screen.getByText("Structure bias (REQUIRED)")).toBeTruthy();
  });
  it("keeps adherence bands, currency drawdown, and excursion diagnostics in Risk",async()=>{
-  render(<ReportsPage/>);fireEvent.click(await screen.findByRole("tab",{name:"Risk"}));
+  render(<ReportsPage filters={filters}/>);fireEvent.click(await screen.findByRole("tab",{name:"Risk"}));
   expect(screen.getByRole("heading",{name:"Adherence bands"})).toBeTruthy();expect(screen.getByRole("heading",{name:"Drawdown"})).toBeTruthy();
   expect(screen.getByText("Current equity")).toBeTruthy();expect(screen.getByRole("img",{name:"Currency equity history"})).toBeTruthy();
   expect(screen.getByText(/Excursion magnitude does not establish/)).toBeTruthy();
  });
  it("supports comparison dimensions and preserves date-range-only exceptions",async()=>{
-  render(<ReportsPage/>);fireEvent.click(await screen.findByRole("tab",{name:"Compare"}));
+  render(<ReportsPage filters={filters}/>);fireEvent.click(await screen.findByRole("tab",{name:"Compare"}));
   expect(screen.getByText(/date-range-only population/)).toBeTruthy();expect(screen.getByText("Reversal")).toBeTruthy();
   fireEvent.click(screen.getByRole("tab",{name:"Session"}));expect(screen.getByText("Asia")).toBeTruthy();
   fireEvent.click(screen.getByRole("tab",{name:"Phase"}));expect(screen.getByText("Backtest")).toBeTruthy();
  });
- it("sends the five shared Dashboard filters to the aggregate API",async()=>{
-  const fetchMock=vi.mocked(fetch);render(<ReportsPage/>);
-  fireEvent.change(await screen.findByLabelText("Playbook"),{target:{value:"pb-1"}});
-  fireEvent.change(screen.getByLabelText("From"),{target:{value:"2026-11-01"}});
-  fireEvent.change(screen.getByLabelText("To"),{target:{value:"2026-11-27"}});
-  fireEvent.change(screen.getByLabelText("Phase"),{target:{value:"BACKTEST"}});
-  fireEvent.change(screen.getByLabelText("Status"),{target:{value:"MISSED"}});
+ it("uses the five filters supplied by shared Dashboard state and has no duplicate filter bar",async()=>{
+  const sharedFilters:DashboardFilters={playbook_id:"pb-1",from_date:"2026-11-01",to_date:"2026-11-27",phase:"BACKTEST",status:"MISSED"};
+  const fetchMock=vi.mocked(fetch);render(<ReportsPage filters={sharedFilters}/>);
+  expect(screen.queryByRole("region",{name:"Reports filters"})).toBeNull();
+  expect(await screen.findByText(/Same filters as the Dashboard/)).toBeTruthy();
   await waitFor(()=>{const urls=fetchMock.mock.calls.map(([input])=>String(input));expect(urls).toContain("/api/dashboard/aggregates?playbook_id=pb-1&from_date=2026-11-01&to_date=2026-11-27&phase=BACKTEST&status=MISSED");});
  });
  it("shows API errors with a retry action",async()=>{
-  const failing=vi.fn(async(input:RequestInfo|URL)=>String(input)==="/api/playbooks"?response([]):response({detail:"Reports database unavailable."},503));
-  vi.stubGlobal("fetch",failing);render(<ReportsPage/>);
+  const failing=vi.fn(async()=>response({detail:"Reports database unavailable."},503));
+  vi.stubGlobal("fetch",failing);render(<ReportsPage filters={filters}/>);
   expect(await screen.findByText("Reports database unavailable.")).toBeTruthy();expect(screen.getByRole("button",{name:"Retry"})).toBeTruthy();
  });
 });

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import SettingsPage from "./SettingsPage";
 import PlaybooksPage from "./PlaybooksPage";
 import TradePage from "./TradePage";
-import DashboardPage from "./DashboardPage";
+import DashboardPage, { EMPTY_DASHBOARD_FILTERS, type DashboardFilters } from "./DashboardPage";
 import ReportsPage from "./ReportsPage";
 
 const areas = [
@@ -27,6 +27,7 @@ export default function App() {
   const [activeArea, setActiveArea] = useState<AreaId>("dashboard");
   const [darkMode, setDarkMode] = useState(false);
   const [selectedTradeId, setSelectedTradeId] = useState<string | null>(null);
+  const [dashboardFilters, setDashboardFilters] = useState<DashboardFilters>(EMPTY_DASHBOARD_FILTERS);
   const pageTitleRef = useRef<HTMLHeadingElement>(null);
   const previousAreaRef = useRef(activeArea);
   const active = areas.find((area) => area.id === activeArea)!;
@@ -90,11 +91,11 @@ export default function App() {
             </button>
           </div>
           {activeArea === "dashboard" ? (
-            <DashboardPage onSelectTrade={(id) => { setSelectedTradeId(id); setActiveArea("journal"); }} />
+            <DashboardPage filters={dashboardFilters} onFiltersChange={setDashboardFilters} onSelectTrade={(id) => { setSelectedTradeId(id); setActiveArea("journal"); }} />
           ) : activeArea === "settings" ? (
             <SettingsPage />
           ) : activeArea === "reports" ? (
-            <ReportsPage />
+            <ReportsPage filters={dashboardFilters} />
           ) : activeArea === "playbooks" ? (
             <PlaybooksPage />
           ) : activeArea === "journal" ? (

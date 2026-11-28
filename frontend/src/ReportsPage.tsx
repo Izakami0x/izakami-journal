@@ -1,11 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
+import type { DashboardFilters } from "./DashboardPage";
 
-type PhaseFilter = "" | "BACKTEST" | "FORWARD_TEST";
-type StatusFilter = "" | "TAKEN" | "MISSED";
 type ReportsTab = "Overview" | "Market behaviour" | "Risk" | "Compare";
 type CompareDimension = "Playbook" | "Symbol" | "Session" | "Direction" | "Phase" | "Status" | "Weekday";
-interface ReportsFilters { playbook_id:string; from_date:string; to_date:string; phase:PhaseFilter; status:StatusFilter; }
-interface PlaybookOption { id:string; name:string; is_archived:boolean; }
 interface Summary { trades:number; win_rate:string|null; net_pl:string|null; average_pl:string|null; average_r:string|null; profit_factor:string|null; average_adherence:string|null; flag?:string|null; }
 interface Kpis {
  average_rule_adherence:string|null; plan_followed_rate:string|null; plan_followed_count:number; day_win_rate:string|null;
@@ -54,7 +51,6 @@ interface ReportMetrics {
  };
 }
 interface ReportsResponse { eligible_trade_count:number; metrics:ReportMetrics; }
-const EMPTY_FILTERS:ReportsFilters={playbook_id:"",from_date:"",to_date:"",phase:"",status:""};
 
 async function readError(response:Response):Promise<string>{
  try{const body:{detail?:unknown}=await response.json();if(typeof body.detail==="string")return body.detail;
@@ -111,10 +107,7 @@ function EquitySeries({values,label,valueLabel}:{values:string[];label:string;va
  </svg><div><span>{valueLabel}</span><b>{numberText(numbers[numbers.length-1])}</b></div></div>;
 }
 
-export default function ReportsPage(){
- const [filters,setFilters]=useState<ReportsFilters>(EMPTY_FILTERS);
- const [playbooks,setPlaybooks]=useState<PlaybookOption[]>([]);
- const [playbookError,setPlaybookError]=useState("");
+export default function ReportsPage({filters}:{filters:DashboardFilters}){
  const [data,setData]=useState<ReportsResponse|null>(null);
  const [requestState,setRequestState]=useState<{key:string;error:string|null}|null>(null);
  const [retry,setRetry]=useState(0);
@@ -132,15 +125,6 @@ export default function ReportsPage(){
  const reversedDates=Boolean(filters.from_date&&filters.to_date&&filters.from_date>filters.to_date);
  const requestKey=JSON.stringify([queryString,retry]);
  useEffect(()=>{
-  const controller=new AbortController();
-  fetch("/api/playbooks",{signal:controller.signal}).then(async response=>{
-   if(!response.ok)throw new Error(await readError(response));return response.json() as Promise<PlaybookOption[]>;
-  }).then(setPlaybooks).catch((reason:unknown)=>{
-   if(reason instanceof Error&&reason.name!=="AbortError")setPlaybookError(reason.message);
-  });
-  return()=>controller.abort();
- },[]);
- useEffect(()=>{
   if(reversedDates)return;
   const controller=new AbortController();
   fetch("/api/dashboard/aggregates"+(queryString?"?"+queryString:""),{signal:controller.signal}).then(async response=>{
@@ -149,15 +133,6 @@ export default function ReportsPage(){
    .catch((reason:unknown)=>{if(!controller.signal.aborted&&reason instanceof Error&&reason.name!=="AbortError")setRequestState({key:requestKey,error:reason.message});});
   return()=>controller.abort();
  },[queryString,requestKey,reversedDates]);
- const activeFilters=useMemo(()=>{
-  const entries:string[]=[];
-  if(filters.playbook_id)entries.push("Playbook: "+(playbooks.find(item=>item.id===filters.playbook_id)?.name??filters.playbook_id));
-  if(filters.from_date)entries.push("From: "+filters.from_date);
-  if(filters.to_date)entries.push("To: "+filters.to_date);
-  if(filters.phase)entries.push("Phase: "+(filters.phase==="BACKTEST"?"Backtest":"Forward test"));
-  if(filters.status)entries.push("Status: "+(filters.status==="TAKEN"?"Taken":"Missed"));
-  return entries;
- },[filters,playbooks]);
  const metrics=data?.metrics,kpis=metrics?.execution_behavior?.kpis;
  const isLoading=!reversedDates&&requestState?.key!==requestKey;
  const error=requestState?.key===requestKey?requestState.error??"":"";
@@ -204,18 +179,8 @@ export default function ReportsPage(){
  ]:[];
  const standardRows=(rows:EntityRow[],label:(row:EntityRow)=>string)=>rows.map(row=>({label:label(row),summary:row}));
  return <div className="edge-dashboard edge-reports">
-  <section className="edge-filter-bar" aria-label="Reports filters">
-   <label><span>Playbook</span><select value={filters.playbook_id} onChange={event=>setFilters(current=>({...current,playbook_id:event.target.value}))}><option value="">All playbooks</option>{playbooks.map(item=><option key={item.id} value={item.id}>{item.name}{item.is_archived?" (Archived)":""}</option>)}</select></label>
-   <label><span>Phase</span><select value={filters.phase} onChange={event=>setFilters(current=>({...current,phase:event.target.value as PhaseFilter}))}><option value="">All phases</option><option value="BACKTEST">Backtest</option><option value="FORWARD_TEST">Forward test</option></select></label>
-   <label><span>Status</span><select value={filters.status} onChange={event=>setFilters(current=>({...current,status:event.target.value as StatusFilter}))}><option value="">All setups</option><option value="TAKEN">Taken</option><option value="MISSED">Missed</option></select></label>
-   <label><span>From</span><input type="date" value={filters.from_date} onChange={event=>setFilters(current=>({...current,from_date:event.target.value}))}/></label>
-   <label><span>To</span><input type="date" value={filters.to_date} onChange={event=>setFilters(current=>({...current,to_date:event.target.value}))}/></label>
-   <button type="button" onClick={()=>setFilters(EMPTY_FILTERS)} disabled={!activeFilters.length}>Reset</button>
-  </section>
   {reversedDates&&<p className="dashboard-error" role="alert">From date must not be later than To date.</p>}
-  {playbookError&&<p className="dashboard-note" role="status">Playbook options could not be loaded: {playbookError}</p>}
-  {activeFilters.length>0&&<div className="edge-active-filters" aria-label="Active filters">{activeFilters.map(filter=><span key={filter}>{filter}</span>)}</div>}
-  <div className="reports-context"><span>{data?data.eligible_trade_count+" eligible trades in the current filtered population":"Reports use the same filters as Dashboard."}</span><span>Workbook-backed statistics · API-calculated</span></div>
+  <div className="reports-context"><span>Same filters as the Dashboard. Currently {data?data.eligible_trade_count:0} eligible trades.</span><span>Workbook-backed statistics · API-calculated</span></div>
   <div className="reports-tabs" role="tablist" aria-label="Report sections">
    {(["Overview","Market behaviour","Risk","Compare"] as ReportsTab[]).map(tab=><button key={tab} type="button" role="tab" aria-selected={activeTab===tab} className={activeTab===tab?"active":""} onClick={()=>setActiveTab(tab)}>{tab}</button>)}
   </div>
