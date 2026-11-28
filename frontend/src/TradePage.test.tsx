@@ -3,6 +3,7 @@ import { fireEvent, render, screen, waitFor, within } from "@testing-library/rea
 import TradePage from "./TradePage";
 
 const settings = { mistake_tags: ["None", "FOMO/chased", "Revenge trade"] };
+const playbookDefinitions = [{ id: "PB01", name: "Reversal setup", thesis: null, written_rules: null, selected_concept_ids: ["C01"], is_archived: false }];
 const activeOptions = {
   concepts: [{ id: "C01", name: "Liquidity sweep", role: "REQUIRED", is_archived: false }],
   playbooks: [{ id: "PB01", name: "Reversal setup", is_archived: false }],
@@ -32,6 +33,7 @@ describe("TradePage", () => {
       if (url === "/api/trades" && method === "GET") return jsonResponse([]);
       if (url === "/api/trade-options" && method === "GET") return jsonResponse(activeOptions);
       if (url === "/api/settings" && method === "GET") return jsonResponse(settings);
+      if (url === "/api/playbooks" && method === "GET") return jsonResponse(playbookDefinitions);
       if (url.startsWith("/api/dashboard/aggregates")) return jsonResponse({ metrics: { trade_count: 0, net_pl: null, profit_factor: null, win_rate: null, risk_reward: { average_winner_r: null, average_loser_r: null, realized_reward_risk: null } } });
       if (url === "/api/trades" && method === "POST") {
         return jsonResponse({ ...archivedTrade, ...JSON.parse(String(init?.body)), id: "new-trade", sequence: 1 }, 201);
@@ -54,6 +56,7 @@ describe("TradePage", () => {
       if (String(input) === "/api/trades") return jsonResponse([archivedTrade]);
       if (String(input) === "/api/trade-options") return jsonResponse(activeOptions);
       if (String(input) === "/api/settings") return jsonResponse(settings);
+      if (String(input) === "/api/playbooks") return jsonResponse(playbookDefinitions);
       if (String(input).startsWith("/api/dashboard/aggregates")) return jsonResponse({ metrics: { trade_count: 1, net_pl: "100", profit_factor: "2", win_rate: "1", risk_reward: { average_winner_r: "2", average_loser_r: "-1", realized_reward_risk: "2" } } });
       return jsonResponse({ detail: "Unexpected test request" }, 404);
     });
@@ -82,6 +85,7 @@ describe("TradePage", () => {
       if (String(input) === "/api/trades") return jsonResponse([archivedTrade]);
       if (String(input) === "/api/trade-options") return jsonResponse(activeOptions);
       if (String(input) === "/api/settings") return jsonResponse(settings);
+      if (String(input) === "/api/playbooks") return jsonResponse(playbookDefinitions);
       return jsonResponse({ detail: "Unexpected test request" }, 404);
     });
     render(<TradePage />);
@@ -140,6 +144,7 @@ describe("TradePage", () => {
       if (url === "/api/trades" && method === "GET") return jsonResponse([archivedTrade]);
       if (url === "/api/trade-options") return jsonResponse(activeOptions);
       if (url === "/api/settings") return jsonResponse(settings);
+      if (url === "/api/playbooks") return jsonResponse(playbookDefinitions);
       if (url === "/api/trades/trade-1" && method === "PATCH") {
         return jsonResponse(archivedTrade);
       }
@@ -170,6 +175,7 @@ describe("TradePage", () => {
       if (String(input) === "/api/trades") return jsonResponse([archivedTrade]);
       if (String(input) === "/api/trade-options") return jsonResponse(activeOptions);
       if (String(input) === "/api/settings") return jsonResponse(settings);
+      if (String(input) === "/api/playbooks") return jsonResponse(playbookDefinitions);
       return jsonResponse({ detail: "Unexpected test request" }, 404);
     });
     render(<TradePage />);
@@ -207,6 +213,7 @@ describe("TradePage", () => {
       if (String(input) === "/api/trades") return jsonResponse([diagnosticTrade]);
       if (String(input) === "/api/trade-options") return jsonResponse(activeOptions);
       if (String(input) === "/api/settings") return jsonResponse(settings);
+      if (String(input) === "/api/playbooks") return jsonResponse(playbookDefinitions);
       return jsonResponse({ detail: "Unexpected test request" }, 404);
     });
     render(<TradePage />);
@@ -228,6 +235,7 @@ describe("TradePage", () => {
       if (String(input) === "/api/trades") return jsonResponse([]);
       if (String(input) === "/api/trade-options") return jsonResponse(activeOptions);
       if (String(input) === "/api/settings") return jsonResponse(settings);
+      if (String(input) === "/api/playbooks") return jsonResponse(playbookDefinitions);
       return jsonResponse({ detail: "Unexpected test request" }, 404);
     });
     render(<TradePage />);
