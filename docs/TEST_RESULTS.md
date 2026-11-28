@@ -2963,3 +2963,10 @@ The owner has not yet rerun local checks or confirmed the rendered result after 
 Owner clarification: do not replace the danger-colored gauge track background with another color. The `background` declaration is now removed entirely from the shared `.trade-kpi-gauge, .trade-kpi-wl` rule. The rule retains only its height, overflow, and border-radius declarations. The KPI card surface remains unchanged; the green value/fill styling remains governed by its separate existing rule. This is a CSS-only change with no data or calculation impact.
 
 Owner local verification and visual confirmation for this exact revision remain pending. GitHub Actions remains paused; continue only on `phase-09-v2`.
+
+
+## 2026-11-29 — Journal final owner-run verification and visual acceptance
+
+The owner confirms all requested local Windows 10 frontend checks now work after the latest Journal changes: focused TradePage tests, focused App tests, full frontend test suite, `npm run lint`, `npm run typecheck`, and `npm run build`. Exact command output, counts, runtime versions, local working-tree state, and tested commit SHA were not supplied; no numeric totals or tested SHA are inferred. This is owner-reported local verification, not GitHub Actions CI.
+
+The owner explicitly confirms the Journal visual review is satisfactory and that screenshots are not required as documentation evidence. This verbal confirmation is accepted for the New/Edit Trade editor and the Journal slice; it is not an independent screenshot inspection. The Journal verification and owner-acceptance gates are cleared. GitHub Actions remains paused and was not triggered. Work remains only on `phase-09-v2`.
