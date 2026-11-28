@@ -516,3 +516,18 @@ All new values use the same combined Dashboard filter population and Phase 06 al
 The Task 06 API contract above is implemented and owner-accepted. The owner reports Windows 10 backend Ruff and full pytest passed (193 passed, 1 expected POSIX-only skip at `backend/tests/test_database_paths.py:72`, 13.49s), and frontend tests, ESLint, TypeScript typecheck, and Vite production build passed. The owner also explicitly approved the corresponding Execution & Discipline UI. Exact tested HEAD, frontend test count, runtime versions, and full transcripts were not supplied and are not inferred. These are local owner-run results, not CI; GitHub Actions remains paused and was not triggered.
 
 The accepted contract includes `mistake_tag_share`, nullable `full_screenshot_evidence_share`, `losing_streak_alert`, `losing_streak_alert_threshold`, and source-defined `flag` values on Plan-followed, adherence-band, and configured mistake-tag performance summaries. Average trades/week is not part of the contract because the source workbook does not define it. Phase 07 remains closed; Phase 08 remains in progress.
+
+
+## Phase 09 — monthly R calendar response extension — authored 2026-11-28
+
+`GET /api/dashboard/aggregates` adds `metrics.monthly_r_calendar`, an array sorted by ascending `YYYY-MM`. It is generated from the same combined Dashboard filter population and Phase 06 `statistical_eligibility.all_statistics` population as the core metrics.
+
+Each month item contains:
+
+- `month`: `YYYY-MM`.
+- `days`: populated date rows with `date` (`YYYY-MM-DD`), exact Decimal-string `net_r` (sum of realized R), and integer `trade_count`.
+- `weeks`: populated Sunday-first calendar rows with zero-based `week_index`, exact Decimal-string `net_r`, and integer `trade_count`. Week totals include only dates belonging to that month, including partial first/last weeks.
+
+Every eligible Trade contributes once, including MISSED and break-even Trades; a zero-R Trade increments the count and leaves the day's/week's R at numeric zero. Statistically excluded/incomplete Trades do not contribute. Dates with no eligible Trades and months with no eligible Trades are omitted from the payload; the frontend renders empty dates and permits navigation to months absent from the response. The endpoint preserves the currently selected Dashboard filters and does not introduce a separate calendar population. Decimal values are unrounded strings. No database migration or new persisted field is introduced.
+
+This is an owner-approved Phase 09 UI extension (D-036) based on the WebUI calendar layout. The backend owns daily/weekly aggregation; the frontend does not derive R totals.
