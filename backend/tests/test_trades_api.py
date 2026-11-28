@@ -866,6 +866,60 @@ def test_dashboard_aggregates_include_only_eligible_trades_in_journal_order(clie
     assert "FOMO/chased" in execution["mistake_tag_performance"]
 
 
+def test_dashboard_monthly_r_calendar_uses_filtered_statistically_eligible_trades(client):
+    trades = [
+        complete_trade_payload(
+            trade_date="2026-11-01", entry_price="100", initial_stop="95",
+            exit_price="110", status="TAKEN",
+        ),
+        complete_trade_payload(
+            trade_date="2026-11-01", entry_price="100", initial_stop="95",
+            exit_price="95", status="MISSED",
+        ),
+        complete_trade_payload(
+            trade_date="2026-11-08", entry_price="100", initial_stop="95",
+            exit_price="100", status="TAKEN",
+        ),
+        complete_trade_payload(
+            trade_date="2026-12-01", entry_price="100", initial_stop="95",
+            exit_price="110", status="TAKEN",
+        ),
+        complete_trade_payload(
+            trade_date="2026-11-01", entry_price="100", initial_stop="100",
+            exit_price="110", status="TAKEN",
+        ),
+    ]
+    responses = [client.post("/api/trades", json=payload) for payload in trades]
+    assert all(response.status_code == 201 for response in responses)
+
+    response = client.get("/api/dashboard/aggregates")
+    assert response.status_code == 200, response.text
+    result = response.json()
+    assert result["eligible_trade_count"] == 4
+    assert result["metrics"]["monthly_r_calendar"] == [
+        {
+            "month": "2026-11",
+            "days": [
+                {"date": "2026-11-01", "net_r": "1", "trade_count": 2},
+                {"date": "2026-11-08", "net_r": "0", "trade_count": 1},
+            ],
+            "weeks": [
+                {"week_index": 0, "net_r": "1", "trade_count": 2},
+                {"week_index": 1, "net_r": "0", "trade_count": 1},
+            ],
+        },
+        {
+            "month": "2026-12",
+            "days": [
+                {"date": "2026-12-01", "net_r": "2", "trade_count": 1},
+            ],
+            "weeks": [
+                {"week_index": 0, "net_r": "2", "trade_count": 1},
+            ],
+        },
+    ]
+
+
 def test_dashboard_execution_behavior_exposes_workbook_shares_alert_and_low_sample_flags(client):
     evidence = {
         "WEEKLY_DAILY": "https://example.com/weekly",
