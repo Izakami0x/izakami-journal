@@ -1105,6 +1105,38 @@ def test_dashboard_aggregates_apply_inclusive_date_playbook_phase_and_status_fil
         "status": "MISSED",
     }
     assert result["eligible_trade_count"] == 1
+    assert result["logged_trade_count"] == 3
+    assert result["metrics"]["net_r"] == "0"
+    assert result["metrics"]["overall_verdict"] == {
+        "code": "TOO_EARLY",
+        "label": "Too early to judge",
+        "detail": "1 of 30 trades logged",
+    }
+    assert result["metrics"]["cumulative_r_curve"] == {
+        "points": [
+            {"trade_index": 1, "cumulative_r": "0", "peak_r": "0", "drawdown_r": "0"},
+        ],
+        "peak_r": "0",
+        "max_drawdown_r": "0",
+    }
+    assert result["metrics"]["daily_r_series"] == [
+        {"date": "2026-11-25", "net_r": "0", "trade_count": 1},
+    ]
+    assert result["metrics"]["recent_trades"] == [
+        {
+            "id": client.get("/api/trades").json()[2]["id"],
+            "trade_date": "2026-11-25",
+            "symbol": "EURUSD",
+            "r_multiple": "0",
+        },
+    ]
+    assert result["metrics"]["expectancy"] == {
+        "expectancy_r": "0",
+        "winners_add_r": "0",
+        "losers_take_r": "0",
+        "next_100_trades_r": "0",
+        "break_even_win_rate": None,
+    }
     assert result["metrics"]["trade_count"] == 1
     assert result["metrics"]["breakeven"] == 1
     assert result["metrics"]["wins"] == 0
@@ -1122,6 +1154,59 @@ def test_dashboard_aggregates_apply_inclusive_date_playbook_phase_and_status_fil
     assert empty_response.status_code == 200, empty_response.text
     assert empty_response.json()["metrics"]["equity_curve"] == []
     assert empty_response.json()["metrics"]["monthly_r_calendar"] == []
+    assert empty_response.json()["metrics"]["net_r"] == "0"
+    assert empty_response.json()["metrics"]["overall_verdict"]["code"] == "NO_TRADES"
+    assert empty_response.json()["metrics"]["cumulative_r_curve"] == {
+        "points": [], "peak_r": "0", "max_drawdown_r": "0",
+    }
+    assert empty_response.json()["metrics"]["daily_r_series"] == []
+    assert empty_response.json()["metrics"]["recent_trades"] == []
+
+
+
+
+def test_dashboard_recent_trades_are_filtered_date_sorted_and_capped_at_eight(client):
+    created = []
+    dates = [
+        "2026-11-01", "2026-11-10", "2026-11-03", "2026-11-09", "2026-11-02",
+        "2026-11-08", "2026-11-04", "2026-11-07", "2026-11-05", "2026-11-06",
+    ]
+    for index, trade_date in enumerate(dates):
+        response = client.post(
+            "/api/trades",
+            json=complete_trade_payload(
+                trade_date=trade_date,
+                exit_price="110" if index % 2 == 0 else "95",
+                status="TAKEN" if index < 9 else "MISSED",
+            ),
+        )
+        assert response.status_code == 201, response.text
+        created.append(response.json())
+
+    # An incomplete draft contributes to the global logged count but not to the
+    # filtered statistically eligible recent-Trades projection.
+    draft = client.post("/api/trades", json={})
+    assert draft.status_code == 201, draft.text
+
+    response = client.get(
+        "/api/dashboard/aggregates", params={"status": "TAKEN"}
+    )
+    assert response.status_code == 200, response.text
+    result = response.json()
+    assert result["logged_trade_count"] == 11
+    assert result["eligible_trade_count"] == 9
+    recent = result["metrics"]["recent_trades"]
+    assert len(recent) == 8
+    expected = sorted(
+        (item for item in created[:9]),
+        key=lambda item: (item["trade_date"], item["sequence"]),
+        reverse=True,
+    )[:8]
+    assert [item["id"] for item in recent] == [item["id"] for item in expected]
+    assert [item["trade_date"] for item in recent] == [
+        item["trade_date"] for item in expected
+    ]
+    assert all(item["r_multiple"] is not None for item in recent)
 
 
 
