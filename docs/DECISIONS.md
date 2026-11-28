@@ -102,3 +102,25 @@ Use `docs/PHASE_09_CONTENT_PLACEMENT_AUDIT.md` as the detailed production-to-ref
 The reference's missing production capabilities are not to be fabricated or calculated in React: overall filtered-population verdict, aggregate total Net R, cumulative-R series, all-range daily-R series, and filtered recent-trade feed. Any required API extension must be separately specified and implemented in the backend.
 
 D-037 does not supersede the Edge Ledger visual authority, source workbook, or API/domain authority. It does not authorize API/schema/dependency changes and does not waive the shared-shell acceptance gate. Dashboard implementation begins only after the owner completes the pending correction test rerun and explicitly accepts the shared shell.
+
+## D-038 — Exact Edge Ledger Dashboard parity and backend API extensions — 2026-11-28
+
+**Status:** Approved by owner.
+
+The production Dashboard must reproduce the complete Edge Ledger Dashboard composition as a faithful clone: the same widgets, section order, placements, labels, displayed contents, card hierarchy, chart types, and interactions. The source workbook and existing production domain rules remain authoritative for formulas, metric populations, eligibility, Decimal precision, filter exceptions, and null/zero behavior. Edge Ledger remains the visual and interaction authority only; its demo data and prototype-only calculations are not production authority.
+
+The owner explicitly authorizes the backend/API extensions required to supply every reference Dashboard widget. The approved additions to `GET /api/dashboard/aggregates` are:
+
+- An overall filtered-population verdict and its sample/verdict context, calculated in the backend using the documented workbook-compatible sample, average-R, profit-factor, and t-stat rules plus the configured minimum sample size. The reference labels may be used, but t-stat >= 2 must remain a rule-of-thumb indicator under D-018, not proof of a genuine edge.
+- Aggregate total Net R, distinct from average R/expectancy.
+- A cumulative-R curve with a drawdown strip, calculated from eligible realized R in persisted Trade sequence order; cumulative R starts at zero, running peak starts at zero, and drawdown R is cumulative R minus running peak.
+- A date-ordered daily Net R series with exact Decimal totals and eligible Trade counts, including zero-R days.
+- A filtered recent-Trades projection containing the latest eight statistically eligible Trades, ordered by trade date descending and persisted sequence descending as the tie-breaker. Each row supplies the existing Trade ID so selection can open the existing Trade detail drawer.
+- The total persisted journal-record count used by the reference banner's logged-record context; this is distinct from the filtered eligible count and includes saved incomplete records.
+- Backend-computed expectancy-widget components needed by the reference presentation: winners-add R, losers-take R, next-100-Trades projection, and break-even win rate, alongside the existing expectancy/average-R and winner/loser inputs.
+
+All filter-dependent additions use the existing combined inclusive date/Playbook/Phase/Status filter population and Phase 06 `all_statistics` eligibility unless an existing workbook-defined filter exception explicitly applies. Recent Trades use the same filtered eligible population. The logged-record total is global and unfiltered, matching the reference banner's separate total-record context. Daily totals group by the Trade's date-only value; the cumulative curve preserves persisted sequence order. All financial arithmetic remains Python Decimal with unrounded API decimal strings. The frontend renders returned values and may calculate only presentation geometry; it must not derive financial analytics.
+
+This approval authorizes backend/domain/API implementation and its regression tests. It does not authorize a database migration, dependency addition, workbook modification, workflow/CI change, or branch integration. No migration is expected for these response-only aggregates. The shared-shell verification/visual-acceptance gate remains in force for Dashboard UI work; backend API work may be specified and implemented independently. Work remains restricted to `phase-09-v2`, and GitHub Actions remains paused.
+
+**Rationale:** the owner wants the complete Edge Ledger Dashboard rather than a reduced or approximate adaptation. Backend-owned additions preserve the visual clone while retaining the workbook and production calculation authority.
