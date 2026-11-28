@@ -1487,3 +1487,13 @@ The owner's Windows 10 rerun after `566ab4e` reported the decimal-display regres
 - [ ] Explicit owner acceptance of the Journal screen.
 
 No test/static-check pass is claimed for this editor revision. Do not begin Playbooks until Journal verification and explicit visual acceptance are complete. GitHub Actions remains paused; work only on `phase-09-v2`.
+
+
+### 2026-11-29 — Journal editor callback lint follow-up
+
+- [x] Owner reran focused TradePage tests (16/16), App tests (7/7), and full frontend tests (55/55) on Windows 10 at `caa8e60`.
+- [x] Owner reran TypeScript typecheck and production build successfully on that revision.
+- [x] Identified the remaining single ESLint `react-hooks/refs` error: passing `event.currentTarget` to `editTrade`, which writes that argument to a ref.
+- [x] Move the ref assignment into each Edit button's event handler; keep `editTrade(trade)` free of ref access.
+- [ ] Owner rerun focused/full tests, lint, typecheck, and build on the corrected revision.
+- [ ] Owner visual review of New/Edit Trade modal and explicit Journal acceptance remain pending. Do not begin Playbooks. GitHub Actions remains paused.
