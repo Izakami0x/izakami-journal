@@ -111,3 +111,18 @@ The owner reconfirmed exact Edge Ledger Dashboard composition and rejected the h
 The Dashboard refinement applies the compatible design principles and restrained brand palette only. The authored slice removes the legacy eight-chart Dashboard matrix and its unused rendering helpers/styles, retains the detailed workbook-backed metrics in the collapsed supplementary area, and adds Dashboard-scoped light/dark tokens and interaction/typography/spacing refinements. Stone Grey, Deep Indigo, Vermillion, Black Basalt, Bone, and Glacier Blue are mapped to neutral/brand roles; positive green, negative red, warning amber, and Edge Ledger selection remain semantically distinct. No backend/API/domain/formula/data/schema/dependency/workflow changes are part of this slice.
 
 A regression assertion prevents the rejected Dashboard chart matrix from returning. Owner-run focused/full frontend tests, lint, typecheck, build, and visual review remain pending for this refinement. Do not begin Reports until Dashboard receives explicit visual acceptance.
+
+
+### D-040 — Reports implementation authored — 2026-11-28
+
+The owner confirmed the D-039 frontend tests passed and explicitly accepted the Dashboard visually. This clears the Reports start gate; exact test transcript/count/HEAD were not supplied, and lint/typecheck/build are not inferred.
+
+The complete former Dashboard supplementary disclosure is moved into frontend/src/ReportsPage.tsx. Reports follows the Edge Ledger four-tab composition:
+- Overview: detailed workbook statistics, execution/discipline KPIs, full plan-followed and mistake-tag performance tables.
+- Market behaviour: session and weekday panels, entry-hour breakdown, and concept contribution.
+- Risk: adherence bands, account-currency equity/drawdown, recovery factor, reward/risk, and MAE/MFE diagnostics.
+- Compare: Playbook, Symbol, Session, Direction, Phase, Status, and Weekday dimensions.
+
+The page uses the existing /api/dashboard/aggregates endpoint and the same five filters as Dashboard. Documented date-range-only comparison exceptions remain intact. The Dashboard no longer contains the supplementary disclosure. No backend/API/domain/calculation/database/workbook/dependency/workflow/CI change was made.
+
+frontend/src/ReportsPage.test.tsx, App navigation coverage, and a Dashboard absence regression are authored. Reports-focused/full tests, full frontend tests, lint, typecheck, build, and owner visual review remain pending.

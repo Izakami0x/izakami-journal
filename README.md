@@ -2,7 +2,7 @@
 
 A trading-playbook research and journaling web application derived from the supplied Excel workbook `Trading_Playbook_Case_Study_Main.xlsx`.
 
-> **Project status (2026-11-28):** Phase 09 work is active only on `phase-09-v2`; `phase-09` and all other branches are preserved. `design/edge-ledger/` is the sole application UI reference, superseding `design/WebUI/`; see `docs/EDGE_LEDGER_UI_REFERENCE.md`. The shared Edge Ledger shell is owner-accepted. D-037/D-038 approve the exact Dashboard clone and backend/API parity; the D-038 backend suite is owner-verified on Windows 10 (212 passed, 1 expected POSIX-only skip). D-039 confirms the Edge Ledger Dashboard layout, rejects the hybrid eight-chart matrix, and approves the compatible design-principle/brand-token refinement. That refinement is authored on `phase-09-v2`; focused/full frontend tests, lint, typecheck, build, and Dashboard visual acceptance remain pending for this revision. Prior lint/typecheck/build results and the earlier 5/6 focused, 38/39 full test results do not verify this revision. Reports must not begin until Dashboard acceptance. Owner-run verification is distinct from CI; GitHub Actions is paused.
+> **Project status (2026-11-28):** Phase 09 work is active only on `phase-09-v2`; `phase-09` and all other branches are preserved. `design/edge-ledger/` is the sole application UI reference, superseding `design/WebUI/`; see `docs/EDGE_LEDGER_UI_REFERENCE.md`. The shared Edge Ledger shell is owner-accepted. D-037/D-038 approve the exact Dashboard clone and backend/API parity; the D-038 backend suite is owner-verified on Windows 10 (212 passed, 1 expected POSIX-only skip). D-039 confirms the Edge Ledger Dashboard layout, rejects the hybrid eight-chart matrix, and approves the compatible design-principle/brand-token refinement. The owner reports all frontend tests passed for the D-039 Dashboard refinement and explicitly accepted the Dashboard visually. Exact test transcript/count/HEAD and lint/typecheck/build results were not supplied. Reports implementation is authored on `phase-09-v2`; focused/full Reports tests, lint, typecheck, build, and Reports visual acceptance remain pending. Owner-run verification is distinct from CI; GitHub Actions is paused.
 
 ## Source of truth
 
@@ -74,7 +74,7 @@ The approved distribution is a portable extracted folder with no traditional ins
 
 ## Dashboard design direction
 
-The Dashboard must preserve the exact Edge Ledger composition. D-039 explicitly rejects the earlier hybrid eight-chart Dashboard layout; do not add that matrix as a primary, secondary, or collapsed Dashboard section. Apply only the compatible design principles and restrained brand tokens from docs/PHASE_09_DESIGN_DIRECTION.md. Keep workbook/API calculations and data authoritative. See D-039 in docs/DECISIONS.md; Dashboard verification and owner visual acceptance remain pending, and Reports stays gated.
+The Dashboard must preserve the exact Edge Ledger composition. D-039 explicitly rejects the earlier hybrid eight-chart Dashboard layout; do not add that matrix as a primary, secondary, or collapsed Dashboard section. Apply only the compatible design principles and restrained brand tokens from docs/PHASE_09_DESIGN_DIRECTION.md. Keep workbook/API calculations and data authoritative. See D-039 in docs/DECISIONS.md; Dashboard frontend tests are owner-reported passed and its visual acceptance is explicit; the D-040 Reports implementation is authored, with its verification and visual acceptance pending.
 
 ## Source workbook
 

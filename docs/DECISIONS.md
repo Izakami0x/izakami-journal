@@ -139,3 +139,24 @@ Apply the owner palette as restrained semantic tokens without replacing the Edge
 This is a Dashboard presentation-only refinement. It does not authorize changes to workbook formulas, API populations, financial calculations, persisted data, database schema, dependencies, other screens, CI, or branch integration. Work only on phase-09-v2. Automated verification and Dashboard visual acceptance remain required; Reports must not begin before Dashboard acceptance.
 
 **Rationale:** the owner wants the Edge Ledger Dashboard, refined with the compatible design principles and brand palette—not a hybrid of two competing Dashboard layouts.
+
+
+## D-040 — Move supplementary workbook analysis to Reports — 2026-11-28
+
+**Status:** Approved by owner.
+
+The owner explicitly approved the refined Edge Ledger Dashboard and instructed that everything formerly under the Dashboard disclosure "Additional workbook analysis and comparison detail" move to the Reports section, using Edge Ledger as the layout reference.
+
+Dashboard retains its approved Edge Ledger composition: filters/verdict, active alerts, five KPI cards, expectancy/cumulative-R/daily-R row, recent Trades/monthly calendar, Playbook analysis, compact breakdown tabs, and target-test table. It no longer carries the supplementary detailed-analysis disclosure.
+
+Reports follows the Edge Ledger four-tab structure:
+- Overview: compact two-column workbook statistics, detailed performance and execution/discipline information.
+- Market behaviour: paired By session and By weekday tables; preserve workbook-backed entry-hour and concept-contribution analysis.
+- Risk: paired adherence-band and drawdown panels, plus all risk, equity, MAE/MFE, winner-capture, and excursion diagnostics.
+- Compare: Playbook, Symbol, Session, Direction, Phase, Status, and Weekday dimension tabs above the grouped comparison table.
+
+Use the existing GET /api/dashboard/aggregates response and the same Playbook, Phase, Status, From, and To filters as Dashboard. No new API route, backend calculation, database migration, dependency, workbook edit, demo data, or CI/workflow change is authorized or required for this presentation move. Backend/API remains the calculation authority.
+
+Preserve documented populations: Playbook, Phase, and Taken/Missed comparisons use the selected date range only and intentionally ignore Playbook, Phase, and Status filters; other dimensions use the combined selected filters. Keep currency equity and drawdown clearly labelled in account currency/percentage, not as cumulative R. Keep t-stat wording qualified as a rule-of-thumb, not proof. MAE/MFE diagnostics must disclose that excursion magnitude does not establish event order relative to stop/exit.
+
+The Reports implementation is authored on phase-09-v2; focused/full frontend tests, lint, typecheck, build, and visual acceptance remain pending. The owner reports the D-039 frontend tests passed and has explicitly accepted the Dashboard visually. GitHub Actions remains paused and was not triggered.

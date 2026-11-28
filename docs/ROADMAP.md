@@ -1393,3 +1393,12 @@ The owner reconfirmed the exact Edge Ledger Dashboard layout and explicitly reje
 - [ ] Only after Dashboard acceptance, begin Reports.
 
 GitHub Actions remains paused; do not trigger CI or edit workflows. Work only on phase-09-v2; preserve all other branches.
+
+
+## 2026-11-28 — D-040 Reports slice
+
+- [x] Dashboard visual acceptance received; owner reports all D-039 frontend tests passed (exact transcript/count/HEAD not supplied).
+- [x] Reports four-tab implementation authored on phase-09-v2 using the existing aggregate API.
+- [x] Removed the former supplementary workbook-analysis disclosure from Dashboard; detailed metrics are now presented in Reports.
+- [ ] Run focused Reports tests, focused Dashboard regression tests, full frontend tests, lint, typecheck, and production build on Windows 10. Record exact owner-supplied output.
+- [ ] Review Reports at 1440 × 900 in light/dark themes and at a narrow viewport; obtain explicit Reports visual acceptance before proceeding to another screen.

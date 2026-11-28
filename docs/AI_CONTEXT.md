@@ -2125,3 +2125,20 @@ The owner reports the corrected full frontend test suite passed and explicitly a
 The owner reran the Dashboard checks on Windows 10 after the Dashboard runtime correction. Focused Dashboard Vitest reported 5 passed / 1 failed; full Vitest reported 38 passed / 1 failed. The sole remaining failure was the hierarchy test's global `screen.getByText("Net P/L")` query: the same label correctly appears in the KPI card, chart axis, and multiple comparison-table headers. ESLint completed without reported diagnostics, `tsc -b --pretty` passed, and `vite build` succeeded. This is a test-query ambiguity, not evidence of a production rendering defect.
 
 Corrected `frontend/src/DashboardPage.test.tsx` in commit `477855294d7d164f17d89f46aef5ec9474ff3eeb`: import Testing Library's `within`, scope the five KPI label assertions to the named KPI region, and preserve all production UI behavior. The corrected focused/full test suites have not yet been rerun. Dashboard visual review remains blocked until the owner reports all automated checks passing; Reports remains blocked until Dashboard visual acceptance. GitHub Actions remains paused; work only on `phase-09-v2`.
+
+
+## 2026-11-28 — D-040 Reports relocation and owner verification update
+
+The owner explicitly confirmed that all frontend tests passed for the D-039 Dashboard refinement and separately approved the Dashboard visually. Exact test transcript, count, environment details, and tested HEAD SHA were not supplied. Record this as an owner-reported frontend test pass only; do not infer lint, typecheck, or build results. This clears the Dashboard gate for beginning Reports.
+
+The owner approved moving all content formerly under the Dashboard disclosure "Additional workbook analysis and comparison detail" into Reports. The Dashboard no longer renders this disclosure. Keep its accepted Edge Ledger composition and existing Playbook-analysis, breakdown-tab, and target-test widgets.
+
+Reports uses the Edge Ledger four-tab layout:
+- Overview: compact two-column detailed workbook statistics and execution/discipline metrics, including plan-followed and mistake-tag performance.
+- Market behaviour: paired session and weekday panels, plus entry-hour and concept-contribution analysis.
+- Risk: adherence bands and drawdown panels, plus all currency equity/drawdown and MAE/MFE excursion diagnostics.
+- Compare: Playbook, Symbol, Session, Direction, Phase, Status, and Weekday dimension tabs.
+
+Reuse the existing GET /api/dashboard/aggregates endpoint and the same five Dashboard filters. Preserve the workbook's date-range-only Playbook/Phase/Status comparison populations; other comparison dimensions use combined filters. Never relabel currency equity/drawdown as R. Keep t-stat and MAE/MFE caveats visible. No backend/API/domain/calculation/database/workbook/dependency/CI change is part of this presentation slice.
+
+Reports implementation is authored on phase-09-v2; focused/full Reports tests, full frontend tests, lint, typecheck, build, and owner visual review remain pending. The Dashboard's visual acceptance is received; its frontend tests are owner-reported passed, with exact transcript/count/HEAD not supplied.

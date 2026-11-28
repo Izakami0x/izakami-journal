@@ -104,3 +104,16 @@ The production workbook has eight chart series, while Edge Ledger's Dashboard us
 7. Verify Reports and obtain explicit owner visual acceptance before proceeding to another screen.
 
 The shared-shell UI gate has since been cleared by owner-reported corrected frontend tests and explicit visual acceptance. The first Dashboard UI composition is authored; its own verification and visual acceptance remain pending.
+
+
+## 6. D-040 implementation status — 2026-11-28
+
+The owner confirmed all frontend tests passed for the D-039 Dashboard refinement and explicitly accepted the Dashboard visually. This clears the Reports gate. Exact frontend test transcript/count/HEAD were not supplied; no lint/typecheck/build result is inferred.
+
+The former Dashboard disclosure "Additional workbook analysis and comparison detail" has been moved into a dedicated Reports page using the Edge Ledger four-tab layout:
+- Overview: detailed P/L/R, outcomes, expectancy, t-stat caveat, payoff, return, plan-followed comparison, mistake-tag performance, and execution/discipline KPIs.
+- Market behaviour: paired session and weekday tables, plus entry-hour and concept-contribution extensions.
+- Risk: adherence bands and drawdown panels, account-currency equity/drawdown history, reward/risk, MAE/MFE averages, winner capture, and threshold diagnostics with the event-order caveat.
+- Compare: Playbook, Symbol, Session, Direction, Phase, Status, and Weekday tabs. Playbook/Phase/Status preserve the date-range-only API population; other dimensions preserve combined filters.
+
+The Dashboard retains its accepted Edge Ledger overview and does not duplicate the detailed-analysis disclosure. Reports reuses the existing aggregate API and five shared filters. No backend/API/domain/calculation/schema/workbook/dependency/CI changes are part of this slice. Reports automated verification and owner visual acceptance remain pending.

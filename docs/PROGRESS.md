@@ -2869,3 +2869,20 @@ The owner confirmed that the exact Edge Ledger Dashboard layout remains authorit
 Existing workbook-backed detailed metrics remain available in the collapsed supplementary area. No API/backend/domain/workbook/schema/dependency/workflow changes were made. The hybrid matrix is excluded from Dashboard; its removal does not alter source metrics or their calculation populations.
 
 **Verification:** focused/full frontend tests, lint, typecheck, production build, and owner visual review of this new revision have not yet been run. Do not claim a pass. GitHub Actions remains paused and was not triggered. Reports remains blocked until Dashboard is verified and explicitly accepted.
+
+
+## 2026-11-28 — D-039 Dashboard verification confirmation and D-040 Reports authored
+
+The owner confirmed that all frontend tests passed for the refined Dashboard and explicitly approved the Dashboard visually. The frontend test transcript, count, environment details, and tested HEAD SHA were not supplied. This is recorded as an owner-reported frontend test pass only; lint, typecheck, and production build are not inferred. The Dashboard gate is now cleared.
+
+**D-040 implementation authored on phase-09-v2:**
+- Added frontend/src/ReportsPage.tsx with Edge Ledger's Overview, Market behaviour, Risk, and Compare tabs.
+- Moved the detailed workbook statistics and comparison details from the Dashboard's former "Additional workbook analysis and comparison detail" disclosure to Reports. Dashboard no longer renders that disclosure.
+- Overview preserves detailed performance statistics, t-stat caveat, execution/discipline KPIs, full plan-followed and mistake-tag performance tables.
+- Market behaviour preserves session, weekday, entry-hour, and concept-contribution analysis.
+- Risk preserves adherence bands, equity/drawdown values and curves in account currency/percentage, reward/risk and MAE/MFE diagnostics, winner capture, and excursion threshold caveats.
+- Compare preserves Playbook, Symbol, Session, Direction, Phase, Status, and Weekday tabs, including the date-range-only Playbook/Phase/Status population exceptions.
+- Reports reuses the existing aggregate endpoint and the same five filters. No backend/API/domain/calculation/database/workbook/dependency/workflow/CI changes were made.
+- Updated App routing, frontend tests, Dashboard regression coverage, scoped Reports styles, README, AI Context, Decisions (D-040), Progress, Roadmap, content-placement audit, implementation plan, and test results.
+
+**Verification:** Reports focused tests, full frontend suite, lint, typecheck, build, and Reports visual review are pending owner run. The Dashboard frontend tests are owner-reported passed; no additional check is inferred. GitHub Actions remains paused and was not triggered.
