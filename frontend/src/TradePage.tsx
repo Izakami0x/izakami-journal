@@ -334,7 +334,7 @@ export default function TradePage({ initialTradeId, filters = EMPTY_DASHBOARD_FI
                 <button type="button" onClick={() => { const next = filteredTrades[index - 1]; if (next) setSelectedTradeId(next.id); }} disabled={index <= 0} aria-label="Newer trade">‹</button>
                 <button type="button" onClick={() => { const next = filteredTrades[index + 1]; if (next) setSelectedTradeId(next.id); }} disabled={index < 0 || index >= filteredTrades.length - 1} aria-label="Older trade">›</button>
               </div>
-              <div className="trade-drawer-title"><span>TRADE #{selected.sequence}</span><h2 id="trade-drawer-title">{selected.symbol ?? "Unspecified symbol"}</h2><p>{selected.direction ?? "Direction not set"} · {selected.trade_date ?? "Date not set"}{selected.entry_time ? " · " + selected.entry_time : ""} · {selected.phase ?? "Phase not set"}</p></div>
+              <div className="trade-drawer-title"><span>TRADE #{selected.sequence}</span><h2 id="trade-drawer-title">{selected.symbol ?? "Unspecified symbol"}</h2><span className="trade-direction-pill">{selected.direction ?? "Direction not set"}</span><p>{selected.trade_date ?? "Date not set"}{selected.entry_time ? " · " + selected.entry_time : ""} · {selected.phase ?? "Phase not set"}</p></div>
               <span className={selected.status === "MISSED" ? "trade-status missed" : "trade-status"}>{selected.status}</span>
               <button type="button" className="trade-secondary" onClick={(event) => editTrade(selected, event.currentTarget)}>EDIT TRADE</button>
               <button type="button" className="trade-drawer-close" onClick={closeDrawer} aria-label="Close trade details">×</button>
