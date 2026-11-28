@@ -56,7 +56,7 @@ export default function App() {
               key={area.id}
               type="button"
               aria-current={activeArea === area.id ? "page" : undefined}
-              onClick={() => setActiveArea(area.id)}
+              onClick={() => { if (area.id !== "journal") setSelectedTradeId(null); setActiveArea(area.id); }}
             >
               <span className="nav-code" aria-hidden="true">{area.code}</span>
               <span>{area.label}</span>
@@ -95,7 +95,7 @@ export default function App() {
           ) : activeArea === "playbooks" ? (
             <PlaybooksPage />
           ) : activeArea === "journal" ? (
-            <TradePage initialTradeId={selectedTradeId} onInitialTradeHandled={() => setSelectedTradeId(null)} />
+            <TradePage initialTradeId={selectedTradeId} />
           ) : (
             <div className="foundation-panel">
               <div className="panel-index">FOUNDATION / 00{active.code}</div>
