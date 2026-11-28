@@ -651,3 +651,22 @@ h1:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 5px; bo
 @media (prefers-reduced-motion: reduce) {
   .trade-editor-overlay, .trade-editor { scroll-behavior: auto; }
 }
+
+
+/* Centered creation / detail drawer form composition: inputs at left, evidence at right. */
+.trade-editor form { grid-template-columns: minmax(280px, .82fr) minmax(0, 1.18fr); grid-template-areas: "identity evidence" "prices evidence" "concepts evidence" "actions actions"; align-items: start; gap: 14px; }
+.trade-editor form > fieldset.trade-editor-section:nth-of-type(1) { grid-area: identity; }
+.trade-editor form > fieldset.trade-editor-section:nth-of-type(2) { grid-area: prices; }
+.trade-editor form > .trade-concepts { grid-area: concepts; }
+.trade-editor form > .trade-evidence { grid-area: evidence; align-self: stretch; }
+.trade-editor form > .trade-form-actions { grid-area: actions; }
+.trade-editor form > .trade-editor-section .trade-form-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 11px; }
+.trade-editor .trade-concept-options { grid-template-columns: 1fr; max-height: 340px; }
+.trade-editor .trade-evidence-context { grid-template-columns: 1fr; }
+@media (max-width: 900px) {
+  .trade-editor form { grid-template-columns: minmax(0, 1fr); grid-template-areas: "identity" "prices" "concepts" "evidence" "actions"; }
+  .trade-editor form > .trade-editor-section .trade-form-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 600px) {
+  .trade-editor form > .trade-editor-section .trade-form-grid { grid-template-columns: minmax(0, 1fr); }
+}
