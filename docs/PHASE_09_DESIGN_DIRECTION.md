@@ -177,3 +177,29 @@ The owner explicitly designated `design/edge-ledger/` as the **sole UI reference
 Match the Edge Ledger screenshots first (1440 × 900, light and dark), then adapt to the existing React/TypeScript/Vite stack and repository conventions. This changes the UI reference and page composition; it does not change the workbook/API/domain/persistence authority hierarchy. Do not port demo data, prototype-only formulas, in-memory persistence, or unapproved image upload/storage. The old WebUI composition table and earlier Journal layout directions in this document are superseded for UI purposes.
 
 **Current branch:** all work for this UI-guidance iteration is authorized only on `phase-09-v2`. Keep `phase-09` unchanged as baseline. No other branch modifications or integration operations. CI remains paused.
+
+
+## 2026-11-28 — Edge Ledger conformance audit and first implementation slice
+
+The owner-designated sole UI reference is `design/edge-ledger/`; see `docs/EDGE_LEDGER_UI_REFERENCE.md`. All earlier WebUI and standalone screenshot directions are superseded for UI composition.
+
+### Production Dashboard audit
+Current production Dashboard composition is materially different from Edge Ledger:
+- A separate, large filter panel replaces the reference's compact heading/filter bar.
+- Performance, Risk, and Execution & Discipline are expandable sections rather than one compact continuous page.
+- Six primary KPI tiles replace the reference's five-card KPI row.
+- The existing eight chart cards and monthly R calendar are Phase 09 additions, but their current ordering/layout does not reproduce Edge Ledger's three-column expectancy, cumulative-R, and daily-R row followed by recent trades beside the calendar.
+- The app shell's 248px dark sidebar, 70px top bar, and large page padding conflict with the reference's 200px neutral navigation rail, compact content frame, and 22px/26px main padding.
+
+### Data/API boundary discovered
+The current Dashboard aggregate API already provides production values for Net P/L, trade win rate, profit factor, day win rate (inside `execution_behavior.kpis`), and payoff ratio/average win-loss amounts. Existing metrics also provide expectancy inputs, equity in account currency, drawdown, and monthly R calendar data. The top-level API does **not** currently provide an overall Playbook verdict; `sample_size_ok` and `sample_vs_minimum` are sample sufficiency indicators only and must not be presented as proof of an edge. The aggregate response does not provide a filtered recent-trades list or cumulative-R series. The frontend must not derive those by filtering an unscoped `GET /api/trades` response or by converting currency equity into R.
+
+### First implementation slice — shared application shell
+Implement the cross-screen foundation before page-specific Dashboard content:
+1. Replace the current dark 248px sidebar with Edge Ledger's approximately 200px neutral navigation rail, active-state accent tint, compact five-item navigation, and consistent brand treatment.
+2. Align the main workspace to the reference's compact padding and 1320px maximum content width; remove the oversized top-bar/page-heading spacing where it conflicts.
+3. Map existing light/dark theme state to Edge Ledger's light and dark token values and semantic positive/negative/warning/accent colors, preserving contrast and tabular numerals.
+4. At widths below 900px, use the reference bottom navigation and compact content padding; stack content without clipping or hiding records.
+5. Keep routing, focus management, skip link, theme toggle, and all page-specific business behavior intact.
+
+**Slice boundary:** shared App shell and global design tokens only. Do not redesign Dashboard filters, metrics, charts, calendar, Journal, Reports, Playbooks, or Settings in this first slice. Owner visual review is required in both themes at 1440 × 900 and below 900px before moving to the Dashboard top composition slice.
