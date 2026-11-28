@@ -1506,3 +1506,19 @@ No test/static-check pass is claimed for this editor revision. Do not begin Play
 - [x] Author state-based focus target and named Edit event handler in `5fa3a38`; both drawer and Stats Edit buttons use the same named handler.
 - [ ] Owner rerun focused TradePage/App tests, full frontend suite, lint, typecheck, and build on `5fa3a38`.
 - [ ] Owner visual review of New/Edit Trade modal and explicit Journal acceptance remain pending. Do not begin Playbooks. GitHub Actions remains paused.
+
+
+## 2026-11-29 — Journal KPI gauge and editor width refinement
+
+Based on the owner's supplied screenshots, the Journal Trade win % gauge track is now neutral (`var(--line)`) instead of using the loss/danger color; the positive measured arc remains green. This avoids presenting the neutral remainder of a win-rate gauge as a loss state.
+
+The New/Edit Trade editor layout now explicitly stretches to the available content width. The 320px left sidebar remains fixed, while the Evidence and notes column fills the remaining right-hand space; its fieldset is explicitly full-width and border-box sized. The existing responsive breakpoint continues to stack the editor columns at 900px and below. This is a CSS-only presentation change; no API, workbook, calculation, persistence, or data behavior changed.
+
+The owner has not yet supplied a post-change local test/build run or visual acceptance. Recheck New Trade and Edit Trade at 1440 × 900 and narrow width, in light and dark themes. Keep the Journal acceptance gate open and do not begin Playbooks. GitHub Actions remains paused.
+
+### Journal gauge and evidence-column refinement
+- [x] Use a neutral track for the Trade win % gauge; retain green for the measured win-rate arc.
+- [x] Make the 320px editor sidebar and flexible Evidence and notes column occupy the full available editor width.
+- [x] Preserve the responsive stacked layout at 900px and below.
+- [ ] Owner rerun focused/full frontend tests, lint, typecheck, and production build on the combined revision.
+- [ ] Owner visual review in light/dark at 1440 × 900 and narrow width, then explicit Journal acceptance. Do not begin Playbooks. CI remains paused.
