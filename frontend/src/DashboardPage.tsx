@@ -475,31 +475,6 @@ function DashboardMonthlyRCalendar({ months }: { months: DashboardMonthlyRCalend
   </section>;
 }
 
-function DashboardCharts({ metrics }: { metrics: Pick<DashboardMetrics, "equity_curve" | "date_range_comparisons" | "per_entity_breakdowns"> }) {
-  const equityPoints = metrics.equity_curve.map((point) => ({ x: point.trade_index, y: Number(point.equity) })).filter((point) => Number.isFinite(point.y));
-  const drawdownPoints = metrics.equity_curve.map((point) => ({ x: point.trade_index, y: Number(point.drawdown_pct) })).filter((point) => Number.isFinite(point.y));
-  const wholeNumber = (value: number) => Math.round(value).toLocaleString("en-US");
-  const wholePercent = (value: number) => `${Math.round(value * 100)}%`;
-  return <section className="dashboard-charts" aria-label="Dashboard charts">
-    <div className="dashboard-section-heading">
-      <div><span className="dashboard-eyebrow">PERFORMANCE ANALYSIS</span><h2>Performance charts</h2></div>
-      <span className="dashboard-sample">FILTERED API SERIES</span>
-    </div>
-    <p className="dashboard-note">Charts use the workbook's chart populations: the Playbook comparison is date-range only; the other category charts and both trade-sequence charts use the combined filters. Axis labels follow the workbook's chart precision; source values remain unrounded.</p>
-    <div className="dashboard-chart-grid">
-      <DashboardLineChart title="Equity curve" points={equityPoints} valueLabel="Equity" formatAxis={wholeNumber} />
-      <DashboardLineChart title="Drawdown percentage" points={drawdownPoints} valueLabel="Drawdown %" formatAxis={wholePercent} area />
-      <DashboardHorizontalBarChart title="Net P/L by playbook" valueLabel="Net P/L" rows={metrics.date_range_comparisons.playbooks.map((row) => ({ label: row.name, value: row.net_pl }))} />
-      <DashboardHorizontalBarChart title="Net P/L by instrument" valueLabel="Net P/L" rows={metrics.per_entity_breakdowns.instruments.map((row) => ({ label: row.symbol, value: row.net_pl }))} />
-      <DashboardHorizontalBarChart title="Net P/L by session" valueLabel="Net P/L" rows={metrics.per_entity_breakdowns.sessions.map((row) => ({ label: row.session, value: row.net_pl }))} />
-      <DashboardHorizontalBarChart title="Net P/L by weekday" valueLabel="Net P/L" rows={metrics.per_entity_breakdowns.weekdays.map((row) => ({ label: row.weekday, value: row.net_pl }))} />
-      <DashboardColumnChart title="Net P/L by entry hour" valueLabel="Net P/L" formatAxis={wholeNumber} rows={metrics.per_entity_breakdowns.entry_hours.map((row) => ({ label: `${String(row.hour).padStart(2, "0")}:00`, value: row.net_pl }))} />
-      <DashboardColumnChart title="Average R by entry hour" valueLabel="Average R" formatAxis={(value) => formatNumber(value, 1)} rows={metrics.per_entity_breakdowns.entry_hours.map((row) => ({ label: `${String(row.hour).padStart(2, "0")}:00`, value: row.average_r }))} />
-    </div>
-  </section>;
-}
-
-
 function EdgeGauge({value,label}:{value:string|null;label:string}){const f=value===null?0:Math.max(0,Math.min(1,Number(value)));return <svg className="edge-gauge" viewBox="0 0 100 58" role="img" aria-label={`${label}: ${formatPercent(value)}`}><path d="M10 50 A40 40 0 0 1 90 50" pathLength="100" className="edge-gauge-track"/><path d="M10 50 A40 40 0 0 1 90 50" pathLength="100" strokeDasharray={`${f*100} 100`} className="edge-gauge-value"/></svg>}
 function EdgeRing({value}:{value:string|null}){const parsed=value===null?0:Number(value),n=Number.isFinite(parsed)?Math.max(0,parsed):(value==="no losses"?100:0),f=n===0?0:n/(1+n);return <svg className="edge-ring" viewBox="0 0 84 84" role="img" aria-label={`Profit factor ${formatNumber(value)}`}><circle cx="42" cy="42" r="32" className="edge-ring-track"/><circle cx="42" cy="42" r="32" pathLength="100" strokeDasharray={`${f*100} 100`} className="edge-ring-value"/></svg>}
 function EdgeSpark({values}:{values:string[]}){const ns=values.map(Number).filter(Number.isFinite);if(ns.length<2)return <svg className="edge-sparkline" viewBox="0 0 180 34"/>;const lo=Math.min(0,...ns),hi=Math.max(0,...ns),r=hi-lo||1;return <svg className="edge-sparkline" viewBox="0 0 180 34" role="img" aria-label="Cumulative R sparkline"><polyline points={ns.map((v,i)=>`${i/(ns.length-1)*180},${30-(v-lo)/r*26}`).join(" ")}/></svg>}
