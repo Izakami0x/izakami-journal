@@ -273,6 +273,23 @@ export default function TradePage({ initialTradeId, filters = EMPTY_DASHBOARD_FI
     ].some((value) => value.toLocaleLowerCase().includes(query)))).sort((a, b) => (b.trade_date ?? "").localeCompare(a.trade_date ?? "") || b.sequence - a.sequence);
   }, [filters, search, trades]);
 
+  const editingTrade = trades.find((item) => item.id === editingId) ?? null;
+  const editorPlaybook = playbooks.find((item) => item.id === draft.playbook_id) ?? null;
+  const editorConceptCatalog = [...catalogConcepts, ...options.concepts].filter(
+    (concept, index, all) => all.findIndex((item) => item.id === concept.id) === index,
+  );
+  const editorAvailableConcepts = editorConceptCatalog.filter(
+    (concept) => !concept.is_archived || draft.concept_ids.includes(concept.id),
+  );
+  const editorPlaybookConcepts = editorPlaybook
+    ? editorPlaybook.selected_concept_ids
+        .map((id) => editorConceptCatalog.find((concept) => concept.id === id))
+        .filter((concept): concept is CatalogReference => Boolean(concept))
+    : [];
+  const editorOutsideConcepts = editorAvailableConcepts.filter(
+    (concept) => !editorPlaybook?.selected_concept_ids.includes(concept.id),
+  );
+
   function openTrade(trade: Trade, trigger: HTMLButtonElement) {
     rowTriggerRef.current = trigger;
     setSelectedTradeId(trade.id); setDrawerTab("Notes");
@@ -419,143 +436,238 @@ export default function TradePage({ initialTradeId, filters = EMPTY_DASHBOARD_FI
       })()}
       {editingId !== null && (
         <div className="trade-editor-overlay trade-editor-overlay-new">
-        <section className="trade-card trade-editor" role="dialog" aria-modal="true" aria-labelledby="trade-editor-title" onKeyDown={(event) => { if (event.key === "Escape" && !saving) cancelEdit(); }}>
-          <div className="trade-editor-topbar">
-            <span>{editingId === "new" ? "NEW TRADE" : "TRADE DETAILS"}</span>
-            <button className="trade-primary" type="submit" form="trade-editor-form" disabled={saving}>{saving ? "SAVING…" : editingId === "new" ? "SAVE TRADE" : "SAVE CHANGES"}</button>
-            <button className="trade-editor-close" type="button" onClick={cancelEdit} disabled={saving} aria-label="Close trade editor">×</button>
-          </div>
-          <div className="trade-card-heading">
-            <div><span>{editingId === "new" ? "NEW JOURNAL ENTRY" : "EDIT / PERSISTED ENTRY"}</span>
-              <h2 id="trade-editor-title">{editingId === "new" ? "Record a trade" : `Trade #${trades.find((item) => item.id === editingId)?.sequence ?? ""}`}</h2>
+          <section
+            className="trade-card trade-editor"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="trade-editor-title"
+            onKeyDown={(event) => { if (event.key === "Escape" && !saving) cancelEdit(); }}
+          >
+            <div className="trade-editor-topbar">
+              <div className="trade-editor-heading">
+                <h2 id="trade-editor-title">{editingId === "new" ? "Add trade" : "Edit trade"}</h2>
+                <p>Unfinished trades stay out of the statistics until the required prices are filled.</p>
+              </div>
+              <div className="trade-editor-topbar-actions">
+                <button className="trade-primary" type="submit" form="trade-editor-form" disabled={saving}>
+                  {saving ? "Saving…" : "Save trade"}
+                </button>
+                <button className="trade-editor-close" type="button" onClick={cancelEdit} disabled={saving} aria-label="Close trade editor">×</button>
+              </div>
             </div>
-            <p>Fields may remain blank while a record is a draft. The server validates inputs and assigns the journal identity.</p>
-          </div>
-          {editingId !== "new" && (() => {
-            const selected = trades.find((item) => item.id === editingId);
-            if (!selected) return null;
-            const groups: Array<[string, TradeDiagnostic[], string]> = [
-              ["EXCLUDED FROM ALL STATISTICS", selected.diagnostics.exclusions, "exclusion"],
-              ["WARNINGS — RECORD STILL COUNTED", selected.diagnostics.warnings, "warning"],
-              ["OMITTED FROM SPECIFIC ANALYSIS", selected.diagnostics.analysis_omissions, "analysis_omission"],
-            ];
-            const hasIssues = groups.some(([, items]) => items.length > 0);
-            return <section className="trade-diagnostics" aria-label="Trade diagnostics">
-              <div className="trade-diagnostics-heading">
-                <strong>WORKBOOK DATA CHECK</strong>
-                <span>{selected.diagnostics.has_exclusions ? "EXCLUSIONS PRESENT" : "NO ALL-STATISTICS EXCLUSIONS"}</span>
-              </div>
-              {!hasIssues && <p className="trade-diagnostics-clear">No current workbook input diagnostics.</p>}
-              {groups.map(([label, items, kind]) => items.length > 0 && (
-                <div className={`trade-diagnostic-group trade-diagnostic-${kind}`} key={kind}>
-                  <strong>{label}</strong>
-                  <ul>{items.map((item) => <li key={item.code}>
-                    <span>{item.field ? item.field.replaceAll("_", " ") : "Record"}</span>
-                    <p>{item.message}</p>
-                  </li>)}</ul>
+
+            {editingTrade && (() => {
+              const groups: Array<[string, TradeDiagnostic[], string]> = [
+                ["EXCLUDED FROM ALL STATISTICS", editingTrade.diagnostics.exclusions, "exclusion"],
+                ["WARNINGS — RECORD STILL COUNTED", editingTrade.diagnostics.warnings, "warning"],
+                ["OMITTED FROM SPECIFIC ANALYSIS", editingTrade.diagnostics.analysis_omissions, "analysis_omission"],
+              ];
+              const hasIssues = groups.some(([, items]) => items.length > 0);
+              return <section className="trade-diagnostics" aria-label="Trade diagnostics">
+                <div className="trade-diagnostics-heading">
+                  <strong>WORKBOOK DATA CHECK</strong>
+                  <span>{editingTrade.diagnostics.has_exclusions ? "EXCLUSIONS PRESENT" : "NO ALL-STATISTICS EXCLUSIONS"}</span>
                 </div>
-              ))}
-              <p className="trade-diagnostics-note">These are workbook input/data-quality classifications, not calculated P/L, R, adherence, or final statistical aggregates.</p>
-            </section>;
-          })()}
-          <form id="trade-editor-form" onSubmit={saveTrade}>
-            <fieldset className="trade-editor-section trade-editor-identity">
-              <legend>Trade identity & classification</legend>
-              <div className="trade-form-grid">
-                <label className="trade-field"><span>Symbol</span><input ref={symbolRef} value={draft.symbol} onChange={(e) => update("symbol", e.target.value)} /></label>
-                <label className="trade-field"><span>Direction</span><select value={draft.direction} onChange={(e) => update("direction", e.target.value)}><option value="">Not set</option><option value="LONG">Long</option><option value="SHORT">Short</option></select></label>
-                <label className="trade-field"><span>Date</span><input type="date" value={draft.trade_date} onChange={(e) => update("trade_date", e.target.value)} /></label>
-                <label className="trade-field"><span>Entry time (local)</span><input type="time" value={draft.entry_time} onChange={(e) => update("entry_time", e.target.value)} /></label>
-                <label className="trade-field"><span>Playbook</span><select value={draft.playbook_id} onChange={(e) => update("playbook_id", e.target.value)}><option value="">Not set</option>
-                  {options.playbooks.map((item) => <option key={item.id} value={item.id}>{item.name} ({item.id})</option>)}
-                  {draft.playbook_id && !options.playbooks.some((item) => item.id === draft.playbook_id) && (
-                    <option value={draft.playbook_id}>{trades.find((item) => item.id === editingId)?.playbook?.name ?? draft.playbook_id} — archived historical reference</option>
-                  )}
-                </select>
-                {draft.playbook_id && trades.find((item) => item.id === editingId)?.playbook?.is_archived && draft.playbook_id === trades.find((item) => item.id === editingId)?.playbook_id && <small className="trade-archived-note">ARCHIVED — retained from this historical Trade; choose an active Playbook to replace it.</small>}
-                </label>
-                <label className="trade-field"><span>Phase</span><select value={draft.phase} onChange={(e) => update("phase", e.target.value)}><option value="">Not set</option><option value="BACKTEST">Backtest</option><option value="FORWARD_TEST">Forward test</option></select></label>
-                <label className="trade-field"><span>Status</span><select value={draft.status} onChange={(e) => update("status", e.target.value)}><option value="TAKEN">Taken</option><option value="MISSED">Missed</option></select></label>
-              </div>
-            </fieldset>
-            <section className="trade-editor-result" aria-label="Saved Trade result">
-              <span>RESULT / SAVED CALCULATION</span>
-              {editingId === "new" ? <p>Backend calculation is available after the Trade is saved. No client-side financial estimate is generated.</p> : (() => {
-                const saved = trades.find((item) => item.id === editingId);
-                const calculation = saved?.calculation;
-                const savedAdherence = saved?.adherence;
-                return <div><strong>{calculation?.r_multiple == null ? "—" : formatJournalDecimal(calculation.r_multiple) + "R"}</strong><span>{calculation?.net_pl == null ? "Net P/L —" : "Net P/L " + formatJournalDecimal(calculation.net_pl)}</span><span>{savedAdherence?.rule_adherence == null ? "Adherence —" : "Adherence " + (Number(savedAdherence.rule_adherence) * 100).toFixed(1) + "%"}</span><span>{savedAdherence ? "Rules " + savedAdherence.rules_met + "/" + savedAdherence.rules_required : "Rules —"}</span></div>;
-              })()}
-            </section>
-            <fieldset className="trade-editor-section">
-              <legend>Prices & sizing</legend>
-              <div className="trade-form-grid">
-                {([
-                  ["entry_price", "Entry price"], ["initial_stop", "Initial stop"],
-                  ["exit_price", "Exit price"], ["size", "Size"],
-                  ["fees", "Fees + slippage"], ["mae_price", "MAE price"], ["mfe_price", "MFE price"],
-                ] as const).map(([key, label]) => (
-                  <label className="trade-field" key={key}><span>{label}</span>
-                    <input inputMode="decimal" type="text" value={draft[key]} onChange={(e) => update(key, e.target.value)} />
-                  </label>
+                {!hasIssues && <p className="trade-diagnostics-clear">No current workbook input diagnostics.</p>}
+                {groups.map(([label, items, kind]) => items.length > 0 && (
+                  <div className={`trade-diagnostic-group trade-diagnostic-${kind}`} key={kind}>
+                    <strong>{label}</strong>
+                    <ul>{items.map((item) => <li key={item.code}>
+                      <span>{item.field ? item.field.replaceAll("_", " ") : "Record"}</span>
+                      <p>{item.message}</p>
+                    </li>)}</ul>
+                  </div>
                 ))}
-                <label className="trade-field"><span>Mistake tag</span><select value={draft.mistake_tag} onChange={(e) => update("mistake_tag", e.target.value)}><option value="">Not set</option>{mistakeTags.map((tag) => <option key={tag} value={tag}>{tag}</option>)}</select></label>
-              </div>
-            </fieldset>
+                <p className="trade-diagnostics-note">These are workbook input/data-quality classifications, not calculated P/L, R, adherence, or final statistical aggregates.</p>
+              </section>;
+            })()}
 
-            <fieldset className="trade-concepts">
-              <legend>Concepts present on this Trade</legend>
-              <p>These presence tags are independent of the Playbook's selected Concepts. Archived Concepts already on this historical Trade can be retained or removed, but cannot be newly added.</p>
-              <div className="trade-concept-options">
-                {[...options.concepts, ...((trades.find((item) => item.id === editingId)?.concepts ?? []).filter((item) => item.is_archived))].map((item) => {
-                  const checked = draft.concept_ids.includes(item.id);
-                  const retainedArchived = item.is_archived && checked;
-                  return <label className={item.is_archived ? "trade-concept-option archived" : "trade-concept-option"} key={item.id}>
-                    <input type="checkbox" checked={checked} disabled={item.is_archived && !checked}
-                      onChange={(e) => toggleConcept(item.id, e.target.checked)} />
-                    <span><strong>{item.name}</strong><small>{item.id} · {item.role ?? "Concept"}{item.is_archived ? " · Archived" : ""}</small></span>
-                    {retainedArchived && <span className="trade-archived-label">ARCHIVED</span>}
-                  </label>;
-                })}
+            <form id="trade-editor-form" className="trade-editor-form" onSubmit={saveTrade}>
+              <div className="trade-editor-selector-bar" aria-label="Trade identity and classification">
+                <label className="trade-field">
+                  <span>Symbol</span>
+                  <input ref={symbolRef} value={draft.symbol} onChange={(e) => update("symbol", e.target.value)} />
+                </label>
+                <div className="trade-field">
+                  <span>Direction</span>
+                  <div className="trade-editor-direction" role="group" aria-label="Direction">
+                    <button type="button" aria-pressed={draft.direction === "LONG"} className={draft.direction === "LONG" ? "is-active" : ""} onClick={() => update("direction", "LONG")}>Long</button>
+                    <button type="button" aria-pressed={draft.direction === "SHORT"} className={draft.direction === "SHORT" ? "is-active" : ""} onClick={() => update("direction", "SHORT")}>Short</button>
+                  </div>
+                </div>
+                <label className="trade-field">
+                  <span>Date</span>
+                  <input type="date" value={draft.trade_date} onChange={(e) => update("trade_date", e.target.value)} />
+                </label>
+                <label className="trade-field">
+                  <span>Time</span>
+                  <input type="time" value={draft.entry_time} onChange={(e) => update("entry_time", e.target.value)} />
+                </label>
+                <label className="trade-field">
+                  <span>Playbook</span>
+                  <select value={draft.playbook_id} onChange={(e) => update("playbook_id", e.target.value)}>
+                    <option value="">Not set</option>
+                    {options.playbooks.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
+                    {draft.playbook_id && !options.playbooks.some((item) => item.id === draft.playbook_id) && (
+                      <option value={draft.playbook_id}>{editingTrade?.playbook?.name ?? draft.playbook_id} — archived historical reference</option>
+                    )}
+                  </select>
+                  {editingTrade?.playbook?.is_archived && draft.playbook_id === editingTrade.playbook_id && (
+                    <small className="trade-archived-note">Archived historical Playbook; choose an active Playbook to replace it.</small>
+                  )}
+                </label>
+                <label className="trade-field">
+                  <span>Phase</span>
+                  <select value={draft.phase} onChange={(e) => update("phase", e.target.value)}>
+                    <option value="">Not set</option>
+                    <option value="BACKTEST">Backtest</option>
+                    <option value="FORWARD_TEST">Forward test</option>
+                  </select>
+                </label>
+                <label className="trade-field">
+                  <span>Status</span>
+                  <select value={draft.status} onChange={(e) => update("status", e.target.value)}>
+                    <option value="TAKEN">Taken</option>
+                    <option value="MISSED">Missed</option>
+                  </select>
+                </label>
               </div>
-            </fieldset>
 
-            <fieldset className="trade-evidence">
-              <legend>Evidence and notes</legend>
-              <div className="trade-evidence-mode" role="group" aria-label="Evidence layout">
-                <button type="button" className={evidenceMode === "page" ? "is-active" : ""} aria-pressed={evidenceMode === "page"} onClick={() => setEvidenceMode("page")}>Whole page</button>
-                <button type="button" className={evidenceMode === "timeframe" ? "is-active" : ""} aria-pressed={evidenceMode === "timeframe"} onClick={() => setEvidenceMode("timeframe")}>By timeframe</button>
+              <div className="trade-editor-layout">
+                <aside className="trade-editor-sidebar">
+                  <section className="trade-editor-result" aria-label="Trade result summary">
+                    <span>RESULT</span>
+                    {editingTrade?.calculation ? (
+                      <div>
+                        <strong>{editingTrade.calculation.r_multiple == null ? "—" : formatJournalDecimal(editingTrade.calculation.r_multiple) + "R"}</strong>
+                        <span>{editingTrade.calculation.net_pl == null ? "Net P/L —" : "Net P/L " + formatJournalDecimal(editingTrade.calculation.net_pl)}</span>
+                        <span>{editingTrade.adherence?.rule_adherence == null ? "Adherence —" : "Adherence " + (Number(editingTrade.adherence.rule_adherence) * 100).toFixed(1) + "%"}</span>
+                        <span>{editingTrade.adherence ? "Rules " + editingTrade.adherence.rules_met + "/" + editingTrade.adherence.rules_required : "Rules —"}</span>
+                      </div>
+                    ) : (
+                      <p>{editingId === "new" ? "Save the Trade to receive its backend-calculated result." : "Updated calculations are available after saving your changes."}</p>
+                    )}
+                  </section>
+
+                  <fieldset className="trade-editor-section trade-editor-prices">
+                    <legend>Prices & sizing</legend>
+                    <div className="trade-editor-price-grid">
+                      {([
+                        ["entry_price", "Entry"],
+                        ["initial_stop", "Initial stop (1R)"],
+                        ["exit_price", "Exit"],
+                        ["size", "Size"],
+                        ["mae_price", "MAE price"],
+                        ["mfe_price", "MFE price"],
+                        ["fees", "Fees + slippage"],
+                      ] as const).map(([key, label]) => (
+                        <label className="trade-field" key={key}>
+                          <span>{label}</span>
+                          <input inputMode="decimal" type="text" value={draft[key]} onChange={(e) => update(key, e.target.value)} />
+                        </label>
+                      ))}
+                      <label className="trade-field">
+                        <span>Mistake tag</span>
+                        <select value={draft.mistake_tag} onChange={(e) => update("mistake_tag", e.target.value)}>
+                          <option value="">Not set</option>
+                          {mistakeTags.map((tag) => <option key={tag} value={tag}>{tag}</option>)}
+                        </select>
+                      </label>
+                    </div>
+                  </fieldset>
+
+                  <section className="trade-playbook-checklist" aria-label="Playbook checklist">
+                    <div className="trade-playbook-checklist-heading">
+                      <h3>Playbook checklist</h3>
+                      <span>{editorPlaybook?.name ?? "Select a Playbook"}</span>
+                    </div>
+                    {!editorPlaybook && <p className="trade-playbook-checklist-note">Choose a Playbook to see its selected concepts and rule groups.</p>}
+                    {editorPlaybook && (["REQUIRED", "ANY_OF", "VETO", "TAG"] as const).map((role) => {
+                      const roleConcepts = editorPlaybookConcepts.filter((concept) => concept.role === role);
+                      if (!roleConcepts.length) return null;
+                      const roleLabel = role === "REQUIRED" ? "Required" : role === "ANY_OF" ? "Any of" : role === "VETO" ? "Veto" : "Tag";
+                      const roleMeaning = role === "REQUIRED" ? "Must be present" : role === "ANY_OF" ? "At least one must be present" : role === "VETO" ? "Breaks the Playbook if present" : "Descriptive only";
+                      return <div className="trade-playbook-role-group" key={role}>
+                        <div className="trade-playbook-role-heading"><strong>{roleLabel}</strong><span>{roleMeaning}</span></div>
+                        <div className="trade-playbook-role-options">
+                          {roleConcepts.map((concept) => {
+                            const checked = draft.concept_ids.includes(concept.id);
+                            return <label className={concept.is_archived ? "trade-concept-option archived" : "trade-concept-option"} key={concept.id}>
+                              <input type="checkbox" checked={checked} disabled={concept.is_archived && !checked} onChange={(e) => toggleConcept(concept.id, e.target.checked)} />
+                              <span><strong>{concept.name}</strong><small>{concept.id}{concept.is_archived ? " · Archived" : ""}</small></span>
+                              {concept.is_archived && <span className="trade-archived-label">ARCHIVED</span>}
+                            </label>;
+                          })}
+                        </div>
+                      </div>;
+                    })}
+                    {editorPlaybook && editorOutsideConcepts.length > 0 && (
+                      <details className="trade-playbook-outside">
+                        <summary>Concepts outside this Playbook</summary>
+                        <div className="trade-playbook-role-options">
+                          {editorOutsideConcepts.map((concept) => {
+                            const checked = draft.concept_ids.includes(concept.id);
+                            return <label className={concept.is_archived ? "trade-concept-option archived" : "trade-concept-option"} key={concept.id}>
+                              <input type="checkbox" checked={checked} disabled={concept.is_archived && !checked} onChange={(e) => toggleConcept(concept.id, e.target.checked)} />
+                              <span><strong>{concept.name}</strong><small>{concept.id} · {concept.role ?? "Concept"}{concept.is_archived ? " · Archived" : ""}</small></span>
+                              {concept.is_archived && <span className="trade-archived-label">ARCHIVED</span>}
+                            </label>;
+                          })}
+                        </div>
+                      </details>
+                    )}
+                    {editorConceptCatalog.some((concept) => concept.is_archived) && (
+                      <p className="trade-playbook-checklist-note">Archived Concepts cannot be newly selected. Existing historical tags may be retained or removed.</p>
+                    )}
+                  </section>
+                </aside>
+
+                <section className="trade-editor-evidence-column">
+                  <fieldset className="trade-evidence">
+                    <legend>Evidence and notes</legend>
+                    <div className="trade-evidence-mode" role="group" aria-label="Evidence layout">
+                      <button type="button" className={evidenceMode === "page" ? "is-active" : ""} aria-pressed={evidenceMode === "page"} onClick={() => setEvidenceMode("page")}>Whole page</button>
+                      <button type="button" className={evidenceMode === "timeframe" ? "is-active" : ""} aria-pressed={evidenceMode === "timeframe"} onClick={() => setEvidenceMode("timeframe")}>By timeframe</button>
+                    </div>
+                    {evidenceMode === "timeframe" && <div className="trade-evidence-tabs" role="tablist" aria-label="Evidence sections">
+                      {["SUMMARY", ...evidenceFields.map(([key]) => key)].map((key) => {
+                        const label = key === "SUMMARY" ? "Summary" : evidenceFields.find(([field]) => field === key)?.[1] ?? key;
+                        return <button key={key} type="button" role="tab" aria-selected={activeEvidenceSection === key} className={activeEvidenceSection === key ? "is-active" : ""} onClick={() => setActiveEvidenceSection(key)}>{label}{key !== "SUMMARY" && draft.evidence_links[key] ? " •" : ""}</button>;
+                      })}
+                    </div>}
+                    {evidenceMode === "page" ? <>
+                      <div className="trade-evidence-summary">
+                        <h3>Summary</h3>
+                        <label className="trade-field"><span>Notes</span><textarea rows={5} value={draft.notes} onChange={(e) => update("notes", e.target.value)} /></label>
+                      </div>
+                      <div className="trade-evidence-context">
+                        {evidenceFields.slice(0, 3).map(([key, label]) => <label className="trade-field" key={key}>
+                          <span>{label}</span><input type="url" value={draft.evidence_links[key] ?? ""} onChange={(e) => updateEvidence(key, e.target.value)} placeholder="https://" />
+                        </label>)}
+                      </div>
+                      <div className="trade-evidence-entry-exit">
+                        {evidenceFields.slice(3).map(([key, label]) => <label className="trade-field" key={key}>
+                          <span>{label}</span><input type="url" value={draft.evidence_links[key] ?? ""} onChange={(e) => updateEvidence(key, e.target.value)} placeholder="https://" />
+                        </label>)}
+                      </div>
+                    </> : activeEvidenceSection === "SUMMARY" ? (
+                      <div className="trade-evidence-focused">
+                        <h3>Summary</h3>
+                        <label className="trade-field"><span>Notes</span><textarea rows={8} value={draft.notes} onChange={(e) => update("notes", e.target.value)} /></label>
+                      </div>
+                    ) : (() => {
+                      const [key, label] = evidenceFields.find(([field]) => field === activeEvidenceSection) ?? evidenceFields[0];
+                      return <div className="trade-evidence-focused"><h3>{label}</h3><label className="trade-field"><span>{label} link</span><input type="url" value={draft.evidence_links[key] ?? ""} onChange={(e) => updateEvidence(key, e.target.value)} placeholder="https://" /></label></div>;
+                    })()}
+                  </fieldset>
+                </section>
               </div>
-              {evidenceMode === "timeframe" && <div className="trade-evidence-tabs" role="tablist" aria-label="Evidence sections">
-                {["SUMMARY", ...evidenceFields.map(([key]) => key)].map((key) => {
-                  const label = key === "SUMMARY" ? "Summary" : evidenceFields.find(([field]) => field === key)?.[1] ?? key;
-                  return <button key={key} type="button" role="tab" aria-selected={activeEvidenceSection === key} className={activeEvidenceSection === key ? "is-active" : ""} onClick={() => setActiveEvidenceSection(key)}>{label}{key !== "SUMMARY" && draft.evidence_links[key] ? " •" : ""}</button>;
-                })}
-              </div>}
-              {evidenceMode === "page" ? <>
-                <label className="trade-field"><span>Summary / notes</span><textarea rows={4} value={draft.notes} onChange={(e) => update("notes", e.target.value)} /></label>
-                <div className="trade-evidence-context">
-                  {evidenceFields.slice(0, 3).map(([key, label]) => <label className="trade-field" key={key}>
-                    <span>{label} URL</span><input type="url" value={draft.evidence_links[key] ?? ""} onChange={(e) => updateEvidence(key, e.target.value)} placeholder="https://" />
-                  </label>)}
-                </div>
-                <div className="trade-evidence-entry-exit">
-                  {evidenceFields.slice(3).map(([key, label]) => <label className="trade-field" key={key}>
-                    <span>{label} URL</span><input type="url" value={draft.evidence_links[key] ?? ""} onChange={(e) => updateEvidence(key, e.target.value)} placeholder="https://" />
-                  </label>)}
-                </div>
-              </> : activeEvidenceSection === "SUMMARY" ? (
-                <label className="trade-field"><span>Summary / notes</span><textarea rows={8} value={draft.notes} onChange={(e) => update("notes", e.target.value)} /></label>
-              ) : (() => {
-                const [key, label] = evidenceFields.find(([field]) => field === activeEvidenceSection) ?? evidenceFields[0];
-                return <div className="trade-evidence-focused"><h3>{label}</h3><label className="trade-field"><span>{label} URL</span><input type="url" value={draft.evidence_links[key] ?? ""} onChange={(e) => updateEvidence(key, e.target.value)} placeholder="https://" /></label></div>;
-              })()}
-            </fieldset>
-            <div className="trade-form-actions">
-              <button className="trade-secondary" type="button" onClick={cancelEdit} disabled={saving}>CANCEL</button>
-            </div>
-          </form>
-        </section>
+
+              <div className="trade-form-actions">
+                <button className="trade-secondary" type="button" onClick={cancelEdit} disabled={saving}>Cancel</button>
+              </div>
+            </form>
+          </section>
         </div>
       )}
 
