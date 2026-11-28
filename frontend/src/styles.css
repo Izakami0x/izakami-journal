@@ -959,7 +959,7 @@ h1:focus-visible { outline:2px solid var(--brand-focus); outline-offset:4px; bor
 .trade-filter-bar button:disabled{opacity:.4;cursor:default}
 .trade-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
 .trade-kpis article{display:grid;gap:7px;min-width:0;padding:15px 17px;border:1px solid var(--line);background:var(--surface)}
-.trade-kpis article:nth-child(3){background:transparent}
+
 .trade-kpis article>span{color:var(--muted);font-size:9px;font-weight:650}
 .trade-kpis article>strong{color:var(--text);font-size:19px;font-weight:700;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 .trade-kpis article>small{color:var(--muted);font-size:9px;line-height:1.4}
@@ -1029,7 +1029,7 @@ h1:focus-visible { outline:2px solid var(--brand-focus); outline-offset:4px; bor
 .trade-kpi-net>div:first-child small{color:var(--muted);font-size:8px}
 .trade-kpi-foot{display:flex;justify-content:space-between;gap:8px;padding-top:8px;border-top:1px solid var(--line);color:var(--muted);font-size:9px}
 .trade-kpi-foot b{color:var(--text);font-variant-numeric:tabular-nums}
-.trade-kpi-gauge,.trade-kpi-wl{height:7px;overflow:hidden;border-radius:5px;background:color-mix(in srgb,var(--danger) 70%,var(--surface))}
+.trade-kpi-gauge,.trade-kpi-wl{height:7px;overflow:hidden;border-radius:5px;background:var(--line)}
 .trade-kpi-gauge i{display:block;height:100%;background:var(--success)}
 .trade-kpi-ring{display:grid;width:42px;height:42px;place-items:center;border-radius:50%;background:conic-gradient(var(--success) var(--trade-kpi-value,0%),var(--danger) 0)}
 .trade-kpi-ring i{width:28px;height:28px;border-radius:50%;background:var(--surface)}
