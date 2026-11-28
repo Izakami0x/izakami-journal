@@ -1248,3 +1248,7 @@ The owner visually accepted the corrected monthly R calendar header, clearing th
 ### Phase 09 Journal interaction correction — 2026-11-28
 
 The owner replaced the earlier persistent split-pane direction with a full-width Journal list, a substantial right-side overlay for existing Trade details, and a distinct centered NEW TRADE overlay. Both editor presentations require Whole page and By timeframe evidence modes. The interim split-pane is not accepted; replace it before Journal verification/visual review. Preserve production behavior and remain on phase-09; CI remains paused.
+
+### Phase 09 Journal overlay implementation — 2026-11-28
+
+The corrected Journal composition is authored: full-width Trade View, right-side overlay for existing Trades, centered NEW TRADE overlay, and Whole page/By timeframe evidence modes. The previous persistent split pane is superseded. Owner-run verification and visual acceptance remain required before the next page. CI remains paused.
