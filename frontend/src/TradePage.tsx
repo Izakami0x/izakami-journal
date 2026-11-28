@@ -361,7 +361,6 @@ export default function TradePage() {
             </div>
           </form>
         </section>
-        </section>
         </div>
       )}
 
