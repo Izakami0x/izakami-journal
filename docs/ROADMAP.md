@@ -1560,3 +1560,12 @@ Owner local verification and visual confirmation for this exact revision remain 
 - [x] Remove the `background` declaration entirely from `.trade-kpi-gauge, .trade-kpi-wl`; do not substitute a neutral background.
 - [ ] Owner rerun frontend checks and visually verify the gauge in both themes.
 - [ ] Obtain explicit Journal visual acceptance before Playbooks. CI remains paused.
+
+
+## 2026-11-29 — Journal owner verification and visual acceptance
+
+The owner confirms that all requested Journal frontend checks now work: focused TradePage tests, focused App tests, the full frontend test suite, ESLint, TypeScript typecheck, and production build. This is owner-reported local verification on the owner's Windows 10 environment, not GitHub Actions CI. Exact command transcripts, test counts, runtime versions, local working-tree state, and tested commit SHA were not supplied and are intentionally not inferred.
+
+The owner also explicitly confirms the Journal visual review is satisfactory and that screenshots are not required as documentation evidence. This verbal confirmation is accepted as the owner visual-acceptance record for the New/Edit Trade editor and the Journal slice, including the previously reported desktop light/dark, narrow responsive, and drawer/navigation checks. No independent screenshot inspection is claimed.
+
+**Journal gate: CLEARED.** Focused/full frontend tests, lint, typecheck, production build, and owner visual acceptance are accepted on the evidence stated above. This is not a claim of CI success. GitHub Actions remains paused and was not triggered. Work remains restricted to `phase-09-v2`; no other branch was changed. Playbooks may now begin as the next Phase 09 slice, subject to the existing roadmap and AI Context instructions.
