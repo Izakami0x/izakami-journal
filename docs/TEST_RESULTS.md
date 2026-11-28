@@ -2857,3 +2857,9 @@ Correction authored on `phase-09-v2` in commit `1edebb831330b16307dd8e4047fdd95b
 ### Follow-up source cleanup (not yet verified)
 
 Moved the shared Dashboard filter types/defaults out of `DashboardPage.tsx` into `frontend/src/dashboardFilters.ts`, updating App, Dashboard, TradePage, and Dashboard test imports. This targets the `react-refresh/only-export-components` warning observed in the preceding lint run. No lint or test pass is claimed for this source cleanup; owner rerun is required.
+
+## 2026-11-29 — Journal two-decimal display regression (pending verification)
+- Added decimal-string ROUND_HALF_UP presentation formatting to read-only Journal numeric values.
+- Regression fixture uses `1022.784810126582278481012658`; expected UI display is `1022.78`.
+- No financial calculation or persistence rounding was introduced. This is a presentation-only change.
+- Owner has not yet run the new focused/full frontend tests; do not mark this correction verified.
