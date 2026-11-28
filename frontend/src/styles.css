@@ -449,60 +449,6 @@ h1:focus-visible { outline:2px solid var(--brand-focus); outline-offset:4px; bor
 }
 
 
-/* Phase 08 Task 05 — workbook Dashboard charts */
-.dashboard-charts { min-width: 0; margin-top: 14px; padding: 22px; border: 1px solid var(--brand-line); background: var(--brand-surface); }
-.dashboard-charts > .dashboard-section-heading { margin-bottom: 10px; color: var(--brand-text); }
-.dashboard-charts .dashboard-note { color: var(--brand-muted); }
-.dashboard-charts > .dashboard-section-heading h2 { margin: 7px 0 0; font-size: 17px; font-weight: 600; }
-.dashboard-chart-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 16px; margin-top: 18px; }
-.dashboard-chart-card { grid-column: span 2; min-width: 0; overflow: hidden; padding: 18px; border: 1px solid var(--brand-line); border-radius: var(--radius-card); background: var(--brand-surface-raised); }
-.dashboard-chart-card h3 { margin: 0 0 12px; color: var(--brand-text); font-size: 12px; font-weight: 650; }
-.dashboard-chart-card:nth-child(-n + 2) { grid-column: span 3; }
-.dashboard-chart-viewport { width: 100%; min-width: 0; overflow: hidden; }
-.dashboard-chart-svg { display: block; width: 100%; min-width: 0; height: auto; overflow: visible; }
-.dashboard-chart-svg-bars { width: 100%; }
-.dashboard-chart-gridline { stroke: var(--brand-line); stroke-width: 1; }
-.dashboard-chart-zero { stroke: var(--brand-zero); stroke-width: 1.2; stroke-dasharray: 3 3; }
-.dashboard-chart-axis-text { fill: var(--brand-muted); font-size: 10px; font-variant-numeric: tabular-nums; }
-.dashboard-chart-axis-title { fill: var(--brand-muted); font-size: 10px; font-weight: 600; font-variant-numeric: tabular-nums; }
-.dashboard-chart-line { fill: none; stroke: var(--brand-accent); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
-.dashboard-chart-point { fill: var(--brand-surface); stroke: var(--brand-accent); stroke-width: 1.8; }
-.dashboard-chart-bar { fill: var(--brand-positive); }
-.dashboard-chart-bar-negative { fill: var(--brand-negative); }
-.dashboard-chart-empty { margin: 0; padding: 42px 12px; color: var(--brand-muted); font-size: 10px; text-align: center; }
-@media (max-width: 1300px) {
-  .dashboard-chart-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .dashboard-chart-card { grid-column: span 1; }
-  .dashboard-chart-card:nth-child(-n + 2) { grid-column: span 2; }
-}
-@media (max-width: 760px) {
-  .dashboard-charts { padding: 18px 15px; }
-  .dashboard-chart-grid { grid-template-columns: 1fr; }
-  .dashboard-chart-card, .dashboard-chart-card:nth-child(-n + 2) { grid-column: span 1; padding: 13px; }
-}
-
-
-/* Phase 09 — responsive chart primitives */
-.dashboard-chart-area { fill: color-mix(in srgb, var(--brand-accent) 16%, transparent); stroke: none; opacity: .95; }
-.dashboard-chart-category-list { display: grid; gap: 9px; padding: 3px 0; }
-.dashboard-chart-category-row { display: grid; grid-template-columns: minmax(88px, 34%) minmax(0, 1fr) minmax(52px, auto); align-items: center; gap: 10px; min-width: 0; }
-.dashboard-chart-category-label { min-width: 0; color: var(--brand-muted); font-size: 10px; line-height: 1.35; overflow-wrap: anywhere; }
-.dashboard-chart-category-value { color: var(--brand-text); font-size: 10px; font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
-.dashboard-chart-track { position: relative; height: 14px; min-width: 0; background: color-mix(in srgb, var(--brand-line) 38%, transparent); }
-.dashboard-chart-track::before { position: absolute; z-index: 2; top: -3px; bottom: -3px; left: var(--zero-position); width: 1px; background: var(--brand-zero); content: ""; }
-.dashboard-chart-fill { position: absolute; top: 2px; bottom: 2px; }
-.dashboard-chart-fill-positive { background: var(--brand-positive); }
-.dashboard-chart-fill-negative { background: var(--brand-negative); }
-.dashboard-chart-null { color: var(--brand-subtle); font-size: 9px; font-style: normal; }
-.dashboard-chart-axis-label { fill: var(--brand-muted); font-size: 10px; font-variant-numeric: tabular-nums; }
-.dashboard-chart-zero { stroke: var(--brand-zero); stroke-width: 1.2; stroke-dasharray: 3 3; }
-.dashboard-chart-hour-label { fill: var(--brand-muted); font-size: 9px; font-variant-numeric: tabular-nums; }
-@media (max-width: 520px) {
-  .dashboard-chart-category-row { grid-template-columns: minmax(72px, 31%) minmax(0, 1fr) minmax(48px, auto); gap: 7px; }
-  .dashboard-chart-category-label, .dashboard-chart-category-value { font-size: 9px; }
-}
-
-
 /* Phase 09 — API-backed monthly R calendar */
 .dashboard-monthly-r { min-width: 0; margin-top: 16px; padding: 20px; border: 1px solid var(--brand-line); border-radius: var(--radius-card); background: var(--brand-surface); }
 .dashboard-r-calendar-header { display: flex; align-items: center; margin-bottom: 16px; }
@@ -684,3 +630,277 @@ h1:focus-visible { outline:2px solid var(--brand-focus); outline-offset:4px; bor
 .edge-concept-track i{position:absolute;top:0;bottom:0;background:var(--brand-positive);border-radius:5px}
 .edge-concept-track i.negative{background:var(--brand-negative)}
 @media(max-width:520px){.edge-concept-row{grid-template-columns:minmax(0,1fr) auto;}.edge-concept-track{grid-column:1/-1;grid-row:2;}.edge-concept-row b:last-child{grid-column:2;grid-row:1;}}
+
+
+/* Phase 09 Dashboard refinement — Edge Ledger composition only; no hybrid chart matrix. */
+.edge-dashboard {
+  --brand-canvas: #f3f5f7;
+  --brand-surface: #ffffff;
+  --brand-surface-raised: #f6f7f9;
+  --brand-text: #142950;
+  --brand-muted: #4f5f72;
+  --brand-subtle: #627286;
+  --brand-line: #b8becb;
+  --brand-control: #7d8998;
+  --brand-focus: #142950;
+  --brand-accent: #2d44d8;
+  --dashboard-brand-highlight: #e93d0d;
+  --brand-positive: #0e8a66;
+  --brand-negative: #d1453b;
+  --brand-zero: #627286;
+  color: var(--brand-text);
+  font-variant-numeric: tabular-nums;
+}
+.theme-dark .edge-dashboard {
+  --brand-canvas: #0b1013;
+  --brand-surface: #121b20;
+  --brand-surface-raised: #182329;
+  --brand-text: #e8f3f6;
+  --brand-muted: #adbec5;
+  --brand-subtle: #91a5ae;
+  --brand-line: #35464e;
+  --brand-control: #647983;
+  --brand-focus: #1ba8cd;
+  --brand-accent: #8e9bff;
+  --dashboard-brand-highlight: #1ba8cd;
+  --brand-positive: #35c79b;
+  --brand-negative: #f27b70;
+  --brand-zero: #91a5ae;
+}
+.edge-dashboard,
+.edge-dashboard * {
+  font-variant-numeric: tabular-nums;
+}
+.edge-dashboard .edge-filter-bar,
+.edge-dashboard .edge-verdict,
+.edge-dashboard .edge-kpi,
+.edge-dashboard .edge-card,
+.edge-dashboard .dashboard-legacy-analysis {
+  box-shadow: none;
+}
+.edge-dashboard .edge-filter-bar {
+  border-color: var(--brand-line);
+  background: var(--brand-surface);
+}
+.edge-dashboard .edge-filter-bar label,
+.edge-dashboard .edge-filter-bar select,
+.edge-dashboard .edge-filter-bar input {
+  min-width: 0;
+}
+.edge-dashboard .edge-filter-bar select,
+.edge-dashboard .edge-filter-bar input,
+.edge-dashboard .edge-filter-bar button {
+  border-color: var(--brand-control);
+  color: var(--brand-text);
+}
+.edge-dashboard .edge-filter-bar select:focus-visible,
+.edge-dashboard .edge-filter-bar input:focus-visible,
+.edge-dashboard .edge-filter-bar button:focus-visible,
+.edge-dashboard .edge-tabs button:focus-visible,
+.edge-dashboard .dashboard-r-calendar-navigation button:focus-visible,
+.edge-dashboard .edge-row-link:focus-visible {
+  outline: 2px solid var(--brand-focus);
+  outline-offset: 2px;
+}
+.edge-dashboard .edge-verdict {
+  border-color: var(--brand-line);
+  border-left: 5px solid var(--dashboard-brand-highlight);
+  background: var(--brand-surface);
+}
+.edge-dashboard .edge-verdict h2 {
+  color: var(--brand-text);
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+.edge-dashboard .edge-verdict p,
+.edge-dashboard .edge-card p {
+  font-style: normal;
+}
+.edge-dashboard .edge-progress {
+  background: color-mix(in srgb, var(--brand-line) 72%, var(--brand-surface));
+}
+.edge-dashboard .edge-progress i {
+  background: var(--brand-accent);
+}
+.edge-dashboard .edge-kpi-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 215px), 1fr));
+  gap: 12px;
+}
+.edge-dashboard .edge-kpi,
+.edge-dashboard .edge-card {
+  border-color: var(--brand-line);
+  border-radius: 9px;
+  background: var(--brand-surface);
+}
+.edge-dashboard .edge-kpi > span,
+.edge-dashboard .edge-kpi small,
+.edge-dashboard .edge-card-note,
+.edge-dashboard .edge-empty,
+.edge-dashboard .edge-chart-summary {
+  color: var(--brand-muted);
+}
+.edge-dashboard .edge-kpi-main > strong,
+.edge-dashboard .edge-expectancy-value,
+.edge-dashboard .edge-expectancy-foot b,
+.edge-dashboard .edge-table td,
+.edge-dashboard .edge-table tbody th,
+.edge-dashboard .dashboard-r-calendar-day strong,
+.edge-dashboard .dashboard-r-calendar-week-total strong {
+  font-variant-numeric: tabular-nums;
+}
+.edge-dashboard .edge-analytics-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+.edge-dashboard .edge-activity-grid {
+  grid-template-columns: minmax(0, .85fr) minmax(0, 1.5fr);
+  gap: 14px;
+}
+.edge-dashboard .edge-analysis-grid,
+.edge-dashboard .edge-final-grid {
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  gap: 14px;
+}
+.edge-dashboard .edge-section-title {
+  margin-top: 12px;
+  color: var(--brand-text);
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+.edge-dashboard .edge-card h3,
+.edge-dashboard .edge-subheading {
+  color: var(--brand-text);
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.edge-dashboard .edge-table {
+  width: 100%;
+  font-variant-numeric: tabular-nums;
+}
+.edge-dashboard .edge-table th,
+.edge-dashboard .edge-table td {
+  border-bottom-color: var(--brand-line);
+}
+.edge-dashboard .edge-table thead th {
+  color: var(--brand-muted);
+}
+.edge-dashboard .edge-table tbody tr:hover {
+  background: color-mix(in srgb, var(--brand-accent) 6%, var(--brand-surface));
+}
+.edge-dashboard .edge-table th:first-child,
+.edge-dashboard .edge-table td:first-child {
+  overflow-wrap: anywhere;
+}
+.edge-dashboard .edge-row-link,
+.edge-dashboard .edge-tabs button.active {
+  color: var(--brand-accent);
+}
+.edge-dashboard .edge-tabs button {
+  border-color: var(--brand-line);
+  color: var(--brand-muted);
+}
+.edge-dashboard .edge-tabs button.active {
+  border-color: var(--brand-accent);
+  background: color-mix(in srgb, var(--brand-accent) 10%, var(--brand-surface));
+}
+.edge-dashboard .edge-positive-text,
+.edge-dashboard .edge-negative-text {
+  font-weight: 650;
+}
+.edge-dashboard .edge-chart {
+  max-width: 100%;
+}
+.edge-dashboard .edge-chart-summary,
+.edge-dashboard .edge-concept-row,
+.edge-dashboard .edge-expectancy-foot {
+  font-variant-numeric: tabular-nums;
+}
+.edge-dashboard .edge-concept-row > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.edge-dashboard .dashboard-monthly-r {
+  margin-top: 0;
+  padding: 16px;
+  border-color: var(--brand-line);
+  border-radius: 9px;
+  background: var(--brand-surface);
+}
+.edge-dashboard .dashboard-r-calendar-grid {
+  gap: 4px;
+}
+.edge-dashboard .dashboard-r-calendar-day,
+.edge-dashboard .dashboard-r-calendar-outside,
+.edge-dashboard .dashboard-r-calendar-week-total {
+  min-height: 52px;
+  border-color: var(--brand-line);
+  border-radius: 6px;
+  background: var(--brand-surface-raised);
+}
+.edge-dashboard .dashboard-r-calendar-day.positive {
+  border-color: color-mix(in srgb, var(--brand-positive) 45%, var(--brand-line));
+  background: color-mix(in srgb, var(--brand-positive) 12%, var(--brand-surface));
+}
+.edge-dashboard .dashboard-r-calendar-day.negative {
+  border-color: color-mix(in srgb, var(--brand-negative) 45%, var(--brand-line));
+  background: color-mix(in srgb, var(--brand-negative) 12%, var(--brand-surface));
+}
+.edge-dashboard .dashboard-r-calendar-day.flat {
+  background: color-mix(in srgb, var(--brand-muted) 8%, var(--brand-surface));
+}
+.edge-dashboard .dashboard-r-calendar-date,
+.edge-dashboard .dashboard-r-calendar-day small,
+.edge-dashboard .dashboard-r-calendar-week-total small,
+.edge-dashboard .dashboard-r-calendar-weekdays > div {
+  color: var(--brand-muted);
+}
+.edge-dashboard .dashboard-r-calendar-navigation button {
+  border-color: var(--brand-line);
+  border-radius: 7px;
+  background: var(--brand-surface);
+  color: var(--brand-text);
+}
+.edge-dashboard .dashboard-r-calendar-empty {
+  color: var(--brand-muted);
+}
+.edge-dashboard .dashboard-chart-null {
+  font-style: normal;
+}
+@media (max-width: 900px) {
+  .edge-dashboard .edge-verdict,
+  .edge-dashboard .edge-analytics-grid,
+  .edge-dashboard .edge-activity-grid,
+  .edge-dashboard .edge-analysis-grid,
+  .edge-dashboard .edge-final-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 520px) {
+  .edge-dashboard .edge-filter-bar {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .edge-dashboard .edge-filter-bar label {
+    min-width: 0;
+  }
+  .edge-dashboard .edge-filter-bar button {
+    grid-column: 1 / -1;
+  }
+  .edge-dashboard .edge-kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .edge-dashboard .edge-kpi {
+    padding: 11px;
+  }
+  .edge-dashboard .edge-card {
+    padding: 13px;
+  }
+  .edge-dashboard .dashboard-monthly-r {
+    padding: 12px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .edge-dashboard .edge-progress i {
+    transition: none;
+  }
+}
