@@ -124,3 +124,18 @@ All filter-dependent additions use the existing combined inclusive date/Playbook
 This approval authorizes backend/domain/API implementation and its regression tests. It does not authorize a database migration, dependency addition, workbook modification, workflow/CI change, or branch integration. No migration is expected for these response-only aggregates. The shared-shell verification/visual-acceptance gate was initially required for Dashboard UI work and has since been cleared by owner-reported corrected frontend tests and explicit visual acceptance. Dashboard UI implementation is now authorized, subject to its own verification and visual-acceptance gate; backend API work was separately authorized. Work remains restricted to `phase-09-v2`, and GitHub Actions remains paused.
 
 **Rationale:** the owner wants the complete Edge Ledger Dashboard rather than a reduced or approximate adaptation. Backend-owned additions preserve the visual clone while retaining the workbook and production calculation authority.
+
+
+## D-039 — Edge Ledger Dashboard refinement; hybrid chart layout excluded — 2026-11-28
+
+**Status:** Approved by owner.
+
+Keep the Dashboard's exact design/edge-ledger/ composition. Apply only the non-conflicting principles from docs/PHASE_09_DESIGN_DIRECTION.md: remove decorative/filler treatment, avoid redundant labels, use italics and monospace selectively, maintain a coherent token system, prioritize the reference's existing primary information, group with deliberate spacing, use specific headings, keep icons consistent, improve contrast, control wrapping, align numeric data with tabular numerals, provide truthful loading/empty/error states, and limit motion to useful feedback with reduced-motion support.
+
+**The hybrid eight-chart Dashboard layout is explicitly rejected and must not be implemented.** This owner instruction supersedes the earlier Preferred Dashboard direction: Hybrid Analytical Layout and the eight-chart placement assessment for Dashboard use. Do not add the equity/drawdown + six breakdown/hour chart matrix to the Dashboard, including as a collapsed Dashboard subsection. The Dashboard remains the Edge Ledger five-KPI overview, three-card expectancy/cumulative-R/daily-R row, recent Trades/calendar activity row, Playbook analysis, breakdown tabs, and target-test composition. Keep workbook-backed data and calculations authoritative; do not remove or alter backend/API metrics merely because a separate chart matrix is excluded from this screen. Future Reports presentation remains subject to its own approved scope and review gate.
+
+Apply the owner palette as restrained semantic tokens without replacing the Edge Ledger composition: Stone Grey for neutral borders, Deep Indigo for light-theme primary text, Vermillion as a limited non-status brand highlight, Black Basalt for the dark Dashboard canvas, Bone for dark-theme primary text, and Glacier Blue for dark-theme brand highlight/focus. Retain Edge Ledger selection/accent behavior and keep positive green, negative red, and warning amber distinct from the brand highlight.
+
+This is a Dashboard presentation-only refinement. It does not authorize changes to workbook formulas, API populations, financial calculations, persisted data, database schema, dependencies, other screens, CI, or branch integration. Work only on phase-09-v2. Automated verification and Dashboard visual acceptance remain required; Reports must not begin before Dashboard acceptance.
+
+**Rationale:** the owner wants the Edge Ledger Dashboard, refined with the compatible design principles and brand palette—not a hybrid of two competing Dashboard layouts.
