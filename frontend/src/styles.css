@@ -1083,3 +1083,86 @@ h1:focus-visible { outline:2px solid var(--brand-focus); outline-offset:4px; bor
 .trade-adherence-cell i:after{content:none}
 
 .trade-positive{color:var(--success)!important}.trade-negative{color:var(--danger)!important}
+
+
+/* Edge Ledger parity — centered New/Edit Trade modal. */
+.trade-editor-overlay-new { align-items: center; justify-content: center; padding: 3vh 3vw; }
+.trade-editor-overlay-new .trade-editor { width: min(1180px, 96vw); max-height: 92vh; padding: 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--canvas); }
+.trade-editor-topbar { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin: 0 0 12px; }
+.trade-editor-heading { display: flex; align-items: baseline; flex-wrap: wrap; gap: 10px 16px; min-width: 0; }
+.trade-editor-heading h2 { margin: 0; color: var(--text); font-size: 20px; font-weight: 650; letter-spacing: -.02em; }
+.trade-editor-heading p { margin: 0; color: var(--muted); font-size: 10px; line-height: 1.5; }
+.trade-editor-topbar-actions { display: flex; flex: 0 0 auto; align-items: center; gap: 8px; }
+.trade-editor-topbar .trade-primary { min-height: 34px; border-radius: 7px; font-size: 11px; letter-spacing: 0; text-transform: none; }
+.trade-editor-close { border-radius: 7px; }
+.trade-editor-form { display: flex !important; flex-direction: column; gap: 12px !important; }
+.trade-editor-selector-bar { display: grid; grid-template-columns: minmax(100px,1.05fr) minmax(122px,1fr) minmax(125px,1fr) minmax(105px,.85fr) minmax(160px,1.4fr) minmax(120px,1fr) minmax(105px,.9fr); gap: 8px; align-items: end; padding: 12px; border: 1px solid var(--line); border-radius: 9px; background: var(--surface); }
+.trade-editor-selector-bar .trade-field { gap: 5px; }
+.trade-editor-selector-bar .trade-field > span { font-size: 10px; }
+.trade-editor-selector-bar .trade-field input, .trade-editor-selector-bar .trade-field select { min-height: 34px; padding: 6px 8px; border-radius: 7px; font-size: 11px; }
+.trade-editor-direction { display: flex; min-height: 34px; gap: 3px; padding: 3px; border: 1px solid var(--control-border); border-radius: 7px; background: var(--canvas); }
+.trade-editor-direction button { flex: 1 1 50%; min-width: 0; padding: 0 5px; border: 0; border-radius: 5px; background: transparent; color: var(--muted); font: inherit; font-size: 10px; cursor: pointer; }
+.trade-editor-direction button.is-active { background: var(--accent-tint, #e6e9fc); color: var(--accent); font-weight: 700; }
+.trade-editor-direction button:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 1px; }
+.trade-editor-layout { display: grid; grid-template-columns: 320px minmax(0,1fr); gap: 14px; align-items: start; }
+.trade-editor-sidebar { display: flex; min-width: 0; flex-direction: column; gap: 12px; }
+.trade-editor-evidence-column { min-width: 0; }
+.trade-editor-result { grid-area: auto; margin: 0; padding: 12px; border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: 9px; background: var(--surface); }
+.trade-editor-result > span { color: var(--muted); font-size: 9px; font-weight: 700; letter-spacing: .12em; }
+.trade-editor-result > div { display: flex; align-items: baseline; flex-wrap: wrap; gap: 7px 12px; margin-top: 8px; color: var(--muted); font-size: 9px; }
+.trade-editor-result > div strong { color: var(--text); font-size: 25px; }
+.trade-editor-result p { margin: 7px 0 0; color: var(--muted); font-size: 10px; line-height: 1.55; }
+.trade-editor-prices { min-width: 0; margin: 0; padding: 12px; border: 1px solid var(--line); border-radius: 9px; background: var(--surface); }
+.trade-editor-prices legend { padding: 0 6px; color: var(--text); font-size: 12px; font-weight: 700; }
+.trade-editor-price-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 9px 10px; }
+.trade-editor-price-grid .trade-field { gap: 5px; }
+.trade-editor-price-grid .trade-field > span { font-size: 10px; }
+.trade-editor-price-grid .trade-field input, .trade-editor-price-grid .trade-field select { min-height: 34px; padding: 6px 8px; border-radius: 7px; font-size: 11px; }
+.trade-playbook-checklist { min-width: 0; padding: 12px; border: 1px solid var(--line); border-radius: 9px; background: var(--surface); }
+.trade-playbook-checklist-heading { display: grid; gap: 4px; margin-bottom: 8px; }
+.trade-playbook-checklist-heading h3 { margin: 0; color: var(--text); font-size: 14px; }
+.trade-playbook-checklist-heading > span { color: var(--muted); font-size: 10px; }
+.trade-playbook-role-group { margin-top: 10px; }
+.trade-playbook-role-heading { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; margin-bottom: 5px; }
+.trade-playbook-role-heading strong { color: var(--text); font-size: 11px; }
+.trade-playbook-role-heading span { color: var(--muted); font-size: 9px; }
+.trade-playbook-role-options { display: grid; grid-template-columns: minmax(0,1fr); gap: 5px; }
+.trade-playbook-role-options .trade-concept-option { align-items: center; padding: 7px 8px; border-radius: 7px; background: var(--canvas); }
+.trade-playbook-role-options .trade-concept-option strong { font-size: 10px; }
+.trade-playbook-role-options .trade-concept-option small { font-size: 9px; }
+.trade-playbook-outside { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); }
+.trade-playbook-outside summary { color: var(--muted); font-size: 10px; font-weight: 650; cursor: pointer; }
+.trade-playbook-outside .trade-playbook-role-options { margin-top: 8px; }
+.trade-playbook-checklist-note { margin: 8px 0 0; color: var(--muted); font-size: 9px; line-height: 1.5; }
+.trade-editor-evidence-column .trade-evidence { display: grid; gap: 12px; min-height: 100%; margin: 0; padding: 14px; border: 1px solid var(--line); border-radius: 9px; background: var(--surface); }
+.trade-editor-evidence-column .trade-evidence legend { padding: 0 6px; color: var(--text); font-size: 14px; font-weight: 700; }
+.trade-editor-evidence-column .trade-evidence-mode button, .trade-editor-evidence-column .trade-evidence-tabs button { min-height: 32px; border-radius: 7px; font-size: 11px; }
+.trade-evidence-summary h3, .trade-evidence-focused h3 { margin: 0 0 8px; color: var(--text); font-size: 14px; }
+.trade-evidence-context { display: grid; grid-template-columns: 1fr; gap: 10px; }
+.trade-evidence-entry-exit { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; }
+.trade-editor-evidence-column .trade-field { gap: 5px; }
+.trade-editor-evidence-column .trade-field > span { font-size: 10px; }
+.trade-editor-evidence-column .trade-field input, .trade-editor-evidence-column .trade-field textarea { min-height: 34px; padding: 7px 9px; border-radius: 7px; font-size: 11px; }
+.trade-editor-evidence-column .trade-field textarea { min-height: 110px; }
+.trade-editor-form .trade-form-actions { justify-content: flex-end; padding-top: 2px; }
+.trade-editor-form .trade-secondary { min-height: 34px; border-radius: 7px; font-size: 10px; letter-spacing: 0; text-transform: none; }
+@media (max-width: 1100px) {
+  .trade-editor-selector-bar { grid-template-columns: repeat(4,minmax(0,1fr)); }
+}
+@media (max-width: 900px) {
+  .trade-editor-layout { grid-template-columns: minmax(0,1fr); }
+  .trade-editor-selector-bar { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .trade-editor-sidebar { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); align-items: start; }
+  .trade-editor-result, .trade-playbook-checklist { grid-column: 1 / -1; }
+  .trade-editor-evidence-column .trade-evidence-context { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+@media (max-width: 600px) {
+  .trade-editor-overlay-new { padding: 0; }
+  .trade-editor-overlay-new .trade-editor { width: 100%; height: 100%; max-height: 100%; padding: 14px; border: 0; border-radius: 0; }
+  .trade-editor-topbar { align-items: flex-start; }
+  .trade-editor-heading { display: grid; gap: 4px; }
+  .trade-editor-topbar-actions { gap: 5px; }
+  .trade-editor-topbar .trade-primary { padding: 0 10px; }
+  .trade-editor-selector-bar, .trade-editor-sidebar, .trade-editor-price-grid, .trade-editor-evidence-column .trade-evidence-context, .trade-evidence-entry-exit { grid-template-columns: minmax(0,1fr); }
+  .trade-editor-result, .trade-playbook-checklist { grid-column: auto; }
+}
