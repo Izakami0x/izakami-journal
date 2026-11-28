@@ -2719,3 +2719,17 @@ The owner reran the focused Playbooks test and full frontend suite. Both reporte
 - `npm run build`: **PASS**, Vite 6.4.6 production build completed successfully (33 modules transformed).
 
 The parser correction is authored but has not been executed locally by the owner. Focused/full frontend tests therefore remain pending. Lint, typecheck, and build results apply to the pre-correction commit; rerun all checks after syncing the correction. Owner visual review/acceptance remains pending. This is local owner-run evidence, not CI. GitHub Actions remains paused and was not triggered.
+
+
+## 2026-11-28 — Phase 09 Dashboard and Reports content-placement audit
+
+**Branch:** `phase-09-v2`  
+**Decision:** D-037, owner-approved.
+
+Inventoried the current production Dashboard and compared its information groups with the Edge Ledger `dash()` and `rep()` screen compositions plus the authoritative UI reference. Added `docs/PHASE_09_CONTENT_PLACEMENT_AUDIT.md` with a production-to-reference mapping for every current content group.
+
+The mapping follows Edge Ledger's Dashboard overview/KPI/activity/Playbook-analysis/breakdown/target-test hierarchy and distributes detailed statistics, market behaviour, risk diagnostics, and grouped comparisons into Reports Overview, Market behaviour, Risk, and Compare. Existing workbook-backed information is retained; entry-hour analysis is documented as a production extension under Reports → Market behaviour.
+
+The audit also identifies unsupported reference slots that must not be fabricated: an overall filtered-population verdict, aggregate total Net R, cumulative-R series, all-range daily-R series, and a filtered recent-trade feed. No API, calculation, frontend, database, workbook, dependency, or workflow code was changed. Documentation only.
+
+**Gate:** shared-shell correction tests and owner visual acceptance remain pending. This content map does not authorize Dashboard implementation before the owner accepts the shared shell. GitHub Actions remains paused and was not triggered.
