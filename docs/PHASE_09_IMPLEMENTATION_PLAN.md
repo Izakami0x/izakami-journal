@@ -187,3 +187,8 @@ The goal is to remove **unnecessary** vertical page length by using the referenc
 The prototype remains a layout reference only. Its synthetic records, mock calculations, in-memory persistence, unsupported features, and incomplete workbook behavior must not be ported. Preserve all existing backend/API authority, workbook semantics, accessibility, keyboard behavior, and persisted data workflows.
 
 **Gate:** finish the currently authored Dashboard chart-placement follow-up and obtain owner-run automated verification plus visual acceptance before extending layout changes to the other pages. Then proceed page-by-page with focused tests and review; no simultaneous all-screen rewrite.
+
+
+## 2026-11-28 — Performance chart placement verification status
+
+The owner reports all requested Windows 10 frontend automated checks passed for the follow-up that places all eight charts immediately below the first six primary Performance KPI cards. Exact counts/transcripts, tested HEAD, and local synchronization remain unknown. This clears the automated gate only; explicit visual acceptance of the revised placement is still required. The owner also requested the monthly R calendar from `design/WebUI/`; its reference behavior is a month-navigable calendar showing each day's net R and trade count, plus weekly R and trade-count totals. Implement it using authoritative production API data and existing filter semantics only—never the prototype's synthetic records or frontend mock calculations. Start after the current revised Dashboard placement is visually accepted.
