@@ -1187,3 +1187,8 @@ The owner's first focused Dashboard test attempt stopped at TSX compilation (0 t
 ## 2026-11-28 — Phase 09 full frontend test follow-up
 
 The owner ran `npm test` on Windows 10: **39 passed, 1 failed** across five files. Dashboard passed 11/11; the only failure was a Playbooks stylesheet regression expecting old shell token references after the approved Phase 09 palette mapping. Updated the test to check `--brand-sidebar-muted` / `--brand-muted` and verify light/dark sidebar text contrast against the actual sidebar backgrounds. This changes regression expectations only; no application CSS or behavior changed. The correction is authored on `phase-09` and awaits owner rerun. All remaining Phase 09 verification and visual-review gates remain open. CI remains paused.
+
+
+## 2026-11-28 — Phase 09 frontend test gate passed
+
+The owner reports that the corrected full frontend `npm test` suite passed on Windows 10. Mark the full frontend test-suite gate for the first representative Phase 09 slice as owner-reported passed. Do not infer counts, runtime versions, tested HEAD SHA, or local synchronization. ESLint, typecheck, production build, and owner visual acceptance in both themes at desktop and narrower widths remain open. Do not proceed to later Dashboard sections or other screens until these remaining checks and explicit visual acceptance are complete. GitHub Actions remains paused; continue only on `phase-09`.
