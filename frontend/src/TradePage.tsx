@@ -97,6 +97,20 @@ function inputPayload(draft: TradeDraft) {
   };
 }
 
+function TradeSparkline({ points }: { points: Array<{ cumulative_r: string }> }) {
+  if (points.length < 2) return null;
+  const values = points.map((point) => Number(point.cumulative_r));
+  const min = Math.min(0, ...values);
+  const max = Math.max(0, ...values);
+  const span = max - min || 1;
+  const path = values.map((value, index) => {
+    const x = (index / (values.length - 1)) * 100;
+    const y = 30 - ((value - min) / span) * 27;
+    return (index === 0 ? "M" : "L") + x.toFixed(2) + " " + y.toFixed(2);
+  }).join(" ");
+  return <svg className="trade-kpi-sparkline" viewBox="0 0 100 32" preserveAspectRatio="none" aria-label="Cumulative R trend" role="img"><path d={path} /></svg>;
+}
+
 export default function TradePage({ initialTradeId, filters = EMPTY_DASHBOARD_FILTERS, onFiltersChange = () => undefined }: { initialTradeId?: string | null; filters?: DashboardFilters; onFiltersChange?: (filters: DashboardFilters) => void }) {
   const [trades, setTrades] = useState<Trade[]>([]);
   const [options, setOptions] = useState<Options>({ concepts: [], playbooks: [] });
@@ -110,7 +124,7 @@ export default function TradePage({ initialTradeId, filters = EMPTY_DASHBOARD_FI
   const [search, setSearch] = useState("");
   const [selectedTradeId, setSelectedTradeId] = useState<string | null>(null);
   const [drawerTab, setDrawerTab] = useState<"Notes" | "Stats" | "Playbook">("Notes");
-  const [summary, setSummary] = useState<{ trade_count: number; wins?: number; losses?: number; net_pl: string | null; net_r?: string | null; profit_factor: string | null; win_rate: string | null; risk_reward?: { average_winner_r?: string | null; average_loser_r?: string | null; realized_reward_risk?: string | null } } | null>(null);
+  const [summary, setSummary] = useState<{ trade_count: number; wins?: number; losses?: number; net_pl: string | null; net_r?: string | null; profit_factor: string | null; win_rate: string | null; risk_reward?: { average_winner_r?: string | null; average_loser_r?: string | null; realized_reward_risk?: string | null }; cumulative_r_curve?: { points: Array<{ cumulative_r: string }> } } | null>(null);
   const [summaryError, setSummaryError] = useState("");
   const rowTriggerRef = useRef<HTMLButtonElement | null>(null);
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -288,7 +302,7 @@ export default function TradePage({ initialTradeId, filters = EMPTY_DASHBOARD_FI
         <button type="button" onClick={() => onFiltersChange({ playbook_id: "", from_date: "", to_date: "", phase: "", status: "" })} disabled={!Object.values(filters).some(Boolean)}>Clear</button>
       </div>
       <section className="trade-kpis" aria-label="Journal key performance indicators">
-        <article className="trade-kpi-net"><div><span>Net P/L</span><small>{summary ? summary.trade_count + " counted trades" : "Filtered population"}</small></div><strong>{summary?.net_pl ?? "—"}</strong><div className="trade-kpi-foot"><span>Net R</span><b>{summary?.net_r ?? "—"}{summary?.net_r == null ? "" : "R"}</b></div></article>
+        <article className="trade-kpi-net"><div><span>Net P/L</span><small>{summary ? summary.trade_count + " counted trades" : "Filtered population"}</small></div><strong>{summary?.net_pl ?? "—"}</strong><TradeSparkline points={summary?.cumulative_r_curve?.points ?? []}/><div className="trade-kpi-foot"><span>Net R</span><b>{summary?.net_r ?? "—"}{summary?.net_r == null ? "" : "R"}</b></div></article>
         <article><span>Trade win %</span><strong>{summary?.win_rate == null ? "—" : (Number(summary.win_rate) * 100).toFixed(1) + "%"}</strong><div className="trade-kpi-gauge"><i style={{ width: (summary?.win_rate == null ? 0 : Math.max(0, Math.min(100, Number(summary.win_rate) * 100))) + "%" }} /></div><small>{summary?.wins ?? 0}W · {summary?.losses ?? 0}L</small></article>
         <article><span>Profit factor</span><strong>{summary?.profit_factor ?? "—"}</strong><div className="trade-kpi-ring" aria-hidden="true"><i style={{ "--trade-kpi-value": summary?.profit_factor === "no losses" ? "100%" : (summary?.profit_factor == null ? "0%" : Math.max(0, Math.min(100, Number(summary.profit_factor) / (1 + Number(summary.profit_factor)) * 100)) + "%") } as CSSProperties} /></div><small>Gross profit ÷ gross loss</small></article>
         <article><span>Avg win/loss trade</span><strong>{summary?.risk_reward?.realized_reward_risk ?? "—"}</strong><div className="trade-kpi-wl"><i style={{ width: (summary?.risk_reward?.average_winner_r && summary?.risk_reward?.average_loser_r ? Math.max(0, Math.min(100, Math.abs(Number(summary.risk_reward.average_winner_r)) / (Math.abs(Number(summary.risk_reward.average_winner_r)) + Math.abs(Number(summary.risk_reward.average_loser_r))) * 100)) : 50) + "%" }} /></div><small><span>{summary?.risk_reward?.average_winner_r ?? "—"}R</span><span>{summary?.risk_reward?.average_loser_r ?? "—"}R</span></small></article>
