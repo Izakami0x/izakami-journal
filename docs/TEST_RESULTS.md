@@ -2564,3 +2564,8 @@ The owner supplied reference screenshots clarifying the intended layout. The per
 ## 2026-11-28 — Corrected Journal overlay implementation authored
 
 The split-pane was replaced with a full-width Journal default, contextual right-side drawer for existing Trades, centered NEW TRADE overlay, and Whole page/By timeframe evidence modes. Focused tests were updated for the new composition and mode navigation. No local tests, lint, typecheck, build, or visual review have been run for this corrected revision. All are pending owner verification. Earlier Journal verification cannot be carried forward because it applied to the superseded split-pane. GitHub Actions remains paused.
+
+
+## 2026-11-28 — Edge Ledger UI reference adopted
+
+Reviewed the owner-added `design/edge-ledger/` prototype source, comments, CSS visual specification, reference README, and listed light/dark screenshot targets on `phase-09-v2`. Added `docs/EDGE_LEDGER_UI_REFERENCE.md` as the application-wide UI authority. This is a documentation/reference change only; no production UI was changed in this update. Existing Phase 09 tests and visual acceptance apply to earlier UI versions and do not establish conformance to Edge Ledger. New focused/full checks and owner visual review are required after each production screen is reimplemented. GitHub Actions remains paused. Work only on `phase-09-v2`.
