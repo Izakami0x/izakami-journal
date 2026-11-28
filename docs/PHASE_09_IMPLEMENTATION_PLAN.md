@@ -257,3 +257,8 @@ Out of scope for this slice: Dashboard page-specific content or metrics; all Jou
 ### Shared shell implementation record — 2026-11-28
 
 Authored on `phase-09-v2`: `App.tsx`, shared `styles.css` shell/theme tokens, and `App.test.tsx` regression coverage. Removed the old topbar and moved theme switching into the compact page heading; preserved navigation, active state, focus management, skip link, and all page components. Added the 200px neutral nav rail, 1320px main frame, Edge Ledger light/dark tokens, and bottom nav below 900px. No page-specific content, backend/API/domain, database, workbook, dependencies, or CI workflow changed. Automated checks and owner visual review remain pending. This slice is not accepted until owner verifies both themes at desktop and narrow widths.
+
+
+### Shared-shell contrast follow-up — 2026-11-28
+
+The focused App tests passed (owner-reported 4/4). The full suite exposed one pre-existing Playbooks contrast regression (44/45 passed): light `--muted` on #f4f5f6 was 4.325:1. Updated the light/dark theme contrast tokens in `styles.css` while retaining the original WCAG assertions. Independent calculations meet the test's literal contrast thresholds. Full suite rerun, lint, typecheck, build, and owner visual review remain pending.
