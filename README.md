@@ -72,6 +72,10 @@ The approved distribution is a portable extracted folder with no traditional ins
 
 **Current verification boundary:** CI has passed on Ubuntu 24.04, an Arch Linux userspace container, and a Windows Server 2022 runner. The Arch job is not a native Arch desktop test; Windows Server 2022 is not Windows 11 or Windows 10. Native Windows 10 development validation has been completed by the owner (backend/frontend checks and loopback FastAPI smoke test), but Windows 10 data-directory/ACL and packaged-runtime checks remain open. Native Windows 10 packaged-runtime verification remains pending. Windows 11 and Arch Linux are secondary targets and have not had native desktop/runtime verification. Packaged archives and launchers have not yet been built or tested. See [Test Results](docs/TEST_RESULTS.md) and the [Release Packaging Plan](docs/RELEASE_PACKAGING_PLAN.md).
 
+## Dashboard design direction
+
+The Dashboard must preserve the exact Edge Ledger composition. D-039 explicitly rejects the earlier hybrid eight-chart Dashboard layout; do not add that matrix as a primary, secondary, or collapsed Dashboard section. Apply only the compatible design principles and restrained brand tokens from docs/PHASE_09_DESIGN_DIRECTION.md. Keep workbook/API calculations and data authoritative. See D-039 in docs/DECISIONS.md; Dashboard verification and owner visual acceptance remain pending, and Reports stays gated.
+
 ## Source workbook
 
 The Excel workbook is the authoritative product specification for the initial application. The web application must preserve its workflows, domain rules, calculations, validation behavior, and dashboard semantics. Do not silently add features or replace workbook behavior with assumptions.
