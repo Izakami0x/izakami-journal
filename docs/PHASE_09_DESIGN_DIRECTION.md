@@ -141,3 +141,8 @@ The calendar uses the existing combined Dashboard filters and Phase 06 all-stati
 ## Monthly R calendar header refinement — 2026-11-28
 
 Following owner visual review, remove the redundant eyebrow (MONTHLY PERFORMANCE), title (R per month), and explanatory subtitle from the calendar card. The calendar should present a single compact control row: previous/next month arrows grouped on the left, with the active Month Year label right-aligned on the same horizontal axis. Preserve the calendar grid, daily values/counts, weekly totals, filters, and navigation behavior.
+
+
+## Monthly R calendar header alignment correction — 2026-11-28
+
+Correction to the previous header refinement: the active Month Year label belongs on the LEFT and the previous/next month arrows belong together on the RIGHT, on the same horizontal axis. Keep the eyebrow, title, and explanatory subtitle removed. Preserve all calendar content and behavior.
