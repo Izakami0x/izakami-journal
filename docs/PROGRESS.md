@@ -2575,3 +2575,8 @@ The owner's first focused Windows 10 Dashboard test attempt (`npm test -- src/Da
 ## 2026-11-28 — Phase 09 full frontend test follow-up
 
 The owner ran the full frontend suite (`npm test`) on Windows 10. Vitest compiled all five files and reported **39 passed, 1 failed**: App 4/4, Settings 4/4, Trade 6/6, Dashboard 11/11, Playbooks 14/15. The sole failure was the Playbooks stylesheet test asserting legacy `--sidebar-muted` / `--muted` references. Phase 09 intentionally maps the shell to `--brand-sidebar-muted` / `--brand-muted`; the regression now asserts those references and checks contrast of the actual light/dark sidebar utility text against each theme's sidebar background. This is test-only; no application CSS or behavior changed. The updated test has not been rerun. No full-suite pass is claimed; lint, typecheck, build, and visual review remain pending. CI remains paused; work stays on `phase-09`.
+
+
+## 2026-11-28 — Phase 09 full frontend test suite passed
+
+The owner reports that the corrected full frontend `npm test` suite passed on Windows 10. This clears the full frontend test-suite gate for the first representative Phase 09 slice. The earlier 39/40 run and the stale Playbooks token assertion correction remain documented as audit history; the corrected rerun is now reported passed. Exact counts/transcript, runtime versions, tested HEAD SHA, and working-tree synchronization were not supplied and are not inferred. ESLint, typecheck, production build, and owner visual review at 1920 × 1080 and narrower widths in both themes remain pending. This is local owner-run evidence, not CI. GitHub Actions remains paused; continue only on `phase-09`.
