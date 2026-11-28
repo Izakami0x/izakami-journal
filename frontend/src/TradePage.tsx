@@ -127,6 +127,7 @@ export default function TradePage({ initialTradeId, filters = EMPTY_DASHBOARD_FI
   const [summary, setSummary] = useState<{ trade_count: number; wins?: number; losses?: number; net_pl: string | null; net_r?: string | null; profit_factor: string | null; win_rate: string | null; risk_reward?: { average_winner_r?: string | null; average_loser_r?: string | null; realized_reward_risk?: string | null }; cumulative_r_curve?: { points: Array<{ cumulative_r: string }> } } | null>(null);
   const [summaryError, setSummaryError] = useState("");
   const rowTriggerRef = useRef<HTMLButtonElement | null>(null);
+  const drawerCloseRef = useRef<HTMLButtonElement>(null);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [draft, setDraft] = useState<TradeDraft>(blankDraft);
   const [evidenceMode, setEvidenceMode] = useState<"page" | "timeframe">("page");
@@ -210,6 +211,7 @@ export default function TradePage({ initialTradeId, filters = EMPTY_DASHBOARD_FI
   }, [editingId]);
 
   useEffect(() => {
+    if (selectedTradeId !== null) drawerCloseRef.current?.focus();
     if (selectedTradeId === null && rowTriggerRef.current) {
       const trigger = rowTriggerRef.current;
       rowTriggerRef.current = null;
@@ -337,7 +339,7 @@ export default function TradePage({ initialTradeId, filters = EMPTY_DASHBOARD_FI
               <div className="trade-drawer-title"><span>TRADE #{selected.sequence}</span><h2 id="trade-drawer-title">{selected.symbol ?? "Unspecified symbol"}</h2><span className="trade-direction-pill">{selected.direction ?? "Direction not set"}</span><p>{selected.trade_date ?? "Date not set"}{selected.entry_time ? " · " + selected.entry_time : ""} · {selected.phase ?? "Phase not set"}</p></div>
               <span className={selected.status === "MISSED" ? "trade-status missed" : "trade-status"}>{selected.status}</span>
               <button type="button" className="trade-secondary" onClick={(event) => editTrade(selected, event.currentTarget)}>EDIT TRADE</button>
-              <button type="button" className="trade-drawer-close" onClick={closeDrawer} aria-label="Close trade details">×</button>
+              <button ref={drawerCloseRef} type="button" className="trade-drawer-close" onClick={closeDrawer} aria-label="Close trade details">×</button>
             </header>
             <div className="trade-result-strip"><span>NET RESULT</span><strong>{result?.r_multiple == null ? "—" : result.r_multiple + "R"}</strong><span>{result?.net_pl == null ? "Net P/L —" : "Net P/L " + result.net_pl}</span><span>{adherence?.rule_adherence == null ? "Adherence —" : "Adherence " + (Number(adherence.rule_adherence) * 100).toFixed(1) + "%"}</span><span>{adherence ? "Rules " + adherence.rules_met + "/" + adherence.rules_required : "Rules —"}</span></div>
             <div className="trade-drawer-tabs" role="tablist" aria-label="Trade details">
