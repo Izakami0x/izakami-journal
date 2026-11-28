@@ -16,7 +16,7 @@ Notable user-facing changes to Izakami Journal are recorded here.
 - GitHub Actions remains paused and was not triggered.
 
 
-## 2026-11-28 — Dashboard design refinement
+## 2026-11-28 — D-039 Dashboard design refinement
 
 - Reaffirmed the exact Edge Ledger Dashboard composition and explicitly excluded the earlier hybrid eight-chart layout.
 - Removed the unused hybrid chart matrix from the Dashboard while preserving detailed workbook-backed metrics and backend/API data.
