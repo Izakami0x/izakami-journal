@@ -531,3 +531,36 @@ Each month item contains:
 Every eligible Trade contributes once, including MISSED and break-even Trades; a zero-R Trade increments the count and leaves the day's/week's R at numeric zero. Statistically excluded/incomplete Trades do not contribute. Dates with no eligible Trades and months with no eligible Trades are omitted from the payload; the frontend renders empty dates and permits navigation to months absent from the response. The endpoint preserves the currently selected Dashboard filters and does not introduce a separate calendar population. Decimal values are unrounded strings. No database migration or new persisted field is introduced.
 
 This is an owner-approved Phase 09 UI extension (D-036) based on the WebUI calendar layout. The backend owns daily/weekly aggregation; the frontend does not derive R totals.
+
+## Phase 09 — Edge Ledger Dashboard parity API extension (D-038; approved, implementation pending)
+
+The owner approved extending the existing `GET /api/dashboard/aggregates` response so the production Dashboard can reproduce every Edge Ledger widget without frontend-derived financial analytics. This is a response-only backend/domain extension; no database migration or new persisted field is expected.
+
+### Response additions
+
+| Location | Field | Contract |
+|---|---|---|
+| Top level | `logged_trade_count` | Total persisted Trade records, unfiltered, including saved incomplete drafts. This is the reference banner's total logged-record context; it is not the filtered eligible count. |
+| `metrics` | `net_r` | Exact Decimal-string sum of realized R for the combined-filter, `all_statistics`-eligible population. It is not `average_r`. |
+| `metrics` | `overall_verdict` | Object with stable `code`, reference-matching `label`, and explanatory `detail`, calculated by the backend from the same filtered eligible population and configured `min_trades_playbook`. |
+| `metrics` | `expectancy` | Object containing `expectancy_r`, `winners_add_r`, `losers_take_r`, `next_100_trades_r`, and nullable `break_even_win_rate`, all Decimal strings where defined. |
+| `metrics` | `cumulative_r_curve` | Object containing `points`, `peak_r`, and `max_drawdown_r`. Each point contains contiguous one-based `trade_index`, `cumulative_r`, `peak_r`, and `drawdown_r`. |
+| `metrics` | `daily_r_series` | Date-ascending rows with `date` (ISO date-only), exact Decimal-string `net_r`, and integer `trade_count`. |
+| `metrics` | `recent_trades` | At most eight rows with `id` (existing Trade UUID), `trade_date`, `symbol`, and exact Decimal-string `r_multiple`. |
+
+### Calculation and population rules
+
+- **Overall verdict:** zero eligible Trades → `No trades yet`; below configured minimum → `Too early to judge`; otherwise positive edge requires average R > 0 and profit factor > 1 (the existing `no losses` state qualifies when average R is positive). A positive edge with Dashboard t-stat >= 2 uses `Positive edge, significant`; otherwise `Positive, not yet significant`. Failure of the positive-edge condition uses `No edge so far`. The Dashboard t-stat retains the workbook's numeric-zero behavior for fewer than two Trades or zero standard deviation. The explanatory detail must qualify t-stat >= 2 as a rule-of-thumb only under D-018, not proof of a genuine edge. Suggested stable codes: `NO_TRADES`, `TOO_EARLY`, `POSITIVE_SIGNIFICANT`, `POSITIVE_NOT_SIGNIFICANT`, and `NO_EDGE`.
+- **Total Net R:** sum each eligible Trade's exact realized R once. Do not substitute average R or currency Net P/L.
+- **Expectancy widget:** `expectancy_r` is the existing average R. `winners_add_r` = win rate × average winner R. `losers_take_r` = loss rate × absolute average loser R. `next_100_trades_r` = expectancy R × 100. `break_even_win_rate` = absolute average loser R / (average winner R + absolute average loser R), or null when the denominator is zero. Empty-population values remain null. These are calculated in the backend with Decimal.
+- **Cumulative R curve:** use the combined-filter, `all_statistics`-eligible Trades in persisted `Trade.sequence` order, consistent with the workbook-ordered calculation engine. Start cumulative R and running peak at zero. For each included Trade, add realized R; update peak to the maximum cumulative R; drawdown R = cumulative R − peak R. Return exact unrounded Decimal strings. An empty population returns no points and zero peak/drawdown summaries. The existing currency `equity_curve` remains separate and unchanged.
+- **Daily Net R:** group the same eligible population by date-only `trade_date`, sort dates ascending, and return exact sum of R plus Trade count. Include dates containing only break-even Trades with `net_r: "0"`; omit dates with no eligible Trades. This is the all-range series, not the month-grouped `monthly_r_calendar` response.
+- **Recent Trades:** use the same combined filters and `all_statistics` eligibility. Sort by `trade_date` descending, then persisted `sequence` descending, and return at most eight. The UI displays Date, Symbol, and Net R; selection uses the supplied Trade UUID and the existing `GET /api/trades/{trade_id}` detail contract to open the drawer. Do not return unfiltered rows or rely on the frontend to filter the full journal.
+- **Filter boundary:** all additions except `logged_trade_count` use the normalized existing combined inclusive date/Playbook/Phase/Status filter population and Phase 06 `all_statistics` eligibility. Preserve the existing date-range-only Playbook/Phase/Status comparison exceptions and all existing category/time-of-day populations. The global logged-record count is deliberately unfiltered, matching the reference banner's separate total-record count.
+- **Serialization:** all financial values are Python Decimal and JSON strings without intermediate or API rounding. Undefined values remain null. No binary floating-point financial calculations are introduced.
+
+### Verification requirements
+
+Add pure calculation and API regressions for verdict boundaries (empty, below minimum, exactly minimum, positive/no-loss, PF boundary, t-stat boundary, negative/non-positive expectancy), total-vs-average R, ordered cumulative/peak/drawdown values, zero-R and multiple-trade daily groups, date/sequence recent ordering and the eight-row cap, filter isolation, statistical exclusions, incomplete logged-record count, Decimal serialization, and empty populations. Verify that the existing currency `equity_curve`, monthly calendar, target tests, filter exceptions, and all other response fields remain unchanged. Owner-run Windows 10 Ruff, focused calculation/API tests, and full backend tests are required; GitHub Actions remains paused and must not be triggered.
+
+The D-038 API approval does not waive the shared-shell owner verification/visual-acceptance gate for Dashboard UI implementation. Backend/domain work may proceed independently on `phase-09-v2` while that gate is completed.
