@@ -1244,3 +1244,7 @@ The first Journal composition pass is authored on `phase-09` using the approved 
 ### Phase 09 Dashboard acceptance and Journal gate — 2026-11-28
 
 The owner visually accepted the corrected monthly R calendar header, clearing the Dashboard visual gate. The Journal split-pane composition is now the active slice; focused/full frontend tests, lint, typecheck, build, and owner visual review remain pending. Do not proceed to Playbooks or another page until Journal acceptance. CI remains paused.
+
+### Phase 09 Journal interaction correction — 2026-11-28
+
+The owner replaced the earlier persistent split-pane direction with a full-width Journal list, a substantial right-side overlay for existing Trade details, and a distinct centered NEW TRADE overlay. Both editor presentations require Whole page and By timeframe evidence modes. The interim split-pane is not accepted; replace it before Journal verification/visual review. Preserve production behavior and remain on phase-09; CI remains paused.
