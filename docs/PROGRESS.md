@@ -2613,3 +2613,8 @@ The owner reports that the focused Dashboard tests, full frontend suite, ESLint,
 Following the owner's explicit visual acceptance of the revised Performance chart placement, implemented the approved WebUI-style monthly R calendar on `phase-09`. The existing Dashboard aggregate API now supplies month-grouped daily realized-R/trade-count rows and Sunday-first, month-scoped weekly totals from the combined-filter, Phase 06 all-statistics-eligible population. The Performance UI provides previous/next month navigation, defaults to the latest month with eligible Trades, distinguishes positive/negative/zero days, and renders empty dates/months without fabricating values.
 
 Added pure calculation, Trade API, and Dashboard UI regressions; updated the API contract, decision register (D-036), and Phase 09 design/implementation records. No database migration, workbook, dependency, or workflow changes. All focused/full backend and frontend checks, lint, typecheck, build, and visual review for this new slice are **PENDING OWNER RUN/REVIEW**. GitHub Actions remains paused.
+
+
+## 2026-11-28 — Monthly R calendar import-order correction
+
+Owner-run Ruff identified one fixable import-order issue in the newly added `backend/app/trades.py` calculation imports. Corrected the ordering on `phase-09` (commit `807d25fae61e5a69ff88ae4c7309332d940aa501`). Ruff has not yet been rerun, so the monthly R calendar verification gate remains open. Owner also observed an unrelated stale global Python editable-install `.pth` warning referencing a missing Downloads path; no environment or repository change was made for that warning.
