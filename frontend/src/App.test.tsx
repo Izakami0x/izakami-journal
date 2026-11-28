@@ -74,7 +74,8 @@ describe("application shell", () => {
   it("carries the Dashboard filter selection into Reports", async () => {
     const fetchMock = mockApi();
     render(<App />);
-    fireEvent.change(await screen.findByLabelText("Playbook"), { target: { value: "PB01" } });
+    await screen.findByRole("option", { name: "Reversal Setup" });
+    fireEvent.change(screen.getByLabelText("Playbook"), { target: { value: "PB01" } });
     fireEvent.click(screen.getByRole("button", { name: /Reports/ }));
     expect(await screen.findByText(/Same filters as the Dashboard/)).toBeTruthy();
     await waitFor(() => {
