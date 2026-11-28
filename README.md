@@ -2,7 +2,7 @@
 
 A trading-playbook research and journaling web application derived from the supplied Excel workbook `Trading_Playbook_Case_Study_Main.xlsx`.
 
-> **Project status (2026-11-28):** Phases 00–08 are closed. Phase 08 Tasks 01–06 are implemented and owner-accepted; see [Phase 08 Exit Audit](docs/PHASE_08_EXIT_AUDIT.md). Phase 09 is active on `phase-09`. The first representative slice and the follow-up placement of the eight charts directly below the first six primary Performance KPI cards are owner-accepted; the owner reports the focused/full frontend tests, ESLint, typecheck, and production build passed for that placement. The WebUI-style monthly R calendar is now authored on `phase-09`; its backend/frontend checks and visual review are pending. The owner has also selected `design/WebUI/` as the exact five-page card/section composition target for the staged Phase 09 rollout. See the Phase 09 design direction, implementation plan, and test results. All verification evidence is local owner-run evidence, not CI; GitHub Actions remains paused.
+> **Project status (2026-11-28):** Phases 00–08 are closed. Phase 08 Tasks 01–06 are implemented and owner-accepted; see [Phase 08 Exit Audit](docs/PHASE_08_EXIT_AUDIT.md). Phase 09 is active on `phase-09`. The first representative slice and the follow-up placement of the eight charts directly below the first six primary Performance KPI cards are owner-accepted; the owner reports the focused/full frontend tests, ESLint, typecheck, and production build passed for that placement. The WebUI-style monthly R calendar is authored on `phase-09`; the owner reports the full backend and frontend test suites passed locally, while the Ruff rerun, post-calendar frontend lint/typecheck/build, and visual review remain unconfirmed/pending. The owner has also selected `design/WebUI/` as the exact five-page card/section composition target for the staged Phase 09 rollout. See the Phase 09 design direction, implementation plan, and test results. All verification evidence is local owner-run evidence, not CI; GitHub Actions remains paused.
 
 ## Source of truth
 
@@ -440,3 +440,9 @@ The owner reports that all four frontend automated checks passed locally on Wind
 
 
 **Phase 09 Dashboard update (2026-11-28):** The owner visually accepted the Performance chart placement and approved a WebUI-style monthly R calendar (D-036). The Dashboard aggregate API now provides filtered daily net R/trade counts and month-scoped weekly totals; the Performance UI supports month navigation and distinguishes positive, negative, and zero-result days. The new slice is authored on `phase-09`; its automated checks and visual review are pending owner execution. GitHub Actions remains paused.
+
+
+
+## Phase 09 monthly R calendar verification update — 2026-11-28
+
+The owner reports that the full backend and full frontend test suites passed locally on Windows 10 after the monthly R calendar implementation and import-order correction. This is owner-run local evidence, not CI; exact counts/transcripts, runtime versions, tested HEAD SHA, and local checkout synchronization were not supplied and are not inferred. The Ruff rerun has not been explicitly confirmed, and frontend lint, typecheck, and production build after the calendar change remain unconfirmed. Owner visual review/acceptance remains required before advancing to another page. GitHub Actions remains paused and was not triggered.
