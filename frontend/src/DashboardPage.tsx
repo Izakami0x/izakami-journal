@@ -843,7 +843,7 @@ export default function DashboardPage() {
               <Metric label="Total trades" value={formatNumber(metrics.trade_count, 0)} note={metrics.sample_size_ok ? "Sample size meets configured minimum" : `Below minimum sample · ${metrics.sample_vs_minimum}`} />
             </div>
             <DashboardCharts metrics={metrics} />
-            <DashboardMonthlyRCalendar months={metrics.monthly_r_calendar} />
+            <DashboardMonthlyRCalendar key={queryString} months={metrics.monthly_r_calendar} />
             <div className="dashboard-secondary-metrics">
               <Metric label="Winning trades" value={formatNumber(metrics.wins, 0)} />
               <Metric label="Losing trades" value={formatNumber(metrics.losses, 0)} />
