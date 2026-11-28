@@ -242,7 +242,8 @@ def calculate_monthly_r_calendar(
     if not isinstance(trades, list | tuple):
         raise ValueError("Monthly calendar Trades must be a list or tuple.")
 
-    grouped: dict[str, dict[str, object]] = {}
+    Aggregate = dict[str, Decimal | int]
+    grouped: dict[str, dict[str, dict[str, Aggregate] | dict[int, Aggregate]]] = {}
     for trade in trades:
         if not isinstance(trade, tuple) or len(trade) != 2:
             raise ValueError("Each monthly calendar Trade must be a date/R pair.")
@@ -265,15 +266,15 @@ def calculate_monthly_r_calendar(
 
         day_key = trade_date.isoformat()
         day = days.setdefault(day_key, {"net_r": Decimal("0"), "trade_count": 0})
-        day["net_r"] += r_multiple
-        day["trade_count"] += 1
+        day["net_r"] = day["net_r"] + r_multiple
+        day["trade_count"] = day["trade_count"] + 1
 
         first_day = date(trade_date.year, trade_date.month, 1)
         sunday_offset = (first_day.weekday() + 1) % 7
         week_index = (sunday_offset + trade_date.day - 1) // 7
         week = weeks.setdefault(week_index, {"net_r": Decimal("0"), "trade_count": 0})
-        week["net_r"] += r_multiple
-        week["trade_count"] += 1
+        week["net_r"] = week["net_r"] + r_multiple
+        week["trade_count"] = week["trade_count"] + 1
 
     result: list[dict[str, object]] = []
     for month_key, month in sorted(grouped.items()):
