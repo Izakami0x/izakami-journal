@@ -2546,3 +2546,8 @@ The owner explicitly accepted the calendar's visual presentation, then requested
 ## 2026-11-28 — Monthly R calendar header alignment corrected
 
 The owner corrected the alignment preference after the previous implementation: Month Year must be on the left and both navigation arrows on the right of the same row. The JSX, CSS, and focused order regression are updated on phase-09. The earlier owner-reported frontend pass applied to the previous header arrangement; rerun focused and full frontend checks for this correction. GitHub Actions remains paused.
+
+
+## 2026-11-28 — Phase 09 Journal composition authored
+
+The Journal UI now has a persistent desktop list/editor split, compact record cards, grouped form sections, and the specified evidence order. Focused regressions were updated/added. No tests, lint, typecheck, or build have been run by the assistant; owner verification and visual review are pending. The previous test evidence applies to the earlier Journal layout and is not evidence for this change. GitHub Actions remains paused.
