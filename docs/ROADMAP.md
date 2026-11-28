@@ -1554,12 +1554,13 @@ The owner has not yet rerun local checks or confirmed the rendered result after 
 
 Owner clarification: do not replace the danger-colored gauge track background with another color. The `background` declaration is now removed entirely from the shared `.trade-kpi-gauge, .trade-kpi-wl` rule. The rule retains only its height, overflow, and border-radius declarations. The KPI card surface remains unchanged; the green value/fill styling remains governed by its separate existing rule. This is a CSS-only change with no data or calculation impact.
 
-Owner local verification and visual confirmation for this exact revision remain pending. GitHub Actions remains paused; continue only on `phase-09-v2`.
-
-### Gauge track background removal
+### Gauge track background removal — owner gate result
 - [x] Remove the `background` declaration entirely from `.trade-kpi-gauge, .trade-kpi-wl`; do not substitute a neutral background.
-- [ ] Owner rerun frontend checks and visually verify the gauge in both themes.
-- [ ] Obtain explicit Journal visual acceptance before Playbooks. CI remains paused.
+- [x] Owner confirms focused TradePage/App tests and full frontend suite pass.
+- [x] Owner confirms frontend lint, TypeScript typecheck, and production build pass.
+- [x] Owner verbally accepts the Journal visual review, including the final editor/gauge refinements; screenshots are not required as documentation evidence.
+
+Verification and visual acceptance are owner-reported, not independently reproduced or screenshot-inspected. Exact counts, command transcripts, runtime versions, and tested HEAD SHA were not supplied. GitHub Actions remains paused and was not triggered. Journal gate is cleared; Playbooks is the next Phase 09 slice. Continue only on `phase-09-v2`.
 
 
 ## 2026-11-29 — Journal owner verification and visual acceptance
