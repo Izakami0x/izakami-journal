@@ -252,3 +252,8 @@ The first code slice is deliberately cross-screen and limited to the shared shel
 Out of scope for this slice: Dashboard page-specific content or metrics; all Journal/Reports/Playbooks/Settings page layouts; API/backend/database/workbook changes; new dependencies; CI/workflow changes.
 
 **Acceptance gate:** focused App tests, full frontend tests, ESLint, TypeScript check, and production build, followed by owner visual review against the Edge Ledger dashboard/screen reference at 1440 × 900 in both themes and a narrow viewport. No next Dashboard content slice until this shared shell is explicitly accepted. The assistant does not claim owner-local checks or visual acceptance; the owner supplies that evidence. GitHub Actions remains paused. Work only on `phase-09-v2`.
+
+
+### Shared shell implementation record — 2026-11-28
+
+Authored on `phase-09-v2`: `App.tsx`, shared `styles.css` shell/theme tokens, and `App.test.tsx` regression coverage. Removed the old topbar and moved theme switching into the compact page heading; preserved navigation, active state, focus management, skip link, and all page components. Added the 200px neutral nav rail, 1320px main frame, Edge Ledger light/dark tokens, and bottom nav below 900px. No page-specific content, backend/API/domain, database, workbook, dependencies, or CI workflow changed. Automated checks and owner visual review remain pending. This slice is not accepted until owner verifies both themes at desktop and narrow widths.
