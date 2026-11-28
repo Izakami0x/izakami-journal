@@ -15,10 +15,10 @@ const areas = [
 type AreaId = (typeof areas)[number]["id"];
 
 const descriptions: Record<AreaId, string> = {
-  dashboard: "A clear view of performance, risk, execution, and market behaviour.",
+  dashboard: "Does this playbook pay, and do you follow it?",
   journal: "Record and review each setup with its context and evidence.",
   reports: "Explore the workbook-defined breakdowns and comparisons.",
-  playbooks: "Manage concepts and the playbooks built from them.",
+  playbooks: "Define each setup once. The journal checklist is built from it.",
   settings: "Configure the assumptions and reference lists used by the journal.",
 };
 
@@ -43,11 +43,10 @@ export default function App() {
         <a className="brand" href="/" aria-label="Izakami Journal home">
           <span className="brand-mark" aria-hidden="true">I.</span>
           <span className="brand-copy">
-            <strong>IZAKAMI</strong>
-            <small>JOURNAL / LOCAL</small>
+            <strong>IZAKAMI JOURNAL</strong>
+            <small>LOCAL TRADING WORKSPACE</small>
           </span>
         </a>
-        <div className="nav-caption">WORKSPACE</div>
         <nav className="primary-nav" aria-label="Primary navigation">
           {areas.map((area) => (
             <button
@@ -58,7 +57,7 @@ export default function App() {
               aria-current={activeArea === area.id ? "page" : undefined}
               onClick={() => setActiveArea(area.id)}
             >
-              <span className="nav-code">{area.code}</span>
+              <span className="nav-code" aria-hidden="true">{area.code}</span>
               <span>{area.label}</span>
               {activeArea === area.id && <span className="nav-indicator" aria-hidden="true" />}
             </button>
@@ -72,29 +71,21 @@ export default function App() {
       </aside>
 
       <main className="main-panel">
-        <header className="topbar">
-          <div className="breadcrumb">IZAKAMI JOURNAL <span>/</span> {active.label.toUpperCase()}</div>
-          <button
-            className="theme-toggle"
-            type="button"
-            onClick={() => setDarkMode((current) => !current)}
-            aria-label={darkMode ? "Switch to light theme" : "Switch to dark theme"}
-          >
-            <span aria-hidden="true">{darkMode ? "☼" : "◐"}</span>
-            {darkMode ? "LIGHT" : "DARK"}
-          </button>
-        </header>
         <section className="page-content" id="main-content" tabIndex={-1} aria-labelledby="page-title">
-          <div className="page-kicker">TRADING PLAYBOOK / RESEARCH JOURNAL</div>
           <div className="page-heading-row">
             <div>
               <h1 id="page-title" ref={pageTitleRef} tabIndex={-1}>{active.label}</h1>
               <p className="page-description">{descriptions[activeArea]}</p>
             </div>
-            <div className="workspace-status">
-              <span className="status-dot" aria-hidden="true" />
-              LOCAL MODE
-            </div>
+            <button
+              className="theme-toggle"
+              type="button"
+              onClick={() => setDarkMode((current) => !current)}
+              aria-label={darkMode ? "Switch to light theme" : "Switch to dark theme"}
+            >
+              <span aria-hidden="true">{darkMode ? "☼" : "◐"}</span>
+              {darkMode ? "LIGHT" : "DARK"}
+            </button>
           </div>
           {activeArea === "dashboard" ? (
             <DashboardPage />
@@ -119,10 +110,6 @@ export default function App() {
               </div>
             </div>
           )}
-          <footer className="page-footer">
-            <span>IZAKAMI JOURNAL</span>
-            <span>LOCAL-FIRST · LOOPBACK ONLY</span>
-          </footer>
         </section>
       </main>
     </div>
