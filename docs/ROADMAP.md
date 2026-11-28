@@ -1224,3 +1224,8 @@ The owner visually accepted the revised Performance chart placement and approved
 ### Phase 09 monthly R calendar verification update — 2026-11-28
 
 The owner reports that the full backend and full frontend test suites passed locally on Windows 10 after the monthly R calendar implementation and import-order correction. Record these as owner-reported local test passes, not CI; exact counts/transcripts, tested HEAD, runtime versions, and local synchronization are not inferred. Backend/frontend test-suite gates are cleared. Do not infer a Ruff pass from the test-suite report: the rerun of `python -m ruff check backend` remains unconfirmed. Frontend lint, typecheck, and production build after the calendar change also remain unconfirmed. Owner visual review/explicit acceptance of the calendar remains the active gate before proceeding to Journal or another page. GitHub Actions remains paused; continue only on `phase-09`.
+
+
+### Phase 09 monthly R calendar — visual acceptance and header refinement (2026-11-28)
+
+The owner accepted the calendar's visual presentation and requested a final compact-header adjustment: remove its eyebrow/title/subtitle, group month arrows on the left, and align the Month Year label to the right on the same axis. The refinement is authored on phase-09; focused/full frontend verification and owner confirmation of the adjusted header remain pending. Do not advance to Journal until this focused Dashboard refinement is verified and accepted. GitHub Actions remains paused.
