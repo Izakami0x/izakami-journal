@@ -540,11 +540,11 @@ function DashboardMonthlyRCalendar({ months }: { months: DashboardMonthlyRCalend
   return <section className="dashboard-monthly-r" aria-label="Monthly R calendar">
     <div className="dashboard-r-calendar-header">
       <div className="dashboard-r-calendar-navigation">
+        <strong aria-live="polite">{monthLabel}</strong>
         <div className="dashboard-r-calendar-arrows">
           <button type="button" onClick={() => moveMonth(-1)} aria-label="Previous month">‹</button>
           <button type="button" onClick={() => moveMonth(1)} aria-label="Next month">›</button>
         </div>
-        <strong aria-live="polite">{monthLabel}</strong>
       </div>
     </div>
     <div
