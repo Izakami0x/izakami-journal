@@ -2541,3 +2541,8 @@ The Ruff import-order correction was authored, but the owner has not explicitly 
 ## 2026-11-28 — Monthly R calendar visual acceptance and header refinement
 
 The owner explicitly accepted the calendar's visual presentation, then requested a compact header: remove MONTHLY PERFORMANCE, R per month, and the explanatory subtitle; group previous/next arrows on the left and right-align the Month Year label on the same horizontal axis. The implementation and focused UI regression are authored on phase-09. The owner has reported that all backend and frontend tests passed for the calendar before this header-only refinement. The focused/full frontend tests must be rerun after this refinement; no pass is claimed for the changed revision. GitHub Actions remains paused.
+
+
+## 2026-11-28 — Monthly R calendar header alignment corrected
+
+The owner corrected the alignment preference after the previous implementation: Month Year must be on the left and both navigation arrows on the right of the same row. The JSX, CSS, and focused order regression are updated on phase-09. The earlier owner-reported frontend pass applied to the previous header arrangement; rerun focused and full frontend checks for this correction. GitHub Actions remains paused.
