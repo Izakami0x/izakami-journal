@@ -2,7 +2,7 @@
 
 A trading-playbook research and journaling web application derived from the supplied Excel workbook `Trading_Playbook_Case_Study_Main.xlsx`.
 
-> **Project status (2026-11-28):** Phases 00–08 are closed. Phase 08 Tasks 01–06 are implemented and owner-accepted; see [Phase 08 Exit Audit](docs/PHASE_08_EXIT_AUDIT.md). Phase 09 is active on `phase-09`; its design direction, owner-supplied brand palette, and initial implementation plan are documented. The first approved slice (shared token foundation and Dashboard chart redesign) is authored. The owner's full frontend test run compiled and passed all 11 Dashboard tests, but reported 39/40 overall because an existing Playbooks stylesheet regression still expected pre-Phase 09 token names. The test has been updated to validate the new shell tokens and their light/dark sidebar contrast; rerun and remaining checks/visual review are pending. See the Phase 09 implementation plan and test results. The latest completed software verification is owner-run local Windows 10 evidence, not CI; Phase 09 checks remain pending and GitHub Actions remains paused.
+> **Project status (2026-11-28):** Phases 00–08 are closed. Phase 08 Tasks 01–06 are implemented and owner-accepted; see [Phase 08 Exit Audit](docs/PHASE_08_EXIT_AUDIT.md). Phase 09 is active on `phase-09`; its design direction, owner-supplied brand palette, and initial implementation plan are documented. The first approved slice (shared token foundation and Dashboard chart redesign) is authored. The owner reports that the corrected full frontend test suite passed; ESLint, typecheck, production build, and visual review remain pending. See the Phase 09 implementation plan and test results. The latest completed software verification is owner-run local Windows 10 evidence, not CI; Phase 09 checks remain pending and GitHub Actions remains paused.
 
 ## Source of truth
 
@@ -424,3 +424,8 @@ The owner explicitly approved the visual presentation. No itemized screenshot ch
 ## 2026-11-28 — Phase 09 full frontend test follow-up
 
 The owner ran `npm test` on Windows 10: 39 passed and 1 failed across five files. All 11 Dashboard tests passed. The sole failure was a Playbooks stylesheet regression still asserting pre-Phase 09 shell token names (`--sidebar-muted` / `--muted`) after the approved shell palette mapping introduced `--brand-sidebar-muted` / `--brand-muted`. Updated the regression to assert the current token references and calculate contrast against the actual light and dark sidebar backgrounds; no application CSS or behavior was changed. The corrected test has not yet been rerun. Focused/full test reruns, lint, typecheck, build, and owner visual review remain pending. GitHub Actions remains paused; continue only on `phase-09`.
+
+
+## 2026-11-28 — Phase 09 frontend test suite passed
+
+The owner reports that the corrected full frontend `npm test` suite passed on Windows 10. This clears the full frontend test-suite gate for the first Phase 09 representative slice. Exact test counts/transcript, runtime versions, tested HEAD SHA, and local working-tree synchronization were not supplied and are not inferred. ESLint, TypeScript typecheck, production build, and owner visual review at 1920 × 1080 and narrower widths in both themes remain pending. GitHub Actions remains paused; continue only on `phase-09`.
