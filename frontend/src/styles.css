@@ -1035,3 +1035,5 @@ h1:focus-visible { outline:2px solid var(--brand-focus); outline-offset:4px; bor
 .trade-kpi-wl{background:var(--danger)}
 .trade-kpi-wl i{display:block;height:100%;background:var(--success)}
 .trade-kpis article>small{display:flex;justify-content:space-between;gap:8px}
+
+.trade-table tbody tr:focus-visible{outline:2px solid var(--focus-ring);outline-offset:-2px;cursor:pointer}
