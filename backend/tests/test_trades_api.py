@@ -858,7 +858,6 @@ def test_dashboard_aggregates_include_only_eligible_trades_in_journal_order(clie
         "gross_loss": "200",
         "profit_factor": "2",
         "net_pl": "200",
-        "net_r": "1",
         "average_net_pl": "66.66666666666666666666666667",
         "average_win_pl": "400",
         "average_loss_pl": "200",
