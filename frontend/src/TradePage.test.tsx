@@ -150,7 +150,7 @@ describe("TradePage", () => {
     expect(screen.getByRole("group", { name: "Direction" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Save trade" })).toBeTruthy();
 
-    fireEvent.change(screen.getByLabelText("Playbook"), { target: { value: "PB01" } });
+    fireEvent.change(within(selector as HTMLElement).getByLabelText("Playbook"), { target: { value: "PB01" } });
     expect(screen.getByText("Liquidity sweep")).toBeTruthy();
     expect(document.querySelector(".trade-playbook-role-group")).toBeTruthy();
   });
