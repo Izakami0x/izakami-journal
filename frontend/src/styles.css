@@ -674,8 +674,7 @@ h1:focus-visible { outline:2px solid var(--brand-focus); outline-offset:4px; bor
 .edge-dashboard .edge-filter-bar,
 .edge-dashboard .edge-verdict,
 .edge-dashboard .edge-kpi,
-.edge-dashboard .edge-card,
-.edge-dashboard .dashboard-legacy-analysis {
+.edge-dashboard .edge-card {
   box-shadow: none;
 }
 .edge-dashboard .edge-filter-bar {

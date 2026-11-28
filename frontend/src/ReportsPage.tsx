@@ -32,7 +32,7 @@ interface ComparisonRow extends Summary {
  playbook_id?:string; name?:string; is_archived?:boolean; t_stat?:string|null; verdict?:string; phase?:string; status?:string;
 }
 interface ReportMetrics {
- net_r:string; trade_count:number; wins:number; losses:number; breakeven:number; win_rate:string|null; loss_rate:string|null;
+ net_r:string; trade_count:number; profit_factor:string|null; wins:number; losses:number; breakeven:number; win_rate:string|null; loss_rate:string|null;
  gross_profit:string|null; gross_loss:string|null; net_pl:string|null; average_net_pl:string|null; average_win_pl:string|null;
  average_loss_pl:string|null; payoff_ratio:string|null; expectancy_pl:string|null; largest_win:string|null; largest_loss:string|null;
  average_r:string|null; standard_deviation_r:string|null; t_stat:string|null; return_on_starting_balance:string|null;
@@ -81,13 +81,23 @@ function SummaryTable({title,rows,firstColumn="Group"}:{
 }){
  return <article className="edge-card reports-card"><h3>{title}</h3>
   <div className="dashboard-table-wrap"><table className="edge-table reports-table">
-   <thead><tr><th>{firstColumn}</th><th>Trades</th><th>Win rate</th><th>Net P/L</th><th>Avg R</th><th>Profit factor</th><th>Adherence</th><th>Sample</th></tr></thead>
-   <tbody>{rows.map(row=><tr key={row.label}><th>{row.label}{row.archived?" (Archived)":""}</th><td>{numberText(row.summary.trades,0)}</td><td>{percentText(row.summary.win_rate)}</td><td>{numberText(row.summary.net_pl)}</td><td>{rText(row.summary.average_r)}</td><td>{numberText(row.summary.profit_factor)}</td><td>{percentText(row.summary.average_adherence)}</td><td>{row.summary.flag??"—"}</td></tr>)}</tbody>
+   <thead><tr><th>{firstColumn}</th><th>Trades</th><th>Win rate</th><th>Net P/L</th><th>Average P/L</th><th>Avg R</th><th>Profit factor</th><th>Adherence</th><th>Sample</th></tr></thead>
+   <tbody>{rows.map(row=><tr key={row.label}><th>{row.label}{row.archived?" (Archived)":""}</th><td>{numberText(row.summary.trades,0)}</td><td>{percentText(row.summary.win_rate)}</td><td>{numberText(row.summary.net_pl)}</td><td>{numberText(row.summary.average_pl)}</td><td>{rText(row.summary.average_r)}</td><td>{numberText(row.summary.profit_factor)}</td><td>{percentText(row.summary.average_adherence)}</td><td>{row.summary.flag??"—"}</td></tr>)}</tbody>
   </table></div>{rows.length===0&&<p className="edge-empty">No eligible records in this group.</p>}
  </article>;
 }
 function rowsFrom<T extends Summary>(rows:T[],label:(row:T)=>string,archived?:(row:T)=>boolean){
- return rows.map(summary=>({label:label(summary),summary,archived:archived?.(summary)??false}));
+ return rows.map(summary=>({...summary,label:label(summary),archived:archived?.(summary)??false}));
+}
+function PerformanceTable({title,rows,firstColumn="Group"}:{
+ title:string;rows:{label:string;summary:Summary}[];firstColumn?:string;
+}){
+ return <div className="reports-subsection"><h3>{title}</h3>
+  <div className="dashboard-table-wrap"><table className="edge-table reports-table">
+   <thead><tr><th>{firstColumn}</th><th>Trades</th><th>Win rate</th><th>Net P/L</th><th>Average P/L</th><th>Average R</th><th>Profit factor</th><th>Average adherence</th><th>Sample</th></tr></thead>
+   <tbody>{rows.map(row=><tr key={row.label}><th>{row.label}</th><td>{numberText(row.summary.trades,0)}</td><td>{percentText(row.summary.win_rate)}</td><td>{numberText(row.summary.net_pl)}</td><td>{numberText(row.summary.average_pl)}</td><td>{rText(row.summary.average_r)}</td><td>{numberText(row.summary.profit_factor)}</td><td>{percentText(row.summary.average_adherence)}</td><td>{row.summary.flag??"—"}</td></tr>)}</tbody>
+  </table></div>{rows.length===0&&<p className="edge-empty">No eligible records in this group.</p>}
+ </div>;
 }
 function EquitySeries({values,label,valueLabel}:{values:string[];label:string;valueLabel:string}){
  const numbers=values.map(Number).filter(Number.isFinite);
@@ -216,13 +226,11 @@ export default function ReportsPage(){
    {activeTab==="Overview"&&<section className="edge-card reports-card" aria-label="Detailed workbook statistics">
     <div className="reports-card-heading"><div><span>01 / OVERVIEW</span><h2>Your stats</h2></div><small>{data.eligible_trade_count} eligible trades</small></div>
     <StatList rows={overviewRows}/>
-    <div className="reports-subsection"><h3>Plan-followed performance</h3><StatList rows={[
-     ["Plan followed",numberText(metrics.execution_behavior.plan_followed_comparison.followed.trades,0)+" trades · "+rText(metrics.execution_behavior.plan_followed_comparison.followed.average_r)],
-     ["Plan not followed",numberText(metrics.execution_behavior.plan_followed_comparison.not_followed.trades,0)+" trades · "+rText(metrics.execution_behavior.plan_followed_comparison.not_followed.average_r)],
-    ]}/></div>
-    <div className="reports-subsection"><h3>Mistake-tag performance</h3><div className="dashboard-table-wrap"><table className="edge-table reports-table"><thead><tr><th>Mistake tag</th><th>Trades</th><th>Win rate</th><th>Avg R</th><th>Profit factor</th><th>Adherence</th></tr></thead><tbody>
-     {Object.entries(metrics.execution_behavior.mistake_tag_performance).map(([tag,row])=><tr key={tag}><th>{tag==="None"?"No mistake tag":tag}</th><td>{row.trades}</td><td>{percentText(row.win_rate)}</td><td>{rText(row.average_r)}</td><td>{numberText(row.profit_factor)}</td><td>{percentText(row.average_adherence)}</td></tr>)}
-    </tbody></table></div></div>
+    <PerformanceTable title="Plan-followed performance" rows={[
+     {label:"Plan followed",summary:metrics.execution_behavior.plan_followed_comparison.followed},
+     {label:"Plan not followed",summary:metrics.execution_behavior.plan_followed_comparison.not_followed},
+    ]}/>
+    <PerformanceTable title="Mistake-tag performance" firstColumn="Mistake tag" rows={Object.entries(metrics.execution_behavior.mistake_tag_performance).map(([label,summary])=>({label:label==="None"?"No mistake tag":label,summary}))}/>
    </section>}
    {activeTab==="Market behaviour"&&<section className="reports-grid" aria-label="Market behaviour reports">
     <SummaryTable title="By session" firstColumn="Session" rows={standardRows(metrics.per_entity_breakdowns.sessions,row=>row.session)}/>
@@ -236,12 +244,14 @@ export default function ReportsPage(){
     </article></div>
    </section>}
    {activeTab==="Risk"&&<section className="reports-grid" aria-label="Risk reports">
-    <SummaryTable title="Adherence bands" firstColumn="Rule adherence" rows={[
-     {label:"100% adherence",summary:metrics.execution_behavior.adherence_bands["100_PERCENT"]},
-     {label:"75–99% adherence",summary:metrics.execution_behavior.adherence_bands["75_TO_99"]},
-     {label:"50–74% adherence",summary:metrics.execution_behavior.adherence_bands["50_TO_74"]},
-     {label:"Below 50% adherence",summary:metrics.execution_behavior.adherence_bands["BELOW_50"]},
-    ]}/>
+    <article className="edge-card reports-card"><h3>Adherence bands</h3>
+     <PerformanceTable title="Rule adherence" firstColumn="Rule adherence" rows={[
+      {label:"100% adherence",summary:metrics.execution_behavior.adherence_bands["100_PERCENT"]},
+      {label:"75–99% adherence",summary:metrics.execution_behavior.adherence_bands["75_TO_99"]},
+      {label:"50–74% adherence",summary:metrics.execution_behavior.adherence_bands["50_TO_74"]},
+      {label:"Below 50% adherence",summary:metrics.execution_behavior.adherence_bands["BELOW_50"]},
+     ]}/>
+    </article>
     <article className="edge-card reports-card"><h3>Drawdown</h3><div className="reports-drawdown-stats">
      <div><span>Current equity</span><strong>{numberText(metrics.current_equity)}</strong></div><div><span>Peak equity</span><strong>{numberText(metrics.peak_equity)}</strong></div>
      <div><span>Current drawdown</span><strong>{numberText(metrics.current_drawdown)}</strong><small>{percentText(metrics.current_drawdown_pct)}</small></div>
