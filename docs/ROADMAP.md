@@ -1202,3 +1202,10 @@ The owner reports that all four frontend automated checks passed locally on Wind
 ## 2026-11-28 — Phase 09 Performance chart placement follow-up
 
 The owner accepted the first representative Phase 09 visual slice and approved a focused refinement before expanding to other screens: move the eight Dashboard charts directly below the first six primary Performance KPI cards, ahead of the secondary Performance metrics. Charts are now part of Performance; Market Behaviour remains responsible for its existing tables. This is a presentation-only change. The follow-up automated checks and visual review are pending owner execution. Continue only on `phase-09`; do not proceed to another Dashboard section or screen until the revised representative layout is verified and accepted. CI remains paused.
+
+
+## 2026-11-28 — Phase 09 five-page WebUI composition direction
+
+The owner explicitly selected `design/WebUI/` as the exact layout-composition target for Dashboard, Journal, Reports, Playbooks, and Settings. This covers card/section placement, page hierarchy, compact density, two-/three-column grids, and split-pane relationships, not only colors or styling. The page-by-page mapping and behavioral boundaries are documented in `PHASE_09_DESIGN_DIRECTION.md` and `PHASE_09_IMPLEMENTATION_PLAN.md`.
+
+This is a staged page-layout refinement, not a blanket simultaneous rewrite. First complete owner-run verification and visual acceptance of the active Dashboard chart-placement follow-up. Then implement the remaining pages in the documented order with focused tests and owner visual review. Use the prototype for layout only; do not port its mock data, calculations, unsupported features, or in-memory persistence. Preserve all workbook/API semantics, required production fields, validation, persistence, accessibility, and unbounded data. Reduce unnecessary vertical scrolling but do not clip/omit genuinely long content. Continue only on `phase-09`; CI remains paused.
