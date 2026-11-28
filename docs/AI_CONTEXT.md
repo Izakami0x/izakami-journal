@@ -2065,3 +2065,27 @@ The owner supplied a Windows 10 rerun transcript after the light/dark contrast-t
 The same owner transcript shows `npm run typecheck` completed and `npm run build` succeeded. Although `npm run lint` appeared in the command list, no lint output/result was included; do not record it as passed. Focused/full tests must be rerun after the test-only correction. Owner visual review/acceptance remains pending. These are local owner-run results, not CI; GitHub Actions remains paused and was not triggered.
 
 **Current controlling branch rule:** work only on `phase-09-v2`. Preserve `phase-09`, `main`, and every other branch unchanged. Never merge, rebase, force-push, rewrite history, or perform branch integration without new explicit owner instruction. Read the current README and AI Context before each planning/coding/review/documentation task and fetch back every changed file.
+
+## 2026-11-28 — Owner approval: exact Edge Ledger Dashboard clone and backend/API parity (D-038)
+
+This is the latest controlling Dashboard scope instruction and supersedes D-037's earlier statement that API/schema changes were not authorized. D-037 remains the approved placement map; D-038 authorizes the backend/domain/API additions required to reproduce every Edge Ledger Dashboard widget faithfully.
+
+### Exact Dashboard clone
+- Reproduce the complete `design/edge-ledger/` Dashboard composition: same widgets, section order, placements, labels, displayed contents, hierarchy, chart types, and interactions.
+- Edge Ledger governs visual and interaction behavior only. The source workbook, this authority hierarchy, documented calculation engine, persisted data, filter populations, and validation semantics remain authoritative for business behavior.
+- Do not copy prototype demo records, mock calculations, vanilla-JS implementation, in-memory persistence, or prototype-only features.
+
+### Approved backend/API additions
+The owner approved extending `GET /api/dashboard/aggregates` with: overall filtered-population verdict; aggregate total Net R distinct from average R; cumulative-R curve and drawdown strip; all-range daily Net R series; filtered latest-eight recent-Trades projection; global persisted logged-record count for the reference banner; and backend-computed expectancy-widget components (winners-add, losers-take, next-100-Trades projection, break-even win rate). The exact response contract and calculation rules are in `docs/API_CONTRACTS.md` under D-038.
+
+All filter-dependent additions use the existing combined inclusive date/Playbook/Phase/Status filters and Phase 06 `all_statistics` eligibility unless an existing workbook-defined population exception applies. Preserve date-range-only Playbook/Phase/Status comparisons and time-of-day eligibility boundaries. Use Decimal for all financial arithmetic and serialize exact fixed-point decimal strings; no financial calculations belong in React. The cumulative-R curve follows persisted Trade sequence order, begins at zero, and measures drawdown from its running peak. The daily series groups by date-only Trade date and retains zero-R days. Recent Trades use the filtered eligible population, date descending and sequence descending as tie-breaker. The logged-record count is global/unfiltered and includes saved incomplete records.
+
+### Gate and branch rules
+- Backend/API parity work may proceed independently while the shared-shell UI acceptance gate is pending.
+- Do not begin Dashboard UI composition until the owner completes the corrected focused/full frontend test rerun and explicitly accepts the shared shell visually in light/dark at 1440 × 900 and a narrow viewport.
+- Work only on `phase-09-v2`; preserve `phase-09`, `main`, `phase-08`, and every other branch. Never merge, rebase, force-push, rewrite history, or integrate branches without new explicit owner instruction.
+- GitHub Actions remains paused; do not trigger CI or edit workflow files.
+- Do not claim local checks pass without owner-supplied output. No tests have been run for D-038 because this update records approval/specification only.
+
+### Additional owner instruction for assistant workflow
+Before every repository-related answer, reread the current `README.md` on `phase-09-v2` and follow its instructions thoroughly. Continue to read `AI_CONTEXT.md`, `PROGRESS.md`, `ROADMAP.md`, and `DECISIONS.md` at the start of each work session, inspect the current branch state, and fetch back every changed file.
