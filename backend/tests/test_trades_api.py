@@ -1067,6 +1067,7 @@ def test_dashboard_aggregates_apply_inclusive_date_playbook_phase_and_status_fil
     )
     assert empty_response.status_code == 200, empty_response.text
     assert empty_response.json()["metrics"]["equity_curve"] == []
+    assert empty_response.json()["metrics"]["monthly_r_calendar"] == []
 
 
 
