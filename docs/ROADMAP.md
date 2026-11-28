@@ -1535,3 +1535,16 @@ The owner has not yet supplied local verification or visual acceptance for the c
 - [x] Retain the KPI border and the neutral-track/green-arc gauge treatment.
 - [ ] Owner rerun focused/full frontend tests, lint, typecheck, and build; visually verify light/dark themes and responsive layout.
 - [ ] Obtain explicit Journal visual acceptance before beginning Playbooks. CI remains paused.
+
+
+## 2026-11-29 — Corrected Trade win % gauge track color
+
+Clarification from the owner: keep the Trade win % KPI card background as before (the filled card surface); the unwanted danger color was the **bar track**, specifically the shared `.trade-kpi-gauge, .trade-kpi-wl` background. The CSS now removes the transparent-card override and changes that shared track from a danger/surface color mix to the neutral theme line token (`var(--line)`). The green success fill remains unchanged. This corrects the interpretation of the prior visual request; no KPI data, calculation, or layout behavior changed.
+
+The owner has not yet rerun local checks or confirmed the rendered result after this CSS correction. Verify both light and dark themes and rerun frontend checks. Journal visual acceptance remains pending; do not begin Playbooks. GitHub Actions remains paused.
+
+### Trade win % gauge track correction
+- [x] Restore the KPI card's original filled surface.
+- [x] Replace the danger-colored `.trade-kpi-gauge, .trade-kpi-wl` track background with neutral `var(--line)`; retain green value fill.
+- [ ] Owner rerun frontend tests, lint, typecheck, and build; visually verify both themes.
+- [ ] Obtain explicit Journal visual acceptance before Playbooks. CI remains paused.
