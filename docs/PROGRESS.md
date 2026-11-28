@@ -2683,3 +2683,8 @@ Findings:
 Replaced the dark 248px sidebar/topbar layout with the Edge Ledger-inspired 200px neutral navigation rail, compact page-heading frame, Edge Ledger light/dark tokens, and responsive bottom navigation below 900px. Preserved five navigation areas, theme toggle, active navigation semantics, page-heading focus behavior, skip link, and page components. Added shell and theme-state regression assertions. No Dashboard page content, Journal/Reports/Playbooks/Settings page content, API/backend/domain/database/workbook/dependency/workflow changes.
 
 **Status:** authored; focused/full frontend tests, lint, typecheck, production build, and owner visual acceptance are pending. Do not proceed to Dashboard content until the owner accepts this shell.
+
+
+## 2026-11-28 — Edge Ledger shared-shell contrast correction
+
+Owner reported the focused App suite passed (4/4). The full frontend suite reported 44/45 passing; the sole failure was the existing Playbooks WCAG contrast regression because light `:root --muted` (#667585) measured 4.325:1 on #f4f5f6. Updated the light/dark theme contrast tokens in `frontend/src/styles.css` without changing or weakening tests. Independent calculations now satisfy all contrast ratios encoded by the regression. Full frontend rerun, lint, typecheck, build, and visual review remain pending. See `docs/TEST_RESULTS.md`. No CI was triggered.
