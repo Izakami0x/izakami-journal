@@ -1,6 +1,6 @@
 # Phase 09 Implementation Plan
 
-**Status:** Edge Ledger is the sole UI authority. The shared application shell is authored on `phase-09-v2`. A test-only correction for stale legacy CSS assertions is authored; focused/full frontend reruns and owner visual acceptance are pending. The latest owner transcript reports TypeScript typecheck and production build success on the pre-correction checkout; lint is unconfirmed.  
+**Status:** Edge Ledger is the sole UI authority. The shared application shell is authored on `phase-09-v2`. The owner-approved Dashboard/Reports content-placement audit is documented; implementation remains gated on the shell test rerun and explicit visual acceptance. The latest owner transcript reports TypeScript typecheck and production build success on the pre-correction checkout; lint is unconfirmed.  
 **Recorded:** 2026-11-28  
 **Development branch:** `phase-09-v2` only  
 **Visual comparison target:** Edge Ledger reference screenshots at 1440 × 900 in light and dark themes, plus a narrow viewport.  
@@ -39,6 +39,16 @@ Follow the screen-specific requirements and exact screenshot targets in `docs/ED
 | 6 | Settings | Match the reference's compact settings composition while retaining every required production setting, validation rule, persistence behavior, and accessible control. |
 
 Each slice must remain presentation-focused unless an independently justified API/domain change is approved and documented. No UI reference authorizes changing workbook formulas, API populations, persisted schema, validation, or product scope.
+
+## 3A. Dashboard and Reports content placement
+
+The owner clarified that Phase 09 must follow Edge Ledger's placement of information, not invent a new Dashboard/Reports split. The current production Dashboard content has been inventoried and mapped in [Phase 09 Content Placement Audit](PHASE_09_CONTENT_PLACEMENT_AUDIT.md). That audit is the implementation checklist for the Dashboard and Reports slices.
+
+The mapping keeps Edge Ledger's Dashboard overview, five-KPI hierarchy, activity row, Playbook analysis, compact breakdown tabs, and target-test placement. Detailed performance statistics move to Reports Overview; session/weekday and entry-hour analysis move to Reports Market behaviour; adherence bands and drawdown/risk diagnostics move to Reports Risk; grouped dimension comparisons move to Reports Compare. Existing workbook-backed information must remain accessible. The entry-hour view is an explicit production extension because the reference's Market behaviour tab shows only session and weekday.
+
+The audit also records API gaps. Do not derive or fabricate an overall verdict, total Net R, cumulative-R chart, all-range daily-R chart, or filtered recent-trade feed. Do not relabel currency equity as cumulative R. Any needed API additions require separate backend scope and contracts.
+
+This mapping is documentation/design work only. The shared-shell acceptance gate in section 4 remains mandatory; no Dashboard or Reports UI work may begin before the owner completes the correction rerun and explicitly accepts the shell.
 
 ## 4. Shared shell — implementation and verification status
 
