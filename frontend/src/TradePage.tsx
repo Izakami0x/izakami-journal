@@ -107,7 +107,7 @@ export default function TradePage({ initialTradeId, filters = EMPTY_DASHBOARD_FI
   const [search, setSearch] = useState("");
   const [selectedTradeId, setSelectedTradeId] = useState<string | null>(null);
   const [drawerTab, setDrawerTab] = useState<"Notes" | "Stats" | "Playbook">("Notes");
-  const [summary, setSummary] = useState<{ trade_count: number; net_pl: string | null; profit_factor: string | null; win_rate: string | null; risk_reward: { average_winner_r: string | null; average_loser_r: string | null; realized_reward_risk: string | null } } | null>(null);
+  const [summary, setSummary] = useState<{ trade_count: number; net_pl: string | null; profit_factor: string | null; win_rate: string | null; risk_reward?: { average_winner_r?: string | null; average_loser_r?: string | null; realized_reward_risk?: string | null } } | null>(null);
   const [summaryError, setSummaryError] = useState("");
   const rowTriggerRef = useRef<HTMLButtonElement | null>(null);
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -280,7 +280,7 @@ export default function TradePage({ initialTradeId, filters = EMPTY_DASHBOARD_FI
         <article><span>Net P/L</span><strong>{summary?.net_pl ?? "—"}</strong><small>{summary ? summary.trade_count + " counted trades" : "Filtered population"}</small></article>
         <article><span>Profit factor</span><strong>{summary?.profit_factor ?? "—"}</strong><small>Gross profit ÷ gross loss</small></article>
         <article><span>Trade win %</span><strong>{summary?.win_rate == null ? "—" : (Number(summary.win_rate) * 100).toFixed(1) + "%"}</strong><small>Break-even is not a win</small></article>
-        <article><span>Average win / loss</span><strong>{summary?.risk_reward.realized_reward_risk ?? "—"}</strong><small>Avg win {summary?.risk_reward.average_winner_r ?? "—"} · avg loss {summary?.risk_reward.average_loser_r ?? "—"}</small></article>
+        <article><span>Average win / loss</span><strong>{summary?.risk_reward?.realized_reward_risk ?? "—"}</strong><small>Avg win {summary?.risk_reward?.average_winner_r ?? "—"} · avg loss {summary?.risk_reward?.average_loser_r ?? "—"}</small></article>
       </section>
       {summaryError && <p className="trade-state" role="status">Journal summary unavailable: {summaryError}</p>
 
