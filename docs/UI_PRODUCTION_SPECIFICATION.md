@@ -213,7 +213,7 @@ CI run [45734611951](https://github.com/Izakami0x/izakami-journal/actions/runs/4
 
 ## 17. Skip repeated navigation — 2026-11-26
 
-The application shell now places a "Skip to main content" link before the persistent sidebar. It is visually hidden when not focused, becomes visible on keyboard focus, and targets the main content section with programmatic focus support. Its surface, text, and focus styling use the existing theme tokens; the reveal transition is disabled when the user requests reduced motion.
+The application shell places a "Skip to main content" link before the floating toolbar. It is visually hidden when not focused, becomes visible on keyboard focus, and targets the main content section with programmatic focus support. Its surface, text, and focus styling use the existing theme tokens; the reveal transition is disabled when the user requests reduced motion.
 
 Playwright checks that the first Tab after page load focuses the skip link and that activating it transfers focus to the main content. This is the selected implementation for WCAG 2.2 Success Criterion 2.4.1 (Bypass Blocks).
 
@@ -266,7 +266,7 @@ CI run [45745282216](https://github.com/Izakami0x/izakami-journal/actions/runs/4
 
 ## 24. Narrow workspace navigation — 2026-11-26
 
-Desktop retains the compact persistent left navigation. At viewport widths of 760px or narrower, use a fixed 68px bottom navigation bar with all five workspace labels visible: Dashboard, Journal, Reports, Playbooks, and Settings. Hide the desktop brand/sidebar footer elements in this narrow navigation mode. Keep each navigation item a semantic button with its existing accessible name and active-page indication.
+All viewport widths use the owner-approved floating center-left toolbar. Keep it compact on narrow screens, with the same five semantic navigation buttons and accessible names. Do not add a fixed bottom navigation bar or reserve a sidebar column.
 
 The application shell is viewport-height constrained at narrow widths. The main workspace is a dedicated scroll container with height `calc(100vh - 68px)` and vertical overflow, so page content ends above the fixed bottom bar rather than passing underneath it. Reserve no extra body scroll region that would duplicate the main scroll area.
 

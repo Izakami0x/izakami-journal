@@ -82,7 +82,7 @@ export default function App() {
       }
       const index = Number(event.key);
       if (!Number.isInteger(index) || index < 1 || index > areas.length) return;
-      const area = areas[index - 1];
+      const area = areas[index - 1]!;
       if (area.id !== "journal") {
         setSelectedTradeId(null);
         setAddTradeRequest(0);
@@ -108,6 +108,8 @@ export default function App() {
         className="toolbar-reveal-zone"
         type="button"
         aria-label="Show navigation"
+        aria-expanded={toolbarVisible}
+        aria-controls="floating-primary-navigation"
         onPointerEnter={() => setToolbarVisible(true)}
         onFocus={() => setToolbarVisible(true)}
         onClick={() => setToolbarVisible(true)}
@@ -117,6 +119,7 @@ export default function App() {
       />
       <nav
         ref={toolbarRef}
+        id="floating-primary-navigation"
         className={toolbarVisible ? "floating-toolbar is-visible" : "floating-toolbar"}
         aria-label="Primary navigation"
         onPointerEnter={() => setToolbarVisible(true)}
