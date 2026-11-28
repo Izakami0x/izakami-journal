@@ -84,6 +84,19 @@ describe("application shell", () => {
     });
   });
 
+  it("shares Dashboard filters with the Journal Trade View", async () => {
+    const fetchMock = mockApi();
+    render(<App />);
+    await screen.findByRole("option", { name: "Reversal Setup" });
+    fireEvent.change(screen.getByLabelText("Playbook"), { target: { value: "PB01" } });
+    fireEvent.click(screen.getByRole("button", { name: /Journal/ }));
+    expect(await screen.findByRole("heading", { name: "Trade view" })).toBeTruthy();
+    await waitFor(() => {
+      const urls = fetchMock.mock.calls.map(([input]) => String(input));
+      expect(urls).toContain("/api/dashboard/aggregates?playbook_id=PB01");
+    });
+  });
+
   it("exposes an accessible theme toggle", () => {
     mockApi();
     render(<App />);
