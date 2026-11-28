@@ -2585,3 +2585,10 @@ The owner reports that the corrected full frontend `npm test` suite passed on Wi
 ## 2026-11-28 — Phase 09 frontend automated verification passed
 
 The owner reports all four frontend automated checks passed locally on Windows 10: `npm test`, `npm run lint`, `npm run typecheck`, and `npm run build`. The reported production build used Vite 6.4.6, transformed 33 modules, and completed successfully in 1.15 seconds. Exact test counts/transcript, runtime versions beyond the reported Vite version, tested HEAD SHA, and local working-tree synchronization were not supplied and are not inferred. This clears the automated verification gate for the first representative slice; it is owner-run local evidence, not CI. The only remaining gate for this slice is explicit owner visual acceptance at 1920 × 1080 and narrower widths in both themes, including keyboard focus and reduced-motion behavior. GitHub Actions remains paused; continue only on `phase-09`.
+
+
+## 2026-11-28 — Phase 09 first representative slice owner-accepted; Performance chart placement refinement
+
+The owner confirmed that the first Phase 09 representative slice is working and accepted its visual direction. The owner requested one additional layout refinement within Phase 09: place the eight charts immediately after the first six primary Performance KPI cards, before the secondary Performance metrics, and keep the charts inside Performance rather than Market Behaviour.
+
+The frontend placement change and a regression assertion for its document order have been authored on `phase-09`. Market Behaviour tables remain in place. No API, calculation, workbook, data population, dependency, or workflow changes are intended. The previously reported `npm test`, lint, typecheck, and production build passes apply to the prior layout; rerun all four after this refinement. Owner visual review of the revised placement is pending. GitHub Actions remains paused and was not triggered.
