@@ -365,3 +365,8 @@ The eight source-workbook charts belong inside the collapsible Market Behaviour 
 ### Task 05 chart regression follow-up — 2026-11-27
 
 Added a negative instrument P/L fixture and an assertion that the SVG chart renders a distinct negative-value bar. Chart axis scaling now uses reductions rather than spreading dynamic value arrays into function arguments, and exact-zero values do not draw a misleading one-pixel bar. These are presentation/robustness changes only; the API values remain authoritative. All automated verification and visual review remain pending owner execution. GitHub Actions remains paused.
+
+
+### Phase 09 Journal composition update — 2026-11-28
+
+The Journal page now uses the owner-selected WebUI composition: compact Trade record cards on the left and a persistent selected-record editor panel on the right at desktop widths, with a clear empty-selection state. The editor groups identity/classification, prices/sizing, Concept presence, and Summary/notes plus timeframe evidence; Entry and Exit evidence links are paired below Weekly/Daily, 4H/1H, and M15. Narrow layouts stack the list and editor. Existing production field coverage, API authority, validation, draft persistence, diagnostics, archived references, and evidence-link-only storage remain unchanged. This is a layout refinement, not a new feature.
