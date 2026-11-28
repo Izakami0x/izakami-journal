@@ -155,6 +155,12 @@ The owner-designated sole visual, layout, and interaction reference for the enti
 
 The Edge Ledger draft's paste/drop image storage is not a workbook requirement. Preserve the workbook evidence-link fields; do not introduce persistent image-upload storage without explicit owner approval.
 
+### Phase 09 Dashboard and Reports content placement
+
+The owner clarified that the goal is to place existing production information in the same Dashboard/Reports areas and hierarchy used by Edge Ledger, not independently reduce or delete analytics. Follow `docs/PHASE_09_CONTENT_PLACEMENT_AUDIT.md` when implementing these screens. Preserve workbook-backed information, metric units, null/zero behavior, and each documented filter population. Dashboard keeps the Edge Ledger overview, activity, Playbook analysis, compact breakdowns, and target tests; detailed statistics and risk/market comparisons move into the corresponding Reports tabs. The audit identifies production API gaps (overall verdict, total Net R, cumulative-R series, all-range daily-R series, and filtered recent-trade feed). Do not invent these values, derive financial analytics in React, or substitute equity for cumulative R. Any required API extension must be separately scoped and implemented in the backend.
+
+This content-placement direction does not supersede the Edge Ledger visual reference or the source workbook. It does not waive the shared-shell gate: Dashboard-specific implementation remains blocked until the owner reruns the correction tests and explicitly accepts the shared shell in light/dark and narrow layouts.
+
 ## 10. Privacy, local storage, and manual portability
 
 The owner has explicitly approved a main-computer-only application:
