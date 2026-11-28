@@ -2775,3 +2775,21 @@ The cumulative-R series uses persisted sequence order, starts its cumulative val
 **Verification:** owner-run Ruff, focused calculation/API tests, and full backend pytest are pending. No test pass is claimed. GitHub Actions was not triggered. Shared-shell focused/full frontend rerun and visual acceptance also remain pending; Dashboard UI work has not started. 
 
 **Code/test commits:** calculations `81b8a489`, formatting `8a8f4a83`, population-consistency guard `4da8a9d4`, and formatting follow-up `b86d38fa`; service `927358e3`; calculation tests `bcf7a41b` / `55ac7c5b` / `df962c6e`; API tests `0c83b16e` / `28695201` / `cde96489` / `431a6261` / `fd5b5893` (empty-expectancy assertion). Later documentation commits follow these. Verify the current branch head before local synchronization.
+
+
+## 2026-11-28 — D-038 first owner verification and daily-win-rate regression correction
+
+**Branch:** `phase-09-v2` only.  
+**Owner-run environment:** Windows PowerShell; `win32`; Python 3.15.2; pytest 8.3.5. The transcript did not include the tested Git HEAD or local working-tree state.
+
+**Owner-supplied results:**
+- `python -m ruff check backend` — PASS (`All checks passed!`).
+- `python -m pytest backend/tests/test_calculations.py -v` — PASS (121 passed).
+- `python -m pytest backend/tests/test_trades_api.py -v` — FAIL (43 passed, 1 failed).
+- `python -m pytest backend/tests -v` — FAIL (211 passed, 1 failed, 1 skipped in 12.98s). The skip is `backend/tests/test_database_paths.py:72` (`POSIX permission semantics only`), expected on Windows.
+
+Both pytest failures are the same assertion in `test_dashboard_aggregates_include_only_eligible_trades_in_journal_order`. The fixture contains three distinct eligible trade dates, one of which contains only a valid break-even Trade. The stale expected values (`days_traded = 2`, `daily_win_rate = 0.5`) contradicted independent reference vector V-AG-06, which counts a zero-net trading day among days traded. Correct expected values are `days_traded = 3` and `daily_win_rate = 1/3`. The production calculation was not changed.
+
+Corrected only `backend/tests/test_trades_api.py` in commit `b773040a119b2977e8ba99706c645b002e007d83`. The corrected API test and full backend suite have not yet been rerun; do not claim those gates passed. The transcript also includes an unrelated stale editable-install `.pth` warning pointing to a missing legacy path under `E:\Downloads\izakami_trade_manager_full_mvp\...`; it did not prevent Ruff or pytest from running and was not changed.
+
+GitHub Actions was not triggered. The shared-shell frontend rerun and explicit visual acceptance remain pending. Dashboard UI remains gated on shared-shell acceptance.
