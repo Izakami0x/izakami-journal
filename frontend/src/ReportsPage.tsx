@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import type { DashboardFilters } from "./DashboardPage";
+import type { DashboardFilters } from "./dashboardFilters";
 
 type ReportsTab = "Overview" | "Market behaviour" | "Risk" | "Compare";
 type CompareDimension = "Playbook" | "Symbol" | "Session" | "Direction" | "Phase" | "Status" | "Weekday";
