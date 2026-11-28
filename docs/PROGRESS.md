@@ -2606,3 +2606,10 @@ No application code changed for this design-direction update. The current Dashbo
 ## 2026-11-28 — Phase 09 Performance chart placement automated verification
 
 The owner reports that the focused Dashboard tests, full frontend suite, ESLint, TypeScript typecheck, and production build all passed on Windows 10 after the eight-chart block was moved directly below the first six Performance KPI cards. Exact test counts/transcripts, tested HEAD SHA, runtime versions, and local checkout synchronization were not supplied. This is local owner-run evidence, not CI. The revised layout still requires explicit owner visual acceptance before work advances to the monthly R view or another page. GitHub Actions remains paused.
+
+
+## 2026-11-28 — Phase 09 monthly R calendar authored
+
+Following the owner's explicit visual acceptance of the revised Performance chart placement, implemented the approved WebUI-style monthly R calendar on `phase-09`. The existing Dashboard aggregate API now supplies month-grouped daily realized-R/trade-count rows and Sunday-first, month-scoped weekly totals from the combined-filter, Phase 06 all-statistics-eligible population. The Performance UI provides previous/next month navigation, defaults to the latest month with eligible Trades, distinguishes positive/negative/zero days, and renders empty dates/months without fabricating values.
+
+Added pure calculation, Trade API, and Dashboard UI regressions; updated the API contract, decision register (D-036), and Phase 09 design/implementation records. No database migration, workbook, dependency, or workflow changes. All focused/full backend and frontend checks, lint, typecheck, build, and visual review for this new slice are **PENDING OWNER RUN/REVIEW**. GitHub Actions remains paused.
