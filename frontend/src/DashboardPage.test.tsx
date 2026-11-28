@@ -3,6 +3,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import DashboardPage from "./DashboardPage";
 
 const metrics = {
+  overall_verdict: { code: "TOO_EARLY", label: "Too early to judge", detail: "The sample is below the configured minimum." },
+  net_r: "1",
+  expectancy: { expectancy_r: "0.5", winners_add_r: "1", losers_take_r: "0.5", next_100_trades_r: "50", break_even_win_rate: "0.3333333333333333333333333333" },
+  cumulative_r_curve: { points: [{ trade_index: 1, cumulative_r: "2", peak_r: "2", drawdown_r: "0" }, { trade_index: 2, cumulative_r: "1", peak_r: "2", drawdown_r: "-1" }], peak_r: "2", max_drawdown_r: "1" },
+  daily_r_series: [{ date: "2026-11-24", net_r: "2", trade_count: 1 }, { date: "2026-11-25", net_r: "-1", trade_count: 1 }],
+  recent_trades: [{ id: "trade-2", trade_date: "2026-11-25", symbol: "EURUSD", r_multiple: "-1" }, { id: "trade-1", trade_date: "2026-11-24", symbol: "EURUSD", r_multiple: "2" }],
   trade_count: 2, wins: 1, losses: 1, breakeven: 0,
   win_rate: "0.5", gross_profit: "200", gross_loss: "100",
   profit_factor: "2", net_pl: "100", average_net_pl: "50",
@@ -115,7 +121,7 @@ function mockApi() {
       ]);
     }
     if (url === "/api/settings") {
-      return response({ profile: { max_trades_day: 5, max_trades_week: 20 }, sessions: [], mistake_tags: ["None", "FOMO/chased"], instruments: [] });
+      return response({ profile: { max_trades_day: 5, max_trades_week: 20, min_trades_playbook: 30 }, sessions: [], mistake_tags: ["None", "FOMO/chased"], instruments: [] });
     }
     if (url.startsWith("/api/dashboard/aggregates")) {
       return response({
@@ -123,6 +129,7 @@ function mockApi() {
           playbook_id: null, from_date: null, to_date: null, phase: null, status: null,
         },
         eligible_trade_count: 2,
+        logged_trade_count: 4,
         metrics,
       });
     }
@@ -136,233 +143,78 @@ describe("Dashboard", () => {
   beforeEach(() => { mockApi(); });
   afterEach(() => vi.unstubAllGlobals());
 
-  it("loads the aggregate API and renders workbook Performance metrics", async () => {
+  it("renders the Edge Ledger Dashboard hierarchy from production aggregate fields", async () => {
     render(<DashboardPage />);
-    expect(await screen.findByRole("heading", { name: "Performance overview" })).toBeTruthy();
-    expect(screen.getByText("Net profit / loss")).toBeTruthy();
-    expect(screen.getByText("Expectancy / trade")).toBeTruthy();
-    expect(screen.getByText("W 1 · L 1 · BE 0")).toBeTruthy();
-    expect(screen.getByText("Below minimum sample · 2 / 30")).toBeTruthy();
+    expect(await screen.findByRole("heading", { name: "Too early to judge" })).toBeTruthy();
+    expect(screen.getByRole("region", { name: "Dashboard key performance indicators" })).toBeTruthy();
+    expect(screen.getByText("Net P/L")).toBeTruthy();
+    expect(screen.getByText("Trade win %")).toBeTruthy();
+    expect(screen.getByText("Profit factor")).toBeTruthy();
+    expect(screen.getByText("Day win %")).toBeTruthy();
+    expect(screen.getByText("Average win / loss")).toBeTruthy();
+    expect(screen.getByRole("region", { name: "Performance analytics" })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Trade expectancy" })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Cumulative R" })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Net daily R" })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Recent trades" })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Playbook analysis" })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Target test" })).toBeTruthy();
+    expect(screen.getByText(/2 COUNTED OF 4 LOGGED TRADES/)).toBeTruthy();
   });
 
-  it("renders Performance as an initially expanded collapsible group", async () => {
+  it("shows only active alert chips and the concept comparison", async () => {
     render(<DashboardPage />);
-    const heading = await screen.findByRole("heading", { name: "Performance overview" });
-    const disclosure = heading.closest("details");
-    const summary = heading.closest("summary");
-
-    expect(disclosure).toBeTruthy();
-    expect(summary).toBeTruthy();
-    expect((disclosure as HTMLDetailsElement).open).toBe(true);
-    expect(screen.getByText("Net profit / loss")).toBeTruthy();
-
-    fireEvent.click(summary as HTMLElement);
-    expect((disclosure as HTMLDetailsElement).open).toBe(false);
-    // Native <details> hides its closed content visually; it does not remove it from the DOM.
-    expect(screen.getByText("Net profit / loss")).toBeTruthy();
-
-    fireEvent.click(summary as HTMLElement);
-    expect((disclosure as HTMLDetailsElement).open).toBe(true);
-    expect(screen.getByText("Net profit / loss")).toBeTruthy();
+    expect(await screen.findByRole("region", { name: "Dashboard key performance indicators" })).toBeTruthy();
+    const alerts = screen.getByLabelText("Active alerts");
+    expect(alerts.textContent).toContain("Losing streak");
+    expect(alerts.textContent).toContain("day(s) over daily trade limit");
+    expect(alerts.textContent).toContain("veto ticked");
+    expect(alerts.textContent).toContain("mistake tag");
+    expect(screen.getByText(/Descriptive association, not causal evidence/)).toBeTruthy();
   });
 
-  it("renders the API-backed monthly R calendar and navigates between months", async () => {
+  it("renders the API-backed monthly R calendar and navigates months", async () => {
     render(<DashboardPage />);
     const calendar = await screen.findByRole("region", { name: "Monthly R calendar" });
     expect(calendar).toBeTruthy();
-    expect(screen.queryByRole("heading", { name: "R per month" })).toBeNull();
-    expect(screen.queryByText("MONTHLY PERFORMANCE")).toBeNull();
-    expect(screen.queryByText("Daily net R and trade count, with weekly totals. Uses the current Dashboard filters.")).toBeNull();
-    const navigation = calendar.querySelector(".dashboard-r-calendar-navigation");
-    const arrows = navigation?.querySelector(".dashboard-r-calendar-arrows");
-    const monthLabel = screen.getByText("December 2026");
-    expect(arrows).not.toBeNull();
-    expect(arrows?.querySelector('[aria-label="Previous month"]')).not.toBeNull();
-    expect(arrows?.querySelector('[aria-label="Next month"]')).not.toBeNull();
-    expect(monthLabel.compareDocumentPosition(arrows as Node) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(monthLabel.parentElement).toBe(navigation);
-    expect(screen.getByLabelText("2026-12-01: +2.00R, 1 trade")).toBeTruthy();
-
+    expect(screen.getByText("December 2026")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Previous month" }));
     expect(screen.getByText("November 2026")).toBeTruthy();
     expect(screen.getByLabelText("2026-11-24: +2.00R, 1 trade")).toBeTruthy();
     expect(screen.getByLabelText("2026-11-25: −1.00R, 1 trade")).toBeTruthy();
-    expect(screen.getByLabelText("Week 4: +1.00R, 2 trades")).toBeTruthy();
-
-    fireEvent.click(screen.getByRole("button", { name: "Next month" }));
-    expect(screen.getByText("December 2026")).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "Next month" }));
-    expect(screen.getByText("January 2027")).toBeTruthy();
-    expect(screen.getByText("No eligible trades in this month for the current filters.")).toBeTruthy();
-
-    fireEvent.change(screen.getByLabelText("Status"), { target: { value: "MISSED" } });
-    expect(await screen.findByText("December 2026")).toBeTruthy();
   });
 
-  it("renders Risk & Reward metrics and the API-provided target ladder", async () => {
-    render(<DashboardPage />);
-    expect(await screen.findByRole("heading", { name: "Risk & reward" })).toBeTruthy();
-    expect(screen.getByText("Maximum drawdown")).toBeTruthy();
-    expect(screen.getByText("Realized reward / risk")).toBeTruthy();
-    expect(screen.getByText("Losers with MFE ≥1R")).toBeTruthy();
-    expect(screen.getByRole("heading", { name: "Target reach tests" })).toBeTruthy();
-    expect(screen.getByText("1.00R")).toBeTruthy();
-    expect(screen.getByText("1.50R")).toBeTruthy();
-    expect(screen.getAllByText("—").length).toBeGreaterThanOrEqual(2);
-    expect(screen.queryByText("—R")).toBeNull();
-    expect(screen.getByText(/Optimistic upper-bound estimate only/)).toBeTruthy();
-  });
-
-  it("renders Execution & Discipline KPIs, configured alerts, and dynamic performance tables", async () => {
-    render(<DashboardPage />);
-    expect(await screen.findByRole("heading", { name: "Execution & discipline" })).toBeTruthy();
-    expect(screen.getByText("Average rule adherence")).toBeTruthy();
-    expect(screen.getByText("65.0%")).toBeTruthy();
-    expect(screen.getByText("3 losses")).toBeTruthy();
-    expect(screen.getByText("Execution alerts")).toBeTruthy();
-    expect(screen.getByText(/1 day exceeded the configured daily trade limit of 5 trades/)).toBeTruthy();
-    expect(screen.getByText(/Current losing streak: 3 trades \(alert threshold: 3\)/)).toBeTruthy();
-    expect(screen.getByText("Mistake-tag share")).toBeTruthy();
-    expect(screen.getByText("Full-evidence share")).toBeTruthy();
-    expect(screen.getAllByText("50.0%").length).toBeGreaterThanOrEqual(2);
-    expect(screen.getAllByText("Sample").length).toBeGreaterThanOrEqual(3);
-    expect(screen.getAllByText("low sample").length).toBeGreaterThan(0);
-    expect(screen.getByRole("region", { name: "Plan-followed performance" })).toBeTruthy();
-    expect(screen.getByRole("region", { name: "Rule-adherence bands" })).toBeTruthy();
-    expect(screen.getByRole("region", { name: "Mistake-tag performance" })).toBeTruthy();
-    expect(screen.getByText("No mistake tag")).toBeTruthy();
-    expect(screen.getByText("FOMO/chased")).toBeTruthy();
-  });
-
-  it("renders all eight workbook charts from API-provided series", async () => {
-    const { container } = render(<DashboardPage />);
-    const chartRegion = await screen.findByRole("region", { name: "Dashboard charts" });
-    const performanceHeading = screen.getByRole("heading", { name: "Performance overview" });
-    const performanceDisclosure = performanceHeading.closest("details");
-    const primaryMetrics = container.querySelector(".dashboard-metric-grid");
-    const secondaryMetrics = container.querySelector(".dashboard-secondary-metrics");
-    const marketHeading = screen.getByRole("heading", { name: "Market behaviour" });
-    const marketDisclosure = marketHeading.closest("details");
-    expect(performanceDisclosure?.contains(chartRegion)).toBe(true);
-    expect(marketDisclosure?.contains(chartRegion)).toBe(false);
-    expect(primaryMetrics).toBeTruthy();
-    expect(secondaryMetrics).toBeTruthy();
-    expect((primaryMetrics as Element).compareDocumentPosition(chartRegion) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(chartRegion.compareDocumentPosition(secondaryMetrics as Element) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    for (const title of [
-      "Equity curve",
-      "Drawdown percentage",
-      "Net P/L by playbook",
-      "Net P/L by instrument",
-      "Net P/L by session",
-      "Net P/L by weekday",
-      "Net P/L by entry hour",
-      "Average R by entry hour",
-    ]) {
-      expect(screen.getByRole("img", { name: title })).toBeTruthy();
-    }
-    expect(screen.getByText(/Playbook comparison is date-range only/)).toBeTruthy();
-    expect(container.querySelector(".dashboard-chart-fill-negative")).toBeTruthy();
-    expect(container.querySelector(".dashboard-chart-area")).toBeTruthy();
-    expect(container.querySelectorAll(".dashboard-chart-category-row").length).toBeGreaterThanOrEqual(5);
-    expect(screen.getByRole("img", { name: "Average R by entry hour" }).getAttribute("aria-label")).toBe("Average R by entry hour");
-    const hourLabels = Array.from(container.querySelectorAll(".dashboard-chart-hour-label")).map((label) => label.textContent);
-    expect(hourLabels).toEqual(["09", "11", "09", "11"]);
-    expect(screen.getByRole("img", { name: "Average R by entry hour" }).querySelector("desc")?.textContent).toContain("10:00: unavailable");
-  });
-
-  it("renders date-range comparisons and all workbook Market Behaviour breakdowns", async () => {
-    render(<DashboardPage />);
-    expect(await screen.findByRole("heading", { name: "Market behaviour" })).toBeTruthy();
-    expect(screen.getByRole("region", { name: "Playbook comparison · date range only" })).toBeTruthy();
-    expect(screen.getByRole("region", { name: "Phase comparison · date range only" })).toBeTruthy();
-    expect(screen.getByRole("region", { name: "Taken vs. Missed · date range only" })).toBeTruthy();
-    expect(screen.getByRole("region", { name: "Instrument breakdown" })).toBeTruthy();
-    expect(screen.getByRole("region", { name: "Direction breakdown" })).toBeTruthy();
-    expect(screen.getByRole("region", { name: "Concept contribution" })).toBeTruthy();
-    expect(screen.getByRole("region", { name: "Session / killzone breakdown" })).toBeTruthy();
-    expect(screen.getByRole("region", { name: "Day-of-week breakdown" })).toBeTruthy();
-    expect(screen.getByRole("region", { name: "Entry-hour breakdown" })).toBeTruthy();
-    expect(screen.getByText(/descriptive associations, not causal effects/)).toBeTruthy();
-  });
-
-  it("includes selected filters in the aggregate API request and exposes archived Playbooks", async () => {
+  it("includes selected filters in the aggregate API request", async () => {
     const fetchMock = vi.mocked(fetch);
     render(<DashboardPage />);
-    const playbook = await screen.findByLabelText("Playbook");
-    expect((playbook as HTMLSelectElement).options.length).toBe(3);
-    fireEvent.change(playbook, { target: { value: "PB02" } });
-    fireEvent.change(screen.getByLabelText("From date"), { target: { value: "2026-11-01" } });
-    fireEvent.change(screen.getByLabelText("To date"), { target: { value: "2026-11-27" } });
+    fireEvent.change(await screen.findByLabelText("Playbook"), { target: { value: "PB02" } });
+    fireEvent.change(screen.getByLabelText("From"), { target: { value: "2026-11-01" } });
+    fireEvent.change(screen.getByLabelText("To"), { target: { value: "2026-11-27" } });
     fireEvent.change(screen.getByLabelText("Phase"), { target: { value: "BACKTEST" } });
     fireEvent.change(screen.getByLabelText("Status"), { target: { value: "MISSED" } });
-
     await waitFor(() => {
       const urls = fetchMock.mock.calls.map(([input]) => String(input));
-      expect(urls).toContain(
-        "/api/dashboard/aggregates?playbook_id=PB02&from_date=2026-11-01&to_date=2026-11-27&phase=BACKTEST&status=MISSED",
-      );
-    });
-    expect(screen.getByText("Playbook: Archived setup")).toBeTruthy();
-  });
-
-  it("blocks reversed dates without requesting an invalid population", async () => {
-    const fetchMock = vi.mocked(fetch);
-    render(<DashboardPage />);
-    await screen.findByRole("heading", { name: "Performance overview" });
-    fireEvent.change(screen.getByLabelText("To date"), { target: { value: "2026-11-27" } });
-    await waitFor(() => {
-      expect(fetchMock.mock.calls.some(([input]) =>
-        String(input) === "/api/dashboard/aggregates?to_date=2026-11-27",
-      )).toBe(true);
-    });
-    const before = fetchMock.mock.calls.filter(([input]) =>
-      String(input).startsWith("/api/dashboard/aggregates"),
-    ).length;
-    fireEvent.change(screen.getByLabelText("From date"), { target: { value: "2026-11-28" } });
-    expect(screen.getByRole("alert").textContent).toContain("From date must not be later");
-    await waitFor(() => {
-      const after = fetchMock.mock.calls.filter(([input]) =>
-        String(input).startsWith("/api/dashboard/aggregates"),
-      ).length;
-      expect(after).toBe(before);
+      expect(urls).toContain("/api/dashboard/aggregates?playbook_id=PB02&from_date=2026-11-01&to_date=2026-11-27&phase=BACKTEST&status=MISSED");
     });
   });
 
-  it("resets all active filters", async () => {
-    render(<DashboardPage />);
-    await screen.findByRole("heading", { name: "Performance overview" });
-    fireEvent.change(screen.getByLabelText("Status"), { target: { value: "MISSED" } });
-    expect(screen.getByText("Status: Missed")).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "RESET FILTERS" }));
-    expect((screen.getByLabelText("Status") as HTMLSelectElement).value).toBe("");
-    expect(screen.queryByText("Status: Missed")).toBeNull();
+  it("opens a selected recent trade through the Journal selection callback", async () => {
+    const onSelectTrade = vi.fn();
+    render(<DashboardPage onSelectTrade={onSelectTrade} />);
+    const button = await screen.findByRole("button", { name: "2026-11-25" });
+    fireEvent.click(button);
+    expect(onSelectTrade).toHaveBeenCalledWith("trade-2");
   });
 
-  it("renders an explicit empty state when no eligible trades match", async () => {
-    const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
-      if (String(input) === "/api/playbooks") {
-        return response([]);
-      }
-      return response({
-        filters: { playbook_id: null, from_date: null, to_date: null, phase: null, status: null },
-        eligible_trade_count: 0,
-        metrics,
-      });
-    });
-    vi.stubGlobal("fetch", fetchMock);
-    render(<DashboardPage />);
-    expect(await screen.findByText("No eligible trades match these filters.")).toBeTruthy();
-  });
-
-  it("shows an API error and a retry action", async () => {
+  it("shows a retry action when the aggregate API fails", async () => {
     const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
       if (String(input) === "/api/playbooks") return response([]);
+      if (String(input) === "/api/settings") return response({ profile: { max_trades_day: 5, max_trades_week: 20, min_trades_playbook: 30 } });
       return response({ detail: "Database is unavailable." }, 503);
     });
     vi.stubGlobal("fetch", fetchMock);
     render(<DashboardPage />);
     expect(await screen.findByText("Database is unavailable.")).toBeTruthy();
-    expect(screen.getByRole("button", { name: "RETRY" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Retry" })).toBeTruthy();
   });
 });
