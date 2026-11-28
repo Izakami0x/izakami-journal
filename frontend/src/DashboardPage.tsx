@@ -586,7 +586,7 @@ function DashboardMonthlyRCalendar({ months }: { months: DashboardMonthlyRCalend
               className={`dashboard-r-calendar-day ${dayClass}`}
               role="gridcell"
               aria-label={day
-                ? `${dateKey}: ${formatSignedR(day.net_r)}, ${day.trade_count} trades`
+                ? `${dateKey}: ${formatSignedR(day.net_r)}, ${day.trade_count} ${day.trade_count === 1 ? "trade" : "trades"}`
                 : `${dateKey}: no eligible trades`}
               key={weekday}
             >
@@ -601,7 +601,7 @@ function DashboardMonthlyRCalendar({ months }: { months: DashboardMonthlyRCalend
             className="dashboard-r-calendar-week-total"
             role="gridcell"
             aria-label={week && week.trade_count > 0
-              ? `Week ${weekIndex + 1}: ${formatSignedR(week.net_r)}, ${week.trade_count} trades`
+              ? `Week ${weekIndex + 1}: ${formatSignedR(week.net_r)}, ${week.trade_count} ${week.trade_count === 1 ? "trade" : "trades"}`
               : `Week ${weekIndex + 1}: no eligible trades`}
           >
             {week && week.trade_count > 0 && <>
