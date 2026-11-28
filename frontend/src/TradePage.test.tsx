@@ -84,8 +84,8 @@ describe("TradePage", () => {
     });
     render(<TradePage />);
     fireEvent.click(await screen.findByRole("button", { name: "Edit Trade #1" }));
-    const evidence = screen.getByRole("group", { name: "Summary & chart evidence" });
-    const labels = within(evidence).getAllByText(/Notes \/ summary|Weekly \/ Daily URL|4H \/ 1H URL|M15 URL|Entry URL|Exit URL/);
+    const evidence = screen.getByRole("group", { name: "Evidence and notes" });
+    const labels = within(evidence).getAllByText(/Summary \/ notes|Weekly \/ Daily URL|4H \/ 1H URL|M15 URL|Entry URL|Exit URL/);
     expect(labels).toHaveLength(6);
     const context = evidence.querySelector(".trade-evidence-context");
     const entryExit = evidence.querySelector(".trade-evidence-entry-exit");
