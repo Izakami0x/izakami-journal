@@ -13,12 +13,24 @@
 | 06 | Trade journal and validation | Complete | Trade CRUD/UI plus workbook-derived record diagnostics: all-statistics exclusions, warning-only conditions, and analysis-specific omissions; deterministic API and field-level UI feedback verified. No trading metrics or statistical aggregates are calculated in this phase |
 | 07 | Calculation engine | Complete — closed after owner-run Windows 10 verification at `ce3bd8b91cc436dcf640f2c5e54b4462afb7cf2a` (Ruff passed; focused Trade API 40 passed; full backend suite 190 passed, 1 expected Windows-only skip; clean working tree) | Consume Phase 06 diagnostic classifications; R-only and Currency P/L modes plus all derived metrics, statistical inclusion, and adherence pass reference test vectors |
 | 08 | Dashboard and analytics | In progress — Tasks 01–06 owner-accepted; P08-EXIT-01 correction authored, Windows 10 verification and visual acceptance pending | All workbook dashboard sections, filters, charts, intentional filter exceptions, and four collapsible Dashboard groups match the approved source/specification |
-| 09 | UI integration and refinement | In progress — Edge Ledger shared shell authored on `phase-09-v2`; latest owner run found one stale Playbooks stylesheet assertion (44/45 full frontend tests); test-only correction authored; rerun, lint confirmation, and visual acceptance pending | Implement the sole Edge Ledger reference across all five screens, preserve workbook/API behavior, and pass responsive/accessibility checks with owner review per slice |
+| 09 | UI integration and refinement | In progress — Edge Ledger shared shell authored on `phase-09-v2`; corrected test rerun and shell visual acceptance pending. Owner approved exact Dashboard clone and D-038 backend/API parity; API contract documented, implementation pending. | Implement the sole Edge Ledger reference across all five screens, preserve workbook/API behavior, and pass responsive/accessibility checks with owner review per slice |
 | 10 | Full verification | Not started | Unit, integration, end-to-end, regression, edge-case, and manual test suites pass |
 | 11 | Production hardening | Not started | Security, persistence, recovery, performance, error handling, and deployment checks pass |
 | 12 | Release | Not started | Production build, deployment/runbook, release notes, known limitations, and sign-off complete |
 
 ## Current next actions
+
+**Phase 09 / D-038 owner-approved next slice:**
+- [x] Record the exact Edge Ledger Dashboard clone requirement (D-037/D-038).
+- [x] Approve backend/domain/API extensions required for every reference Dashboard widget (D-038).
+- [x] Specify the API response additions, Decimal calculation rules, filter populations, and regression requirements in `docs/API_CONTRACTS.md`.
+- [x] Update the content-placement audit, implementation plan, AI Context, README, Decisions, and Progress.
+- [ ] Implement the D-038 pure Decimal calculations and `GET /api/dashboard/aggregates` response additions on `phase-09-v2`; no Dashboard UI changes in this backend slice.
+- [ ] Run backend Ruff, focused calculation/API tests, and full backend pytest locally; record exact owner-provided Windows 10 results. Do not trigger GitHub Actions.
+- [ ] Complete the corrected focused/full frontend test rerun and obtain explicit shared-shell visual acceptance in light/dark at 1440 × 900 and a narrow viewport.
+- [ ] Only after the shared-shell gate and API verification, implement the complete Edge Ledger Dashboard clone and request owner visual acceptance.
+- [ ] Implement Reports only after Dashboard acceptance.
+
 
 - [x] Confirm repository access and permissions.
 - [x] Verify repository baseline (default branch `main`).
@@ -1307,3 +1319,9 @@ D-037 records the owner's direction to follow Edge Ledger's placement of existin
 - [ ] Implement and obtain Reports visual acceptance.
 
 This is a documentation/design mapping only; no UI or API implementation has started. Existing workbook/API behavior and filter populations remain authoritative. GitHub Actions remains paused; work stays on `phase-09-v2` only.
+
+## 2026-11-28 — D-038 exact Edge Ledger Dashboard clone and API parity approved
+
+The owner approved a faithful Dashboard clone of `design/edge-ledger/`, including all widgets, placements, labels, contents, hierarchy, charts, and interactions. The owner also explicitly authorized backend/domain/API additions to supply the reference's overall verdict, total Net R, cumulative-R/drawdown curve, all-range daily-R series, filtered recent-eight Trades, global logged-record count, and expectancy-widget components. The exact response contract and calculation rules are recorded in `docs/API_CONTRACTS.md`; the detailed placement map is in `docs/PHASE_09_CONTENT_PLACEMENT_AUDIT.md`.
+
+Backend/API work may proceed independently while the shared-shell UI gate is pending. Dashboard UI work remains blocked until the corrected focused/full frontend rerun and explicit shared-shell visual acceptance are complete. No application code or tests changed in this decision/documentation update. No CI was triggered; GitHub Actions remains paused. Work only on `phase-09-v2`.
