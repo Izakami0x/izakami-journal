@@ -339,7 +339,6 @@ export default function TradePage() {
           <span>JOURNAL / TRADE DETAIL</span>
           <h2>Choose a Trade to review</h2>
           <p>Select a record from the list to open its editable fields, workbook diagnostics, concept checklist, notes, and evidence links. You can also create a new Trade.</p>
-          <button className="trade-primary" type="button" onClick={startNew} disabled={saving}>NEW TRADE</button>
         </section>
       )}
 
