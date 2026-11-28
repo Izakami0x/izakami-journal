@@ -247,7 +247,7 @@ export default function TradePage({ initialTradeId, filters = EMPTY_DASHBOARD_FI
       String(trade.sequence), trade.trade_date ?? "", trade.symbol ?? "",
       trade.direction ?? "", trade.playbook?.name ?? "", trade.playbook_id ?? "",
       trade.status, trade.phase ?? "",
-    ].some((value) => value.toLocaleLowerCase().includes(query))).sort((a, b) => (b.trade_date ?? "").localeCompare(a.trade_date ?? "") || b.sequence - a.sequence);
+    ].some((value) => value.toLocaleLowerCase().includes(query)))).sort((a, b) => (b.trade_date ?? "").localeCompare(a.trade_date ?? "") || b.sequence - a.sequence);
   }, [filters, search, trades]);
 
   function openTrade(trade: Trade, trigger: HTMLButtonElement) {
