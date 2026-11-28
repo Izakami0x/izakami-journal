@@ -136,3 +136,8 @@ The purpose is to reduce avoidable vertical scrolling by reproducing the referen
 The owner selected the month calendar in `design/WebUI/` for the Dashboard Performance area. Match its compact month-navigation and calendar-grid composition: latest eligible month by default, previous/next month controls, daily net realized R and Trade count, and Sunday-start weekly totals. Positive, negative, and zero-result days remain visually distinct; zero-R Trades still count. Empty dates remain visible, and navigation into a month without eligible Trades shows an explicit empty-month state.
 
 The calendar uses the existing combined Dashboard filters and Phase 06 all-statistics eligibility. The backend returns exact daily and month-scoped weekly Decimal-string aggregates; the frontend only formats and displays them. Do not copy prototype synthetic Trades, calculations, or in-memory state. Keep the existing approved eight-chart matrix and its placement immediately below the first six Performance KPI cards; place the monthly calendar after the chart matrix and before secondary Performance metrics. No database/workbook changes or new dependencies.
+
+
+## Monthly R calendar header refinement — 2026-11-28
+
+Following owner visual review, remove the redundant eyebrow (MONTHLY PERFORMANCE), title (R per month), and explanatory subtitle from the calendar card. The calendar should present a single compact control row: previous/next month arrows grouped on the left, with the active Month Year label right-aligned on the same horizontal axis. Preserve the calendar grid, daily values/counts, weekly totals, filters, and navigation behavior.
