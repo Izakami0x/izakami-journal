@@ -226,7 +226,7 @@ export default function TradePage() {
       {error && <div className="trade-feedback trade-feedback-error" role="alert">{error}</div>}
       {notice && <div className="trade-feedback" role="status">{notice}</div>}
 
-      {editingId !== null && (
+      {editingId !== null ? (
         <section className="trade-card trade-editor" aria-labelledby="trade-editor-title">
           <div className="trade-card-heading">
             <div><span>{editingId === "new" ? "NEW JOURNAL ENTRY" : "EDIT / PERSISTED ENTRY"}</span>
