@@ -2051,7 +2051,7 @@ The first Edge Ledger implementation slice is now authored on `phase-09-v2`:
 - `frontend/src/styles.css`: applied Edge Ledger light/dark tokens, 200px neutral navigation rail, active indigo-tint nav state, 1320px workspace width, compact 22px/26px desktop frame, 22px page heading, and bottom navigation below 900px with safe-area padding.
 - `frontend/src/App.test.tsx`: added shell-structure, removed-topbar, compact-heading, and theme-toggle state assertions.
 
-This slice is shared-shell only. It does not change Dashboard filters/metrics/charts/calendar, Journal content/editor behavior, Reports, Playbooks, Settings content, backend/API/domain, database, workbook, dependencies, or workflows. No tests/lint/typecheck/build or browser visual review have been run by the assistant. Owner must run the frontend checks and visually review the shell in both themes at 1440 × 900 and below 900px. Do not begin Dashboard-specific composition until explicit owner acceptance.
+This slice is shared-shell only. It does not change Dashboard filters/metrics/charts/calendar, Journal content/editor behavior, Reports, Playbooks, Settings content, backend/API/domain, database, workbook, dependencies, or workflows. No tests/lint/typecheck/build or browser visual review have been run by the assistant. At the time of this historical entry, owner verification/visual acceptance was pending. The owner subsequently reported the corrected full frontend test suite passed and explicitly accepted the shell visually on 2026-11-28; see the later acceptance entry. Dashboard-specific composition is now authorized.
 
 
 ### Edge Ledger shell verification follow-up — 2026-11-28
@@ -2081,7 +2081,7 @@ The owner approved extending `GET /api/dashboard/aggregates` with: overall filte
 All filter-dependent additions use the existing combined inclusive date/Playbook/Phase/Status filters and Phase 06 `all_statistics` eligibility unless an existing workbook-defined population exception applies. Preserve date-range-only Playbook/Phase/Status comparisons and time-of-day eligibility boundaries. Use Decimal for all financial arithmetic and serialize exact fixed-point decimal strings; no financial calculations belong in React. The cumulative-R curve follows persisted Trade sequence order, begins at zero, and measures drawdown from its running peak. The daily series groups by date-only Trade date and retains zero-R days. Recent Trades use the filtered eligible population, date descending and sequence descending as tie-breaker. The logged-record count is global/unfiltered and includes saved incomplete records.
 
 ### Gate and branch rules
-- Backend/API parity work may proceed independently while the shared-shell UI acceptance gate is pending.
+- The shared-shell UI acceptance gate has since been cleared by owner-reported frontend test success and explicit visual acceptance. Dashboard UI work is authorized; Dashboard itself still requires its own verification and visual acceptance.
 - The owner has reported the corrected full frontend test suite passed and explicitly accepted the shared shell visually. The Dashboard UI gate is therefore cleared. Do not proceed from Dashboard to Reports until the Dashboard itself passes its own owner-run checks and visual acceptance.
 - Work only on `phase-09-v2`; preserve `phase-09`, `main`, `phase-08`, and every other branch. Never merge, rebase, force-push, rewrite history, or integrate branches without new explicit owner instruction.
 - GitHub Actions remains paused; do not trigger CI or edit workflow files.
@@ -2099,7 +2099,7 @@ The D-038 response-only backend/domain implementation and regression tests are n
 
 No route change, database schema/migration, dependency, workbook, workflow, or frontend UI change was made. The existing currency equity curve, monthly calendar, target tests, and separate filter populations remain unchanged by design.
 
-**Verification is pending:** no owner-run Ruff, focused calculation/API pytest, or full backend pytest output has been supplied for this implementation. Do not claim a pass. GitHub Actions remains paused and was not triggered. Update `TEST_RESULTS.md` only after the owner supplies actual Windows 10 results. Dashboard UI remains blocked on the corrected shell test rerun and explicit visual acceptance; backend/API work is independent of that gate.
+**Verification is pending:** no owner-run Ruff, focused calculation/API pytest, or full backend pytest output has been supplied for this implementation. Do not claim a pass. GitHub Actions remains paused and was not triggered. Update `TEST_RESULTS.md` only after the owner supplies actual Windows 10 results. This backend verification note predates shell acceptance; the shell gate was subsequently cleared. Dashboard UI implementation is now authored, with its own frontend checks and visual acceptance pending.
 
 
 ## Phase 09 D-038 backend verification update — 2026-11-28
