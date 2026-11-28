@@ -737,9 +737,10 @@ def test_dashboard_aggregates_include_only_eligible_trades_in_journal_order(clie
         phase="BACKTEST",
         status="TAKEN",
     ))
+    draft = client.post("/api/trades", json={})
     assert all(
         response.status_code == 201
-        for response in (win, loss, breakeven, invalid)
+        for response in (win, loss, breakeven, invalid, draft)
     )
     assert win.json()["statistical_eligibility"] == {
         "all_statistics": True,
@@ -757,8 +758,60 @@ def test_dashboard_aggregates_include_only_eligible_trades_in_journal_order(clie
         "status": None,
     }
     assert result["eligible_trade_count"] == 3
+    assert result["logged_trade_count"] == 5
+    overall_verdict = result["metrics"].pop("overall_verdict")
+    expectancy = result["metrics"].pop("expectancy")
+    cumulative_r_curve = result["metrics"].pop("cumulative_r_curve")
+    daily_r_series = result["metrics"].pop("daily_r_series")
+    recent_trades = result["metrics"].pop("recent_trades")
     equity_curve = result["metrics"].pop("equity_curve")
     monthly_r_calendar = result["metrics"].pop("monthly_r_calendar")
+    assert result["metrics"].pop("net_r") == "1"
+    assert overall_verdict == {
+        "code": "TOO_EARLY",
+        "label": "Too early to judge",
+        "detail": "3 of 30 trades logged",
+    }
+    assert expectancy == {
+        "expectancy_r": "0.3333333333333333333333333333",
+        "winners_add_r": "0.6666666666666666666666666666",
+        "losers_take_r": "0.3333333333333333333333333333",
+        "next_100_trades_r": "33.33333333333333333333333333",
+        "break_even_win_rate": "0.3333333333333333333333333333",
+    }
+    assert cumulative_r_curve == {
+        "points": [
+            {"trade_index": 1, "cumulative_r": "2", "peak_r": "2", "drawdown_r": "0"},
+            {"trade_index": 2, "cumulative_r": "1", "peak_r": "2", "drawdown_r": "-1"},
+            {"trade_index": 3, "cumulative_r": "1", "peak_r": "2", "drawdown_r": "-1"},
+        ],
+        "peak_r": "2",
+        "max_drawdown_r": "1",
+    }
+    assert daily_r_series == [
+        {"date": "2026-11-24", "net_r": "2", "trade_count": 1},
+        {"date": "2026-11-25", "net_r": "-1", "trade_count": 2},
+    ]
+    assert recent_trades == [
+        {
+            "id": breakeven.json()["id"],
+            "trade_date": "2026-11-25",
+            "symbol": "EURUSD",
+            "r_multiple": "0",
+        },
+        {
+            "id": loss.json()["id"],
+            "trade_date": "2026-11-25",
+            "symbol": "EURUSD",
+            "r_multiple": "-1",
+        },
+        {
+            "id": win.json()["id"],
+            "trade_date": "2026-11-24",
+            "symbol": "EURUSD",
+            "r_multiple": "2",
+        },
+    ]
     assert monthly_r_calendar == [
         {
             "month": "2026-11",
@@ -805,6 +858,7 @@ def test_dashboard_aggregates_include_only_eligible_trades_in_journal_order(clie
         "gross_loss": "200",
         "profit_factor": "2",
         "net_pl": "200",
+        "net_r": "1",
         "average_net_pl": "66.66666666666666666666666667",
         "average_win_pl": "400",
         "average_loss_pl": "200",
