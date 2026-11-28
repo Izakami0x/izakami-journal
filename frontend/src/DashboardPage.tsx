@@ -118,6 +118,7 @@ interface DashboardSettings {
   profile: {
     max_trades_day: number;
     max_trades_week: number;
+    min_trades_playbook: number;
   };
 }
 
@@ -797,8 +798,8 @@ export default function DashboardPage({onSelectTrade}:{onSelectTrade?:(id:string
       {activeFilters.length>0&&<div className="edge-active-filters" aria-label="Active filters">{activeFilters.map(f=><span key={f}>{f}</span>)}</div>}
       {isLoading&&<div className="dashboard-state" role="status">Loading Dashboard metrics…</div>}
       {!isLoading&&error&&<div className="dashboard-state dashboard-state-error" role="alert"><strong>Dashboard data unavailable</strong><p>{error}</p><button className="dashboard-reset" onClick={()=>setRetry(v=>v+1)}>Retry</button></div>}
-      {!isLoading&&!error&&!reversedDates&&metrics&&data&&<>
-        <section className="edge-verdict"><div><span className="edge-kicker">{data.eligible_trade_count} COUNTED OF {data.logged_trade_count} LOGGED TRADES</span><h2>{metrics.overall_verdict.label}</h2><p>{metrics.overall_verdict.detail}</p></div><div className="edge-sample"><span>Sample size</span><div className="edge-progress"><i style={{width:`${Math.min(100,data.eligible_trade_count/30*100)}%`}}/></div><strong>{data.eligible_trade_count} / 30 trades for a verdict</strong></div></section>
+      {!isLoading&&!error&&!reversedDates&&metrics&&data&&typeof metrics.overall_verdict?.label==="string"&&<>
+        <section className="edge-verdict"><div><span className="edge-kicker">{data.eligible_trade_count} COUNTED OF {data.logged_trade_count} LOGGED TRADES</span><h2>{metrics.overall_verdict.label}</h2><p>{metrics.overall_verdict.detail}</p></div><div className="edge-sample"><span>Sample size</span><div className="edge-progress"><i style={{width:`${Math.min(100,data.eligible_trade_count/(dashboardSettings?.min_trades_playbook??30)*100)}%`}}/></div><strong>{data.eligible_trade_count} / {dashboardSettings?.min_trades_playbook??30} trades for a verdict</strong></div></section>
         {alerts.length>0&&<div className="edge-alerts" aria-label="Active alerts">{alerts.map(a=><span key={a}>{a}</span>)}</div>}
         <section className="edge-kpi-grid" aria-label="Dashboard key performance indicators">
           <EdgeMetric label="Net P/L" value={formatNumber(metrics.net_pl)} note={`${metrics.trade_count} counted trades · ${formatSignedR(metrics.net_r)} total Net R`}><EdgeSpark values={metrics.cumulative_r_curve.points.map(p=>p.cumulative_r)}/></EdgeMetric>
@@ -832,6 +833,7 @@ export default function DashboardPage({onSelectTrade}:{onSelectTrade?:(id:string
           <MarketBehaviour comparisons={metrics.date_range_comparisons} breakdowns={metrics.per_entity_breakdowns}/>
         </details>
       </>}
+      {!isLoading&&!error&&!reversedDates&&data&&(!metrics||typeof metrics.overall_verdict?.label!=="string")&&<div className="dashboard-state" role="status"><strong>No eligible trades match these filters.</strong><p>Try a wider date range or reset one or more filters.</p></div>}
     </div>
   );
 }
