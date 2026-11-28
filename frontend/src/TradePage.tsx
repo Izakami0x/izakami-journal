@@ -617,7 +617,7 @@ export default function TradePage({ initialTradeId, filters = EMPTY_DASHBOARD_FI
                       </details>
                     )}
                     {editorConceptCatalog.some((concept) => concept.is_archived) && (
-                      <p className="trade-playbook-checklist-note">Archived Concepts cannot be newly selected. Existing historical tags may be retained or removed.</p>
+                      <p className="trade-playbook-checklist-note">Archived Concepts are excluded from new-Trade adherence and cannot be newly selected. Existing historical tags may be retained or removed.</p>
                     )}
                   </section>
                 </aside>
@@ -663,9 +663,6 @@ export default function TradePage({ initialTradeId, filters = EMPTY_DASHBOARD_FI
                 </section>
               </div>
 
-              <div className="trade-form-actions">
-                <button className="trade-secondary" type="button" onClick={cancelEdit} disabled={saving}>Cancel</button>
-              </div>
             </form>
           </section>
         </div>
