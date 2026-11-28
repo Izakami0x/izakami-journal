@@ -147,3 +147,9 @@ No backend/API/domain/calculation/database/workbook/dependency/workflow change w
 ### 2026-11-29 — Journal syntax correction checkpoint
 
 The first owner verification attempt found a parser error in `TradePage.tsx` line 250. The extra closing parenthesis in the filtered-trade `.filter(...).sort(...)` expression is corrected on `phase-09-v2`. The first run's 32 passing tests came from four other suites; TradePage/App suites did not collect. ESLint emitted a Fast Refresh warning; typecheck/build stopped at the syntax error. Rerun all focused/full frontend tests, lint, typecheck, and build before visual review or Playbooks. No pass is inferred.
+
+### 2026-11-29 — Journal focus and lint correction checkpoint
+
+After the syntax correction was pulled, the owner reported 12/13 focused TradePage tests, 7/7 App tests, and 51/52 tests in the full frontend suite. The only test failure concerns returning focus to the Trade-table action after cancelling the Edit modal. ESLint reported two React-hook errors in `TradePage.tsx` (synchronous summary state reset in an effect and passing `event.currentTarget` through the edit handler), plus the existing Dashboard Fast Refresh warning. Typecheck and production build passed.
+
+The focus and lint corrections are authored in `TradePage.tsx` on `phase-09-v2` at `1edebb831330b16307dd8e4047fdd95b126908bd`. They remain pending owner rerun. Keep the Journal acceptance gate open until focused/full tests, lint, typecheck, build, and owner visual acceptance are complete. Do not start Playbooks. CI remains paused.
