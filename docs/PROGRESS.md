@@ -2938,3 +2938,13 @@ Moved shared Dashboard filter types/defaults from `DashboardPage.tsx` into `fron
 - Updated read-only Journal numeric displays to exactly two decimals using decimal-string ROUND_HALF_UP formatting, avoiding binary floating-point rounding for presentation.
 - Added a TradePage regression test for the reported long-decimal value and the two-decimal display in Journal summary and Trade detail.
 - No backend calculations, API values, persisted data, input values, workbook formulas, or dependencies were changed. Verification is pending owner run.
+
+ 
+## 2026-11-29 — Journal check rerun and correction follow-up
+
+Owner-run Windows 10 evidence:
+- At `c1d5ce1`: `TradePage.test.tsx` 13/13 passed; `App.test.tsx` 7/7 passed; full frontend suite 52/52 passed. ESLint failed with one `react-hooks/refs` error on the drawer Edit callback. Typecheck and build failed because `ReportsPage.tsx` and `ReportsPage.test.tsx` still imported `DashboardFilters` from `DashboardPage` after its move to `dashboardFilters.ts`.
+- At `3d4817d`: the decimal display regression test was added and failed because the KPI and table both correctly render `1022.78`, while the test expected a unique match; full suite 52/53. The lint and TypeScript failures above remained.
+- Corrected on `phase-09-v2`: both Reports imports now reference `dashboardFilters.ts`; the drawer edit handler receives its originating button from the event callback rather than reading refs through a render-reachable helper; repeated display assertions accept multiple occurrences; and the remaining Journal R/P&L displays (table, saved calculation preview, and detail result strip) use the two-decimal display formatter. No backend, API, database, workbook, dependency, or CI changes.
+
+Verification of this corrected revision is pending. Journal visual review and acceptance remain pending; do not proceed to Playbooks before the Journal test/static checks and visual gate are cleared.
