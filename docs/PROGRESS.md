@@ -2901,3 +2901,20 @@ The owner reports that all frontend tests passed after the Reports incomplete-re
 ## 2026-11-28 — D-040 Reports owner acceptance
 
 The owner confirmed that all frontend tests passed after the incomplete-response guard and optional Session/Weekday label corrections. The owner also confirmed that the Reports visual review is satisfactory and instructed that screenshots are not required as documentation evidence; the owner's confirmation is accepted as the visual-acceptance record. This clears the Reports screen gate. Exact test transcript, counts, tested HEAD, and itemized visual observations were not supplied. Corrected-run lint, typecheck, and production-build results remain unconfirmed and are not inferred. No CI was triggered; work remains restricted to `phase-09-v2`.
+
+## 2026-11-28 — Edge Ledger Journal Trade View authored
+
+After the owner accepted Reports, the next Phase 09 slice was Journal. The previous list/card presentation was reworked toward the sole Edge Ledger reference.
+
+**Authored on `phase-09-v2`:**
+- Full-width Trade View with shared Playbook/Phase/Status/From/To filters, reusing the App's Dashboard filter state.
+- Four API-backed KPI cards in reference order: Net P/L with cumulative-R sparkline, Profit factor, Trade win %, and average win/loss. Aggregate values come from the existing `GET /api/dashboard/aggregates` endpoint; the frontend only formats values and chart geometry.
+- Compact full-width table with Open date, Symbol/direction, Status, Playbook, Entry, Exit, Net R, Net $, Adherence, Flags, and Notes marker. Rows support pointer and keyboard activation and are ordered by trade date then sequence descending.
+- Contextual right-side detail drawer with newer/older navigation, direction/status context, Net R/currency/adherence/rule summary, and Notes, Stats, Playbook tabs.
+- Notes view supports Whole page and By timeframe presentation using the existing notes field and five persisted evidence-link slots only. No image upload, rich-text HTML, or new fields were introduced.
+- Stats view presents existing persisted numeric fields and backend diagnostics; editing opens the existing centered editor.
+- Playbook view reads existing `/api/playbooks` and `/api/concepts` definitions to render selected concepts grouped by Required, Any of, Veto, and Tag, alongside the API-provided adherence summary and separately recorded extra concepts.
+- Add/Edit remains a distinct centered modal. Existing draft persistence, validation, diagnostic classifications, active-only new selections, archived historical references, and API write behavior are retained.
+- Updated TradePage/App regression coverage and Journal-specific styling. No backend, API contract, calculation, database, workbook, dependency, or workflow change was made.
+
+**Verification status:** no tests, lint, typecheck, build, or browser visual review have been run by the assistant for this Journal revision. The owner must run focused/full frontend checks, lint, typecheck, and production build, then review and explicitly accept the Journal screen. Reports acceptance is complete; do not proceed to Playbooks before Journal acceptance. GitHub Actions remains paused and was not triggered.
