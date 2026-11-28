@@ -1975,3 +1975,8 @@ The backend owns exact daily/weekly aggregation in `GET /api/dashboard/aggregate
 ## Phase 09 monthly R calendar verification update — 2026-11-28
 
 The owner reports that the full backend and full frontend test suites passed locally on Windows 10 after the monthly R calendar implementation and Ruff import-order correction. These are owner-reported local results, not CI; do not infer exact counts, transcripts, runtime versions, tested HEAD SHA, or local checkout synchronization. Backend/frontend test-suite gates are cleared for this slice. The Ruff rerun result was not explicitly reported and must not be marked passed; frontend lint, typecheck, and production build after the calendar change are also unconfirmed. Owner visual review/explicit acceptance remains required before work proceeds to another page. GitHub Actions remains paused. Continue only on `phase-09`; preserve all branch-safety rules.
+
+
+## Phase 09 monthly R calendar header refinement — 2026-11-28
+
+The owner visually accepted the calendar, then requested a compact header with no MONTHLY PERFORMANCE eyebrow, R per month heading, or explanatory subtitle. Place previous/next arrows together at the left and the active Month Year label at the right on the same horizontal axis. This is presentation-only; preserve month navigation, API data, filters, daily/week totals, and empty states. The header refinement is authored on phase-09; rerun frontend verification and obtain owner confirmation before proceeding to Journal. GitHub Actions remains paused.
