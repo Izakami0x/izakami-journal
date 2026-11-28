@@ -2656,3 +2656,19 @@ Replaced the rejected interim split pane with full-width Journal default, contex
 ## 2026-11-28 — Owner replaced the project-wide UI reference with Edge Ledger
 
 Owner uploaded `design/edge-ledger/` and explicitly designated it the sole UI reference across Dashboard, Journal, Reports, Playbooks, and Settings. The source comments, CSS visual spec/tokens, reference README, and light/dark screenshots were reviewed. Created `docs/EDGE_LEDGER_UI_REFERENCE.md` with screen-by-screen composition and implementation boundaries. This supersedes WebUI-based composition and prior Journal layout directions. No production UI screen has yet been reimplemented against this newly authoritative reference; existing Phase 09 UI work is a baseline to compare, not presumed accepted against Edge Ledger. Current work branch: `phase-09-v2` only. Four owner-authored commits adding the reference artifact are preserved. CI remains paused.
+
+
+## 2026-11-28 — Production Dashboard and shared-shell audit
+
+**Branch:** `phase-09-v2`  
+**Activity:** Documentation and source audit only; no production application code changed.
+
+Reviewed the mandatory README/AI Context, Edge Ledger UI reference and prototype source, production App shell, Dashboard page/types, aggregate API response mapping, CSS, and existing Dashboard tests.
+
+Findings:
+- Current shared shell (248px dark sidebar, 70px top bar, generous page padding) differs from Edge Ledger's 200px neutral rail, compact main frame, and responsive bottom navigation.
+- Current Dashboard uses a separate filter panel, six KPI cards, expandable analytics sections, and Phase 09 charts/calendar. Edge Ledger specifies inline filters, a sample/verdict context banner, alert chips, five KPI cards, a three-column analytics row, recent trades beside monthly calendar, then Playbook analysis.
+- Five reference KPI categories have production API support: net P/L, trade win %, profit factor, day win %, and average win/loss payoff ratio.
+- Overall Dashboard verdict, filtered recent-trades data, and cumulative-R chart series are not established in the current aggregate response. Frontend must not invent or infer them from unfiltered data.
+
+**Next slice:** shared application shell only (navigation rail, main workspace frame, theme tokens, responsive bottom navigation). Dashboard/page-specific content and all business/API behavior remain unchanged. Await owner verification and visual acceptance of the shell in light/dark and narrow layouts before proceeding. No tests were run for this audit; no CI was triggered.
