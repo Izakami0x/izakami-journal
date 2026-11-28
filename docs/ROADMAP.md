@@ -13,7 +13,7 @@
 | 06 | Trade journal and validation | Complete | Trade CRUD/UI plus workbook-derived record diagnostics: all-statistics exclusions, warning-only conditions, and analysis-specific omissions; deterministic API and field-level UI feedback verified. No trading metrics or statistical aggregates are calculated in this phase |
 | 07 | Calculation engine | Complete — closed after owner-run Windows 10 verification at `ce3bd8b91cc436dcf640f2c5e54b4462afb7cf2a` (Ruff passed; focused Trade API 40 passed; full backend suite 190 passed, 1 expected Windows-only skip; clean working tree) | Consume Phase 06 diagnostic classifications; R-only and Currency P/L modes plus all derived metrics, statistical inclusion, and adherence pass reference test vectors |
 | 08 | Dashboard and analytics | In progress — Tasks 01–06 owner-accepted; P08-EXIT-01 correction authored, Windows 10 verification and visual acceptance pending | All workbook dashboard sections, filters, charts, intentional filter exceptions, and four collapsible Dashboard groups match the approved source/specification |
-| 09 | UI integration and refinement | In progress — first Dashboard slice and Performance chart placement owner-accepted; monthly R calendar authored, verification pending | Approved visual foundation and page compositions implemented, responsive, accessible, workbook-correct, and interaction-tested; each screen receives owner review |
+| 09 | UI integration and refinement | In progress — Edge Ledger shared shell authored on `phase-09-v2`; latest owner run found one stale Playbooks stylesheet assertion (44/45 full frontend tests); test-only correction authored; rerun, lint confirmation, and visual acceptance pending | Implement the sole Edge Ledger reference across all five screens, preserve workbook/API behavior, and pass responsive/accessibility checks with owner review per slice |
 | 10 | Full verification | Not started | Unit, integration, end-to-end, regression, edge-case, and manual test suites pass |
 | 11 | Production hardening | Not started | Security, persistence, recovery, performance, error handling, and deployment checks pass |
 | 12 | Release | Not started | Production build, deployment/runbook, release notes, known limitations, and sign-off complete |
@@ -1272,3 +1272,16 @@ The first Edge Ledger shared-shell slice is authored on `phase-09-v2` in `App.ts
 ### Edge Ledger shell contrast follow-up (2026-11-28)
 
 The focused App test passed. The full frontend suite found one contrast-token regression in the existing Playbooks test; light muted text was 4.325:1 on #f4f5f6. The theme tokens were corrected without weakening the test. Full frontend rerun and remaining owner checks/visual acceptance are pending.
+
+### Active Phase 09 gate — Edge Ledger shared shell
+
+- [x] Implement the shared shell on `phase-09-v2` only.
+- [x] Correct light/dark contrast tokens without weakening contrast thresholds.
+- [x] Remove stale legacy-layout assertions from the Playbooks contrast test; preserve the contrast checks.
+- [ ] Owner reruns focused Playbooks tests and the full frontend suite against the corrected test.
+- [ ] Confirm frontend lint; the latest supplied transcript omitted its result.
+- [x] Owner-reported TypeScript typecheck and production build completed successfully on the pre-test-correction checkout.
+- [ ] Owner visual review and explicit acceptance of the shell at 1440 × 900 in light/dark themes and a narrow viewport.
+- [ ] Only after shell acceptance, begin the Dashboard top-composition slice.
+
+GitHub Actions remains paused. Work only on `phase-09-v2`; do not modify any other branch or perform branch integration.
