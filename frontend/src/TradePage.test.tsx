@@ -118,13 +118,37 @@ describe("TradePage", () => {
     render(<TradePage />);
     await screen.findByText("No trades recorded yet.");
     fireEvent.click(screen.getByRole("button", { name: "+ ADD TRADE" }));
-    expect(await screen.findByRole("dialog", { name: "Record a trade" })).toBeTruthy();
+    expect(await screen.findByRole("dialog", { name: "Add trade" })).toBeTruthy();
     expect(document.querySelector(".trade-editor-overlay-new")).toBeTruthy();
     expect(screen.getByRole("button", { name: "Whole page" })).toHaveAttribute("aria-pressed", "true");
     fireEvent.click(screen.getByRole("button", { name: "By timeframe" }));
     expect(screen.getByRole("tablist", { name: "Evidence sections" })).toBeTruthy();
     fireEvent.click(screen.getByRole("tab", { name: "M15" }));
     expect(screen.getByLabelText("M15 URL")).toBeTruthy();
+  });
+
+  it("matches the Edge Ledger New Trade editor structure and selector order", async () => {
+    render(<TradePage />);
+    await screen.findByText("No trades recorded yet.");
+    fireEvent.click(screen.getByRole("button", { name: "+ ADD TRADE" }));
+
+    expect(await screen.findByRole("dialog", { name: "Add trade" })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Add trade" })).toBeTruthy();
+    const selector = document.querySelector(".trade-editor-selector-bar");
+    expect(selector).toBeTruthy();
+    expect(selector?.textContent).toContain("Symbol");
+    expect(selector?.textContent).toContain("Direction");
+    expect(selector?.textContent).toContain("Date");
+    expect(selector?.textContent).toContain("Time");
+    expect(selector?.textContent).toContain("Playbook");
+    expect(selector?.textContent).toContain("Phase");
+    expect(selector?.textContent).toContain("Status");
+    expect(document.querySelector(".trade-editor-layout > .trade-editor-sidebar")).toBeTruthy();
+    expect(document.querySelector(".trade-editor-layout > .trade-editor-evidence-column")).toBeTruthy();
+    expect(screen.getByRole("region", { name: "Trade result summary" })).toBeTruthy();
+    expect(screen.getByRole("region", { name: "Playbook checklist" })).toBeTruthy();
+    expect(screen.getByRole("group", { name: "Direction" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Save trade" })).toBeTruthy();
   });
 
   it("groups notes and timeframe evidence before side-by-side Entry and Exit links", async () => {
@@ -199,7 +223,7 @@ describe("TradePage", () => {
     await screen.findByText("No trades recorded yet.");
     fireEvent.click(screen.getByRole("button", { name: "+ ADD TRADE" }));
     fireEvent.change(screen.getByLabelText("Symbol"), { target: { value: "EURUSD" } });
-    fireEvent.click(screen.getByRole("button", { name: "SAVE TRADE" }));
+    fireEvent.click(screen.getByRole("button", { name: "Save trade" }));
 
     await waitFor(() => {
       const call = fetchMock.mock.calls.find(([url, init]) => String(url) === "/api/trades" && init?.method === "POST");
@@ -235,11 +259,12 @@ describe("TradePage", () => {
     fireEvent.click(record);
     fireEvent.click(await screen.findByRole("button", { name: "EDIT TRADE" }));
     expect(await screen.findByRole("option", { name: /archived historical reference/ })).toBeTruthy();
+    fireEvent.click(screen.getByText("Concepts outside this Playbook"));
     const archivedConcept = screen.getByRole("checkbox", { name: /Old market structure/ });
     expect(archivedConcept).toBeChecked();
     expect(archivedConcept).not.toBeDisabled();
 
-    fireEvent.click(screen.getByRole("button", { name: "SAVE CHANGES" }));
+    fireEvent.click(screen.getByRole("button", { name: "Save trade" }));
     await waitFor(() => {
       const call = fetchMock.mock.calls.find(([url, init]) => String(url) === "/api/trades/trade-1" && init?.method === "PATCH");
       expect(call).toBeTruthy();
@@ -264,7 +289,7 @@ describe("TradePage", () => {
     fireEvent.click(edit);
     fireEvent.click(await screen.findByRole("button", { name: "EDIT TRADE" }));
     await waitFor(() => expect(screen.getByLabelText("Symbol")).toHaveFocus());
-    fireEvent.click(screen.getByRole("button", { name: "CANCEL" }));
+    fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
     await waitFor(() => expect(edit).toHaveFocus());
   });
 
@@ -327,8 +352,8 @@ describe("TradePage", () => {
     await screen.findByText("No trades recorded yet.");
     fireEvent.click(screen.getByRole("button", { name: "+ ADD TRADE" }));
     fireEvent.change(screen.getByLabelText("Date"), { target: { value: "2026-11-27" } });
-    fireEvent.click(screen.getByRole("button", { name: "SAVE TRADE" }));
+    fireEvent.click(screen.getByRole("button", { name: "Save trade" }));
     expect(await screen.findByRole("alert")).toHaveTextContent("Invalid trade date.");
-    expect(screen.getByRole("heading", { name: "Record a trade" })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Add trade" })).toBeTruthy();
   });
 });
