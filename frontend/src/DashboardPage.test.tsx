@@ -197,8 +197,10 @@ describe("Dashboard", () => {
     const marketDisclosure = marketHeading.closest("details");
     expect(performanceDisclosure?.contains(chartRegion)).toBe(true);
     expect(marketDisclosure?.contains(chartRegion)).toBe(false);
-    expect(primaryMetrics?.compareDocumentPosition(chartRegion) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(chartRegion.compareDocumentPosition(secondaryMetrics as Node) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(primaryMetrics).toBeTruthy();
+    expect(secondaryMetrics).toBeTruthy();
+    expect((primaryMetrics as Element).compareDocumentPosition(chartRegion) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(chartRegion.compareDocumentPosition(secondaryMetrics as Element) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     for (const title of [
       "Equity curve",
       "Drawdown percentage",
