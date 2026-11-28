@@ -2082,7 +2082,7 @@ All filter-dependent additions use the existing combined inclusive date/Playbook
 
 ### Gate and branch rules
 - Backend/API parity work may proceed independently while the shared-shell UI acceptance gate is pending.
-- Do not begin Dashboard UI composition until the owner completes the corrected focused/full frontend test rerun and explicitly accepts the shared shell visually in light/dark at 1440 × 900 and a narrow viewport.
+- The owner has reported the corrected full frontend test suite passed and explicitly accepted the shared shell visually. The Dashboard UI gate is therefore cleared. Do not proceed from Dashboard to Reports until the Dashboard itself passes its own owner-run checks and visual acceptance.
 - Work only on `phase-09-v2`; preserve `phase-09`, `main`, `phase-08`, and every other branch. Never merge, rebase, force-push, rewrite history, or integrate branches without new explicit owner instruction.
 - GitHub Actions remains paused; do not trigger CI or edit workflow files.
 - Do not claim local checks pass without owner-supplied output. No tests have been run for D-038 because this update records approval/specification only.
@@ -2105,3 +2105,8 @@ No route change, database schema/migration, dependency, workbook, workflow, or f
 ## Phase 09 D-038 backend verification update — 2026-11-28
 
 The first owner-run Windows 10 verification reports backend Ruff passed and the focused calculation suite passed (121 tests). The focused Trade API suite and full backend suite each report one failure in the same existing aggregate API test: its expected `days_traded = 2` and `daily_win_rate = 0.5` conflict with the independent V-AG-06 reference vector, which counts a zero-net trading day in the denominator. The fixture contains three distinct dates, including a valid break-even-only day; the correct expected values are three days and 1/3. Only the API test expectation was corrected; production calculations were not changed. The corrected API and full backend suites still require owner rerun. The supplied transcript does not include the tested HEAD SHA or local working-tree state. This is local owner-run evidence, not CI; GitHub Actions remains paused. Dashboard UI remains blocked on shared-shell owner verification and explicit visual acceptance.
+
+
+## 2026-11-28 — Shared shell accepted; Dashboard implementation started
+
+The owner reports the corrected full frontend test suite passed and explicitly accepts the shared Edge Ledger shell visually. Exact test counts, transcripts, tested HEAD, and screenshot observations were not supplied. This clears the shared-shell gate for Dashboard UI work. The first Dashboard composition is authored in `frontend/src/DashboardPage.tsx` and `frontend/src/styles.css`, with recent-trade selection connected to the existing Journal drawer through `App.tsx` and `TradePage.tsx`. It consumes the D-038 aggregate fields for verdict, total Net R, expectancy, cumulative R/drawdown, daily R, recent Trades, and logged-record count. Dashboard-focused tests were updated. This implementation has not yet been owner-run or visually reviewed; do not claim verification or acceptance. GitHub Actions remains paused; continue only on `phase-09-v2`.
