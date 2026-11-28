@@ -2,7 +2,7 @@
 
 A trading-playbook research and journaling web application derived from the supplied Excel workbook `Trading_Playbook_Case_Study_Main.xlsx`.
 
-> **Project status (2026-11-28):** Phases 00–08 are closed. Phase 08 Tasks 01–06 are implemented and owner-accepted; see [Phase 08 Exit Audit](docs/PHASE_08_EXIT_AUDIT.md). Phase 09 is active on `phase-09`; its design direction, owner-supplied brand palette, and initial implementation plan are documented. The first approved slice (shared token foundation and Dashboard chart redesign) is authored. The owner reports that the corrected full frontend test suite passed; ESLint, typecheck, production build, and visual review remain pending. See the Phase 09 implementation plan and test results. The latest completed software verification is owner-run local Windows 10 evidence, not CI; Phase 09 checks remain pending and GitHub Actions remains paused.
+> **Project status (2026-11-28):** Phases 00–08 are closed. Phase 08 Tasks 01–06 are implemented and owner-accepted; see [Phase 08 Exit Audit](docs/PHASE_08_EXIT_AUDIT.md). Phase 09 is active on `phase-09`. The first representative slice (shared theme-token foundation and Dashboard chart redesign) is owner-accepted; the owner-reported Windows 10 frontend tests, ESLint, typecheck, and production build passed. A follow-up owner-approved layout refinement places the eight charts directly below the first six primary Performance KPI cards; its local verification and visual review are pending. See the Phase 09 design direction, implementation plan, and test results. All verification evidence is local owner-run evidence, not CI; GitHub Actions remains paused.
 
 ## Source of truth
 
