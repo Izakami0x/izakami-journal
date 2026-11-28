@@ -208,3 +208,24 @@ Implement the cross-screen foundation before page-specific Dashboard content:
 ### Edge Ledger shell contrast implementation note — 2026-11-28
 
 The first owner-run full frontend suite found a light-theme muted-text contrast shortfall (4.325:1 on #f4f5f6) in the existing Playbooks WCAG regression. Updated the shared light/dark text, danger, focus, and control-border tokens to meet the existing test thresholds. The test itself remains unchanged. Owner rerun and visual review are pending.
+
+## 2026-11-28 — Owner clarification: Edge Ledger Dashboard only; hybrid layout excluded
+
+The owner confirmed that the Dashboard must preserve the exact Edge Ledger composition and apply only the non-conflicting design principles and brand tokens from this document. **Do not implement the earlier Hybrid Analytical Layout or its eight-chart matrix on the Dashboard.** This clarification supersedes the earlier Dashboard hybrid-layout preference and chart-type assessment wherever they conflict with the Edge Ledger Dashboard. They are not an alternative Dashboard direction and must not be reintroduced as a primary, secondary, or collapsed Dashboard chart section.
+
+The required Dashboard structure remains:
+1. Compact filters and verdict/sample context.
+2. Active alert chips only when a meaningful alert is present.
+3. The five Edge Ledger KPI cards.
+4. The three-card expectancy, cumulative-R/drawdown, and daily-R analytical row.
+5. Recent Trades beside the monthly R calendar.
+6. Playbook analysis.
+7. Compact tabbed breakdowns and the target-test table.
+
+Apply the 17 design principles without changing that structure: remove filler and redundant labels, use italics/monospace only when meaningful, use consistent design tokens and component patterns, preserve the reference's visual priority and spacing, use specific headings and consistent icons, avoid embellishment, meet contrast requirements, manage wrapping and alignment, use tabular numerals, distinguish loading/empty/unavailable/error states, and respect reduced motion.
+
+Palette application is restrained and subordinate to the Edge Ledger visual reference: Stone Grey for neutral borders; Deep Indigo for light-theme primary text; Vermillion only as a limited brand highlight, never as a loss/warning state; Black Basalt for the dark Dashboard canvas; Bone for dark-theme primary text; Glacier Blue for dark-theme brand highlight/focus. Keep positive green, negative red, warning amber, and interactive selection/accent semantics distinct.
+
+The supplementary collapsed workbook-statistics area may preserve existing detailed metrics while their approved Reports destinations are pending, but it must not contain the rejected eight-chart hybrid matrix. Do not delete, recalculate, or relabel backend/API data to implement this presentation decision.
+
+This is a Dashboard-only presentation clarification. It does not change workbook/API/domain authority, calculations, filters, persisted data, dependencies, or the review gate. The current Dashboard styling refinement is authored on phase-09-v2; focused/full frontend verification and owner visual review remain pending. Reports remains blocked until Dashboard acceptance.
