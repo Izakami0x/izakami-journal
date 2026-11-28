@@ -2498,3 +2498,10 @@ The owner ran `npm test -- src/DashboardPage.test.tsx` on Windows 10 from `front
 **No changes:** chart calculations, API values/contracts, filter behavior, chart populations, category completeness, null/unavailable semantics, chronology, backend, database, workbook, dependencies, and CI workflows.
 
 **Verification:** pending owner rerun of `npm test`, `npm run lint`, `npm run typecheck`, and `npm run build`, plus visual review of the revised Performance ordering at 1920 × 1080 and narrower widths in both themes. The prior owner-reported passes apply to the previous layout and are not evidence for this follow-up. GitHub Actions remains paused and was not triggered.
+
+
+## 2026-11-28 — Five-page WebUI composition direction recorded (no code change)
+
+The owner selected `design/WebUI/` as the exact card/section arrangement target for all five primary pages: Dashboard, Journal, Reports, Playbooks, and Settings. The design direction and implementation plan now specify the per-page composition and staged delivery order. This is a design-scope decision only; no application code or tests changed as part of recording it.
+
+The objective is to remove unnecessary vertical scrolling through compact grids and split-pane arrangements, while preserving normal scrolling for genuinely long/unbounded content. No data may be clipped, hidden, capped, or omitted. The WebUI prototype is layout-only: its synthetic data, calculations, in-memory persistence, and prototype-only behavior are not production authority. The current Dashboard chart-placement follow-up remains the active implementation gate; its updated layout still needs owner-run frontend tests/lint/typecheck/build and visual acceptance before the next page is changed. CI remains paused.
