@@ -2817,3 +2817,9 @@ This confirmation clears the corrected frontend test gate on an owner-reported b
 ## 2026-11-28 — D-040 Reports owner visual acceptance
 
 The owner reports that all frontend tests passed after the Reports incomplete-response and optional-label corrections. The owner confirms the Reports visual review is satisfactory and explicitly states that screenshots are not required as documentation evidence; this verbal confirmation is accepted as the visual-acceptance record. The Reports screen gate is cleared. Exact test transcript, counts, tested commit SHA, runtime details, and itemized visual observations were not supplied. This does not independently confirm corrected-run `npm run lint`, `npm run typecheck`, or `npm run build`; those results remain unconfirmed. GitHub Actions remains paused and was not triggered.
+
+## 2026-11-28 — Edge Ledger Journal rework authored; verification pending
+
+The Journal implementation on `phase-09-v2` now follows the Edge Ledger Trade View structure: shared filters, API-backed four-KPI row, compact Trade table, contextual detail drawer, centered Add/Edit modal, and Notes/Stats/Playbook tabs. Regression tests were updated for drawer navigation, evidence presentation, shared filter queries, Playbook checklist rendering, draft persistence, archived references, diagnostics, and focus restoration.
+
+No local test, lint, typecheck, production build, or browser visual review was run by the assistant. Do not carry forward prior Journal test evidence because it predates this revision. The owner must run focused TradePage/App tests, full frontend tests, lint, typecheck, and build on the pulled `phase-09-v2` revision. Visual review and explicit Journal acceptance remain required. GitHub Actions remains paused and was not triggered.
