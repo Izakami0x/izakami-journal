@@ -487,4 +487,4 @@ The first owner-run Windows 10 verification passed focused Reports and Dashboard
 
 ## D-040 Reports verification checkpoint — 2026-11-28
 
-The owner reports all frontend tests passed after the Reports incomplete-response and TypeScript corrections. Exact test transcript/count/HEAD were not supplied. This confirms frontend tests only; corrected-run lint, typecheck, and production-build results remain unconfirmed. Reports visual review and explicit acceptance remain pending. See `docs/TEST_RESULTS.md`. GitHub Actions remains paused.
+The owner reports all frontend tests passed after the Reports incomplete-response and TypeScript corrections and confirms Reports visual review is satisfactory; screenshots are not required as documentation evidence. This clears the Reports screen gate. Exact test transcript/count/HEAD were not supplied. Corrected-run lint, typecheck, and production-build results remain unconfirmed. See `docs/TEST_RESULTS.md`. GitHub Actions remains paused.
