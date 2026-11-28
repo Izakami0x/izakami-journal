@@ -104,6 +104,8 @@ export default function TradePage() {
   const [search, setSearch] = useState("");
   const [editingId, setEditingId] = useState<string | null>(null);
   const [draft, setDraft] = useState<TradeDraft>(blankDraft);
+  const [evidenceMode, setEvidenceMode] = useState<"page" | "timeframe">("page");
+  const [activeEvidenceSection, setActiveEvidenceSection] = useState("SUMMARY");
   const symbolRef = useRef<HTMLInputElement>(null);
   const searchRef = useRef<HTMLInputElement>(null);
   const newTradeButtonRef = useRef<HTMLButtonElement>(null);
@@ -163,11 +165,14 @@ export default function TradePage() {
   function startNew() {
     editTriggerRef.current = newTradeButtonRef.current;
     setEditingId("new"); setDraft({ ...blankDraft, evidence_links: {} });
+    setEvidenceMode("page"); setActiveEvidenceSection("SUMMARY");
     setError(""); setNotice("");
   }
   function editTrade(trade: Trade, trigger: HTMLButtonElement) {
     editTriggerRef.current = trigger;
-    setEditingId(trade.id); setDraft(toDraft(trade)); setError(""); setNotice("");
+    setEditingId(trade.id); setDraft(toDraft(trade));
+    setEvidenceMode("page"); setActiveEvidenceSection("SUMMARY");
+    setError(""); setNotice("");
   }
   function cancelEdit() {
     restoreFocusRef.current = true;
@@ -226,8 +231,13 @@ export default function TradePage() {
       {error && <div className="trade-feedback trade-feedback-error" role="alert">{error}</div>}
       {notice && <div className="trade-feedback" role="status">{notice}</div>}
 
-      {editingId !== null ? (
-        <section className="trade-card trade-editor" aria-labelledby="trade-editor-title">
+      {editingId !== null && (
+        <div className={editingId === "new" ? "trade-editor-overlay trade-editor-overlay-new" : "trade-editor-overlay trade-editor-overlay-drawer"}>
+        <section className="trade-card trade-editor" role="dialog" aria-modal="true" aria-labelledby="trade-editor-title" onKeyDown={(event) => { if (event.key === "Escape" && !saving) cancelEdit(); }}>
+          <div className="trade-editor-topbar">
+            <span>{editingId === "new" ? "NEW TRADE" : "TRADE DETAILS"}</span>
+            <button className="trade-editor-close" type="button" onClick={cancelEdit} disabled={saving} aria-label="Close trade editor">×</button>
+          </div>
           <div className="trade-card-heading">
             <div><span>{editingId === "new" ? "NEW JOURNAL ENTRY" : "EDIT / PERSISTED ENTRY"}</span>
               <h2 id="trade-editor-title">{editingId === "new" ? "Record a trade" : `Trade #${trades.find((item) => item.id === editingId)?.sequence ?? ""}`}</h2>
@@ -315,18 +325,35 @@ export default function TradePage() {
             </fieldset>
 
             <fieldset className="trade-evidence">
-              <legend>Summary & chart evidence</legend>
-              <label className="trade-field"><span>Notes / summary</span><textarea rows={3} value={draft.notes} onChange={(e) => update("notes", e.target.value)} /></label>
-              <div className="trade-evidence-context">
-                {evidenceFields.slice(0, 3).map(([key, label]) => <label className="trade-field" key={key}>
-                  <span>{label} URL</span><input type="url" value={draft.evidence_links[key] ?? ""} onChange={(e) => updateEvidence(key, e.target.value)} placeholder="https://" />
-                </label>)}
+              <legend>Evidence and notes</legend>
+              <div className="trade-evidence-mode" role="group" aria-label="Evidence layout">
+                <button type="button" className={evidenceMode === "page" ? "is-active" : ""} aria-pressed={evidenceMode === "page"} onClick={() => setEvidenceMode("page")}>Whole page</button>
+                <button type="button" className={evidenceMode === "timeframe" ? "is-active" : ""} aria-pressed={evidenceMode === "timeframe"} onClick={() => setEvidenceMode("timeframe")}>By timeframe</button>
               </div>
-              <div className="trade-evidence-entry-exit">
-                {evidenceFields.slice(3).map(([key, label]) => <label className="trade-field" key={key}>
-                  <span>{label} URL</span><input type="url" value={draft.evidence_links[key] ?? ""} onChange={(e) => updateEvidence(key, e.target.value)} placeholder="https://" />
-                </label>)}
-              </div>
+              {evidenceMode === "timeframe" && <div className="trade-evidence-tabs" role="tablist" aria-label="Evidence sections">
+                {["SUMMARY", ...evidenceFields.map(([key]) => key)].map((key) => {
+                  const label = key === "SUMMARY" ? "Summary" : evidenceFields.find(([field]) => field === key)?.[1] ?? key;
+                  return <button key={key} type="button" role="tab" aria-selected={activeEvidenceSection === key} className={activeEvidenceSection === key ? "is-active" : ""} onClick={() => setActiveEvidenceSection(key)}>{label}{key !== "SUMMARY" && draft.evidence_links[key] ? " •" : ""}</button>;
+                })}
+              </div>}
+              {evidenceMode === "page" ? <>
+                <label className="trade-field"><span>Summary / notes</span><textarea rows={4} value={draft.notes} onChange={(e) => update("notes", e.target.value)} /></label>
+                <div className="trade-evidence-context">
+                  {evidenceFields.slice(0, 3).map(([key, label]) => <label className="trade-field" key={key}>
+                    <span>{label} URL</span><input type="url" value={draft.evidence_links[key] ?? ""} onChange={(e) => updateEvidence(key, e.target.value)} placeholder="https://" />
+                  </label>)}
+                </div>
+                <div className="trade-evidence-entry-exit">
+                  {evidenceFields.slice(3).map(([key, label]) => <label className="trade-field" key={key}>
+                    <span>{label} URL</span><input type="url" value={draft.evidence_links[key] ?? ""} onChange={(e) => updateEvidence(key, e.target.value)} placeholder="https://" />
+                  </label>)}
+                </div>
+              </> : activeEvidenceSection === "SUMMARY" ? (
+                <label className="trade-field"><span>Summary / notes</span><textarea rows={8} value={draft.notes} onChange={(e) => update("notes", e.target.value)} /></label>
+              ) : (() => {
+                const [key, label] = evidenceFields.find(([field]) => field === activeEvidenceSection) ?? evidenceFields[0];
+                return <div className="trade-evidence-focused"><h3>{label}</h3><label className="trade-field"><span>{label} URL</span><input type="url" value={draft.evidence_links[key] ?? ""} onChange={(e) => updateEvidence(key, e.target.value)} placeholder="https://" /></label></div>;
+              })()}
             </fieldset>
             <div className="trade-form-actions">
               <button className="trade-primary" type="submit" disabled={saving}>{saving ? "SAVING…" : editingId === "new" ? "SAVE TRADE" : "SAVE CHANGES"}</button>
@@ -334,12 +361,8 @@ export default function TradePage() {
             </div>
           </form>
         </section>
-      ) : (
-        <section className="trade-card trade-editor-empty" aria-label="Selected Trade editor">
-          <span>JOURNAL / TRADE DETAIL</span>
-          <h2>Choose a Trade to review</h2>
-          <p>Select a record from the list to open its editable fields, workbook diagnostics, concept checklist, notes, and evidence links. You can also create a new Trade.</p>
         </section>
+        </div>
       )}
 
       <section className="trade-card trade-library" aria-labelledby="trade-list-title">
