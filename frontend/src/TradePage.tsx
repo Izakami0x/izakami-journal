@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
-import type { DashboardFilters } from "./DashboardPage";
+import { EMPTY_DASHBOARD_FILTERS, type DashboardFilters } from "./DashboardPage";
 
 type CatalogReference = { id: string; name: string; role?: string; is_archived: boolean };
 type TradeDiagnostic = {
@@ -96,7 +96,7 @@ function inputPayload(draft: TradeDraft) {
   };
 }
 
-export default function TradePage({ initialTradeId, filters, onFiltersChange }: { initialTradeId?: string | null; filters: DashboardFilters; onFiltersChange: (filters: DashboardFilters) => void }) {
+export default function TradePage({ initialTradeId, filters = EMPTY_DASHBOARD_FILTERS, onFiltersChange = () => undefined }: { initialTradeId?: string | null; filters?: DashboardFilters; onFiltersChange?: (filters: DashboardFilters) => void }) {
   const [trades, setTrades] = useState<Trade[]>([]);
   const [options, setOptions] = useState<Options>({ concepts: [], playbooks: [] });
   const [mistakeTags, setMistakeTags] = useState<string[]>([]);
