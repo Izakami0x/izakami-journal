@@ -204,3 +204,8 @@ The existing `GET /api/dashboard/aggregates` contract is extended with `metrics.
 ### Monthly R calendar header refinement — 2026-11-28
 
 Owner visually accepted the calendar and requested a compact header. Remove the three redundant text elements and place both month arrows together at the left, with the Month Year label aligned to the right on the same row. This is a presentation-only refinement; no API, calculation, filter, or calendar-grid behavior changes. Focused frontend regression coverage checks removed copy and control order/alignment structure. Owner rerun of focused/full frontend checks and visual confirmation of the header refinement are required before moving to Journal.
+
+
+### Monthly R calendar header alignment correction — 2026-11-28
+
+The owner corrected the requested alignment: Month Year on the left; previous/next arrows grouped on the right, all on one row. The redundant eyebrow/title/subtitle remain removed. This supersedes the immediately preceding left-arrows/right-month-label instruction. No behavior or data changes.
