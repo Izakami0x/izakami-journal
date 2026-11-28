@@ -2695,3 +2695,17 @@ GitHub Actions remains paused and was not triggered. This is owner-run local ver
 **Owner-reported shared-shell result:** the owner stated that all tests passed and explicitly accepted the shared shell visually after reviewing the supplied current UI against the Edge Ledger reference. The exact commands, test counts, tested Git HEAD, screenshots, and itemized visual observations were not supplied. Record this as owner-reported frontend test-suite pass and explicit shell visual acceptance; do not infer separate lint/typecheck/build results from the short confirmation. This clears the shared-shell gate but does not verify the subsequent Dashboard implementation.
 
 **Dashboard implementation status:** the first Edge Ledger Dashboard composition and related tests are authored on `phase-09-v2`. The Dashboard-specific focused/full frontend suite, lint, typecheck, production build, and Dashboard visual review have not been run/reported yet. No Dashboard pass or acceptance is claimed. GitHub Actions remains paused and was not triggered.
+
+
+## 2026-11-28 — Dashboard first verification attempt
+
+Owner-run commands: `npm test -- src/DashboardPage.test.tsx`, `npm test`, `npm run lint`, `npm run typecheck`, `npm run build` (from `frontend`).
+
+- Focused Dashboard Vitest: failed before test collection (`0 tests`) because esbuild found a syntax error in `DashboardPage.tsx:774:183`.
+- Full Vitest: 2 suites failed at the same transform error (`DashboardPage.test.tsx`, `App.test.tsx`); 3 unaffected suites passed, 29 tests passed.
+- ESLint: completed without reported errors.
+- Typecheck/build: failed with TypeScript parser errors caused by the same six malformed breakdown object literals.
+- Root cause: six mappings placed `average_adherence` outside the returned object literal.
+- Correction authored on `phase-09-v2` in commit `4cc5868a5ada21285487e29f5611f4dc079463d1`, moving the field into each returned object.
+
+**Status:** This is a failed first verification attempt followed by an authored correction, not a verified fix. The owner must pull the correction and rerun the focused/full tests, lint, typecheck, and build. GitHub Actions remains paused.
