@@ -27,7 +27,9 @@
 - [x] Update the content-placement audit, implementation plan, AI Context, README, Decisions, and Progress.
 - [x] Author the D-038 pure Decimal calculations and `GET /api/dashboard/aggregates` response additions on `phase-09-v2`; no Dashboard UI changes in this backend slice.
 - [x] Author focused calculation and API regressions for the new fields and filter/eligibility behavior.
-- [ ] Run backend Ruff, focused calculation/API tests, and full backend pytest locally; record exact owner-provided Windows 10 results. Do not trigger GitHub Actions.
+- [x] Run backend Ruff and focused calculation tests locally; owner reports Ruff passed and 121 calculation tests passed.
+- [x] Correct the stale API daily-win-rate regression expectation to match V-AG-06 (three distinct trading days, including the zero-net break-even day; daily win rate 1/3).
+- [ ] Rerun the focused Trade API tests and full backend suite against the corrected assertion; record exact owner-provided Windows 10 results. Do not trigger GitHub Actions.
 - [ ] Complete the corrected focused/full frontend test rerun and obtain explicit shared-shell visual acceptance in light/dark at 1440 × 900 and a narrow viewport.
 - [ ] Only after the shared-shell gate and API verification, implement the complete Edge Ledger Dashboard clone and request owner visual acceptance.
 - [ ] Implement Reports only after Dashboard acceptance.
