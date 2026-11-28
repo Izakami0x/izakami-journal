@@ -41,6 +41,33 @@ describe("TradePage", () => {
   });
   afterEach(() => vi.unstubAllGlobals());
 
+  it("keeps the trade library and selected-record panel in a desktop split-pane composition", async () => {
+    render(<TradePage />);
+    expect(await screen.findByText("No trades recorded yet.")).toBeTruthy();
+    expect(screen.getByRole("region", { name: "Selected Trade editor" })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Choose a Trade to review" })).toBeTruthy();
+  });
+
+  it("groups notes and timeframe evidence before side-by-side Entry and Exit links", async () => {
+    fetchMock.mockImplementation(async (input) => {
+      if (String(input) === "/api/trades") return jsonResponse([archivedTrade]);
+      if (String(input) === "/api/trade-options") return jsonResponse(activeOptions);
+      if (String(input) === "/api/settings") return jsonResponse(settings);
+      return jsonResponse({ detail: "Unexpected test request" }, 404);
+    });
+    render(<TradePage />);
+    fireEvent.click(await screen.findByRole("button", { name: "Edit Trade #1" }));
+    const evidence = screen.getByRole("group", { name: "Summary & chart evidence" });
+    const labels = within(evidence).getAllByText(/Notes \/ summary|Weekly \/ Daily URL|4H \/ 1H URL|M15 URL|Entry URL|Exit URL/);
+    expect(labels).toHaveLength(6);
+    const context = evidence.querySelector(".trade-evidence-context");
+    const entryExit = evidence.querySelector(".trade-evidence-entry-exit");
+    expect(context?.textContent).toContain("Weekly / Daily URL");
+    expect(context?.textContent).toContain("M15 URL");
+    expect(entryExit?.textContent).toContain("Entry URL");
+    expect(entryExit?.textContent).toContain("Exit URL");
+  });
+
   it("loads the journal from the Trade API and shows an empty state", async () => {
     render(<TradePage />);
     expect(await screen.findByText("No trades recorded yet.")).toBeTruthy();
@@ -81,11 +108,11 @@ describe("TradePage", () => {
       return jsonResponse({ detail: "Unexpected test request" }, 404);
     });
     render(<TradePage />);
-    const row = await screen.findByRole("row", { name: /Retired setup/ });
-    expect(within(row).getByText("ARCHIVED")).toBeTruthy();
-    expect(within(row).getByText(/Old market structure · ARCHIVED/)).toBeTruthy();
+    const record = await screen.findByRole("button", { name: "Edit Trade #1" });
+    expect(within(record).getByText(/Retired setup · ARCHIVED/)).toBeTruthy();
+    expect(within(record).getByText(/Old market structure · ARCHIVED/)).toBeTruthy();
 
-    fireEvent.click(within(row).getByRole("button", { name: "Edit Trade #1" }));
+    fireEvent.click(record);
     expect(await screen.findByRole("option", { name: /archived historical reference/ })).toBeTruthy();
     const archivedConcept = screen.getByRole("checkbox", { name: /Old market structure/ });
     expect(archivedConcept).toBeChecked();
@@ -145,9 +172,9 @@ describe("TradePage", () => {
       return jsonResponse({ detail: "Unexpected test request" }, 404);
     });
     render(<TradePage />);
-    const row = await screen.findByRole("row", { name: /Retired setup/ });
-    expect(within(row).getByText("1 EXCL.")).toBeTruthy();
-    fireEvent.click(within(row).getByRole("button", { name: "Edit Trade #1" }));
+    const record = await screen.findByRole("button", { name: "Edit Trade #1" });
+    expect(within(record).getByText("1 EXCL.")).toBeTruthy();
+    fireEvent.click(record);
     expect(await screen.findByText("EXCLUDED FROM ALL STATISTICS")).toBeTruthy();
     expect(screen.getByText("WARNINGS — RECORD STILL COUNTED")).toBeTruthy();
     expect(screen.getByText("OMITTED FROM SPECIFIC ANALYSIS")).toBeTruthy();
