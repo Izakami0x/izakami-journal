@@ -1,6 +1,6 @@
 # Phase 09 Implementation Plan
 
-**Status:** Edge Ledger is the sole UI authority. The shared application shell is authored on `phase-09-v2`; its corrected test rerun and explicit visual acceptance remain pending. D-037/D-038 now approve an exact Dashboard clone and the backend/API extensions needed to supply every reference widget. Backend API work may proceed independently; Dashboard UI work remains gated on shell acceptance.  
+**Status:** Edge Ledger is the sole UI authority. The shared application shell is authored on `phase-09-v2`; its corrected test rerun and explicit visual acceptance remain pending. D-037/D-038 approve an exact Dashboard clone and backend/API extensions for every reference widget. The D-038 backend implementation and regression tests are authored; owner-run verification is pending. Dashboard UI work remains gated on shell acceptance.  
 **Recorded:** 2026-11-28  
 **Development branch:** `phase-09-v2` only  
 **Visual comparison target:** Edge Ledger reference screenshots at 1440 × 900 in light and dark themes, plus a narrow viewport.  
