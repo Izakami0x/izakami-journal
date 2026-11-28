@@ -29,6 +29,7 @@ type Trade = {
   adherence: { rules_required: number; rules_met: number; rule_adherence: string | null; veto_count: number; extra_concept_count: number; plan_followed: boolean | null } | null;
 };
 type Options = { concepts: CatalogReference[]; playbooks: CatalogReference[] };
+type PlaybookDetail = { id: string; name: string; thesis: string | null; written_rules: string | null; selected_concept_ids: string[]; is_archived: boolean };
 type JournalSettings = { mistake_tags: string[] };
 type TradeDraft = {
   trade_date: string; entry_time: string; symbol: string; direction: string; playbook_id: string;
@@ -99,6 +100,7 @@ function inputPayload(draft: TradeDraft) {
 export default function TradePage({ initialTradeId, filters = EMPTY_DASHBOARD_FILTERS, onFiltersChange = () => undefined }: { initialTradeId?: string | null; filters?: DashboardFilters; onFiltersChange?: (filters: DashboardFilters) => void }) {
   const [trades, setTrades] = useState<Trade[]>([]);
   const [options, setOptions] = useState<Options>({ concepts: [], playbooks: [] });
+  const [playbooks, setPlaybooks] = useState<PlaybookDetail[]>([]);
   const [mistakeTags, setMistakeTags] = useState<string[]>([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
