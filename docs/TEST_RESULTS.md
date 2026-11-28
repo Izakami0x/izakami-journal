@@ -2823,3 +2823,16 @@ The owner reports that all frontend tests passed after the Reports incomplete-re
 The Journal implementation on `phase-09-v2` now follows the Edge Ledger Trade View structure: shared filters, API-backed four-KPI row, compact Trade table, contextual detail drawer, centered Add/Edit modal, and Notes/Stats/Playbook tabs. Regression tests were updated for drawer navigation, evidence presentation, shared filter queries, Playbook checklist rendering, draft persistence, archived references, diagnostics, and focus restoration.
 
 No local test, lint, typecheck, production build, or browser visual review was run by the assistant. Do not carry forward prior Journal test evidence because it predates this revision. The owner must run focused TradePage/App tests, full frontend tests, lint, typecheck, and build on the pulled `phase-09-v2` revision. Visual review and explicit Journal acceptance remain required. GitHub Actions remains paused and was not triggered.
+
+## 2026-11-29 — Journal first owner verification attempt
+
+Owner-run Windows 10 results for the initial Journal revision:
+
+- `npm test -- src/TradePage.test.tsx`: failed before collection; `TradePage.tsx:250` parser error (`Expected ')' but found ';'`).
+- `npm test -- src/App.test.tsx`: failed before collection due to the same imported-module parser error.
+- `npm test`: **32 passed** across four suites; TradePage and App suites failed to load (no tests collected in those suites).
+- `npm run lint`: command completed; emitted a React Fast Refresh `only-export-components` warning. No lint error was reported in the supplied output.
+- `npm run typecheck`: failed with TS1005 at the same expression.
+- `npm run build`: failed at the same TypeScript parser error.
+
+The extra closing parenthesis in the `.filter(...).sort(...)` expression was corrected on `phase-09-v2` in commit `b116173627402d38ee4518965eb5489d2ed3b664`. These results describe the pre-correction revision only. Corrected focused/full tests, lint, typecheck, build, and Journal visual acceptance remain pending. This is owner-run local evidence, not CI; GitHub Actions remains paused.
