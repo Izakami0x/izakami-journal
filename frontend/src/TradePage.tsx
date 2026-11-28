@@ -93,7 +93,7 @@ function inputPayload(draft: TradeDraft) {
   };
 }
 
-export default function TradePage() {
+export default function TradePage({ initialTradeId, onInitialTradeHandled }: { initialTradeId?: string | null; onInitialTradeHandled?: () => void }) {
   const [trades, setTrades] = useState<Trade[]>([]);
   const [options, setOptions] = useState<Options>({ concepts: [], playbooks: [] });
   const [mistakeTags, setMistakeTags] = useState<string[]>([]);
@@ -152,6 +152,21 @@ export default function TradePage() {
       else searchRef.current?.focus();
     }
   }, [editingId]);
+
+
+  useEffect(() => {
+    if (!initialTradeId || !trades.length) return;
+    const selected = trades.find((item) => item.id === initialTradeId);
+    if (!selected) { onInitialTradeHandled?.(); return; }
+    editTriggerRef.current = null;
+    setEditingId(selected.id);
+    setDraft(toDraft(selected));
+    setEvidenceMode("page");
+    setActiveEvidenceSection("SUMMARY");
+    setError("");
+    setNotice("");
+    onInitialTradeHandled?.();
+  }, [initialTradeId, trades, onInitialTradeHandled]);
 
   const filteredTrades = useMemo(() => {
     const query = search.trim().toLocaleLowerCase();
