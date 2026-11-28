@@ -2085,7 +2085,7 @@ All filter-dependent additions use the existing combined inclusive date/Playbook
 - The owner has reported the corrected full frontend test suite passed and explicitly accepted the shared shell visually. The Dashboard UI gate is therefore cleared. Do not proceed from Dashboard to Reports until the Dashboard itself passes its own owner-run checks and visual acceptance.
 - Work only on `phase-09-v2`; preserve `phase-09`, `main`, `phase-08`, and every other branch. Never merge, rebase, force-push, rewrite history, or integrate branches without new explicit owner instruction.
 - GitHub Actions remains paused; do not trigger CI or edit workflow files.
-- Do not claim local checks pass without owner-supplied output. No tests have been run for D-038 because this update records approval/specification only.
+- Do not claim local checks pass without owner-supplied output. The owner subsequently reported the D-038 full backend suite passed (212 passed, 1 expected POSIX-only Windows skip); exact tested HEAD and a fresh Ruff result were not supplied. See the later verification entry and `TEST_RESULTS.md`.
 
 ### Additional owner instruction for assistant workflow
 Before every repository-related answer, reread the current `README.md` on `phase-09-v2` and follow its instructions thoroughly. Continue to read `AI_CONTEXT.md`, `PROGRESS.md`, `ROADMAP.md`, and `DECISIONS.md` at the start of each work session, inspect the current branch state, and fetch back every changed file.
