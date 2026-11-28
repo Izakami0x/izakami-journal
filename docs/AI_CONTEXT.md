@@ -2048,3 +2048,8 @@ The first Edge Ledger implementation slice is now authored on `phase-09-v2`:
 - `frontend/src/App.test.tsx`: added shell-structure, removed-topbar, compact-heading, and theme-toggle state assertions.
 
 This slice is shared-shell only. It does not change Dashboard filters/metrics/charts/calendar, Journal content/editor behavior, Reports, Playbooks, Settings content, backend/API/domain, database, workbook, dependencies, or workflows. No tests/lint/typecheck/build or browser visual review have been run by the assistant. Owner must run the frontend checks and visually review the shell in both themes at 1440 × 900 and below 900px. Do not begin Dashboard-specific composition until explicit owner acceptance.
+
+
+### Edge Ledger shell verification follow-up — 2026-11-28
+
+The owner reported `npm test -- src/App.test.tsx` passed (4/4), while `npm test` reported 44 passed / 1 failed (45 total). The sole failure was the existing Playbooks WCAG contrast test: light `:root --muted` (#667585) on #f4f5f6 measured 4.325:1. Light/dark contrast tokens were adjusted in `frontend/src/styles.css`; the regression test was not weakened. The token values now meet all contrast thresholds encoded by that test based on independent calculations. Full frontend rerun, lint, typecheck, build, and visual review remain pending. See `docs/TEST_RESULTS.md`.
