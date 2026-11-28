@@ -1365,3 +1365,8 @@ The first Edge Ledger Dashboard composition is authored on `phase-09-v2` in `Das
 - [ ] Only after Dashboard acceptance, begin Reports.
 
 GitHub Actions remains paused; do not trigger CI. Work only on `phase-09-v2`; preserve all other branches.
+
+
+### Dashboard runtime correction — 2026-11-28
+
+The first owner-run Dashboard verification after the TSX syntax correction found a runtime temporal-dead-zone bug in the expectancy bars plus unsafe access to optional nested metrics for the empty-state fixture. Corrected in `b3b1fac47473ad112a938253ab026dfc72ec1ac9`. Owner rerun of focused/full frontend tests, lint, typecheck, and production build is pending. Dashboard visual acceptance remains blocked; Reports must not begin until Dashboard acceptance. GitHub Actions remains paused; work only on `phase-09-v2`.
