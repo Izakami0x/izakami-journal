@@ -20,7 +20,19 @@
 
 ## Current next actions
 
-**Phase 09 / D-038 owner-approved next slice:**
+**Current active gate — Journal New/Edit Trade editor on `phase-09-v2`:**
+- [x] Shared shell, Dashboard, and D-040 Reports owner-accepted.
+- [x] Journal Trade View, shared filters, compact table, and contextual drawer authored.
+- [x] Owner reports the first four Journal visual checks complete: desktop light, desktop dark, narrow responsive, and Trade drawer/navigation.
+- [x] Rebuild the New/Edit modal to match Edge Ledger's header, selector bar, 320px left column, Playbook checklist, and Evidence and notes column.
+- [x] Preserve backend-owned calculations, workbook fields, draft/save behavior, validation, diagnostics, archived references, and existing evidence-link persistence.
+- [x] Add/update modal layout and role-checklist regression coverage.
+- [ ] Run focused TradePage tests, App tests, and the full frontend suite on the latest editor revision.
+- [ ] Run frontend lint, typecheck, and production build on the latest editor revision.
+- [ ] Review New Trade and Edit Trade in light/dark at 1440 × 900 and a narrow viewport.
+- [ ] Obtain explicit Journal visual acceptance before beginning Playbooks.
+
+### Historical D-038 Dashboard/API implementation sequence
 - [x] Record the exact Edge Ledger Dashboard clone requirement (D-037/D-038).
 - [x] Approve backend/domain/API extensions required for every reference Dashboard widget (D-038).
 - [x] Specify the API response additions, Decimal calculation rules, filter populations, and regression requirements in `docs/API_CONTRACTS.md`.
