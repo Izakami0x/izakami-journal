@@ -2089,3 +2089,14 @@ All filter-dependent additions use the existing combined inclusive date/Playbook
 
 ### Additional owner instruction for assistant workflow
 Before every repository-related answer, reread the current `README.md` on `phase-09-v2` and follow its instructions thoroughly. Continue to read `AI_CONTEXT.md`, `PROGRESS.md`, `ROADMAP.md`, and `DECISIONS.md` at the start of each work session, inspect the current branch state, and fetch back every changed file.
+
+## 2026-11-28 — D-038 backend/API parity implementation authored
+
+The D-038 response-only backend/domain implementation and regression tests are now authored on `phase-09-v2`:
+- `backend/app/calculations.py`: adds the total realized-R aggregate to `TradeAggregateMetrics`, a zero-based persisted-sequence cumulative-R curve with signed drawdown points and positive maximum-drawdown magnitude, date-ascending daily-R aggregation including zero-R days, workbook-compatible overall verdict labels, and backend-computed expectancy-card components.
+- `backend/app/trades.py`: extends the existing `GET /api/dashboard/aggregates` response with global logged-record count, total Net R, verdict, expectancy components, cumulative-R curve, all-range daily-R series, and up to eight filtered eligible recent Trades ordered by date/sequence descending.
+- `backend/tests/test_calculations.py` and `backend/tests/test_trades_api.py`: add pure calculation and API regression coverage for the new fields, boundary conditions, empty populations, filtering, incomplete-record count, date ordering, and recent-row cap.
+
+No route change, database schema/migration, dependency, workbook, workflow, or frontend UI change was made. The existing currency equity curve, monthly calendar, target tests, and separate filter populations remain unchanged by design.
+
+**Verification is pending:** no owner-run Ruff, focused calculation/API pytest, or full backend pytest output has been supplied for this implementation. Do not claim a pass. GitHub Actions remains paused and was not triggered. Update `TEST_RESULTS.md` only after the owner supplies actual Windows 10 results. Dashboard UI remains blocked on the corrected shell test rerun and explicit visual acceptance; backend/API work is independent of that gate.
