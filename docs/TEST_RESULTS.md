@@ -2863,3 +2863,22 @@ Moved the shared Dashboard filter types/defaults out of `DashboardPage.tsx` into
 - Regression fixture uses `1022.784810126582278481012658`; expected UI display is `1022.78`.
 - No financial calculation or persistence rounding was introduced. This is a presentation-only change.
 - Owner has not yet run the new focused/full frontend tests; do not mark this correction verified.
+
+ 
+## 2026-11-29 — Owner Windows 10 Journal rerun and correction
+
+The owner supplied local PowerShell output from `frontend`:
+
+| Commit | Check | Owner-reported result |
+|---|---|---|
+| `c1d5ce1` | `npm test -- src/TradePage.test.tsx` | PASS — 13 tests |
+| `c1d5ce1` | `npm test -- src/App.test.tsx` | PASS — 7 tests |
+| `c1d5ce1` | `npm test` | PASS — 6 files, 52 tests |
+| `c1d5ce1` | `npm run lint` | FAIL — one `react-hooks/refs` error: drawer Edit callback called a helper that read refs |
+| `c1d5ce1` | `npm run typecheck`, `npm run build` | FAIL — `ReportsPage.tsx` and `ReportsPage.test.tsx` imported `DashboardFilters` from `DashboardPage` rather than `dashboardFilters.ts` |
+| `3d4817d` | `npm test -- src/TradePage.test.tsx` | FAIL — 13 passed, 1 failed; `1022.78` appeared in both KPI and table, but test used `findByText` expecting a unique element |
+| `3d4817d` | `npm test` | FAIL — 5 files passed, 1 failed; 52 passed, 1 failed |
+| `3d4817d` | `npm run lint` | FAIL — same `react-hooks/refs` error |
+| `3d4817d` | `npm run typecheck`, `npm run build` | FAIL — same stale `DashboardFilters` imports |
+
+Corrections authored on `phase-09-v2` after those runs: Reports and its test import the filter type from `dashboardFilters.ts`; the drawer Edit handler receives the button element from the click event and no longer reads refs through a render-reachable helper; the decimal regression assertion accepts repeated `1022.78` / `5.12R` values; and remaining read-only Journal R/P&L outputs in the drawer and saved calculation preview use the same two-decimal formatter. The corrected revision has **not** yet been run by the owner. No GitHub Actions CI was triggered. No pass is claimed for the corrected revision.
