@@ -1980,3 +1980,8 @@ The owner reports that the full backend and full frontend test suites passed loc
 ## Phase 09 monthly R calendar header refinement — 2026-11-28
 
 The owner visually accepted the calendar, then requested a compact header with no MONTHLY PERFORMANCE eyebrow, R per month heading, or explanatory subtitle. Place previous/next arrows together at the left and the active Month Year label at the right on the same horizontal axis. This is presentation-only; preserve month navigation, API data, filters, daily/week totals, and empty states. The header refinement is authored on phase-09; rerun frontend verification and obtain owner confirmation before proceeding to Journal. GitHub Actions remains paused.
+
+
+## Phase 09 monthly R calendar header alignment correction — 2026-11-28
+
+The owner corrected the alignment: active Month Year at the left, previous/next arrows together at the right on the same horizontal axis. Keep the eyebrow, title, and explanatory subtitle removed. This supersedes the previous left-arrows/right-month-label instruction. Preserve calendar data, filters, daily/weekly totals, empty states, and navigation. Rerun frontend checks and obtain owner confirmation before Journal work. Continue only on phase-09; CI remains paused.
