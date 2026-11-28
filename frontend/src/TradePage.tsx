@@ -98,6 +98,21 @@ function inputPayload(draft: TradeDraft) {
   };
 }
 
+
+function formatJournalDecimal(value: string | null | undefined): string {
+  if (value == null || value.trim() === "") return "—";
+  const match = value.trim().match(/^([+-]?)(\d+)(?:\.(\d*))?$/);
+  if (!match) return value;
+  const sign = match[1] === "-" ? "-" : "";
+  const whole = match[2];
+  const fraction = (match[3] ?? "").padEnd(3, "0");
+  let cents = Number(fraction.slice(0, 2));
+  if (Number(fraction[2]) >= 5) cents += 1;
+  let roundedWhole = whole;
+  if (cents === 100) { roundedWhole = (BigInt(whole) + 1n).toString(); cents = 0; }
+  return sign + roundedWhole + "." + String(cents).padStart(2, "0");
+}
+
 function averageWinLossWidth(summary: JournalSummary | null): number {
   const winner = summary?.risk_reward?.average_winner_r;
   const loser = summary?.risk_reward?.average_loser_r;
@@ -334,10 +349,10 @@ export default function TradePage({ initialTradeId, filters = EMPTY_DASHBOARD_FI
         <button type="button" onClick={() => onFiltersChange({ playbook_id: "", from_date: "", to_date: "", phase: "", status: "" })} disabled={!Object.values(filters).some(Boolean)}>Clear</button>
       </div>
       <section className="trade-kpis" aria-label="Journal key performance indicators">
-        <article className="trade-kpi-net"><div><span>Net P/L</span><small>{summary ? (summary.trade_count ?? 0) + " counted trades" : "Filtered population"}</small></div><strong className={summary?.net_pl == null ? "" : Number(summary.net_pl) >= 0 ? "trade-positive" : "trade-negative"}>{summary?.net_pl ?? "—"}</strong><TradeSparkline points={summary?.cumulative_r_curve?.points ?? []}/><div className="trade-kpi-foot"><span>Net R</span><b>{summary?.net_r ?? "—"}{summary?.net_r == null ? "" : "R"}</b></div></article>
-        <article><span>Profit factor</span><div className="trade-kpi-value-row"><strong>{summary?.profit_factor ?? "—"}</strong><div className="trade-kpi-ring" aria-hidden="true"><i style={{ "--trade-kpi-value": summary?.profit_factor === "no losses" ? "100%" : (summary?.profit_factor == null ? "0%" : Math.max(0, Math.min(100, Number(summary.profit_factor) / (1 + Number(summary.profit_factor)) * 100)) + "%") } as CSSProperties} /></div></div><small>Gross profit ÷ gross loss</small></article>
+        <article className="trade-kpi-net"><div><span>Net P/L</span><small>{summary ? (summary.trade_count ?? 0) + " counted trades" : "Filtered population"}</small></div><strong className={summary?.net_pl == null ? "" : Number(summary.net_pl) >= 0 ? "trade-positive" : "trade-negative"}>{formatJournalDecimal(summary?.net_pl)}</strong><TradeSparkline points={summary?.cumulative_r_curve?.points ?? []}/><div className="trade-kpi-foot"><span>Net R</span><b>{formatJournalDecimal(summary?.net_r)}{summary?.net_r == null ? "" : "R"}</b></div></article>
+        <article><span>Profit factor</span><div className="trade-kpi-value-row"><strong>{formatJournalDecimal(summary?.profit_factor)}</strong><div className="trade-kpi-ring" aria-hidden="true"><i style={{ "--trade-kpi-value": summary?.profit_factor === "no losses" ? "100%" : (summary?.profit_factor == null ? "0%" : Math.max(0, Math.min(100, Number(summary.profit_factor) / (1 + Number(summary.profit_factor)) * 100)) + "%") } as CSSProperties} /></div></div><small>Gross profit ÷ gross loss</small></article>
         <article><span>Trade win %</span><strong>{summary?.win_rate == null ? "—" : (Number(summary.win_rate) * 100).toFixed(1) + "%"}</strong><TradeGauge value={summary?.win_rate == null ? 0 : Number(summary.win_rate)} /><small>W {summary?.wins ?? 0} · L {summary?.losses ?? 0} · BE {summary?.breakeven ?? 0}</small></article>
-        <article><span>Avg win/loss trade</span><strong>{summary?.risk_reward?.realized_reward_risk ?? "—"}</strong><div className="trade-kpi-wl"><i style={{ width: averageWinLossWidth(summary) + "%" }} /></div><small><span>{summary?.risk_reward?.average_winner_r ?? "—"}R</span><span>{summary?.risk_reward?.average_loser_r ?? "—"}R</span></small></article>
+        <article><span>Avg win/loss trade</span><strong>{formatJournalDecimal(summary?.risk_reward?.realized_reward_risk)}</strong><div className="trade-kpi-wl"><i style={{ width: averageWinLossWidth(summary) + "%" }} /></div><small><span>{formatJournalDecimal(summary?.risk_reward?.average_winner_r)}R</span><span>{formatJournalDecimal(summary?.risk_reward?.average_loser_r)}R</span></small></article>
       </section>
       {summaryError && <p className="trade-state" role="status">Journal summary unavailable: {summaryError}</p>}
 
@@ -565,8 +580,8 @@ export default function TradePage({ initialTradeId, filters = EMPTY_DASHBOARD_FI
                   <td>{trade.trade_date ?? "—"}</td>
                   <td><button type="button" className="trade-table-open" onClick={(event) => { event.stopPropagation(); openTrade(trade, event.currentTarget); }} aria-label={"View Trade #" + trade.sequence}>{trade.symbol ?? "Unspecified"} <span>{trade.direction === "LONG" ? "▲" : trade.direction === "SHORT" ? "▼" : ""}</span></button></td>
                   <td><span className={trade.status === "MISSED" ? "trade-status missed" : trade.draft.is_incomplete ? "trade-status draft" : "trade-status"}>{trade.status === "MISSED" ? "Missed" : trade.draft.is_incomplete ? "Draft" : "Taken"}</span></td>
-                  <td>{trade.playbook?.name ?? "—"}{trade.playbook?.is_archived ? " · Archived" : ""}</td><td>{trade.entry_price ?? "—"}</td><td>{trade.exit_price ?? "—"}</td>
-                  <td className={result?.r_multiple == null ? "" : Number(result.r_multiple) >= 0 ? "trade-positive" : "trade-negative"}>{result?.r_multiple == null ? "—" : result.r_multiple + "R"}</td><td className={result?.net_pl == null ? "" : Number(result.net_pl) >= 0 ? "trade-positive" : "trade-negative"}>{result?.net_pl ?? "—"}</td>
+                  <td>{trade.playbook?.name ?? "—"}{trade.playbook?.is_archived ? " · Archived" : ""}</td><td>{formatJournalDecimal(trade.entry_price)}</td><td>{formatJournalDecimal(trade.exit_price)}</td>
+                  <td className={result?.r_multiple == null ? "" : Number(result.r_multiple) >= 0 ? "trade-positive" : "trade-negative"}>{result?.r_multiple == null ? "—" : result.r_multiple + "R"}</td><td className={result?.net_pl == null ? "" : Number(result.net_pl) >= 0 ? "trade-positive" : "trade-negative"}>{formatJournalDecimal(result?.net_pl)}</td>
                   <td>{adherenceValue == null ? "—" : <span className="trade-adherence-cell"><i style={{ "--adherence": Math.max(0, Math.min(100, Number(adherenceValue) * 100)) + "%" } as CSSProperties} /><b>{(Number(adherenceValue) * 100).toFixed(1)}%</b></span>}</td>
                   <td>{flags || "—"}{trade.draft.is_incomplete ? " · Draft" : ""}</td><td>{hasNotes ? "●" : "—"}</td>
                 </tr>;
