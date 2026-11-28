@@ -143,3 +143,7 @@ The current Journal implementation is authored in `frontend/src/TradePage.tsx`, 
 - Whole page and By timeframe modes render the existing Summary notes and Weekly/Daily, 4H/1H, M15, Entry, and Exit link fields. Prototype image upload and rich-text editing are intentionally excluded because they are not part of the approved production data model.
 
 No backend/API/domain/calculation/database/workbook/dependency/workflow change was made. The slice is authored only; focused/full frontend tests, lint, typecheck, production build, and explicit owner visual acceptance remain pending. Reports is already owner-accepted; Journal is the current gate. Do not begin Playbooks until Journal is verified and accepted.
+
+### 2026-11-29 — Journal syntax correction checkpoint
+
+The first owner verification attempt found a parser error in `TradePage.tsx` line 250. The extra closing parenthesis in the filtered-trade `.filter(...).sort(...)` expression is corrected on `phase-09-v2`. The first run's 32 passing tests came from four other suites; TradePage/App suites did not collect. ESLint emitted a Fast Refresh warning; typecheck/build stopped at the syntax error. Rerun all focused/full frontend tests, lint, typecheck, and build before visual review or Playbooks. No pass is inferred.
