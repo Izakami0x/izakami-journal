@@ -31,4 +31,4 @@ Verification and owner visual acceptance are pending; see docs/TEST_RESULTS.md a
 - Moved the complete supplementary workbook-analysis and comparison detail out of Dashboard into Reports.
 - Added Edge Ledger's Overview, Market behaviour, Risk, and Compare tab structure.
 - Preserved existing API values, shared filters, workbook comparison populations, and caveats.
-- Dashboard frontend tests are owner-reported passed and visual acceptance is explicit; Reports verification and visual acceptance remain pending.
+- Dashboard frontend tests are owner-reported passed and visual acceptance is explicit. The owner reports corrected Reports frontend tests passed and confirms visual acceptance; screenshots are not required as documentation evidence. Corrected-run lint/typecheck/build remain unconfirmed.
