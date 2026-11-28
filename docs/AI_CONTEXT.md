@@ -2053,3 +2053,11 @@ This slice is shared-shell only. It does not change Dashboard filters/metrics/ch
 ### Edge Ledger shell verification follow-up — 2026-11-28
 
 The owner reported `npm test -- src/App.test.tsx` passed (4/4), while `npm test` reported 44 passed / 1 failed (45 total). The sole failure was the existing Playbooks WCAG contrast test: light `:root --muted` (#667585) on #f4f5f6 measured 4.325:1. Light/dark contrast tokens were adjusted in `frontend/src/styles.css`; the regression test was not weakened. The token values now meet all contrast thresholds encoded by that test based on independent calculations. Full frontend rerun, lint, typecheck, build, and visual review remain pending. See `docs/TEST_RESULTS.md`.
+
+## Edge Ledger shared-shell owner rerun — 2026-11-28
+
+The owner supplied a Windows 10 rerun transcript after the light/dark contrast-token correction. The full frontend suite reported 44 passed / 1 failed (45 total); the sole failure was not a contrast-ratio failure. `PlaybooksPage.test.tsx` still asserted legacy exact CSS strings for `.nav-code` width 19px and `.panel-foot` padding 15px, while the current Edge Ledger shell uses 17px and 14px. The production stylesheet is not to be changed merely to satisfy these unrelated historical layout assertions. The test was corrected to remove those unrelated assertions and calculate light sidebar contrast from the actual Edge Ledger `--brand-subtle` and `--brand-sidebar` tokens. WCAG thresholds remain unchanged.
+
+The same owner transcript shows `npm run typecheck` completed and `npm run build` succeeded. Although `npm run lint` appeared in the command list, no lint output/result was included; do not record it as passed. Focused/full tests must be rerun after the test-only correction. Owner visual review/acceptance remains pending. These are local owner-run results, not CI; GitHub Actions remains paused and was not triggered.
+
+**Current controlling branch rule:** work only on `phase-09-v2`. Preserve `phase-09`, `main`, and every other branch unchanged. Never merge, rebase, force-push, rewrite history, or perform branch integration without new explicit owner instruction. Read the current README and AI Context before each planning/coding/review/documentation task and fetch back every changed file.
