@@ -432,6 +432,13 @@ export default function TradePage({ initialTradeId, filters = EMPTY_DASHBOARD_FI
                 <label className="trade-field"><span>Status</span><select value={draft.status} onChange={(e) => update("status", e.target.value)}><option value="TAKEN">Taken</option><option value="MISSED">Missed</option></select></label>
               </div>
             </fieldset>
+            <section className="trade-editor-result" aria-label="Saved Trade result">
+              <span>RESULT / SAVED CALCULATION</span>
+              {editingId === "new" ? <p>Backend calculation is available after the Trade is saved. No client-side financial estimate is generated.</p> : (() => {
+                const saved = trades.find((item) => item.id === editingId);
+                return <div><strong>{saved?.calculation?.r_multiple == null ? "—" : saved.calculation.r_multiple + "R"}</strong><span>{saved?.calculation?.net_pl == null ? "Net P/L —" : "Net P/L " + saved.calculation.net_pl}</span><span>{saved?.adherence?.rule_adherence == null ? "Adherence —" : "Adherence " + (Number(saved.adherence.rule_adherence) * 100).toFixed(1) + "%"}</span><span>{saved?.adherence ? "Rules " + saved.adherence.rules_met + "/" + saved.adherence.rules_required : "Rules —"}</span></div>;
+              })()}
+            </section>
             <fieldset className="trade-editor-section">
               <legend>Prices & sizing</legend>
               <div className="trade-form-grid">
