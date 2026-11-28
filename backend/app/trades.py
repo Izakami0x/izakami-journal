@@ -23,8 +23,12 @@ from .calculations import (
     TradeAggregateInput,
     TradeCalculationInput,
     TradeRiskRewardInput,
+    calculate_cumulative_r_curve,
+    calculate_daily_r_series,
     calculate_dashboard_date_comparisons,
     calculate_dashboard_entity_breakdowns,
+    calculate_dashboard_expectancy,
+    calculate_dashboard_verdict,
     calculate_equity_curve,
     calculate_excursions,
     calculate_execution_behavior,
@@ -736,6 +740,7 @@ def read_dashboard_aggregates(
     if playbook_id is not None and not playbook_id.strip():
         raise ValueError("Playbook filter must be a non-empty ID when supplied.")
 
+    logged_trade_count = db.scalar(select(func.count(Trade.id))) or 0
     date_range_statement = select(Trade)
     if from_date is not None:
         date_range_statement = date_range_statement.where(
@@ -836,13 +841,37 @@ def read_dashboard_aggregates(
     starting_balance = (
         settings.starting_balance if settings is not None else "10000"
     )
+    min_sample = settings.min_trades_playbook if settings is not None else 30
     metrics = calculate_trade_aggregates(
         aggregate_rows,
         starting_balance=starting_balance,
-        min_sample=(
-            settings.min_trades_playbook if settings is not None else 30
-        ),
+        min_sample=min_sample,
     )
+    overall_verdict = calculate_dashboard_verdict(metrics, min_sample=min_sample)
+    cumulative_r_curve = calculate_cumulative_r_curve([
+        row.r_multiple for row in aggregate_rows
+    ])
+    daily_r_series = calculate_daily_r_series([
+        (row.trade_date, format(row.r_multiple, "f"))
+        for row in aggregate_rows
+    ])
+    recent_trades = sorted(
+        (
+            item for item in serialized
+            if item["statistical_eligibility"]["all_statistics"]
+        ),
+        key=lambda item: (item["trade_date"], item["sequence"]),
+        reverse=True,
+    )[:8]
+    recent_trade_projection = [
+        {
+            "id": item["id"],
+            "trade_date": item["trade_date"],
+            "symbol": item["symbol"],
+            "r_multiple": item["calculation"]["r_multiple"],
+        }
+        for item in recent_trades
+    ]
     equity_points = calculate_equity_curve(
         net_pl_values=[format(row.net_pl, "f") for row in aggregate_rows],
         included=[True] * len(aggregate_rows),
@@ -857,6 +886,7 @@ def read_dashboard_aggregates(
         for index, point in enumerate(equity_points, start=1)
     ]
     risk_reward = calculate_trade_risk_reward(risk_reward_rows)
+    expectancy = calculate_dashboard_expectancy(metrics, risk_reward)
     execution_rows = []
     for item in serialized:
         if not item["statistical_eligibility"]["all_statistics"]:
@@ -1009,6 +1039,7 @@ def read_dashboard_aggregates(
         }
 
     return {
+        "logged_trade_count": logged_trade_count,
         "filters": {
             "playbook_id": playbook_id,
             "from_date": None if from_date is None else from_date.isoformat(),
@@ -1031,6 +1062,33 @@ def read_dashboard_aggregates(
                 else format(metrics.profit_factor, "f")
             ),
             "net_pl": decimal_value(metrics.net_pl),
+            "net_r": decimal_value(metrics.net_r),
+            "overall_verdict": overall_verdict,
+            "expectancy": {
+                key: decimal_value(value) for key, value in expectancy.items()
+            },
+            "cumulative_r_curve": {
+                "points": [
+                    {
+                        "trade_index": point.trade_index,
+                        "cumulative_r": format(point.cumulative_r, "f"),
+                        "peak_r": format(point.peak_r, "f"),
+                        "drawdown_r": format(point.drawdown_r, "f"),
+                    }
+                    for point in cumulative_r_curve.points
+                ],
+                "peak_r": format(cumulative_r_curve.peak_r, "f"),
+                "max_drawdown_r": format(cumulative_r_curve.max_drawdown_r, "f"),
+            },
+            "daily_r_series": [
+                {
+                    "date": point.trade_date,
+                    "net_r": format(point.net_r, "f"),
+                    "trade_count": point.trade_count,
+                }
+                for point in daily_r_series
+            ],
+            "recent_trades": recent_trade_projection,
             "average_net_pl": decimal_value(metrics.average_net_pl),
             "average_win_pl": decimal_value(metrics.average_win_pl),
             "average_loss_pl": decimal_value(metrics.average_loss_pl),
