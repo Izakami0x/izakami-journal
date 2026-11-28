@@ -291,10 +291,32 @@ describe("TradePage", () => {
     render(<TradePage />);
     const edit = await screen.findByRole("button", { name: "View Trade #1" });
     fireEvent.click(edit);
-    fireEvent.click(await screen.findByRole("button", { name: "EDIT TRADE" }));
+    const drawerEdit = await screen.findByRole("button", { name: "EDIT TRADE" });
+    fireEvent.click(drawerEdit);
     await waitFor(() => expect(screen.getByLabelText("Symbol")).toHaveFocus());
     fireEvent.click(screen.getByRole("button", { name: "Close trade editor" }));
-    await waitFor(() => expect(edit).toHaveFocus());
+    await waitFor(() => expect(drawerEdit).toHaveFocus());
+  });
+
+
+  it("restores focus to the numeric-edit action when its editor is cancelled", async () => {
+    fetchMock.mockImplementation(async (input) => {
+      if (String(input) === "/api/trades") return jsonResponse([archivedTrade]);
+      if (String(input) === "/api/trade-options") return jsonResponse(activeOptions);
+      if (String(input) === "/api/settings") return jsonResponse(settings);
+      if (String(input) === "/api/playbooks") return jsonResponse(playbookDefinitions);
+      if (String(input) === "/api/concepts") return jsonResponse([]);
+      if (String(input).startsWith("/api/dashboard/aggregates")) return jsonResponse({ metrics: {} });
+      return jsonResponse({ detail: "Unexpected test request" }, 404);
+    });
+    render(<TradePage />);
+    fireEvent.click(await screen.findByRole("button", { name: "View Trade #1" }));
+    fireEvent.click(await screen.findByRole("tab", { name: "Stats" }));
+    const numericEdit = await screen.findByRole("button", { name: "EDIT NUMERIC FIELDS" });
+    fireEvent.click(numericEdit);
+    await waitFor(() => expect(screen.getByLabelText("Symbol")).toHaveFocus());
+    fireEvent.click(screen.getByRole("button", { name: "Close trade editor" }));
+    await waitFor(() => expect(numericEdit).toHaveFocus());
   });
 
   it("renders exclusions, warnings, and analysis omissions as distinct diagnostics", async () => {
