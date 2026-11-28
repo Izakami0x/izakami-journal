@@ -71,4 +71,9 @@ describe("Reports",()=>{
   vi.stubGlobal("fetch",failing);render(<ReportsPage filters={filters}/>);
   expect(await screen.findByText("Reports database unavailable.")).toBeTruthy();expect(screen.getByRole("button",{name:"Retry"})).toBeTruthy();
  });
+ it("handles an incomplete aggregate payload without crashing",async()=>{
+  vi.stubGlobal("fetch",vi.fn(async()=>response({eligible_trade_count:0,metrics:{}})));
+  render(<ReportsPage filters={filters}/>);
+  expect(await screen.findByText("Report data is unavailable for this response.")).toBeTruthy();
+ });
 });
