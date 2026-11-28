@@ -517,3 +517,10 @@ Based on the owner's supplied screenshots, the Journal Trade win % gauge track i
 The New/Edit Trade editor layout now explicitly stretches to the available content width. The 320px left sidebar remains fixed, while the Evidence and notes column fills the remaining right-hand space; its fieldset is explicitly full-width and border-box sized. The existing responsive breakpoint continues to stack the editor columns at 900px and below. This is a CSS-only presentation change; no API, workbook, calculation, persistence, or data behavior changed.
 
 The owner has not yet supplied a post-change local test/build run or visual acceptance. Recheck New Trade and Edit Trade at 1440 × 900 and narrow width, in light and dark themes. Keep the Journal acceptance gate open and do not begin Playbooks. GitHub Actions remains paused.
+
+
+## 2026-11-29 — Trade win % KPI surface refinement
+
+Following the owner's reference screenshot, the Journal's third KPI card (Trade win %) now has a transparent background rather than the filled surface used by the other KPI cards. Its existing border, spacing, typography, neutral gauge track, and green win-rate arc are retained. This is a CSS-only visual adjustment; no data or calculation behavior changed.
+
+The owner has not yet supplied local verification or visual acceptance for the combined Journal changes. Recheck both themes and the responsive layout after pulling. Keep the Journal acceptance gate open; do not begin Playbooks. GitHub Actions remains paused.
