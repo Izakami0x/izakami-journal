@@ -2845,3 +2845,12 @@ The owner fast-forwarded the Windows 10 checkout cleanly to `f8d90ef37c73a6bf368
 **Correction authored:** `frontend/src/DashboardPage.tsx` now initializes the loser-bar magnitude from `Number(losers)`, optional-chains the execution KPI path, and only builds breakdown rows when both comparison and entity-breakdown structures exist. This addresses the runtime crash and allows the component's existing no-data state to handle an incomplete/empty metrics object. Commit: `b3b1fac47473ad112a938253ab026dfc72ec1ac9`.
 
 **Verification status:** the correction has not yet been owner-run. Focused/full frontend tests, lint, typecheck, and build must be rerun. Dashboard visual review remains blocked until automated checks pass; Reports remains blocked until Dashboard visual acceptance. GitHub Actions remains paused and was not triggered. Work remains only on `phase-09-v2`.
+
+
+## 2026-11-28 — Dashboard KPI test selector correction
+
+The owner reran the focused Dashboard and full frontend suites after the expectancy-bar/no-data correction. Focused Dashboard tests reported **5 passed / 1 failed**; the full frontend suite reported **38 passed / 1 failed**. Both failures are the same assertion at `DashboardPage.test.tsx:150`: `screen.getByText("Net P/L")` matched multiple legitimate occurrences in the KPI card, chart axis, and comparison tables. The Dashboard output itself rendered; the other five Dashboard tests and all 33 tests in the other suites passed.
+
+The owner also supplied successful results for `npm run lint`, `npm run typecheck`, and `npm run build`. No lint diagnostics were reported; TypeScript completed; Vite produced the production bundle. These are owner-run Windows 10 results, not CI.
+
+Corrected the test only in commit `477855294d7d164f17d89f46aef5ec9474ff3eeb`: imported `within` and scoped the KPI label checks to the named `Dashboard key performance indicators` region. No production component, styling, API, calculation, or test threshold changed. The focused/full test rerun is pending; do not mark the frontend test gate passed yet. Dashboard visual review remains blocked pending a full automated pass, and Reports remains blocked pending Dashboard visual acceptance. GitHub Actions remains paused; work only on `phase-09-v2`.
