@@ -1401,12 +1401,17 @@ GitHub Actions remains paused; do not trigger CI or edit workflows. Work only on
 - [x] Reports four-tab implementation authored on phase-09-v2 using the existing aggregate API.
 - [x] Removed the former supplementary workbook-analysis disclosure from Dashboard; detailed metrics are now presented in Reports.
 - [ ] Run focused Reports tests, focused Dashboard regression tests, full frontend tests, lint, typecheck, and production build on Windows 10. Record exact owner-supplied output.
-- [ ] Review Reports at 1440 × 900 in light/dark themes and at a narrow viewport; obtain explicit Reports visual acceptance before proceeding to another screen.
+- [x] Owner confirms Reports visual review is satisfactory; screenshot evidence is not required by the owner.
 
 ## 2026-11-28 — Phase 09 Reports checkpoint
 
-D-039 Dashboard frontend tests are owner-reported passed and Dashboard visual acceptance is explicit. D-040 Reports implementation is authored. The first Windows 10 owner run passed focused Reports and Dashboard tests (6 each), but the full suite failed (46 passed / 1 failed) due to an incomplete aggregate fixture exposing an unsafe Reports dereference; typecheck/build failed on two optional Session/Weekday label errors. A defensive correction and regression test are authored; corrected verification and Reports visual acceptance remain pending. Do not begin another screen until both gates are cleared. See `docs/TEST_RESULTS.md`.
+D-039 Dashboard frontend tests are owner-reported passed and Dashboard visual acceptance is explicit. D-040 Reports implementation is authored. The first Windows 10 owner run passed focused Reports and Dashboard tests (6 each), but the full suite failed (46 passed / 1 failed) due to an incomplete aggregate fixture exposing an unsafe Reports dereference; typecheck/build failed on two optional Session/Weekday label errors. A defensive correction and regression test are authored; corrected verification and Reports visual acceptance remain pending. The Reports gate has since been cleared by owner-reported frontend test pass and verbal visual acceptance. Corrected-run lint, typecheck, and build remain unconfirmed. See `docs/TEST_RESULTS.md`.
 
 ### D-040 corrected frontend test confirmation — 2026-11-28
 
-The owner reports all frontend tests passed after the incomplete-response/type corrections. Exact transcript, counts, and tested HEAD were not supplied. The frontend test gate is therefore owner-reported passed; corrected-run lint, typecheck, and build are not independently confirmed. Reports visual review and explicit acceptance remain pending. Do not proceed to another screen before Reports is visually accepted.
+The owner reports all frontend tests passed after the incomplete-response/type corrections. Exact transcript, counts, and tested HEAD were not supplied. The frontend test gate is therefore owner-reported passed; corrected-run lint, typecheck, and build are not independently confirmed. Reports visual review and explicit owner acceptance have since been confirmed verbally; screenshots are not required by the owner. The Reports screen gate is cleared. Corrected-run lint, typecheck, and build remain unconfirmed and should be tracked separately from screen acceptance.
+
+
+### D-040 Reports acceptance — 2026-11-28
+
+The owner reports all corrected frontend tests passed and confirms the Reports visual review is satisfactory. The owner explicitly states screenshots are not required as documentation evidence and asks that their confirmation be accepted. Reports is therefore visually accepted and the screen gate is cleared. Exact test transcript/count/tested HEAD and corrected-run lint/typecheck/build outputs were not supplied; do not infer them. GitHub Actions remains paused; work remains on `phase-09-v2`.
