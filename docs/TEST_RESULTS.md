@@ -2806,3 +2806,9 @@ New/updated frontend coverage:
 - No API, backend, calculation, workbook, database, dependency, workflow, or CI changes were made.
 
 **Verification status:** the correction has not yet been owner-run. Focused Reports/Dashboard tests, full frontend tests, lint, typecheck, and build must be rerun on the corrected checkout. Reports visual review/acceptance remains pending. Dashboard acceptance remains intact. GitHub Actions remains paused and was not triggered; work remains only on `phase-09-v2`.
+
+## 2026-11-28 — D-040 corrected frontend test confirmation
+
+The owner subsequently confirmed that all frontend tests passed after the incomplete-response and optional-label corrections. This is an owner-reported local Windows 10 result for the corrected Reports revision. Exact command transcript, test counts, tested commit SHA, and runtime details were not supplied.
+
+This confirmation clears the corrected frontend test gate on an owner-reported basis. It does **not** independently confirm `npm run lint`, `npm run typecheck`, or `npm run build`; the previous run had a React Fast Refresh lint warning and failed typecheck/build before the correction. Those checks remain unconfirmed until their corrected-run output is supplied. Reports visual review and explicit owner acceptance also remain pending. GitHub Actions remains paused and was not triggered; work remains restricted to `phase-09-v2`.
