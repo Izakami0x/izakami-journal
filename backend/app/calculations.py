@@ -229,6 +229,103 @@ def calculate_equity_curve(
     return tuple(points)
 
 
+@dataclass(frozen=True)
+class CumulativeRPoint:
+    """One persisted-sequence point on the cumulative realized-R curve."""
+
+    trade_index: int
+    cumulative_r: Decimal
+    peak_r: Decimal
+    drawdown_r: Decimal
+
+
+@dataclass(frozen=True)
+class CumulativeRCurve:
+    """Cumulative-R points and their peak / maximum drawdown summary."""
+
+    points: tuple[CumulativeRPoint, ...]
+    peak_r: Decimal
+    max_drawdown_r: Decimal
+
+
+@dataclass(frozen=True)
+class DailyRPoint:
+    """One date-grouped daily realized-R total."""
+
+    trade_date: str
+    net_r: Decimal
+    trade_count: int
+
+
+def calculate_cumulative_r_curve(
+    r_values: list[Decimal] | tuple[Decimal, ...],
+) -> CumulativeRCurve:
+    """Build a zero-based cumulative-R curve in the supplied Trade order.
+
+    The caller supplies only the combined-filter, all-statistics-eligible
+    population in persisted sequence order. Running peak begins at zero;
+    drawdown is cumulative R minus that peak and is therefore non-positive.
+    """
+    if not isinstance(r_values, list | tuple):
+        raise ValueError("R values must be a list or tuple.")
+    if any(type(value) is not Decimal or not value.is_finite() for value in r_values):
+        raise ValueError("Every R value must be a finite Decimal.")
+
+    cumulative = Decimal("0")
+    peak = Decimal("0")
+    worst_drawdown = Decimal("0")
+    points: list[CumulativeRPoint] = []
+    for index, value in enumerate(r_values, start=1):
+        cumulative += value
+        peak = max(peak, cumulative)
+        drawdown = cumulative - peak
+        worst_drawdown = min(worst_drawdown, drawdown)
+        points.append(CumulativeRPoint(
+            trade_index=index,
+            cumulative_r=cumulative,
+            peak_r=peak,
+            drawdown_r=drawdown,
+        ))
+    return CumulativeRCurve(
+        points=tuple(points),
+        peak_r=peak,
+        max_drawdown_r=abs(worst_drawdown),
+    )
+
+
+def calculate_daily_r_series(
+    trades: list[tuple[str, str]] | tuple[tuple[str, str], ...],
+) -> tuple[DailyRPoint, ...]:
+    """Aggregate eligible realized R by date-only Trade date, ascending.
+
+    Each input is a (canonical ISO date, Decimal-string R) pair. Zero-R Trades
+    remain in the date's count and dates with only zero-R Trades are retained.
+    """
+    if not isinstance(trades, list | tuple):
+        raise ValueError("Daily-R Trades must be a list or tuple.")
+    grouped: dict[str, tuple[Decimal, int]] = {}
+    for trade in trades:
+        if not isinstance(trade, tuple) or len(trade) != 2:
+            raise ValueError("Each daily-R Trade must be a date/R pair.")
+        trade_date_value, r_value = trade
+        if not isinstance(trade_date_value, str):
+            raise ValueError("Daily-R Trade dates must be ISO strings.")
+        try:
+            parsed_date = date.fromisoformat(trade_date_value)
+        except ValueError:
+            raise ValueError("Daily-R Trade dates must use YYYY-MM-DD.") from None
+        if parsed_date.isoformat() != trade_date_value:
+            raise ValueError("Daily-R Trade dates must use canonical YYYY-MM-DD format.")
+        r_multiple = _decimal(r_value, "R multiple")
+        total, count = grouped.get(trade_date_value, (Decimal("0"), 0))
+        grouped[trade_date_value] = (total + r_multiple, count + 1)
+
+    return tuple(
+        DailyRPoint(trade_date=day, net_r=grouped[day][0], trade_count=grouped[day][1])
+        for day in sorted(grouped)
+    )
+
+
 def calculate_monthly_r_calendar(
     trades: list[tuple[str, str]] | tuple[tuple[str, str], ...],
 ) -> list[dict[str, object]]:
@@ -707,6 +804,7 @@ class TradeAggregateMetrics:
     gross_loss: Decimal
     profit_factor: Decimal | Literal["no losses", "–"]
     net_pl: Decimal
+    net_r: Decimal
     average_net_pl: Decimal | None
     average_win_pl: Decimal
     average_loss_pl: Decimal
@@ -908,6 +1006,7 @@ def calculate_trade_aggregates(
         gross_loss=gross_loss,
         profit_factor=profit_factor,
         net_pl=total_net_pl,
+        net_r=total_r,
         average_net_pl=average_net_pl,
         average_win_pl=average_win_pl,
         average_loss_pl=average_loss_pl,
@@ -933,6 +1032,108 @@ def calculate_trade_aggregates(
         max_drawdown_pct=max_drawdown_pct,
         recovery_factor=recovery_factor,
     )
+
+
+def calculate_dashboard_verdict(
+    metrics: TradeAggregateMetrics,
+    *,
+    min_sample: int,
+) -> dict[str, str]:
+    """Return the Edge Ledger verdict labels using workbook-compatible metrics.
+
+    Dashboard t-stat uses the source workbook's signed numeric-zero behavior.
+    A positive average R means its t-stat is non-negative; >= 2 is displayed as
+    a rule-of-thumb indicator only, not proof of a genuine edge (D-018).
+    """
+    if not isinstance(metrics, TradeAggregateMetrics):
+        raise ValueError("Dashboard verdict requires TradeAggregateMetrics.")
+    if type(min_sample) is not int or min_sample < 1:
+        raise ValueError("Minimum sample must be a positive integer.")
+
+    if metrics.trade_count == 0:
+        return {
+            "code": "NO_TRADES",
+            "label": "No trades yet",
+            "detail": "Log a trade to start",
+        }
+    if metrics.trade_count < min_sample:
+        return {
+            "code": "TOO_EARLY",
+            "label": "Too early to judge",
+            "detail": f"{metrics.trade_count} of {min_sample} trades logged",
+        }
+
+    positive_profit_factor = (
+        metrics.profit_factor == "no losses"
+        or (
+            isinstance(metrics.profit_factor, Decimal)
+            and metrics.profit_factor > 1
+        )
+    )
+    positive_edge = (
+        metrics.average_r is not None
+        and metrics.average_r > 0
+        and positive_profit_factor
+    )
+    if not positive_edge:
+        return {
+            "code": "NO_EDGE",
+            "label": "No edge so far",
+            "detail": (
+                "expectancy unavailable"
+                if metrics.average_r is None
+                else f"expectancy {format(metrics.average_r, '+f')}R"
+            ),
+        }
+    if metrics.t_stat >= 2:
+        return {
+            "code": "POSITIVE_SIGNIFICANT",
+            "label": "Positive edge, significant",
+            "detail": (
+                f"t-stat {format(metrics.t_stat, 'f')} "
+                "(2.0 is a rule-of-thumb threshold, not proof)"
+            ),
+        }
+    return {
+        "code": "POSITIVE_NOT_SIGNIFICANT",
+        "label": "Positive, not yet significant",
+        "detail": (
+            f"t-stat {format(metrics.t_stat, 'f')}, needs 2.0 "
+            "(rule-of-thumb only)"
+        ),
+    }
+
+
+def calculate_dashboard_expectancy(
+    metrics: TradeAggregateMetrics,
+    risk_reward: TradeRiskRewardMetrics,
+) -> dict[str, Decimal | None]:
+    """Calculate the Edge Ledger expectancy card's supporting R values."""
+    if not isinstance(metrics, TradeAggregateMetrics):
+        raise ValueError("Expectancy requires TradeAggregateMetrics.")
+    if not isinstance(risk_reward, TradeRiskRewardMetrics):
+        raise ValueError("Expectancy requires TradeRiskRewardMetrics.")
+    if metrics.trade_count == 0 or metrics.average_r is None or metrics.win_rate is None:
+        return {
+            "expectancy_r": None,
+            "winners_add_r": None,
+            "losers_take_r": None,
+            "next_100_trades_r": None,
+            "break_even_win_rate": None,
+        }
+
+    average_winner = risk_reward.average_winner_r
+    average_loser_magnitude = abs(risk_reward.average_loser_r)
+    reward_total = average_winner + average_loser_magnitude
+    return {
+        "expectancy_r": metrics.average_r,
+        "winners_add_r": metrics.win_rate * average_winner,
+        "losers_take_r": metrics.loss_rate * average_loser_magnitude,
+        "next_100_trades_r": metrics.average_r * Decimal("100"),
+        "break_even_win_rate": (
+            None if reward_total == 0 else average_loser_magnitude / reward_total
+        ),
+    }
 
 
 @dataclass(frozen=True)
