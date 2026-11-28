@@ -129,3 +129,17 @@ frontend/src/ReportsPage.test.tsx, App navigation coverage, and a Dashboard abse
 
 
 D-040 clarification: Reports consumes the exact same Dashboard filter state hoisted in the App shell. It does not render a second independent Reports filter bar. The active Playbook, Phase, Status, From, and To selections persist while navigating between Dashboard and Reports; both pages request aggregates using the same normalized filter values. This mirrors the Edge Ledger prototype's shared filter state.
+
+
+### Journal Trade View rework — authored 2026-11-28
+
+The current Journal implementation is authored in `frontend/src/TradePage.tsx`, `frontend/src/App.tsx`, and `frontend/src/styles.css`:
+- Shared Dashboard filter state is passed into Journal; the same filter values drive the existing aggregate API request and the visible Trade list.
+- Four reference-order KPI cards consume `GET /api/dashboard/aggregates`, including the cumulative-R sparkline data. The frontend does not recalculate financial analytics.
+- The Trade list is a full-width compact table with the eleven reference columns, date/sequence ordering, and click/keyboard row activation.
+- Existing Trade selection opens a contextual right-side drawer with newer/older navigation, Notes/Stats/Playbook tabs, result/adherence context, workbook diagnostics, and evidence presentation.
+- Add/Edit uses a separate centered modal. Existing persisted fields, draft behavior, validation, archived references, and save APIs remain in place.
+- Playbook rule grouping uses the existing `/api/playbooks` selected Concept IDs and `/api/concepts` current roles, while presence values and adherence remain Trade/API-owned.
+- Whole page and By timeframe modes render the existing Summary notes and Weekly/Daily, 4H/1H, M15, Entry, and Exit link fields. Prototype image upload and rich-text editing are intentionally excluded because they are not part of the approved production data model.
+
+No backend/API/domain/calculation/database/workbook/dependency/workflow change was made. The slice is authored only; focused/full frontend tests, lint, typecheck, production build, and explicit owner visual acceptance remain pending. Reports is already owner-accepted; Journal is the current gate. Do not begin Playbooks until Journal is verified and accepted.
