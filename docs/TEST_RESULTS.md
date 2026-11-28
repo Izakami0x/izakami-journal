@@ -2853,3 +2853,7 @@ Owner-run Windows 10 results after pulling syntax correction commit `2612e2c0686
 Correction authored on `phase-09-v2` in commit `1edebb831330b16307dd8e4047fdd95b126908bd`: focus return uses the row trigger saved when opening the drawer (with a drawer-action fallback when no row trigger exists); edit handlers no longer receive `event.currentTarget`; summary data/error state is keyed by the active filter query, avoiding synchronous state resets in the effect while preventing stale KPI display after filter changes. No backend/API/domain/calculation/database/workbook/dependency/workflow changes were made.
 
 **Current status:** the correction has not been owner-verified. Rerun focused TradePage/App tests, the full frontend suite, lint, typecheck, and production build. Journal visual review and explicit acceptance remain pending. These are owner-run local results, not CI; GitHub Actions remains paused.
+
+### Follow-up source cleanup (not yet verified)
+
+Moved the shared Dashboard filter types/defaults out of `DashboardPage.tsx` into `frontend/src/dashboardFilters.ts`, updating App, Dashboard, TradePage, and Dashboard test imports. This targets the `react-refresh/only-export-components` warning observed in the preceding lint run. No lint or test pass is claimed for this source cleanup; owner rerun is required.
