@@ -2974,3 +2974,23 @@ Authored on `phase-09-v2`:
 - Added a regression test for selector order and the two-column composition; updated existing editor tests for the reference Save/Close labels and preserved historical Concept access.
 
 Relevant commits: `beaee5a`, `bbe901c`, `fad9491`, `f84a0f0`, `ea97f62`, `eb33dcb`. These are authored changes only. No local test, lint, typecheck, or build has been run for this revision. The owner has not yet visually reviewed the New/Edit editor; Journal acceptance remains pending. Do not begin Playbooks. GitHub Actions remains paused; work remains restricted to `phase-09-v2`.
+
+
+## 2026-11-29 — Journal editor callback and focus correction
+
+### Owner-run verification at `cfe8698262472a640482ed8e8c699f60bb6dfe48`
+- Windows 10 owner report: focused TradePage tests passed (15/15); App tests passed (7/7); full frontend suite passed (54/54).
+- ESLint failed with one `react-hooks/refs` error at the drawer Edit button because the handler called `editTrade`, which read `drawerEditRef.current`.
+- TypeScript failed at the Stats numeric-edit button because it passed an invoking element to a function that accepted only one argument. The production build was consequently blocked by the same TypeScript error.
+- Runtime versions and full command transcript beyond the supplied output were not provided; these are owner-reported local results, not CI.
+
+### Correction authored
+- `editTrade` now accepts the actual invoking button as an explicit `HTMLButtonElement` argument and stores that element for focus restoration.
+- Removed the drawer Edit ref so no ref value is read indirectly by the event callback.
+- Both the drawer Edit and Stats numeric-edit actions pass `event.currentTarget`.
+- Updated the drawer Edit cancellation regression to assert focus returns to its invoking button; added a Stats numeric-edit cancellation regression.
+- No business logic, API contract, persistence behavior, or visual layout was changed.
+
+### Verification state
+- The correction is committed on `phase-09-v2`; owner rerun of focused/full tests, lint, typecheck, and build is pending.
+- GitHub Actions remains paused and was not triggered.
