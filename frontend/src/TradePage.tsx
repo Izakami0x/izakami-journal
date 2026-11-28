@@ -170,7 +170,6 @@ export default function TradePage({ initialTradeId, filters = EMPTY_DASHBOARD_FI
   const searchRef = useRef<HTMLInputElement>(null);
   const newTradeButtonRef = useRef<HTMLButtonElement>(null);
   const editTriggerRef = useRef<HTMLElement | null>(null);
-  const drawerEditRef = useRef<HTMLButtonElement | null>(null);
   const restoreFocusRef = useRef(false);
   const summaryQuery = useMemo(() => {
     const query = new URLSearchParams();
@@ -284,8 +283,8 @@ export default function TradePage({ initialTradeId, filters = EMPTY_DASHBOARD_FI
     setEvidenceMode("page"); setActiveEvidenceSection("SUMMARY");
     setError(""); setNotice("");
   }
-  function editTrade(trade: Trade) {
-    editTriggerRef.current = rowTriggerRef.current ?? drawerEditRef.current;
+  function editTrade(trade: Trade, trigger: HTMLElement) {
+    editTriggerRef.current = trigger;
     setEditingId(trade.id); setDraft(toDraft(trade));
     setEvidenceMode("page"); setActiveEvidenceSection("SUMMARY");
     setError(""); setNotice("");
@@ -383,10 +382,10 @@ export default function TradePage({ initialTradeId, filters = EMPTY_DASHBOARD_FI
               </div>
               <div className="trade-drawer-title"><span>TRADE #{selected.sequence}</span><h2 id="trade-drawer-title">{selected.symbol ?? "Unspecified symbol"}</h2><span className="trade-direction-pill">{selected.direction ?? "Direction not set"}</span><p>{selected.trade_date ?? "Date not set"}{selected.entry_time ? " · " + selected.entry_time : ""} · {selected.phase ?? "Phase not set"}</p></div>
               <span className={selected.status === "MISSED" ? "trade-status missed" : "trade-status"}>{selected.status}</span>
-              <button type="button" className="trade-secondary" ref={drawerEditRef} onClick={() => editTrade(selected)}>EDIT TRADE</button>
+              <button type="button" className="trade-secondary" onClick={(event) => editTrade(selected, event.currentTarget)}>EDIT TRADE</button>
               <button ref={drawerCloseRef} type="button" className="trade-drawer-close" onClick={closeDrawer} aria-label="Close trade details">×</button>
             </header>
-            <div className="trade-result-strip"><span>NET RESULT</span><strong className={result?.r_multiple == null ? "" : Number(result.r_multiple) >= 0 ? "trade-positive" : "trade-negative"}>{result?.r_multiple == null ? "—" : result.r_multiple + "R"}</strong><span className={result?.net_pl == null ? "" : Number(result.net_pl) >= 0 ? "trade-positive" : "trade-negative"}>{result?.net_pl == null ? "Net P/L —" : "Net P/L " + result.net_pl}</span><span>{adherence?.rule_adherence == null ? "Adherence —" : "Adherence " + (Number(adherence.rule_adherence) * 100).toFixed(1) + "%"}</span><span>{adherence ? "Rules " + adherence.rules_met + "/" + adherence.rules_required : "Rules —"}</span></div>
+            <div className="trade-result-strip"><span>NET RESULT</span><strong className={result?.r_multiple == null ? "" : Number(result.r_multiple) >= 0 ? "trade-positive" : "trade-negative"}>{result?.r_multiple == null ? "—" : formatJournalDecimal(result.r_multiple) + "R"}</strong><span className={result?.net_pl == null ? "" : Number(result.net_pl) >= 0 ? "trade-positive" : "trade-negative"}>{result?.net_pl == null ? "Net P/L —" : "Net P/L " + formatJournalDecimal(result.net_pl)}</span><span>{adherence?.rule_adherence == null ? "Adherence —" : "Adherence " + (Number(adherence.rule_adherence) * 100).toFixed(1) + "%"}</span><span>{adherence ? "Rules " + adherence.rules_met + "/" + adherence.rules_required : "Rules —"}</span></div>
             <div className="trade-drawer-tabs" role="tablist" aria-label="Trade details">
               {(["Notes", "Stats", "Playbook"] as const).map((tab) => <button key={tab} type="button" role="tab" aria-selected={drawerTab === tab} className={drawerTab === tab ? "active" : ""} onClick={() => setDrawerTab(tab)}>{tab}</button>)}
             </div>
