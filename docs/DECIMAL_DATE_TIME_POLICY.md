@@ -100,3 +100,7 @@ This does not claim completion of the entire D-020 regression list: display-only
 ## 7. Phase 07 calculation implementation note — 2026-11-27
 
 The initial pure single-Trade calculation module uses Python `Decimal` and decimal-string inputs, rejects binary-float inputs, and does not quantize or round intermediate results. It returns unformatted Decimal outputs. Display-only `ROUND_HALF_UP` formatting remains unimplemented and must be added at the presentation boundary without mutating calculation values. The new module's regression tests are authored but have not yet been run; this note does not claim full D-020 compliance.
+
+
+### Journal presentation clarification (2026-11-29)
+The owner explicitly requested exactly two decimal places for numeric values displayed in the Journal. The Journal UI therefore applies display-only decimal-string `ROUND_HALF_UP` formatting to read-only numeric values. This newer, screen-specific instruction takes precedence over the general workbook display formats for the Journal presentation. It does not alter editable input strings, API decimal strings, database values, or backend calculation precision. Other screens retain their documented workbook-specific display rules unless separately instructed.
