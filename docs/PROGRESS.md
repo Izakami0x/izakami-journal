@@ -2700,3 +2700,22 @@ The owner supplied the rerun output after the shared-shell contrast-token correc
 Removed those stale layout assertions from the contrast test and changed the light-sidebar contrast calculation to inspect the actual Edge Ledger `--brand-subtle` text and `--brand-sidebar` surface tokens. Existing contrast thresholds remain unchanged. No production CSS, UI behavior, API, backend, workbook, dependency, or workflow was changed.
 
 **Owner verification evidence:** the supplied Windows 10 transcript reports full frontend tests 44/45 with the stale assertion as the sole failure; `npm run typecheck` completed successfully and `npm run build` succeeded. The transcript does not show a result for `npm run lint`. The test-only correction has not yet been rerun. Visual review/acceptance remains pending. GitHub Actions was not triggered.
+
+
+## 2026-11-28 — Playbooks contrast-test CSS hex parser correction authored
+
+**Branch:** `phase-09-v2`  
+**Owner-run environment:** Windows 10 PowerShell, local checkout fast-forwarded to `10acd9b49b6aafd1147f9359c2b7cb4bd5c119c8`; `git status --short --branch` reported a clean `phase-09-v2...origin/phase-09-v2` working tree.
+
+The owner reran the focused Playbooks test and full frontend suite. Both reported the same single failure: `cssToken(":root", "--brand-sidebar")` reported the token missing. Inspection confirmed the token exists in the first `:root` block as `--brand-sidebar:#fff`; the test helper's regex accepted only six-digit hex values, so it rejected valid three-digit CSS hex notation. This is a test-helper parsing defect, not evidence of a missing production token or a contrast-ratio failure.
+
+**Correction authored:** updated `cssToken` in `frontend/src/PlaybooksPage.test.tsx` to accept three- and six-digit hex values and normalize three-digit values to six digits before luminance calculations. Existing contrast thresholds and production CSS remain unchanged.
+
+**Owner-supplied results on pre-correction commit `10acd9b`:**
+- `npm test -- src/PlaybooksPage.test.tsx`: **FAIL**, 14 passed / 1 failed (15 total); sole failure was the three-digit hex parser issue.
+- `npm test`: **FAIL**, 44 passed / 1 failed (45 total); same sole failure.
+- `npm run lint`: **PASS**, ESLint completed without reported diagnostics.
+- `npm run typecheck`: **PASS**, `tsc -b --pretty` completed without reported errors.
+- `npm run build`: **PASS**, Vite 6.4.6 production build completed successfully (33 modules transformed).
+
+The parser correction is authored but has not been executed locally by the owner. Focused/full frontend tests therefore remain pending. Lint, typecheck, and build results apply to the pre-correction commit; rerun all checks after syncing the correction. Owner visual review/acceptance remains pending. This is local owner-run evidence, not CI. GitHub Actions remains paused and was not triggered.

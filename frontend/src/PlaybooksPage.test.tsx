@@ -8,9 +8,12 @@ import PlaybooksPage from "./PlaybooksPage";
 
 function cssToken(selector: string, token: string): string {
   const block = stylesheet.match(new RegExp(`${selector}\\s*\\{([^}]*)\\}`))?.[1];
-  const value = block?.match(new RegExp(`${token}:\\s*(#[\\da-fA-F]{6})`))?.[1];
+  const value = block?.match(new RegExp(`${token}:\\s*(#[\\da-fA-F]{3}(?:[\\da-fA-F]{3})?)\\b`))?.[1];
   if (!value) throw new Error(`Missing CSS token ${token} in ${selector}`);
-  return value;
+  // Normalize valid three-digit CSS hex notation before luminance calculations.
+  return value.length === 4
+    ? `#${value.slice(1).split("").map((channel) => channel + channel).join("")}`
+    : value;
 }
 
 function relativeLuminance(hex: string): number {

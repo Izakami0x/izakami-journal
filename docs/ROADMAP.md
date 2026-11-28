@@ -1285,3 +1285,8 @@ The focused App test passed. The full frontend suite found one contrast-token re
 - [ ] Only after shell acceptance, begin the Dashboard top-composition slice.
 
 GitHub Actions remains paused. Work only on `phase-09-v2`; do not modify any other branch or perform branch integration.
+
+
+### Playbooks contrast-test parser correction (2026-11-28)
+
+The owner reran the focused Playbooks test and full frontend suite on commit `10acd9b`; both had one failure because the test helper accepted only six-digit hex values and rejected the valid `--brand-sidebar: #fff` token. Updated the helper to normalize both three- and six-digit CSS hex notation without changing production CSS or contrast thresholds. Owner reported lint, typecheck, and build passed on the pre-correction commit. Focused/full tests remain pending on the correction; visual acceptance remains pending. GitHub Actions remains paused.

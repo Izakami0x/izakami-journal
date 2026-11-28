@@ -142,20 +142,18 @@ Dashboard filters include playbook, date range, phase, and status. Some tables i
 
 Dashboard areas include core profitability/edge; risk/reward; execution/behavior; setup, phase, status, and instrument breakdowns; and time/session analysis. Target tests, playbook comparisons, Taken vs Missed, concept contribution, adherence bands, mistake cost, time/day/session summaries, streaks, and equity/drawdown measures are all in scope because they are represented in the source workbook.
 
-## 9. Owner UI draft — reference, not production code
+## 9. Owner-designated production UI reference
 
-The owner-provided prototype is in `design/WebUI/`:
-- `index.html`
-- `app.js`
-- `style.css`
+The owner-designated sole visual, layout, and interaction reference for the entire application is `design/edge-ledger/`, including Dashboard, Journal, Reports, Playbooks, and Settings. Follow `docs/EDGE_LEDGER_UI_REFERENCE.md` for the authoritative screen compositions, labels, interaction patterns, visual tokens, screenshots, and responsive behavior.
 
-It is titled **Edge Ledger** and establishes a useful visual direction and five main areas: Dashboard, Journal, Reports, Playbooks, and Settings. Preserve its compact layout, neutral light/graphite dark themes, compact KPI/cards/tables, journal split view, and evidence organization where they fit the workbook.
+- `design/edge-ledger/` supersedes `design/WebUI/` and every earlier screenshot-based or screen-specific UI direction. Do not use the old WebUI prototype as a production UI reference.
+- The Edge Ledger prototype is a visual/interaction reference only. Its synthetic data, mock calculations, invented entities, in-memory persistence, and prototype-only behavior are not production authority.
+- The source workbook, product specification, backend APIs, validation rules, and persisted data model remain authoritative for business behavior.
+- Preserve existing production workflows and API-backed data behavior while implementing the reference. Frontend code presents API data; it must not invent calculations, records, or fallback business rules.
+- Implement in staged slices. The shared shell must be owner-verified and explicitly accepted before Dashboard-specific content work proceeds. Do not move to another page/slice until the current slice's required tests and owner visual review are complete.
+- Review both light and dark themes and narrow layouts against the supplied Edge Ledger references. Keep keyboard focus and reduced-motion behavior intact.
 
-The owner-supplied evidence reference shows the M15 section above Entry and Exit, with Entry and Exit side by side on desktop. Preserve that layout and stack it on narrow screens.
-
-**Do not treat the prototype's business logic as authoritative.** It currently seeds 38 synthetic trades, contains an invented second playbook, defines 17 concepts rather than the workbook's 16, adds non-workbook concepts, has incomplete validation and analytics, and does not implement Currency P/L correctly. It stores all state in memory and has no persistence. Full discrepancies are documented in `UI_DRAFT_AUDIT.md`.
-
-The draft's paste/drop image storage is not a workbook requirement. The workbook specifies evidence links. Preserve the workbook evidence-link fields; do not introduce persistent image-upload storage without explicit owner approval.
+The Edge Ledger draft's paste/drop image storage is not a workbook requirement. Preserve the workbook evidence-link fields; do not introduce persistent image-upload storage without explicit owner approval.
 
 ## 10. Privacy, local storage, and manual portability
 

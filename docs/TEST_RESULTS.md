@@ -2619,3 +2619,22 @@ Added regression assertions for the five-area navigation shell, compact page hea
 **Correction authored on `phase-09-v2`:** removed the unrelated fixed layout-string assertions from the Playbooks contrast test and changed the light sidebar contrast check to use the actual Edge Ledger `--brand-subtle` foreground and `--brand-sidebar` background tokens. The test continues to enforce the existing WCAG contrast thresholds; no production CSS or product behavior was changed. This test-only correction has not yet been rerun by the owner.
 
 **Current status:** focused Playbooks test and full frontend suite require rerun after the test correction. Typecheck and production build are owner-reported passes for the pre-correction checkout; lint is unconfirmed. No exact tested HEAD SHA or local checkout synchronization was supplied. No visual acceptance is implied. This is local owner-run evidence, not CI. GitHub Actions remains paused and was not triggered.
+
+
+## 2026-11-28 — Edge Ledger Playbooks contrast-test hex parser follow-up
+
+**Tested commit:** `10acd9b49b6aafd1147f9359c2b7cb4bd5c119c8` (`phase-09-v2`); owner fast-forwarded the local Windows 10 checkout and reported a clean working tree.
+
+| Owner-run command (from `frontend`) | Result | Observed output |
+|---|---|---|
+| `npm test -- src/PlaybooksPage.test.tsx` | FAIL | 14 passed / 1 failed (15 total); `cssToken(":root", "--brand-sidebar")` rejected the valid `#fff` value |
+| `npm test` | FAIL | 44 passed / 1 failed (45 total); same sole failure |
+| `npm run lint` | PASS | ESLint completed without reported diagnostics |
+| `npm run typecheck` | PASS | `tsc -b --pretty` completed without reported errors |
+| `npm run build` | PASS | Vite 6.4.6; 33 modules transformed; production build completed successfully |
+
+**Diagnosis:** the production stylesheet defines `--brand-sidebar:#fff` in the light `:root` block. The test helper's hex-color regex accepted only six hexadecimal digits, so it treated the valid three-digit CSS shorthand as a missing token. The failure was in test parsing; it did not demonstrate a contrast-ratio failure.
+
+**Correction authored:** `frontend/src/PlaybooksPage.test.tsx` now accepts three- or six-digit CSS hex notation and expands shorthand to six digits before relative-luminance calculations. The contrast thresholds are unchanged; production CSS and application behavior are unchanged.
+
+**Verification status:** the correction has not yet been run by the owner. Focused and full frontend test results remain pending. The lint, typecheck, and build passes above apply to the pre-correction commit and must be rerun on the corrected revision. Owner visual review/acceptance remains pending. These are local owner-run results, not CI; GitHub Actions remains paused and was not triggered.
