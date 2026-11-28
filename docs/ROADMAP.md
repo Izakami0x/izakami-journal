@@ -1522,3 +1522,16 @@ The owner has not yet supplied a post-change local test/build run or visual acce
 - [x] Preserve the responsive stacked layout at 900px and below.
 - [ ] Owner rerun focused/full frontend tests, lint, typecheck, and production build on the combined revision.
 - [ ] Owner visual review in light/dark at 1440 × 900 and narrow width, then explicit Journal acceptance. Do not begin Playbooks. CI remains paused.
+
+
+## 2026-11-29 — Trade win % KPI surface refinement
+
+Following the owner's reference screenshot, the Journal's third KPI card (Trade win %) now has a transparent background rather than the filled surface used by the other KPI cards. Its existing border, spacing, typography, neutral gauge track, and green win-rate arc are retained. This is a CSS-only visual adjustment; no data or calculation behavior changed.
+
+The owner has not yet supplied local verification or visual acceptance for the combined Journal changes. Recheck both themes and the responsive layout after pulling. Keep the Journal acceptance gate open; do not begin Playbooks. GitHub Actions remains paused.
+
+### Trade win % KPI surface
+- [x] Make only the Trade win % KPI card background transparent to match the owner's reference screenshot.
+- [x] Retain the KPI border and the neutral-track/green-arc gauge treatment.
+- [ ] Owner rerun focused/full frontend tests, lint, typecheck, and build; visually verify light/dark themes and responsive layout.
+- [ ] Obtain explicit Journal visual acceptance before beginning Playbooks. CI remains paused.
