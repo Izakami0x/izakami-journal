@@ -2560,3 +2560,7 @@ The owner confirmed the corrected monthly R calendar header visually and authori
 ## 2026-11-28 — Journal interaction direction corrected
 
 The owner supplied reference screenshots clarifying the intended layout. The persistent split-pane implementation is now explicitly superseded and unaccepted. The revised full-width list, existing-Trade side drawer, centered NEW TRADE overlay, and Whole page/By timeframe evidence modes have not yet been implemented or verified. Do not reuse any prior Journal test status as evidence for the corrected layout. Focused/full frontend tests, lint, typecheck, build, and visual review will be required after the correction. GitHub Actions remains paused.
+
+## 2026-11-28 — Corrected Journal overlay implementation authored
+
+The split-pane was replaced with a full-width Journal default, contextual right-side drawer for existing Trades, centered NEW TRADE overlay, and Whole page/By timeframe evidence modes. Focused tests were updated for the new composition and mode navigation. No local tests, lint, typecheck, build, or visual review have been run for this corrected revision. All are pending owner verification. Earlier Journal verification cannot be carried forward because it applied to the superseded split-pane. GitHub Actions remains paused.
