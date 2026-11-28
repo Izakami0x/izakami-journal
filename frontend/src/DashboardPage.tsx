@@ -770,12 +770,12 @@ export default function DashboardPage({onSelectTrade}:{onSelectTrade?:(id:string
   const [breakdownTab,setBreakdownTab]=useState<"Playbook"|"Symbol"|"Session"|"Direction"|"Phase"|"Status"|"Weekday">("Playbook");
   const breakdownRows=metrics?({
     Playbook:metrics.date_range_comparisons.playbooks.map(r=>({label:r.name,trades:r.trades,win_rate:r.win_rate,average_r:r.average_r,profit_factor:r.profit_factor,average_adherence:r.average_adherence})),
-    Symbol:metrics.per_entity_breakdowns.instruments.map(r=>({label:r.symbol,trades:r.trades,win_rate:r.win_rate,average_r:r.average_r,profit_factor:r.profit_factor})),
-    Session:metrics.per_entity_breakdowns.sessions.map(r=>({label:r.session,trades:r.trades,win_rate:r.win_rate,average_r:r.average_r,profit_factor:r.profit_factor})),
-    Direction:metrics.per_entity_breakdowns.directions.map(r=>({label:r.direction,trades:r.trades,win_rate:r.win_rate,average_r:r.average_r,profit_factor:r.profit_factor})),
-    Phase:metrics.date_range_comparisons.phases.map(r=>({label:r.phase,trades:r.trades,win_rate:r.win_rate,average_r:r.average_r,profit_factor:r.profit_factor})),
-    Status:metrics.date_range_comparisons.statuses.map(r=>({label:r.status,trades:r.trades,win_rate:r.win_rate,average_r:r.average_r,profit_factor:r.profit_factor})),
-    Weekday:metrics.per_entity_breakdowns.weekdays.map(r=>({label:r.weekday,trades:r.trades,win_rate:r.win_rate,average_r:r.average_r,profit_factor:r.profit_factor})),
+    Symbol:metrics.per_entity_breakdowns.instruments.map(r=>({label:r.symbol,trades:r.trades,win_rate:r.win_rate,average_r:r.average_r,profit_factor:r.profit_factor},average_adherence:r.average_adherence)),
+    Session:metrics.per_entity_breakdowns.sessions.map(r=>({label:r.session,trades:r.trades,win_rate:r.win_rate,average_r:r.average_r,profit_factor:r.profit_factor},average_adherence:r.average_adherence)),
+    Direction:metrics.per_entity_breakdowns.directions.map(r=>({label:r.direction,trades:r.trades,win_rate:r.win_rate,average_r:r.average_r,profit_factor:r.profit_factor},average_adherence:r.average_adherence)),
+    Phase:metrics.date_range_comparisons.phases.map(r=>({label:r.phase,trades:r.trades,win_rate:r.win_rate,average_r:r.average_r,profit_factor:r.profit_factor},average_adherence:r.average_adherence)),
+    Status:metrics.date_range_comparisons.statuses.map(r=>({label:r.status,trades:r.trades,win_rate:r.win_rate,average_r:r.average_r,profit_factor:r.profit_factor},average_adherence:r.average_adherence)),
+    Weekday:metrics.per_entity_breakdowns.weekdays.map(r=>({label:r.weekday,trades:r.trades,win_rate:r.win_rate,average_r:r.average_r,profit_factor:r.profit_factor},average_adherence:r.average_adherence)),
   })[breakdownTab]:[];
   const alerts=kpis?[
     ...(kpis.losing_streak_alert?[`Losing streak of ${Math.abs(kpis.current_streak)}: step back`]:[]),
