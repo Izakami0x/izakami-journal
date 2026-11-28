@@ -26,6 +26,7 @@ from .calculations import (
     calculate_dashboard_date_comparisons,
     calculate_dashboard_entity_breakdowns,
     calculate_equity_curve,
+    calculate_monthly_r_calendar,
     calculate_excursions,
     calculate_execution_behavior,
     calculate_playbook_adherence,
@@ -883,6 +884,10 @@ def read_dashboard_aggregates(
                 else item["mistake_tag"]
             ),
         })
+    monthly_r_calendar = calculate_monthly_r_calendar([
+        (item["trade_date"], format(item["r_multiple"], "f"))
+        for item in execution_rows
+    ])
     mistake_tags = [
         item.display_value for item in db.scalars(
             select(MistakeTag).order_by(MistakeTag.display_order)
@@ -1057,6 +1062,7 @@ def read_dashboard_aggregates(
             "max_drawdown_pct": decimal_value(metrics.max_drawdown_pct),
             "recovery_factor": decimal_value(metrics.recovery_factor),
             "equity_curve": equity_curve,
+            "monthly_r_calendar": comparison_value(monthly_r_calendar),
             "risk_reward": {
                 "average_winner_r": decimal_value(risk_reward.average_winner_r),
                 "average_loser_r": decimal_value(risk_reward.average_loser_r),
