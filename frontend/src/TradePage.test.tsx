@@ -116,6 +116,34 @@ describe("TradePage", () => {
     expect(screen.getByRole("region", { name: "Journal key performance indicators" })).toBeTruthy();
   });
 
+  it("shows the persisted Playbook rule checklist grouped by role", async () => {
+    const trade = {
+      ...archivedTrade,
+      playbook_id: "PB01",
+      playbook: { id: "PB01", name: "Reversal setup", is_archived: false },
+      concept_ids: ["C01"],
+      concepts: [{ id: "C01", name: "Liquidity sweep", role: "REQUIRED", is_archived: false }],
+      adherence: { rules_required: 1, rules_met: 1, rule_adherence: "1", veto_count: 0, extra_concept_count: 0, plan_followed: true },
+    };
+    fetchMock.mockImplementation(async (input) => {
+      const url = String(input);
+      if (url === "/api/trades") return jsonResponse([trade]);
+      if (url === "/api/trade-options") return jsonResponse(activeOptions);
+      if (url === "/api/settings") return jsonResponse(settings);
+      if (url === "/api/playbooks") return jsonResponse(playbookDefinitions);
+      if (url === "/api/concepts") return jsonResponse(activeOptions.concepts);
+      if (url.startsWith("/api/dashboard/aggregates")) return jsonResponse({ metrics: {} });
+      return jsonResponse({ detail: "Unexpected test request" }, 404);
+    });
+    render(<TradePage />);
+    fireEvent.click(await screen.findByRole("button", { name: "View Trade #1" }));
+    fireEvent.click(screen.getByRole("tab", { name: "Playbook" }));
+    expect(screen.getByRole("region", { name: "Playbook checklist" })).toBeTruthy();
+    expect(screen.getByText("Required")).toBeTruthy();
+    expect(screen.getByText("Liquidity sweep")).toBeTruthy();
+    expect(screen.getByText("✓")).toBeTruthy();
+  });
+
   it("loads the journal from the Trade API and shows an empty state", async () => {
     render(<TradePage />);
     expect(await screen.findByText("No trades recorded yet.")).toBeTruthy();
