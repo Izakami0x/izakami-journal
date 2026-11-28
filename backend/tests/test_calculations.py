@@ -13,8 +13,12 @@ from backend.app.calculations import (
     TradeAggregateInput,
     TradeCalculationInput,
     TradeRiskRewardInput,
+    calculate_cumulative_r_curve,
+    calculate_daily_r_series,
     calculate_dashboard_date_comparisons,
     calculate_dashboard_entity_breakdowns,
+    calculate_dashboard_expectancy,
+    calculate_dashboard_verdict,
     calculate_execution_behavior,
     calculate_trade,
     calculate_trade_aggregates,
@@ -789,6 +793,7 @@ def test_trade_aggregates_match_mixed_outcome_reference_vector():
     assert result.gross_loss == Decimal("400")
     assert result.profit_factor == Decimal("1.5")
     assert result.net_pl == Decimal("200")
+    assert result.net_r == Decimal("1")
     assert result.average_r == Decimal("0.2")
     assert result.average_net_pl == Decimal("40")
     assert result.return_on_starting_balance == Decimal("0.02")
@@ -1726,3 +1731,157 @@ def test_monthly_r_calendar_rejects_malformed_inputs(trades, message):
 
     with pytest.raises(ValueError, match=message):
         calculate_monthly_r_calendar(trades)
+
+
+def test_cumulative_r_curve_matches_ordered_drawdown_reference_vector():
+    result = calculate_cumulative_r_curve([
+        Decimal("2"), Decimal("-1"), Decimal("0"), Decimal("1"), Decimal("-4"),
+    ])
+
+    assert [point.trade_index for point in result.points] == [1, 2, 3, 4, 5]
+    assert [point.cumulative_r for point in result.points] == [
+        Decimal("2"), Decimal("1"), Decimal("1"), Decimal("2"), Decimal("-2"),
+    ]
+    assert [point.peak_r for point in result.points] == [
+        Decimal("2"), Decimal("2"), Decimal("2"), Decimal("2"), Decimal("2"),
+    ]
+    assert [point.drawdown_r for point in result.points] == [
+        Decimal("0"), Decimal("-1"), Decimal("-1"), Decimal("0"), Decimal("-4"),
+    ]
+    assert result.peak_r == Decimal("2")
+    assert result.max_drawdown_r == Decimal("4")
+
+
+def test_cumulative_r_curve_empty_and_invalid_values():
+    empty = calculate_cumulative_r_curve([])
+    assert empty.points == ()
+    assert empty.peak_r == Decimal("0")
+    assert empty.max_drawdown_r == Decimal("0")
+    with pytest.raises(ValueError):
+        calculate_cumulative_r_curve([1.0])
+    with pytest.raises(ValueError):
+        calculate_cumulative_r_curve([Decimal("NaN")])
+
+
+def test_daily_r_series_sorts_dates_and_retains_zero_r_days():
+    result = calculate_daily_r_series([
+        ("2026-01-03", "2"),
+        ("2026-01-01", "1"),
+        ("2026-01-02", "-1"),
+        ("2026-01-01", "-1"),
+        ("2026-01-02", "0"),
+    ])
+
+    assert [
+        (point.trade_date, point.net_r, point.trade_count) for point in result
+    ] == [
+        ("2026-01-01", Decimal("0"), 2),
+        ("2026-01-02", Decimal("-1"), 2),
+        ("2026-01-03", Decimal("2"), 1),
+    ]
+
+
+@pytest.mark.parametrize(
+    ("trades", "message"),
+    [
+        ([["2026-01-01", "1"]], "date/R pair"),
+        ([("2026-1-1", "1")], "canonical YYYY-MM-DD"),
+        ([("2026-01-01", 1.0)], "decimal string"),
+        ([("2026-01-01", "NaN")], "finite"),
+    ],
+)
+def test_daily_r_series_rejects_malformed_inputs(trades, message):
+    with pytest.raises(ValueError, match=message):
+        calculate_daily_r_series(trades)
+
+
+def test_dashboard_verdict_matches_sample_edge_and_t_stat_boundaries():
+    empty = calculate_trade_aggregates([], starting_balance="1000", min_sample=3)
+    assert calculate_dashboard_verdict(empty, min_sample=3) == {
+        "code": "NO_TRADES",
+        "label": "No trades yet",
+        "detail": "Log a trade to start",
+    }
+
+    below = calculate_trade_aggregates(
+        [_aggregate_trade("100", "1"), _aggregate_trade("100", "2")],
+        starting_balance="1000", min_sample=3,
+    )
+    assert calculate_dashboard_verdict(below, min_sample=3) == {
+        "code": "TOO_EARLY",
+        "label": "Too early to judge",
+        "detail": "2 of 3 trades logged",
+    }
+
+    significant = calculate_trade_aggregates(
+        [_aggregate_trade("100", "1"), _aggregate_trade("100", "1"),
+         _aggregate_trade("400", "4")],
+        starting_balance="1000", min_sample=3,
+    )
+    assert significant.t_stat == Decimal("2")
+    assert calculate_dashboard_verdict(significant, min_sample=3) == {
+        "code": "POSITIVE_SIGNIFICANT",
+        "label": "Positive edge, significant",
+        "detail": "t-stat 2 (2.0 is a rule-of-thumb threshold, not proof)",
+    }
+
+    zero_variance = calculate_trade_aggregates(
+        [_aggregate_trade("100", "1"), _aggregate_trade("100", "1"),
+         _aggregate_trade("100", "1")],
+        starting_balance="1000", min_sample=3,
+    )
+    assert calculate_dashboard_verdict(zero_variance, min_sample=3) == {
+        "code": "POSITIVE_NOT_SIGNIFICANT",
+        "label": "Positive, not yet significant",
+        "detail": "t-stat 0, needs 2.0 (rule-of-thumb only)",
+    }
+
+
+def test_dashboard_verdict_requires_profit_factor_above_one():
+    metrics = calculate_trade_aggregates(
+        [_aggregate_trade("100", "2"), _aggregate_trade("-100", "1")],
+        starting_balance="1000", min_sample=2,
+    )
+    assert metrics.average_r == Decimal("1.5")
+    assert metrics.profit_factor == Decimal("1")
+    assert calculate_dashboard_verdict(metrics, min_sample=2) == {
+        "code": "NO_EDGE",
+        "label": "No edge so far",
+        "detail": "expectancy +1.5R",
+    }
+
+
+def test_dashboard_expectancy_card_components_match_reference_formula():
+    trades = [
+        _aggregate_trade("400", "2"),
+        _aggregate_trade("-200", "-1"),
+        _aggregate_trade("0", "0"),
+        _aggregate_trade("200", "1"),
+        _aggregate_trade("-200", "-1"),
+    ]
+    metrics = calculate_trade_aggregates(trades, starting_balance="10000")
+    risk_reward = calculate_trade_risk_reward([
+        TradeRiskRewardInput(item.net_pl, item.r_multiple, None, None, None)
+        for item in trades
+    ])
+
+    assert calculate_dashboard_expectancy(metrics, risk_reward) == {
+        "expectancy_r": Decimal("0.2"),
+        "winners_add_r": Decimal("0.6"),
+        "losers_take_r": Decimal("0.4"),
+        "next_100_trades_r": Decimal("20.0"),
+        "break_even_win_rate": Decimal("0.4"),
+    }
+
+
+def test_dashboard_expectancy_card_empty_population_is_undefined():
+    metrics = calculate_trade_aggregates([], starting_balance="10000")
+    risk_reward = calculate_trade_risk_reward([])
+    assert calculate_dashboard_expectancy(metrics, risk_reward) == {
+        "expectancy_r": None,
+        "winners_add_r": None,
+        "losers_take_r": None,
+        "next_100_trades_r": None,
+        "break_even_win_rate": None,
+    }
+
