@@ -23,10 +23,13 @@ The prototype's `app.js` explicitly labels its trades, playbooks, concepts, sett
 
 ## 2. Global visual system
 
-- App shell: persistent left navigation, approximately 200px wide, and a fluid main workspace.
-- Main content: maximum width approximately 1320px; desktop padding approximately 22px vertical / 26px horizontal.
-- At widths below 900px, navigation becomes a bottom tab bar; main content receives narrower padding and multi-column groups stack.
+- App shell: fluid main workspace with the owner-supplied floating toolbar in `design/references/toolbar/`; the toolbar is a compact icon rail pinned at vertical center-left and overlays the page instead of reserving a 200px sidebar column.
+- The toolbar stays tucked off-canvas until the pointer approaches its left-edge reveal zone, or keyboard focus/touch exposes it. Only the toolbar surface uses translucent theme-aware fill and backdrop blur; never apply a screen-wide backdrop or dim layer.
+- Toolbar order: Add Trade action, Dashboard, Journal, Reports, Playbooks, divider, Settings. The active section is icon-highlighted with no persistent text label; labels appear only on icon hover/focus.
+- Main content: maximum width approximately 1320px; desktop padding approximately 22px vertical / 26px horizontal. The floating toolbar may overlap the page and must not consume a permanent content column.
+- Keep the same center-left toolbar at narrow widths with compact sizing; do not restore the previous fixed bottom navigation.
 - Five navigation areas, in order: Dashboard, Journal, Reports, Playbooks, Settings.
+- The supplied toolbar files are a shell/navigation override only. Edge Ledger remains authoritative for page composition, visual tokens, and page interactions.
 - Light and dark themes must preserve the same hierarchy and semantic meaning.
 - Typography: Schibsted Grotesk is the reference face, with a compatible repository-local/system fallback. Do not introduce a remote font/CDN runtime dependency; follow the production repository's asset/security conventions.
 - Use tabular numerals for financial values, percentages, ratios, dates, and comparable table columns.
@@ -179,7 +182,7 @@ This component is shared by the Journal side drawer Notes tab and Add/Edit modal
 ## 9. Responsive and accessibility behavior
 
 - Desktop reference viewport is 1440 × 900; compare both themes against the supplied screenshot files.
-- Below 900px, replace the side navigation with a bottom tab bar and stack the Dashboard grids, Journal/editor columns, Reports paired panels, Playbooks content, Settings fields, and Entry/Exit evidence.
+- Below 900px, keep the compact floating center-left toolbar (do not use the historical bottom tab bar) and stack the Dashboard grids, Journal/editor columns, Reports paired panels, Playbooks content, Settings fields, and Entry/Exit evidence.
 - Side drawer becomes full-width on narrow screens; modal may use nearly the full viewport while retaining a close affordance and internal scrolling.
 - Preserve keyboard activation for Journal rows and visible focus styles for all controls.
 - Provide semantic headings, labels, accessible names, status text, and meaningful chart descriptions.

@@ -3053,3 +3053,12 @@ The owner confirms that all requested Journal frontend checks now work: focused 
 The owner also explicitly confirms the Journal visual review is satisfactory and that screenshots are not required as documentation evidence. This verbal confirmation is accepted as the owner visual-acceptance record for the New/Edit Trade editor and the Journal slice, including the previously reported desktop light/dark, narrow responsive, and drawer/navigation checks. No independent screenshot inspection is claimed.
 
 **Journal gate: CLEARED.** Focused/full frontend tests, lint, typecheck, production build, and owner visual acceptance are accepted on the evidence stated above. This is not a claim of CI success. GitHub Actions remains paused and was not triggered. Work remains restricted to `phase-09-v2`; no other branch was changed. Playbooks may now begin as the next Phase 09 slice, subject to the existing roadmap and AI Context instructions.
+
+
+## 2026-11-29 — Owner floating toolbar shell refinement authored
+
+The owner supplied the toolbar reference files under `design/references/toolbar/` and requested replacement of the 200px persistent sidebar before starting Playbooks. The current `phase-09-v2` shell now uses a compact vertical toolbar centered at the left edge. It floats above the page rather than consuming a permanent layout column, reveals when the pointer approaches the left-edge zone, and hides when the pointer moves away. The toolbar panel alone uses a translucent theme-aware surface and backdrop blur; no page-wide overlay or blur is applied.
+
+The toolbar follows the supplied icon order: Add Trade, Dashboard, Journal, Reports, Playbooks, divider, Settings. The top action routes to Journal and opens the existing Add Trade modal. Active navigation is indicated by icon highlight only; section labels appear on hover/focus. Existing repository light/dark tokens are used. Keyboard shortcuts from the reference, the skip link, page-heading focus transfer, keyboard focus, touch reveal, and reduced-motion handling are retained.
+
+This is a shared-shell presentation/interaction change only. No backend/API/domain/calculation/database/workbook/dependency/workflow behavior was changed. Focused/full frontend tests, lint, typecheck, production build, and owner visual acceptance for this revision have not yet been run/reported. GitHub Actions remains paused and was not triggered. Work remains only on `phase-09-v2`; Playbooks must wait until the toolbar shell gate is cleared.

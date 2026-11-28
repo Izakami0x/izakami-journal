@@ -28,7 +28,7 @@ Keep five primary areas:
 4. Playbooks
 5. Settings
 
-Desktop uses the compact persistent left navigation from the reference. Narrow layouts may use a compact or bottom navigation, provided the current location and keyboard access remain clear. Do not introduce extra primary areas without owner approval.
+The owner-supplied floating toolbar in `design/references/toolbar/` supersedes the persistent left rail and bottom navigation for the shared shell. Keep it vertically centered at the left edge, proximity-revealed, overlaying the page without reserving a content column. Only the toolbar surface receives translucent fill and backdrop blur. Active navigation is icon-highlighted without a persistent label; hover/focus tooltips expose section names. Preserve all five primary areas and keyboard access.
 
 ## 3. Dashboard
 
@@ -115,7 +115,7 @@ All workbook-defined editable settings must persist in SQLite and drive backend 
 ## 8. Interaction and accessibility
 
 - All core flows must be keyboard-operable.
-- Provide a first-in-order skip link so keyboard users can bypass the persistent primary navigation and reach the main content directly.
+- Provide a first-in-order skip link so keyboard users can bypass the floating primary navigation and reach the main content directly.
 - Provide visible focus states and logical tab order.
 - Use semantic headings, buttons, inputs, labels, and table structures.
 - Associate validation messages with their fields and announce important state changes accessibly.

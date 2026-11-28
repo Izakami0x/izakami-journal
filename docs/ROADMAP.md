@@ -13,14 +13,26 @@
 | 06 | Trade journal and validation | Complete | Trade CRUD/UI plus workbook-derived record diagnostics: all-statistics exclusions, warning-only conditions, and analysis-specific omissions; deterministic API and field-level UI feedback verified. No trading metrics or statistical aggregates are calculated in this phase |
 | 07 | Calculation engine | Complete — closed after owner-run Windows 10 verification at `ce3bd8b91cc436dcf640f2c5e54b4462afb7cf2a` (Ruff passed; focused Trade API 40 passed; full backend suite 190 passed, 1 expected Windows-only skip; clean working tree) | Consume Phase 06 diagnostic classifications; R-only and Currency P/L modes plus all derived metrics, statistical inclusion, and adherence pass reference test vectors |
 | 08 | Dashboard and analytics | In progress — Tasks 01–06 owner-accepted; P08-EXIT-01 correction authored, Windows 10 verification and visual acceptance pending | All workbook dashboard sections, filters, charts, intentional filter exceptions, and four collapsible Dashboard groups match the approved source/specification |
-| 09 | UI integration and refinement | In progress — shared shell, Dashboard, and D-040 Reports owner-accepted; Journal Trade View/drawer authored; owner reports first four Journal visual checks complete; Edge Ledger New/Edit modal refinement authored and awaiting owner-run checks and editor visual acceptance. | Implement the sole Edge Ledger reference across all five screens, preserve workbook/API behavior, and pass responsive/accessibility checks with owner review per slice |
+| 09 | UI integration and refinement | In progress — shared shell, Dashboard, Reports, and Journal owner-accepted; owner-supplied floating toolbar shell override is the current refinement and must be verified/accepted before Playbooks. | Implement the sole Edge Ledger reference across all five screens, preserve workbook/API behavior, and pass responsive/accessibility checks with owner review per slice |
 | 10 | Full verification | Not started | Unit, integration, end-to-end, regression, edge-case, and manual test suites pass |
 | 11 | Production hardening | Not started | Security, persistence, recovery, performance, error handling, and deployment checks pass |
 | 12 | Release | Not started | Production build, deployment/runbook, release notes, known limitations, and sign-off complete |
 
 ## Current next actions
 
-**Current active gate — Journal New/Edit Trade editor on `phase-09-v2`:**
+**Current active gate — floating navigation toolbar on `phase-09-v2`:**
+- [x] Journal visual and automated-check gate cleared by owner report.
+- [x] Read the current README and AI Context; verified the authorized branch is `phase-09-v2`.
+- [x] Review the supplied toolbar HTML/CSS/JS in `design/references/toolbar/`.
+- [x] Replace the persistent sidebar with a floating, proximity-revealed center-left toolbar using repository theme tokens.
+- [x] Connect the top action to the existing Add Trade workflow and preserve five-page navigation.
+- [ ] Owner-run focused App/TradePage tests, full frontend suite, lint, typecheck, and production build.
+- [ ] Owner visual review in light/dark at 1440 × 900 and narrow width; verify hover/focus labels, active icon-only state, proximity reveal/hide, toolbar-only blur, and Add Trade behavior.
+- [ ] Explicit owner acceptance of the revised shared shell. Playbooks remains paused until this gate clears; GitHub Actions remains paused.
+
+### Historical Journal gate record (superseded by the owner acceptance recorded below)
+
+**Previous Journal gate — New/Edit Trade editor on `phase-09-v2`:**
 - [x] Shared shell, Dashboard, and D-040 Reports owner-accepted.
 - [x] Journal Trade View, shared filters, compact table, and contextual drawer authored.
 - [x] Owner reports the first four Journal visual checks complete: desktop light, desktop dark, narrow responsive, and Trade drawer/navigation.

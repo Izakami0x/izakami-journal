@@ -144,7 +144,7 @@ Dashboard areas include core profitability/edge; risk/reward; execution/behavior
 
 ## 9. Owner-designated production UI reference
 
-The owner-designated sole visual, layout, and interaction reference for the entire application is `design/edge-ledger/`, including Dashboard, Journal, Reports, Playbooks, and Settings. Follow `docs/EDGE_LEDGER_UI_REFERENCE.md` for the authoritative screen compositions, labels, interaction patterns, visual tokens, screenshots, and responsive behavior.
+The owner-designated visual, layout, and interaction reference for page composition is `design/edge-ledger/`, including Dashboard, Journal, Reports, Playbooks, and Settings. Follow `docs/EDGE_LEDGER_UI_REFERENCE.md` for authoritative page compositions, labels, interaction patterns, visual tokens, screenshots, and responsive behavior. The owner-supplied `design/references/toolbar/` is the explicit override for the shared navigation shell only; it supersedes the Edge Ledger persistent left rail and the historical responsive bottom navigation.
 
 - `design/edge-ledger/` supersedes `design/WebUI/` and every earlier screenshot-based or screen-specific UI direction. Do not use the old WebUI prototype as a production UI reference.
 - The Edge Ledger prototype is a visual/interaction reference only. Its synthetic data, mock calculations, invented entities, in-memory persistence, and prototype-only behavior are not production authority.
@@ -152,6 +152,7 @@ The owner-designated sole visual, layout, and interaction reference for the enti
 - Preserve existing production workflows and API-backed data behavior while implementing the reference. Frontend code presents API data; it must not invent calculations, records, or fallback business rules.
 - Implement in staged slices. The shared shell must be owner-verified and explicitly accepted before Dashboard-specific content work proceeds. Do not move to another page/slice until the current slice's required tests and owner visual review are complete.
 - Review both light and dark themes and narrow layouts against the supplied Edge Ledger references. Keep keyboard focus and reduced-motion behavior intact.
+- For the shared shell, use `design/references/toolbar/toolbar.html`, `toolbar.css`, and `toolbar.js` as the owner's exact toolbar reference, adapted to React/TypeScript rather than copied as a vanilla-JS runtime. The toolbar is center-left, floating above page content, auto-reveals when the pointer approaches the left-edge zone, and hides after the pointer leaves. Only its own translucent surface receives backdrop blur; do not blur, dim, or cover the whole screen. Its top filled plus action opens the existing production Add Trade modal. Keep Dashboard, Journal, Reports, Playbooks, and Settings icons in the supplied order. Active state is icon highlight only; section labels are hover/focus tooltips, never persistent active labels. Use the existing repository light/dark semantic tokens, preserve the skip link and page-focus behavior, and keep the toolbar usable with keyboard and touch. Do not reserve a 200px sidebar or add bottom navigation.
 
 The Edge Ledger draft's paste/drop image storage is not a workbook requirement. Preserve the workbook evidence-link fields; do not introduce persistent image-upload storage without explicit owner approval.
 
@@ -2268,3 +2269,8 @@ The owner confirms that all requested Journal frontend checks now work: focused 
 The owner also explicitly confirms the Journal visual review is satisfactory and that screenshots are not required as documentation evidence. This verbal confirmation is accepted as the owner visual-acceptance record for the New/Edit Trade editor and the Journal slice, including the previously reported desktop light/dark, narrow responsive, and drawer/navigation checks. No independent screenshot inspection is claimed.
 
 **Journal gate: CLEARED.** Focused/full frontend tests, lint, typecheck, production build, and owner visual acceptance are accepted on the evidence stated above. This is not a claim of CI success. GitHub Actions remains paused and was not triggered. Work remains restricted to `phase-09-v2`; no other branch was changed. Playbooks may now begin as the next Phase 09 slice, subject to the existing roadmap and AI Context instructions.
+
+
+## 2026-11-29 — Owner-approved floating toolbar shell override
+
+The owner explicitly requests replacement of the oversized sidebar with the supplied `design/references/toolbar/` reference. This applies to the shared navigation shell before Playbooks begins. Implement only on `phase-09-v2`. Preserve Edge Ledger page compositions and the repository's theme palette. The toolbar must float at center-left, overlay rather than reserve layout width, auto-hide/reveal by pointer proximity, blur only its own surface, provide Add Trade at the top, show active navigation by highlight only, and reveal labels on hover/focus. Retain keyboard navigation, touch access, reduced-motion behavior, and the skip link. Do not trigger GitHub Actions CI.
