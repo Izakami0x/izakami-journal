@@ -2638,3 +2638,23 @@ Added regression assertions for the five-area navigation shell, compact page hea
 **Correction authored:** `frontend/src/PlaybooksPage.test.tsx` now accepts three- or six-digit CSS hex notation and expands shorthand to six digits before relative-luminance calculations. The contrast thresholds are unchanged; production CSS and application behavior are unchanged.
 
 **Verification status:** the correction has not yet been run by the owner. Focused and full frontend test results remain pending. The lint, typecheck, and build passes above apply to the pre-correction commit and must be rerun on the corrected revision. Owner visual review/acceptance remains pending. These are local owner-run results, not CI; GitHub Actions remains paused and was not triggered.
+
+
+## 2026-11-28 — D-038 initial owner backend run
+
+**Environment:** Owner-run Windows PowerShell (`platform win32`), Python 3.15.2, pytest 8.3.5. The supplied transcript does not include the tested Git HEAD SHA, working-tree state, or Ruff version.
+
+| Owner-run command | Result | Observed output |
+|---|---|---|
+| `python -m ruff check backend` | PASS | `All checks passed!` |
+| `python -m pytest backend/tests/test_calculations.py -v` | PASS | 121 passed in 0.65s |
+| `python -m pytest backend/tests/test_trades_api.py -v` | FAIL | 43 passed, 1 failed in 6.17s |
+| `python -m pytest backend/tests -v` | FAIL | 211 passed, 1 failed, 1 skipped in 12.98s |
+
+The focused API and full-suite failures are the same assertion in `test_dashboard_aggregates_include_only_eligible_trades_in_journal_order`: actual `days_traded = 3` and `daily_win_rate = 0.3333333333333333333333333333`, versus stale expected values 2 and 0.5. The fixture has three distinct dates, including a valid break-even-only date. Independent reference vector V-AG-06 specifies that a zero-net day remains a trading day; it expects three days, one winning day, and a daily win rate of 1/3. The implementation's behavior matches that vector, so production calculation code was left unchanged.
+
+**Correction:** updated only the API regression's expected `days_traded` and `daily_win_rate` in commit `b773040a119b2977e8ba99706c645b002e007d83`. This correction is authored but not yet owner-verified. Rerun the focused API test and full backend suite before marking D-038 backend verification complete.
+
+**Environment warning:** Python printed a stale global editable-install `.pth` warning referencing the missing path `E:\Downloads\izakami_trade_manager_full_mvp\izakami_trade_manager\src`. It did not prevent Ruff or pytest from executing and is not a repository failure; no environment file was modified.
+
+GitHub Actions remains paused and was not triggered. These are local owner-run results, not CI.
