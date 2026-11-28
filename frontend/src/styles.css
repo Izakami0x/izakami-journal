@@ -570,11 +570,10 @@ h1:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 5px; bo
 
 /* Phase 09 — API-backed monthly R calendar */
 .dashboard-monthly-r { min-width: 0; margin-top: 16px; padding: 20px; border: 1px solid var(--brand-line); border-radius: var(--radius-card); background: var(--brand-surface); }
-.dashboard-r-calendar-header { display: flex; align-items: center; justify-content: space-between; gap: 18px; margin-bottom: 16px; }
-.dashboard-r-calendar-header h2 { margin: 5px 0 0; color: var(--brand-text); font-size: 17px; font-weight: 650; }
-.dashboard-r-calendar-header .dashboard-note { margin-top: 5px; }
-.dashboard-r-calendar-navigation { display: flex; flex: 0 0 auto; align-items: center; gap: 10px; }
-.dashboard-r-calendar-navigation strong { min-width: 132px; color: var(--brand-text); font-size: 12px; font-weight: 650; text-align: center; font-variant-numeric: tabular-nums; }
+.dashboard-r-calendar-header { display: flex; align-items: center; margin-bottom: 16px; }
+.dashboard-r-calendar-navigation { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 16px; }
+.dashboard-r-calendar-arrows { display: flex; align-items: center; gap: 8px; }
+.dashboard-r-calendar-navigation strong { margin-left: auto; color: var(--brand-text); font-size: 12px; font-weight: 650; text-align: right; font-variant-numeric: tabular-nums; }
 .dashboard-r-calendar-navigation button { display: grid; width: 30px; height: 30px; place-items: center; border: 1px solid var(--brand-line); border-radius: 4px; background: var(--brand-surface-raised); color: var(--brand-text); font-size: 19px; line-height: 1; cursor: pointer; }
 .dashboard-r-calendar-navigation button:hover { border-color: var(--brand-accent); }
 .dashboard-r-calendar-navigation button:focus-visible { outline: 2px solid var(--brand-focus); outline-offset: 2px; }
