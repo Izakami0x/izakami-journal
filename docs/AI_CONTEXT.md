@@ -2166,3 +2166,14 @@ The Journal implementation and regression updates are authored, not verified. Fo
 ## 2026-11-29 — Journal verification syntax correction
 
 The owner's first Windows 10 Journal verification attempt could not compile `frontend/src/TradePage.tsx`: the `filteredTrades` `.filter(...).sort(...)` expression had an extra closing parenthesis. The focused TradePage and App suites did not collect; the full frontend run had 32 passing tests in four suites and two failed-to-load suites. ESLint exited after reporting a React Fast Refresh `only-export-components` warning. Typecheck and build failed at the same syntax error. The extra parenthesis has been corrected on `phase-09-v2` in commit `b116173627402d38ee4518965eb5489d2ed3b664`. This is a syntax-only correction; no verification pass is claimed. Owner must rerun focused TradePage/App tests, full frontend tests, lint, typecheck, and build. Journal visual acceptance remains pending. GitHub Actions remains paused; do not proceed to Playbooks.
+
+## 2026-11-29 — Journal focus and lint correction authored
+
+After pulling the syntax correction, the owner's Windows 10 rerun reported:
+- Focused `TradePage.test.tsx`: 12 passed / 1 failed. The sole failure was focus not returning to the originating Trade-table action after cancelling the Edit modal; focus remained on the drawer's EDIT TRADE button.
+- Focused `App.test.tsx`: 7 passed.
+- Full frontend suite: 51 passed / 1 failed (52 total), the same focus-restoration failure.
+- `npm run lint`: failed with two React-hook errors in `TradePage.tsx` (`react-hooks/set-state-in-effect` for synchronously clearing summary state in an effect, and `react-hooks/refs` for passing `event.currentTarget` through the render-defined edit handler). An existing Dashboard Fast Refresh warning also remained.
+- `npm run typecheck` and `npm run build`: passed.
+
+Corrected `TradePage.tsx` on `phase-09-v2` in commit `1edebb831330b16307dd8e4047fdd95b126908bd`: focus restoration now targets the row action that opened the drawer (with a drawer-action fallback for programmatically opened Trades); edit handlers no longer receive `event.currentTarget`; aggregate summary state is keyed to the serialized active filter query so stale KPIs are hidden immediately on filter changes without synchronous state resets inside an effect. These changes are authored, not verified. Owner must rerun focused TradePage/App tests, the full frontend suite, lint, typecheck, and build. Journal visual review and explicit acceptance remain pending. Do not advance to Playbooks. CI remains paused; work only on `phase-09-v2`.
