@@ -127,8 +127,25 @@ interface DashboardEquityPoint {
   drawdown_pct: string;
 }
 
+interface DashboardCalendarDay {
+  date: string;
+  net_r: string;
+  trade_count: number;
+}
+interface DashboardCalendarWeek {
+  week_index: number;
+  net_r: string;
+  trade_count: number;
+}
+interface DashboardMonthlyRCalendar {
+  month: string;
+  days: DashboardCalendarDay[];
+  weeks: DashboardCalendarWeek[];
+}
+
 interface DashboardMetrics {
   equity_curve: DashboardEquityPoint[];
+  monthly_r_calendar: DashboardMonthlyRCalendar[];
   current_equity: string | null;
   peak_equity: string | null;
   current_drawdown: string | null;
@@ -213,6 +230,13 @@ function formatPercent(value: string | null): string {
 
 function formatR(value: string | null): string {
   return value === null ? "—" : `${formatNumber(value)}R`;
+}
+
+function formatSignedR(value: string): string {
+  const number = Number(value);
+  if (!Number.isFinite(number)) return "—";
+  const sign = number > 0 ? "+" : number < 0 ? "−" : "";
+  return `${sign}${formatNumber(Math.abs(number).toString())}R`;
 }
 
 function Metric({ label, value, note, emphasis = false }: {
@@ -487,6 +511,99 @@ function DashboardColumnChart({ title, rows, valueLabel, formatAxis }: {
   </DashboardChartCard>;
 }
 
+function DashboardMonthlyRCalendar({ months }: { months: DashboardMonthlyRCalendar[] }) {
+  const latestMonth = months.length > 0
+    ? months[months.length - 1].month
+    : `${new Date().getFullYear()}-${String(new Date().getMonth() + 1).padStart(2, "0")}`;
+  const [monthOverride, setMonthOverride] = useState<string | null>(null);
+  const visibleMonth = monthOverride ?? latestMonth;
+  const [yearText, monthText] = visibleMonth.split("-");
+  const year = Number(yearText);
+  const monthNumber = Number(monthText);
+  const monthData = months.find((item) => item.month === visibleMonth);
+  const firstDay = new Date(year, monthNumber - 1, 1);
+  const sundayOffset = firstDay.getDay();
+  const daysInMonth = new Date(year, monthNumber, 0).getDate();
+  const weekCount = Math.ceil((sundayOffset + daysInMonth) / 7);
+  const dayMap = new Map((monthData?.days ?? []).map((item) => [item.date, item]));
+  const weekMap = new Map((monthData?.weeks ?? []).map((item) => [item.week_index, item]));
+  const monthLabel = new Intl.DateTimeFormat("en-US", {
+    month: "long",
+    year: "numeric",
+  }).format(firstDay);
+
+  function moveMonth(offset: number) {
+    const next = new Date(year, monthNumber - 1 + offset, 1);
+    setMonthOverride(`${next.getFullYear()}-${String(next.getMonth() + 1).padStart(2, "0")}`);
+  }
+
+  return <section className="dashboard-monthly-r" aria-label="Monthly R calendar">
+    <div className="dashboard-r-calendar-header">
+      <div>
+        <span className="dashboard-eyebrow">MONTHLY PERFORMANCE</span>
+        <h2>R per month</h2>
+        <p className="dashboard-note">Daily net R and trade count, with weekly totals. Uses the current Dashboard filters.</p>
+      </div>
+      <div className="dashboard-r-calendar-navigation">
+        <button type="button" onClick={() => moveMonth(-1)} aria-label="Previous month">‹</button>
+        <strong aria-live="polite">{monthLabel}</strong>
+        <button type="button" onClick={() => moveMonth(1)} aria-label="Next month">›</button>
+      </div>
+    </div>
+    <div className="dashboard-r-calendar-grid" role="grid" aria-label={`${monthLabel} trading results`}>
+      <div className="dashboard-r-calendar-row dashboard-r-calendar-weekdays" role="row">
+        {["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map((day) =>
+          <div role="columnheader" key={day}>{day}</div>,
+        )}
+        <div role="columnheader">Week</div>
+      </div>
+      {Array.from({ length: weekCount }, (_, weekIndex) => {
+        const week = weekMap.get(weekIndex);
+        return <div className="dashboard-r-calendar-row" role="row" key={weekIndex}>
+          {Array.from({ length: 7 }, (_, weekday) => {
+            const dayNumber = weekIndex * 7 + weekday - sundayOffset + 1;
+            if (dayNumber < 1 || dayNumber > daysInMonth) {
+              return <div className="dashboard-r-calendar-outside" role="gridcell" aria-hidden="true" key={weekday} />;
+            }
+            const dateKey = `${visibleMonth}-${String(dayNumber).padStart(2, "0")}`;
+            const day = dayMap.get(dateKey);
+            const dayClass = day
+              ? Number(day.net_r) > 0 ? "positive" : Number(day.net_r) < 0 ? "negative" : "flat"
+              : "empty";
+            return <div
+              className={`dashboard-r-calendar-day ${dayClass}`}
+              role="gridcell"
+              aria-label={day
+                ? `${dateKey}: ${formatSignedR(day.net_r)}, ${day.trade_count} trades`
+                : `${dateKey}: no eligible trades`}
+              key={weekday}
+            >
+              <span className="dashboard-r-calendar-date">{dayNumber}</span>
+              {day && <>
+                <strong>{formatSignedR(day.net_r)}</strong>
+                <small>{day.trade_count} {day.trade_count === 1 ? "trade" : "trades"}</small>
+              </>}
+            </div>;
+          })}
+          <div
+            className="dashboard-r-calendar-week-total"
+            role="gridcell"
+            aria-label={week && week.trade_count > 0
+              ? `Week ${weekIndex + 1}: ${formatSignedR(week.net_r)}, ${week.trade_count} trades`
+              : `Week ${weekIndex + 1}: no eligible trades`}
+          >
+            {week && week.trade_count > 0 && <>
+              <strong>{formatSignedR(week.net_r)}</strong>
+              <small>{week.trade_count} {week.trade_count === 1 ? "trade" : "trades"}</small>
+            </>}
+          </div>
+        </div>;
+      })}
+    </div>
+    {!monthData && <p className="dashboard-r-calendar-empty">No eligible trades in this month for the current filters.</p>}
+  </section>;
+}
+
 function DashboardCharts({ metrics }: { metrics: Pick<DashboardMetrics, "equity_curve" | "date_range_comparisons" | "per_entity_breakdowns"> }) {
   const equityPoints = metrics.equity_curve.map((point) => ({ x: point.trade_index, y: Number(point.equity) })).filter((point) => Number.isFinite(point.y));
   const drawdownPoints = metrics.equity_curve.map((point) => ({ x: point.trade_index, y: Number(point.drawdown_pct) })).filter((point) => Number.isFinite(point.y));
@@ -710,6 +827,7 @@ export default function DashboardPage() {
               <Metric label="Total trades" value={formatNumber(metrics.trade_count, 0)} note={metrics.sample_size_ok ? "Sample size meets configured minimum" : `Below minimum sample · ${metrics.sample_vs_minimum}`} />
             </div>
             <DashboardCharts metrics={metrics} />
+            <DashboardMonthlyRCalendar months={metrics.monthly_r_calendar} />
             <div className="dashboard-secondary-metrics">
               <Metric label="Winning trades" value={formatNumber(metrics.wins, 0)} />
               <Metric label="Losing trades" value={formatNumber(metrics.losses, 0)} />
