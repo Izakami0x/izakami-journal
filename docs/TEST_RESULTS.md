@@ -2734,3 +2734,30 @@ npm run build
 **Diagnosis:** the loser-bar magnitude declaration used `Number(l)` while declaring `l`, causing a temporal-dead-zone runtime error. In addition, the KPI accessor and breakdown-row construction assumed nested metric objects existed even though the App shell test supplied `metrics: {}` to exercise the no-data state.
 
 **Correction authored:** commit `b3b1fac47473ad112a938253ab026dfc72ec1ac9` changes the loser magnitude to `Number(losers)`, optional-chains `execution_behavior.kpis`, and guards breakdown-row construction on both required nested objects. This is an authored correction only; no passing result is claimed until the owner reruns all five commands. GitHub Actions remains paused and was not triggered. Dashboard visual review and Reports remain gated.
+
+
+## 2026-11-28 — Dashboard duplicate-label test assertion
+
+**Owner-run Windows 10 commands** (from `frontend`):
+
+```powershell
+npm test -- src/DashboardPage.test.tsx
+npm test
+npm run lint
+npm run typecheck
+npm run build
+```
+
+| Command | Result | Observed output |
+|---|---|---|
+| Focused Dashboard Vitest | FAIL | 5 passed / 1 failed; the hierarchy test failed at `DashboardPage.test.tsx:150` because `screen.getByText("Net P/L")` found the KPI label, chart axis title, and repeated comparison-table headers |
+| Full Vitest | FAIL | 4 suites passed, 1 failed; 38 passed / 1 failed. The sole failure is the same ambiguous label assertion |
+| `npm run lint` | PASS | ESLint completed without reported diagnostics |
+| `npm run typecheck` | PASS | `tsc -b --pretty` completed successfully |
+| `npm run build` | PASS | Vite production build completed successfully |
+
+**Diagnosis:** `Net P/L` is intentionally reused in multiple distinct Dashboard contexts. The test intended to assert that the KPI card exists, but queried the entire document. This is a test-selector defect; no production rendering defect was demonstrated.
+
+**Correction authored:** commit `477855294d7d164f17d89f46aef5ec9474ff3eeb` imports Testing Library `within` and scopes all five KPI-label assertions to the named `Dashboard key performance indicators` region. Production UI, CSS, API, calculations, and test thresholds are unchanged.
+
+**Verification status:** the corrected focused and full Vitest suites have not yet been rerun. The frontend automated gate is therefore still pending despite the reported lint/typecheck/build passes. Dashboard visual review and Reports remain blocked. GitHub Actions remains paused and was not triggered; work only on `phase-09-v2`.
