@@ -27,8 +27,10 @@
 - [x] Rebuild the New/Edit modal to match Edge Ledger's header, selector bar, 320px left column, Playbook checklist, and Evidence and notes column.
 - [x] Preserve backend-owned calculations, workbook fields, draft/save behavior, validation, diagnostics, archived references, and existing evidence-link persistence.
 - [x] Add/update modal layout and role-checklist regression coverage.
-- [ ] Run focused TradePage tests, App tests, and the full frontend suite on the latest editor revision.
-- [ ] Run frontend lint, typecheck, and production build on the latest editor revision.
+- [x] Owner ran focused TradePage tests (15/15), App tests (7/7), and full frontend suite (54/54) at `cfe8698`; these passed on Windows 10.
+- [x] Owner ran lint/typecheck/build at `cfe8698`; lint and typecheck failed, and build was blocked by TypeScript. Root causes were traced to the editor callback/ref contract.
+- [x] Author the explicit-trigger callback/focus correction and regressions for both drawer Edit and Stats numeric Edit.
+- [ ] Rerun focused/full frontend tests, lint, typecheck, and production build on the corrected commit.
 - [ ] Review New Trade and Edit Trade in light/dark at 1440 × 900 and a narrow viewport.
 - [ ] Obtain explicit Journal visual acceptance before beginning Playbooks.
 
