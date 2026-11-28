@@ -437,3 +437,6 @@ The owner reports that all four frontend automated checks passed locally on Wind
 
 
 **Phase 09 verification update (2026-11-28):** The owner reports that focused Dashboard tests, the full frontend suite, ESLint, typecheck, and production build passed on Windows 10 for the Performance chart-placement refinement. Visual acceptance of the revised placement remains pending. The owner has also requested the reference's monthly R calendar (daily net R/trade count and weekly totals) for the Dashboard; implementation remains subject to the current visual-review gate and must use production API data, not prototype mock data.
+
+
+**Phase 09 Dashboard update (2026-11-28):** The owner visually accepted the Performance chart placement and approved a WebUI-style monthly R calendar (D-036). The Dashboard aggregate API now provides filtered daily net R/trade counts and month-scoped weekly totals; the Performance UI supports month navigation and distinguishes positive, negative, and zero-result days. The new slice is authored on `phase-09`; its automated checks and visual review are pending owner execution. GitHub Actions remains paused.
