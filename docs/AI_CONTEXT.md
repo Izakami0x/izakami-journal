@@ -1985,3 +1985,8 @@ The owner visually accepted the calendar, then requested a compact header with n
 ## Phase 09 monthly R calendar header alignment correction — 2026-11-28
 
 The owner corrected the alignment: active Month Year at the left, previous/next arrows together at the right on the same horizontal axis. Keep the eyebrow, title, and explanatory subtitle removed. This supersedes the previous left-arrows/right-month-label instruction. Preserve calendar data, filters, daily/weekly totals, empty states, and navigation. Rerun frontend checks and obtain owner confirmation before Journal work. Continue only on phase-09; CI remains paused.
+
+
+## Phase 09 Journal layout implementation — 2026-11-28
+
+The first Journal layout slice is authored on `phase-09`: persistent desktop Trade list-left/editor-right layout, compact API-backed record cards, grouped identity/classification and prices/sizing sections, separate Concept checklist, and Summary/notes followed by Weekly/Daily, 4H/1H, M15, and paired Entry/Exit evidence links. Narrow layouts stack list then editor. Preserve all existing API contracts, backend validation, draft persistence, diagnostics, archived-reference behavior, focus restoration, and field coverage. Do not port prototype mock data/calculations or image paste/drop behavior. No owner verification/visual acceptance yet; do not proceed to another page until this slice is verified and accepted. CI remains paused; work only on `phase-09`.
