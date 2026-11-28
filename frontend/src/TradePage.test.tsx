@@ -38,6 +38,8 @@ describe("TradePage", () => {
       if (url === "/api/trades" && method === "POST") {
         return jsonResponse({ ...archivedTrade, ...JSON.parse(String(init?.body)), id: "new-trade", sequence: 1 }, 201);
       }
+      if (String(input) === "/api/concepts") return jsonResponse([]);
+      if (String(input) === "/api/playbooks") return jsonResponse(playbookDefinitions);
       return jsonResponse({ detail: "Unexpected test request" }, 404);
     });
     vi.stubGlobal("fetch", fetchMock);
@@ -58,6 +60,8 @@ describe("TradePage", () => {
       if (String(input) === "/api/settings") return jsonResponse(settings);
       if (String(input) === "/api/playbooks") return jsonResponse(playbookDefinitions);
       if (String(input).startsWith("/api/dashboard/aggregates")) return jsonResponse({ metrics: { trade_count: 1, net_pl: "100", profit_factor: "2", win_rate: "1", risk_reward: { average_winner_r: "2", average_loser_r: "-1", realized_reward_risk: "2" } } });
+      if (String(input) === "/api/concepts") return jsonResponse([]);
+      if (String(input) === "/api/playbooks") return jsonResponse(playbookDefinitions);
       return jsonResponse({ detail: "Unexpected test request" }, 404);
     });
     render(<TradePage />);
@@ -85,6 +89,8 @@ describe("TradePage", () => {
       if (String(input) === "/api/trades") return jsonResponse([archivedTrade]);
       if (String(input) === "/api/trade-options") return jsonResponse(activeOptions);
       if (String(input) === "/api/settings") return jsonResponse(settings);
+      if (String(input) === "/api/playbooks") return jsonResponse(playbookDefinitions);
+      if (String(input) === "/api/concepts") return jsonResponse([]);
       if (String(input) === "/api/playbooks") return jsonResponse(playbookDefinitions);
       return jsonResponse({ detail: "Unexpected test request" }, 404);
     });
@@ -148,6 +154,8 @@ describe("TradePage", () => {
       if (url === "/api/trades/trade-1" && method === "PATCH") {
         return jsonResponse(archivedTrade);
       }
+      if (String(input) === "/api/concepts") return jsonResponse([]);
+      if (String(input) === "/api/playbooks") return jsonResponse(playbookDefinitions);
       return jsonResponse({ detail: "Unexpected test request" }, 404);
     });
     render(<TradePage />);
@@ -175,6 +183,8 @@ describe("TradePage", () => {
       if (String(input) === "/api/trades") return jsonResponse([archivedTrade]);
       if (String(input) === "/api/trade-options") return jsonResponse(activeOptions);
       if (String(input) === "/api/settings") return jsonResponse(settings);
+      if (String(input) === "/api/playbooks") return jsonResponse(playbookDefinitions);
+      if (String(input) === "/api/concepts") return jsonResponse([]);
       if (String(input) === "/api/playbooks") return jsonResponse(playbookDefinitions);
       return jsonResponse({ detail: "Unexpected test request" }, 404);
     });
@@ -214,6 +224,8 @@ describe("TradePage", () => {
       if (String(input) === "/api/trade-options") return jsonResponse(activeOptions);
       if (String(input) === "/api/settings") return jsonResponse(settings);
       if (String(input) === "/api/playbooks") return jsonResponse(playbookDefinitions);
+      if (String(input) === "/api/concepts") return jsonResponse([]);
+      if (String(input) === "/api/playbooks") return jsonResponse(playbookDefinitions);
       return jsonResponse({ detail: "Unexpected test request" }, 404);
     });
     render(<TradePage />);
@@ -235,6 +247,8 @@ describe("TradePage", () => {
       if (String(input) === "/api/trades") return jsonResponse([]);
       if (String(input) === "/api/trade-options") return jsonResponse(activeOptions);
       if (String(input) === "/api/settings") return jsonResponse(settings);
+      if (String(input) === "/api/playbooks") return jsonResponse(playbookDefinitions);
+      if (String(input) === "/api/concepts") return jsonResponse([]);
       if (String(input) === "/api/playbooks") return jsonResponse(playbookDefinitions);
       return jsonResponse({ detail: "Unexpected test request" }, 404);
     });
