@@ -539,15 +539,12 @@ function DashboardMonthlyRCalendar({ months }: { months: DashboardMonthlyRCalend
 
   return <section className="dashboard-monthly-r" aria-label="Monthly R calendar">
     <div className="dashboard-r-calendar-header">
-      <div>
-        <span className="dashboard-eyebrow">MONTHLY PERFORMANCE</span>
-        <h2>R per month</h2>
-        <p className="dashboard-note">Daily net R and trade count, with weekly totals. Uses the current Dashboard filters.</p>
-      </div>
       <div className="dashboard-r-calendar-navigation">
-        <button type="button" onClick={() => moveMonth(-1)} aria-label="Previous month">‹</button>
+        <div className="dashboard-r-calendar-arrows">
+          <button type="button" onClick={() => moveMonth(-1)} aria-label="Previous month">‹</button>
+          <button type="button" onClick={() => moveMonth(1)} aria-label="Next month">›</button>
+        </div>
         <strong aria-live="polite">{monthLabel}</strong>
-        <button type="button" onClick={() => moveMonth(1)} aria-label="Next month">›</button>
       </div>
     </div>
     <div
