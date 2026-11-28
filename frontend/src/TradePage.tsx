@@ -282,7 +282,7 @@ export default function TradePage({ initialTradeId, filters = EMPTY_DASHBOARD_FI
         <article><span>Trade win %</span><strong>{summary?.win_rate == null ? "—" : (Number(summary.win_rate) * 100).toFixed(1) + "%"}</strong><small>Break-even is not a win</small></article>
         <article><span>Average win / loss</span><strong>{summary?.risk_reward?.realized_reward_risk ?? "—"}</strong><small>Avg win {summary?.risk_reward?.average_winner_r ?? "—"} · avg loss {summary?.risk_reward?.average_loser_r ?? "—"}</small></article>
       </section>
-      {summaryError && <p className="trade-state" role="status">Journal summary unavailable: {summaryError}</p>
+      {summaryError && <p className="trade-state" role="status">Journal summary unavailable: {summaryError}</p>}
 
       {error && <div className="trade-feedback trade-feedback-error" role="alert">{error}</div>}
       {notice && <div className="trade-feedback" role="status">{notice}</div>}
