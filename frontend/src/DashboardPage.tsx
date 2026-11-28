@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 type PhaseFilter = "" | "BACKTEST" | "FORWARD_TEST";
 type StatusFilter = "" | "TAKEN" | "MISSED";

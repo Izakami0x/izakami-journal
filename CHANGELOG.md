@@ -24,3 +24,11 @@ Notable user-facing changes to Izakami Journal are recorded here.
 - Added a regression assertion that prevents the rejected chart matrix from returning.
 
 Verification and owner visual acceptance are pending; see docs/TEST_RESULTS.md and docs/ROADMAP.md.
+
+
+## 2026-11-28 — Reports workspace (D-040)
+
+- Moved the complete supplementary workbook-analysis and comparison detail out of Dashboard into Reports.
+- Added Edge Ledger's Overview, Market behaviour, Risk, and Compare tab structure.
+- Preserved existing API values, shared filters, workbook comparison populations, and caveats.
+- Dashboard frontend tests are owner-reported passed and visual acceptance is explicit; Reports verification and visual acceptance remain pending.

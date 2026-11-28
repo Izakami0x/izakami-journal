@@ -229,3 +229,8 @@ Palette application is restrained and subordinate to the Edge Ledger visual refe
 The supplementary collapsed workbook-statistics area may preserve existing detailed metrics while their approved Reports destinations are pending, but it must not contain the rejected eight-chart hybrid matrix. Do not delete, recalculate, or relabel backend/API data to implement this presentation decision.
 
 This is a Dashboard-only presentation clarification. It does not change workbook/API/domain authority, calculations, filters, persisted data, dependencies, or the review gate. The current Dashboard styling refinement is authored on phase-09-v2; focused/full frontend verification and owner visual review remain pending. Reports remains blocked until Dashboard acceptance.
+
+
+## 2026-11-28 — D-040 Reports placement
+
+The owner explicitly accepted the refined Dashboard and directed that all content from its "Additional workbook analysis and comparison detail" disclosure be placed in Reports using the Edge Ledger Reports layout. The Dashboard no longer contains this disclosure. Reports uses the Edge Ledger four-tab composition (Overview, Market behaviour, Risk, Compare), preserves all workbook-backed details and comparison populations, and reuses the existing production aggregate API. This is a screen-placement decision only; workbook/API/domain authority and calculation semantics do not change. See D-040 and the Phase 09 Content Placement Audit.
