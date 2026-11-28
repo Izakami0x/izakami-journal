@@ -2733,3 +2733,28 @@ The mapping follows Edge Ledger's Dashboard overview/KPI/activity/Playbook-analy
 The audit also identifies unsupported reference slots that must not be fabricated: an overall filtered-population verdict, aggregate total Net R, cumulative-R series, all-range daily-R series, and a filtered recent-trade feed. No API, calculation, frontend, database, workbook, dependency, or workflow code was changed. Documentation only.
 
 **Gate:** shared-shell correction tests and owner visual acceptance remain pending. This content map does not authorize Dashboard implementation before the owner accepts the shared shell. GitHub Actions remains paused and was not triggered.
+
+## 2026-11-28 — Owner approved exact Edge Ledger Dashboard clone and backend/API parity (D-038)
+
+**Branch:** `phase-09-v2` only  
+**Current branch HEAD at review:** `e7b1c4b42c6e2fdf5a478d2a08936f0ea1ce978d` before these documentation commits.  
+**Scope of this update:** owner decision and implementation specification only; no application code or tests changed.
+
+The owner clarified that the production Dashboard must be a faithful clone of `design/edge-ledger/`: same widgets, placements, section order, labels, contents, hierarchy, chart types, and interactions. Production formulas, populations, data, eligibility, and Decimal behavior remain governed by the source workbook and existing documented calculation engine; prototype demo data and mock calculations are not production authority.
+
+The owner explicitly approved backend/domain/API extensions needed to supply all reference Dashboard widgets. Recorded D-038 in `docs/DECISIONS.md` and specified response fields/calculation semantics in `docs/API_CONTRACTS.md`:
+- Overall filtered-population verdict and sample context.
+- Total Net R, distinct from average R.
+- Cumulative-R curve with drawdown strip, sequence-ordered and R-denominated.
+- All-range date-grouped daily Net R series.
+- Filtered latest-eight recent-Trades projection with Trade IDs for the existing drawer.
+- Global persisted logged-record count for the reference banner.
+- Backend-computed expectancy-widget components (winners add, losers take, next-100 projection, break-even win rate).
+
+All filter-dependent additions retain the combined inclusive date/Playbook/Phase/Status population and Phase 06 `all_statistics` eligibility, except where existing workbook filter exceptions apply. Financial arithmetic remains Decimal and backend-owned. No database migration, dependency, workbook, workflow, or CI change is authorized or expected for these response-only additions.
+
+Updated `docs/PHASE_09_CONTENT_PLACEMENT_AUDIT.md` and `docs/PHASE_09_IMPLEMENTATION_PLAN.md` to distinguish the now-authorized backend work from the still-gated Dashboard UI. Backend/API implementation may proceed independently. Dashboard UI work remains blocked until the corrected focused/full frontend test rerun and explicit shared-shell visual acceptance are complete. Reports remains after Dashboard acceptance. Updated the README status and appended this owner direction to AI Context.
+
+**Verification:** branch `phase-09-v2` was confirmed at `e7b1c4b42c6e2fdf5a478d2a08936f0ea1ce978d` before the documentation-only commits. GitHub Actions was not triggered. No Ruff, pytest, frontend tests, lint, typecheck, build, browser review, or visual acceptance was performed for D-038. The owner-run shell test correction and visual gate remain pending. All documentation changes must be fetched back and checked on `phase-09-v2`.
+
+**Next justified work:** implement the approved D-038 pure Decimal calculations and `GET /api/dashboard/aggregates` response additions with focused calculation/API regressions, without changing the Dashboard UI until the shared-shell gate is complete.
