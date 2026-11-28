@@ -1370,3 +1370,8 @@ GitHub Actions remains paused; do not trigger CI. Work only on `phase-09-v2`; pr
 ### Dashboard runtime correction — 2026-11-28
 
 The first owner-run Dashboard verification after the TSX syntax correction found a runtime temporal-dead-zone bug in the expectancy bars plus unsafe access to optional nested metrics for the empty-state fixture. Corrected in `b3b1fac47473ad112a938253ab026dfc72ec1ac9`. Owner rerun of focused/full frontend tests, lint, typecheck, and production build is pending. Dashboard visual acceptance remains blocked; Reports must not begin until Dashboard acceptance. GitHub Actions remains paused; work only on `phase-09-v2`.
+
+
+### Dashboard test-selector follow-up — 2026-11-28
+
+Owner-run Windows 10 results after the Dashboard runtime correction: focused Dashboard tests 5/6; full frontend tests 38/39. The only failure was an ambiguous global `getByText("Net P/L")` assertion because the label appears in several valid Dashboard elements. Lint, typecheck, and production build passed. The test assertion is now scoped with Testing Library `within` to the KPI region in `477855294d7d164f17d89f46aef5ec9474ff3eeb`; focused/full Vitest rerun is pending. Dashboard visual review and Reports remain gated.
