@@ -1157,6 +1157,13 @@ def test_dashboard_aggregates_apply_inclusive_date_playbook_phase_and_status_fil
     assert empty_response.json()["metrics"]["monthly_r_calendar"] == []
     assert empty_response.json()["metrics"]["net_r"] == "0"
     assert empty_response.json()["metrics"]["overall_verdict"]["code"] == "NO_TRADES"
+    assert empty_response.json()["metrics"]["expectancy"] == {
+        "expectancy_r": None,
+        "winners_add_r": None,
+        "losers_take_r": None,
+        "next_100_trades_r": None,
+        "break_even_win_rate": None,
+    }
     assert empty_response.json()["metrics"]["cumulative_r_curve"] == {
         "points": [], "peak_r": "0", "max_drawdown_r": "0",
     }
