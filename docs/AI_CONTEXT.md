@@ -2152,4 +2152,4 @@ The first owner-run Reports verification passed the focused Reports and Dashboar
 
 ## 2026-11-28 — D-040 Reports incomplete-response correction
 
-Owner subsequently reports all frontend tests passed after the correction. Exact transcript, counts, and tested HEAD were not supplied. This owner-reported frontend test pass does not confirm corrected-run lint, typecheck, or build; Reports visual acceptance remains pending. See README and TEST_RESULTS for the current gate.
+Owner subsequently reports all frontend tests passed after the correction and confirms the Reports visual review is satisfactory; screenshots are not required as documentation evidence. This clears the Reports screen gate by owner confirmation. Exact transcript, counts, and tested HEAD were not supplied. Corrected-run lint, typecheck, and build remain unconfirmed. See README and TEST_RESULTS for the evidence boundary.
