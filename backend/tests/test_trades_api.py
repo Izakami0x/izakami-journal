@@ -933,6 +933,24 @@ def test_dashboard_monthly_r_calendar_uses_filtered_statistically_eligible_trade
     ]
 
 
+    missed_only = client.get(
+        "/api/dashboard/aggregates",
+        params={"status": "MISSED"},
+    )
+    assert missed_only.status_code == 200, missed_only.text
+    assert missed_only.json()["metrics"]["monthly_r_calendar"] == [
+        {
+            "month": "2026-11",
+            "days": [
+                {"date": "2026-11-01", "net_r": "-1", "trade_count": 1},
+            ],
+            "weeks": [
+                {"week_index": 0, "net_r": "-1", "trade_count": 1},
+            ],
+        },
+    ]
+
+
 def test_dashboard_execution_behavior_exposes_workbook_shares_alert_and_low_sample_flags(client):
     evidence = {
         "WEEKLY_DAILY": "https://example.com/weekly",
