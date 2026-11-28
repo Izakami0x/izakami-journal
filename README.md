@@ -451,3 +451,8 @@ The owner reports that the full backend and full frontend test suites passed loc
 ## Phase 09 monthly R calendar header refinement — 2026-11-28
 
 The owner visually accepted the monthly R calendar and requested a compact header: remove its eyebrow, title, and explanatory subtitle; group previous/next arrows on the left and right-align the Month Year label on the same row. The presentation-only refinement is authored on phase-09; focused/full frontend verification and owner confirmation of the adjusted header remain pending. The owner reports the full backend and frontend test suites passed for the calendar before this header-only change. GitHub Actions remains paused.
+
+
+## Phase 09 monthly R calendar header alignment correction — 2026-11-28
+
+The owner corrected the compact header arrangement: Month Year on the left and previous/next arrows grouped on the right, on the same row. The redundant eyebrow/title/subtitle remain removed. This supersedes the previous alignment instruction. The corrected UI and regression are authored on phase-09; rerun frontend checks and obtain owner confirmation before Journal work. GitHub Actions remains paused.
