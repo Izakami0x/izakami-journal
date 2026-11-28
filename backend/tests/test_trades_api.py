@@ -758,6 +758,19 @@ def test_dashboard_aggregates_include_only_eligible_trades_in_journal_order(clie
     }
     assert result["eligible_trade_count"] == 3
     equity_curve = result["metrics"].pop("equity_curve")
+    monthly_r_calendar = result["metrics"].pop("monthly_r_calendar")
+    assert monthly_r_calendar == [
+        {
+            "month": "2026-11",
+            "days": [
+                {"date": "2026-11-24", "net_r": "2", "trade_count": 1},
+                {"date": "2026-11-25", "net_r": "-1", "trade_count": 2},
+            ],
+            "weeks": [
+                {"week_index": 3, "net_r": "1", "trade_count": 3},
+            ],
+        },
+    ]
     assert equity_curve == [
         {"trade_index": 1, "equity": "10400", "drawdown_pct": "0"},
         {
