@@ -168,3 +168,12 @@ The first persistent split-pane implementation is an interim pass and is **not o
 ## Journal overlay implementation status — 2026-11-28
 
 The corrected implementation is authored: full-width default Trade View; right-side existing-Trade drawer overlay; centered NEW TRADE overlay; Whole page and By timeframe evidence modes over the current production fields. This replaces the interim persistent split-pane. Automated checks and owner visual acceptance remain pending.
+
+
+## Latest owner UI direction — Edge Ledger supersedes WebUI (2026-11-28)
+
+The owner explicitly designated `design/edge-ledger/` as the **sole UI reference for the whole project**, replacing `design/WebUI/` and the earlier Dashboard/Journal screenshot directions. Its comments in `app.js`, design tokens and measured visual specification in `style.css`, reference README, and all light/dark target screenshots are part of the required source. See `docs/EDGE_LEDGER_UI_REFERENCE.md` for the complete screen-by-screen layout and interaction contract.
+
+Match the Edge Ledger screenshots first (1440 × 900, light and dark), then adapt to the existing React/TypeScript/Vite stack and repository conventions. This changes the UI reference and page composition; it does not change the workbook/API/domain/persistence authority hierarchy. Do not port demo data, prototype-only formulas, in-memory persistence, or unapproved image upload/storage. The old WebUI composition table and earlier Journal layout directions in this document are superseded for UI purposes.
+
+**Current branch:** all work for this UI-guidance iteration is authorized only on `phase-09-v2`. Keep `phase-09` unchanged as baseline. No other branch modifications or integration operations. CI remains paused.
