@@ -1,3 +1,5 @@
+> **Latest UI reference update (2026-11-28):** The owner has replaced the prior `design/WebUI/` visual reference with `design/edge-ledger/` as the sole UI authority for the entire project. Use `docs/EDGE_LEDGER_UI_REFERENCE.md` and the Edge Ledger light/dark screenshots for all UI layout, labels, interactions, and visual review. The audit below remains relevant only for product-scope and source-workbook warnings where they apply; its WebUI-specific layout conclusions are superseded. Edge Ledger's demo data, formulas, in-memory state, and image paste/drop implementation are likewise not production authority.
+
 # UI Draft Audit — Edge Ledger
 
 **Status:** Reviewed and visual direction approved by owner; production implementation remains pending.  
