@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import DashboardPage from "./DashboardPage";
 
@@ -146,12 +146,12 @@ describe("Dashboard", () => {
   it("renders the Edge Ledger Dashboard hierarchy from production aggregate fields", async () => {
     render(<DashboardPage />);
     expect(await screen.findByRole("heading", { name: "Too early to judge" })).toBeTruthy();
-    expect(screen.getByRole("region", { name: "Dashboard key performance indicators" })).toBeTruthy();
-    expect(screen.getByText("Net P/L")).toBeTruthy();
-    expect(screen.getByText("Trade win %")).toBeTruthy();
-    expect(screen.getByText("Profit factor")).toBeTruthy();
-    expect(screen.getByText("Day win %")).toBeTruthy();
-    expect(screen.getByText("Average win / loss")).toBeTruthy();
+    const kpis = screen.getByRole("region", { name: "Dashboard key performance indicators" });
+    expect(within(kpis).getByText("Net P/L")).toBeTruthy();
+    expect(within(kpis).getByText("Trade win %")).toBeTruthy();
+    expect(within(kpis).getByText("Profit factor")).toBeTruthy();
+    expect(within(kpis).getByText("Day win %")).toBeTruthy();
+    expect(within(kpis).getByText("Average win / loss")).toBeTruthy();
     expect(screen.getByRole("region", { name: "Performance analytics" })).toBeTruthy();
     expect(screen.getByRole("heading", { name: "Trade expectancy" })).toBeTruthy();
     expect(screen.getByRole("heading", { name: "Cumulative R" })).toBeTruthy();
