@@ -149,6 +149,10 @@ describe("TradePage", () => {
     expect(screen.getByRole("region", { name: "Playbook checklist" })).toBeTruthy();
     expect(screen.getByRole("group", { name: "Direction" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Save trade" })).toBeTruthy();
+
+    fireEvent.change(screen.getByLabelText("Playbook"), { target: { value: "PB01" } });
+    expect(screen.getByText("Liquidity sweep")).toBeTruthy();
+    expect(document.querySelector(".trade-playbook-role-group")).toBeTruthy();
   });
 
   it("groups notes and timeframe evidence before side-by-side Entry and Exit links", async () => {
