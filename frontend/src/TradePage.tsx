@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
+import type { DashboardFilters } from "./DashboardPage";
 
 type CatalogReference = { id: string; name: string; role?: string; is_archived: boolean };
 type TradeDiagnostic = {
@@ -24,6 +25,8 @@ type Trade = {
   concept_ids: string[]; concepts: CatalogReference[]; evidence_links: Record<string, string>;
   draft: { is_incomplete: boolean; missing_required_fields: string[] };
   diagnostics: TradeDiagnostics;
+  calculation: { net_pl: string | null; r_multiple: string | null; outcome: string | null } | null;
+  adherence: { rules_required: number; rules_met: number; rule_adherence: string | null; veto_count: number; extra_concept_count: number; plan_followed: boolean | null } | null;
 };
 type Options = { concepts: CatalogReference[]; playbooks: CatalogReference[] };
 type JournalSettings = { mistake_tags: string[] };
@@ -93,7 +96,7 @@ function inputPayload(draft: TradeDraft) {
   };
 }
 
-export default function TradePage({ initialTradeId }: { initialTradeId?: string | null }) {
+export default function TradePage({ initialTradeId, filters, onFiltersChange }: { initialTradeId?: string | null; filters: DashboardFilters; onFiltersChange: (filters: DashboardFilters) => void }) {
   const [trades, setTrades] = useState<Trade[]>([]);
   const [options, setOptions] = useState<Options>({ concepts: [], playbooks: [] });
   const [mistakeTags, setMistakeTags] = useState<string[]>([]);
@@ -102,6 +105,11 @@ export default function TradePage({ initialTradeId }: { initialTradeId?: string 
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [search, setSearch] = useState("");
+  const [selectedTradeId, setSelectedTradeId] = useState<string | null>(null);
+  const [drawerTab, setDrawerTab] = useState<"Notes" | "Stats" | "Playbook">("Notes");
+  const [summary, setSummary] = useState<{ trade_count: number; net_pl: string | null; profit_factor: string | null; win_rate: string | null; risk_reward: { average_winner_r: string | null; average_loser_r: string | null; realized_reward_risk: string | null } } | null>(null);
+  const [summaryError, setSummaryError] = useState("");
+  const rowTriggerRef = useRef<HTMLButtonElement | null>(null);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [draft, setDraft] = useState<TradeDraft>(blankDraft);
   const [evidenceMode, setEvidenceMode] = useState<"page" | "timeframe">("page");
@@ -137,10 +145,8 @@ export default function TradePage({ initialTradeId }: { initialTradeId?: string 
       if (initialTradeId) {
         const selected = nextTrades.find((item) => item.id === initialTradeId);
         if (selected) {
-          setEditingId(selected.id);
-          setDraft(toDraft(selected));
-          setEvidenceMode("page");
-          setActiveEvidenceSection("SUMMARY");
+          setSelectedTradeId(selected.id);
+          setDrawerTab("Notes");
         }
       }
     }).catch((reason: unknown) => {
@@ -148,6 +154,22 @@ export default function TradePage({ initialTradeId }: { initialTradeId?: string 
     }).finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
   }, [initialTradeId]);
+
+  useEffect(() => {
+    const query = new URLSearchParams();
+    if (filters.playbook_id) query.set("playbook_id", filters.playbook_id);
+    if (filters.from_date) query.set("from_date", filters.from_date);
+    if (filters.to_date) query.set("to_date", filters.to_date);
+    if (filters.phase) query.set("phase", filters.phase);
+    if (filters.status) query.set("status", filters.status);
+    const controller = new AbortController();
+    const suffix = query.toString();
+    fetch("/api/dashboard/aggregates" + (suffix ? "?" + suffix : ""), { signal: controller.signal })
+      .then(async (response) => { if (!response.ok) throw new Error(await responseError(response)); return response.json(); })
+      .then((result: { metrics: typeof summary }) => { if (!controller.signal.aborted) { setSummary(result.metrics as typeof summary); setSummaryError(""); } })
+      .catch((reason: unknown) => { if (!controller.signal.aborted && reason instanceof Error && reason.name !== "AbortError") setSummaryError(reason.message); });
+    return () => controller.abort();
+  }, [filters]);
 
   useEffect(() => {
     if (editingId !== null) {
@@ -162,17 +184,28 @@ export default function TradePage({ initialTradeId }: { initialTradeId?: string 
     }
   }, [editingId]);
 
-
+  useEffect(() => {
+    if (selectedTradeId === null && rowTriggerRef.current) {
+      const trigger = rowTriggerRef.current;
+      rowTriggerRef.current = null;
+      if (trigger.isConnected) trigger.focus();
+    }
+  }, [selectedTradeId]);
 
   const filteredTrades = useMemo(() => {
     const query = search.trim().toLocaleLowerCase();
-    return trades.filter((trade) => !query || [
+    return trades.filter((trade) => (!filters.playbook_id || trade.playbook_id === filters.playbook_id) && (!filters.from_date || (trade.trade_date ?? "") >= filters.from_date) && (!filters.to_date || (trade.trade_date ?? "") <= filters.to_date) && (!filters.phase || trade.phase === filters.phase) && (!filters.status || trade.status === filters.status) && (!query || [
       String(trade.sequence), trade.trade_date ?? "", trade.symbol ?? "",
       trade.direction ?? "", trade.playbook?.name ?? "", trade.playbook_id ?? "",
       trade.status, trade.phase ?? "",
-    ].some((value) => value.toLocaleLowerCase().includes(query)));
-  }, [search, trades]);
+    ].some((value) => value.toLocaleLowerCase().includes(query))).sort((a, b) => (b.trade_date ?? "").localeCompare(a.trade_date ?? "") || b.sequence - a.sequence);
+  }, [filters, search, trades]);
 
+  function openTrade(trade: Trade, trigger: HTMLButtonElement) {
+    rowTriggerRef.current = trigger;
+    setSelectedTradeId(trade.id); setDrawerTab("Notes");
+  }
+  function closeDrawer() { setSelectedTradeId(null); }
   function startNew() {
     editTriggerRef.current = newTradeButtonRef.current;
     setEditingId("new"); setDraft({ ...blankDraft, evidence_links: {} });
