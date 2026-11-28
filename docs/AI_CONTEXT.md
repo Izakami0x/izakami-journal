@@ -2181,3 +2181,9 @@ Corrected `TradePage.tsx` on `phase-09-v2` in commit `1edebb831330b16307dd8e4047
 ### Journal lint-warning cleanup follow-up
 
 The existing `react-refresh/only-export-components` warning in `DashboardPage.tsx` was traced to exporting shared filter types/defaults from the component module. The shared `DashboardFilters`, `PhaseFilter`, `StatusFilter`, and `EMPTY_DASHBOARD_FILTERS` definitions are now in `frontend/src/dashboardFilters.ts`; App, Dashboard, TradePage, and Dashboard tests import them from that module. This is a module-boundary cleanup only; it does not change filter values, state ownership, UI behavior, or API behavior. It is authored on `phase-09-v2` and has not been linted/tested locally. Rerun all frontend checks; do not claim the warning is gone until the owner's ESLint output confirms it.
+
+## Journal display precision follow-up (2026-11-29)
+- Owner explicitly requested that Journal numeric values be displayed with exactly two decimal places.
+- `TradePage.tsx` now formats read-only numeric values using decimal-string ROUND_HALF_UP logic; it does not convert financial values through JavaScript floating point for rounding.
+- This is display-only. Input values, API payloads, database values, and backend calculations remain unchanged and full precision is retained.
+- Regression test uses the reported value `1022.784810126582278481012658` and expects `1022.78`. Latest changes await owner-run frontend verification.
