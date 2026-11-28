@@ -93,7 +93,7 @@ function inputPayload(draft: TradeDraft) {
   };
 }
 
-export default function TradePage({ initialTradeId, onInitialTradeHandled }: { initialTradeId?: string | null; onInitialTradeHandled?: () => void }) {
+export default function TradePage({ initialTradeId }: { initialTradeId?: string | null }) {
   const [trades, setTrades] = useState<Trade[]>([]);
   const [options, setOptions] = useState<Options>({ concepts: [], playbooks: [] });
   const [mistakeTags, setMistakeTags] = useState<string[]>([]);
@@ -142,13 +142,12 @@ export default function TradePage({ initialTradeId, onInitialTradeHandled }: { i
           setEvidenceMode("page");
           setActiveEvidenceSection("SUMMARY");
         }
-        onInitialTradeHandled?.();
       }
     }).catch((reason: unknown) => {
       if (active) setError(reason instanceof Error ? reason.message : "Journal could not be loaded.");
     }).finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
-  }, [initialTradeId, onInitialTradeHandled]);
+  }, [initialTradeId]);
 
   useEffect(() => {
     if (editingId !== null) {
