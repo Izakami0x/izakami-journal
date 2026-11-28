@@ -1995,3 +1995,7 @@ The first Journal layout slice is authored on `phase-09`: persistent desktop Tra
 ## Phase 09 Dashboard visual gate cleared — 2026-11-28
 
 The owner approved the corrected monthly R calendar header visually: Month Year left, previous/next arrows grouped right on the same row. This clears the Dashboard visual acceptance gate. The next active slice is Journal composition; do not advance to Playbooks or another page until the Journal's focused/full frontend checks, lint, typecheck, build, and owner visual acceptance are complete. Work only on `phase-09`; CI remains paused.
+
+## Journal composition correction — 2026-11-28
+
+The owner's latest screenshots supersede the earlier persistent Journal split-pane direction. The default Journal must be a full-width Trade View/list. Selecting an existing Trade opens a substantial right-side Notion-like drawer overlay, leaving part of the list visible. NEW TRADE opens a distinct large centered editor overlay. Both editor presentations support Whole page and By timeframe evidence modes using existing fields only: Summary/notes, Weekly/Daily, 4H/1H, M15, Entry, Exit. Whole page displays all sections and pairs Entry/Exit; By timeframe navigates among the same sections. The first persistent split-pane implementation is interim and unaccepted; replace it before requesting review. Preserve production API authority, fields, validation, persistence, drafts, diagnostics, archived references, accessibility/focus behavior; exclude prototype-only image paste/drop and mock behavior. Work only on phase-09; CI remains paused.
