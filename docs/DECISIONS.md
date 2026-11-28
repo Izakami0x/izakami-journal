@@ -163,3 +163,8 @@ The Reports implementation is authored on phase-09-v2. The owner reports all fro
 
 
 D-040 clarification: Reports consumes the exact same Dashboard filter state hoisted in the App shell. It does not render a second independent Reports filter bar. The active Playbook, Phase, Status, From, and To selections persist while navigating between Dashboard and Reports; both pages request aggregates using the same normalized filter values. This mirrors the Edge Ledger prototype's shared filter state.
+
+
+## 2026-11-29 — Journal verification syntax correction
+
+The first owner-run Windows 10 check exposed an extra closing parenthesis in `TradePage.tsx`'s filtered-trade expression. This prevented TradePage/App test collection and caused typecheck/build parser failures; 32 tests in four other suites passed. ESLint completed with a React Fast Refresh warning. The syntax-only correction is authored on `phase-09-v2` at `b116173627402d38ee4518965eb5489d2ed3b664`. No verification pass is claimed; owner rerun and Journal visual acceptance remain required. CI remains paused.
