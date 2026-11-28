@@ -1785,7 +1785,7 @@ def test_daily_r_series_sorts_dates_and_retains_zero_r_days():
     ("trades", "message"),
     [
         ([["2026-01-01", "1"]], "date/R pair"),
-        ([("2026-1-1", "1")], "canonical YYYY-MM-DD"),
+        ([("20260101", "1")], "canonical YYYY-MM-DD"),
         ([("2026-01-01", 1.0)], "decimal string"),
         ([("2026-01-01", "NaN")], "finite"),
     ],
