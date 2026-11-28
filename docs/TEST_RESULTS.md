@@ -2836,3 +2836,20 @@ Owner-run Windows 10 results for the initial Journal revision:
 - `npm run build`: failed at the same TypeScript parser error.
 
 The extra closing parenthesis in the `.filter(...).sort(...)` expression was corrected on `phase-09-v2` in commit `b116173627402d38ee4518965eb5489d2ed3b664`. These results describe the pre-correction revision only. Corrected focused/full tests, lint, typecheck, build, and Journal visual acceptance remain pending. This is owner-run local evidence, not CI; GitHub Actions remains paused.
+
+## 2026-11-29 — Journal post-syntax owner verification
+
+Owner-run Windows 10 results after pulling syntax correction commit `2612e2c0686b37c939a02bae8377a907b06af64c`:
+
+| Check | Result | Evidence / notes |
+|---|---|---|
+| `npm test -- src/TradePage.test.tsx` | FAIL | 12 passed / 1 failed. The failure was `moves focus into the editor and restores it to the originating action on cancel`: focus remained on the drawer's EDIT TRADE button rather than the Trade-table row action. |
+| `npm test -- src/App.test.tsx` | PASS | 7 tests passed. |
+| `npm test` | FAIL | 51 passed / 1 failed (52 total); the sole failure was the same TradePage focus-restoration test. |
+| `npm run lint` | FAIL | Two React-hook errors in `TradePage.tsx`: `react-hooks/set-state-in-effect` at the synchronous summary reset, and `react-hooks/refs` at the `event.currentTarget` argument passed to `editTrade`. An existing `react-refresh/only-export-components` warning remains in `DashboardPage.tsx`. |
+| `npm run typecheck` | PASS | `tsc -b --pretty` completed successfully. |
+| `npm run build` | PASS | TypeScript build and Vite production build completed successfully. |
+
+Correction authored on `phase-09-v2` in commit `1edebb831330b16307dd8e4047fdd95b126908bd`: focus return uses the row trigger saved when opening the drawer (with a drawer-action fallback when no row trigger exists); edit handlers no longer receive `event.currentTarget`; summary data/error state is keyed by the active filter query, avoiding synchronous state resets in the effect while preventing stale KPI display after filter changes. No backend/API/domain/calculation/database/workbook/dependency/workflow changes were made.
+
+**Current status:** the correction has not been owner-verified. Rerun focused TradePage/App tests, the full frontend suite, lint, typecheck, and production build. Journal visual review and explicit acceptance remain pending. These are owner-run local results, not CI; GitHub Actions remains paused.
