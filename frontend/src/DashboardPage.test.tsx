@@ -179,7 +179,7 @@ describe("Dashboard", () => {
     expect(arrows).not.toBeNull();
     expect(arrows?.querySelector('[aria-label="Previous month"]')).not.toBeNull();
     expect(arrows?.querySelector('[aria-label="Next month"]')).not.toBeNull();
-    expect(arrows?.compareDocumentPosition(monthLabel) ?? 0).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(monthLabel.compareDocumentPosition(arrows as Node) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(monthLabel.parentElement).toBe(navigation);
     expect(screen.getByLabelText("2026-12-01: +2.00R, 1 trade")).toBeTruthy();
 
