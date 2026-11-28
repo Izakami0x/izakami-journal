@@ -2229,3 +2229,12 @@ The owner reran Windows 10 frontend checks after commit `c8742fd`:
 **Correction authored on `phase-09-v2` in commit `5fa3a38e9717bf4433afd869fa99e6ba283d569f`:** replaced the Edit-trigger ref with React state holding the invoking element; introduced a named `handleEditTrade` event handler passed directly to both Edit buttons; and kept `editTrade(trade)` as a state transition with no ref access. New Trade focus restoration now uses the same state-held trigger. This preserves the intended focus-return behavior while removing ref reads/writes from JSX callback expressions. No API, backend, calculation, persistence, workbook, dependency, workflow, or visual-layout changes were made.
 
 **Verification:** this latest correction has not been run by the owner. Rerun focused TradePage/App tests, the full frontend suite, lint, typecheck, and build. Journal editor visual review and explicit Journal acceptance remain pending; do not begin Playbooks. GitHub Actions remains paused and was not triggered.
+
+
+## 2026-11-29 — Journal KPI gauge and editor width refinement
+
+Based on the owner's supplied screenshots, the Journal Trade win % gauge track is now neutral (`var(--line)`) instead of using the loss/danger color; the positive measured arc remains green. This avoids presenting the neutral remainder of a win-rate gauge as a loss state.
+
+The New/Edit Trade editor layout now explicitly stretches to the available content width. The 320px left sidebar remains fixed, while the Evidence and notes column fills the remaining right-hand space; its fieldset is explicitly full-width and border-box sized. The existing responsive breakpoint continues to stack the editor columns at 900px and below. This is a CSS-only presentation change; no API, workbook, calculation, persistence, or data behavior changed.
+
+The owner has not yet supplied a post-change local test/build run or visual acceptance. Recheck New Trade and Edit Trade at 1440 × 900 and narrow width, in light and dark themes. Keep the Journal acceptance gate open and do not begin Playbooks. GitHub Actions remains paused.
