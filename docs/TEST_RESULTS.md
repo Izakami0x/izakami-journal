@@ -2577,3 +2577,13 @@ Reviewed the owner-added `design/edge-ledger/` prototype source, comments, CSS v
 **Scope:** Source and documentation review only; no production application source or tests changed.
 
 Reviewed the mandatory project instructions, owner-designated Edge Ledger reference, current App shell, Dashboard types/rendering, aggregate API mapping, styles, and tests. Identified the shared shell as the first implementation slice. No Ruff, pytest, Vitest, ESLint, typecheck, production build, browser test, or visual comparison of the running application was performed for this audit. Do not treat earlier Phase 09 test or visual acceptance as Edge Ledger conformance. GitHub Actions remains paused and was not triggered.
+
+
+## 2026-11-28 — Edge Ledger shared shell authored; verification pending
+
+**Branch:** `phase-09-v2`  
+**Changed:** `frontend/src/App.tsx`, `frontend/src/styles.css`, `frontend/src/App.test.tsx`.
+
+Added regression assertions for the five-area navigation shell, compact page heading/description, absence of the old topbar, and light/dark toggle state. The implementation adds Edge Ledger shell tokens, 200px desktop navigation rail, 1320px content frame, and bottom navigation below 900px.
+
+**Not run by assistant:** focused App tests, full frontend tests, ESLint, TypeScript typecheck, production build, or browser visual review. No CI was triggered. Owner must run the checks locally and review both themes at 1440 × 900 plus a narrow viewport. Earlier test/visual evidence predates this shell change and does not verify it.
