@@ -2913,3 +2913,8 @@ Cause: the drawer Edit action overwrote the row trigger captured when the Trade 
 | `npm run build` | BLOCKED | TypeScript compilation failed on the same TS2554 error |
 
 A follow-up correction changes `editTrade` to accept the invoking button explicitly, removes the drawer Edit ref read, and adds focus-restoration coverage for drawer Edit and Stats numeric Edit. That correction has not yet been run locally; no pass is claimed for the corrected revision. This is owner-reported local evidence, not GitHub Actions CI. CI remains paused and was not triggered.
+
+
+## 2026-11-29 — Follow-up owner verification of Journal editor callback correction
+
+The owner pulled `caa8e601440c7212a38e2e0df1d82bb9e929859f` on Windows 10. Reported results: focused TradePage tests passed 16/16; App tests passed 7/7; full frontend suite passed 55/55; `npm run typecheck` passed; `npm run build` passed (Vite 6.4.6, 35 modules transformed). `npm run lint` still failed with one `react-hooks/refs` error at the drawer Edit JSX because `event.currentTarget` was passed into `editTrade`, which writes the value into a ref. The follow-up correction moves the `editTriggerRef.current = event.currentTarget` assignment directly into each Edit button's event handler and restores `editTrade(trade)` to a one-argument state-transition helper. This avoids passing the DOM element into a helper that accesses a ref. The correction is authored but awaits owner rerun. Results are owner-reported local checks, not CI; GitHub Actions remains paused.
