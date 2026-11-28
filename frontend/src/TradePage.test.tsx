@@ -289,7 +289,7 @@ describe("TradePage", () => {
     fireEvent.click(edit);
     fireEvent.click(await screen.findByRole("button", { name: "EDIT TRADE" }));
     await waitFor(() => expect(screen.getByLabelText("Symbol")).toHaveFocus());
-    fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
+    fireEvent.click(screen.getByRole("button", { name: "Close trade editor" }));
     await waitFor(() => expect(edit).toHaveFocus());
   });
 
