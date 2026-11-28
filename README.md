@@ -484,3 +484,7 @@ The interim split-pane has been replaced with the clarified interaction: full-wi
 ## D-040 Reports verification checkpoint — 2026-11-28
 
 The first owner-run Windows 10 verification passed focused Reports and Dashboard tests (6 each), but the full frontend suite failed (46 passed / 1 failed, 47 total) due to an incomplete aggregate fixture exposing an unsafe Reports comparison-row dereference. Typecheck/build also found two optional Session/Weekday label errors. ESLint completed with a React Fast Refresh warning. A defensive Reports correction and incomplete-response regression test are now authored on `phase-09-v2`; all checks must be rerun. Reports visual review/acceptance remains pending. See `docs/TEST_RESULTS.md`. GitHub Actions remains paused.
+
+## D-040 Reports verification checkpoint — 2026-11-28
+
+The owner reports all frontend tests passed after the Reports incomplete-response and TypeScript corrections. Exact test transcript/count/HEAD were not supplied. This confirms frontend tests only; corrected-run lint, typecheck, and production-build results remain unconfirmed. Reports visual review and explicit acceptance remain pending. See `docs/TEST_RESULTS.md`. GitHub Actions remains paused.
