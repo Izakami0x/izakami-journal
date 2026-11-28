@@ -2510,3 +2510,15 @@ The objective is to remove unnecessary vertical scrolling through compact grids 
 ## 2026-11-28 — Phase 09 Performance chart-placement follow-up automated verification
 
 The owner reports that all requested Windows 10 frontend checks passed after moving the complete eight-chart block into the Performance disclosure, immediately after the first six primary KPI cards and before the secondary metrics: focused Dashboard tests (`npm test -- src/DashboardPage.test.tsx`), the full frontend suite (`npm test`), ESLint (`npm run lint`), TypeScript typecheck (`npm run typecheck`), and the production build (`npm run build`). This is owner-reported local evidence, not GitHub Actions CI. Exact transcripts, test counts, runtime versions, tested HEAD SHA, and local checkout synchronization were not supplied and are not inferred. The automated verification gate for this layout follow-up is cleared. The owner subsequently confirmed visual acceptance of the revised chart placement. This closes that follow-up's visual gate; the separately authored monthly R calendar remains unverified. GitHub Actions remains paused and was not triggered.
+
+
+## 2026-11-28 — Phase 09 monthly R calendar authored; verification pending
+
+The owner visually accepted the revised Performance chart placement. The approved monthly R calendar (D-036) is now authored on `phase-09`:
+
+- Backend pure calculation aggregates exact daily realized R/trade counts and Sunday-first, month-scoped weekly totals.
+- `GET /api/dashboard/aggregates` exposes `metrics.monthly_r_calendar` from the same combined Dashboard filters and Phase 06 `all_statistics` population.
+- Dashboard Performance renders the latest eligible month by default, supports previous/next navigation, displays positive/negative/zero days and weekly totals, and provides an empty-month state.
+- Regression coverage is authored for daily/week aggregation, month boundaries, zero R, malformed inputs, eligibility/filter population, navigation, and rendering.
+
+**No verification pass is claimed for this new slice.** Pending owner-run Windows 10 checks: `python -m ruff check backend`, focused calculation tests, focused Trade API tests, full backend suite, focused Dashboard tests, full frontend suite, `npm run lint`, `npm run typecheck`, and `npm run build`. Owner visual review remains pending at 1920 × 1080 and narrower widths in light/dark themes, including calendar navigation, empty months, contrast, keyboard focus, and reduced motion. Exact tested HEAD and local checkout synchronization are unknown until supplied. No CI was triggered; GitHub Actions remains paused.
