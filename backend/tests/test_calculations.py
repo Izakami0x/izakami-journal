@@ -1885,3 +1885,11 @@ def test_dashboard_expectancy_card_empty_population_is_undefined():
         "break_even_win_rate": None,
     }
 
+
+def test_dashboard_expectancy_rejects_mismatched_trade_populations():
+    metrics = calculate_trade_aggregates(
+        [_aggregate_trade("100", "1")], starting_balance="10000"
+    )
+    with pytest.raises(ValueError, match="same eligible Trade population"):
+        calculate_dashboard_expectancy(metrics, calculate_trade_risk_reward([]))
+
