@@ -1197,3 +1197,8 @@ The owner reports that the corrected full frontend `npm test` suite passed on Wi
 ## 2026-11-28 — Phase 09 automated verification gate passed
 
 The owner reports that all four frontend automated checks passed locally on Windows 10: `npm test`, `npm run lint`, `npm run typecheck`, and `npm run build`. The reported production build used Vite 6.4.6, transformed 33 modules, and completed in 1.15 seconds. Exact test counts/transcript, runtime versions beyond the reported Vite version, tested HEAD SHA, and local synchronization are not inferred. The first representative slice's automated verification gate is cleared. Explicit owner visual acceptance at desktop and narrower widths in light/dark themes, including keyboard focus and reduced-motion behavior, remains required. Do not proceed to later Dashboard sections or other screens until visual acceptance is complete. GitHub Actions remains paused; continue only on `phase-09`.
+
+
+## 2026-11-28 — Phase 09 Performance chart placement follow-up
+
+The owner accepted the first representative Phase 09 visual slice and approved a focused refinement before expanding to other screens: move the eight Dashboard charts directly below the first six primary Performance KPI cards, ahead of the secondary Performance metrics. Charts are now part of Performance; Market Behaviour remains responsible for its existing tables. This is a presentation-only change. The follow-up automated checks and visual review are pending owner execution. Continue only on `phase-09`; do not proceed to another Dashboard section or screen until the revised representative layout is verified and accepted. CI remains paused.
