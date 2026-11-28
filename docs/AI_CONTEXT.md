@@ -2110,3 +2110,10 @@ The first owner-run Windows 10 verification reports backend Ruff passed and the 
 ## 2026-11-28 — Shared shell accepted; Dashboard implementation started
 
 The owner reports the corrected full frontend test suite passed and explicitly accepts the shared Edge Ledger shell visually. Exact test counts, transcripts, tested HEAD, and screenshot observations were not supplied. This clears the shared-shell gate for Dashboard UI work. The first Dashboard composition is authored in `frontend/src/DashboardPage.tsx` and `frontend/src/styles.css`, with recent-trade selection connected to the existing Journal drawer through `App.tsx` and `TradePage.tsx`. It consumes the D-038 aggregate fields for verdict, total Net R, expectancy, cumulative R/drawdown, daily R, recent Trades, and logged-record count. Dashboard-focused tests were updated. This implementation has not yet been owner-run or visually reviewed; do not claim verification or acceptance. GitHub Actions remains paused; continue only on `phase-09-v2`.
+
+
+## 2026-11-28 — Dashboard test-selector correction
+
+The owner reran the Dashboard checks on Windows 10 after the Dashboard runtime correction. Focused Dashboard Vitest reported 5 passed / 1 failed; full Vitest reported 38 passed / 1 failed. The sole remaining failure was the hierarchy test's global `screen.getByText("Net P/L")` query: the same label correctly appears in the KPI card, chart axis, and multiple comparison-table headers. ESLint completed without reported diagnostics, `tsc -b --pretty` passed, and `vite build` succeeded. This is a test-query ambiguity, not evidence of a production rendering defect.
+
+Corrected `frontend/src/DashboardPage.test.tsx` in commit `477855294d7d164f17d89f46aef5ec9474ff3eeb`: import Testing Library's `within`, scope the five KPI label assertions to the named KPI region, and preserve all production UI behavior. The corrected focused/full test suites have not yet been rerun. Dashboard visual review remains blocked until the owner reports all automated checks passing; Reports remains blocked until Dashboard visual acceptance. GitHub Actions remains paused; work only on `phase-09-v2`.
