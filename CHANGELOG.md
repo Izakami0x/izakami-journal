@@ -14,3 +14,13 @@ Notable user-facing changes to Izakami Journal are recorded here.
 - Dashboard implementation and regression tests are authored on `phase-09-v2`; owner-run frontend checks and Dashboard visual acceptance are pending.
 - Implementation and regression tests are authored on `phase-07`; owner-run Ruff and pytest verification is pending.
 - GitHub Actions remains paused and was not triggered.
+
+
+## 2026-11-28 — Dashboard design refinement
+
+- Reaffirmed the exact Edge Ledger Dashboard composition and explicitly excluded the earlier hybrid eight-chart layout.
+- Removed the unused hybrid chart matrix from the Dashboard while preserving detailed workbook-backed metrics and backend/API data.
+- Applied Dashboard-scoped light/dark brand tokens, contrast, spacing, table/calendar density, tabular numerals, focus, and reduced-motion refinements.
+- Added a regression assertion that prevents the rejected chart matrix from returning.
+
+Verification and owner visual acceptance are pending; see docs/TEST_RESULTS.md and docs/ROADMAP.md.
