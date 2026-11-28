@@ -1660,3 +1660,69 @@ def test_generate_target_ladder_does_not_round_up_fractional_maximum_mfe():
 def test_generate_target_ladder_rejects_invalid_mfe_values():
     with pytest.raises(ValueError, match="MFE R"):
         generate_target_ladder(["not-a-number"])
+
+
+def test_monthly_r_calendar_aggregates_daily_r_and_sunday_first_week_totals():
+    from backend.app.calculations import calculate_monthly_r_calendar
+
+    result = calculate_monthly_r_calendar([
+        ("2026-11-01", "2"),
+        ("2026-11-01", "-1"),
+        ("2026-11-08", "0"),
+        ("2026-12-01", "1.5"),
+    ])
+
+    assert result == [
+        {
+            "month": "2026-11",
+            "days": [
+                {"date": "2026-11-01", "net_r": Decimal("1"), "trade_count": 2},
+                {"date": "2026-11-08", "net_r": Decimal("0"), "trade_count": 1},
+            ],
+            "weeks": [
+                {"week_index": 0, "net_r": Decimal("1"), "trade_count": 2},
+                {"week_index": 1, "net_r": Decimal("0"), "trade_count": 1},
+            ],
+        },
+        {
+            "month": "2026-12",
+            "days": [
+                {"date": "2026-12-01", "net_r": Decimal("1.5"), "trade_count": 1},
+            ],
+            "weeks": [
+                {"week_index": 0, "net_r": Decimal("1.5"), "trade_count": 1},
+            ],
+        },
+    ]
+
+
+def test_monthly_r_calendar_preserves_zero_and_empty_populations():
+    from backend.app.calculations import calculate_monthly_r_calendar
+
+    assert calculate_monthly_r_calendar([]) == []
+    assert calculate_monthly_r_calendar([("2026-11-02", "0")]) == [
+        {
+            "month": "2026-11",
+            "days": [
+                {"date": "2026-11-02", "net_r": Decimal("0"), "trade_count": 1},
+            ],
+            "weeks": [
+                {"week_index": 0, "net_r": Decimal("0"), "trade_count": 1},
+            ],
+        },
+    ]
+
+
+@pytest.mark.parametrize(
+    ("trades", "message"),
+    [
+        (["2026-11-01", "1"], "date/R pair"),
+        ([("2026-11-31", "1")], "YYYY-MM-DD"),
+        ([("2026-11-01", 1.0)], "decimal string"),
+    ],
+)
+def test_monthly_r_calendar_rejects_malformed_inputs(trades, message):
+    from backend.app.calculations import calculate_monthly_r_calendar
+
+    with pytest.raises(ValueError, match=message):
+        calculate_monthly_r_calendar(trades)
