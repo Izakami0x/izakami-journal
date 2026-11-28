@@ -80,3 +80,12 @@ Approved decisions D-013 through D-017 settle the stack, local encryption baseli
 Preserve the five source-workbook Dashboard target defaults (1R, 1.5R, 2R, 3R, 4R). Automatically append every missing whole-number target from 5R through the floor of the highest recorded MFE R in the current combined Dashboard filter population after Phase 06 all_statistics eligibility. Use MFE, not realized/closed R. Keep the ladder unique and ascending; recalculate the existing MFE-based target statistics for each target. Missing/negative MFE does not generate targets. The ladder is derived per Dashboard response and is not persisted in Settings. Changing Dashboard filters can change the derived ladder. This extends the workbook's five editable target rows without changing the target-hit or optimistic expectancy formulas. No database migration is required.
 
 **Rationale:** retain the workbook's useful default comparison points while allowing the Dashboard to expose additional whole-R levels reached by the historical trade sample without a fixed upper limit or manual target maintenance.
+
+
+## D-036 — Filtered monthly R calendar — 2026-11-28
+
+**Status:** Approved by owner.
+
+Add a month-navigable R calendar to the Dashboard Performance area, following the layout and interaction shown in `design/WebUI/`. The initial month is the latest month containing eligible Trades. Each populated date displays the sum of realized R and the number of eligible Trades; each Sunday-start calendar week displays the sum of its in-month daily R and Trade count. Previous/next month navigation must allow viewing months with no eligible Trades. Use the existing combined Dashboard filters (date range, Playbook, Phase, and Status) and Phase 06 `all_statistics` eligibility. Include break-even Trades in counts and preserve a numeric zero R result; excluded/incomplete Trades contribute nothing. The backend supplies exact Decimal-string daily and weekly aggregates; the frontend only renders and navigates. No new persisted fields, database migration, Settings, or workbook edits are required.
+
+**Rationale:** the owner explicitly selected the monthly R calendar from the WebUI prototype as part of the Dashboard composition. Keeping aggregation in the backend preserves the established calculation-authority boundary; the prototype supplies layout/interaction only, not its sample data or calculations.
