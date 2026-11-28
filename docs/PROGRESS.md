@@ -2810,3 +2810,18 @@ The owner supplied the corrected Windows 10 full-backend pytest summary: **212 p
 The supplied summary did not include the tested Git HEAD, a separate focused-suite transcript, or a Ruff result for the corrected revision. Do not attribute an exact commit SHA or a fresh Ruff pass to this run. The earlier Ruff and calculation-test passes were on the preceding revision; no production code changed in the subsequent test-only correction. GitHub Actions remains paused and was not triggered.
 
 The D-038 backend pytest verification gate is satisfied by the owner-reported full suite. The separate shared-shell frontend rerun and explicit visual acceptance remain pending. Dashboard UI implementation remains blocked until the shell acceptance gate is met.
+
+
+## 2026-11-28 — Shared shell accepted; Edge Ledger Dashboard authored
+
+The owner reports that the corrected full frontend test suite passed and explicitly accepts the shared Edge Ledger shell visually. Exact command transcript, counts, tested HEAD SHA, and itemized screenshot observations were not supplied; do not infer them. This clears the shell acceptance gate.
+
+**Dashboard implementation authored on `phase-09-v2`:**
+- `frontend/src/DashboardPage.tsx`: replaced the former expanded Performance/Risk/Execution dashboard presentation with the Edge Ledger hierarchy: filters, verdict/sample banner, active alert chips, five KPI cards, expectancy/cumulative-R/daily-R analytical row, recent Trades plus monthly R calendar, Playbook analysis, tabbed breakdowns, and target test.
+- D-038 API fields are consumed directly; no financial analytics were added to React. Chart geometry is presentation-only.
+- Existing workbook-backed detailed performance, risk, execution, and market-breakdown data remains reachable in a collapsed supplementary section pending its planned Reports destinations; no information was intentionally deleted.
+- `frontend/src/App.tsx` and `frontend/src/TradePage.tsx`: recent Trade selection transitions to Journal and opens the existing Trade drawer using the returned UUID.
+- `frontend/src/styles.css`: adds responsive Edge Ledger Dashboard styles and respects the existing light/dark semantic tokens and reduced-motion preference.
+- `frontend/src/DashboardPage.test.tsx`: replaces the prior section-layout expectations with Dashboard composition, alert, calendar, filter, recent-trade selection, and API-error regressions.
+
+**Verification and acceptance:** Dashboard-focused/full frontend tests, lint, typecheck, production build, and owner visual review remain pending. No test pass is claimed for this Dashboard change. GitHub Actions remains paused and was not triggered. Reports must not begin until Dashboard receives its own acceptance.
