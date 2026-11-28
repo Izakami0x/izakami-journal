@@ -308,7 +308,7 @@ function MarketComparison({ title, rows, labelKey, playbook = false }: {
     </table></div>
   </section>;
 }
-function MarketBehaviour({ comparisons, breakdowns, charts }: { comparisons: DashboardDateComparisons; breakdowns: DashboardEntityBreakdowns; charts?: Pick<DashboardMetrics, "equity_curve" | "date_range_comparisons" | "per_entity_breakdowns"> }) {
+function MarketBehaviour({ comparisons, breakdowns }: { comparisons: DashboardDateComparisons; breakdowns: DashboardEntityBreakdowns }) {
   const standardRows = (rows: object[], key: string) => rows.map((item) => { const row = item as Record<string, unknown>; return ({
     label: key === "hour" ? String(row[key] ?? "—").padStart(2, "0") + ":00" : String(row[key] ?? "—"), summary: row as unknown as DashboardPerformanceSummary,
     flag: typeof row.flag === "string" ? row.flag : null, archived: row.is_archived === true,
@@ -331,7 +331,6 @@ function MarketBehaviour({ comparisons, breakdowns, charts }: { comparisons: Das
       <MarketTable title="Day-of-week breakdown" rows={standardRows(breakdowns.weekdays, "weekday")} />
       <MarketTable title="Entry-hour breakdown" rows={standardRows(breakdowns.entry_hours, "hour")} />
     </div>
-    {charts && charts.equity_curve && <DashboardCharts metrics={charts} />}
   </div></details>;
 }
 
@@ -495,7 +494,7 @@ function DashboardCharts({ metrics }: { metrics: Pick<DashboardMetrics, "equity_
   const wholePercent = (value: number) => `${Math.round(value * 100)}%`;
   return <section className="dashboard-charts" aria-label="Dashboard charts">
     <div className="dashboard-section-heading">
-      <div><span className="dashboard-eyebrow">05 / CHARTS</span><h2>Performance charts</h2></div>
+      <div><span className="dashboard-eyebrow">PERFORMANCE ANALYSIS</span><h2>Performance charts</h2></div>
       <span className="dashboard-sample">FILTERED API SERIES</span>
     </div>
     <p className="dashboard-note">Charts use the workbook's chart populations: the Playbook comparison is date-range only; the other category charts and both trade-sequence charts use the combined filters. Axis labels follow the workbook's chart precision; source values remain unrounded.</p>
@@ -710,6 +709,7 @@ export default function DashboardPage() {
               <Metric label="Average P/L per trade" value={formatNumber(metrics.average_net_pl)} note="Net P/L ÷ trades" />
               <Metric label="Total trades" value={formatNumber(metrics.trade_count, 0)} note={metrics.sample_size_ok ? "Sample size meets configured minimum" : `Below minimum sample · ${metrics.sample_vs_minimum}`} />
             </div>
+            <DashboardCharts metrics={metrics} />
             <div className="dashboard-secondary-metrics">
               <Metric label="Winning trades" value={formatNumber(metrics.wins, 0)} />
               <Metric label="Losing trades" value={formatNumber(metrics.losses, 0)} />
@@ -899,7 +899,7 @@ export default function DashboardPage() {
           </details>
         </>
       )}
-      {!isLoading && !error && !reversedDates && metrics && data && metrics.date_range_comparisons && metrics.per_entity_breakdowns && <MarketBehaviour comparisons={metrics.date_range_comparisons} breakdowns={metrics.per_entity_breakdowns} charts={metrics.equity_curve ? metrics : undefined} />}
+      {!isLoading && !error && !reversedDates && metrics && data && metrics.date_range_comparisons && metrics.per_entity_breakdowns && <MarketBehaviour comparisons={metrics.date_range_comparisons} breakdowns={metrics.per_entity_breakdowns} />}
     </div>
   );
 }
