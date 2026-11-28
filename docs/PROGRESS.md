@@ -2825,3 +2825,8 @@ The owner reports that the corrected full frontend test suite passed and explici
 - `frontend/src/DashboardPage.test.tsx`: replaces the prior section-layout expectations with Dashboard composition, alert, calendar, filter, recent-trade selection, and API-error regressions.
 
 **Verification and acceptance:** Dashboard-focused/full frontend tests, lint, typecheck, production build, and owner visual review remain pending. No test pass is claimed for this Dashboard change. GitHub Actions remains paused and was not triggered. Reports must not begin until Dashboard receives its own acceptance.
+
+
+## 2026-11-28 — Dashboard breakdown syntax defect found and corrected
+
+The owner ran the focused Dashboard test, full frontend test suite, lint, typecheck, and build against the initial Dashboard composition. The focused and full Vitest runs could not transform `frontend/src/DashboardPage.tsx`; the full run reported 29 tests passing in unaffected suites and two failed suites (`DashboardPage.test.tsx` and `App.test.tsx`) because of the same compile-time syntax error. ESLint completed without reporting errors. Typecheck and build failed on the malformed object literals in six breakdown mappings (`Symbol`, `Session`, `Direction`, `Phase`, `Status`, `Weekday`): `average_adherence` had been placed outside the returned object. Corrected all six mappings in commit `4cc5868a5ada21285487e29f5611f4dc079463d1`. No passing Dashboard verification is claimed; owner rerun is required.
