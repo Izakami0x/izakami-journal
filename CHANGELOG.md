@@ -5,9 +5,12 @@ Notable user-facing changes to Izakami Journal are recorded here.
 ## Unreleased
 
 ### Added
+- Initial Edge Ledger Dashboard composition: verdict/sample context, five KPI cards, expectancy and R analytics, recent Trades, monthly R calendar, Playbook analysis, tabbed breakdowns, and target tests, backed by the production Dashboard aggregate API.
+- Recent Dashboard Trade selection opens the existing Journal Trade drawer.
 - Trade API adherence output derived from the source-workbook Playbook rules: REQUIRED, ANY_OF, TAG, VETO, extra-concept count, and plan-followed status.
 - D-033 archive-interval handling: archived Concepts are excluded from the adherence rule set for Trades created at or after their archive timestamp, while earlier Trades retain historical participation. Restoring a Concept reactivates the relationship under current-configuration recalculation.
 
 ### Verification
+- Dashboard implementation and regression tests are authored on `phase-09-v2`; owner-run frontend checks and Dashboard visual acceptance are pending.
 - Implementation and regression tests are authored on `phase-07`; owner-run Ruff and pytest verification is pending.
 - GitHub Actions remains paused and was not triggered.
