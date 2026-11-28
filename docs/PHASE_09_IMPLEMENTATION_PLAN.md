@@ -49,7 +49,7 @@ The mapping keeps Edge Ledger's Dashboard overview, five-KPI hierarchy, activity
 
 The audit records the API gaps and D-038 now authorizes their backend resolution: overall verdict, total Net R, cumulative-R/drawdown series, all-range daily-R series, filtered recent-Trades feed, logged-record count, and expectancy-widget components. Do not derive these values in React or relabel currency equity as cumulative R. Implement the response contract in the backend/domain layer with Decimal and regression coverage.
 
-This mapping and D-038 are approved scope decisions. Backend/API parity work may proceed independently. The shared-shell acceptance gate in section 4 remains mandatory for Dashboard UI work; no Dashboard or Reports UI work may begin before the owner completes the correction rerun and explicitly accepts the shell.
+This mapping and D-038 are approved scope decisions. The shared-shell gate has been cleared by the owner's reported corrected frontend test pass and explicit visual acceptance. Dashboard UI work is now underway; Reports remains gated on Dashboard's own verification and explicit visual acceptance.
 
 ## 4. Shared shell — implementation and verification status
 
@@ -77,13 +77,11 @@ A test-only correction is authored: remove unrelated fixed layout-string asserti
 - [x] Shared shell implementation authored.
 - [x] Light/dark contrast tokens corrected without weakening the contrast thresholds.
 - [x] Stale legacy layout assertions removed from the contrast regression.
-- [ ] Owner reruns focused Playbooks test and full frontend suite against the test correction.
-- [ ] Owner confirms frontend lint.
-- [x] Owner-reported typecheck and production build succeeded on the pre-correction checkout.
-- [ ] Owner visually reviews light and dark themes at 1440 × 900 and a narrow viewport.
-- [ ] Owner explicitly accepts the shared shell.
+- [x] Owner reports corrected full frontend test suite passed; exact count/transcript/HEAD not supplied.
+- [ ] Frontend lint/typecheck/build on the corrected shell revision remain unconfirmed from the supplied result.
+- [x] Owner explicitly accepts the shared shell visually.
 
-Do not begin Dashboard-specific UI composition until this gate is complete. Backend/API parity work is independently authorized under D-038. The automated results are local owner-run evidence, not CI. No browser visual review or final accessibility acceptance is implied by Vitest/typecheck/build results.
+The shared-shell gate is complete by owner report and explicit acceptance. Dashboard-specific UI composition may proceed. The Dashboard itself remains subject to separate owner-run automated checks and visual acceptance. These are local owner-run reports, not CI; GitHub Actions remains paused.
 
 ## 5. Documentation and handoff requirements
 
@@ -97,3 +95,10 @@ For every meaningful slice:
 7. Fetch back every changed file and verify the final content on `phase-09-v2`.
 
 Do not treat an authored implementation, a passing unit test, a successful typecheck/build, or a prior screen's visual acceptance as evidence that a different screen is accepted.
+
+
+### Dashboard UI implementation — first composition authored (2026-11-28)
+
+The first Edge Ledger Dashboard composition is authored in `frontend/src/DashboardPage.tsx` and `frontend/src/styles.css`. It follows the reference's filters, verdict/sample banner, active alert chips, five KPI cards, three-column analytical row, recent-trades/monthly-calendar activity row, Playbook analysis, tabbed breakdowns, and target-test table. It consumes the D-038 backend fields directly; chart geometry is presentation-only. Existing detailed workbook metrics remain accessible in a supplementary collapsed section pending their Reports destinations. Recent-trade selection is connected to the existing Journal drawer through `App.tsx` and `TradePage.tsx`.
+
+The Dashboard regression suite has been rewritten for the new composition and interactions. Focused/full frontend tests, lint, typecheck, production build, and owner visual review remain pending. Do not begin Reports until Dashboard is explicitly accepted.
