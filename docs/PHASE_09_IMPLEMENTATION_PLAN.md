@@ -1,6 +1,6 @@
 # Phase 09 Implementation Plan
 
-**Status:** Edge Ledger is the sole UI authority. The shared application shell is owner-accepted: the owner reports the corrected full frontend test suite passed and explicitly accepts the shell visually. Exact counts, transcript, tested HEAD, and itemized screenshot observations were not supplied. D-037/D-038 approve an exact Dashboard clone and backend/API extensions for every reference widget. The D-038 backend implementation is authored and the owner reports 212 backend tests passed with one expected Windows skip. The first Dashboard UI composition is authored; Dashboard automated verification and visual acceptance remain pending.  
+**Status:** The shared Edge Ledger shell and Dashboard are owner-accepted. D-040 Reports is owner-accepted by owner-reported frontend test pass and verbal visual confirmation. The current slice is the Edge Ledger Journal rework, authored on `phase-09-v2`; focused/full frontend tests, lint, typecheck, production build, and owner visual acceptance remain pending. GitHub Actions is paused. Exact test transcript/count/tested HEAD and corrected-run lint/typecheck/build for Reports were not supplied.
 **Recorded:** 2026-11-28  
 **Development branch:** `phase-09-v2` only  
 **Visual comparison target:** Edge Ledger reference screenshots at 1440 × 900 in light and dark themes, plus a narrow viewport.  
