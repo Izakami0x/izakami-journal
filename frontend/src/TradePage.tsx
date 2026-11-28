@@ -558,7 +558,7 @@ export default function TradePage({ initialTradeId, filters = EMPTY_DASHBOARD_FI
                   <td><span className={trade.status === "MISSED" ? "trade-status missed" : trade.draft.is_incomplete ? "trade-status draft" : "trade-status"}>{trade.status === "MISSED" ? "Missed" : trade.draft.is_incomplete ? "Draft" : result?.outcome ?? "Taken"}</span></td>
                   <td>{trade.playbook?.name ?? "—"}{trade.playbook?.is_archived ? " · Archived" : ""}</td><td>{trade.entry_price ?? "—"}</td><td>{trade.exit_price ?? "—"}</td>
                   <td>{result?.r_multiple == null ? "—" : result.r_multiple + "R"}</td><td>{result?.net_pl ?? "—"}</td>
-                  <td>{trade.adherence?.rule_adherence == null ? "—" : <span className="trade-adherence-cell"><i style={{ width: Math.max(0, Math.min(100, Number(trade.adherence.rule_adherence) * 100)) + "%" }} /><b>{(Number(trade.adherence.rule_adherence) * 100).toFixed(1)}%</b></span>}</td>
+                  <td>{trade.adherence?.rule_adherence == null ? "—" : <span className="trade-adherence-cell"><i style={{ "--adherence": Math.max(0, Math.min(100, Number(trade.adherence.rule_adherence) * 100)) + "%" } as CSSProperties} /><b>{(Number(trade.adherence.rule_adherence) * 100).toFixed(1)}%</b></span>}</td>
                   <td>{flags || "—"}{trade.draft.is_incomplete ? " · Draft" : ""}</td><td>{hasNotes ? "●" : "—"}</td>
                 </tr>;
               })}{filteredTrades.length === 0 && <tr><td colSpan={11}>No trades match these filters.</td></tr>}</tbody>
