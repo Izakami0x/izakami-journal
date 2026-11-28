@@ -2145,3 +2145,7 @@ Reports implementation is authored on phase-09-v2; focused/full Reports tests, f
 
 
 D-040 clarification: Reports consumes the exact same Dashboard filter state hoisted in the App shell. It does not render a second independent Reports filter bar. The active Playbook, Phase, Status, From, and To selections persist while navigating between Dashboard and Reports; both pages request aggregates using the same normalized filter values. This mirrors the Edge Ledger prototype's shared filter state.
+
+## 2026-11-28 — D-040 Reports incomplete-response correction
+
+The first owner-run Reports verification passed the focused Reports and Dashboard suites (6 tests each), but the full frontend suite failed (46 passed / 1 failed, 47 total) because the App shell's empty `metrics: {}` fixture exposed an unsafe comparison-row dereference in Reports. Typecheck/build also found two optional Session/Weekday label type errors. ESLint completed with a React Fast Refresh `only-export-components` warning. A correction is authored on `phase-09-v2`: comparison collections are now guarded, optional labels receive a safe fallback, and a focused incomplete-aggregate regression test is added. All corrected checks remain pending owner rerun. Do not claim the Reports gate passed or begin another screen before corrected verification and Reports visual acceptance. GitHub Actions remains paused.
