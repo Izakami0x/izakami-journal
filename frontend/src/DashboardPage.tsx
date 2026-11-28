@@ -550,7 +550,11 @@ function DashboardMonthlyRCalendar({ months }: { months: DashboardMonthlyRCalend
         <button type="button" onClick={() => moveMonth(1)} aria-label="Next month">›</button>
       </div>
     </div>
-    <div className="dashboard-r-calendar-grid" role="grid" aria-label={`${monthLabel} trading results`}>
+    <div
+      className="dashboard-r-calendar-grid"
+      role="grid"
+      aria-label={`${monthLabel} trading results`}
+    >
       <div className="dashboard-r-calendar-row dashboard-r-calendar-weekdays" role="row">
         {["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map((day) =>
           <div role="columnheader" key={day}>{day}</div>,
@@ -563,13 +567,21 @@ function DashboardMonthlyRCalendar({ months }: { months: DashboardMonthlyRCalend
           {Array.from({ length: 7 }, (_, weekday) => {
             const dayNumber = weekIndex * 7 + weekday - sundayOffset + 1;
             if (dayNumber < 1 || dayNumber > daysInMonth) {
-              return <div className="dashboard-r-calendar-outside" role="gridcell" aria-hidden="true" key={weekday} />;
+              return <div
+                className="dashboard-r-calendar-outside"
+                role="gridcell"
+                aria-hidden="true"
+                key={weekday}
+              />;
             }
             const dateKey = `${visibleMonth}-${String(dayNumber).padStart(2, "0")}`;
             const day = dayMap.get(dateKey);
-            const dayClass = day
-              ? Number(day.net_r) > 0 ? "positive" : Number(day.net_r) < 0 ? "negative" : "flat"
-              : "empty";
+            let dayClass = "empty";
+            if (day) {
+              if (Number(day.net_r) > 0) dayClass = "positive";
+              else if (Number(day.net_r) < 0) dayClass = "negative";
+              else dayClass = "flat";
+            }
             return <div
               className={`dashboard-r-calendar-day ${dayClass}`}
               role="gridcell"
@@ -600,7 +612,11 @@ function DashboardMonthlyRCalendar({ months }: { months: DashboardMonthlyRCalend
         </div>;
       })}
     </div>
-    {!monthData && <p className="dashboard-r-calendar-empty">No eligible trades in this month for the current filters.</p>}
+    {!monthData && (
+      <p className="dashboard-r-calendar-empty">
+        No eligible trades in this month for the current filters.
+      </p>
+    )}
   </section>;
 }
 
