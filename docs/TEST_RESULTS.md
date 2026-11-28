@@ -2918,3 +2918,18 @@ A follow-up correction changes `editTrade` to accept the invoking button explici
 ## 2026-11-29 — Follow-up owner verification of Journal editor callback correction
 
 The owner pulled `caa8e601440c7212a38e2e0df1d82bb9e929859f` on Windows 10. Reported results: focused TradePage tests passed 16/16; App tests passed 7/7; full frontend suite passed 55/55; `npm run typecheck` passed; `npm run build` passed (Vite 6.4.6, 35 modules transformed). `npm run lint` still failed with one `react-hooks/refs` error at the drawer Edit JSX because `event.currentTarget` was passed into `editTrade`, which writes the value into a ref. The follow-up correction moves the `editTriggerRef.current = event.currentTarget` assignment directly into each Edit button's event handler and restores `editTrade(trade)` to a one-argument state-transition helper. This avoids passing the DOM element into a helper that accesses a ref. The correction is authored but awaits owner rerun. Results are owner-reported local checks, not CI; GitHub Actions remains paused.
+
+
+## 2026-11-29 — Journal Edit focus-target lint correction
+
+The owner reran Windows 10 frontend checks after commit `c8742fd`:
+- `npm test -- src/TradePage.test.tsx`: PASS, 16/16.
+- `npm test -- src/App.test.tsx`: PASS, 7/7.
+- `npm test`: executed; the pasted output was interleaved with lint/typecheck/build output and did not include a reliable final Vitest summary, so the full-suite pass count is **unconfirmed**.
+- `npm run lint`: FAIL, one `react-hooks/refs` error. ESLint still treated the inline JSX callback's `editTriggerRef.current = event.currentTarget` assignment as ref access during render.
+- `npm run typecheck`: PASS.
+- `npm run build`: PASS (Vite transformed 35 modules and completed the production build).
+
+**Correction authored on `phase-09-v2` in commit `5fa3a38e9717bf4433afd869fa99e6ba283d569f`:** replaced the Edit-trigger ref with React state holding the invoking element; introduced a named `handleEditTrade` event handler passed directly to both Edit buttons; and kept `editTrade(trade)` as a state transition with no ref access. New Trade focus restoration now uses the same state-held trigger. This preserves the intended focus-return behavior while removing ref reads/writes from JSX callback expressions. No API, backend, calculation, persistence, workbook, dependency, workflow, or visual-layout changes were made.
+
+**Verification:** this latest correction has not been run by the owner. Rerun focused TradePage/App tests, the full frontend suite, lint, typecheck, and build. Journal editor visual review and explicit Journal acceptance remain pending; do not begin Playbooks. GitHub Actions remains paused and was not triggered.
