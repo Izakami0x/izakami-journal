@@ -2886,3 +2886,9 @@ The owner confirmed that all frontend tests passed for the refined Dashboard and
 - Updated App routing, frontend tests, Dashboard regression coverage, scoped Reports styles, README, AI Context, Decisions (D-040), Progress, Roadmap, content-placement audit, implementation plan, and test results.
 
 **Verification:** Reports focused tests, full frontend suite, lint, typecheck, build, and Reports visual review are pending owner run. The Dashboard frontend tests are owner-reported passed; no additional check is inferred. GitHub Actions remains paused and was not triggered.
+
+## 2026-11-28 — D-040 Reports verification diagnosis and correction authored
+
+The owner supplied Windows 10 results for the Reports slice. Focused Reports and Dashboard tests passed (6 each), but the full frontend suite failed with 46 passed / 1 failed (47 total) and two unhandled errors. The failing App Reports-navigation test uses the intentional empty aggregate fixture `metrics: {}`; Reports dereferenced the absent date-range comparison object before rendering its incomplete-response fallback. Typecheck and build both failed on two TS2322 errors because Session and Weekday labels were optional. ESLint completed without errors but emitted a React Fast Refresh `only-export-components` warning.
+
+Corrected `frontend/src/ReportsPage.tsx` to guard absent comparison/breakdown collections and provide a safe fallback for optional Session/Weekday labels. Added an incomplete-aggregate regression to `frontend/src/ReportsPage.test.tsx`. This is an authored correction, not a verified pass. The owner must rerun focused Reports/Dashboard tests, the full frontend suite, lint, typecheck, and build. Reports visual review remains pending; no other screen work should start before Reports is verified and accepted. GitHub Actions remains paused; work only on `phase-09-v2`.
