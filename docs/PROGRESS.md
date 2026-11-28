@@ -2948,3 +2948,15 @@ Owner-run Windows 10 evidence:
 - Corrected on `phase-09-v2`: both Reports imports now reference `dashboardFilters.ts`; the drawer edit handler receives its originating button from the event callback rather than reading refs through a render-reachable helper; repeated display assertions accept multiple occurrences; and the remaining Journal R/P&L displays (table, saved calculation preview, and detail result strip) use the two-decimal display formatter. No backend, API, database, workbook, dependency, or CI changes.
 
 Verification of this corrected revision is pending. Journal visual review and acceptance remain pending; do not proceed to Playbooks before the Journal test/static checks and visual gate are cleared.
+
+
+## 2026-11-29 — Journal focus restoration rerun and correction
+
+The owner supplied Windows 10 PowerShell output after pulling `566ab4e`:
+- The new two-decimal Journal display regression passed.
+- Focused `TradePage.test.tsx`: 13 passed / 1 failed; the sole failure was editor-cancel focus restoration to the originating row action.
+- Full frontend suite: 52 passed / 1 failed; the same focus failure.
+- ESLint: one `react-hooks/refs` error at the drawer Edit callback passing `event.currentTarget` into `editTrade`.
+- The supplied output did not include `npm run typecheck` or `npm run build` results; do not infer either result.
+
+The cause was that clicking EDIT TRADE overwrote the saved table-row trigger with the drawer button. Corrected `TradePage.tsx` on `phase-09-v2` in commit `7a5cfe58c3b7476bbc0395ba845da6614d349340`: the helper now selects the previously saved row action, falling back to a dedicated drawer Edit ref only when no row trigger exists (for example, a programmatically opened Trade). The callback no longer passes `event.currentTarget`. This fix is authored and awaits owner rerun; no test or lint pass is claimed. Journal visual review/acceptance remains pending. Do not proceed to Playbooks. No backend/API/calculation/database/workbook/dependency/CI changes; GitHub Actions remains paused.
