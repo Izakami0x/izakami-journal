@@ -2672,3 +2672,19 @@ The D-038 metrics assertions earlier in the test passed, including total Net R, 
 **Correction:** the previous test-only correction missed the separate `execution_behavior.kpis.days_traded` assertion. Updated `backend/tests/test_trades_api.py` to expect 3 and added an explicit `day_win_rate = 1/3` assertion. Commit: `4c220be81b3dc1babb7fe970dfedbcd8008158ba`.
 
 **Verification status:** corrected focused API and full backend suites are **PENDING RERUN**. The supplied run's Ruff and calculation-test passes apply to `9548d65`, before this test-only correction. Do not claim the corrected API/full suite passed. GitHub Actions remains paused and was not triggered.
+
+
+## 2026-11-28 — D-038 corrected full backend suite owner verification
+
+**Owner-supplied result:** Windows 10 PowerShell; the owner reported that all tests passed and supplied this exact full-suite summary:
+
+```text
+SKIPPED [1] backend\\tests\\test_database_paths.py:72: POSIX permission semantics only
+212 passed, 1 skipped in 12.50s
+```
+
+**Result:** PASS — 212 passed, 1 expected Windows skip, 0 failures. The skip is platform-specific because the test covers POSIX permission semantics. The full backend suite includes both calculation and Dashboard API tests, so this verifies the corrected `days_traded = 3` / `day_win_rate = 1/3` regression at suite level.
+
+The supplied message did not include the exact tested Git HEAD, the individual focused-test summaries, or a Ruff result for this corrected run. The earlier Ruff and 121 calculation-test passes were reported against the preceding revision; do not treat them as a fresh Ruff run against the corrected test-only commit. No production calculation code changed in the correction.
+
+GitHub Actions remains paused and was not triggered. This is owner-run local verification, not CI. The shared-shell frontend corrected-test rerun and explicit visual acceptance remain pending.
