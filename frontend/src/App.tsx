@@ -99,7 +99,7 @@ export default function App() {
           ) : activeArea === "playbooks" ? (
             <PlaybooksPage />
           ) : activeArea === "journal" ? (
-            <TradePage initialTradeId={selectedTradeId} />
+            <TradePage initialTradeId={selectedTradeId} filters={dashboardFilters} onFiltersChange={setDashboardFilters} />
           ) : (
             <div className="foundation-panel">
               <div className="panel-index">FOUNDATION / 00{active.code}</div>
