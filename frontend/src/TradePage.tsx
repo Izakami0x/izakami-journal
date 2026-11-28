@@ -347,7 +347,7 @@ export default function TradePage({ initialTradeId, filters = EMPTY_DASHBOARD_FI
             </div>
             {drawerTab === "Notes" ? <section className="trade-drawer-content" aria-label="Evidence and notes">
               <div className="trade-drawer-section-heading"><h3>Evidence and notes</h3><div className="trade-evidence-mode" role="group" aria-label="Evidence layout"><button type="button" aria-pressed={evidenceMode === "page"} className={evidenceMode === "page" ? "is-active" : ""} onClick={() => setEvidenceMode("page")}>Whole page</button><button type="button" aria-pressed={evidenceMode === "timeframe"} className={evidenceMode === "timeframe" ? "is-active" : ""} onClick={() => setEvidenceMode("timeframe")}>By timeframe</button></div></div>
-              {evidenceMode === "timeframe" && <div className="trade-evidence-tabs" role="tablist" aria-label="Evidence sections">{sections.map(([key, label]) => <button type="button" role="tab" aria-selected={activeEvidenceSection === key} className={activeEvidenceSection === key ? "is-active" : ""} key={key} onClick={() => setActiveEvidenceSection(key)}>{label}{key !== "SUMMARY" && selected.evidence_links[key] ? " •" : ""}</button>)}</div>}
+              {evidenceMode === "timeframe" && <div className="trade-evidence-tabs" role="tablist" aria-label="Evidence sections">{sections.map(([key, label]) => <button type="button" role="tab" aria-selected={activeEvidenceSection === key} className={activeEvidenceSection === key ? "is-active" : ""} key={key} onClick={() => setActiveEvidenceSection(key)}>{label}{(key === "SUMMARY" ? selected.notes : selected.evidence_links[key]) ? " •" : ""}</button>)}</div>}
               {evidenceMode === "page" ? <><div className="trade-evidence-stack">{sections.slice(0, 4).map(([key, label]) => <div key={key}>{sectionContent(key, label)}</div>)}</div><div className="trade-evidence-entry-exit">{sections.slice(4).map(([key, label]) => <div key={key}>{sectionContent(key, label)}</div>)}</div></> : <div className="trade-evidence-focused">{(() => { const active = sections.find(([key]) => key === activeEvidenceSection) ?? ["SUMMARY", "Summary"]; return sectionContent(active[0], active[1]); })()}</div>}
             </section> : drawerTab === "Stats" ? <section className="trade-drawer-content" aria-label="Trade statistics">
               <h3>Trade statistics</h3><div className="trade-stat-grid">{[["Entry", selected.entry_price], ["Initial stop (1R)", selected.initial_stop], ["Exit", selected.exit_price], ["Size", selected.size], ["Fees + slippage", selected.fees], ["MAE price", selected.mae_price], ["MFE price", selected.mfe_price], ["Net P/L", result?.net_pl ?? null], ["Net R", result?.r_multiple ?? null], ["Outcome", result?.outcome ?? null]].map(([label, value]) => <div key={label}><span>{label}</span><strong>{value ?? "—"}</strong></div>)}</div>
@@ -507,14 +507,14 @@ export default function TradePage({ initialTradeId, filters = EMPTY_DASHBOARD_FI
 
       <section className="trade-card trade-library" aria-labelledby="trade-list-title">
         <div className="trade-list-heading">
-          <div><span>JOURNAL / STABLE SEQUENCE</span><h2 id="trade-list-title">Trade records</h2></div>
+          <div><span>JOURNAL / FILTERED RECORDS</span><h2 id="trade-list-title">Trade records</h2></div>
           <label className="trade-search"><span className="sr-only">Search trades</span>
             <input ref={searchRef} aria-label="Search trades" placeholder="Search journal…" value={search} onChange={(e) => setSearch(e.target.value)} />
           </label>
         </div>
         {loading ? <p className="trade-state">Loading journal…</p> : trades.length === 0 ? (
           <div className="trade-empty"><strong>No trades recorded yet.</strong><p>Create a Trade entry to begin. Incomplete entries are saved as drafts and are not automatically counted in statistics.</p></div>
-        ) : filteredTrades.length === 0 ? <p className="trade-state">No trades match this search.</p> : (
+        ) : filteredTrades.length === 0 ? <p className="trade-state">No trades match these filters or the current search.</p> : (
           <div className="trade-table-wrap" role="region" aria-label="Trade records" tabIndex={0}>
             <table className="trade-table"><thead><tr><th>Open date</th><th>Symbol</th><th>Status</th><th>Playbook</th><th>Entry</th><th>Exit</th><th>Net R</th><th>Net $</th><th>Adherence</th><th>Flags</th><th>Notes</th></tr></thead>
               <tbody>{filteredTrades.map((trade) => {
