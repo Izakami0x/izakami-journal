@@ -552,13 +552,14 @@ export default function TradePage({ initialTradeId, filters = EMPTY_DASHBOARD_FI
                 const flags = trade.diagnostics.exclusions.length + trade.diagnostics.warnings.length + trade.diagnostics.analysis_omissions.length;
                 const hasNotes = Boolean(trade.notes?.trim() || Object.values(trade.evidence_links).some(Boolean));
                 const result = trade.calculation;
+                const adherenceValue = trade.adherence?.rule_adherence;
                 return <tr key={trade.id} tabIndex={0} onClick={(event) => { const trigger = event.currentTarget.querySelector("button"); if (trigger) openTrade(trade, trigger); }} onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); const trigger = event.currentTarget.querySelector("button"); if (trigger) openTrade(trade, trigger); } }}>
                   <td>{trade.trade_date ?? "—"}</td>
                   <td><button type="button" className="trade-table-open" onClick={(event) => { event.stopPropagation(); openTrade(trade, event.currentTarget); }} aria-label={"View Trade #" + trade.sequence}>{trade.symbol ?? "Unspecified"} <span>{trade.direction === "LONG" ? "▲" : trade.direction === "SHORT" ? "▼" : ""}</span></button></td>
                   <td><span className={trade.status === "MISSED" ? "trade-status missed" : trade.draft.is_incomplete ? "trade-status draft" : "trade-status"}>{trade.status === "MISSED" ? "Missed" : trade.draft.is_incomplete ? "Draft" : result?.outcome ?? "Taken"}</span></td>
                   <td>{trade.playbook?.name ?? "—"}{trade.playbook?.is_archived ? " · Archived" : ""}</td><td>{trade.entry_price ?? "—"}</td><td>{trade.exit_price ?? "—"}</td>
                   <td>{result?.r_multiple == null ? "—" : result.r_multiple + "R"}</td><td>{result?.net_pl ?? "—"}</td>
-                  <td>{trade.adherence?.rule_adherence == null ? "—" : <span className="trade-adherence-cell"><i style={{ "--adherence": Math.max(0, Math.min(100, Number(trade.adherence.rule_adherence) * 100)) + "%" } as CSSProperties} /><b>{(Number(trade.adherence.rule_adherence) * 100).toFixed(1)}%</b></span>}</td>
+                  <td>{adherenceValue == null ? "—" : <span className="trade-adherence-cell"><i style={{ "--adherence": Math.max(0, Math.min(100, Number(adherenceValue) * 100)) + "%" } as CSSProperties} /><b>{(Number(adherenceValue) * 100).toFixed(1)}%</b></span>}</td>
                   <td>{flags || "—"}{trade.draft.is_incomplete ? " · Draft" : ""}</td><td>{hasNotes ? "●" : "—"}</td>
                 </tr>;
               })}{filteredTrades.length === 0 && <tr><td colSpan={11}>No trades match these filters.</td></tr>}</tbody>
