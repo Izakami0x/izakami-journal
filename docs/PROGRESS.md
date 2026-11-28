@@ -2672,3 +2672,14 @@ Findings:
 - Overall Dashboard verdict, filtered recent-trades data, and cumulative-R chart series are not established in the current aggregate response. Frontend must not invent or infer them from unfiltered data.
 
 **Next slice:** shared application shell only (navigation rail, main workspace frame, theme tokens, responsive bottom navigation). Dashboard/page-specific content and all business/API behavior remain unchanged. Await owner verification and visual acceptance of the shell in light/dark and narrow layouts before proceeding. No tests were run for this audit; no CI was triggered.
+
+
+## 2026-11-28 — Edge Ledger shared application shell authored
+
+**Branch:** `phase-09-v2`  
+**Files:** `frontend/src/App.tsx`, `frontend/src/styles.css`, `frontend/src/App.test.tsx`  
+**Scope:** shared application shell only.
+
+Replaced the dark 248px sidebar/topbar layout with the Edge Ledger-inspired 200px neutral navigation rail, compact page-heading frame, Edge Ledger light/dark tokens, and responsive bottom navigation below 900px. Preserved five navigation areas, theme toggle, active navigation semantics, page-heading focus behavior, skip link, and page components. Added shell and theme-state regression assertions. No Dashboard page content, Journal/Reports/Playbooks/Settings page content, API/backend/domain/database/workbook/dependency/workflow changes.
+
+**Status:** authored; focused/full frontend tests, lint, typecheck, production build, and owner visual acceptance are pending. Do not proceed to Dashboard content until the owner accepts this shell.
