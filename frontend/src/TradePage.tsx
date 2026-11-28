@@ -265,18 +265,30 @@ export default function TradePage({ initialTradeId, filters, onFiltersChange }: 
   return (
     <div className="trade-page">
       <div className="trade-toolbar">
-        <div>
-          <span className="trade-eyebrow">RECORDS / CONTEXT / EXECUTION</span>
-          <p>Record each setup and preserve incomplete entries as drafts. Statistical eligibility is evaluated separately.</p>
-        </div>
-        <button ref={newTradeButtonRef} className="trade-primary" type="button" onClick={startNew} disabled={saving}>NEW TRADE</button>
+        <div><span className="trade-eyebrow">JOURNAL / TRADE MANAGEMENT</span><h2>Trade view</h2><p>Open a trade to review its notes, evidence, statistics, and Playbook context.</p></div>
+        <button ref={newTradeButtonRef} className="trade-primary" type="button" onClick={startNew} disabled={saving}>+ ADD TRADE</button>
       </div>
+      <div className="trade-filter-bar" aria-label="Journal filters">
+        <label>Playbook<select value={filters.playbook_id} onChange={(e) => onFiltersChange({ ...filters, playbook_id: e.target.value })}><option value="">All playbooks</option>{options.playbooks.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}{filters.playbook_id && !options.playbooks.some((item) => item.id === filters.playbook_id) && <option value={filters.playbook_id}>{filters.playbook_id} · historical</option>}</select></label>
+        <label>Phase<select value={filters.phase} onChange={(e) => onFiltersChange({ ...filters, phase: e.target.value as DashboardFilters["phase"] })}><option value="">All phases</option><option value="BACKTEST">Backtest</option><option value="FORWARD_TEST">Forward test</option></select></label>
+        <label>Status<select value={filters.status} onChange={(e) => onFiltersChange({ ...filters, status: e.target.value as DashboardFilters["status"] })}><option value="">All statuses</option><option value="TAKEN">Taken</option><option value="MISSED">Missed</option></select></label>
+        <label>From<input type="date" value={filters.from_date} onChange={(e) => onFiltersChange({ ...filters, from_date: e.target.value })}/></label>
+        <label>To<input type="date" value={filters.to_date} onChange={(e) => onFiltersChange({ ...filters, to_date: e.target.value })}/></label>
+        <button type="button" onClick={() => onFiltersChange({ playbook_id: "", from_date: "", to_date: "", phase: "", status: "" })} disabled={!Object.values(filters).some(Boolean)}>Clear</button>
+      </div>
+      <section className="trade-kpis" aria-label="Journal key performance indicators">
+        <article><span>Net P/L</span><strong>{summary?.net_pl ?? "—"}</strong><small>{summary ? summary.trade_count + " counted trades" : "Filtered population"}</small></article>
+        <article><span>Profit factor</span><strong>{summary?.profit_factor ?? "—"}</strong><small>Gross profit ÷ gross loss</small></article>
+        <article><span>Trade win %</span><strong>{summary?.win_rate == null ? "—" : (Number(summary.win_rate) * 100).toFixed(1) + "%"}</strong><small>Break-even is not a win</small></article>
+        <article><span>Average win / loss</span><strong>{summary?.risk_reward.realized_reward_risk ?? "—"}</strong><small>Avg win {summary?.risk_reward.average_winner_r ?? "—"} · avg loss {summary?.risk_reward.average_loser_r ?? "—"}</small></article>
+      </section>
+      {summaryError && <p className="trade-state" role="status">Journal summary unavailable: {summaryError}</p>
 
       {error && <div className="trade-feedback trade-feedback-error" role="alert">{error}</div>}
       {notice && <div className="trade-feedback" role="status">{notice}</div>}
 
       {editingId !== null && (
-        <div className={editingId === "new" ? "trade-editor-overlay trade-editor-overlay-new" : "trade-editor-overlay trade-editor-overlay-drawer"}>
+        <div className="trade-editor-overlay trade-editor-overlay-new">
         <section className="trade-card trade-editor" role="dialog" aria-modal="true" aria-labelledby="trade-editor-title" onKeyDown={(event) => { if (event.key === "Escape" && !saving) cancelEdit(); }}>
           <div className="trade-editor-topbar">
             <span>{editingId === "new" ? "NEW TRADE" : "TRADE DETAILS"}</span>
@@ -418,24 +430,23 @@ export default function TradePage({ initialTradeId, filters, onFiltersChange }: 
         {loading ? <p className="trade-state">Loading journal…</p> : trades.length === 0 ? (
           <div className="trade-empty"><strong>No trades recorded yet.</strong><p>Create a Trade entry to begin. Incomplete entries are saved as drafts and are not automatically counted in statistics.</p></div>
         ) : filteredTrades.length === 0 ? <p className="trade-state">No trades match this search.</p> : (
-          <div className="trade-record-list" aria-label="Trade records">
-            {filteredTrades.map((trade) => <article className="trade-record" key={trade.id}>
-              <button className="trade-record-open" type="button" onClick={(event) => editTrade(trade, event.currentTarget)} aria-label={`Edit Trade #${trade.sequence}`}>
-                <span className="trade-record-topline"><strong>{trade.symbol ?? "Unspecified symbol"}</strong><span>#{trade.sequence}</span></span>
-                <span className="trade-record-meta">{trade.trade_date ?? "Date not set"} · {trade.direction ?? "Direction not set"} · {trade.status === "MISSED" ? "Missed" : "Taken"}</span>
-                <span className="trade-record-playbook">{trade.playbook?.name ?? "No Playbook"}{trade.playbook?.is_archived ? " · ARCHIVED" : ""}</span>
-                <span className="trade-record-concepts">{trade.concepts.map((concept) => <span className={concept.is_archived ? "trade-concept-chip archived" : "trade-concept-chip"} key={concept.id}>{concept.name}{concept.is_archived ? " · ARCHIVED" : ""}</span>)}</span>
-                <span className="trade-record-bottomline">
-                  {trade.draft.is_incomplete ? <span className="trade-draft-label">DRAFT · INCOMPLETE</span> : <span className="trade-complete-label">CORE FIELDS PRESENT</span>}
-                  <span className="trade-diagnostic-counts">
-                    {trade.diagnostics.exclusions.length > 0 && <span className="trade-diagnostic-count-exclusion">{trade.diagnostics.exclusions.length} EXCL.</span>}
-                    {trade.diagnostics.warnings.length > 0 && <span>{trade.diagnostics.warnings.length} WARN.</span>}
-                    {trade.diagnostics.analysis_omissions.length > 0 && <span>{trade.diagnostics.analysis_omissions.length} OMIT.</span>}
-                    {trade.diagnostics.exclusions.length + trade.diagnostics.warnings.length + trade.diagnostics.analysis_omissions.length === 0 && <span>NO DATA FLAGS</span>}
-                  </span>
-                </span>
-              </button>
-            </article>)}
+          <div className="trade-table-wrap" role="region" aria-label="Trade records" tabIndex={0}>
+            <table className="trade-table"><thead><tr><th>Open date</th><th>Symbol</th><th>Status</th><th>Playbook</th><th>Entry</th><th>Exit</th><th>Net R</th><th>Net $</th><th>Adherence</th><th>Flags</th><th>Notes</th></tr></thead>
+              <tbody>{filteredTrades.map((trade) => {
+                const flags = trade.diagnostics.exclusions.length + trade.diagnostics.warnings.length + trade.diagnostics.analysis_omissions.length;
+                const hasNotes = Boolean(trade.notes?.trim() || Object.values(trade.evidence_links).some(Boolean));
+                const result = trade.calculation;
+                return <tr key={trade.id}>
+                  <td>{trade.trade_date ?? "—"}</td>
+                  <td><button type="button" className="trade-table-open" onClick={(event) => openTrade(trade, event.currentTarget)} aria-label={"View Trade #" + trade.sequence}>{trade.symbol ?? "Unspecified"} <span>{trade.direction === "LONG" ? "▲" : trade.direction === "SHORT" ? "▼" : ""}</span></button></td>
+                  <td><span className={trade.draft.is_incomplete ? "trade-status draft" : trade.status === "MISSED" ? "trade-status missed" : "trade-status"}>{trade.draft.is_incomplete ? "Draft" : trade.status === "MISSED" ? "Missed" : result?.outcome ?? "Taken"}</span></td>
+                  <td>{trade.playbook?.name ?? "—"}{trade.playbook?.is_archived ? " · Archived" : ""}</td><td>{trade.entry_price ?? "—"}</td><td>{trade.exit_price ?? "—"}</td>
+                  <td>{result?.r_multiple == null ? "—" : result.r_multiple + "R"}</td><td>{result?.net_pl ?? "—"}</td>
+                  <td>{trade.adherence?.rule_adherence == null ? "—" : (Number(trade.adherence.rule_adherence) * 100).toFixed(1) + "%"}</td>
+                  <td>{flags || "—"}{trade.draft.is_incomplete ? " · Draft" : ""}</td><td>{hasNotes ? "●" : "—"}</td>
+                </tr>;
+              })}{filteredTrades.length === 0 && <tr><td colSpan={11}>No trades match these filters.</td></tr>}</tbody>
+            </table>
           </div>
         )}
         <p className="trade-list-note">The incomplete indicator reflects only the seven required core fields. It is not the workbook's complete statistical eligibility evaluation. Archived labels identify historical references and do not imply deletion.</p>
