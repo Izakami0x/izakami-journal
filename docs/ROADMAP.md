@@ -1345,3 +1345,23 @@ The first owner-run backend rerun found one stale assertion in the Execution & D
 - [x] Record the supplied corrected-run result; exact tested Git HEAD and a fresh Ruff result were not included in the supplied summary.
 
 Ruff and calculation tests passed on the prior owner-tested commit `9548d65`; they do not verify the corrected API test revision. GitHub Actions remains paused. The shared-shell frontend rerun and visual acceptance remain separate blockers; Dashboard UI remains gated on shell acceptance.
+
+
+## 2026-11-28 — Shared shell accepted; Dashboard slice authored
+
+The owner reports the corrected full frontend test suite passed and explicitly accepts the shared shell visually. The exact command output, counts, tested HEAD, and itemized screenshot observations were not supplied. The shared-shell gate is cleared.
+
+The first Edge Ledger Dashboard composition is authored on `phase-09-v2` in `DashboardPage.tsx` and `styles.css`. It consumes D-038 API values, preserves the monthly R calendar, provides the reference's major Dashboard sections, and wires recent Trade selection to the existing Journal drawer. Existing detailed workbook analysis remains accessible in a supplementary collapsed section until its Reports destinations are implemented. Dashboard tests have been rewritten for the new hierarchy and interactions.
+
+- [x] Shared shell implemented.
+- [x] Owner reports corrected full frontend test suite passed.
+- [x] Owner explicitly accepted shared shell visually.
+- [x] D-038 backend API parity implementation authored; owner reports full backend pytest passed (212 passed, 1 expected Windows skip).
+- [x] Edge Ledger Dashboard first implementation authored.
+- [ ] Focused and full frontend test suite on Dashboard revision.
+- [ ] Frontend lint, typecheck, and production build on Dashboard revision.
+- [ ] Owner visual review at 1440 × 900 in light/dark and narrow responsive widths.
+- [ ] Dashboard explicit visual acceptance.
+- [ ] Only after Dashboard acceptance, begin Reports.
+
+GitHub Actions remains paused; do not trigger CI. Work only on `phase-09-v2`; preserve all other branches.
