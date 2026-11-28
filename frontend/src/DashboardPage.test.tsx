@@ -1,7 +1,7 @@
+import { useState } from "react";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import DashboardPage, { EMPTY_DASHBOARD_FILTERS } from "./DashboardPage";
-import { useState } from "react";
 
 const metrics = {
   overall_verdict: { code: "TOO_EARLY", label: "Too early to judge", detail: "The sample is below the configured minimum." },
@@ -197,7 +197,8 @@ describe("Dashboard", () => {
   it("includes selected filters in the aggregate API request", async () => {
     const fetchMock = vi.mocked(fetch);
     render(<DashboardHarness />);
-    fireEvent.change(await screen.findByLabelText("Playbook"), { target: { value: "PB02" } });
+    await screen.findByRole("option", { name: "Archived setup (Archived)" });
+    fireEvent.change(screen.getByLabelText("Playbook"), { target: { value: "PB02" } });
     fireEvent.change(screen.getByLabelText("From"), { target: { value: "2026-11-01" } });
     fireEvent.change(screen.getByLabelText("To"), { target: { value: "2026-11-27" } });
     fireEvent.change(screen.getByLabelText("Phase"), { target: { value: "BACKTEST" } });
