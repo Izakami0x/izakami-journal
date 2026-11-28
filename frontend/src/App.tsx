@@ -25,6 +25,7 @@ const descriptions: Record<AreaId, string> = {
 export default function App() {
   const [activeArea, setActiveArea] = useState<AreaId>("dashboard");
   const [darkMode, setDarkMode] = useState(false);
+  const [selectedTradeId, setSelectedTradeId] = useState<string | null>(null);
   const pageTitleRef = useRef<HTMLHeadingElement>(null);
   const previousAreaRef = useRef(activeArea);
   const active = areas.find((area) => area.id === activeArea)!;
@@ -88,13 +89,13 @@ export default function App() {
             </button>
           </div>
           {activeArea === "dashboard" ? (
-            <DashboardPage />
+            <DashboardPage onSelectTrade={(id) => { setSelectedTradeId(id); setActiveArea("journal"); }} />
           ) : activeArea === "settings" ? (
             <SettingsPage />
           ) : activeArea === "playbooks" ? (
             <PlaybooksPage />
           ) : activeArea === "journal" ? (
-            <TradePage />
+            <TradePage initialTradeId={selectedTradeId} onInitialTradeHandled={() => setSelectedTradeId(null)} />
           ) : (
             <div className="foundation-panel">
               <div className="panel-index">FOUNDATION / 00{active.code}</div>
