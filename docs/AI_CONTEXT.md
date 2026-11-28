@@ -1990,3 +1990,8 @@ The owner corrected the alignment: active Month Year at the left, previous/next 
 ## Phase 09 Journal layout implementation — 2026-11-28
 
 The first Journal layout slice is authored on `phase-09`: persistent desktop Trade list-left/editor-right layout, compact API-backed record cards, grouped identity/classification and prices/sizing sections, separate Concept checklist, and Summary/notes followed by Weekly/Daily, 4H/1H, M15, and paired Entry/Exit evidence links. Narrow layouts stack list then editor. Preserve all existing API contracts, backend validation, draft persistence, diagnostics, archived-reference behavior, focus restoration, and field coverage. Do not port prototype mock data/calculations or image paste/drop behavior. No owner verification/visual acceptance yet; do not proceed to another page until this slice is verified and accepted. CI remains paused; work only on `phase-09`.
+
+
+## Phase 09 Dashboard visual gate cleared — 2026-11-28
+
+The owner approved the corrected monthly R calendar header visually: Month Year left, previous/next arrows grouped right on the same row. This clears the Dashboard visual acceptance gate. The next active slice is Journal composition; do not advance to Playbooks or another page until the Journal's focused/full frontend checks, lint, typecheck, build, and owner visual acceptance are complete. Work only on `phase-09`; CI remains paused.
