@@ -32,3 +32,12 @@ Verification and owner visual acceptance are pending; see docs/TEST_RESULTS.md a
 - Added Edge Ledger's Overview, Market behaviour, Risk, and Compare tab structure.
 - Preserved existing API values, shared filters, workbook comparison populations, and caveats.
 - Dashboard frontend tests are owner-reported passed and visual acceptance is explicit. The owner reports corrected Reports frontend tests passed and confirms visual acceptance; screenshots are not required as documentation evidence. Corrected-run lint/typecheck/build remain unconfirmed.
+
+
+## 2026-11-28 — Journal Trade View rework
+
+- Replaced the Journal card-list workspace with the Edge Ledger full-width Trade View, shared filters, API-backed KPI row, and compact Trade table.
+- Added a contextual Trade detail drawer with Notes, Stats, and Playbook tabs, plus a separate centered Add/Edit modal.
+- Added Whole page / By timeframe presentation for existing notes and persisted evidence links; no new evidence storage or fields were introduced.
+- Preserved backend-owned analytics, Trade persistence, draft handling, diagnostics, validation, and archived-reference behavior.
+- Verification and owner visual acceptance are pending.
