@@ -1290,3 +1290,20 @@ GitHub Actions remains paused. Work only on `phase-09-v2`; do not modify any oth
 ### Playbooks contrast-test parser correction (2026-11-28)
 
 The owner reran the focused Playbooks test and full frontend suite on commit `10acd9b`; both had one failure because the test helper accepted only six-digit hex values and rejected the valid `--brand-sidebar: #fff` token. Updated the helper to normalize both three- and six-digit CSS hex notation without changing production CSS or contrast thresholds. Owner reported lint, typecheck, and build passed on the pre-correction commit. Focused/full tests remain pending on the correction; visual acceptance remains pending. GitHub Actions remains paused.
+
+
+### Phase 09 Dashboard and Reports content-placement audit (2026-11-28)
+
+D-037 records the owner's direction to follow Edge Ledger's placement of existing information rather than independently redesign the Dashboard/Reports split. The production-to-reference mapping is documented in `docs/PHASE_09_CONTENT_PLACEMENT_AUDIT.md` and linked from the Phase 09 implementation plan.
+
+- [x] Inventory current Dashboard information groups against Edge Ledger Dashboard and Reports compositions.
+- [x] Document the destination for each existing production information group.
+- [x] Identify unsupported Edge Ledger Dashboard slots and prohibit frontend-derived/fabricated substitutes.
+- [x] Record the owner-approved content-placement decision (D-037).
+- [ ] Complete the shared-shell focused/full test rerun against the CSS hex-parser correction.
+- [ ] Obtain owner visual review and explicit shared-shell acceptance in light/dark at 1440 × 900 and a narrow viewport.
+- [ ] Only after shell acceptance, implement Dashboard content placement from the audit.
+- [ ] Obtain Dashboard visual acceptance before implementing Reports.
+- [ ] Implement and obtain Reports visual acceptance.
+
+This is a documentation/design mapping only; no UI or API implementation has started. Existing workbook/API behavior and filter populations remain authoritative. GitHub Actions remains paused; work stays on `phase-09-v2` only.
