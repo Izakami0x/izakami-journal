@@ -2590,3 +2590,16 @@ Added regression assertions for the five-area navigation shell, compact page hea
 
 
 **Source-edit recovery note:** A first CSS replacement attempt used stale character offsets after changing the root token block. Fetch-back inspection caught the malformed stylesheet before any local test or owner handoff. The stylesheet was restored from the immediately preceding `App.tsx` commit and the shell replacement was reapplied using boundaries recalculated after the root replacement. Final fetch-back checks confirm balanced CSS braces (515 opening / 515 closing), the Settings styles remain present, and the malformed fragment is absent. This source inspection is not a substitute for the owner's frontend test/lint/typecheck/build run.
+
+
+## 2026-11-28 — Edge Ledger shared-shell frontend test attempt and contrast correction
+
+**Owner-run Windows 10 results (from `frontend`):**
+- `npm test -- src/App.test.tsx`: **PASS**, 1 file / 4 tests.
+- `npm test`: **FAIL**, 4 files passed / 1 failed; 44 tests passed / 1 failed (45 total).
+- The sole failure is `PlaybooksPage > keeps theme text, accent, and focus tokens above WCAG contrast thresholds`: light `:root --muted` on `#f4f5f6` measured 4.325:1, below the test's 4.5:1 requirement.
+- App (4), Settings (4), Trade (10), and Dashboard (12) passed; Playbooks had 14 passed / 1 failed.
+
+**Correction authored on `phase-09-v2`:** adjusted light/dark theme text, danger, focus, and control-border tokens in `frontend/src/styles.css` to satisfy the existing contrast assertions without weakening or changing the test. Independent contrast calculations against every background in that regression now yield: light muted/subtle/code 4.98:1, danger 5.30:1, control border 3.00:1, focus ring minimum 3.35:1; dark muted/subtle/code 4.66:1, danger 5.68:1, control border 3.17:1, focus ring minimum 4.88:1. These are calculations against the test's literal colors, not a replacement for browser accessibility review.
+
+**Current status:** focused App test is owner-reported PASS. Full frontend suite is **PENDING RERUN** after the token correction. The user message did not include completed output for `npm run lint`, `npm run typecheck`, or `npm run build`; their status is not inferred. Visual review/acceptance remains pending. This is local owner-run evidence, not CI. GitHub Actions remains paused and was not triggered.
