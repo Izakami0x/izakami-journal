@@ -146,3 +146,8 @@ Following owner visual review, remove the redundant eyebrow (MONTHLY PERFORMANCE
 ## Monthly R calendar header alignment correction — 2026-11-28
 
 Correction to the previous header refinement: the active Month Year label belongs on the LEFT and the previous/next month arrows belong together on the RIGHT, on the same horizontal axis. Keep the eyebrow, title, and explanatory subtitle removed. Preserve all calendar content and behavior.
+
+
+## Journal composition implementation — 2026-11-28
+
+The Journal slice now follows the selected WebUI composition: persistent desktop two-pane layout, compact record cards at left, selected Trade editor/empty selection panel at right, grouped identity/classification and prices/sizing fields, separate Concept checklist, and a Summary/notes + Weekly/Daily, 4H/1H, M15 evidence group above side-by-side Entry/Exit links. The production API, field inventory, draft semantics, validation, diagnostics, archived-reference rules, and persistence remain unchanged. Prototype mock data, calculations, and image paste/drop behavior are excluded. Narrow layouts stack the list before the editor; all records remain available through vertical list scrolling.
