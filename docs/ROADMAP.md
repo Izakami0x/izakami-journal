@@ -1252,3 +1252,8 @@ The owner replaced the earlier persistent split-pane direction with a full-width
 ### Phase 09 Journal overlay implementation — 2026-11-28
 
 The corrected Journal composition is authored: full-width Trade View, right-side overlay for existing Trades, centered NEW TRADE overlay, and Whole page/By timeframe evidence modes. The previous persistent split pane is superseded. Owner-run verification and visual acceptance remain required before the next page. CI remains paused.
+
+
+## 2026-11-28 — UI reference and branch direction updated
+
+The owner designated `design/edge-ledger/` as the sole UI reference for the whole application, superseding `design/WebUI/` and previous screen-specific layout directions. The authoritative UI implementation brief is `docs/EDGE_LEDGER_UI_REFERENCE.md`. Reassess and reimplement the affected screens against Edge Ledger in staged, owner-reviewed slices; do not treat previous WebUI-aligned work as accepted against the new reference. Work only on `phase-09-v2`; keep `phase-09` and all other branches unchanged. CI remains paused.
