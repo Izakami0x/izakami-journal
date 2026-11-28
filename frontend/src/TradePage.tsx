@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent } from "react";
-import { EMPTY_DASHBOARD_FILTERS, type DashboardFilters } from "./DashboardPage";
+import { EMPTY_DASHBOARD_FILTERS, type DashboardFilters } from "./dashboardFilters";
 
 type CatalogReference = { id: string; name: string; role?: string; is_archived: boolean };
 type TradeDiagnostic = {
