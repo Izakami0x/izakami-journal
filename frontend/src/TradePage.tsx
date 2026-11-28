@@ -436,7 +436,9 @@ export default function TradePage({ initialTradeId, filters = EMPTY_DASHBOARD_FI
               <span>RESULT / SAVED CALCULATION</span>
               {editingId === "new" ? <p>Backend calculation is available after the Trade is saved. No client-side financial estimate is generated.</p> : (() => {
                 const saved = trades.find((item) => item.id === editingId);
-                return <div><strong>{saved?.calculation?.r_multiple == null ? "—" : saved.calculation.r_multiple + "R"}</strong><span>{saved?.calculation?.net_pl == null ? "Net P/L —" : "Net P/L " + saved.calculation.net_pl}</span><span>{saved?.adherence?.rule_adherence == null ? "Adherence —" : "Adherence " + (Number(saved.adherence.rule_adherence) * 100).toFixed(1) + "%"}</span><span>{saved?.adherence ? "Rules " + saved.adherence.rules_met + "/" + saved.adherence.rules_required : "Rules —"}</span></div>;
+                const calculation = saved?.calculation;
+                const savedAdherence = saved?.adherence;
+                return <div><strong>{calculation?.r_multiple == null ? "—" : calculation.r_multiple + "R"}</strong><span>{calculation?.net_pl == null ? "Net P/L —" : "Net P/L " + calculation.net_pl}</span><span>{savedAdherence?.rule_adherence == null ? "Adherence —" : "Adherence " + (Number(savedAdherence.rule_adherence) * 100).toFixed(1) + "%"}</span><span>{savedAdherence ? "Rules " + savedAdherence.rules_met + "/" + savedAdherence.rules_required : "Rules —"}</span></div>;
               })()}
             </section>
             <fieldset className="trade-editor-section">
