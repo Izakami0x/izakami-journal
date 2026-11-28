@@ -2,7 +2,7 @@
 
 A trading-playbook research and journaling web application derived from the supplied Excel workbook `Trading_Playbook_Case_Study_Main.xlsx`.
 
-> **Project status (2026-11-28):** Phases 00–08 are closed. Phase 08 Tasks 01–06 are implemented and owner-accepted; see [Phase 08 Exit Audit](docs/PHASE_08_EXIT_AUDIT.md). Phase 09 is active on `phase-09`. The first representative slice and the follow-up placement of the eight charts directly below the first six primary Performance KPI cards are owner-accepted; the owner reports the focused/full frontend tests, ESLint, typecheck, and production build passed for that placement. The WebUI-style monthly R calendar is authored on `phase-09`; the owner reports the full backend and frontend test suites passed locally, while the Ruff rerun, post-calendar frontend lint/typecheck/build, and visual review remain unconfirmed/pending. The owner has also selected `design/WebUI/` as the exact five-page card/section composition target for the staged Phase 09 rollout. See the Phase 09 design direction, implementation plan, and test results. All verification evidence is local owner-run evidence, not CI; GitHub Actions remains paused.
+> **Project status (2026-11-28):** Phases 00–08 are closed. Phase 08 Tasks 01–06 are implemented and owner-accepted; see [Phase 08 Exit Audit](docs/PHASE_08_EXIT_AUDIT.md). Phase 09 is active on `phase-09`. The first representative slice and the follow-up placement of the eight charts directly below the first six primary Performance KPI cards are owner-accepted; the owner reports the focused/full frontend tests, ESLint, typecheck, and production build passed for that placement. The WebUI-style monthly R calendar and corrected compact header are visually owner-accepted; the owner reports the full backend and frontend test suites passed for the prior header arrangement, while Ruff and frontend checks after the calendar/header changes remain partly unconfirmed. The Journal layout slice is now authored on `phase-09` and awaits owner verification and visual acceptance. The owner has also selected `design/WebUI/` as the exact five-page card/section composition target for the staged Phase 09 rollout. See the Phase 09 design direction, implementation plan, and test results. All verification evidence is local owner-run evidence, not CI; GitHub Actions remains paused.
 
 ## Source of truth
 
@@ -461,3 +461,8 @@ The owner corrected the compact header arrangement: Month Year on the left and p
 ## Phase 09 Journal layout update — 2026-11-28
 
 The first Journal composition pass is authored on `phase-09` using the approved WebUI reference: compact Trade cards at left, persistent editor panel at right, grouped trade fields, and the specified notes/evidence order. Existing production behavior is preserved. Owner-run checks and visual acceptance are pending; see the Phase 09 implementation plan and test results. GitHub Actions remains paused.
+
+
+## 2026-11-28 — Dashboard accepted; Journal review active
+
+The owner confirmed the corrected monthly R calendar header visually (Month Year left; month arrows right), clearing the Dashboard visual gate. The Journal split-pane composition is now the active Phase 09 slice. Its automated checks and visual acceptance remain pending. GitHub Actions remains paused.
