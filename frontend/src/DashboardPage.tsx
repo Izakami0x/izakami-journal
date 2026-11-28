@@ -1,20 +1,10 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
-
-type PhaseFilter = "" | "BACKTEST" | "FORWARD_TEST";
-type StatusFilter = "" | "TAKEN" | "MISSED";
+import { EMPTY_DASHBOARD_FILTERS, type DashboardFilters, type PhaseFilter, type StatusFilter } from "./dashboardFilters";
 
 interface PlaybookOption {
   id: string;
   name: string;
   is_archived: boolean;
-}
-
-export interface DashboardFilters {
-  playbook_id: string;
-  from_date: string;
-  to_date: string;
-  phase: PhaseFilter;
-  status: StatusFilter;
 }
 
 interface DashboardRiskReward {
@@ -198,14 +188,6 @@ interface DashboardResponse {
   eligible_trade_count: number;
   metrics: DashboardMetrics;
 }
-
-export const EMPTY_DASHBOARD_FILTERS: DashboardFilters = {
-  playbook_id: "",
-  from_date: "",
-  to_date: "",
-  phase: "",
-  status: "",
-};
 
 async function readError(response: Response): Promise<string> {
   try {
