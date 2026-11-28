@@ -566,3 +566,41 @@ h1:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 5px; bo
   .dashboard-chart-category-row { grid-template-columns: minmax(72px, 31%) minmax(0, 1fr) minmax(48px, auto); gap: 7px; }
   .dashboard-chart-category-label, .dashboard-chart-category-value { font-size: 9px; }
 }
+
+
+/* Phase 09 — API-backed monthly R calendar */
+.dashboard-monthly-r { min-width: 0; margin-top: 16px; padding: 20px; border: 1px solid var(--brand-line); border-radius: var(--radius-card); background: var(--brand-surface); }
+.dashboard-r-calendar-header { display: flex; align-items: center; justify-content: space-between; gap: 18px; margin-bottom: 16px; }
+.dashboard-r-calendar-header h2 { margin: 5px 0 0; color: var(--brand-text); font-size: 17px; font-weight: 650; }
+.dashboard-r-calendar-header .dashboard-note { margin-top: 5px; }
+.dashboard-r-calendar-navigation { display: flex; flex: 0 0 auto; align-items: center; gap: 10px; }
+.dashboard-r-calendar-navigation strong { min-width: 132px; color: var(--brand-text); font-size: 12px; font-weight: 650; text-align: center; font-variant-numeric: tabular-nums; }
+.dashboard-r-calendar-navigation button { display: grid; width: 30px; height: 30px; place-items: center; border: 1px solid var(--brand-line); border-radius: 4px; background: var(--brand-surface-raised); color: var(--brand-text); font-size: 19px; line-height: 1; cursor: pointer; }
+.dashboard-r-calendar-navigation button:hover { border-color: var(--brand-accent); }
+.dashboard-r-calendar-navigation button:focus-visible { outline: 2px solid var(--brand-focus); outline-offset: 2px; }
+.dashboard-r-calendar-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)) minmax(82px, .82fr); gap: 5px; }
+.dashboard-r-calendar-row { display: contents; }
+.dashboard-r-calendar-weekdays > div { min-width: 0; padding: 6px 4px; color: var(--brand-muted); font-size: 9px; font-weight: 700; text-align: center; text-transform: uppercase; letter-spacing: .06em; }
+.dashboard-r-calendar-day, .dashboard-r-calendar-outside, .dashboard-r-calendar-week-total { min-width: 0; min-height: 68px; padding: 7px; border: 1px solid var(--brand-line); background: var(--brand-surface-raised); }
+.dashboard-r-calendar-day { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; }
+.dashboard-r-calendar-date { color: var(--brand-muted); font-size: 9px; font-variant-numeric: tabular-nums; }
+.dashboard-r-calendar-day strong, .dashboard-r-calendar-week-total strong { color: var(--brand-text); font-size: 11px; font-weight: 700; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.dashboard-r-calendar-day small, .dashboard-r-calendar-week-total small { color: var(--brand-muted); font-size: 8px; line-height: 1.3; }
+.dashboard-r-calendar-day.positive { border-color: color-mix(in srgb, var(--brand-positive) 45%, var(--brand-line)); background: color-mix(in srgb, var(--brand-positive) 8%, var(--brand-surface-raised)); }
+.dashboard-r-calendar-day.negative { border-color: color-mix(in srgb, var(--brand-negative) 45%, var(--brand-line)); background: color-mix(in srgb, var(--brand-negative) 8%, var(--brand-surface-raised)); }
+.dashboard-r-calendar-day.positive strong { color: var(--brand-positive); }
+.dashboard-r-calendar-day.negative strong { color: var(--brand-negative); }
+.dashboard-r-calendar-day.flat { background: color-mix(in srgb, var(--brand-muted) 7%, var(--brand-surface-raised)); }
+.dashboard-r-calendar-week-total { display: flex; flex-direction: column; justify-content: center; gap: 4px; background: color-mix(in srgb, var(--brand-line) 18%, var(--brand-surface)); }
+.dashboard-r-calendar-week-total strong { font-size: 12px; }
+.dashboard-r-calendar-empty { margin: 12px 0 0; color: var(--brand-muted); font-size: 10px; }
+@media (max-width: 760px) {
+  .dashboard-monthly-r { padding: 16px 12px; }
+  .dashboard-r-calendar-header { align-items: flex-start; flex-direction: column; }
+  .dashboard-r-calendar-grid { grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px; }
+  .dashboard-r-calendar-weekdays > div:last-child { display: none; }
+  .dashboard-r-calendar-day, .dashboard-r-calendar-outside { min-height: 58px; padding: 5px 3px; }
+  .dashboard-r-calendar-day strong { font-size: 8px; }
+  .dashboard-r-calendar-day small { font-size: 7px; }
+  .dashboard-r-calendar-week-total { grid-column: 1 / -1; min-height: 32px; flex-direction: row; align-items: center; justify-content: flex-end; gap: 8px; padding: 5px 8px; }
+}
