@@ -2,7 +2,7 @@
 
 A trading-playbook research and journaling web application derived from the supplied Excel workbook `Trading_Playbook_Case_Study_Main.xlsx`.
 
-> **Project status (2026-11-28):** Phase 09 work is active only on `phase-09-v2`; `phase-09` and all other branches are preserved. `design/edge-ledger/` is the sole application UI reference, superseding `design/WebUI/`; see `docs/EDGE_LEDGER_UI_REFERENCE.md`. The shared Edge Ledger shell is owner-accepted. D-037/D-038 approve the exact Dashboard clone and backend/API parity; the D-038 backend suite is owner-verified on Windows 10 (212 passed, 1 expected POSIX-only skip). D-039 confirms the Edge Ledger Dashboard layout, rejects the hybrid eight-chart matrix, and approves the compatible design-principle/brand-token refinement. The owner reports all frontend tests passed for the D-039 Dashboard refinement and explicitly accepted the Dashboard visually. Exact test transcript/count/HEAD and lint/typecheck/build results were not supplied. D-040 Reports is owner-accepted: the owner reports all frontend tests passed and confirms the visual review is satisfactory; screenshots are not required as documentation evidence. Exact test transcript/count/HEAD and corrected-run lint/typecheck/build results were not supplied. The Reports screen gate is cleared. Owner-run verification is distinct from CI; GitHub Actions is paused.
+> **Project status (2026-11-28):** Phase 09 work is active only on `phase-09-v2`; `phase-09` and all other branches are preserved. `design/edge-ledger/` is the sole application UI reference. The shared shell and Dashboard are owner-accepted. D-040 Reports is owner-accepted by the owner's frontend-test confirmation and verbal visual acceptance; screenshots are not required. The next active slice is the Edge Ledger Journal rework: full-width Trade View, shared filters and API-backed KPIs, compact Trade table, contextual detail drawer, centered Add/Edit modal, and production-backed evidence/notes. The Journal implementation is authored; focused/full tests, lint, typecheck, build, and owner visual acceptance are pending. Exact Reports test transcript/count/HEAD and corrected-run lint/typecheck/build remain unconfirmed. GitHub Actions is paused.
 
 ## Source of truth
 
@@ -10,7 +10,7 @@ A trading-playbook research and journaling web application derived from the supp
 - [Product Specification](docs/PRODUCT_SPECIFICATION.md) — workbook-derived functional requirements.
 - [Scope and Constraints](docs/SCOPE_AND_CONSTRAINTS.md) — strict feature boundaries and non-goals.
 - [Roadmap](docs/ROADMAP.md) — phase gates and completion criteria.
-- [Database Schema](docs/DATABASE_SCHEMA.md) — approved relational SQLite schema; Settings, Concepts/Playbooks, and the Trade persistence schema are implemented; Trade persistence APIs and the initial Journal UI are implemented; statistical eligibility and later domain areas remain pending.
+- [Database Schema](docs/DATABASE_SCHEMA.md) — approved relational SQLite schema; Settings, Concepts/Playbooks, and the Trade persistence schema are implemented; Trade persistence APIs and the initial Journal UI are implemented; the Edge Ledger Journal rework is authored and awaits owner verification/acceptance.
 - [Progress Log](docs/PROGRESS.md) — dated, evidence-based project history.
 - [Test Results](docs/TEST_RESULTS.md) — test commands, verified outcomes, and known gaps.
 - [Decisions](docs/DECISIONS.md) — approved decisions and unresolved questions.
