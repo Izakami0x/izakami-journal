@@ -32,7 +32,9 @@ describe("application shell", () => {
     mockApi();
     render(<App />);
     expect(screen.getByRole("navigation", { name: "Primary navigation" })).toBeTruthy();
-    expect(document.querySelector(".sidebar")).toBeTruthy();
+    expect(document.querySelector(".floating-toolbar")).toBeTruthy();
+    expect(document.querySelector(".sidebar")).toBeNull();
+    expect(document.querySelector(".floating-toolbar")?.classList.contains("is-visible")).toBe(false);
     expect(document.querySelector(".main-panel")).toBeTruthy();
     expect(document.querySelector(".topbar")).toBeNull();
     expect(screen.getByRole("heading", { name: "Dashboard", level: 1 })).toBeTruthy();
@@ -54,6 +56,27 @@ describe("application shell", () => {
     expect(document.activeElement).toBe(pageHeading);
     expect(screen.getByRole("heading", { name: "Trade records" })).toBeTruthy();
     expect(await screen.findByText("No trades recorded yet.")).toBeTruthy();
+  });
+
+
+  it("reveals the floating toolbar from the left-edge proximity zone", () => {
+    mockApi();
+    render(<App />);
+    const revealZone = screen.getByRole("button", { name: "Show navigation" });
+    const toolbar = document.querySelector(".floating-toolbar");
+    expect(toolbar?.classList.contains("is-visible")).toBe(false);
+    fireEvent.pointerEnter(revealZone);
+    expect(toolbar?.classList.contains("is-visible")).toBe(true);
+    fireEvent.pointerMove(document, { clientX: 320, clientY: 420 });
+    expect(toolbar?.classList.contains("is-visible")).toBe(false);
+  });
+
+  it("opens the production Add Trade editor from the toolbar action", async () => {
+    mockApi();
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: /Add trade/ }));
+    expect(screen.getByRole("heading", { name: "Journal", level: 1 })).toBeTruthy();
+    expect(await screen.findByRole("heading", { name: "Add trade" })).toBeTruthy();
   });
 
   it("renders the Trade journal when Journal navigation is selected", async () => {
