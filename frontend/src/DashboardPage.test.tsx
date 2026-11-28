@@ -188,7 +188,17 @@ describe("Dashboard", () => {
 
   it("renders all eight workbook charts from API-provided series", async () => {
     const { container } = render(<DashboardPage />);
-    expect(await screen.findByRole("region", { name: "Dashboard charts" })).toBeTruthy();
+    const chartRegion = await screen.findByRole("region", { name: "Dashboard charts" });
+    const performanceHeading = screen.getByRole("heading", { name: "Performance overview" });
+    const performanceDisclosure = performanceHeading.closest("details");
+    const primaryMetrics = container.querySelector(".dashboard-metric-grid");
+    const secondaryMetrics = container.querySelector(".dashboard-secondary-metrics");
+    const marketHeading = screen.getByRole("heading", { name: "Market behaviour" });
+    const marketDisclosure = marketHeading.closest("details");
+    expect(performanceDisclosure?.contains(chartRegion)).toBe(true);
+    expect(marketDisclosure?.contains(chartRegion)).toBe(false);
+    expect(primaryMetrics?.compareDocumentPosition(chartRegion) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(chartRegion.compareDocumentPosition(secondaryMetrics as Node) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     for (const title of [
       "Equity curve",
       "Drawdown percentage",
