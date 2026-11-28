@@ -901,3 +901,51 @@ h1:focus-visible { outline:2px solid var(--brand-focus); outline-offset:4px; bor
     transition: none;
   }
 }
+
+
+/* Reports: Edge Ledger's compact four-tab workspace. */
+.edge-reports{display:grid;gap:14px}
+.edge-reports .reports-context{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px 16px;color:var(--brand-muted);font-size:10px}
+.edge-reports .reports-tabs{display:flex;flex-wrap:wrap;gap:4px;border-bottom:1px solid var(--brand-line)}
+.edge-reports .reports-tabs button{min-height:38px;padding:8px 13px;border:0;border-bottom:2px solid transparent;background:transparent;color:var(--brand-muted);font-size:10px;font-weight:650;cursor:pointer}
+.edge-reports .reports-tabs button.active{border-bottom-color:var(--brand-accent);color:var(--brand-accent)}
+.edge-reports .reports-tabs button:focus-visible{outline:2px solid var(--brand-focus);outline-offset:2px}
+.edge-reports .reports-card{min-width:0;padding:19px 20px}
+.edge-reports .reports-card h3{margin:0 0 14px;font-size:14px;font-weight:650}
+.edge-reports .reports-card-heading{display:flex;justify-content:space-between;align-items:end;gap:14px;margin-bottom:14px}
+.edge-reports .reports-card-heading>div>span{color:var(--brand-subtle);font-size:8px;font-weight:700;letter-spacing:.14em}
+.edge-reports .reports-card-heading h2{margin:5px 0 0;font-size:17px;font-weight:650}
+.edge-reports .reports-card-heading>small{color:var(--brand-muted);font-size:9px}
+.edge-reports .reports-stat-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:30px}
+.edge-reports .reports-stat{min-width:0;min-height:39px;display:flex;justify-content:space-between;align-items:center;gap:14px;padding:8px 0;border-top:1px solid var(--brand-line)}
+.edge-reports .reports-stat>span{min-width:0;color:var(--brand-muted);font-size:10px;line-height:1.45}
+.edge-reports .reports-stat>span small{display:block;margin-top:2px;color:var(--brand-subtle);font-size:8px}
+.edge-reports .reports-stat>strong{flex:0 0 auto;color:var(--brand-text);font-size:11px;font-weight:650;text-align:right;overflow-wrap:anywhere}
+.edge-reports .reports-subsection{margin-top:18px;padding-top:15px;border-top:1px solid var(--brand-line)}
+.edge-reports .reports-subsection h3{margin-bottom:8px}
+.edge-reports .reports-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:14px}
+.edge-reports .reports-full{min-width:0;grid-column:1/-1}
+.edge-reports .reports-note{margin:0 0 12px;color:var(--brand-muted);font-size:9px;line-height:1.6}
+.edge-reports .reports-drawdown-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-bottom:14px}
+.edge-reports .reports-drawdown-stats>div{min-width:0;display:grid;gap:4px;padding:9px;border:1px solid var(--brand-line);border-radius:6px}
+.edge-reports .reports-drawdown-stats span,.edge-reports .reports-drawdown-stats small{color:var(--brand-muted);font-size:9px}
+.edge-reports .reports-drawdown-stats strong{color:var(--brand-text);font-size:13px;overflow-wrap:anywhere}
+.edge-reports .reports-chart-group{margin-top:13px;padding-top:12px;border-top:1px solid var(--brand-line)}
+.edge-reports .reports-chart-group h4{margin:0 0 7px;color:var(--brand-muted);font-size:9px;font-weight:650}
+.edge-reports .reports-series{display:grid;gap:4px}
+.edge-reports .reports-series svg{display:block;width:100%;height:60px;overflow:visible}
+.edge-reports .reports-series-axis{stroke:var(--brand-line);stroke-width:1}
+.edge-reports .reports-series-line{fill:none;stroke:var(--brand-accent);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.edge-reports .reports-series>div{display:flex;justify-content:space-between;gap:10px;color:var(--brand-muted);font-size:9px}
+.edge-reports .reports-series>div b{color:var(--brand-text);font-size:10px}
+.edge-reports .reports-dimension-tabs{margin:2px 0 12px}
+.edge-reports .reports-compare-table{min-width:900px}
+.edge-reports .reports-table{min-width:680px}
+@media(max-width:900px){.edge-reports .reports-grid{grid-template-columns:1fr}.edge-reports .reports-full{grid-column:auto}}
+@media(max-width:600px){
+ .edge-reports .reports-card{padding:16px 13px}
+ .edge-reports .reports-stat-list{grid-template-columns:1fr}
+ .edge-reports .reports-card-heading{align-items:flex-start;flex-direction:column}
+ .edge-reports .reports-drawdown-stats{grid-template-columns:1fr 1fr}
+ .edge-reports .reports-tabs button{padding:8px 9px}
+}

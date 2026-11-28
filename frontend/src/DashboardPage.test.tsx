@@ -161,6 +161,8 @@ describe("Dashboard", () => {
     expect(screen.getByRole("heading", { name: "Recent trades" })).toBeTruthy();
     expect(screen.getByRole("heading", { name: "Playbook analysis" })).toBeTruthy();
     expect(screen.getByRole("heading", { name: "Target test" })).toBeTruthy();
+    expect(screen.queryByText("Additional workbook analysis and comparison detail")).toBeNull();
+    expect(screen.queryByRole("heading", { name: "Detailed performance statistics" })).toBeNull();
     expect(screen.getByText(/2 COUNTED OF 4 LOGGED TRADES/)).toBeTruthy();
   });
 

@@ -61,6 +61,14 @@ describe("application shell", () => {
     expect(screen.getByRole("heading", { name: "Trade records" })).toBeTruthy();
   });
 
+  it("renders the Reports workspace when Reports navigation is selected", async () => {
+    mockApi();
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: /Reports/ }));
+    expect(screen.getByRole("heading", { name: "Reports" })).toBeTruthy();
+    expect(await screen.findByText("Report data is unavailable for this response.")).toBeTruthy();
+  });
+
   it("exposes an accessible theme toggle", () => {
     mockApi();
     render(<App />);

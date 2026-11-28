@@ -3,6 +3,7 @@ import SettingsPage from "./SettingsPage";
 import PlaybooksPage from "./PlaybooksPage";
 import TradePage from "./TradePage";
 import DashboardPage from "./DashboardPage";
+import ReportsPage from "./ReportsPage";
 
 const areas = [
   { id: "dashboard", label: "Dashboard", code: "01" },
@@ -92,6 +93,8 @@ export default function App() {
             <DashboardPage onSelectTrade={(id) => { setSelectedTradeId(id); setActiveArea("journal"); }} />
           ) : activeArea === "settings" ? (
             <SettingsPage />
+          ) : activeArea === "reports" ? (
+            <ReportsPage />
           ) : activeArea === "playbooks" ? (
             <PlaybooksPage />
           ) : activeArea === "journal" ? (
