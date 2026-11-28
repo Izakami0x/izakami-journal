@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 
 type PhaseFilter = "" | "BACKTEST" | "FORWARD_TEST";
 type StatusFilter = "" | "TAKEN" | "MISSED";
@@ -369,158 +369,6 @@ function MarketBehaviour({ comparisons, breakdowns }: { comparisons: DashboardDa
 }
 
 
-type DashboardChartValue = { label: string; value: string | null };
-
-function DashboardChartCard({ title, children, note }: {
-  title: string;
-  children: ReactNode;
-  note?: string;
-}) {
-  return <section className="dashboard-chart-card" aria-label={title}>
-    <h3>{title}</h3>
-    {children}
-    {note && <p className="dashboard-note">{note}</p>}
-  </section>;
-}
-
-function DashboardLineChart({ title, points, valueLabel, formatAxis, area = false }: {
-  title: string;
-  points: { x: number; y: number }[];
-  valueLabel: string;
-  formatAxis: (value: number) => string;
-  area?: boolean;
-}) {
-  const width = 720;
-  const height = 280;
-  const left = 76;
-  const right = 20;
-  const top = 18;
-  const bottom = 48;
-  const plotWidth = width - left - right;
-  const plotHeight = height - top - bottom;
-  if (points.length === 0) {
-    return <DashboardChartCard title={title}><p className="dashboard-chart-empty">No eligible chart data for these filters.</p></DashboardChartCard>;
-  }
-  const values = points.map((point) => point.y);
-  let min = values.reduce((current, value) => Math.min(current, value), area ? 0 : Number.POSITIVE_INFINITY);
-  let max = values.reduce((current, value) => Math.max(current, value), area ? 0 : Number.NEGATIVE_INFINITY);
-  if (min === max) {
-    const padding = Math.abs(min) * 0.05 || 1;
-    min -= padding;
-    max += padding;
-  } else {
-    const padding = (max - min) * 0.08;
-    min -= padding;
-    max += padding;
-  }
-  if (area) min = Math.min(0, min);
-  const xAt = (index: number) => left + (points.length === 1 ? plotWidth / 2 : (index / (points.length - 1)) * plotWidth);
-  const yAt = (value: number) => top + ((max - value) / (max - min)) * plotHeight;
-  const path = points.map((point, index) => `${index === 0 ? "M" : "L"} ${xAt(index).toFixed(2)} ${yAt(point.y).toFixed(2)}`).join(" ");
-  const areaPath = `${path} L ${xAt(points.length - 1).toFixed(2)} ${yAt(0).toFixed(2)} L ${xAt(0).toFixed(2)} ${yAt(0).toFixed(2)} Z`;
-  const ticks = Array.from({ length: 5 }, (_, index) => max - ((max - min) * index) / 4);
-  const xLabelIndexes = Array.from(new Set([0, Math.floor((points.length - 1) / 2), points.length - 1]));
-  return <DashboardChartCard title={title}>
-    <div className="dashboard-chart-viewport">
-      <svg className="dashboard-chart-svg" viewBox={`0 0 ${width} ${height}`} role="img" aria-label={title}>
-        <title>{title}</title>
-        <desc>{`${valueLabel} by filtered eligible trade number.`}</desc>
-        {ticks.map((tick, index) => <g key={index}>
-          <line x1={left} x2={width - right} y1={yAt(tick)} y2={yAt(tick)} className="dashboard-chart-gridline" />
-          <text x={left - 10} y={yAt(tick) + 4} textAnchor="end" className="dashboard-chart-axis-text">{formatAxis(tick)}</text>
-        </g>)}
-        {(area || (min <= 0 && max >= 0)) && <line x1={left} x2={width - right} y1={yAt(0)} y2={yAt(0)} className="dashboard-chart-zero" />}
-        {area && <path d={areaPath} className="dashboard-chart-area" />}
-        <path d={path} className="dashboard-chart-line" />
-        {points.length <= 60 && points.map((point, index) => <circle key={point.x} cx={xAt(index)} cy={yAt(point.y)} r="3" className="dashboard-chart-point"><title>{`Trade ${point.x}: ${formatAxis(point.y)}`}</title></circle>)}
-        {xLabelIndexes.map((pointIndex, index) => <text key={points[pointIndex].x} x={xAt(pointIndex)} y={height - 15} textAnchor={index === 0 ? "start" : index === xLabelIndexes.length - 1 ? "end" : "middle"} className="dashboard-chart-axis-text">{points[pointIndex].x}</text>)}
-        <text x={left + plotWidth / 2} y={height - 1} textAnchor="middle" className="dashboard-chart-axis-title">Trade # (filtered)</text>
-        <text transform={`translate(16 ${top + plotHeight / 2}) rotate(-90)`} textAnchor="middle" className="dashboard-chart-axis-title">{valueLabel}</text>
-      </svg>
-    </div>
-  </DashboardChartCard>;
-}
-
-function DashboardHorizontalBarChart({ title, rows, valueLabel }: {
-  title: string;
-  rows: DashboardChartValue[];
-  valueLabel: string;
-}) {
-  const values = rows.map((row) => row.value === null ? null : Number(row.value));
-  const validValues = values.filter((value): value is number => value !== null && Number.isFinite(value));
-  if (rows.length === 0) {
-    return <DashboardChartCard title={title}><p className="dashboard-chart-empty">No configured categories are available.</p></DashboardChartCard>;
-  }
-  const negativeExtent = Math.abs(validValues.reduce((minimum, value) => Math.min(minimum, value), 0));
-  const positiveExtent = validValues.reduce((maximum, value) => Math.max(maximum, value), 0);
-  const totalExtent = negativeExtent + positiveExtent || 1;
-  const zeroPosition = negativeExtent + positiveExtent === 0 ? 50 : (negativeExtent / totalExtent) * 100;
-  return <DashboardChartCard title={title}>
-    <div className="dashboard-chart-category-list" role="img" aria-label={title} aria-description={`${valueLabel} by every returned category: ${rows.map((row) => `${row.label}, ${row.value === null ? "unavailable" : formatNumber(row.value)}`).join("; ")}. Bars diverge from zero.`}>
-      {rows.map((row, index) => {
-        const value = values[index];
-        const valid = value !== null && Number.isFinite(value);
-        const negativeWidth = value !== null && Number.isFinite(value) && value < 0 && negativeExtent > 0 ? (Math.abs(value) / negativeExtent) * zeroPosition : 0;
-        const positiveWidth = value !== null && Number.isFinite(value) && value > 0 && positiveExtent > 0 ? (value / positiveExtent) * (100 - zeroPosition) : 0;
-        return <div className="dashboard-chart-category-row" key={row.label} aria-label={`${row.label}: ${valid ? formatNumber(row.value) : "unavailable"}`}>
-          <span className="dashboard-chart-category-label">{row.label}</span>
-          <div className="dashboard-chart-track" style={{ "--zero-position": `${zeroPosition}%` } as CSSProperties & { "--zero-position": string }}>
-            {negativeWidth > 0 && <span className="dashboard-chart-fill dashboard-chart-fill-negative" title={`${row.label}: ${formatNumber(row.value)}`} style={{ left: `${zeroPosition - negativeWidth}%`, width: `${negativeWidth}%` }} />}
-            {positiveWidth > 0 && <span className="dashboard-chart-fill dashboard-chart-fill-positive" title={`${row.label}: ${formatNumber(row.value)}`} style={{ left: `${zeroPosition}%`, width: `${positiveWidth}%` }} />}
-          </div>
-          <span className="dashboard-chart-category-value">{valid ? formatNumber(row.value, 0) : <em className="dashboard-chart-null">—</em>}</span>
-        </div>;
-      })}
-    </div>
-    <p className="dashboard-note">Zero baseline · all returned categories shown</p>
-  </DashboardChartCard>;
-}
-
-function DashboardColumnChart({ title, rows, valueLabel, formatAxis }: {
-  title: string;
-  rows: DashboardChartValue[];
-  valueLabel: string;
-  formatAxis: (value: number) => string;
-}) {
-  const values = rows.map((row) => row.value === null ? null : Number(row.value));
-  const validValues = values.filter((value): value is number => value !== null && Number.isFinite(value));
-  if (rows.length === 0) {
-    return <DashboardChartCard title={title}><p className="dashboard-chart-empty">No entry-hour rows are available.</p></DashboardChartCard>;
-  }
-  const width = 560, height = 280, left = 54, right = 12, top = 18, bottom = 42;
-  const plotWidth = width - left - right, plotHeight = height - top - bottom;
-  let min = validValues.reduce((current, value) => Math.min(current, value), 0);
-  let max = validValues.reduce((current, value) => Math.max(current, value), 0);
-  if (min === max) { min = -1; max = 1; }
-  const yAt = (value: number) => top + ((max - value) / (max - min)) * plotHeight;
-  const zeroY = yAt(0);
-  const band = plotWidth / Math.max(rows.length, 1);
-  const barWidth = Math.max(2, Math.min(18, band * 0.66));
-  const ticks = Array.from({ length: 5 }, (_, index) => max - ((max - min) * index) / 4);
-  return <DashboardChartCard title={title} note="Blank bars indicate unavailable values, not zero. Hours remain in API order.">
-    <div className="dashboard-chart-viewport">
-      <svg className="dashboard-chart-svg" viewBox={`0 0 ${width} ${height}`} role="img" aria-label={title}>
-        <title>{title}</title>
-        <desc>{`${valueLabel} by entry hour in chronological order. ${rows.map((row) => `${row.label}: ${row.value === null ? "unavailable" : formatNumber(row.value)}`).join("; ")}. All returned hour slots are retained; unavailable values are not plotted as zero.`}</desc>
-        {ticks.map((tick, index) => <g key={index}>
-          <line x1={left} x2={width - right} y1={yAt(tick)} y2={yAt(tick)} className="dashboard-chart-gridline" />
-          <text x={left - 8} y={yAt(tick) + 4} textAnchor="end" className="dashboard-chart-axis-text">{formatAxis(tick)}</text>
-        </g>)}
-        <line x1={left} x2={width - right} y1={zeroY} y2={zeroY} className="dashboard-chart-zero" />
-        {rows.map((row, index) => {
-          const value = values[index];
-          if (value === null || !Number.isFinite(value) || value === 0) return null;
-          const x = left + band * index + (band - barWidth) / 2;
-          const y = Math.min(yAt(value), zeroY);
-          return <rect key={row.label} x={x} y={y} width={barWidth} height={Math.max(0, Math.abs(zeroY - yAt(value)))} className={value < 0 ? "dashboard-chart-bar-negative" : "dashboard-chart-bar"}><title>{`${row.label}: ${formatNumber(row.value)}`}</title></rect>;
-        })}
-        {rows.map((row, index) => index % 3 === 0 || index === rows.length - 1 ? <text key={row.label} x={left + band * (index + 0.5)} y={height - 13} textAnchor="middle" className="dashboard-chart-hour-label">{row.label.slice(0, 2)}</text> : null)}
-        <text transform={`translate(15 ${top + plotHeight / 2}) rotate(-90)`} textAnchor="middle" className="dashboard-chart-axis-title">{valueLabel}</text>
-      </svg>
-    </div>
-  </DashboardChartCard>;
-}
-
 function DashboardMonthlyRCalendar({ months }: { months: DashboardMonthlyRCalendar[] }) {
   const latestMonth = months.length > 0
     ? months[months.length - 1].month
@@ -828,7 +676,7 @@ export default function DashboardPage({onSelectTrade}:{onSelectTrade?:(id:string
           <article className="edge-card"><h3>Target test</h3><p className="edge-card-note">How often MFE reached a fixed target. Optimistic upper bound.</p><div className="dashboard-table-wrap"><table className="edge-table"><thead><tr><th>Target</th><th>With MFE</th><th>Reached</th><th>Reach rate</th><th>Est. expectancy</th></tr></thead><tbody>{metrics.target_tests.map(t=><tr key={t.target_r}><th>{formatNumber(t.target_r)}R</th><td>{t.eligible_count}</td><td>{t.reached_count}</td><td>{formatPercent(t.reach_probability)}</td><td>{formatR(t.estimated_expectancy_r)}</td></tr>)}</tbody></table></div><p className="edge-card-note">Optimistic upper-bound only; MFE does not establish event order relative to stop or exit.</p></article>
         </section>
         <details className="dashboard-legacy-analysis"><summary>Additional workbook analysis and comparison detail</summary>
-          <details className="dashboard-performance"><summary><h2>Detailed performance statistics</h2></summary><DashboardCharts metrics={metrics}/><div className="dashboard-secondary-metrics">{[["Gross profit",formatNumber(metrics.gross_profit)],["Gross loss (magnitude)",formatNumber(metrics.gross_loss)],["Average net P/L",formatNumber(metrics.average_net_pl)],["Average win",formatNumber(metrics.average_win_pl)],["Average loss (magnitude)",formatNumber(metrics.average_loss_pl)],["Payoff ratio",formatNumber(metrics.payoff_ratio)],["Expectancy P/L",formatNumber(metrics.expectancy_pl)],["Largest win",formatNumber(metrics.largest_win)],["Largest loss",formatNumber(metrics.largest_loss)],["Loss rate",formatPercent(metrics.loss_rate)],["Return on starting balance",formatPercent(metrics.return_on_starting_balance)],["Average R",formatNumber(metrics.average_r)],["R standard deviation",formatNumber(metrics.standard_deviation_r)],["t-stat of average R",formatNumber(metrics.t_stat)]].map(([label,value])=><Metric key={label} label={label} value={value} note={label==="t-stat of average R"?"Rule-of-thumb only; not proof of a genuine edge.":undefined}/>)}</div></details>
+          <details className="dashboard-performance"><summary><h2>Detailed performance statistics</h2></summary><div className="dashboard-secondary-metrics">{[["Gross profit",formatNumber(metrics.gross_profit)],["Gross loss (magnitude)",formatNumber(metrics.gross_loss)],["Average net P/L",formatNumber(metrics.average_net_pl)],["Average win",formatNumber(metrics.average_win_pl)],["Average loss (magnitude)",formatNumber(metrics.average_loss_pl)],["Payoff ratio",formatNumber(metrics.payoff_ratio)],["Expectancy P/L",formatNumber(metrics.expectancy_pl)],["Largest win",formatNumber(metrics.largest_win)],["Largest loss",formatNumber(metrics.largest_loss)],["Loss rate",formatPercent(metrics.loss_rate)],["Return on starting balance",formatPercent(metrics.return_on_starting_balance)],["Average R",formatNumber(metrics.average_r)],["R standard deviation",formatNumber(metrics.standard_deviation_r)],["t-stat of average R",formatNumber(metrics.t_stat)]].map(([label,value])=><Metric key={label} label={label} value={value} note={label==="t-stat of average R"?"Rule-of-thumb only; not proof of a genuine edge.":undefined}/>)}</div></details>
           <details className="dashboard-risk"><summary><h2>Risk and excursion metrics</h2></summary><div className="dashboard-risk-metrics">{[["Maximum drawdown",formatNumber(metrics.max_drawdown)],["Maximum drawdown %",formatPercent(metrics.max_drawdown_pct)],["Current drawdown",formatNumber(metrics.current_drawdown)],["Current drawdown %",formatPercent(metrics.current_drawdown_pct)],["Current equity",formatNumber(metrics.current_equity)],["Peak equity",formatNumber(metrics.peak_equity)],["Recovery factor",formatNumber(metrics.recovery_factor)],["Average winning R",formatR(metrics.risk_reward.average_winner_r)],["Average losing R",formatR(metrics.risk_reward.average_loser_r)],["Realized reward / risk",formatNumber(metrics.risk_reward.realized_reward_risk)],["Average MAE winners",formatNumber(metrics.risk_reward.average_mae_winners)],["Average MAE losers",formatNumber(metrics.risk_reward.average_mae_losers)],["Average MFE winners",formatNumber(metrics.risk_reward.average_mfe_winners)],["Average MFE losers",formatNumber(metrics.risk_reward.average_mfe_losers)],["Winner capture",formatPercent(metrics.risk_reward.winner_capture_pct)],["Losers with MFE ≥1R",formatPercent(metrics.risk_reward.losers_mfe_at_least_1r_pct)],["Winners with MAE ≥0.5R",formatPercent(metrics.risk_reward.winners_mae_at_least_half_r_pct)],["Trades with both MAE and MFE",formatNumber(metrics.risk_reward.trades_with_both_excursions,0)]].map(([label,value])=><Metric key={label} label={label} value={value}/>)}</div></details>
           <details className="dashboard-execution"><summary><h2>Detailed execution and discipline</h2></summary><div className="dashboard-execution-tables">
             <PerformanceTable title="Plan-followed performance" rows={[{label:"Plan followed",summary:metrics.execution_behavior.plan_followed_comparison.followed},{label:"Plan not followed",summary:metrics.execution_behavior.plan_followed_comparison.not_followed}]}/>
