@@ -170,8 +170,17 @@ describe("Dashboard", () => {
     render(<DashboardPage />);
     const calendar = await screen.findByRole("region", { name: "Monthly R calendar" });
     expect(calendar).toBeTruthy();
-    expect(screen.getByRole("heading", { name: "R per month" })).toBeTruthy();
-    expect(screen.getByText("December 2026")).toBeTruthy();
+    expect(screen.queryByRole("heading", { name: "R per month" })).toBeNull();
+    expect(screen.queryByText("MONTHLY PERFORMANCE")).toBeNull();
+    expect(screen.queryByText("Daily net R and trade count, with weekly totals. Uses the current Dashboard filters.")).toBeNull();
+    const navigation = calendar.querySelector(".dashboard-r-calendar-navigation");
+    const arrows = navigation?.querySelector(".dashboard-r-calendar-arrows");
+    const monthLabel = screen.getByText("December 2026");
+    expect(arrows).not.toBeNull();
+    expect(arrows?.querySelector('[aria-label="Previous month"]')).not.toBeNull();
+    expect(arrows?.querySelector('[aria-label="Next month"]')).not.toBeNull();
+    expect(arrows?.compareDocumentPosition(monthLabel) ?? 0).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(monthLabel.parentElement).toBe(navigation);
     expect(screen.getByLabelText("2026-12-01: +2.00R, 1 trade")).toBeTruthy();
 
     fireEvent.click(screen.getByRole("button", { name: "Previous month" }));
