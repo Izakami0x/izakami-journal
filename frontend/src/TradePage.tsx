@@ -524,7 +524,7 @@ export default function TradePage({ initialTradeId, filters = EMPTY_DASHBOARD_FI
         {loading ? <p className="trade-state">Loading journal…</p> : trades.length === 0 ? (
           <div className="trade-empty"><strong>No trades recorded yet.</strong><p>Create a Trade entry to begin. Incomplete entries are saved as drafts and are not automatically counted in statistics.</p></div>
         ) : filteredTrades.length === 0 ? <p className="trade-state">No trades match these filters or the current search.</p> : (
-          <div className="trade-table-wrap" role="region" aria-label="Trade records" tabIndex={0}>
+          <div className="trade-table-wrap" role="group" aria-label="Scrollable Trade table" tabIndex={0}>
             <table className="trade-table"><thead><tr><th>Open date</th><th>Symbol</th><th>Status</th><th>Playbook</th><th>Entry</th><th>Exit</th><th>Net R</th><th>Net $</th><th>Adherence</th><th>Flags</th><th>Notes</th></tr></thead>
               <tbody>{filteredTrades.map((trade) => {
                 const flags = trade.diagnostics.exclusions.length + trade.diagnostics.warnings.length + trade.diagnostics.analysis_omissions.length;
