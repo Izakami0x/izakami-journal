@@ -1267,3 +1267,8 @@ The owner replaced the prior UI reference with `design/edge-ledger/` as the sole
 ### Phase 09 UI-guidance iteration — shared shell status (2026-11-28)
 
 The first Edge Ledger shared-shell slice is authored on `phase-09-v2` in `App.tsx`, `styles.css`, and `App.test.tsx`. Owner verification and visual acceptance are pending. Dashboard-specific layout work is gated on that acceptance. No API or backend scope is included in this shell task.
+
+
+### Edge Ledger shell contrast follow-up (2026-11-28)
+
+The focused App test passed. The full frontend suite found one contrast-token regression in the existing Playbooks test; light muted text was 4.325:1 on #f4f5f6. The theme tokens were corrected without weakening the test. Full frontend rerun and remaining owner checks/visual acceptance are pending.
