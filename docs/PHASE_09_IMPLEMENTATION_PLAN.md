@@ -1,6 +1,6 @@
 # Phase 09 Implementation Plan
 
-**Status:** First representative implementation slice authored on `phase-09`; owner-run verification and visual review pending. The owner's first full-suite run reported 39/40, and the stale Playbooks token assertions have been updated; rerun pending.  
+**Status:** First representative implementation slice authored on `phase-09`; corrected full frontend test suite is owner-reported passed. ESLint, typecheck, production build, and owner visual review remain pending.  
 **Recorded:** 2026-11-28  
 **Development branch:** `phase-09`  
 **Primary target:** Windows 10 desktop, 1920 × 1080 visual review baseline; responsive narrow layouts remain required.
@@ -138,8 +138,9 @@ Phase 09 development is restricted to the existing `phase-09` branch. Do not mod
 - Shared CSS theme tokens, shell palette mapping, wider content canvas, and responsive eight-chart Dashboard redesign are authored on `phase-09`.
 - Four category breakdowns now use horizontal diverging bars; entry-hour charts use chronological columns; drawdown uses an area + line treatment.
 - Regression coverage was updated for the eight charts, negative category bars, null hourly values, and chronological hour labels.
-- No local frontend test, lint, typecheck, production build, or owner visual-review pass is claimed.
-- Next gate: owner-run Windows 10 checks and owner visual review in light/dark themes at 1920 × 1080 and narrower widths.
+- The owner reports the corrected full frontend `npm test` suite passed on Windows 10; exact counts/transcript and tested HEAD are not inferred.
+- ESLint, typecheck, production build, and owner visual review remain pending.
+- Next gate: remaining Windows 10 automated checks and owner visual review in light/dark themes at 1920 × 1080 and narrower widths.
 
 
 ### Verification incident — 2026-11-28
@@ -150,3 +151,8 @@ The first owner-run focused Dashboard test attempt failed during TSX transformat
 ### Full-suite regression follow-up — 2026-11-28
 
 The owner's first full `npm test` run compiled and executed five frontend test files: 39 passed and 1 failed. Dashboard passed all 11 tests. The sole failure was the Playbooks stylesheet test's literal expectations for pre-Phase 09 token names. The test now checks the approved Phase 09 token references and actual light/dark sidebar contrast. No application behavior or CSS was changed for this correction. The owner must rerun the test suite; no pass is claimed. Lint, typecheck, build, and visual review remain pending.
+
+
+### Corrected frontend test suite — 2026-11-28
+
+The owner reports that the corrected full frontend `npm test` suite passed on Windows 10. This clears the full test-suite gate for the first representative slice. The earlier 39/40 result and test-only Playbooks token correction remain in the audit trail. Exact test counts/transcript, runtime versions, tested HEAD SHA, and local synchronization are not inferred. ESLint, typecheck, production build, and owner visual review remain pending. Do not extend the design system to other screens or proceed to the next Dashboard section until the remaining automated checks and explicit visual acceptance are complete.
