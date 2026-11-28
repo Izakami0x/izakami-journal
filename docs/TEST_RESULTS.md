@@ -2469,3 +2469,12 @@ The owner ran `npm test -- src/DashboardPage.test.tsx` on Windows 10 from `front
 **Correction authored on `phase-09`:** updated the Playbooks regression to assert the current shell token references and verify the light sidebar utility text (`#B8BECB` on `#142950`) and dark sidebar utility text (`#91A9B2` on `#070B0D`) each meet the 4.5:1 text contrast threshold. This is test-only; no application CSS or behavior changed. The revised test has not been run by the owner.
 
 **Current status:** full frontend tests remain **PENDING RERUN**; lint, typecheck, production build, and owner visual review remain pending. This is owner-run local Windows 10 evidence, not CI. GitHub Actions remains paused and was not triggered.
+
+
+## 2026-11-28 — Phase 09 corrected full frontend test suite passed
+
+**Owner-reported Windows 10 command:** `npm test` (from `frontend`).
+
+**Observed result:** the owner reports that the corrected full frontend test suite passed. This supersedes the earlier 39-passed/1-failed run for current test status; the earlier failure and test-only correction remain documented above as audit history. Exact test counts, full transcript, runtime versions, tested HEAD SHA, and working-tree/synchronization state were not supplied and are not inferred.
+
+**Verification status:** full frontend test-suite gate for the first Phase 09 representative slice is **OWNER-REPORTED PASS**. ESLint (`npm run lint`), TypeScript typecheck (`npm run typecheck`), Vite production build (`npm run build`), and owner visual review at 1920 × 1080 and narrower widths in light/dark themes remain pending. This is local owner-run evidence, not CI. GitHub Actions remains paused and was not triggered.
