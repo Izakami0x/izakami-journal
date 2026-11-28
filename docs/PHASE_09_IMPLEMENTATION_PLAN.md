@@ -209,3 +209,10 @@ Owner visually accepted the calendar and requested a compact header. Remove the 
 ### Monthly R calendar header alignment correction — 2026-11-28
 
 The owner corrected the requested alignment: Month Year on the left; previous/next arrows grouped on the right, all on one row. The redundant eyebrow/title/subtitle remain removed. This supersedes the immediately preceding left-arrows/right-month-label instruction. No behavior or data changes.
+
+
+## Phase 09 Journal layout slice — 2026-11-28
+
+Implemented the first Journal composition pass against `design/WebUI/`: a persistent desktop list-left/editor-right grid, compact API-backed Trade record cards, right-side selected-editor/empty state, grouped identity/classification and prices/sizing sections, separate Concept checklist, and notes/timeframe evidence before side-by-side Entry/Exit links. Narrow layouts stack list then editor. Existing API calls, payloads, field semantics, server validation, draft persistence, diagnostics, archived historical references, and focus restoration are preserved. No mock calculations, synthetic data, image paste/drop, backend/API/schema/workbook/dependency/workflow changes.
+
+Focused TradePage regressions were updated/added for the split-pane composition, card-based record access, archived references, diagnostics, and evidence grouping. Owner-run verification and visual acceptance are pending; do not proceed to Playbooks or another page until this Journal slice is verified and accepted. Continue only on `phase-09`; CI remains paused.
