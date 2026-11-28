@@ -2761,3 +2761,10 @@ npm run build
 **Correction authored:** commit `477855294d7d164f17d89f46aef5ec9474ff3eeb` imports Testing Library `within` and scopes all five KPI-label assertions to the named `Dashboard key performance indicators` region. Production UI, CSS, API, calculations, and test thresholds are unchanged.
 
 **Verification status:** the corrected focused and full Vitest suites have not yet been rerun. The frontend automated gate is therefore still pending despite the reported lint/typecheck/build passes. Dashboard visual review and Reports remain blocked. GitHub Actions remains paused and was not triggered; work only on `phase-09-v2`.
+
+
+## 2026-11-28 — D-039 Dashboard refinement authored; verification pending
+
+The owner approved preserving the exact Edge Ledger Dashboard composition and explicitly rejected the hybrid eight-chart Dashboard layout. The implementation removes the legacy eight-chart Dashboard matrix and its unused render helpers/styles, retains the existing Edge Ledger widgets and collapsed workbook-backed detail metrics, applies Dashboard-scoped light/dark brand and semantic tokens, and adds a regression assertion that the rejected chart section is absent.
+
+**Verification status:** no owner-run test or build output has been supplied for this new revision. Focused Dashboard tests, full frontend tests, lint, typecheck, production build, and visual review are all **PENDING**. The earlier lint/typecheck/build results and the prior pending Vitest result apply to an earlier revision and must not be reused as evidence for this change. GitHub Actions remains paused and was not triggered. Dashboard visual acceptance and the Reports gate remain pending.
