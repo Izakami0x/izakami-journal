@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Izakami Journal toolbar</title>
+<style>
+/* ===== DEMO PAGE ONLY: delete this block in your app ===== */
+:root { --page-bg: #0e151b; --page-ink: #e6edf3; --page-muted: #8794a3; }
+:root[data-theme="light"] { --page-bg: #f3f5f8; --page-ink: #14202b; --page-muted: #5b6876; }
+body { margin: 0; background: var(--page-bg); color: var(--page-ink); font-family: system-ui, sans-serif; }
+main { margin-left: 84px; padding: 32px; max-width: 720px; }
+main p { color: var(--page-muted); }
+dialog { border: 1px solid #2c3845; border-radius: 12px; background: #17212a; color: #e6edf3; padding: 24px; }
+dialog::backdrop { background: rgba(0, 0, 0, .5); }
+@media (max-width: 720px) { main { margin-left: 0; padding-bottom: 96px; } }
+
+/* ===== TOOLBAR CSS: copy from here ===== */
+#toolbar {
+  --tb-bg: #17212a;
+  --tb-border: #2c3845;
+  --tb-icon: #8794a3;
+  --tb-icon-hover: #e6edf3;
+  --tb-add: #8d8df5;
+  --tb-add-hover: #a3a4f8;
+  --tb-add-ink: #121a21;
+  --tb-active: #34c79a;
+  --tb-tip-ink: #e6edf3;
+
+  position: fixed;
+  left: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 8px;
+  background: var(--tb-bg);
+  border: 1px solid var(--tb-border);
+  border-radius: 20px;
+}
+:root[data-theme="light"] #toolbar {
+  --tb-bg: #ffffff;
+  --tb-border: #d5dce4;
+  --tb-icon: #5b6876;
+  --tb-icon-hover: #14202b;
+  --tb-add: #5b5bd6;
+  --tb-add-hover: #4a4ac2;
+  --tb-add-ink: #ffffff;
+  --tb-active: #0f9d76;
+  --tb-tip-ink: #14202b;
+}
+
+#toolbar .tb-btn {
+  position: relative;
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--tb-icon);
+  cursor: pointer;
+  transition: color .15s, background-color .15s;
+}
+#toolbar .tb-btn:hover { color: var(--tb-icon-hover); }
+#toolbar .tb-btn:focus-visible { outline: 2px solid var(--tb-add); outline-offset: 2px; }
+#toolbar .tb-ico { width: 20px; height: 20px; pointer-events: none; }
+
+#toolbar .tb-add { background: var(--tb-add); color: var(--tb-add-ink); }
+#toolbar .tb-add:hover { background: var(--tb-add-hover); color: var(--tb-add-ink); }
+#toolbar .tb-add .tb-ico { width: 22px; height: 22px; }
+
+#toolbar .tb-btn.is-active { color: var(--tb-active); box-shadow: inset 0 0 0 1.5px var(--tb-active); }
+
+#toolbar .tb-sep { width: 22px; height: 1px; background: var(--tb-border); margin: 2px 0; }
+
+/* Label that appears beside an icon */
+#toolbar .tb-tip {
+  position: absolute;
+  left: calc(100% + 10px);
+  top: 50%;
+  transform: translate(-4px, -50%);
+  padding: 4px 8px;
+  border: 1px solid var(--tb-border);
+  border-radius: 6px;
+  background: var(--tb-bg);
+  color: var(--tb-tip-ink);
+  font: 500 12px/1.3 system-ui, sans-serif;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity .15s, transform .15s;
+}
+#toolbar .tb-btn:hover .tb-tip,
+#toolbar .tb-btn:focus-visible .tb-tip { opacity: 1; transform: translate(0, -50%); }
+
+/* data-label="always": active page keeps its label. "flash": shows briefly after you switch. "off": hover only. */
+#toolbar[data-label="always"] .is-active .tb-tip,
+#toolbar[data-label="flash"] .is-active.is-flashing .tb-tip { opacity: 1; transform: translate(0, -50%); }
+
+/* Narrow screens: the toolbar becomes a bottom bar */
+@media (max-width: 720px) {
+  #toolbar {
+    left: 50%;
+    top: auto;
+    bottom: 12px;
+    transform: translateX(-50%);
+    flex-direction: row;
+  }
+  #toolbar .tb-sep { width: 1px; height: 22px; margin: 0 2px; }
+  #toolbar .tb-tip { left: 50%; top: auto; bottom: calc(100% + 10px); transform: translate(-50%, 4px); }
+  #toolbar .tb-btn:hover .tb-tip,
+  #toolbar .tb-btn:focus-visible .tb-tip { transform: translate(-50%, 0); }
+  #toolbar[data-label] .is-active:not(:hover):not(:focus-visible) .tb-tip { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #toolbar .tb-btn, #toolbar .tb-tip { transition: none; }
+}
+</style>
+</head>
+<body>
+
+<!-- ===== DEMO PAGE ONLY ===== -->
+<main>
+  <h1 id="page-title">Dashboard</h1>
+  <p>Press N to add a trade, or 1 to 5 to switch pages. Shortcuts pause while you type in a field or note.</p>
+</main>
+<dialog id="add-dialog">
+  <p>Your "Add trade" modal goes here.</p>
+  <button onclick="this.closest('dialog').close()">Close</button>
+</dialog>
+
+<!-- ===== TOOLBAR HTML: copy from here ===== -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5l0 14"/><path d="M5 12l14 0"/></symbol>
+    <symbol id="i-gauge" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0"/><path d="M11 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"/><path d="M13.41 10.59l2.59 -2.59"/><path d="M7 12a5 5 0 0 1 5 -5"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M19 4v16h-12a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2h12"/><path d="M19 16h-12a2 2 0 0 0 -2 2"/><path d="M9 8h6"/></symbol>
+    <symbol id="i-candle" viewBox="0 0 24 24"><path d="M4 7a1 1 0 0 1 1 -1h2a1 1 0 0 1 1 1v3a1 1 0 0 1 -1 1h-2a1 1 0 0 1 -1 -1l0 -3"/><path d="M6 4l0 2"/><path d="M6 11l0 9"/><path d="M10 15a1 1 0 0 1 1 -1h2a1 1 0 0 1 1 1v3a1 1 0 0 1 -1 1h-2a1 1 0 0 1 -1 -1l0 -3"/><path d="M12 4l0 10"/><path d="M12 19l0 1"/><path d="M16 6a1 1 0 0 1 1 -1h2a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-2a1 1 0 0 1 -1 -1l0 -4"/><path d="M18 4l0 1"/><path d="M18 11l0 9"/></symbol>
+    <symbol id="i-target" viewBox="0 0 24 24"><path d="M11 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"/><path d="M12 7a5 5 0 1 0 5 5"/><path d="M13 3.055a9 9 0 1 0 7.941 7.945"/><path d="M15 6v3h3l3 -3h-3v-3l-3 3"/><path d="M15 9l-3 3"/></symbol>
+    <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M12 6a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"/><path d="M4 6l8 0"/><path d="M16 6l4 0"/><path d="M6 12a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"/><path d="M4 12l2 0"/><path d="M10 12l10 0"/><path d="M15 18a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"/><path d="M4 18l11 0"/><path d="M19 18l1 0"/></symbol>
+  </defs>
+</svg>
+
+<nav id="toolbar" aria-label="Main" data-label="always">
+  <button class="tb-btn tb-add" type="button" data-action="add" aria-label="Add trade (N)">
+    <svg class="tb-ico" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-plus"/></svg>
+    <span class="tb-tip" aria-hidden="true">Add trade</span>
+  </button>
+
+  <div class="tb-sep" role="separator"></div>
+
+  <button class="tb-btn is-active" type="button" data-page="dashboard" aria-label="Dashboard" aria-current="page">
+    <svg class="tb-ico" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-gauge"/></svg>
+    <span class="tb-tip" aria-hidden="true">Dashboard</span>
+  </button>
+  <button class="tb-btn" type="button" data-page="journal" aria-label="Journal">
+    <svg class="tb-ico" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-book"/></svg>
+    <span class="tb-tip" aria-hidden="true">Journal</span>
+  </button>
+  <button class="tb-btn" type="button" data-page="reports" aria-label="Reports">
+    <svg class="tb-ico" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-candle"/></svg>
+    <span class="tb-tip" aria-hidden="true">Reports</span>
+  </button>
+  <button class="tb-btn" type="button" data-page="playbooks" aria-label="Playbooks">
+    <svg class="tb-ico" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-target"/></svg>
+    <span class="tb-tip" aria-hidden="true">Playbooks</span>
+  </button>
+
+  <div class="tb-sep" role="separator"></div>
+
+  <button class="tb-btn" type="button" data-page="settings" aria-label="Settings">
+    <svg class="tb-ico" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-sliders"/></svg>
+    <span class="tb-tip" aria-hidden="true">Settings</span>
+  </button>
+</nav>
+
+<!-- ===== TOOLBAR JS: copy from here ===== -->
+<script>
+(function () {
+  var bar = document.getElementById('toolbar');
+  var pages = Array.prototype.slice.call(bar.querySelectorAll('[data-page]'));
+  var flashTimer;
+
+  function setActive(page) {
+    pages.forEach(function (btn) {
+      var on = btn.dataset.page === page;
+      btn.classList.toggle('is-active', on);
+      if (on) btn.setAttribute('aria-current', 'page');
+      else btn.removeAttribute('aria-current');
+    });
+  }
+
+  function go(page) {
+    setActive(page);
+    // "flash" mode: show the label for a moment after switching
+    var active = bar.querySelector('.is-active');
+    clearTimeout(flashTimer);
+    pages.forEach(function (b) { b.classList.remove('is-flashing'); });
+    if (active) {
+      active.classList.add('is-flashing');
+      flashTimer = setTimeout(function () { active.classList.remove('is-flashing'); }, 1800);
+    }
+    document.dispatchEvent(new CustomEvent('toolbar:navigate', { detail: { page: page } }));
+  }
+
+  function add() {
+    document.dispatchEvent(new CustomEvent('toolbar:add'));
+  }
+
+  pages.forEach(function (btn) {
+    btn.addEventListener('click', function () { go(btn.dataset.page); });
+  });
+  bar.querySelector('[data-action="add"]').addEventListener('click', add);
+
+  // Keyboard shortcuts: N = add, 1 to 5 = pages. Ignored while typing.
+  document.addEventListener('keydown', function (e) {
+    if (e.ctrlKey || e.metaKey || e.altKey || e.defaultPrevented) return;
+    if (e.target.closest('input, textarea, select, [contenteditable=""], [contenteditable="true"]')) return;
+    if (e.key === 'n' || e.key === 'N') { e.preventDefault(); add(); return; }
+    var i = parseInt(e.key, 10);
+    if (i >= 1 && i <= pages.length) go(pages[i - 1].dataset.page);
+  });
+
+  // Call this from your own router when the page changes some other way
+  window.IzakamiToolbar = { setActive: setActive };
+})();
+
+/* ===== DEMO PAGE ONLY: wire these two events to your real app ===== */
+document.addEventListener('toolbar:navigate', function (e) {
+  var p = e.detail.page;
+  document.getElementById('page-title').textContent = p.charAt(0).toUpperCase() + p.slice(1);
+});
+document.addEventListener('toolbar:add', function () {
+  document.getElementById('add-dialog').showModal();
+});
+</script>
+</body>
+</html>
