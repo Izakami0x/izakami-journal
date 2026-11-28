@@ -2,7 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import SettingsPage from "./SettingsPage";
 import PlaybooksPage from "./PlaybooksPage";
 import TradePage from "./TradePage";
-import DashboardPage, { EMPTY_DASHBOARD_FILTERS, type DashboardFilters } from "./DashboardPage";
+import DashboardPage from "./DashboardPage";
+import { EMPTY_DASHBOARD_FILTERS, type DashboardFilters } from "./dashboardFilters";
 import ReportsPage from "./ReportsPage";
 
 const areas = [
