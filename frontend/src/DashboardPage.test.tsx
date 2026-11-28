@@ -1,6 +1,7 @@
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import DashboardPage from "./DashboardPage";
+import DashboardPage, { EMPTY_DASHBOARD_FILTERS } from "./DashboardPage";
+import { useState } from "react";
 
 const metrics = {
   overall_verdict: { code: "TOO_EARLY", label: "Too early to judge", detail: "The sample is below the configured minimum." },
@@ -139,12 +140,17 @@ function mockApi() {
   return fetchMock;
 }
 
+function DashboardHarness({ onSelectTrade }: { onSelectTrade?: (id: string) => void }) {
+  const [filters, setFilters] = useState(EMPTY_DASHBOARD_FILTERS);
+  return <DashboardPage filters={filters} onFiltersChange={setFilters} onSelectTrade={onSelectTrade} />;
+}
+
 describe("Dashboard", () => {
   beforeEach(() => { mockApi(); });
   afterEach(() => vi.unstubAllGlobals());
 
   it("renders the Edge Ledger Dashboard hierarchy from production aggregate fields", async () => {
-    render(<DashboardPage />);
+    render(<DashboardHarness />);
     expect(await screen.findByRole("heading", { name: "Too early to judge" })).toBeTruthy();
     const kpis = screen.getByRole("region", { name: "Dashboard key performance indicators" });
     expect(within(kpis).getByText("Net P/L")).toBeTruthy();
@@ -167,7 +173,7 @@ describe("Dashboard", () => {
   });
 
   it("shows only active alert chips and the concept comparison", async () => {
-    render(<DashboardPage />);
+    render(<DashboardHarness />);
     expect(await screen.findByRole("region", { name: "Dashboard key performance indicators" })).toBeTruthy();
     const alerts = screen.getByLabelText("Active alerts");
     expect(alerts.textContent).toContain("Losing streak");
@@ -178,7 +184,7 @@ describe("Dashboard", () => {
   });
 
   it("renders the API-backed monthly R calendar and navigates months", async () => {
-    render(<DashboardPage />);
+    render(<DashboardHarness />);
     const calendar = await screen.findByRole("region", { name: "Monthly R calendar" });
     expect(calendar).toBeTruthy();
     expect(screen.getByText("December 2026")).toBeTruthy();
@@ -190,7 +196,7 @@ describe("Dashboard", () => {
 
   it("includes selected filters in the aggregate API request", async () => {
     const fetchMock = vi.mocked(fetch);
-    render(<DashboardPage />);
+    render(<DashboardHarness />);
     fireEvent.change(await screen.findByLabelText("Playbook"), { target: { value: "PB02" } });
     fireEvent.change(screen.getByLabelText("From"), { target: { value: "2026-11-01" } });
     fireEvent.change(screen.getByLabelText("To"), { target: { value: "2026-11-27" } });
@@ -204,7 +210,7 @@ describe("Dashboard", () => {
 
   it("opens a selected recent trade through the Journal selection callback", async () => {
     const onSelectTrade = vi.fn();
-    render(<DashboardPage onSelectTrade={onSelectTrade} />);
+    render(<DashboardHarness onSelectTrade={onSelectTrade} />);
     const button = await screen.findByRole("button", { name: "2026-11-25" });
     fireEvent.click(button);
     expect(onSelectTrade).toHaveBeenCalledWith("trade-2");
@@ -217,7 +223,7 @@ describe("Dashboard", () => {
       return response({ detail: "Database is unavailable." }, 503);
     });
     vi.stubGlobal("fetch", fetchMock);
-    render(<DashboardPage />);
+    render(<DashboardHarness />);
     expect(await screen.findByText("Database is unavailable.")).toBeTruthy();
     expect(screen.getByRole("button", { name: "Retry" })).toBeTruthy();
   });

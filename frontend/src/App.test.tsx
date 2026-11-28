@@ -13,7 +13,7 @@ function dashboardResponse() {
 function mockApi() {
   const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
     const url = String(input);
-    const body = url === "/api/playbooks" ? []
+    const body = url === "/api/playbooks" ? [{ id: "PB01", name: "Reversal Setup", is_archived: false }]
       : url.startsWith("/api/dashboard/aggregates") ? dashboardResponse()
         : url === "/api/trades" ? []
           : url === "/api/trade-options" ? { concepts: [], playbooks: [] }

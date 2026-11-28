@@ -126,3 +126,6 @@ The complete former Dashboard supplementary disclosure is moved into frontend/sr
 The page uses the existing /api/dashboard/aggregates endpoint and the same five filters as Dashboard. Documented date-range-only comparison exceptions remain intact. The Dashboard no longer contains the supplementary disclosure. No backend/API/domain/calculation/database/workbook/dependency/workflow/CI change was made.
 
 frontend/src/ReportsPage.test.tsx, App navigation coverage, and a Dashboard absence regression are authored. Reports-focused/full tests, full frontend tests, lint, typecheck, build, and owner visual review remain pending.
+
+
+D-040 clarification: Reports consumes the exact same Dashboard filter state hoisted in the App shell. It does not render a second independent Reports filter bar. The active Playbook, Phase, Status, From, and To selections persist while navigating between Dashboard and Reports; both pages request aggregates using the same normalized filter values. This mirrors the Edge Ledger prototype's shared filter state.

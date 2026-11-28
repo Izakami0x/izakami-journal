@@ -2142,3 +2142,6 @@ Reports uses the Edge Ledger four-tab layout:
 Reuse the existing GET /api/dashboard/aggregates endpoint and the same five Dashboard filters. Preserve the workbook's date-range-only Playbook/Phase/Status comparison populations; other comparison dimensions use combined filters. Never relabel currency equity/drawdown as R. Keep t-stat and MAE/MFE caveats visible. No backend/API/domain/calculation/database/workbook/dependency/CI change is part of this presentation slice.
 
 Reports implementation is authored on phase-09-v2; focused/full Reports tests, full frontend tests, lint, typecheck, build, and owner visual review remain pending. The Dashboard's visual acceptance is received; its frontend tests are owner-reported passed, with exact transcript/count/HEAD not supplied.
+
+
+D-040 clarification: Reports consumes the exact same Dashboard filter state hoisted in the App shell. It does not render a second independent Reports filter bar. The active Playbook, Phase, Status, From, and To selections persist while navigating between Dashboard and Reports; both pages request aggregates using the same normalized filter values. This mirrors the Edge Ledger prototype's shared filter state.

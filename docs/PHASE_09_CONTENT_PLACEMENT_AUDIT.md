@@ -117,3 +117,6 @@ The former Dashboard disclosure "Additional workbook analysis and comparison det
 - Compare: Playbook, Symbol, Session, Direction, Phase, Status, and Weekday tabs. Playbook/Phase/Status preserve the date-range-only API population; other dimensions preserve combined filters.
 
 The Dashboard retains its accepted Edge Ledger overview and does not duplicate the detailed-analysis disclosure. Reports reuses the existing aggregate API and five shared filters. No backend/API/domain/calculation/schema/workbook/dependency/CI changes are part of this slice. Reports automated verification and owner visual acceptance remain pending.
+
+
+D-040 clarification: Reports consumes the exact same Dashboard filter state hoisted in the App shell. It does not render a second independent Reports filter bar. The active Playbook, Phase, Status, From, and To selections persist while navigating between Dashboard and Reports; both pages request aggregates using the same normalized filter values. This mirrors the Edge Ledger prototype's shared filter state.
