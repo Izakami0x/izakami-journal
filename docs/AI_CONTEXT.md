@@ -161,6 +161,14 @@ The owner clarified that the goal is to place existing production information in
 
 This content-placement direction does not supersede the Edge Ledger visual reference or the source workbook. It does not waive the shared-shell gate: Dashboard-specific implementation remains blocked until the owner reruns the correction tests and explicitly accepts the shared shell in light/dark and narrow layouts.
 
+### Dashboard design clarification — D-039 (2026-11-28)
+
+The owner reconfirmed that the Dashboard must preserve the exact Edge Ledger composition and apply only non-conflicting principles and palette tokens from docs/PHASE_09_DESIGN_DIRECTION.md. **Do not implement the hybrid eight-chart layout on the Dashboard**; this supersedes the earlier hybrid Dashboard preference and chart matrix assessment. The Dashboard remains the five-KPI row, expectancy/cumulative-R/daily-R row, recent Trades plus monthly calendar, Playbook analysis, breakdown tabs, and target test. Do not add the hybrid charts as a collapsed Dashboard subsection.
+
+Apply the design principles without changing layout: remove filler/redundant decoration, use consistent tokens and icons, deliberate spacing, specific headings, accessible contrast/focus, controlled wrapping/alignment, tabular numerals, truthful loading/empty/error states, selective italics/monospace, and useful reduced-motion-aware feedback. Use Stone Grey for neutral borders, Deep Indigo for light-theme primary text, Vermillion only as a restrained brand highlight, Black Basalt for the dark canvas, Bone for dark-theme primary text, and Glacier Blue for dark-theme highlight/focus. Preserve distinct positive green, negative red, warning amber, and Edge Ledger interactive accent semantics.
+
+The collapsed supplementary Dashboard section may retain existing detailed workbook-backed metrics until their Reports destinations are implemented, but it must not host the rejected chart matrix. Do not delete or alter backend/API metrics, formulas, filters, calculations, or persisted data to implement this visual decision. This is Dashboard-only; Reports remains blocked until Dashboard automated checks and owner visual acceptance are complete.
+
 ## 10. Privacy, local storage, and manual portability
 
 The owner has explicitly approved a main-computer-only application:
