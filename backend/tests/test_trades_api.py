@@ -705,7 +705,7 @@ def test_trade_api_adherence_plan_followed_requires_no_veto_or_mistake(client):
 
 def test_dashboard_aggregates_include_only_eligible_trades_in_journal_order(client):
     win = client.post("/api/trades", json=complete_trade_payload(
-        trade_date="2026-11-24",
+        trade_date="2026-11-26",
         entry_time=None,
         entry_price="100",
         initial_stop="95",
@@ -714,7 +714,7 @@ def test_dashboard_aggregates_include_only_eligible_trades_in_journal_order(clie
         status="TAKEN",
     ))
     loss = client.post("/api/trades", json=complete_trade_payload(
-        trade_date="2026-11-25",
+        trade_date="2026-11-24",
         entry_price="100",
         initial_stop="95",
         exit_price="95",
@@ -789,10 +789,17 @@ def test_dashboard_aggregates_include_only_eligible_trades_in_journal_order(clie
         "max_drawdown_r": "1",
     }
     assert daily_r_series == [
-        {"date": "2026-11-24", "net_r": "2", "trade_count": 1},
-        {"date": "2026-11-25", "net_r": "-1", "trade_count": 2},
+        {"date": "2026-11-24", "net_r": "-1", "trade_count": 1},
+        {"date": "2026-11-25", "net_r": "0", "trade_count": 1},
+        {"date": "2026-11-26", "net_r": "2", "trade_count": 1},
     ]
     assert recent_trades == [
+        {
+            "id": win.json()["id"],
+            "trade_date": "2026-11-26",
+            "symbol": "EURUSD",
+            "r_multiple": "2",
+        },
         {
             "id": breakeven.json()["id"],
             "trade_date": "2026-11-25",
@@ -801,23 +808,18 @@ def test_dashboard_aggregates_include_only_eligible_trades_in_journal_order(clie
         },
         {
             "id": loss.json()["id"],
-            "trade_date": "2026-11-25",
-            "symbol": "EURUSD",
-            "r_multiple": "-1",
-        },
-        {
-            "id": win.json()["id"],
             "trade_date": "2026-11-24",
             "symbol": "EURUSD",
-            "r_multiple": "2",
+            "r_multiple": "-1",
         },
     ]
     assert monthly_r_calendar == [
         {
             "month": "2026-11",
             "days": [
-                {"date": "2026-11-24", "net_r": "2", "trade_count": 1},
-                {"date": "2026-11-25", "net_r": "-1", "trade_count": 2},
+                {"date": "2026-11-24", "net_r": "-1", "trade_count": 1},
+                {"date": "2026-11-25", "net_r": "0", "trade_count": 1},
+                {"date": "2026-11-26", "net_r": "2", "trade_count": 1},
             ],
             "weeks": [
                 {"week_index": 3, "net_r": "1", "trade_count": 3},
