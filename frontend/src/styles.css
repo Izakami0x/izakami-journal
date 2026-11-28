@@ -591,3 +591,83 @@ h1:focus-visible { outline:2px solid var(--brand-focus); outline-offset:4px; bor
 @media (max-width: 600px) {
   .trade-editor form > .trade-editor-section .trade-form-grid { grid-template-columns: minmax(0, 1fr); }
 }
+
+
+/* Edge Ledger Dashboard composition */
+.edge-dashboard{display:grid;gap:14px}
+.edge-filter-bar{display:flex;align-items:end;gap:8px;flex-wrap:wrap;padding:10px 12px;border:1px solid var(--brand-line);border-radius:9px;background:var(--brand-surface)}
+.edge-filter-bar label{display:grid;gap:4px;min-width:120px;flex:1;color:var(--brand-muted);font-size:10px}
+.edge-filter-bar select,.edge-filter-bar input{width:100%;min-height:32px;padding:5px 8px;border:1px solid var(--brand-line);border-radius:7px;background:var(--brand-surface);color:var(--brand-text);font:inherit}
+.edge-filter-bar button{min-height:32px;padding:0 11px;border:1px solid var(--brand-line);border-radius:7px;background:var(--brand-surface);color:var(--brand-text);font-size:10px;cursor:pointer}
+.edge-filter-bar button:disabled{opacity:.45;cursor:default}
+.edge-active-filters{display:flex;flex-wrap:wrap;gap:6px}
+.edge-active-filters span{padding:3px 8px;border-radius:12px;background:var(--brand-surface);color:var(--brand-muted);font-size:9px}
+.edge-verdict{display:grid;grid-template-columns:minmax(0,1fr) minmax(220px,280px);align-items:center;gap:22px;padding:16px 18px;border:1px solid var(--brand-line);border-left:5px solid var(--brand-accent);border-radius:9px;background:var(--brand-surface)}
+.edge-kicker{color:var(--brand-muted);font-size:9px;font-weight:700;letter-spacing:.08em}
+.edge-verdict h2{margin:5px 0;font-size:22px;font-weight:700;letter-spacing:-.025em}
+.edge-verdict p{margin:0;color:var(--brand-muted);font-size:10px;line-height:1.5}
+.edge-sample{display:grid;gap:6px;color:var(--brand-muted);font-size:10px}
+.edge-sample strong{color:var(--brand-text);font-size:10px}
+.edge-progress{height:8px;overflow:hidden;border-radius:5px;background:var(--brand-line)}
+.edge-progress i{display:block;height:100%;border-radius:5px;background:var(--brand-accent);transition:width .5s ease}
+.edge-alerts{display:flex;flex-wrap:wrap;gap:7px}
+.edge-alerts span{padding:4px 10px;border-radius:14px;background:color-mix(in srgb,var(--warning) 13%,var(--brand-surface));color:var(--warning);font-size:10px;font-weight:600}
+.edge-kpi-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.edge-kpi,.edge-card{min-width:0;padding:15px;border:1px solid var(--brand-line);border-radius:9px;background:var(--brand-surface)}
+.edge-kpi{display:grid;align-content:start;gap:7px}
+.edge-kpi>span{color:var(--brand-muted);font-size:10px}
+.edge-kpi-main{display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:50px}
+.edge-kpi-main>strong{font-size:clamp(18px,2vw,25px);font-weight:650;letter-spacing:-.03em;overflow-wrap:anywhere}
+.edge-kpi small{color:var(--brand-muted);font-size:9px;line-height:1.4}
+.edge-gauge{width:78px;max-width:42%;height:auto;flex:none;overflow:visible}
+.edge-gauge path{fill:none;stroke-width:9;stroke-linecap:round}
+.edge-gauge-track{stroke:var(--brand-negative);opacity:.8}
+.edge-gauge-value{stroke:var(--brand-positive)}
+.edge-ring{width:72px;max-width:42%;height:auto;flex:none;transform:rotate(-90deg)}
+.edge-ring circle{fill:none;stroke-width:9}
+.edge-ring-track{stroke:var(--brand-negative);opacity:.8}
+.edge-ring-value{stroke:var(--brand-positive)}
+.edge-sparkline{display:block;width:100%;height:30px;margin-top:3px}
+.edge-sparkline polyline{fill:none;stroke:var(--brand-accent);stroke-width:2}
+.edge-contribution{height:9px;overflow:hidden;border-radius:5px;background:var(--brand-negative);width:100%}
+.edge-contribution i{display:block;height:100%;background:var(--brand-positive)}
+.edge-analytics-grid{display:grid;grid-template-columns:1.5fr 1fr 1fr;gap:14px}
+.edge-card h3{margin:0 0 11px;color:var(--brand-text);font-size:13px;font-weight:650}
+.edge-expectancy-value{display:block;margin:4px 0;font-size:34px;letter-spacing:-.04em}
+.edge-card p{color:var(--brand-muted);font-size:10px;line-height:1.5}
+.edge-expectancy-parts,.edge-expectancy-foot{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+.edge-expectancy-parts>div,.edge-expectancy-foot>div{display:grid;gap:5px;padding-top:9px;border-top:1px solid var(--brand-line)}
+.edge-expectancy-parts span,.edge-expectancy-foot span{color:var(--brand-muted);font-size:9px}
+.edge-expectancy-parts b,.edge-expectancy-foot b{font-size:13px}
+.edge-positive-text{color:var(--brand-positive)!important}.edge-negative-text{color:var(--brand-negative)!important}
+.edge-chart{display:block;width:100%;height:auto;overflow:visible}
+.edge-zero{stroke:var(--brand-muted);stroke-width:1;stroke-dasharray:3 3}
+.edge-area{fill:color-mix(in srgb,var(--brand-accent) 12%,transparent)}
+.edge-line{fill:none;stroke:var(--brand-accent);stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}
+.edge-drawdown-bg{fill:color-mix(in srgb,var(--brand-negative) 8%,var(--brand-surface))}
+.edge-drawdown{fill:var(--brand-negative);opacity:.65}
+.edge-positive-bar{fill:var(--brand-positive)}.edge-negative-bar{fill:var(--brand-negative)}
+.edge-chart-summary{display:flex;justify-content:space-between;gap:8px;color:var(--brand-muted);font-size:9px}
+.edge-card-note,.edge-empty{margin:8px 0 0;color:var(--brand-muted);font-size:9px;line-height:1.5}
+.edge-activity-grid{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.5fr);gap:14px}
+.edge-table{width:100%;border-collapse:collapse;font-size:10px;text-align:right}
+.edge-table th,.edge-table td{padding:7px 8px;border-bottom:1px solid var(--brand-line);white-space:nowrap}
+.edge-table th:first-child,.edge-table td:first-child{text-align:left}
+.edge-table thead th{color:var(--brand-muted);font-size:9px;font-weight:600}
+.edge-table tbody th{color:var(--brand-text);font-weight:550}
+.edge-row-link{padding:0;border:0;background:none;color:var(--brand-accent);font:inherit;text-decoration:underline;text-underline-offset:2px;cursor:pointer}
+.edge-section-title{margin:12px 0 0;font-size:18px;font-weight:650}
+.edge-analysis-grid,.edge-final-grid{display:grid;grid-template-columns:1.5fr 1fr;gap:14px}
+.edge-subheading{margin:17px 0 8px;color:var(--brand-text);font-size:12px}
+.edge-concept-row{display:grid;grid-template-columns:minmax(0,1fr) auto 24px auto;align-items:center;gap:7px;padding:7px 0;border-bottom:1px solid var(--brand-line);font-size:10px}
+.edge-concept-row small{display:block;margin-top:3px;color:var(--brand-muted);font-size:8px}
+.edge-tabs{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:12px}
+.edge-tabs button{padding:4px 8px;border:1px solid var(--brand-line);border-radius:6px;background:transparent;color:var(--brand-muted);font-size:9px;cursor:pointer}
+.edge-tabs button.active{border-color:var(--brand-accent);background:color-mix(in srgb,var(--brand-accent) 10%,var(--brand-surface));color:var(--brand-accent);font-weight:650}
+.edge-legacy-analysis{margin-top:10px;padding:12px;border:1px solid var(--brand-line);border-radius:9px;background:var(--brand-surface)}
+.edge-legacy-analysis>summary{color:var(--brand-muted);font-size:10px;font-weight:600;cursor:pointer}
+.edge-legacy-analysis>details{margin-top:12px}
+@media(max-width:1180px){.edge-kpi-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.edge-analytics-grid{grid-template-columns:1fr 1fr}.edge-analytics-grid>.edge-card:first-child{grid-column:1/-1}}
+@media(max-width:900px){.edge-verdict{grid-template-columns:1fr}.edge-kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.edge-analytics-grid,.edge-activity-grid,.edge-analysis-grid,.edge-final-grid{grid-template-columns:1fr}.edge-analytics-grid>.edge-card:first-child{grid-column:auto}}
+@media(max-width:520px){.edge-filter-bar{display:grid;grid-template-columns:1fr 1fr}.edge-filter-bar label{min-width:0}.edge-filter-bar button{grid-column:1/-1}.edge-kpi-grid{grid-template-columns:1fr 1fr}.edge-kpi{padding:11px}.edge-kpi-main>strong{font-size:17px}.edge-expectancy-value{font-size:28px}.edge-table{font-size:9px}}
+@media(prefers-reduced-motion:reduce){.edge-progress i{transition:none}}
