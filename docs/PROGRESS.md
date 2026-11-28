@@ -2628,3 +2628,8 @@ The owner reports that the full backend and full frontend test suites both passe
 ## 2026-11-28 — Monthly R calendar visual acceptance and compact header request
 
 The owner visually accepted the monthly R calendar. The owner then requested removal of the eyebrow, title, and explanatory subtitle, with previous/next arrows grouped at the left and the Month Year label right-aligned on the same row. Implemented this as a presentation-only change with a focused regression for the removed text and navigation order. The earlier reported backend/frontend test passes apply to the pre-refinement calendar revision; rerun frontend checks for this header adjustment. No analytics, API, filter, or calendar-grid behavior changed. Continue only on phase-09; CI remains paused.
+
+
+## 2026-11-28 — Monthly R calendar header alignment corrected
+
+Owner corrected the header preference: Month Year left, previous/next arrows right on the same horizontal axis. Updated the header structure/styles and regression assertion; removed heading/eyebrow/subtitle remain removed. This supersedes the prior alignment instruction. Rerun frontend checks; no data or behavior changes. Continue only on phase-09; CI remains paused.
