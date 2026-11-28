@@ -488,3 +488,8 @@ The first owner-run Windows 10 verification passed focused Reports and Dashboard
 ## D-040 Reports verification checkpoint — 2026-11-28
 
 The owner reports all frontend tests passed after the Reports incomplete-response and TypeScript corrections and confirms Reports visual review is satisfactory; screenshots are not required as documentation evidence. This clears the Reports screen gate. Exact test transcript/count/HEAD were not supplied. Corrected-run lint, typecheck, and production-build results remain unconfirmed. See `docs/TEST_RESULTS.md`. GitHub Actions remains paused.
+
+
+## 2026-11-29 — Journal focus restoration follow-up
+
+The owner reran the latest Journal revision on Windows 10. The two-decimal display regression passed. Focused TradePage tests reported 13 passed / 1 failed; the full frontend suite reported 52 passed / 1 failed. The sole failure was editor-cancel focus restoration: the drawer Edit click overwrote the saved originating row action with the drawer button. ESLint also reported `react-hooks/refs` because the callback passed `event.currentTarget` to the edit helper. Corrected on `phase-09-v2`: the edit helper now resolves the previously saved row trigger (or a drawer-button fallback for programmatically opened Trades) inside the event handler, and the JSX callback no longer passes `event.currentTarget`. Verification of this correction is pending owner rerun. Typecheck/build results were not included in the supplied output. Journal visual acceptance remains pending; do not proceed to Playbooks. GitHub Actions remains paused.
