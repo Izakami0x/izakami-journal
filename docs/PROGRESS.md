@@ -2688,3 +2688,15 @@ Replaced the dark 248px sidebar/topbar layout with the Edge Ledger-inspired 200p
 ## 2026-11-28 — Edge Ledger shared-shell contrast correction
 
 Owner reported the focused App suite passed (4/4). The full frontend suite reported 44/45 passing; the sole failure was the existing Playbooks WCAG contrast regression because light `:root --muted` (#667585) measured 4.325:1 on #f4f5f6. Updated the light/dark theme contrast tokens in `frontend/src/styles.css` without changing or weakening tests. Independent calculations now satisfy all contrast ratios encoded by the regression. Full frontend rerun, lint, typecheck, build, and visual review remain pending. See `docs/TEST_RESULTS.md`. No CI was triggered.
+
+
+## 2026-11-28 — Edge Ledger shell test assertion correction authored
+
+**Branch:** `phase-09-v2`  
+**Files:** `frontend/src/PlaybooksPage.test.tsx`, `docs/TEST_RESULTS.md`.
+
+The owner supplied the rerun output after the shared-shell contrast-token correction. The focused Playbooks test and full frontend suite both failed only because the Playbooks contrast test still contained unrelated exact-string assertions for legacy shell dimensions (`.nav-code` width 19px and `.panel-foot` padding 15px). The current Edge Ledger shell intentionally uses 17px and 14px respectively. The contrast calculations themselves were no longer failing.
+
+Removed those stale layout assertions from the contrast test and changed the light-sidebar contrast calculation to inspect the actual Edge Ledger `--brand-subtle` text and `--brand-sidebar` surface tokens. Existing contrast thresholds remain unchanged. No production CSS, UI behavior, API, backend, workbook, dependency, or workflow was changed.
+
+**Owner verification evidence:** the supplied Windows 10 transcript reports full frontend tests 44/45 with the stale assertion as the sole failure; `npm run typecheck` completed successfully and `npm run build` succeeded. The transcript does not show a result for `npm run lint`. The test-only correction has not yet been rerun. Visual review/acceptance remains pending. GitHub Actions was not triggered.
