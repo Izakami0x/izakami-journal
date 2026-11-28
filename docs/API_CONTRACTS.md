@@ -532,7 +532,7 @@ Every eligible Trade contributes once, including MISSED and break-even Trades; a
 
 This is an owner-approved Phase 09 UI extension (D-036) based on the WebUI calendar layout. The backend owns daily/weekly aggregation; the frontend does not derive R totals.
 
-## Phase 09 — Edge Ledger Dashboard parity API extension (D-038; approved, implementation pending)
+## Phase 09 — Edge Ledger Dashboard parity API extension (D-038; implementation authored, owner verification pending)
 
 The owner approved extending the existing `GET /api/dashboard/aggregates` response so the production Dashboard can reproduce every Edge Ledger widget without frontend-derived financial analytics. This is a response-only backend/domain extension; no database migration or new persisted field is expected.
 
@@ -544,7 +544,7 @@ The owner approved extending the existing `GET /api/dashboard/aggregates` respon
 | `metrics` | `net_r` | Exact Decimal-string sum of realized R for the combined-filter, `all_statistics`-eligible population. It is not `average_r`. |
 | `metrics` | `overall_verdict` | Object with stable `code`, reference-matching `label`, and explanatory `detail`, calculated by the backend from the same filtered eligible population and configured `min_trades_playbook`. |
 | `metrics` | `expectancy` | Object containing `expectancy_r`, `winners_add_r`, `losers_take_r`, `next_100_trades_r`, and nullable `break_even_win_rate`, all Decimal strings where defined. |
-| `metrics` | `cumulative_r_curve` | Object containing `points`, `peak_r`, and `max_drawdown_r`. Each point contains contiguous one-based `trade_index`, `cumulative_r`, `peak_r`, and `drawdown_r`. |
+| `metrics` | `cumulative_r_curve` | Object containing `points`, `peak_r`, and positive-magnitude `max_drawdown_r`. Each point contains contiguous one-based `trade_index`, `cumulative_r`, `peak_r`, and signed non-positive `drawdown_r`. |
 | `metrics` | `daily_r_series` | Date-ascending rows with `date` (ISO date-only), exact Decimal-string `net_r`, and integer `trade_count`. |
 | `metrics` | `recent_trades` | At most eight rows with `id` (existing Trade UUID), `trade_date`, `symbol`, and exact Decimal-string `r_multiple`. |
 
@@ -558,6 +558,12 @@ The owner approved extending the existing `GET /api/dashboard/aggregates` respon
 - **Recent Trades:** use the same combined filters and `all_statistics` eligibility. Sort by `trade_date` descending, then persisted `sequence` descending, and return at most eight. The UI displays Date, Symbol, and Net R; selection uses the supplied Trade UUID and the existing `GET /api/trades/{trade_id}` detail contract to open the drawer. Do not return unfiltered rows or rely on the frontend to filter the full journal.
 - **Filter boundary:** all additions except `logged_trade_count` use the normalized existing combined inclusive date/Playbook/Phase/Status filter population and Phase 06 `all_statistics` eligibility. Preserve the existing date-range-only Playbook/Phase/Status comparison exceptions and all existing category/time-of-day populations. The global logged-record count is deliberately unfiltered, matching the reference banner's separate total-record count.
 - **Serialization:** all financial values are Python Decimal and JSON strings without intermediate or API rounding. Undefined values remain null. No binary floating-point financial calculations are introduced.
+
+### Implementation status — 2026-11-28
+
+The pure Decimal/domain helpers and aggregate API response integration are authored in `backend/app/calculations.py` and `backend/app/trades.py`. Regression coverage is authored in `backend/tests/test_calculations.py` and `backend/tests/test_trades_api.py` for the verdict, total Net R, cumulative curve, daily series, expectancy components, global logged count, filtered recent rows, and empty/filter cases. No database schema, migration, dependency, or route change was required; the existing endpoint was extended.
+
+**Verification is pending.** The owner has not yet run Ruff, focused calculation/API tests, or the full backend suite against this implementation. Do not claim any pass, and do not trigger GitHub Actions. Record exact Windows 10 output in `TEST_RESULTS.md` only after the owner supplies it.
 
 ### Verification requirements
 
