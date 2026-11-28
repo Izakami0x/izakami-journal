@@ -32,6 +32,7 @@ describe("TradePage", () => {
       if (url === "/api/trades" && method === "GET") return jsonResponse([]);
       if (url === "/api/trade-options" && method === "GET") return jsonResponse(activeOptions);
       if (url === "/api/settings" && method === "GET") return jsonResponse(settings);
+      if (url.startsWith("/api/dashboard/aggregates")) return jsonResponse({ metrics: { trade_count: 0, net_pl: null, profit_factor: null, win_rate: null, risk_reward: { average_winner_r: null, average_loser_r: null, realized_reward_risk: null } } });
       if (url === "/api/trades" && method === "POST") {
         return jsonResponse({ ...archivedTrade, ...JSON.parse(String(init?.body)), id: "new-trade", sequence: 1 }, 201);
       }
@@ -53,12 +54,13 @@ describe("TradePage", () => {
       if (String(input) === "/api/trades") return jsonResponse([archivedTrade]);
       if (String(input) === "/api/trade-options") return jsonResponse(activeOptions);
       if (String(input) === "/api/settings") return jsonResponse(settings);
+      if (String(input).startsWith("/api/dashboard/aggregates")) return jsonResponse({ metrics: { trade_count: 1, net_pl: "100", profit_factor: "2", win_rate: "1", risk_reward: { average_winner_r: "2", average_loser_r: "-1", realized_reward_risk: "2" } } });
       return jsonResponse({ detail: "Unexpected test request" }, 404);
     });
     render(<TradePage />);
-    fireEvent.click(await screen.findByRole("button", { name: "Edit Trade #1" }));
-    expect(await screen.findByRole("dialog", { name: "Trade #1" })).toBeTruthy();
-    expect(document.querySelector(".trade-editor-overlay-drawer")).toBeTruthy();
+    fireEvent.click(await screen.findByRole("button", { name: "View Trade #1" }));
+    expect(await screen.findByRole("dialog", { name: "EURUSD" })).toBeTruthy();
+    expect(document.querySelector(".trade-drawer-overlay")).toBeTruthy();
     expect(screen.getByRole("region", { name: "Trade records" })).toBeTruthy();
   });
 
@@ -83,8 +85,8 @@ describe("TradePage", () => {
       return jsonResponse({ detail: "Unexpected test request" }, 404);
     });
     render(<TradePage />);
-    fireEvent.click(await screen.findByRole("button", { name: "Edit Trade #1" }));
-    const evidence = screen.getByRole("group", { name: "Evidence and notes" });
+    fireEvent.click(await screen.findByRole("button", { name: "View Trade #1" }));
+    const evidence = screen.getByRole("region", { name: "Evidence and notes" });
     const labels = within(evidence).getAllByText(/Summary \/ notes|Weekly \/ Daily URL|4H \/ 1H URL|M15 URL|Entry URL|Exit URL/);
     expect(labels).toHaveLength(6);
     const context = evidence.querySelector(".trade-evidence-context");
@@ -165,6 +167,7 @@ describe("TradePage", () => {
     render(<TradePage />);
     const edit = await screen.findByRole("button", { name: "Edit Trade #1" });
     fireEvent.click(edit);
+    fireEvent.click(await screen.findByRole("button", { name: "EDIT TRADE" }));
     await waitFor(() => expect(screen.getByLabelText("Symbol")).toHaveFocus());
     fireEvent.click(screen.getByRole("button", { name: "CANCEL" }));
     await waitFor(() => expect(edit).toHaveFocus());
@@ -202,6 +205,7 @@ describe("TradePage", () => {
     const record = await screen.findByRole("button", { name: "Edit Trade #1" });
     expect(within(record).getByText("1 EXCL.")).toBeTruthy();
     fireEvent.click(record);
+    fireEvent.click(await screen.findByRole("tab", { name: "Stats" }));
     expect(await screen.findByText("EXCLUDED FROM ALL STATISTICS")).toBeTruthy();
     expect(screen.getByText("WARNINGS — RECORD STILL COUNTED")).toBeTruthy();
     expect(screen.getByText("OMITTED FROM SPECIFIC ANALYSIS")).toBeTruthy();
