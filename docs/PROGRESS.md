@@ -2918,3 +2918,7 @@ After the owner accepted Reports, the next Phase 09 slice was Journal. The previ
 - Updated TradePage/App regression coverage and Journal-specific styling. No backend, API contract, calculation, database, workbook, dependency, or workflow change was made.
 
 **Verification status:** no tests, lint, typecheck, build, or browser visual review have been run by the assistant for this Journal revision. The owner must run focused/full frontend checks, lint, typecheck, and production build, then review and explicitly accept the Journal screen. Reports acceptance is complete; do not proceed to Playbooks before Journal acceptance. GitHub Actions remains paused and was not triggered.
+
+## 2026-11-29 — Journal first verification attempt and syntax correction
+
+The owner's Windows 10 run found a parser error in `frontend/src/TradePage.tsx:250` (`Expected ')' but found ';'`) in the filtered-trade `.filter(...).sort(...)` expression. Focused `TradePage.test.tsx` and `App.test.tsx` each failed before test collection. The full frontend suite reported 32 passing tests across four suites and two failed-to-load suites. ESLint exited but emitted a React Fast Refresh `only-export-components` warning. Typecheck and production build failed at the same parser error. The extra closing parenthesis has been corrected on `phase-09-v2` in commit `b116173627402d38ee4518965eb5489d2ed3b664`. No tests, lint, typecheck, build, or visual acceptance are marked passed for the corrected revision. Owner rerun is required; CI remains paused.
