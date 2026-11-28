@@ -2623,3 +2623,8 @@ Owner-run Ruff identified one fixable import-order issue in the newly added `bac
 ## 2026-11-28 — Phase 09 monthly R calendar test suites passed
 
 The owner reports that the full backend and full frontend test suites both passed locally on Windows 10 after the monthly R calendar implementation and Ruff import-order correction. This is owner-reported local evidence, not CI. Exact commands/transcripts, counts, runtime versions, tested HEAD SHA, and local checkout synchronization were not supplied and are not inferred. Backend/frontend test-suite gates are cleared for this slice. The Ruff rerun result was not explicitly reported and is not marked passed; frontend lint, typecheck, and production build after the calendar change also remain unverified. Owner visual review is still required before advancing to another page. GitHub Actions remains paused; continue only on `phase-09`.
+
+
+## 2026-11-28 — Monthly R calendar visual acceptance and compact header request
+
+The owner visually accepted the monthly R calendar. The owner then requested removal of the eyebrow, title, and explanatory subtitle, with previous/next arrows grouped at the left and the Month Year label right-aligned on the same row. Implemented this as a presentation-only change with a focused regression for the removed text and navigation order. The earlier reported backend/frontend test passes apply to the pre-refinement calendar revision; rerun frontend checks for this header adjustment. No analytics, API, filter, or calendar-grid behavior changed. Continue only on phase-09; CI remains paused.
