@@ -182,6 +182,9 @@ describe("Dashboard", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Next month" }));
     expect(screen.getByText("December 2026")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Next month" }));
+    expect(screen.getByText("January 2027")).toBeTruthy();
+    expect(screen.getByText("No eligible trades in this month for the current filters.")).toBeTruthy();
   });
 
   it("renders Risk & Reward metrics and the API-provided target ladder", async () => {
