@@ -2245,3 +2245,10 @@ The owner has not yet supplied a post-change local test/build run or visual acce
 Following the owner's reference screenshot, the Journal's third KPI card (Trade win %) now has a transparent background rather than the filled surface used by the other KPI cards. Its existing border, spacing, typography, neutral gauge track, and green win-rate arc are retained. This is a CSS-only visual adjustment; no data or calculation behavior changed.
 
 The owner has not yet supplied local verification or visual acceptance for the combined Journal changes. Recheck both themes and the responsive layout after pulling. Keep the Journal acceptance gate open; do not begin Playbooks. GitHub Actions remains paused.
+
+
+## 2026-11-29 — Corrected Trade win % gauge track color
+
+Clarification from the owner: keep the Trade win % KPI card background as before (the filled card surface); the unwanted danger color was the **bar track**, specifically the shared `.trade-kpi-gauge, .trade-kpi-wl` background. The CSS now removes the transparent-card override and changes that shared track from a danger/surface color mix to the neutral theme line token (`var(--line)`). The green success fill remains unchanged. This corrects the interpretation of the prior visual request; no KPI data, calculation, or layout behavior changed.
+
+The owner has not yet rerun local checks or confirmed the rendered result after this CSS correction. Verify both light and dark themes and rerun frontend checks. Journal visual acceptance remains pending; do not begin Playbooks. GitHub Actions remains paused.
