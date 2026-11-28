@@ -71,6 +71,26 @@ describe("TradePage", () => {
     expect(screen.getByRole("region", { name: "Trade records" })).toBeTruthy();
   });
 
+  it("moves focus into the Trade drawer and restores focus when it closes", async () => {
+    fetchMock.mockImplementation(async (input) => {
+      const url = String(input);
+      if (url === "/api/trades") return jsonResponse([archivedTrade]);
+      if (url === "/api/trade-options") return jsonResponse(activeOptions);
+      if (url === "/api/settings") return jsonResponse(settings);
+      if (url === "/api/playbooks") return jsonResponse(playbookDefinitions);
+      if (url === "/api/concepts") return jsonResponse([]);
+      if (url.startsWith("/api/dashboard/aggregates")) return jsonResponse({ metrics: {} });
+      return jsonResponse({ detail: "Unexpected test request" }, 404);
+    });
+    render(<TradePage />);
+    const rowAction = await screen.findByRole("button", { name: "View Trade #1" });
+    fireEvent.click(rowAction);
+    const close = screen.getByRole("button", { name: "Close trade details" });
+    await waitFor(() => expect(close).toHaveFocus());
+    fireEvent.click(close);
+    await waitFor(() => expect(rowAction).toHaveFocus());
+  });
+
   it("opens NEW TRADE in a centered editor with Whole page and By timeframe evidence modes", async () => {
     render(<TradePage />);
     await screen.findByText("No trades recorded yet.");
