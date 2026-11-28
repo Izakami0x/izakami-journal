@@ -333,10 +333,20 @@ export default function TradePage({ initialTradeId, filters = EMPTY_DASHBOARD_FI
               <section className="trade-diagnostics" aria-label="Trade diagnostics"><strong>WORKBOOK DATA CHECK</strong>{groups.map(([label, items]) => <div key={label} className="trade-diagnostic-group"><strong>{label}</strong>{items.length ? <ul>{items.map((item) => <li key={item.code}><span>{item.field ?? "Record"}</span><p>{item.message}</p></li>)}</ul> : <p>None</p>}</div>)}</section>
               <button type="button" className="trade-primary" onClick={(event) => editTrade(selected, event.currentTarget)}>EDIT NUMERIC FIELDS</button>
             </section> : <section className="trade-drawer-content" aria-label="Playbook checklist">
-              <h3>Playbook</h3><p>{selected.playbook?.name ?? "No Playbook assigned"}{selected.playbook?.is_archived ? " · ARCHIVED" : ""}</p>
+              <h3>Playbook checklist</h3><p>{selected.playbook?.name ?? "No Playbook assigned"}{selected.playbook?.is_archived ? " · ARCHIVED" : ""}</p>
               <div className="trade-stat-grid"><div><span>Rules met</span><strong>{adherence ? adherence.rules_met + "/" + adherence.rules_required : "—"}</strong></div><div><span>Rule adherence</span><strong>{adherence?.rule_adherence == null ? "—" : (Number(adherence.rule_adherence) * 100).toFixed(1) + "%"}</strong></div><div><span>Veto count</span><strong>{adherence?.veto_count ?? "—"}</strong></div><div><span>Extra concepts</span><strong>{adherence?.extra_concept_count ?? "—"}</strong></div></div>
-              <h4>Concepts recorded on this Trade</h4><div className="trade-concept-options">{selected.concepts.map((concept) => <span className={concept.is_archived ? "trade-concept-chip archived" : "trade-concept-chip"} key={concept.id}>{concept.name}{concept.is_archived ? " · ARCHIVED" : ""}</span>)}</div>
-              <p className="trade-list-note">The Trade detail API provides the evaluated adherence summary and concepts recorded on this Trade; it does not expose the full Playbook rule checklist in this response.</p>
+              {(() => {
+                const detail = playbooks.find((item) => item.id === selected.playbook_id);
+                const concepts = [...options.concepts, ...selected.concepts.filter((item) => item.is_archived)];
+                const ruleConcepts = (detail?.selected_concept_ids ?? []).map((id) => concepts.find((item) => item.id === id)).filter((item): item is CatalogReference => Boolean(item));
+                const roles: Array<[string, string]> = [["REQUIRED", "Required"], ["ANY_OF", "Any of"], ["VETO", "Veto"], ["TAG", "Tag"]];
+                return <>{roles.map(([role, label]) => {
+                  const items = ruleConcepts.filter((item) => item.role?.toUpperCase().replaceAll(" ", "_") === role);
+                  return items.length ? <section className="trade-playbook-role" key={role}><h4>{label}</h4>{items.map((item) => <div className="trade-playbook-item" key={item.id}><span className={selected.concept_ids.includes(item.id) ? "is-present" : "is-missing"}>{selected.concept_ids.includes(item.id) ? "✓" : "—"}</span><strong>{item.name}</strong>{item.is_archived && <small>ARCHIVED</small>}</div>)}</section> : null;
+                })}{!detail && <p className="trade-list-note">The selected Playbook definition is unavailable for this record.</p>}</>;
+              })()}
+              <h4>Other Concepts present on this Trade</h4><div className="trade-concept-options">{selected.concepts.filter((concept) => !playbooks.find((item) => item.id === selected.playbook_id)?.selected_concept_ids.includes(concept.id)).map((concept) => <span className={concept.is_archived ? "trade-concept-chip archived" : "trade-concept-chip"} key={concept.id}>{concept.name}{concept.is_archived ? " · ARCHIVED" : ""}</span>)}</div>
+              {playbooks.find((item) => item.id === selected.playbook_id)?.written_rules && <p className="trade-list-note">{playbooks.find((item) => item.id === selected.playbook_id)?.written_rules}</p>}
             </section>}
           </section>
         </div>;
