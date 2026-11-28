@@ -1257,3 +1257,8 @@ The corrected Journal composition is authored: full-width Trade View, right-side
 ## 2026-11-28 — UI reference and branch direction updated
 
 The owner designated `design/edge-ledger/` as the sole UI reference for the whole application, superseding `design/WebUI/` and previous screen-specific layout directions. The authoritative UI implementation brief is `docs/EDGE_LEDGER_UI_REFERENCE.md`. Reassess and reimplement the affected screens against Edge Ledger in staged, owner-reviewed slices; do not treat previous WebUI-aligned work as accepted against the new reference. Work only on `phase-09-v2`; keep `phase-09` and all other branches unchanged. CI remains paused.
+
+
+## 2026-11-28 — Edge Ledger re-baseline and next task
+
+The owner replaced the prior UI reference with `design/edge-ledger/` as the sole project-wide visual/layout/interaction reference. Existing Phase 09 UI must be reassessed against it. The next Phase 09 task on `phase-09-v2` is the shared application shell (navigation rail, main workspace frame, light/dark semantic tokens, and responsive bottom navigation). This shared foundation must be owner-reviewed and accepted before Dashboard-specific content is reworked. Preserve production APIs, workbook behavior, and all page-specific logic in this slice. Work only on `phase-09-v2`; `phase-09` and all other branches remain untouched. CI is paused.
