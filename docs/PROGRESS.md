@@ -2633,3 +2633,8 @@ The owner visually accepted the monthly R calendar. The owner then requested rem
 ## 2026-11-28 — Monthly R calendar header alignment corrected
 
 Owner corrected the header preference: Month Year left, previous/next arrows right on the same horizontal axis. Updated the header structure/styles and regression assertion; removed heading/eyebrow/subtitle remain removed. This supersedes the prior alignment instruction. Rerun frontend checks; no data or behavior changes. Continue only on phase-09; CI remains paused.
+
+
+## 2026-11-28 — Phase 09 Journal composition implementation
+
+Implemented the first Journal layout slice on `phase-09`: compact API-backed Trade cards at left, persistent editor panel at right, identity/classification and price/sizing groupings, separate Concept checklist, and Summary/notes with Weekly/Daily, 4H/1H, M15, then side-by-side Entry/Exit links. Narrow layouts stack list before editor. Existing API/persistence/validation/draft/diagnostic/archived-reference behavior remains unchanged; prototype-only mock data/calculations and image paste/drop are excluded. Focused tests updated/added. Owner local checks and visual acceptance remain pending. CI remains paused.
