@@ -287,6 +287,54 @@ export default function TradePage({ initialTradeId, filters, onFiltersChange }: 
       {error && <div className="trade-feedback trade-feedback-error" role="alert">{error}</div>}
       {notice && <div className="trade-feedback" role="status">{notice}</div>}
 
+      {selectedTradeId !== null && (() => {
+        const selected = trades.find((item) => item.id === selectedTradeId);
+        if (!selected) return null;
+        const index = filteredTrades.findIndex((item) => item.id === selected.id);
+        const result = selected.calculation;
+        const adherence = selected.adherence;
+        const sections = [["SUMMARY", "Summary", null], ...evidenceFields.map(([key, label]) => [key, label, key] as const)];
+        const sectionContent = (key: string, label: string) => key === "SUMMARY"
+          ? <article className="trade-evidence-section"><h4>{label}</h4><p>{selected.notes?.trim() || "No summary notes recorded."}</p></article>
+          : <article className="trade-evidence-section"><h4>{label}</h4>{selected.evidence_links[key] ? <a href={selected.evidence_links[key]} target="_blank" rel="noreferrer">{selected.evidence_links[key]}</a> : <p>No {label} link recorded.</p>}</article>;
+        const groups: Array<[string, TradeDiagnostic[]]> = [
+          ["EXCLUDED FROM ALL STATISTICS", selected.diagnostics.exclusions],
+          ["WARNINGS — RECORD STILL COUNTED", selected.diagnostics.warnings],
+          ["OMITTED FROM SPECIFIC ANALYSIS", selected.diagnostics.analysis_omissions],
+        ];
+        return <div className="trade-drawer-overlay" onMouseDown={(event) => { if (event.target === event.currentTarget) closeDrawer(); }}>
+          <section className="trade-drawer" role="dialog" aria-modal="true" aria-labelledby="trade-drawer-title" onKeyDown={(event) => { if (event.key === "Escape" && editingId === null) closeDrawer(); }}>
+            <header className="trade-drawer-header">
+              <div className="trade-drawer-navigation">
+                <button type="button" onClick={() => { const next = filteredTrades[index - 1]; if (next) setSelectedTradeId(next.id); }} disabled={index <= 0} aria-label="Newer trade">‹</button>
+                <button type="button" onClick={() => { const next = filteredTrades[index + 1]; if (next) setSelectedTradeId(next.id); }} disabled={index < 0 || index >= filteredTrades.length - 1} aria-label="Older trade">›</button>
+              </div>
+              <div className="trade-drawer-title"><span>TRADE #{selected.sequence}</span><h2 id="trade-drawer-title">{selected.symbol ?? "Unspecified symbol"}</h2><p>{selected.direction ?? "Direction not set"} · {selected.trade_date ?? "Date not set"}{selected.entry_time ? " · " + selected.entry_time : ""} · {selected.phase ?? "Phase not set"}</p></div>
+              <span className={selected.status === "MISSED" ? "trade-status missed" : "trade-status"}>{selected.status}</span>
+              <button type="button" className="trade-secondary" onClick={(event) => editTrade(selected, event.currentTarget)}>EDIT TRADE</button>
+              <button type="button" className="trade-drawer-close" onClick={closeDrawer} aria-label="Close trade details">×</button>
+            </header>
+            <div className="trade-result-strip"><span>NET RESULT</span><strong>{result?.r_multiple == null ? "—" : result.r_multiple + "R"}</strong><span>{result?.net_pl == null ? "Net P/L —" : "Net P/L " + result.net_pl}</span><span>{adherence?.rule_adherence == null ? "Adherence —" : "Adherence " + (Number(adherence.rule_adherence) * 100).toFixed(1) + "%"}</span><span>{adherence ? "Rules " + adherence.rules_met + "/" + adherence.rules_required : "Rules —"}</span></div>
+            <div className="trade-drawer-tabs" role="tablist" aria-label="Trade details">
+              {(["Notes", "Stats", "Playbook"] as const).map((tab) => <button key={tab} type="button" role="tab" aria-selected={drawerTab === tab} className={drawerTab === tab ? "active" : ""} onClick={() => setDrawerTab(tab)}>{tab}</button>)}
+            </div>
+            {drawerTab === "Notes" ? <section className="trade-drawer-content" aria-label="Evidence and notes">
+              <div className="trade-drawer-section-heading"><h3>Evidence and notes</h3><div className="trade-evidence-mode" role="group" aria-label="Evidence layout"><button type="button" aria-pressed={evidenceMode === "page"} className={evidenceMode === "page" ? "is-active" : ""} onClick={() => setEvidenceMode("page")}>Whole page</button><button type="button" aria-pressed={evidenceMode === "timeframe"} className={evidenceMode === "timeframe" ? "is-active" : ""} onClick={() => setEvidenceMode("timeframe")}>By timeframe</button></div></div>
+              {evidenceMode === "timeframe" && <div className="trade-evidence-tabs" role="tablist" aria-label="Evidence sections">{sections.map(([key, label]) => <button type="button" role="tab" aria-selected={activeEvidenceSection === key} className={activeEvidenceSection === key ? "is-active" : ""} key={key} onClick={() => setActiveEvidenceSection(key)}>{label}{key !== "SUMMARY" && selected.evidence_links[key] ? " •" : ""}</button>)}</div>}
+              {evidenceMode === "page" ? <><div className="trade-evidence-stack">{sections.slice(0, 4).map(([key, label]) => <div key={key}>{sectionContent(key, label)}</div>)}</div><div className="trade-evidence-entry-exit">{sections.slice(4).map(([key, label]) => <div key={key}>{sectionContent(key, label)}</div>)}</div></> : <div className="trade-evidence-focused">{(() => { const active = sections.find(([key]) => key === activeEvidenceSection) ?? sections[0]; return sectionContent(active[0], active[1]); })()}</div>}
+            </section> : drawerTab === "Stats" ? <section className="trade-drawer-content" aria-label="Trade statistics">
+              <h3>Trade statistics</h3><div className="trade-stat-grid">{[["Entry", selected.entry_price], ["Initial stop (1R)", selected.initial_stop], ["Exit", selected.exit_price], ["Size", selected.size], ["Fees + slippage", selected.fees], ["MAE price", selected.mae_price], ["MFE price", selected.mfe_price], ["Net P/L", result?.net_pl ?? null], ["Net R", result?.r_multiple ?? null], ["Outcome", result?.outcome ?? null]].map(([label, value]) => <div key={label}><span>{label}</span><strong>{value ?? "—"}</strong></div>)}</div>
+              <section className="trade-diagnostics" aria-label="Trade diagnostics"><strong>WORKBOOK DATA CHECK</strong>{groups.map(([label, items]) => <div key={label} className="trade-diagnostic-group"><strong>{label}</strong>{items.length ? <ul>{items.map((item) => <li key={item.code}><span>{item.field ?? "Record"}</span><p>{item.message}</p></li>)}</ul> : <p>None</p>}</div>)}</section>
+              <button type="button" className="trade-primary" onClick={(event) => editTrade(selected, event.currentTarget)}>EDIT NUMERIC FIELDS</button>
+            </section> : <section className="trade-drawer-content" aria-label="Playbook checklist">
+              <h3>Playbook</h3><p>{selected.playbook?.name ?? "No Playbook assigned"}{selected.playbook?.is_archived ? " · ARCHIVED" : ""}</p>
+              <div className="trade-stat-grid"><div><span>Rules met</span><strong>{adherence ? adherence.rules_met + "/" + adherence.rules_required : "—"}</strong></div><div><span>Rule adherence</span><strong>{adherence?.rule_adherence == null ? "—" : (Number(adherence.rule_adherence) * 100).toFixed(1) + "%"}</strong></div><div><span>Veto count</span><strong>{adherence?.veto_count ?? "—"}</strong></div><div><span>Extra concepts</span><strong>{adherence?.extra_concept_count ?? "—"}</strong></div></div>
+              <h4>Concepts recorded on this Trade</h4><div className="trade-concept-options">{selected.concepts.map((concept) => <span className={concept.is_archived ? "trade-concept-chip archived" : "trade-concept-chip"} key={concept.id}>{concept.name}{concept.is_archived ? " · ARCHIVED" : ""}</span>)}</div>
+              <p className="trade-list-note">The Trade detail API provides the evaluated adherence summary and concepts recorded on this Trade; it does not expose the full Playbook rule checklist in this response.</p>
+            </section>}
+          </section>
+        </div>;
+      })()}
       {editingId !== null && (
         <div className="trade-editor-overlay trade-editor-overlay-new">
         <section className="trade-card trade-editor" role="dialog" aria-modal="true" aria-labelledby="trade-editor-title" onKeyDown={(event) => { if (event.key === "Escape" && !saving) cancelEdit(); }}>
