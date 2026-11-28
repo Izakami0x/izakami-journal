@@ -89,3 +89,16 @@ Preserve the five source-workbook Dashboard target defaults (1R, 1.5R, 2R, 3R, 4
 Add a month-navigable R calendar to the Dashboard Performance area, following the layout and interaction shown in `design/WebUI/`. The initial month is the latest month containing eligible Trades. Each populated date displays the sum of realized R and the number of eligible Trades; each Sunday-start calendar week displays the sum of its in-month daily R and Trade count. Previous/next month navigation must allow viewing months with no eligible Trades. Use the existing combined Dashboard filters (date range, Playbook, Phase, and Status) and Phase 06 `all_statistics` eligibility. Include break-even Trades in counts and preserve a numeric zero R result; excluded/incomplete Trades contribute nothing. The backend supplies exact Decimal-string daily and weekly aggregates; the frontend only renders and navigates. No new persisted fields, database migration, Settings, or workbook edits are required.
 
 **Rationale:** the owner explicitly selected the monthly R calendar from the WebUI prototype as part of the Dashboard composition. Keeping aggregation in the backend preserves the established calculation-authority boundary; the prototype supplies layout/interaction only, not its sample data or calculations.
+
+
+## D-037 — Edge Ledger Dashboard and Reports content placement — 2026-11-28
+
+**Status:** Approved by owner.
+
+Phase 09 must place existing production information in the same Dashboard and Reports areas and hierarchy used by the owner-designated Edge Ledger reference. This is a content-placement decision, not an instruction to independently reduce or delete workbook-backed analytics.
+
+Use `docs/PHASE_09_CONTENT_PLACEMENT_AUDIT.md` as the detailed production-to-reference mapping. Dashboard follows the Edge Ledger overview, KPI, activity, Playbook analysis, compact breakdown, and target-test composition. Detailed performance statistics, market-behaviour analysis, risk diagnostics, and grouped comparisons are placed in Reports Overview, Market behaviour, Risk, and Compare respectively. Preserve the underlying workbook/API calculations, filter populations, metric units, and null/zero semantics. Entry-hour analysis remains available as a production extension under Reports → Market behaviour.
+
+The reference's missing production capabilities are not to be fabricated or calculated in React: overall filtered-population verdict, aggregate total Net R, cumulative-R series, all-range daily-R series, and filtered recent-trade feed. Any required API extension must be separately specified and implemented in the backend.
+
+D-037 does not supersede the Edge Ledger visual authority, source workbook, or API/domain authority. It does not authorize API/schema/dependency changes and does not waive the shared-shell acceptance gate. Dashboard implementation begins only after the owner completes the pending correction test rerun and explicitly accepts the shared shell.
