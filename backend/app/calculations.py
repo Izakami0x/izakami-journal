@@ -229,6 +229,72 @@ def calculate_equity_curve(
     return tuple(points)
 
 
+def calculate_monthly_r_calendar(
+    trades: list[tuple[str, str]] | tuple[tuple[str, str], ...],
+) -> list[dict[str, object]]:
+    """Aggregate eligible Trade R by local trade date and Sunday-first month week.
+
+    Each input is a (date-only ISO string, realized-R decimal string) pair.
+    The caller supplies the already-filtered, statistically eligible population.
+    Daily and calendar-week totals are returned as exact Decimal values; display
+    formatting and empty calendar cells belong to the frontend.
+    """
+    if not isinstance(trades, list | tuple):
+        raise ValueError("Monthly calendar Trades must be a list or tuple.")
+
+    grouped: dict[str, dict[str, object]] = {}
+    for trade in trades:
+        if not isinstance(trade, tuple) or len(trade) != 2:
+            raise ValueError("Each monthly calendar Trade must be a date/R pair.")
+        trade_date_value, r_value = trade
+        if not isinstance(trade_date_value, str):
+            raise ValueError("Monthly calendar Trade dates must be ISO strings.")
+        try:
+            trade_date = date.fromisoformat(trade_date_value)
+        except ValueError:
+            raise ValueError("Monthly calendar Trade dates must use YYYY-MM-DD.") from None
+        if trade_date.isoformat() != trade_date_value:
+            raise ValueError("Monthly calendar Trade dates must use YYYY-MM-DD.")
+        r_multiple = _decimal(r_value, "Realized R")
+        month_key = trade_date.strftime("%Y-%m")
+        month = grouped.setdefault(month_key, {"days": {}, "weeks": {}})
+        days = month["days"]
+        weeks = month["weeks"]
+        if not isinstance(days, dict) or not isinstance(weeks, dict):
+            raise RuntimeError("Monthly calendar aggregation state is invalid.")
+
+        day_key = trade_date.isoformat()
+        day = days.setdefault(day_key, {"net_r": Decimal("0"), "trade_count": 0})
+        day["net_r"] += r_multiple
+        day["trade_count"] += 1
+
+        first_day = date(trade_date.year, trade_date.month, 1)
+        sunday_offset = (first_day.weekday() + 1) % 7
+        week_index = (sunday_offset + trade_date.day - 1) // 7
+        week = weeks.setdefault(week_index, {"net_r": Decimal("0"), "trade_count": 0})
+        week["net_r"] += r_multiple
+        week["trade_count"] += 1
+
+    result: list[dict[str, object]] = []
+    for month_key, month in sorted(grouped.items()):
+        days = month["days"]
+        weeks = month["weeks"]
+        if not isinstance(days, dict) or not isinstance(weeks, dict):
+            raise RuntimeError("Monthly calendar aggregation state is invalid.")
+        result.append({
+            "month": month_key,
+            "days": [
+                {"date": day_key, **values}
+                for day_key, values in sorted(days.items())
+            ],
+            "weeks": [
+                {"week_index": week_index, **weeks[week_index]}
+                for week_index in sorted(weeks)
+            ],
+        })
+    return result
+
+
 @dataclass(frozen=True)
 class TradeExcursion:
     """Unrounded MAE/MFE and winner capture values, expressed in R."""
