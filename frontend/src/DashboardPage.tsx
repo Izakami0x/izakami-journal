@@ -811,7 +811,7 @@ export default function DashboardPage({onSelectTrade}:{onSelectTrade?:(id:string
         </section>
         <section className="edge-analytics-grid" aria-label="Performance analytics">
           <article className="edge-card"><h3>Trade expectancy</h3><strong className="edge-expectancy-value">{formatR(metrics.expectancy.expectancy_r)}</strong><p>Win % × average win R − loss % × average loss R</p><EdgeExpectancyBars winners={metrics.expectancy.winners_add_r} losers={metrics.expectancy.losers_take_r}/><div className="edge-expectancy-foot"><div><span>Next 100 trades</span><b>{formatR(metrics.expectancy.next_100_trades_r)}</b></div><div><span>Break-even win rate</span><b>{formatPercent(metrics.expectancy.break_even_win_rate)}</b></div></div></article>
-          <article className="edge-card"><h3>Cumulative R</h3><EdgeCurve curve={metrics.cumulative_r_curve}/><div className="edge-chart-summary"><span>Peak {formatSignedR(metrics.cumulative_r_curve.peak_r)}</span><span>Max drawdown {formatNumber(metrics.cumulative_r_curve.max_drawdown_r)}R</span></div></article>
+          <article className="edge-card"><h3>Cumulative R</h3><EdgeCurve curve={metrics.cumulative_r_curve}/><div className="edge-chart-summary"><span>Peak {formatSignedR(metrics.cumulative_r_curve.peak_r)}</span><span>Max drawdown {formatSignedR(`-${metrics.cumulative_r_curve.max_drawdown_r}`)}</span></div></article>
           <article className="edge-card"><h3>Net daily R</h3><EdgeDaily rows={metrics.daily_r_series}/><p className="edge-card-note">{metrics.daily_r_series.length} trading days · zero reference</p></article>
         </section>
         <section className="edge-activity-grid" aria-label="Recent activity">
