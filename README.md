@@ -2,7 +2,7 @@
 
 A trading-playbook research and journaling web application derived from the supplied Excel workbook `Trading_Playbook_Case_Study_Main.xlsx`.
 
-> **Project status (2026-11-28):** Phase 09 UI-guidance iteration is active only on `phase-09-v2`; `phase-09` is preserved as the unchanged baseline. The owner-designated sole UI reference is `design/edge-ledger/`, superseding `design/WebUI/` and all earlier screen-layout directions. The reference has been documented in `docs/EDGE_LEDGER_UI_REFERENCE.md`. Existing production UI has not yet been revalidated or reimplemented against this reference. The first planned implementation slice is the shared application shell: navigation rail, page frame, theme tokens, and responsive navigation. No production source code has changed during the Edge Ledger reference-adoption/audit step. Local owner-run verification remains distinct from CI; GitHub Actions is paused.
+> **Project status (2026-11-28):** Phase 09 UI-guidance iteration is active only on `phase-09-v2`; `phase-09` is preserved as the unchanged baseline. The owner-designated sole UI reference is `design/edge-ledger/`, superseding `design/WebUI/` and all earlier screen-layout directions. The reference has been documented in `docs/EDGE_LEDGER_UI_REFERENCE.md`. Existing production UI has not yet been revalidated or reimplemented against this reference. The first shared-shell implementation slice is now authored in `App.tsx`, `styles.css`, and `App.test.tsx`: navigation rail, page frame, theme tokens, and responsive bottom navigation. Owner tests and visual acceptance are pending; Dashboard-specific content has not yet been redesigned. Local owner-run verification remains distinct from CI; GitHub Actions is paused.
 
 ## Source of truth
 
