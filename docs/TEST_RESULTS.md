@@ -2603,3 +2603,19 @@ Added regression assertions for the five-area navigation shell, compact page hea
 **Correction authored on `phase-09-v2`:** adjusted light/dark theme text, danger, focus, and control-border tokens in `frontend/src/styles.css` to satisfy the existing contrast assertions without weakening or changing the test. Independent contrast calculations against every background in that regression now yield: light muted/subtle/code 4.98:1, danger 5.30:1, control border 3.00:1, focus ring minimum 3.35:1; dark muted/subtle/code 4.66:1, danger 5.68:1, control border 3.17:1, focus ring minimum 4.88:1. These are calculations against the test's literal colors, not a replacement for browser accessibility review.
 
 **Current status:** focused App test is owner-reported PASS. Full frontend suite is **PENDING RERUN** after the token correction. The user message did not include completed output for `npm run lint`, `npm run typecheck`, or `npm run build`; their status is not inferred. Visual review/acceptance remains pending. This is local owner-run evidence, not CI. GitHub Actions remains paused and was not triggered.
+
+
+## 2026-11-28 — Edge Ledger shell owner rerun and stale assertion correction
+
+**Environment:** Owner-run Windows 10 PowerShell, from `frontend`.
+
+**Owner-supplied results:**
+- `npm test -- src/PlaybooksPage.test.tsx`: **FAIL**, 14 passed / 1 failed. The WCAG contrast calculations no longer fail. The remaining failure is an unrelated hard-coded stylesheet assertion expecting the old `.nav-code` width of 19px and legacy `.panel-foot` spacing; the current Edge Ledger shell uses a 17px nav code and 14px panel-foot padding.
+- `npm test`: **FAIL**, 44 passed / 1 failed (45 total), with the same stale stylesheet assertion as the sole failure.
+- `npm run typecheck`: **PASS**; `tsc -b --pretty` completed without reported errors.
+- `npm run build`: **PASS**; Vite completed the production build.
+- `npm run lint` was included in the command list, but its output/result was not present in the supplied transcript. Do not infer a pass.
+
+**Correction authored on `phase-09-v2`:** removed the unrelated fixed layout-string assertions from the Playbooks contrast test and changed the light sidebar contrast check to use the actual Edge Ledger `--brand-subtle` foreground and `--brand-sidebar` background tokens. The test continues to enforce the existing WCAG contrast thresholds; no production CSS or product behavior was changed. This test-only correction has not yet been rerun by the owner.
+
+**Current status:** focused Playbooks test and full frontend suite require rerun after the test correction. Typecheck and production build are owner-reported passes for the pre-correction checkout; lint is unconfirmed. No exact tested HEAD SHA or local checkout synchronization was supplied. No visual acceptance is implied. This is local owner-run evidence, not CI. GitHub Actions remains paused and was not triggered.
