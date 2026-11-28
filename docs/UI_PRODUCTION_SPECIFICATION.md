@@ -370,3 +370,7 @@ Added a negative instrument P/L fixture and an assertion that the SVG chart rend
 ### Phase 09 Journal composition update — 2026-11-28
 
 The Journal page now uses the owner-selected WebUI composition: compact Trade record cards on the left and a persistent selected-record editor panel on the right at desktop widths, with a clear empty-selection state. The editor groups identity/classification, prices/sizing, Concept presence, and Summary/notes plus timeframe evidence; Entry and Exit evidence links are paired below Weekly/Daily, 4H/1H, and M15. Narrow layouts stack the list and editor. Existing production field coverage, API authority, validation, draft persistence, diagnostics, archived references, and evidence-link-only storage remain unchanged. This is a layout refinement, not a new feature.
+
+### Owner Journal interaction clarification — 2026-11-28
+
+The Journal's final intended interaction is not a permanently visible split pane. Default to a full-width Trade View. Opening an existing Trade uses a substantial right-side overlay drawer that leaves part of the list visible behind it. Creating a Trade uses a separate large centered overlay. The editor offers Whole page and By timeframe evidence modes over the existing notes/evidence-link fields. Preserve all production data and behavior; see docs/PHASE_09_DESIGN_DIRECTION.md for the authoritative layout mapping.
