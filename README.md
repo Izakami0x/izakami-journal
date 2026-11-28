@@ -470,3 +470,7 @@ The owner confirmed the corrected monthly R calendar header visually (Month Year
 ## 2026-11-28 — Journal interaction direction corrected
 
 The owner clarified the Journal reference: full-width Trade View by default; existing Trade opens in a large right-side overlay drawer with the Journal still visible; NEW TRADE opens in a large centered editor overlay. Both editor views support Whole page and By timeframe evidence modes. This supersedes the interim persistent split-pane implementation, which is not yet accepted and must be replaced before visual review. Existing production behavior and API authority remain unchanged; see Phase 09 design direction.
+
+## 2026-11-28 — Corrected Journal overlays authored
+
+The interim split-pane has been replaced with the clarified interaction: full-width Journal default, existing-Trade right-side drawer, centered NEW TRADE overlay, and Whole page/By timeframe evidence modes. Focused tests were updated. Local verification and visual acceptance are pending; see Phase 09 implementation plan and test results. CI remains paused.
