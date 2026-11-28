@@ -1375,3 +1375,21 @@ The first owner-run Dashboard verification after the TSX syntax correction found
 ### Dashboard test-selector follow-up — 2026-11-28
 
 Owner-run Windows 10 results after the Dashboard runtime correction: focused Dashboard tests 5/6; full frontend tests 38/39. The only failure was an ambiguous global `getByText("Net P/L")` assertion because the label appears in several valid Dashboard elements. Lint, typecheck, and production build passed. The test assertion is now scoped with Testing Library `within` to the KPI region in `477855294d7d164f17d89f46aef5ec9474ff3eeb`; focused/full Vitest rerun is pending. Dashboard visual review and Reports remain gated.
+
+
+## 2026-11-28 — D-039 Edge Ledger Dashboard refinement
+
+The owner reconfirmed the exact Edge Ledger Dashboard layout and explicitly rejected the hybrid eight-chart layout. The authored Dashboard refinement removes that matrix from the Dashboard, removes its unused rendering helpers/styles, preserves the reference's five-KPI and three-card analytics hierarchy, and applies the compatible design principles and restrained brand tokens. Detailed workbook-backed metrics remain available in the supplementary collapsed section; backend/API data and calculations are unchanged.
+
+- [x] Record D-039 owner decision; hybrid Dashboard matrix explicitly excluded.
+- [x] Preserve Edge Ledger Dashboard widget order and composition.
+- [x] Apply Dashboard-scoped light/dark brand and semantic tokens.
+- [x] Add regression coverage preventing the hybrid chart section from returning.
+- [ ] Run focused Dashboard Vitest on the refined revision.
+- [ ] Run full frontend Vitest on the refined revision.
+- [ ] Run frontend lint, typecheck, and production build on the refined revision.
+- [ ] Review Dashboard at 1440 × 900 in light and dark themes and at a narrow viewport.
+- [ ] Obtain explicit Dashboard visual acceptance.
+- [ ] Only after Dashboard acceptance, begin Reports.
+
+GitHub Actions remains paused; do not trigger CI or edit workflows. Work only on phase-09-v2; preserve all other branches.
