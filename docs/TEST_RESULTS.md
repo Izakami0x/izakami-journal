@@ -2489,3 +2489,12 @@ The owner ran `npm test -- src/DashboardPage.test.tsx` on Windows 10 from `front
 - `npm run build` — passed; `tsc -b && vite build` completed successfully. Reported Vite version: 6.4.6; 33 modules transformed; output bundles: `dist/index.html` 0.55 kB (0.33 kB gzip), CSS 39.15 kB (7.18 kB gzip), JS 268.66 kB (77.97 kB gzip); build completed in 1.15 seconds.
 
 **Verification status:** all four frontend automated checks for the first Phase 09 representative slice are **OWNER-REPORTED PASS**. Exact full test counts/transcript, Node/npm/TypeScript versions, tested HEAD SHA, and local working-tree/synchronization state were not supplied and are not inferred. This is local owner-run evidence, not CI. GitHub Actions remains paused and was not triggered. The remaining gate is owner visual review/explicit acceptance at 1920 × 1080 and narrower widths in light/dark themes, including keyboard focus and reduced-motion behavior.
+
+
+## 2026-11-28 — Phase 09 Performance chart placement refinement (verification pending)
+
+**Authored on `phase-09`:** moved the existing eight-chart Dashboard block from the Market Behaviour disclosure into the Performance disclosure, immediately after the first six primary KPI cards and before the secondary Performance metric grid. Added a Dashboard regression assertion that the chart region is inside Performance, outside Market Behaviour, and ordered between the primary and secondary metric grids. Updated the chart section eyebrow to identify it as Performance analysis.
+
+**No changes:** chart calculations, API values/contracts, filter behavior, chart populations, category completeness, null/unavailable semantics, chronology, backend, database, workbook, dependencies, and CI workflows.
+
+**Verification:** pending owner rerun of `npm test`, `npm run lint`, `npm run typecheck`, and `npm run build`, plus visual review of the revised Performance ordering at 1920 × 1080 and narrower widths in both themes. The prior owner-reported passes apply to the previous layout and are not evidence for this follow-up. GitHub Actions remains paused and was not triggered.
