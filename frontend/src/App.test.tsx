@@ -29,6 +29,11 @@ describe("application shell", () => {
     mockApi();
     render(<App />);
     expect(screen.getByRole("navigation", { name: "Primary navigation" })).toBeTruthy();
+    expect(document.querySelector(".sidebar")).toBeTruthy();
+    expect(document.querySelector(".main-panel")).toBeTruthy();
+    expect(document.querySelector(".topbar")).toBeNull();
+    expect(screen.getByRole("heading", { name: "Dashboard", level: 1 })).toBeTruthy();
+    expect(screen.getByText("Does this playbook pay, and do you follow it?")).toBeTruthy();
     for (const label of ["Dashboard", "Journal", "Reports", "Playbooks", "Settings"]) {
       expect(screen.getByRole("button", { name: new RegExp(label) })).toBeTruthy();
     }
@@ -59,7 +64,12 @@ describe("application shell", () => {
   it("exposes an accessible theme toggle", () => {
     mockApi();
     render(<App />);
+    const shell = document.querySelector(".app-shell");
+    expect(shell?.classList.contains("theme-dark")).toBe(false);
     fireEvent.click(screen.getByRole("button", { name: "Switch to dark theme" }));
     expect(screen.getByRole("button", { name: "Switch to light theme" })).toBeTruthy();
+    expect(shell?.classList.contains("theme-dark")).toBe(true);
+    fireEvent.click(screen.getByRole("button", { name: "Switch to light theme" }));
+    expect(shell?.classList.contains("theme-dark")).toBe(false);
   });
 });
