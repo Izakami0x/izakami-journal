@@ -101,6 +101,7 @@ export default function TradePage({ initialTradeId, filters = EMPTY_DASHBOARD_FI
   const [trades, setTrades] = useState<Trade[]>([]);
   const [options, setOptions] = useState<Options>({ concepts: [], playbooks: [] });
   const [playbooks, setPlaybooks] = useState<PlaybookDetail[]>([]);
+  const [catalogConcepts, setCatalogConcepts] = useState<CatalogReference[]>([]);
   const [mistakeTags, setMistakeTags] = useState<string[]>([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -123,16 +124,18 @@ export default function TradePage({ initialTradeId, filters = EMPTY_DASHBOARD_FI
   const restoreFocusRef = useRef(false);
 
   async function loadData() {
-    const [nextTrades, nextOptions, settings, nextPlaybooks] = await Promise.all([
+    const [nextTrades, nextOptions, settings, nextPlaybooks, nextConcepts] = await Promise.all([
       requestJson<Trade[]>("/api/trades"),
       requestJson<Options>("/api/trade-options"),
       requestJson<JournalSettings>("/api/settings"),
       requestJson<PlaybookDetail[]>("/api/playbooks"),
+      requestJson<CatalogReference[]>("/api/concepts"),
     ]);
     setTrades(nextTrades);
     setOptions(nextOptions);
     setMistakeTags(settings.mistake_tags);
     setPlaybooks(nextPlaybooks);
+    setCatalogConcepts(nextConcepts);
   }
 
   useEffect(() => {
@@ -142,12 +145,14 @@ export default function TradePage({ initialTradeId, filters = EMPTY_DASHBOARD_FI
       requestJson<Options>("/api/trade-options"),
       requestJson<JournalSettings>("/api/settings"),
       requestJson<PlaybookDetail[]>("/api/playbooks"),
-    ]).then(([nextTrades, nextOptions, settings, nextPlaybooks]) => {
+      requestJson<CatalogReference[]>("/api/concepts"),
+    ]).then(([nextTrades, nextOptions, settings, nextPlaybooks, nextConcepts]) => {
       if (!active) return;
       setTrades(nextTrades);
       setOptions(nextOptions);
       setMistakeTags(settings.mistake_tags);
       setPlaybooks(nextPlaybooks);
+      setCatalogConcepts(nextConcepts);
       if (initialTradeId) {
         const selected = nextTrades.find((item) => item.id === initialTradeId);
         if (selected) {
@@ -337,7 +342,7 @@ export default function TradePage({ initialTradeId, filters = EMPTY_DASHBOARD_FI
               <div className="trade-stat-grid"><div><span>Rules met</span><strong>{adherence ? adherence.rules_met + "/" + adherence.rules_required : "—"}</strong></div><div><span>Rule adherence</span><strong>{adherence?.rule_adherence == null ? "—" : (Number(adherence.rule_adherence) * 100).toFixed(1) + "%"}</strong></div><div><span>Veto count</span><strong>{adherence?.veto_count ?? "—"}</strong></div><div><span>Extra concepts</span><strong>{adherence?.extra_concept_count ?? "—"}</strong></div></div>
               {(() => {
                 const detail = playbooks.find((item) => item.id === selected.playbook_id);
-                const concepts = [...options.concepts, ...selected.concepts.filter((item) => item.is_archived)];
+                const concepts = catalogConcepts;
                 const ruleConcepts = (detail?.selected_concept_ids ?? []).map((id) => concepts.find((item) => item.id === id)).filter((item): item is CatalogReference => Boolean(item));
                 const roles: Array<[string, string]> = [["REQUIRED", "Required"], ["ANY_OF", "Any of"], ["VETO", "Veto"], ["TAG", "Tag"]];
                 return <>{roles.map(([role, label]) => {
