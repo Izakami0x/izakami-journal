@@ -1229,3 +1229,8 @@ The owner reports that the full backend and full frontend test suites passed loc
 ### Phase 09 monthly R calendar — visual acceptance and header refinement (2026-11-28)
 
 The owner accepted the calendar's visual presentation and requested a final compact-header adjustment: remove its eyebrow/title/subtitle, group month arrows on the left, and align the Month Year label to the right on the same axis. The refinement is authored on phase-09; focused/full frontend verification and owner confirmation of the adjusted header remain pending. Do not advance to Journal until this focused Dashboard refinement is verified and accepted. GitHub Actions remains paused.
+
+
+### Phase 09 monthly R calendar header alignment correction — 2026-11-28
+
+The owner corrected the desired header arrangement: Month Year at the left, previous/next arrows grouped at the right on the same row. The implementation is updated on phase-09 and supersedes the previous alignment. Focused/full frontend verification and owner confirmation remain pending before Journal work. CI remains paused.
