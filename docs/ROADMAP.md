@@ -1402,3 +1402,7 @@ GitHub Actions remains paused; do not trigger CI or edit workflows. Work only on
 - [x] Removed the former supplementary workbook-analysis disclosure from Dashboard; detailed metrics are now presented in Reports.
 - [ ] Run focused Reports tests, focused Dashboard regression tests, full frontend tests, lint, typecheck, and production build on Windows 10. Record exact owner-supplied output.
 - [ ] Review Reports at 1440 × 900 in light/dark themes and at a narrow viewport; obtain explicit Reports visual acceptance before proceeding to another screen.
+
+## 2026-11-28 — Phase 09 Reports checkpoint
+
+D-039 Dashboard frontend tests are owner-reported passed and Dashboard visual acceptance is explicit. D-040 Reports implementation is authored. The first Windows 10 owner run passed focused Reports and Dashboard tests (6 each), but the full suite failed (46 passed / 1 failed) due to an incomplete aggregate fixture exposing an unsafe Reports dereference; typecheck/build failed on two optional Session/Weekday label errors. A defensive correction and regression test are authored; corrected verification and Reports visual acceptance remain pending. Do not begin another screen until both gates are cleared. See `docs/TEST_RESULTS.md`.
