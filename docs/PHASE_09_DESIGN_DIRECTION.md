@@ -203,3 +203,8 @@ Implement the cross-screen foundation before page-specific Dashboard content:
 5. Keep routing, focus management, skip link, theme toggle, and all page-specific business behavior intact.
 
 **Slice boundary:** shared App shell and global design tokens only. Do not redesign Dashboard filters, metrics, charts, calendar, Journal, Reports, Playbooks, or Settings in this first slice. Owner visual review is required in both themes at 1440 × 900 and below 900px before moving to the Dashboard top composition slice.
+
+
+### Edge Ledger shell contrast implementation note — 2026-11-28
+
+The first owner-run full frontend suite found a light-theme muted-text contrast shortfall (4.325:1 on #f4f5f6) in the existing Playbooks WCAG regression. Updated the shared light/dark text, danger, focus, and control-border tokens to meet the existing test thresholds. The test itself remains unchanged. Owner rerun and visual review are pending.
