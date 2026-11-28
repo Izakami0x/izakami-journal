@@ -275,7 +275,7 @@ export default function TradePage({ initialTradeId, filters = EMPTY_DASHBOARD_FI
 
   const editingTrade = trades.find((item) => item.id === editingId) ?? null;
   const editorPlaybook = playbooks.find((item) => item.id === draft.playbook_id) ?? null;
-  const editorConceptCatalog = [...catalogConcepts, ...options.concepts].filter(
+  const editorConceptCatalog = [...catalogConcepts, ...options.concepts, ...(editingTrade?.concepts ?? [])].filter(
     (concept, index, all) => all.findIndex((item) => item.id === concept.id) === index,
   );
   const editorAvailableConcepts = editorConceptCatalog.filter(
@@ -601,7 +601,7 @@ export default function TradePage({ initialTradeId, filters = EMPTY_DASHBOARD_FI
                         </div>
                       </div>;
                     })}
-                    {editorPlaybook && editorOutsideConcepts.length > 0 && (
+                    {editorOutsideConcepts.length > 0 && (
                       <details className="trade-playbook-outside">
                         <summary>Concepts outside this Playbook</summary>
                         <div className="trade-playbook-role-options">
@@ -657,7 +657,7 @@ export default function TradePage({ initialTradeId, filters = EMPTY_DASHBOARD_FI
                       </div>
                     ) : (() => {
                       const [key, label] = evidenceFields.find(([field]) => field === activeEvidenceSection) ?? evidenceFields[0];
-                      return <div className="trade-evidence-focused"><h3>{label}</h3><label className="trade-field"><span>{label} link</span><input type="url" value={draft.evidence_links[key] ?? ""} onChange={(e) => updateEvidence(key, e.target.value)} placeholder="https://" /></label></div>;
+                      return <div className="trade-evidence-focused"><h3>{label}</h3><label className="trade-field"><span>{label} URL</span><input type="url" value={draft.evidence_links[key] ?? ""} onChange={(e) => updateEvidence(key, e.target.value)} placeholder="https://" /></label></div>;
                     })()}
                   </fieldset>
                 </section>
