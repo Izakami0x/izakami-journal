@@ -2882,3 +2882,17 @@ The owner supplied local PowerShell output from `frontend`:
 | `3d4817d` | `npm run typecheck`, `npm run build` | FAIL — same stale `DashboardFilters` imports |
 
 Corrections authored on `phase-09-v2` after those runs: Reports and its test import the filter type from `dashboardFilters.ts`; the drawer Edit handler receives the button element from the click event and no longer reads refs through a render-reachable helper; the decimal regression assertion accepts repeated `1022.78` / `5.12R` values; and remaining read-only Journal R/P&L outputs in the drawer and saved calculation preview use the same two-decimal formatter. The corrected revision has **not** yet been run by the owner. No GitHub Actions CI was triggered. No pass is claimed for the corrected revision.
+
+
+## 2026-11-29 — Owner Windows 10 Journal rerun and focus correction
+
+The owner supplied PowerShell output after pulling `566ab4e`:
+
+| Check | Result | Evidence |
+|---|---|---|
+| `npm test -- src/TradePage.test.tsx` | FAIL | 13 passed / 1 failed. The two-decimal formatting regression passed. The sole failure was `moves focus into the editor and restores it to the originating action on cancel`; focus remained on EDIT TRADE rather than returning to the originating `View Trade #1` action. |
+| `npm test` | FAIL | 52 passed / 1 failed; the same focus-restoration failure. |
+| `npm run lint` | FAIL | One `react-hooks/refs` error: the drawer Edit callback passed `event.currentTarget` into `editTrade`. |
+| `npm run typecheck` / `npm run build` | NOT REPORTED | The supplied transcript contains no results for these commands; do not infer pass/fail. |
+
+Cause: the drawer Edit action overwrote the row trigger captured when the Trade drawer opened. Corrected on `phase-09-v2` in commit `7a5cfe58c3b7476bbc0395ba845da6614d349340`: `editTrade` now resolves the saved originating row trigger, falling back to a dedicated drawer Edit ref only if the Trade was opened without a row trigger. The JSX callback no longer passes `event.currentTarget` into the helper. This correction has not been owner-verified. Rerun focused TradePage/App tests, full frontend tests, lint, typecheck, and build. Journal visual review/acceptance remains pending. No CI was triggered.
