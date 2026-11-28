@@ -1,6 +1,6 @@
 # Phase 09 Implementation Plan
 
-**Status:** First representative implementation slice authored on `phase-09`; corrected full frontend test suite is owner-reported passed. ESLint, typecheck, production build, and owner visual review remain pending.  
+**Status:** First representative implementation slice authored on `phase-09`; all four frontend automated checks are owner-reported passed. Owner visual review remains pending.  
 **Recorded:** 2026-11-28  
 **Development branch:** `phase-09`  
 **Primary target:** Windows 10 desktop, 1920 × 1080 visual review baseline; responsive narrow layouts remain required.
@@ -139,7 +139,7 @@ Phase 09 development is restricted to the existing `phase-09` branch. Do not mod
 - Four category breakdowns now use horizontal diverging bars; entry-hour charts use chronological columns; drawdown uses an area + line treatment.
 - Regression coverage was updated for the eight charts, negative category bars, null hourly values, and chronological hour labels.
 - The owner reports the corrected full frontend `npm test` suite passed on Windows 10; exact counts/transcript and tested HEAD are not inferred.
-- ESLint, typecheck, production build, and owner visual review remain pending.
+- ESLint, typecheck, and production build are owner-reported passed; owner visual review remains pending.
 - Next gate: remaining Windows 10 automated checks and owner visual review in light/dark themes at 1920 × 1080 and narrower widths.
 
 
@@ -156,3 +156,8 @@ The owner's first full `npm test` run compiled and executed five frontend test f
 ### Corrected frontend test suite — 2026-11-28
 
 The owner reports that the corrected full frontend `npm test` suite passed on Windows 10. This clears the full test-suite gate for the first representative slice. The earlier 39/40 result and test-only Playbooks token correction remain in the audit trail. Exact test counts/transcript, runtime versions, tested HEAD SHA, and local synchronization are not inferred. ESLint, typecheck, production build, and owner visual review remain pending. Do not extend the design system to other screens or proceed to the next Dashboard section until the remaining automated checks and explicit visual acceptance are complete.
+
+
+### Frontend automated verification — 2026-11-28
+
+The owner reports all four frontend automated checks passed locally on Windows 10: `npm test`, `npm run lint`, `npm run typecheck`, and `npm run build`. The reported production build used Vite 6.4.6, transformed 33 modules, and completed in 1.15 seconds. Exact test counts/transcript, runtime versions beyond the reported Vite version, tested HEAD SHA, and local synchronization are not inferred. Automated verification for the first representative slice is cleared. The remaining gate is explicit owner visual acceptance at 1920 × 1080 and narrower widths in both themes, including keyboard focus and reduced-motion behavior. Do not extend the design system to other screens or proceed to the next Dashboard section until visual acceptance is recorded.
