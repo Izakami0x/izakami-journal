@@ -1077,3 +1077,7 @@ h1:focus-visible { outline:2px solid var(--brand-focus); outline-offset:4px; bor
 .trade-adherence-cell i{display:block;height:5px;overflow:hidden;border-radius:4px;background:var(--line);position:relative}
 .trade-adherence-cell i:after{content:"";position:absolute;inset:0 auto 0 0;width:var(--unused-adherence-width,0);background:var(--success)}
 .trade-adherence-cell b{font-size:9px;font-weight:600}
+
+
+.trade-adherence-cell i{width:48px;height:5px;background:linear-gradient(to right,var(--success) var(--adherence),var(--line) var(--adherence))}
+.trade-adherence-cell i:after{content:none}
