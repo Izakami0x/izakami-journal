@@ -2709,3 +2709,28 @@ Owner-run commands: `npm test -- src/DashboardPage.test.tsx`, `npm test`, `npm r
 - Correction authored on `phase-09-v2` in commit `4cc5868a5ada21285487e29f5611f4dc079463d1`, moving the field into each returned object.
 
 **Status:** This is a failed first verification attempt followed by an authored correction, not a verified fix. The owner must pull the correction and rerun the focused/full tests, lint, typecheck, and build. GitHub Actions remains paused.
+
+
+## 2026-11-28 — Dashboard expectancy-bar runtime failure
+
+**Owner-run checkout:** Windows PowerShell; the owner confirmed a successful fast-forward to `f8d90ef` on `phase-09-v2` immediately before running these commands from `frontend`:
+
+```powershell
+npm test -- src/DashboardPage.test.tsx
+npm test
+npm run lint
+npm run typecheck
+npm run build
+```
+
+| Command | Result | Observed output |
+|---|---|---|
+| Focused Dashboard Vitest | FAIL | 5 failed / 1 passed; 5 unhandled `ReferenceError: Cannot access 'l' before initialization` exceptions in `EdgeExpectancyBars` at `DashboardPage.tsx:660` |
+| Full Vitest | FAIL | 2 suites failed, 3 passed; 6 failed / 33 passed. Five Dashboard tests share the same runtime exception; the App shell test additionally exposed an unsafe dereference against its minimal empty-metrics fixture |
+| `npm run lint` | PASS | ESLint completed without reported diagnostics |
+| `npm run typecheck` | FAIL | TS7022 and TS2448 at `DashboardPage.tsx:660`: `l` is implicitly `any` and used before its declaration in its own initializer |
+| `npm run build` | FAIL | Same TypeScript errors as typecheck; Vite build did not proceed |
+
+**Diagnosis:** the loser-bar magnitude declaration used `Number(l)` while declaring `l`, causing a temporal-dead-zone runtime error. In addition, the KPI accessor and breakdown-row construction assumed nested metric objects existed even though the App shell test supplied `metrics: {}` to exercise the no-data state.
+
+**Correction authored:** commit `b3b1fac47473ad112a938253ab026dfc72ec1ac9` changes the loser magnitude to `Number(losers)`, optional-chains `execution_behavior.kpis`, and guards breakdown-row construction on both required nested objects. This is an authored correction only; no passing result is claimed until the owner reruns all five commands. GitHub Actions remains paused and was not triggered. Dashboard visual review and Reports remain gated.
