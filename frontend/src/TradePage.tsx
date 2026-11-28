@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent } from "react";
 import { EMPTY_DASHBOARD_FILTERS, type DashboardFilters } from "./DashboardPage";
 
 type CatalogReference = { id: string; name: string; role?: string; is_archived: boolean };
@@ -290,7 +290,7 @@ export default function TradePage({ initialTradeId, filters = EMPTY_DASHBOARD_FI
       <section className="trade-kpis" aria-label="Journal key performance indicators">
         <article className="trade-kpi-net"><div><span>Net P/L</span><small>{summary ? summary.trade_count + " counted trades" : "Filtered population"}</small></div><strong>{summary?.net_pl ?? "—"}</strong><div className="trade-kpi-foot"><span>Net R</span><b>{summary?.net_r ?? "—"}{summary?.net_r == null ? "" : "R"}</b></div></article>
         <article><span>Trade win %</span><strong>{summary?.win_rate == null ? "—" : (Number(summary.win_rate) * 100).toFixed(1) + "%"}</strong><div className="trade-kpi-gauge"><i style={{ width: (summary?.win_rate == null ? 0 : Math.max(0, Math.min(100, Number(summary.win_rate) * 100))) + "%" }} /></div><small>{summary?.wins ?? 0}W · {summary?.losses ?? 0}L</small></article>
-        <article><span>Profit factor</span><strong>{summary?.profit_factor ?? "—"}</strong><div className="trade-kpi-ring" aria-hidden="true"><i style={{ "--trade-kpi-value": summary?.profit_factor === "no losses" ? "100%" : (summary?.profit_factor == null ? "0%" : Math.max(0, Math.min(100, Number(summary.profit_factor) / (1 + Number(summary.profit_factor)) * 100)) + "%") } as React.CSSProperties} /></div><small>Gross profit ÷ gross loss</small></article>
+        <article><span>Profit factor</span><strong>{summary?.profit_factor ?? "—"}</strong><div className="trade-kpi-ring" aria-hidden="true"><i style={{ "--trade-kpi-value": summary?.profit_factor === "no losses" ? "100%" : (summary?.profit_factor == null ? "0%" : Math.max(0, Math.min(100, Number(summary.profit_factor) / (1 + Number(summary.profit_factor)) * 100)) + "%") } as CSSProperties} /></div><small>Gross profit ÷ gross loss</small></article>
         <article><span>Avg win/loss trade</span><strong>{summary?.risk_reward?.realized_reward_risk ?? "—"}</strong><div className="trade-kpi-wl"><i style={{ width: (summary?.risk_reward?.average_winner_r && summary?.risk_reward?.average_loser_r ? Math.max(0, Math.min(100, Math.abs(Number(summary.risk_reward.average_winner_r)) / (Math.abs(Number(summary.risk_reward.average_winner_r)) + Math.abs(Number(summary.risk_reward.average_loser_r))) * 100)) : 50) + "%" }} /></div><small><span>{summary?.risk_reward?.average_winner_r ?? "—"}R</span><span>{summary?.risk_reward?.average_loser_r ?? "—"}R</span></small></article>
       </section>
       {summaryError && <p className="trade-state" role="status">Journal summary unavailable: {summaryError}</p>}
