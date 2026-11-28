@@ -1,6 +1,6 @@
 # Phase 09 Implementation Plan
 
-**Status:** Edge Ledger is the sole UI authority. The shared application shell is authored on `phase-09-v2`. The owner-approved Dashboard/Reports content-placement audit is documented; implementation remains gated on the shell test rerun and explicit visual acceptance. The latest owner transcript reports TypeScript typecheck and production build success on the pre-correction checkout; lint is unconfirmed.  
+**Status:** Edge Ledger is the sole UI authority. The shared application shell is authored on `phase-09-v2`; its corrected test rerun and explicit visual acceptance remain pending. D-037/D-038 now approve an exact Dashboard clone and the backend/API extensions needed to supply every reference widget. Backend API work may proceed independently; Dashboard UI work remains gated on shell acceptance.  
 **Recorded:** 2026-11-28  
 **Development branch:** `phase-09-v2` only  
 **Visual comparison target:** Edge Ledger reference screenshots at 1440 × 900 in light and dark themes, plus a narrow viewport.  
@@ -32,23 +32,24 @@ Follow the screen-specific requirements and exact screenshot targets in `docs/ED
 | Order | Slice | Required boundary |
 |---|---|---|
 | 1 | Shared application shell | Persistent 200px navigation rail, compact 1320px workspace frame, page-heading row/theme control, Edge Ledger light/dark tokens, responsive bottom navigation below 900px. Preserve five navigation areas, active state, skip link, focus management, and existing page components. |
-| 2 | Dashboard | Implement the Edge Ledger heading/filter/sample context/alerts/KPI hierarchy and then the remaining analytical sections in reference order. Use only supported API values and preserve workbook population/filter semantics. Document missing API support rather than fabricating verdicts, recent trades, or cumulative-R values. |
-| 3 | Journal | Match the reference Trade View, contextual selected-trade side peek/drawer, centered add/edit workflow, and evidence presentation using existing production fields and APIs. Preserve drafts, validation, diagnostics, archived-reference behavior, and persistence. |
-| 4 | Reports | Match the reference's page composition only where supported production report surfaces exist. Do not invent report calculations, exports, or duplicate Dashboard logic. |
-| 5 | Playbooks | Match the reference's selected-Playbook information hierarchy and library presentation while retaining the production Concept/Playbook management workflows, archive semantics, accessible tabs, and dynamic catalog behavior. |
-| 6 | Settings | Match the reference's compact settings composition while retaining every required production setting, validation rule, persistence behavior, and accessible control. |
+| 2 | Dashboard API parity | Implement the D-038 backend/domain response additions (overall verdict, total Net R, cumulative-R/drawdown series, all-range daily-R series, recent-Trades projection, logged-record count, and expectancy-widget components) with Decimal calculation tests and API regressions. No frontend analytics. This work may proceed while the shared-shell UI acceptance gate is pending. |
+| 3 | Dashboard UI | Reproduce the complete Edge Ledger Dashboard composition exactly: same widgets, placements, labels, contents, hierarchy, and interactions. Use the verified D-038 API fields plus existing API values; preserve workbook formulas, populations, null/zero semantics, and filter exceptions. |
+| 4 | Journal | Match the reference Trade View, contextual selected-trade side peek/drawer, centered add/edit workflow, and evidence presentation using existing production fields and APIs. Preserve drafts, validation, diagnostics, archived-reference behavior, and persistence. |
+| 5 | Reports | Match the reference's page composition only where supported production report surfaces exist. Do not invent report calculations, exports, or duplicate Dashboard logic. |
+| 6 | Playbooks | Match the reference's selected-Playbook information hierarchy and library presentation while retaining the production Concept/Playbook management workflows, archive semantics, accessible tabs, and dynamic catalog behavior. |
+| 7 | Settings | Match the reference's compact settings composition while retaining every required production setting, validation rule, persistence behavior, and accessible control. |
 
 Each slice must remain presentation-focused unless an independently justified API/domain change is approved and documented. No UI reference authorizes changing workbook formulas, API populations, persisted schema, validation, or product scope.
 
 ## 3A. Dashboard and Reports content placement
 
-The owner clarified that Phase 09 must follow Edge Ledger's placement of information, not invent a new Dashboard/Reports split. The current production Dashboard content has been inventoried and mapped in [Phase 09 Content Placement Audit](PHASE_09_CONTENT_PLACEMENT_AUDIT.md). That audit is the implementation checklist for the Dashboard and Reports slices.
+The owner clarified that Phase 09 must reproduce Edge Ledger's placement and complete Dashboard composition, not invent a new Dashboard/Reports split. The production inventory is mapped in [Phase 09 Content Placement Audit](PHASE_09_CONTENT_PLACEMENT_AUDIT.md). D-037 approves the placement; D-038 explicitly approves the backend/API extensions required to reproduce all reference Dashboard widgets. The audit and [API Contracts](API_CONTRACTS.md) are the implementation specifications.
 
 The mapping keeps Edge Ledger's Dashboard overview, five-KPI hierarchy, activity row, Playbook analysis, compact breakdown tabs, and target-test placement. Detailed performance statistics move to Reports Overview; session/weekday and entry-hour analysis move to Reports Market behaviour; adherence bands and drawdown/risk diagnostics move to Reports Risk; grouped dimension comparisons move to Reports Compare. Existing workbook-backed information must remain accessible. The entry-hour view is an explicit production extension because the reference's Market behaviour tab shows only session and weekday.
 
-The audit also records API gaps. Do not derive or fabricate an overall verdict, total Net R, cumulative-R chart, all-range daily-R chart, or filtered recent-trade feed. Do not relabel currency equity as cumulative R. Any needed API additions require separate backend scope and contracts.
+The audit records the API gaps and D-038 now authorizes their backend resolution: overall verdict, total Net R, cumulative-R/drawdown series, all-range daily-R series, filtered recent-Trades feed, logged-record count, and expectancy-widget components. Do not derive these values in React or relabel currency equity as cumulative R. Implement the response contract in the backend/domain layer with Decimal and regression coverage.
 
-This mapping is documentation/design work only. The shared-shell acceptance gate in section 4 remains mandatory; no Dashboard or Reports UI work may begin before the owner completes the correction rerun and explicitly accepts the shell.
+This mapping and D-038 are approved scope decisions. Backend/API parity work may proceed independently. The shared-shell acceptance gate in section 4 remains mandatory for Dashboard UI work; no Dashboard or Reports UI work may begin before the owner completes the correction rerun and explicitly accepts the shell.
 
 ## 4. Shared shell — implementation and verification status
 
@@ -82,7 +83,7 @@ A test-only correction is authored: remove unrelated fixed layout-string asserti
 - [ ] Owner visually reviews light and dark themes at 1440 × 900 and a narrow viewport.
 - [ ] Owner explicitly accepts the shared shell.
 
-Do not begin Dashboard-specific composition until this gate is complete. The automated results are local owner-run evidence, not CI. No browser visual review or final accessibility acceptance is implied by Vitest/typecheck/build results.
+Do not begin Dashboard-specific UI composition until this gate is complete. Backend/API parity work is independently authorized under D-038. The automated results are local owner-run evidence, not CI. No browser visual review or final accessibility acceptance is implied by Vitest/typecheck/build results.
 
 ## 5. Documentation and handoff requirements
 
