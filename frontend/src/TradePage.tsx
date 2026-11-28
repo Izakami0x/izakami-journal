@@ -123,14 +123,16 @@ export default function TradePage({ initialTradeId, filters = EMPTY_DASHBOARD_FI
   const restoreFocusRef = useRef(false);
 
   async function loadData() {
-    const [nextTrades, nextOptions, settings] = await Promise.all([
+    const [nextTrades, nextOptions, settings, nextPlaybooks] = await Promise.all([
       requestJson<Trade[]>("/api/trades"),
       requestJson<Options>("/api/trade-options"),
       requestJson<JournalSettings>("/api/settings"),
+      requestJson<PlaybookDetail[]>("/api/playbooks"),
     ]);
     setTrades(nextTrades);
     setOptions(nextOptions);
     setMistakeTags(settings.mistake_tags);
+    setPlaybooks(nextPlaybooks);
   }
 
   useEffect(() => {
@@ -139,11 +141,13 @@ export default function TradePage({ initialTradeId, filters = EMPTY_DASHBOARD_FI
       requestJson<Trade[]>("/api/trades"),
       requestJson<Options>("/api/trade-options"),
       requestJson<JournalSettings>("/api/settings"),
-    ]).then(([nextTrades, nextOptions, settings]) => {
+      requestJson<PlaybookDetail[]>("/api/playbooks"),
+    ]).then(([nextTrades, nextOptions, settings, nextPlaybooks]) => {
       if (!active) return;
       setTrades(nextTrades);
       setOptions(nextOptions);
       setMistakeTags(settings.mistake_tags);
+      setPlaybooks(nextPlaybooks);
       if (initialTradeId) {
         const selected = nextTrades.find((item) => item.id === initialTradeId);
         if (selected) {
