@@ -1013,3 +1013,12 @@ h1:focus-visible { outline:2px solid var(--brand-focus); outline-offset:4px; bor
 @media(max-width:900px){.trade-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.trade-drawer{width:min(88vw,760px)}}
 @media(max-width:600px){.trade-kpis{grid-template-columns:1fr 1fr}.trade-drawer{width:100%;padding:16px}.trade-drawer-header{grid-template-columns:auto minmax(0,1fr) auto;gap:8px}.trade-drawer-header>.trade-status,.trade-drawer-header>.trade-secondary{grid-column:2}.trade-drawer-header>.trade-drawer-close{grid-column:3;grid-row:1}.trade-evidence-entry-exit,.trade-stat-grid{grid-template-columns:1fr}.trade-filter-bar label{min-width:calc(50% - 8px)}}
 @media(prefers-reduced-motion:reduce){.trade-drawer,.trade-drawer-overlay{scroll-behavior:auto}}
+
+
+.trade-playbook-role{margin-top:17px;padding-top:13px;border-top:1px solid var(--line)}
+.trade-playbook-role h4{margin:0 0 8px;color:var(--muted);font-size:9px;letter-spacing:.1em;text-transform:uppercase}
+.trade-playbook-item{display:grid;grid-template-columns:22px minmax(0,1fr) auto;align-items:center;gap:9px;padding:9px 0;border-bottom:1px solid var(--line);font-size:10px}
+.trade-playbook-item>span{font-weight:800;text-align:center}
+.trade-playbook-item .is-present{color:var(--success)}
+.trade-playbook-item .is-missing{color:var(--muted)}
+.trade-playbook-item small{color:var(--muted);font-size:8px;letter-spacing:.08em}
