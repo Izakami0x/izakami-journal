@@ -295,7 +295,7 @@ h1:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 5px; bo
 }
 
 
-.trade-page { display: grid; grid-template-columns: minmax(245px, .72fr) minmax(0, 1.8fr); grid-template-areas: "toolbar toolbar" "feedback feedback" "library editor"; align-items: start; gap: 15px; }
+.trade-page { display: grid; grid-template-columns: minmax(220px, 280px) minmax(0, 1fr); grid-template-areas: "toolbar toolbar" "feedback feedback" "library editor"; align-items: start; gap: 15px; }
 .trade-page .trade-toolbar { grid-area: toolbar; }
 .trade-page .trade-feedback { grid-area: feedback; }
 .trade-page .trade-editor, .trade-page .trade-editor-empty { grid-area: editor; }
