@@ -2658,3 +2658,17 @@ The focused API and full-suite failures are the same assertion in `test_dashboar
 **Environment warning:** Python printed a stale global editable-install `.pth` warning referencing the missing path `E:\Downloads\izakami_trade_manager_full_mvp\izakami_trade_manager\src`. It did not prevent Ruff or pytest from executing and is not a repository failure; no environment file was modified.
 
 GitHub Actions remains paused and was not triggered. These are local owner-run results, not CI.
+
+## 2026-11-28 — D-038 execution-behavior day-count assertion follow-up
+
+**Owner-supplied Windows 10 PowerShell output:** local checkout fast-forwarded to `9548d65`, clean `phase-09-v2` tracking `origin/phase-09-v2`. Python 3.15.2, pytest 8.3.5.
+
+The focused API suite reported **43 passed / 1 failed**; the full backend suite reported **211 passed / 1 failed / 1 skipped**. Both failures are the same assertion in `test_dashboard_aggregates_include_only_eligible_trades_in_journal_order`: `execution_behavior.kpis.days_traded` returned 3 while the test expected 2. The expected Windows-only skip is `backend/tests/test_database_paths.py:72` (`POSIX permission semantics only`).
+
+The D-038 metrics assertions earlier in the test passed, including total Net R, overall verdict, expectancy, cumulative R, daily R, recent Trades, logged-record count, monthly calendar, and existing currency equity. The 121 calculation tests passed; backend Ruff passed. The test transcript also emitted a stale global editable-install `.pth` warning for a missing legacy path under `E:\Downloads\izakami_trade_manager_full_mvp\...`; it did not prevent execution.
+
+**Diagnosis:** the fixture contains three distinct eligible dates, one with only a valid break-even Trade. The backend Execution & Discipline calculation counts each populated trade date, so `days_traded = 3`; the zero-net day is not a winning day, yielding `day_win_rate = 1/3`. This is consistent with workbook reference vector V-AG-06 and the existing calculation implementation. Production code was not changed.
+
+**Correction:** the previous test-only correction missed the separate `execution_behavior.kpis.days_traded` assertion. Updated `backend/tests/test_trades_api.py` to expect 3 and added an explicit `day_win_rate = 1/3` assertion. Commit: `4c220be81b3dc1babb7fe970dfedbcd8008158ba`.
+
+**Verification status:** corrected focused API and full backend suites are **PENDING RERUN**. The supplied run's Ruff and calculation-test passes apply to `9548d65`, before this test-only correction. Do not claim the corrected API/full suite passed. GitHub Actions remains paused and was not triggered.
