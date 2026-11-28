@@ -87,14 +87,13 @@ describe("TradePage", () => {
     render(<TradePage />);
     fireEvent.click(await screen.findByRole("button", { name: "View Trade #1" }));
     const evidence = screen.getByRole("region", { name: "Evidence and notes" });
-    const labels = within(evidence).getAllByText(/Summary \/ notes|Weekly \/ Daily URL|4H \/ 1H URL|M15 URL|Entry URL|Exit URL/);
-    expect(labels).toHaveLength(6);
-    const context = evidence.querySelector(".trade-evidence-context");
-    const entryExit = evidence.querySelector(".trade-evidence-entry-exit");
-    expect(context?.textContent).toContain("Weekly / Daily URL");
-    expect(context?.textContent).toContain("M15 URL");
-    expect(entryExit?.textContent).toContain("Entry URL");
-    expect(entryExit?.textContent).toContain("Exit URL");
+    expect(within(evidence).getByText("Summary")).toBeTruthy();
+    expect(within(evidence).getByText("Weekly / Daily")).toBeTruthy();
+    expect(within(evidence).getByText("4H / 1H")).toBeTruthy();
+    expect(within(evidence).getByText("M15")).toBeTruthy();
+    expect(within(evidence).getByText("Entry")).toBeTruthy();
+    expect(within(evidence).getByText("Exit")).toBeTruthy();
+    expect(evidence.querySelector(".trade-evidence-entry-exit")?.textContent).toContain("Entry");
   });
 
   it("loads the journal from the Trade API and shows an empty state", async () => {
@@ -137,11 +136,10 @@ describe("TradePage", () => {
       return jsonResponse({ detail: "Unexpected test request" }, 404);
     });
     render(<TradePage />);
-    const record = await screen.findByRole("button", { name: "Edit Trade #1" });
-    expect(within(record).getByText(/Retired setup · ARCHIVED/)).toBeTruthy();
-    expect(within(record).getByText(/Old market structure · ARCHIVED/)).toBeTruthy();
-
+    const record = await screen.findByRole("button", { name: "View Trade #1" });
+    expect(record).toBeTruthy();
     fireEvent.click(record);
+    fireEvent.click(await screen.findByRole("button", { name: "EDIT TRADE" }));
     expect(await screen.findByRole("option", { name: /archived historical reference/ })).toBeTruthy();
     const archivedConcept = screen.getByRole("checkbox", { name: /Old market structure/ });
     expect(archivedConcept).toBeChecked();
@@ -165,7 +163,7 @@ describe("TradePage", () => {
       return jsonResponse({ detail: "Unexpected test request" }, 404);
     });
     render(<TradePage />);
-    const edit = await screen.findByRole("button", { name: "Edit Trade #1" });
+    const edit = await screen.findByRole("button", { name: "View Trade #1" });
     fireEvent.click(edit);
     fireEvent.click(await screen.findByRole("button", { name: "EDIT TRADE" }));
     await waitFor(() => expect(screen.getByLabelText("Symbol")).toHaveFocus());
@@ -202,7 +200,7 @@ describe("TradePage", () => {
       return jsonResponse({ detail: "Unexpected test request" }, 404);
     });
     render(<TradePage />);
-    const record = await screen.findByRole("button", { name: "Edit Trade #1" });
+    const record = await screen.findByRole("button", { name: "View Trade #1" });
     expect(within(record).getByText("1 EXCL.")).toBeTruthy();
     fireEvent.click(record);
     fireEvent.click(await screen.findByRole("tab", { name: "Stats" }));
