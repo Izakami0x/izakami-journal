@@ -2801,3 +2801,12 @@ The owner's first rerun at local HEAD `9548d65` confirmed that the focused API s
 Inspection found that the prior correction commit updated the core aggregate expectation but missed this separate Execution & Discipline KPI assertion. Corrected the API regression to expect `days_traded = 3` and `day_win_rate = 0.3333333333333333333333333333` in commit `4c220be81b3dc1babb7fe970dfedbcd8008158ba`. No production calculation code changed.
 
 The corrected test and full backend suite have not yet been rerun. Ruff and the 121 calculation tests passed on the owner's supplied run; the API and full-suite gates remain pending. The stale editable-install `.pth` warning is unrelated to the repository and did not stop test execution. GitHub Actions remains paused and was not triggered. Shared-shell frontend rerun and visual acceptance remain pending; Dashboard UI remains gated on shell acceptance.
+
+
+## 2026-11-28 — D-038 corrected backend suite owner verification
+
+The owner supplied the corrected Windows 10 full-backend pytest summary: **212 passed, 1 skipped, 0 failed in 12.50s**. The sole skip is `backend/tests/test_database_paths.py:72`, marked `POSIX permission semantics only`, and is expected on Windows. This confirms the full backend pytest suite, including the corrected Dashboard API regression, passes on the owner's machine.
+
+The supplied summary did not include the tested Git HEAD, a separate focused-suite transcript, or a Ruff result for the corrected revision. Do not attribute an exact commit SHA or a fresh Ruff pass to this run. The earlier Ruff and calculation-test passes were on the preceding revision; no production code changed in the subsequent test-only correction. GitHub Actions remains paused and was not triggered.
+
+The D-038 backend pytest verification gate is satisfied by the owner-reported full suite. The separate shared-shell frontend rerun and explicit visual acceptance remain pending. Dashboard UI implementation remains blocked until the shell acceptance gate is met.
