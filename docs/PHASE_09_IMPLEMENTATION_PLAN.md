@@ -229,3 +229,26 @@ Replaced the interim persistent split-pane with the owner's clarified interactio
 ## 2026-11-28 — Edge Ledger replaces the UI reference
 
 Owner uploaded `design/edge-ledger/` on `phase-09-v2` and directed that it be the sole UI reference for the entire application. This supersedes the earlier `design/WebUI/` composition plan, the persistent split-pane Journal plan, and the subsequent screenshot-derived drawer/modal reinterpretation wherever they differ from Edge Ledger. The authoritative UI spec is `docs/EDGE_LEDGER_UI_REFERENCE.md`. Match the Edge Ledger light/dark screenshot targets and its screen order, content placement, labels, interactions, visual tokens, and responsive behavior. Reimplement using the repository's React/TypeScript/Vite stack and existing components/data layer. Preserve source workbook and production API/domain authority; never copy prototype mock data, mock calculations, memory-only persistence, or unapproved image storage. Current branch authorization is `phase-09-v2` only; leave `phase-09` and all other branches untouched. CI remains paused.
+
+
+## 2026-11-28 — Edge Ledger production audit and next slice
+
+The owner-designated sole UI reference is `design/edge-ledger/`; the authoritative screen-by-screen spec is `docs/EDGE_LEDGER_UI_REFERENCE.md`. This supersedes the earlier WebUI-based layout plan. The reference artifact is preserved unchanged.
+
+### Audit findings
+- Existing `App.tsx` has a 248px dark sidebar, separate 70px top bar, breadcrumb/theme toggle, and generous page heading/content padding. Edge Ledger specifies a 200px light/dark-aware navigation rail, active accent-tint nav items, a fluid workspace with 22px/26px main padding and 1320px maximum width, and bottom navigation below 900px.
+- Existing Dashboard content has a standalone filter card; six KPI tiles; Performance/Risk/Execution expandable groups; eight chart cards; and monthly R calendar. Edge Ledger's order is heading/description, compact inline filters, sample/verdict banner, alert chips, five KPI cards, three-column expectancy/cumulative-R/daily-R row, recent trades + monthly calendar, and lower Playbook analysis/breakdowns.
+- Existing API already supports the five reference KPI categories: net P/L, trade win rate, profit factor, day win rate, and average win/loss ratio. Day win rate is nested under execution behavior; average win/loss values and payoff ratio are in the aggregate metrics.
+- A production overall verdict, filtered recent-trades list, and cumulative-R series are not established by the current Dashboard aggregate response. Do not invent them or calculate them from unfiltered trade data in the frontend. Treat sample readiness separately from a Playbook edge verdict.
+
+### Next implementation slice: shared shell
+The first code slice is deliberately cross-screen and limited to the shared shell:
+- App navigation rail and active states.
+- Main workspace width/padding and top-level page-heading frame.
+- Edge Ledger light/dark semantic theme tokens.
+- Responsive bottom navigation below 900px.
+- Preserve navigation state, theme toggle, skip link, focus behavior, and all existing page content/logic.
+
+Out of scope for this slice: Dashboard page-specific content or metrics; all Journal/Reports/Playbooks/Settings page layouts; API/backend/database/workbook changes; new dependencies; CI/workflow changes.
+
+**Acceptance gate:** focused App tests, full frontend tests, ESLint, TypeScript check, and production build, followed by owner visual review against the Edge Ledger dashboard/screen reference at 1440 × 900 in both themes and a narrow viewport. No next Dashboard content slice until this shared shell is explicitly accepted. The assistant does not claim owner-local checks or visual acceptance; the owner supplies that evidence. GitHub Actions remains paused. Work only on `phase-09-v2`.
