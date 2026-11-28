@@ -2592,3 +2592,12 @@ The owner reports all four frontend automated checks passed locally on Windows 1
 The owner confirmed that the first Phase 09 representative slice is working and accepted its visual direction. The owner requested one additional layout refinement within Phase 09: place the eight charts immediately after the first six primary Performance KPI cards, before the secondary Performance metrics, and keep the charts inside Performance rather than Market Behaviour.
 
 The frontend placement change and a regression assertion for its document order have been authored on `phase-09`. Market Behaviour tables remain in place. No API, calculation, workbook, data population, dependency, or workflow changes are intended. The previously reported `npm test`, lint, typecheck, and production build passes apply to the prior layout; rerun all four after this refinement. Owner visual review of the revised placement is pending. GitHub Actions remains paused and was not triggered.
+
+
+## 2026-11-28 — Owner selects exact five-page WebUI layout target
+
+The owner clarified that Phase 09 must reproduce the **card and section arrangements** in `design/WebUI/` across all five pages, not just reuse its palette and visual language. The reference has five navigation areas: Dashboard, Journal, Reports, Playbooks, and Settings. The approved composition mapping is now recorded in `docs/PHASE_09_DESIGN_DIRECTION.md` and `docs/PHASE_09_IMPLEMENTATION_PLAN.md`.
+
+The intent is to reduce unnecessary vertical scrolling by matching the prototype's compact KPI-first Dashboard, two-pane Journal, tabbed/two-column Reports composition when implemented, selected-Playbook/thesis plus rules-table layout, and compact grouped/two-column Settings. This is layout-only: the prototype's mock data, calculations, in-memory state, and incomplete behavior are not production authority. Preserve workbook/API behavior, all required production settings and fields, unbounded catalog content, accessibility, and normal scrolling for genuinely long data. Do not clip or omit content to force a one-screen fit.
+
+No application code changed for this design-direction update. The current Dashboard chart-placement follow-up remains the active implementation/verification gate; complete its owner-run checks and visual acceptance before proceeding to another page. Then implement page-by-page on `phase-09`. CI remains paused.
