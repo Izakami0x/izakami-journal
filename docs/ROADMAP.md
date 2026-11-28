@@ -1334,3 +1334,14 @@ Backend/API work may proceed independently while the shared-shell UI gate is pen
 The owner-approved D-038 API response additions are authored on `phase-09-v2` in `backend/app/calculations.py` and `backend/app/trades.py`, with calculation/API regression coverage in `backend/tests/test_calculations.py` and `backend/tests/test_trades_api.py`. The response now includes total Net R, overall verdict, expectancy-card components, cumulative-R/drawdown series, all-range daily-R series, filtered latest-eight recent Trades, and global logged-record count. No database migration, dependency, route, frontend, workbook, or workflow change was made.
 
 **Active verification gate:** owner-run Windows 10 backend Ruff, focused calculation/API pytest, and full backend pytest are pending. No pass is claimed and CI remains paused. The shared-shell corrected frontend test rerun and visual acceptance also remain pending; Dashboard UI implementation is still gated on that acceptance. Backend/API work is complete as an authored slice only, not a verified/accepted slice.
+
+
+### D-038 backend regression correction — 2026-11-28
+
+The first owner-run backend rerun found one stale assertion in the Execution & Discipline API regression: a fixture with three distinct eligible dates (including a break-even-only day) expected two days traded. The calculation correctly returns three days and a 1/3 daily win rate, matching workbook vector V-AG-06. The prior test correction had missed this separate KPI assertion; it is now corrected and an explicit daily win-rate assertion added in commit `4c220be81b3dc1babb7fe970dfedbcd8008158ba`.
+
+- [x] Correct the stale execution-behavior day-count expectation without changing production calculations.
+- [ ] Owner reruns focused API tests and the full backend suite against the correction.
+- [ ] Record the corrected-run output and exact tested HEAD before closing the D-038 backend verification gate.
+
+Ruff and calculation tests passed on the prior owner-tested commit `9548d65`; they do not verify the corrected API test revision. GitHub Actions remains paused. The shared-shell frontend rerun and visual acceptance remain separate blockers; Dashboard UI remains gated on shell acceptance.
