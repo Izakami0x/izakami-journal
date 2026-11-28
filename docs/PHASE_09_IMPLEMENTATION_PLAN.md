@@ -102,3 +102,12 @@ Do not treat an authored implementation, a passing unit test, a successful typec
 The first Edge Ledger Dashboard composition is authored in `frontend/src/DashboardPage.tsx` and `frontend/src/styles.css`. It follows the reference's filters, verdict/sample banner, active alert chips, five KPI cards, three-column analytical row, recent-trades/monthly-calendar activity row, Playbook analysis, tabbed breakdowns, and target-test table. It consumes the D-038 backend fields directly; chart geometry is presentation-only. Existing detailed workbook metrics remain accessible in a supplementary collapsed section pending their Reports destinations. Recent-trade selection is connected to the existing Journal drawer through `App.tsx` and `TradePage.tsx`.
 
 The Dashboard regression suite has been rewritten for the new composition and interactions. Focused/full frontend tests, lint, typecheck, production build, and owner visual review remain pending. Do not begin Reports until Dashboard is explicitly accepted.
+
+
+### D-039 Dashboard visual refinement — 2026-11-28
+
+The owner reconfirmed exact Edge Ledger Dashboard composition and rejected the hybrid eight-chart layout. This supersedes the earlier hybrid Dashboard direction; no equity/drawdown + six breakdown/hour chart matrix may appear anywhere on the Dashboard, including collapsed details. The existing Edge Ledger sequence remains unchanged: filters/verdict, active alerts, five KPI cards, expectancy/cumulative-R/daily-R row, recent Trades/monthly calendar, Playbook analysis, breakdown tabs, and target test.
+
+The Dashboard refinement applies the compatible design principles and restrained brand palette only. The authored slice removes the legacy eight-chart Dashboard matrix and its unused rendering helpers/styles, retains the detailed workbook-backed metrics in the collapsed supplementary area, and adds Dashboard-scoped light/dark tokens and interaction/typography/spacing refinements. Stone Grey, Deep Indigo, Vermillion, Black Basalt, Bone, and Glacier Blue are mapped to neutral/brand roles; positive green, negative red, warning amber, and Edge Ledger selection remain semantically distinct. No backend/API/domain/formula/data/schema/dependency/workflow changes are part of this slice.
+
+A regression assertion prevents the rejected Dashboard chart matrix from returning. Owner-run focused/full frontend tests, lint, typecheck, build, and visual review remain pending for this refinement. Do not begin Reports until Dashboard receives explicit visual acceptance.
