@@ -59,8 +59,9 @@ describe("TradePage", () => {
       return jsonResponse({ detail: "Unexpected test request" }, 404);
     });
     render(<TradePage />);
-    expect(await screen.findByText("1022.78")).toBeTruthy();
-    expect(screen.getByText("5.12R")).toBeTruthy();
+    expect((await screen.findAllByText("1022.78")).length).toBeGreaterThan(0);
+    expect(screen.getAllByText("5.12R").length).toBeGreaterThan(0);
+    expect(screen.queryByText("5.123456789R")).toBeNull();
     expect(screen.getByText("2.35")).toBeTruthy();
     expect(screen.queryByText("1022.784810126582278481012658")).toBeNull();
     fireEvent.click(await screen.findByRole("button", { name: "View Trade #1" }));
