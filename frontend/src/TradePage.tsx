@@ -300,8 +300,7 @@ export default function TradePage({ initialTradeId, filters = EMPTY_DASHBOARD_FI
     setEvidenceMode("page"); setActiveEvidenceSection("SUMMARY");
     setError(""); setNotice("");
   }
-  function editTrade(trade: Trade, trigger: HTMLButtonElement) {
-    editTriggerRef.current = trigger;
+  function editTrade(trade: Trade) {
     setEditingId(trade.id); setDraft(toDraft(trade));
     setEvidenceMode("page"); setActiveEvidenceSection("SUMMARY");
     setError(""); setNotice("");
@@ -399,7 +398,7 @@ export default function TradePage({ initialTradeId, filters = EMPTY_DASHBOARD_FI
               </div>
               <div className="trade-drawer-title"><span>TRADE #{selected.sequence}</span><h2 id="trade-drawer-title">{selected.symbol ?? "Unspecified symbol"}</h2><span className="trade-direction-pill">{selected.direction ?? "Direction not set"}</span><p>{selected.trade_date ?? "Date not set"}{selected.entry_time ? " · " + selected.entry_time : ""} · {selected.phase ?? "Phase not set"}</p></div>
               <span className={selected.status === "MISSED" ? "trade-status missed" : "trade-status"}>{selected.status}</span>
-              <button type="button" className="trade-secondary" onClick={(event) => editTrade(selected, event.currentTarget)}>EDIT TRADE</button>
+              <button type="button" className="trade-secondary" onClick={(event) => { editTriggerRef.current = event.currentTarget; editTrade(selected); }}>EDIT TRADE</button>
               <button ref={drawerCloseRef} type="button" className="trade-drawer-close" onClick={closeDrawer} aria-label="Close trade details">×</button>
             </header>
             <div className="trade-result-strip"><span>NET RESULT</span><strong className={result?.r_multiple == null ? "" : Number(result.r_multiple) >= 0 ? "trade-positive" : "trade-negative"}>{result?.r_multiple == null ? "—" : formatJournalDecimal(result.r_multiple) + "R"}</strong><span className={result?.net_pl == null ? "" : Number(result.net_pl) >= 0 ? "trade-positive" : "trade-negative"}>{result?.net_pl == null ? "Net P/L —" : "Net P/L " + formatJournalDecimal(result.net_pl)}</span><span>{adherence?.rule_adherence == null ? "Adherence —" : "Adherence " + (Number(adherence.rule_adherence) * 100).toFixed(1) + "%"}</span><span>{adherence ? "Rules " + adherence.rules_met + "/" + adherence.rules_required : "Rules —"}</span></div>
@@ -413,7 +412,7 @@ export default function TradePage({ initialTradeId, filters = EMPTY_DASHBOARD_FI
             </section> : drawerTab === "Stats" ? <section className="trade-drawer-content" aria-label="Trade statistics">
               <h3>Trade statistics</h3><div className="trade-stat-grid">{[["Entry", selected.entry_price], ["Initial stop (1R)", selected.initial_stop], ["Exit", selected.exit_price], ["Size", selected.size], ["Fees + slippage", selected.fees], ["MAE price", selected.mae_price], ["MFE price", selected.mfe_price], ["Net P/L", result?.net_pl ?? null], ["Net R", result?.r_multiple ?? null], ["Outcome", result?.outcome ?? null]].map(([label, value]) => <div key={label}><span>{label}</span><strong>{["Entry", "Initial stop (1R)", "Exit", "Size", "Fees + slippage", "MAE price", "MFE price", "Net P/L", "Net R"].includes(String(label)) ? formatJournalDecimal(value == null ? null : String(value)) : value ?? "—"}</strong></div>)}</div>
               <section className="trade-diagnostics" aria-label="Trade diagnostics"><strong>WORKBOOK DATA CHECK</strong>{groups.map(([label, items]) => <div key={label} className="trade-diagnostic-group"><strong>{label}</strong>{items.length ? <ul>{items.map((item) => <li key={item.code}><span>{item.field ?? "Record"}</span><p>{item.message}</p></li>)}</ul> : <p>None</p>}</div>)}</section><p className="trade-list-note">MAE and MFE are shown as their stored prices. This Trade detail response does not expose normalized per-Trade excursion R values, so the Journal does not calculate them in the browser.</p>
-              <button type="button" className="trade-primary" onClick={(event) => editTrade(selected, event.currentTarget)}>EDIT NUMERIC FIELDS</button>
+              <button type="button" className="trade-primary" onClick={(event) => { editTriggerRef.current = event.currentTarget; editTrade(selected); }}>EDIT NUMERIC FIELDS</button>
             </section> : <section className="trade-drawer-content" aria-label="Playbook checklist">
               <h3>Playbook checklist</h3><p>{selected.playbook?.name ?? "No Playbook assigned"}{selected.playbook?.is_archived ? " · ARCHIVED" : ""}</p>
               <div className="trade-stat-grid"><div><span>Rules met</span><strong>{adherence ? adherence.rules_met + "/" + adherence.rules_required : "—"}</strong></div><div><span>Rule adherence</span><strong>{adherence?.rule_adherence == null ? "—" : (Number(adherence.rule_adherence) * 100).toFixed(1) + "%"}</strong></div><div><span>Veto count</span><strong>{adherence?.veto_count ?? "—"}</strong></div><div><span>Extra concepts</span><strong>{adherence?.extra_concept_count ?? "—"}</strong></div><div><span>Plan followed</span><strong>{adherence?.plan_followed == null ? "—" : adherence.plan_followed ? "Yes" : "No"}</strong></div></div>
