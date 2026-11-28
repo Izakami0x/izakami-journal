@@ -2830,3 +2830,18 @@ The owner reports that the corrected full frontend test suite passed and explici
 ## 2026-11-28 — Dashboard breakdown syntax defect found and corrected
 
 The owner ran the focused Dashboard test, full frontend test suite, lint, typecheck, and build against the initial Dashboard composition. The focused and full Vitest runs could not transform `frontend/src/DashboardPage.tsx`; the full run reported 29 tests passing in unaffected suites and two failed suites (`DashboardPage.test.tsx` and `App.test.tsx`) because of the same compile-time syntax error. ESLint completed without reporting errors. Typecheck and build failed on the malformed object literals in six breakdown mappings (`Symbol`, `Session`, `Direction`, `Phase`, `Status`, `Weekday`): `average_adherence` had been placed outside the returned object. Corrected all six mappings in commit `4cc5868a5ada21285487e29f5611f4dc079463d1`. No passing Dashboard verification is claimed; owner rerun is required.
+
+
+## 2026-11-28 — Dashboard runtime failure and defensive-render correction
+
+The owner fast-forwarded the Windows 10 checkout cleanly to `f8d90ef37c73a6bf36810144675168e23184f251` on `phase-09-v2`, then reran the focused Dashboard test, full frontend suite, lint, typecheck, and production build.
+
+**Owner-supplied results:**
+- Focused Dashboard Vitest: **FAIL**, 5 failed / 1 passed. Five renders crashed in `EdgeExpectancyBars` with `ReferenceError: Cannot access 'l' before initialization` at `DashboardPage.tsx:660`; the failed render caused the subsequent missing-element assertions.
+- Full Vitest: **FAIL**, 6 failed / 33 passed across five suites. The five Dashboard failures share the same expectancy-bar runtime error. The App shell test also exposed that the test's intentionally minimal `{ metrics: {} }` response was not handled safely: the component dereferenced `execution_behavior.kpis` and breakdown collections before reaching its no-data fallback.
+- ESLint: completed without reported diagnostics.
+- Typecheck and production build: **FAIL**, both report TS7022/TS2448 at line 660 because `l` referenced itself in its initializer.
+
+**Correction authored:** `frontend/src/DashboardPage.tsx` now initializes the loser-bar magnitude from `Number(losers)`, optional-chains the execution KPI path, and only builds breakdown rows when both comparison and entity-breakdown structures exist. This addresses the runtime crash and allows the component's existing no-data state to handle an incomplete/empty metrics object. Commit: `b3b1fac47473ad112a938253ab026dfc72ec1ac9`.
+
+**Verification status:** the correction has not yet been owner-run. Focused/full frontend tests, lint, typecheck, and build must be rerun. Dashboard visual review remains blocked until automated checks pass; Reports remains blocked until Dashboard visual acceptance. GitHub Actions remains paused and was not triggered. Work remains only on `phase-09-v2`.
