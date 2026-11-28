@@ -2758,3 +2758,20 @@ Updated `docs/PHASE_09_CONTENT_PLACEMENT_AUDIT.md` and `docs/PHASE_09_IMPLEMENTA
 **Verification:** branch `phase-09-v2` was confirmed at `e7b1c4b42c6e2fdf5a478d2a08936f0ea1ce978d` before the documentation-only commits. GitHub Actions was not triggered. No Ruff, pytest, frontend tests, lint, typecheck, build, browser review, or visual acceptance was performed for D-038. The owner-run shell test correction and visual gate remain pending. All documentation changes must be fetched back and checked on `phase-09-v2`.
 
 **Next justified work:** implement the approved D-038 pure Decimal calculations and `GET /api/dashboard/aggregates` response additions with focused calculation/API regressions, without changing the Dashboard UI until the shared-shell gate is complete.
+
+## 2026-11-28 — D-038 backend/API parity implementation authored
+
+**Branch:** `phase-09-v2` only.  
+**Scope:** backend/domain aggregate calculations and API regressions; no Dashboard UI implementation.
+
+Authored the approved D-038 backend additions:
+- `backend/app/calculations.py`: added `net_r` to the aggregate result; pure Decimal helpers for cumulative R/drawdown, all-range daily R, overall verdict, and expectancy-card components.
+- `backend/app/trades.py`: extended `GET /api/dashboard/aggregates` with global `logged_trade_count`, `metrics.net_r`, `overall_verdict`, `expectancy`, `cumulative_r_curve`, `daily_r_series`, and filtered `recent_trades` (up to eight, date descending then persisted sequence descending).
+- `backend/tests/test_calculations.py`: added pure helper tests for cumulative R, daily grouping/zero days, verdict boundaries, and expectancy calculations.
+- `backend/tests/test_trades_api.py`: extended API contract assertions for total logged records including drafts, filter/eligibility boundaries, new response fields, and recent-row ordering/cap.
+
+The cumulative-R series uses persisted sequence order, starts its cumulative value and running peak at zero, and exposes signed drawdown per point plus a positive maximum-drawdown magnitude. Daily R groups by date-only Trade date and retains zero-R dates. All filter-dependent values use the existing combined filter and Phase 06 `all_statistics` eligibility; logged-record count is global and includes incomplete saved records. All arithmetic remains Decimal. Existing currency equity, monthly calendar, target-test, and date-range comparison behavior remains unchanged. No database migration, new dependency, route, frontend, workbook, or workflow changes were made.
+
+**Verification:** owner-run Ruff, focused calculation/API tests, and full backend pytest are pending. No test pass is claimed. GitHub Actions was not triggered. Shared-shell focused/full frontend rerun and visual acceptance also remain pending; Dashboard UI work has not started. 
+
+**Code/test commits:** calculations `81b8a489` and formatting follow-up `8a8f4a83`; service `927358e3`; calculation tests `bcf7a41b` / `55ac7c5b`; API tests `0c83b16e` / `28695201` / `cde96489`. Later documentation commits follow these. Verify the current branch head before local synchronization.
