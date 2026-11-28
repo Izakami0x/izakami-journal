@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import DashboardPage, { EMPTY_DASHBOARD_FILTERS } from "./DashboardPage";
+import DashboardPage from "./DashboardPage";
+import { EMPTY_DASHBOARD_FILTERS } from "./dashboardFilters";
 
 const metrics = {
   overall_verdict: { code: "TOO_EARLY", label: "Too early to judge", detail: "The sample is below the configured minimum." },
