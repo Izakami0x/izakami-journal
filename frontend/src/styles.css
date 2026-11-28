@@ -1152,7 +1152,7 @@ h1:focus-visible { outline:2px solid var(--brand-focus); outline-offset:4px; bor
 @media (max-width: 900px) {
   .trade-editor-layout { grid-template-columns: minmax(0,1fr); }
   .trade-editor-selector-bar { grid-template-columns: repeat(2,minmax(0,1fr)); }
-  .trade-editor-sidebar { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); align-items: start; }
+  .trade-editor-sidebar { display: flex; flex-direction: column; }
   .trade-editor-result, .trade-playbook-checklist { grid-column: 1 / -1; }
   .trade-editor-evidence-column .trade-evidence-context { grid-template-columns: repeat(2,minmax(0,1fr)); }
 }
