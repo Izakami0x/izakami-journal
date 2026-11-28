@@ -46,6 +46,28 @@ describe("TradePage", () => {
   });
   afterEach(() => vi.unstubAllGlobals());
 
+  it("displays calculated Journal values to exactly two decimals without changing API precision", async () => {
+    const trade = { ...archivedTrade, calculation: { net_pl: "1022.784810126582278481012658", r_multiple: "5.123456789", outcome: "WIN" } };
+    fetchMock.mockImplementation(async (input) => {
+      const url = String(input);
+      if (url === "/api/trades") return jsonResponse([trade]);
+      if (url === "/api/trade-options") return jsonResponse(activeOptions);
+      if (url === "/api/settings") return jsonResponse(settings);
+      if (url === "/api/playbooks") return jsonResponse(playbookDefinitions);
+      if (url.startsWith("/api/dashboard/aggregates")) return jsonResponse({ metrics: { trade_count: 1, net_pl: "1022.784810126582278481012658", net_r: "5.123456789", profit_factor: "2.3456789", win_rate: "1", risk_reward: { average_winner_r: "5.123456789", average_loser_r: "-1.23456789", realized_reward_risk: "4.1500001" } } });
+      if (url === "/api/concepts") return jsonResponse([]);
+      return jsonResponse({ detail: "Unexpected test request" }, 404);
+    });
+    render(<TradePage />);
+    expect(await screen.findByText("1022.78")).toBeTruthy();
+    expect(screen.getByText("5.12R")).toBeTruthy();
+    expect(screen.getByText("2.35")).toBeTruthy();
+    expect(screen.queryByText("1022.784810126582278481012658")).toBeNull();
+    fireEvent.click(await screen.findByRole("button", { name: "View Trade #1" }));
+    fireEvent.click(await screen.findByRole("tab", { name: "Stats" }));
+    expect(screen.getAllByText("1022.78").length).toBeGreaterThan(0);
+  });
+
   it("keeps the Journal Trade View full-width until a record is opened", async () => {
     render(<TradePage />);
     expect(await screen.findByText("No trades recorded yet.")).toBeTruthy();
