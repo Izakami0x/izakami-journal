@@ -1081,3 +1081,5 @@ h1:focus-visible { outline:2px solid var(--brand-focus); outline-offset:4px; bor
 
 .trade-adherence-cell i{width:48px;height:5px;background:linear-gradient(to right,var(--success) var(--adherence),var(--line) var(--adherence))}
 .trade-adherence-cell i:after{content:none}
+
+.trade-positive{color:var(--success)!important}.trade-negative{color:var(--danger)!important}
