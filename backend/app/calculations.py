@@ -1119,7 +1119,9 @@ def calculate_dashboard_expectancy(
     if not isinstance(risk_reward, TradeRiskRewardMetrics):
         raise ValueError("Expectancy requires TradeRiskRewardMetrics.")
     if risk_reward.eligible_trade_count != metrics.trade_count:
-        raise ValueError("Expectancy inputs must use the same eligible Trade population.")
+        raise ValueError(
+            "Expectancy inputs must use the same eligible Trade population."
+        )
     if (
         metrics.trade_count == 0
         or metrics.average_r is None
