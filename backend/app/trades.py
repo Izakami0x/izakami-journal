@@ -282,7 +282,7 @@ def _validate_concept_inputs(
             raise ValueError(f"Checkbox Concept {concept_id} cannot have a typed value.")
         if concept.input_type == "NUMBER":
             try:
-                decimal_text(value)
+                concept_values[concept_id] = decimal_text(value)
             except ValueError as exc:
                 raise ValueError(f"Concept {concept_id} requires a valid number.") from exc
         elif concept.input_type == "DROPDOWN":
@@ -719,7 +719,9 @@ def create_trade(db: Session, payload: TradeInput) -> dict:
     concept_values = payload.concept_values
     evidence_links = payload.evidence_links
     _active_reference_check(db, values.get("playbook_id"), concept_ids)
-    core_complete = all(values.get(field) is not None for field, _ in _REQUIRED_FOR_CORE_COMPLETENESS)
+    core_complete = all(
+        values.get(field) is not None for field, _ in _REQUIRED_FOR_CORE_COMPLETENESS
+    )
     _validate_concept_inputs(
         db, concept_ids, concept_values, core_complete=core_complete
     )
@@ -780,7 +782,10 @@ def update_trade(db: Session, trade_id: str, payload: TradeInput) -> dict:
             [],
             retained_playbook_id=trade.playbook_id,
         )
-    if "concept_values" in payload.model_fields_set and "concept_ids" not in payload.model_fields_set:
+    if (
+        "concept_values" in payload.model_fields_set
+        and "concept_ids" not in payload.model_fields_set
+    ):
         raise ValueError("concept_ids must be supplied when updating typed Concept values.")
     next_concept_ids = (
         payload.concept_ids if "concept_ids" in payload.model_fields_set
@@ -810,7 +815,9 @@ def update_trade(db: Session, trade_id: str, payload: TradeInput) -> dict:
         )
     prospective = {field: getattr(trade, field) for field, _ in _REQUIRED_FOR_CORE_COMPLETENESS}
     prospective.update({key: value for key, value in values.items() if key in prospective})
-    core_complete = all(prospective[field] is not None for field, _ in _REQUIRED_FOR_CORE_COMPLETENESS)
+    core_complete = all(
+        prospective[field] is not None for field, _ in _REQUIRED_FOR_CORE_COMPLETENESS
+    )
     if "concept_ids" in payload.model_fields_set or "concept_values" in payload.model_fields_set:
         _validate_concept_inputs(
             db, next_concept_ids, next_concept_values, core_complete=core_complete
@@ -823,7 +830,10 @@ def update_trade(db: Session, trade_id: str, payload: TradeInput) -> dict:
     try:
         for field, value in values.items():
             setattr(trade, field, value)
-        if "concept_ids" in payload.model_fields_set or "concept_values" in payload.model_fields_set:
+        if (
+            "concept_ids" in payload.model_fields_set
+            or "concept_values" in payload.model_fields_set
+        ):
             db.execute(delete(TradeConceptPresence).where(
                 TradeConceptPresence.trade_id == trade_id
             ))

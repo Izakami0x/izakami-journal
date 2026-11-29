@@ -54,7 +54,9 @@ class Concept(Base):
     input_type: Mapped[str] = mapped_column(
         String(16), nullable=False, default="CHECKBOX", server_default="CHECKBOX"
     )
-    required_to_save: Mapped[bool] = mapped_column(default=False, server_default="0", nullable=False)
+    required_to_save: Mapped[bool] = mapped_column(
+        default=False, server_default="0", nullable=False
+    )
     created_at: Mapped[str] = mapped_column(String(40), nullable=False)
     updated_at: Mapped[str] = mapped_column(String(40), nullable=False)
 

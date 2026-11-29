@@ -9,7 +9,7 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator, model_valida
 from sqlalchemy import delete, func, select
 from sqlalchemy.orm import Session
 
-from .models import Concept, ConceptOption, Playbook, PlaybookConcept
+from .models import Concept, ConceptOption, Playbook, PlaybookConcept, TradeConceptPresence
 
 ConceptRole = Literal["REQUIRED", "ANY_OF", "TAG", "VETO"]
 ConceptInputType = Literal["CHECKBOX", "NUMBER", "DROPDOWN"]
@@ -395,6 +395,30 @@ def update_concept(db: Session, concept_id: str, payload: ConceptUpdate) -> dict
         [] if next_type != current_type else list(current_options)
     )
     _validate_concept_definition(next_type, next_options)
+    if next_type != current_type:
+        existing_presence = db.scalar(
+            select(TradeConceptPresence.trade_id)
+            .where(TradeConceptPresence.concept_id == item.id)
+            .limit(1)
+        )
+        if existing_presence is not None:
+            raise ValueError(
+                "Input type cannot change after this Concept is used in a Trade. "
+                "Create a new Concept to preserve historical input meaning."
+            )
+    if next_type == "DROPDOWN" and "options" in payload.model_fields_set:
+        used_values = set(db.scalars(
+            select(TradeConceptPresence.value).where(
+                TradeConceptPresence.concept_id == item.id,
+                TradeConceptPresence.value.is_not(None),
+            )
+        ).all())
+        removed_values = used_values - set(next_options)
+        if removed_values:
+            raise ValueError(
+                "Dropdown options already used by Trades cannot be removed: "
+                + ", ".join(sorted(removed_values))
+            )
     try:
         for field, value in changes.items():
             setattr(item, field, value)

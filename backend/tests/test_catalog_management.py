@@ -470,8 +470,18 @@ def test_concept_input_definition_create_update_and_safe_type_switch(client):
 def test_concept_input_definition_validation(client):
     invalid = [
         {"name": "Empty dropdown", "role": "TAG", "input_type": "DROPDOWN"},
-        {"name": "Duplicate dropdown", "role": "TAG", "input_type": "DROPDOWN", "options": ["A", "A"]},
-        {"name": "Blank dropdown option", "role": "TAG", "input_type": "DROPDOWN", "options": ["A", " "]},
+        {
+            "name": "Duplicate dropdown",
+            "role": "TAG",
+            "input_type": "DROPDOWN",
+            "options": ["A", "A"],
+        },
+        {
+            "name": "Blank dropdown option",
+            "role": "TAG",
+            "input_type": "DROPDOWN",
+            "options": ["A", " "],
+        },
         {"name": "Options on checkbox", "role": "TAG", "input_type": "CHECKBOX", "options": ["A"]},
         {"name": "Unknown input", "role": "TAG", "input_type": "TEXT"},
     ]
@@ -480,7 +490,12 @@ def test_concept_input_definition_validation(client):
 
     dropdown = client.post(
         "/api/concepts",
-        json={"name": "Valid dropdown", "role": "TAG", "input_type": "DROPDOWN", "options": ["A", "B"]},
+        json={
+            "name": "Valid dropdown",
+            "role": "TAG",
+            "input_type": "DROPDOWN",
+            "options": ["A", "B"],
+        },
     ).json()
     assert client.patch(
         f"/api/concepts/{dropdown['id']}",
