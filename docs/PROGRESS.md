@@ -3118,3 +3118,10 @@ Correction authored on `phase-09-v2`:
 Commits: implementation `f0765aeeddf2a913a45214399b999238f942a853`; test assertion `c397eb547bdda90782ba47e99ccd1ad67c7cc0e6`.
 
 The correction has **not** been run by the owner. The earlier typecheck/build passes apply to the pre-correction revision only. Rerun focused/full frontend tests, lint, typecheck, and production build on the latest branch tip. Then complete owner visual review in light/dark at 1440 × 900 and narrow widths and record explicit Playbooks acceptance. Do not begin Settings before those gates clear. Backend Ruff was subsequently rerun by the owner and reported “All checks passed!”; backend pytest results remain 46 focused passes and 214 full-suite passes with one expected POSIX-only skip. All results are owner-run local verification, not CI. GitHub Actions remains paused and was not triggered.
+
+
+## 2026-11-29 — Playbooks null-snapshot correction
+
+After fast-forwarding to `89a09bd`, the owner reran frontend checks on Windows 10. Focused Playbooks tests: **16 failed / 1 passed**; full suite: **16 failed / 43 passed**. The failures shared a render-time TypeError: when both the performance snapshot and selected Playbook were absent, the optional-chain comparison evaluated equal and the component dereferenced `.data` on a null snapshot. Typecheck reported TS18047 at the same expression; production build consequently failed. ESLint completed without a reported error in the supplied output.
+
+Corrected in `dfb6f5e` by explicitly checking `performanceSnapshot !== null` before accessing its Playbook/data. This is authored but not yet rerun locally. Focused/full tests, lint, typecheck, build, and visual acceptance remain gates. Do not proceed to Settings. CI remains paused.
