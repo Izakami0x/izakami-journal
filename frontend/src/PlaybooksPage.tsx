@@ -106,7 +106,8 @@ export default function PlaybooksPage() {
   const restoreConceptFocusRef = useRef(false);
   const restorePlaybookFocusRef = useRef(false);
   const selectedPlaybook = playbooks.find((item) => item.id === selectedPlaybookId);
-  const playbookPerformance = performanceSnapshot?.playbook === selectedPlaybook
+  const playbookPerformance = performanceSnapshot !== null
+    && performanceSnapshot.playbook === selectedPlaybook
     ? performanceSnapshot.data
     : null;
   const performanceLoading = selectedPlaybook !== undefined
