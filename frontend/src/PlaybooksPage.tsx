@@ -26,8 +26,10 @@ interface Playbook {
   display_order: number;
   is_archived: boolean;
   selected_concept_ids: string[];
+  concept_rules: PlaybookConceptRule[];
 }
 
+type PlaybookConceptRule = { concept_id: string; used: boolean; role: ConceptRole; required_to_save: boolean };
 type PlaybookDraft = Omit<Playbook, "id" | "display_order" | "is_archived">;
 interface PlaybookRulePerformance { concept_id:string; name:string; role:ConceptRole; is_archived:boolean; required_to_save:boolean; used:boolean; trades:number; follow_rate:string|null; net_r:string|null; profit_factor:string|null; win_rate:string|null; flag:string|null; }
 interface PlaybookPerformance { playbook:{id:string;name:string;thesis:string;is_archived:boolean}; eligible_trade_count:number; performance:{trades:number;win_rate:string|null;net_pl:string|null;net_r:string|null;average_r:string|null;profit_factor:string|null;average_adherence:string|null;verdict:string;t_stat:string|null}; concepts:PlaybookRulePerformance[]; }
@@ -49,6 +51,7 @@ const emptyPlaybook: PlaybookDraft = {
   written_rules: "",
   invalidation: "",
   selected_concept_ids: [],
+  concept_rules: [],
 };
 
 async function responseError(response: Response): Promise<string> {
@@ -98,10 +101,9 @@ export default function PlaybooksPage() {
   const [editingConceptId, setEditingConceptId] = useState<string | null>(null);
   const [showConceptEditor, setShowConceptEditor] = useState(false);
   const [conceptName, setConceptName] = useState("");
-  const [conceptRole, setConceptRole] = useState<ConceptRole>("REQUIRED");
   const [conceptInputType, setConceptInputType] = useState<"CHECKBOX" | "NUMBER" | "DROPDOWN">("CHECKBOX");
-  const [conceptRequiredToSave, setConceptRequiredToSave] = useState(false);
-  const [conceptOptionsText, setConceptOptionsText] = useState("");
+  const [managingOptionsConceptId, setManagingOptionsConceptId] = useState<string | null>(null);
+  const [optionsDraftText, setOptionsDraftText] = useState("");
   const [showConceptPicker, setShowConceptPicker] = useState(false);
   const [conceptPickerSelection, setConceptPickerSelection] = useState<string[]>([]);
   const [editingPlaybookId, setEditingPlaybookId] = useState<string | null>(null);
@@ -239,10 +241,7 @@ export default function PlaybooksPage() {
   function resetConceptEditor() {
     setEditingConceptId(null);
     setConceptName("");
-    setConceptRole("REQUIRED");
     setConceptInputType("CHECKBOX");
-    setConceptRequiredToSave(false);
-    setConceptOptionsText("");
     setShowConceptEditor(false);
   }
 
@@ -267,10 +266,7 @@ export default function PlaybooksPage() {
     conceptEditTriggerRef.current = trigger;
     setEditingConceptId(item.id);
     setConceptName(item.name);
-    setConceptRole(item.role);
     setConceptInputType(item.input_type ?? "CHECKBOX");
-    setConceptRequiredToSave(item.required_to_save ?? false);
-    setConceptOptionsText((item.options ?? []).join("\n"));
     setShowConceptEditor(true);
     setError("");
     setNotice("");
@@ -290,12 +286,7 @@ export default function PlaybooksPage() {
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             name: conceptName,
-            role: conceptRole,
             input_type: conceptInputType,
-            required_to_save: conceptRequiredToSave,
-            options: conceptInputType === "DROPDOWN"
-              ? conceptOptionsText.split("\n").map((option) => option.trim()).filter(Boolean)
-              : [],
           }),
         },
       );
