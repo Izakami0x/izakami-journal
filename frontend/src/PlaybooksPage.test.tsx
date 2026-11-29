@@ -672,7 +672,7 @@ describe("PlaybooksPage", () => {
     expect(name).toHaveAttribute("readonly");
 
     const confirm = vi.spyOn(window, "confirm").mockReturnValue(true);
-    fireEvent.click(name);
+    fireEvent.keyDown(name, { key: "X" });
     expect(confirm).toHaveBeenCalledWith("Do you want to edit the actual Playbook?");
     expect(screen.getByRole("dialog", { name: "Edit playbook" })).toBeTruthy();
     expect(within(screen.getByRole("dialog", { name: "Edit playbook" }))
