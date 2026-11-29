@@ -2392,3 +2392,21 @@ The owner ran the focused D-043 backend regression batch on Windows 10: **72 pas
 ## 2026-11-29 — Dropdown option test fixture correction
 
 The owner-run frontend batch found one failing Playbooks test. The test supplied a literal backslash-n sequence where the Concept editor expects actual line breaks (one Dropdown option per line). Production code correctly splits the textarea value on newline characters. The fixture is corrected to use an actual newline; this is a test-only change. Rerun focused and full frontend tests, lint, typecheck, and build before marking the frontend gate passed. Owner-reported initial results: 60 tests passed, 1 failed; lint, typecheck, and build passed. GitHub Actions remains paused; visual acceptance remains pending.
+
+
+## Owner-approved D-044 Playbook-scoped Concept rule refinement — 2026-11-29
+
+D-044 supersedes the D-043 global Concept Role and Required-to-save placement. Concept Definition Add/Edit UI contains only Concept name and Input type. Dropdown options are managed in a separate Manage Options action from the Concept Library list. A Dropdown Concept may be created with no options, then configured separately; Trade values still must match a saved option. Checkbox and Number Concepts do not have option lists.
+
+Each Playbook owns its Concept rule assignments. The \`playbook_concept\` relationship is authoritative for:
+- \`selected\` / UI label **Used**
+- \`role\`: REQUIRED, ANY_OF, VETO, or TAG
+- \`required_to_save\`: whether a complete Trade assigned to this Playbook must include the Concept
+
+The same Concept may have different Role and Required-to-save settings in different Playbooks. New Playbook relationships default to Used=false, Role=TAG, Required-to-save=false. Existing relationships retain their current behavior through migration \`0007_playbook_concept_rules\`, which copies the legacy Concept role and Required-to-save values onto each existing relationship. Do not use the legacy global Concept fields for current Playbook or Trade behavior.
+
+\`GET /api/playbooks\` returns \`concept_rules\` as well as backward-compatible \`selected_concept_ids\`. Create/update requests accept per-Playbook rule assignments. When supplied, \`concept_rules\` is authoritative; omitted relationship rows remain unchanged. Trade adherence uses each selected relationship's Role. Required-to-save validation applies only to Used and Required-to-save relationships for the Trade's selected Playbook; it does not leak to another Playbook and does not affect statistical eligibility. Incomplete drafts remain saveable.
+
+Playbook Add/Edit/View uses one centered definition surface with a rule table containing Concept, Used, Role, and Required to save. Do not add an Input column. View mode is read-only: field/checkbox/role interaction prompts whether the owner wants to edit the actual Playbook; only after confirmation switch to Edit mode. The explicit Edit Playbook action is also available.
+
+The current implementation adds migration 0007, per-Playbook API/model behavior, the separate Dropdown options endpoint, Trade editor role overlay, Playbooks modal/view behavior, and regression tests. All new D-044 changes are authored but **verification is pending**. Do not claim backend/frontend tests, Ruff, lint, typecheck, build, migration upgrade, or visual acceptance passed until the owner runs the current branch tip. GitHub Actions remains paused. Continue only on \`phase-09-v2\`; do not begin Settings until Playbooks automated checks and owner visual acceptance are clear.
