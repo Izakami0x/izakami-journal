@@ -595,3 +595,36 @@ Concept GET/POST/PATCH contracts now include input_type (CHECKBOX, NUMBER, DROPD
 Trade create/read/update retains concept_ids as the present-Concept ID list and adds concept_values as an object keyed by Concept ID. Checkbox presence continues to use the existing present flag and a null value. Number values are normalized decimal strings; Dropdown values must match a saved option. Trade reads include input_type, required_to_save, options, and the stored value for each present Concept. Trade options and historical reference resolution also expose the input definition.
 
 Required-to-save checks apply to all active Concepts when all seven existing core Trade fields are complete. Incomplete drafts remain saveable. This does not change Phase 06 statistical eligibility. Selected-Playbook performance rows now include required_to_save; financial/statistical metrics remain backend-owned and Playbook-scoped. The implementation and tests are authored, but no verification is claimed.
+
+
+## 2026-11-29 — D-044 Playbook-scoped Concept rules and Dropdown option management
+
+The D-044 refinement changes the catalog relationship contract while preserving the existing \`selected_concept_ids\` compatibility field.
+
+### Concept definition and options
+
+- \`POST /api/concepts\` and \`PATCH /api/concepts/{concept_id}\` are used by the Concept Definition editor, which edits only \`name\` and \`input_type\`.
+- A Dropdown Concept may initially have an empty option list so it can be created before its options are configured.
+- \`PUT /api/concepts/{concept_id}/options\` accepts \`{ "options": ["London", "New York"] }\`. Values are trimmed, non-empty, unique, and stored in submitted order. The endpoint rejects options for non-Dropdown Concepts and rejects removal of values already used by Trades.
+- Dropdown options are managed separately from the Concept Definition editor. A Dropdown with no options cannot accept a Trade value until options are configured.
+
+### Playbook Concept rule assignments
+
+\`GET /api/playbooks\` and \`GET /api/playbooks?active_only=true\` now include \`concept_rules\` on each Playbook:
+
+| Field | Type | Meaning |
+|---|---|---|
+| \`concept_id\` | string | Stable Concept ID |
+| \`used\` | boolean | Whether this Concept participates in this Playbook |
+| \`role\` | \`REQUIRED\`, \`ANY_OF\`, \`VETO\`, or \`TAG\` | This Playbook's adherence role for the Concept |
+| \`required_to_save\` | boolean | Whether a complete Trade for this Playbook must include this Concept |
+
+\`selected_concept_ids\` remains in responses as the IDs whose \`concept_rules[].used\` value is true. It remains accepted by create/update requests for compatibility with existing callers.
+
+\`POST /api/playbooks\` and \`PATCH /api/playbooks/{playbook_id}\` accept \`concept_rules\` as a list of the objects above. The list may update only supplied Concept relationships; omitted relationships remain unchanged. Duplicate Concept IDs and unknown Concept IDs are rejected. Archived Concepts may remain used only when they were already selected by the same Playbook; they cannot be newly selected. When \`concept_rules\` and \`selected_concept_ids\` are both supplied, \`concept_rules\` is authoritative.
+
+Role and Required-to-save are now persisted on \`playbook_concept\`, not treated as global Concept settings. Migration \`0007_playbook_concept_rules\` copies each existing Concept's legacy role and Required-to-save value to its existing Playbook relationship, preserving current behavior as the starting configuration. New relationships default to Tag and not required unless explicitly configured.
+
+Trade adherence uses the role stored on the selected Playbook relationship. Required-to-save validation checks only relationships that are both \`used=true\` and \`required_to_save=true\` for the Trade's Playbook. It does not apply across unrelated Playbooks and does not change statistical eligibility. Incomplete drafts remain saveable.
+
+All financial and statistical calculations remain backend-owned. GitHub Actions remains paused. D-044 implementation and regression coverage are authored; owner-run verification is pending.
