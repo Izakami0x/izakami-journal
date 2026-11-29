@@ -621,4 +621,60 @@ describe("PlaybooksPage", () => {
     expect(await screen.findByRole("status")).toHaveTextContent("Playbook archived and removed from the active UI");
   });
 
+
+  it("manages Dropdown options separately from the Concept definition", async () => {
+    let savedOptions = ["London", "New York"];
+    const dropdownConcepts = initialConcepts.map((concept) => ({
+      ...concept,
+      input_type: concept.id === "C01" ? "DROPDOWN" as const : "CHECKBOX" as const,
+      options: concept.id === "C01" ? savedOptions : [],
+    }));
+    fetchMock.mockImplementation(async (input, init) => {
+      const url = String(input);
+      if (url === "/api/concepts/C01/options" && init?.method === "PUT") {
+        savedOptions = (JSON.parse(String(init.body)) as { options: string[] }).options;
+        return jsonResponse({ ...dropdownConcepts[0], options: savedOptions });
+      }
+      if (url === "/api/concepts") return jsonResponse(dropdownConcepts.map((item) =>
+        item.id === "C01" ? { ...item, options: savedOptions } : item,
+      ));
+      if (url === "/api/playbooks?active_only=true" || url === "/api/playbooks") return jsonResponse(initialPlaybooks);
+      return jsonResponse({ detail: "Unexpected test request" }, 404);
+    });
+    render(<PlaybooksPage />);
+    await screen.findByRole("heading", { name: "All concepts" });
+    fireEvent.click(screen.getByRole("button", { name: "Manage options for Concept One" }));
+    const dialog = screen.getByRole("dialog", { name: "Manage Dropdown options" });
+    const options = within(dialog).getByRole("textbox", { name: "Options" });
+    fireEvent.change(options, { target: { value: "London\\nNew York\\nTokyo" } });
+    fireEvent.click(within(dialog).getByRole("button", { name: "SAVE OPTIONS" }));
+    await waitFor(() => {
+      const call = fetchMock.mock.calls.find(([url, init]) =>
+        String(url) === "/api/concepts/C01/options" && init?.method === "PUT",
+      );
+      expect(call).toBeTruthy();
+      expect(JSON.parse(String(call?.[1]?.body))).toEqual({
+        options: ["London", "New York", "Tokyo"],
+      });
+    });
+  });
+
+  it("keeps Playbook view read-only and asks before opening the actual editor", async () => {
+    render(<PlaybooksPage />);
+    await screen.findByRole("heading", { name: "All concepts" });
+    fireEvent.click(screen.getByRole("tab", { name: /PLAYBOOK LIBRARY/ }));
+    fireEvent.click(await screen.findByRole("button", { name: "View Baseline Playbook" }));
+    const view = screen.getByRole("dialog", { name: "View playbook" });
+    const name = within(view).getByRole("textbox", { name: "Playbook name" });
+    expect(name).toHaveAttribute("readonly");
+
+    const confirm = vi.spyOn(window, "confirm").mockReturnValue(true);
+    fireEvent.click(name);
+    expect(confirm).toHaveBeenCalledWith("Do you want to edit the actual Playbook?");
+    expect(screen.getByRole("dialog", { name: "Edit playbook" })).toBeTruthy();
+    expect(within(screen.getByRole("dialog", { name: "Edit playbook" }))
+      .getByRole("textbox", { name: "Playbook name" })).not.toHaveAttribute("readonly");
+    confirm.mockRestore();
+  });
+
 });
