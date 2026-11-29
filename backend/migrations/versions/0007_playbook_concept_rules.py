@@ -3,8 +3,8 @@
 Revision ID: 0007_playbook_concept_rules
 Revises: 0006_concept_input_definitions
 """
-from alembic import op
 import sqlalchemy as sa
+from alembic import op
 
 revision = "0007_playbook_concept_rules"
 down_revision = "0006_concept_input_definitions"
@@ -38,6 +38,9 @@ def upgrade() -> None:
         )
         """
     )
+    # The legacy Concept-level flag is no longer authoritative. Keep its
+    # compatibility column at the neutral default after copying its value.
+    op.execute("UPDATE concept SET required_to_save = 0")
 
 
 def downgrade() -> None:
