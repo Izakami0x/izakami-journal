@@ -3204,3 +3204,21 @@ The two frontend test failures were:
 2. Typed Trade test did not select the Playbook before expecting its scoped Required-to-save marker.
 
 Corrections are authored but not yet verified in commits `7abe8a3c07ea4289a2183febd7367235756d5758`, `ffa055ac4e45386bd0aaea9be51289d794d9117a`, and `427b475198994bb5b8277bbd7a0a85ab13bcedd1`. The earlier lint run is a command-level result only; overall frontend verification remains blocked. GitHub Actions was not triggered and remains paused.
+
+
+## 2026-11-29 — D-044 owner verification on 305a131
+
+**Environment:** Windows 10 (Windows NT 10.0.19045), Windows PowerShell 5.1. Tested branch: `phase-09-v2`. Tested HEAD: `305a13102a9a8e797d18300b2068bc2c319f249d`.
+
+| Check | Result |
+|---|---|
+| `.venv\\Scripts\\python.exe -m ruff check backend` | PASS — “All checks passed!” |
+| Focused backend migration/catalog/Trade tests | PASS — 75 passed |
+| Full backend suite | PASS — 225 passed, 1 skipped (`test_database_paths.py:72`, POSIX permission semantics only) |
+| Focused frontend Playbooks/Trade tests | FAIL — 36 passed, 1 failed |
+| Full frontend suite | FAIL — 62 passed, 1 failed |
+| `npm run lint` | No diagnostics reported |
+| `npm run typecheck` | PASS — command completed without reported errors |
+| `npm run build` | PASS — Vite production build completed |
+
+The one frontend failure is a test-only query ambiguity in `TradePage.test.tsx`: `getByLabelText("Playbook")` matches both the Journal filter and the Add Trade editor selector. The test now scopes the query to the `Add trade` dialog. This correction is not included in the tested HEAD and has not yet been rerun. Therefore the D-044 frontend automated-test gate remains open. The transcript contains no migration-upgrade or visual-acceptance result. These are owner-run local checks, not CI. GitHub Actions remains paused.
