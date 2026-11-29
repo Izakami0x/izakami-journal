@@ -183,7 +183,7 @@ describe("PlaybooksPage", () => {
     expect(within(conceptPanel).getByRole("button", { name: "+ NEW CONCEPT" })).toBeTruthy();
     fireEvent.click(within(conceptPanel).getByRole("button", { name: "+ NEW CONCEPT" }));
     expect(within(conceptPanel).getByRole("dialog", { name: "New concept" })).toBeTruthy();
-    expect(within(conceptPanel).getByRole("textbox", { name: "Display name" })).toBeTruthy();
+    expect(within(conceptPanel).getByRole("textbox", { name: "Name" })).toBeTruthy();
     expect(within(conceptPanel).getByRole("combobox", { name: "Input type" })).toBeTruthy();
     expect(within(conceptPanel).queryByRole("combobox", { name: "Role" })).toBeNull();
     expect(within(conceptPanel).queryByRole("checkbox", { name: "Required to save" })).toBeNull();
@@ -255,7 +255,7 @@ describe("PlaybooksPage", () => {
     await screen.findByRole("heading", { name: "All concepts" });
 
     fireEvent.click(screen.getByRole("button", { name: "Edit Concept One" }));
-    await waitFor(() => expect(screen.getByLabelText("Display name")).toHaveFocus());
+    await waitFor(() => expect(screen.getByLabelText("Name")).toHaveFocus());
 
     fireEvent.click(screen.getByRole("tab", { name: /PLAYBOOK LIBRARY/ }));
     await screen.findByRole("heading", { name: "All playbooks" });
@@ -269,7 +269,7 @@ describe("PlaybooksPage", () => {
 
     const conceptEdit = screen.getByRole("button", { name: "Edit Concept One" });
     fireEvent.click(conceptEdit);
-    await waitFor(() => expect(screen.getByLabelText("Display name")).toHaveFocus());
+    await waitFor(() => expect(screen.getByLabelText("Name")).toHaveFocus());
     fireEvent.click(screen.getByRole("button", { name: "CANCEL" }));
     await waitFor(() => expect(conceptEdit).toHaveFocus());
 
@@ -287,7 +287,7 @@ describe("PlaybooksPage", () => {
     await screen.findByRole("heading", { name: "All concepts" });
 
     fireEvent.click(screen.getByRole("button", { name: "Edit Concept One" }));
-    fireEvent.change(screen.getByLabelText("Display name"), { target: { value: "Renamed concept" } });
+    fireEvent.change(screen.getByLabelText("Name"), { target: { value: "Renamed concept" } });
     fireEvent.click(screen.getByRole("button", { name: "SAVE CONCEPT" }));
 
     await waitFor(() => {
@@ -379,7 +379,7 @@ describe("PlaybooksPage", () => {
     render(<PlaybooksPage />);
     await screen.findByRole("heading", { name: "All concepts" });
     fireEvent.click(screen.getByRole("button", { name: "+ NEW CONCEPT" }));
-    fireEvent.change(screen.getByLabelText("Display name"), {
+    fireEvent.change(screen.getByLabelText("Name"), {
       target: { value: "Owner concept" },
     });
     fireEvent.change(screen.getByLabelText("Input type"), { target: { value: "DROPDOWN" } });
