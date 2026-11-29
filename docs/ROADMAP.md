@@ -1603,3 +1603,8 @@ GitHub Actions remains paused and was not triggered. Do not begin Settings or an
 ### Playbooks backend verification update — 2026-11-29
 
 The owner reports the focused Trade API module passed 46/46 and the full backend suite passed 214 tests with one expected Windows skip (backend/tests/test_database_paths.py:72, POSIX permission semantics only). The initial Ruff run failed on one E501 line in the new Playbook performance test; it was reformatted in 55d91464086e24cd8322932ef2418ceef72c6202, and Ruff must be rerun. Exact tested source SHA and working-tree state were not supplied. Frontend checks and explicit visual acceptance remain pending. Do not begin Settings. CI remains paused.
+
+
+### Playbooks frontend verification update — 2026-11-29
+
+On Windows 10 at `2c8357708c2a4ab8ded8318c471dddfd02d2e42f`, the owner reports 16/17 focused Playbooks tests and 58/59 full frontend tests passed. The sole failure is an ambiguous test query matching both the Playbook selector button and editor heading for the same name. ESLint and typecheck reported no errors; Vite production build passed. The test now targets the selector button by role/name in commit `d5c2dbe09c85e24aae715c381bdc3b1750433cce`. Owner rerun of the corrected test/full frontend checks remains pending. Visual review and explicit Playbooks acceptance remain pending; Settings remains blocked. GitHub Actions remains paused.
