@@ -3098,3 +3098,23 @@ Regression tests were authored for the API's TAKEN/MISSED population, excluded i
 ## 2026-11-29 — Playbooks backend owner verification and Ruff correction
 
 The owner reports Windows 10 local backend results for the Playbooks implementation: `.venv\\Scripts\\python -m pytest backend/tests/test_trades_api.py` passed **46/46**, and `.venv\\Scripts\\python -m pytest` passed **214 tests with 1 expected skip** at `backend/tests/test_database_paths.py:72` (POSIX permission semantics only). The initial `.venv\\Scripts\\python -m ruff check backend` failed on one E501 line in the new Playbook performance regression test. The overlong call has been reformatted on `phase-09-v2` in commit `55d91464086e24cd8322932ef2418ceef72c6202`; Ruff has not yet been rerun on that correction. The owner did not provide the exact tested source SHA or local working-tree state, so neither is inferred. These are owner-run local results, not CI. Frontend checks and Playbooks visual acceptance remain pending; do not begin Settings or another screen. GitHub Actions remains paused.
+
+
+## 2026-11-29 — Playbooks frontend verification findings and correction authored
+
+The owner ran the first Windows 10 frontend verification batch:
+- Focused Playbooks tests: **2 failed, 15 passed**.
+- Full frontend suite: **2 failed, 57 passed**.
+- ESLint: **1 error** in `PlaybooksPage.tsx` at the performance-loading effect (synchronous state updates inside the effect).
+- TypeScript typecheck: **passed**.
+- Production build: **passed**.
+
+The two test failures were a missing always-mounted Playbooks tabpanel (the test expected both tabpanels to exist) and an ambiguous `getByText("Concept One")` assertion that matched the Concept in both the management catalog and performance table.
+
+Correction authored on `phase-09-v2`:
+- `PlaybooksPage.tsx`: keep the Playbooks tabpanel mounted, with the Playbook selection controls, management editor/list, and selected-Playbook performance view inside it; use the panel's `hidden` state for tab switching. Replace synchronous effect state updates with a response snapshot associated with the selected Playbook, deriving loading state from whether the current selection has a matching response.
+- `PlaybooksPage.test.tsx`: scope the duplicate Concept-name assertion to the Rules table.
+
+Commits: implementation `f0765aeeddf2a913a45214399b999238f942a853`; test assertion `c397eb547bdda90782ba47e99ccd1ad67c7cc0e6`.
+
+The correction has **not** been run by the owner. The earlier typecheck/build passes apply to the pre-correction revision only. Rerun focused/full frontend tests, lint, typecheck, and production build on the latest branch tip. Then complete owner visual review in light/dark at 1440 × 900 and narrow widths and record explicit Playbooks acceptance. Do not begin Settings before those gates clear. Backend Ruff was subsequently rerun by the owner and reported “All checks passed!”; backend pytest results remain 46 focused passes and 214 full-suite passes with one expected POSIX-only skip. All results are owner-run local verification, not CI. GitHub Actions remains paused and was not triggered.
