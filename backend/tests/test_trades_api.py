@@ -1601,7 +1601,9 @@ def test_dashboard_target_ladder_uses_the_combined_dashboard_filter_population(c
 
 
 def test_playbook_performance_uses_valid_taken_and_missed_trades_and_concept_presence(client):
-    winning = client.post("/api/trades", json=complete_trade_payload(entry_price="1.1", fees="0", concept_ids=["C01"]))
+    winning = client.post("/api/trades", json=complete_trade_payload(
+        entry_price="1.1", fees="0", concept_ids=["C01"],
+    ))
     losing = client.post("/api/trades", json=complete_trade_payload(
         status="MISSED", entry_price="1.1", exit_price="1.08", fees="0", concept_ids=["C16"],
     ))
