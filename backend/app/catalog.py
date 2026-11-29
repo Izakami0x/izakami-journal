@@ -92,7 +92,7 @@ class EntityOrderInput(BaseModel):
 class ConceptCreate(BaseModel):
     model_config = ConfigDict(extra="forbid")
     name: str
-    role: ConceptRole
+    role: ConceptRole = "TAG"
     input_type: ConceptInputType = "CHECKBOX"
     required_to_save: bool = False
     options: list[str] = Field(default_factory=list)
@@ -158,6 +158,27 @@ class ConceptUpdate(BaseModel):
         return self
 
 
+class PlaybookConceptRuleInput(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    concept_id: str
+    used: bool = True
+    role: ConceptRole = "TAG"
+    required_to_save: bool = False
+
+
+class ConceptOptionsUpdate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    options: list[str]
+
+    @field_validator("options")
+    @classmethod
+    def validate_options(cls, value: list[str]) -> list[str]:
+        normalized = [_clean_name(item) for item in value]
+        if len(normalized) != len(set(normalized)):
+            raise ValueError("Dropdown options must be unique.")
+        return normalized
+
+
 class PlaybookCreate(BaseModel):
     model_config = ConfigDict(extra="forbid")
     name: str
@@ -169,6 +190,16 @@ class PlaybookCreate(BaseModel):
     written_rules: str = ""
     invalidation: str = ""
     selected_concept_ids: list[str] = Field(default_factory=list)
+    concept_rules: list[PlaybookConceptRuleInput] | None = None
+
+    @field_validator("concept_rules")
+    @classmethod
+    def unique_concept_rules(cls, value):
+        if value is not None:
+            ids = [item.concept_id for item in value]
+            if len(ids) != len(set(ids)):
+                raise ValueError("A Concept may appear only once in a Playbook.")
+        return value
 
     @field_validator("name")
     @classmethod
@@ -194,6 +225,16 @@ class PlaybookUpdate(BaseModel):
     written_rules: str | None = None
     invalidation: str | None = None
     selected_concept_ids: list[str] | None = None
+    concept_rules: list[PlaybookConceptRuleInput] | None = None
+
+    @field_validator("concept_rules")
+    @classmethod
+    def unique_concept_rules(cls, value):
+        if value is not None:
+            ids = [item.concept_id for item in value]
+            if len(ids) != len(set(ids)):
+                raise ValueError("A Concept may appear only once in a Playbook.")
+        return value
 
     @field_validator("name", mode="before")
     @classmethod
@@ -228,8 +269,6 @@ class PlaybookUpdate(BaseModel):
 
 
 def _validate_concept_definition(input_type: str, options: list[str]) -> None:
-    if input_type == "DROPDOWN" and not options:
-        raise ValueError("Dropdown Concepts require at least one option.")
     if input_type != "DROPDOWN" and options:
         raise ValueError("Options are only allowed for Dropdown Concepts.")
 
@@ -323,17 +362,28 @@ def read_playbooks(db: Session, active_only: bool = False) -> list[dict]:
         statement.order_by(Playbook.display_order, Playbook.id)
     ).all()
     selected_by_playbook = {item.id: [] for item in playbooks}
-    if selected_by_playbook:
+    rules_by_playbook = {item.id: [] for item in playbooks}
+    if rules_by_playbook:
         selections = db.execute(
-            select(PlaybookConcept.playbook_id, PlaybookConcept.concept_id)
-            .where(
-                PlaybookConcept.playbook_id.in_(selected_by_playbook),
-                PlaybookConcept.selected.is_(True),
+            select(
+                PlaybookConcept.playbook_id,
+                PlaybookConcept.concept_id,
+                PlaybookConcept.selected,
+                PlaybookConcept.role,
+                PlaybookConcept.required_to_save,
             )
+            .where(PlaybookConcept.playbook_id.in_(rules_by_playbook))
             .order_by(PlaybookConcept.playbook_id, PlaybookConcept.concept_id)
         ).all()
-        for playbook_id, concept_id in selections:
-            selected_by_playbook[playbook_id].append(concept_id)
+        for playbook_id, concept_id, selected, role, required_to_save in selections:
+            rules_by_playbook[playbook_id].append({
+                "concept_id": concept_id,
+                "used": selected,
+                "role": role,
+                "required_to_save": required_to_save,
+            })
+            if selected:
+                selected_by_playbook[playbook_id].append(concept_id)
 
     result = []
     for item in playbooks:
@@ -350,6 +400,7 @@ def read_playbooks(db: Session, active_only: bool = False) -> list[dict]:
             "display_order": item.display_order,
             "is_archived": item.is_archived,
             "selected_concept_ids": selected_by_playbook[item.id],
+            "concept_rules": rules_by_playbook[item.id],
         })
     return result
 
@@ -433,6 +484,14 @@ def update_concept(db: Session, concept_id: str, payload: ConceptUpdate) -> dict
     return _concept_payload(db, item)
 
 
+def update_concept_options(
+    db: Session, concept_id: str, payload: ConceptOptionsUpdate
+) -> dict:
+    return update_concept(
+        db, concept_id, ConceptUpdate(options=payload.options)
+    )
+
+
 def set_concept_archived(db: Session, concept_id: str, archived: bool) -> dict:
     item = db.get(Concept, concept_id)
     if item is None:
@@ -476,15 +535,57 @@ def _write_playbook_selections(
     db: Session, playbook_id: str, selected_ids: set[str]
 ) -> None:
     concepts = db.scalars(select(Concept).order_by(Concept.display_order, Concept.id)).all()
-    db.execute(delete(PlaybookConcept).where(PlaybookConcept.playbook_id == playbook_id))
-    db.add_all([
-        PlaybookConcept(
-            playbook_id=playbook_id,
-            concept_id=concept.id,
-            selected=concept.id in selected_ids,
-        )
-        for concept in concepts
-    ])
+    existing = {
+        item.concept_id: item
+        for item in db.scalars(
+            select(PlaybookConcept).where(PlaybookConcept.playbook_id == playbook_id)
+        ).all()
+    }
+    for concept in concepts:
+        relation = existing.get(concept.id)
+        if relation is None:
+            relation = PlaybookConcept(
+                playbook_id=playbook_id,
+                concept_id=concept.id,
+                role=concept.role,
+                required_to_save=concept.required_to_save,
+            )
+            db.add(relation)
+        relation.selected = concept.id in selected_ids
+
+
+def _write_playbook_rules(
+    db: Session,
+    playbook_id: str,
+    rules: list[PlaybookConceptRuleInput],
+    existing_selected: set[str] | None = None,
+) -> None:
+    rule_ids = [item.concept_id for item in rules]
+    _validate_selection(db, [item.concept_id for item in rules if item.used], existing_selected)
+    concepts = {
+        item.id: item
+        for item in db.scalars(select(Concept).where(Concept.id.in_(rule_ids))).all()
+    } if rule_ids else {}
+    missing = set(rule_ids) - concepts.keys()
+    if missing:
+        raise ValueError(f"Unknown Concept ID(s): {', '.join(sorted(missing))}.")
+    existing = {
+        item.concept_id: item
+        for item in db.scalars(
+            select(PlaybookConcept).where(PlaybookConcept.playbook_id == playbook_id)
+        ).all()
+    }
+    for rule in rules:
+        relation = existing.get(rule.concept_id)
+        if relation is None:
+            relation = PlaybookConcept(
+                playbook_id=playbook_id,
+                concept_id=rule.concept_id,
+            )
+            db.add(relation)
+        relation.selected = rule.used
+        relation.role = rule.role
+        relation.required_to_save = rule.required_to_save
 
 
 def create_playbook(db: Session, payload: PlaybookCreate) -> dict:
@@ -492,7 +593,7 @@ def create_playbook(db: Session, payload: PlaybookCreate) -> dict:
     _validate_selection(db, selected_ids)
     now = datetime.now(UTC).isoformat()
     next_order = (db.scalar(select(func.max(Playbook.display_order))) or 0) + 1
-    values = payload.model_dump(exclude={"selected_concept_ids"})
+    values = payload.model_dump(exclude={"selected_concept_ids", "concept_rules"})
     item = Playbook(
         id=str(uuid4()),
         **values,
@@ -504,6 +605,8 @@ def create_playbook(db: Session, payload: PlaybookCreate) -> dict:
     db.add(item)
     db.flush()
     _write_playbook_selections(db, item.id, set(selected_ids))
+    if payload.concept_rules is not None:
+        _write_playbook_rules(db, item.id, payload.concept_rules)
     db.commit()
     db.refresh(item)
     return next(row for row in read_playbooks(db) if row["id"] == item.id)
@@ -515,7 +618,16 @@ def update_playbook(db: Session, playbook_id: str, payload: PlaybookUpdate) -> d
         raise KeyError(f"Playbook '{playbook_id}' was not found.")
     values = payload.model_dump(exclude_unset=True)
     selected_ids = values.pop("selected_concept_ids", None)
-    if selected_ids is not None:
+    concept_rules = values.pop("concept_rules", None)
+    if concept_rules is not None:
+        current_selected = set(db.scalars(
+            select(PlaybookConcept.concept_id).where(
+                PlaybookConcept.playbook_id == playbook_id,
+                PlaybookConcept.selected.is_(True),
+            )
+        ).all())
+        _write_playbook_rules(db, playbook_id, concept_rules, current_selected)
+    elif selected_ids is not None:
         current_selected = set(db.scalars(
             select(PlaybookConcept.concept_id).where(
                 PlaybookConcept.playbook_id == playbook_id,
