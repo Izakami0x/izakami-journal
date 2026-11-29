@@ -44,6 +44,11 @@ def test_concept_input_migration_preserves_existing_catalog_and_trade_presence(t
             )
         )
 
+    command.upgrade(config, "0006_concept_input_definitions")
+    with engine.begin() as connection:
+        connection.execute(
+            text("UPDATE concept SET required_to_save = 1 WHERE id = 'legacy-concept'")
+        )
     command.upgrade(config, "head")
     with engine.connect() as connection:
         concept = connection.execute(
@@ -66,7 +71,7 @@ def test_concept_input_migration_preserves_existing_catalog_and_trade_presence(t
         relation = connection.execute(
             text(
                 """
-                SELECT playbook_id, concept_id, selected
+                SELECT playbook_id, concept_id, selected, role, required_to_save
                 FROM playbook_concept
                 WHERE playbook_id = 'legacy-playbook'
                 """
@@ -79,5 +84,5 @@ def test_concept_input_migration_preserves_existing_catalog_and_trade_presence(t
     engine.dispose()
     assert concept == ("legacy-concept", "CHECKBOX", 0)
     assert presence == ("legacy-trade", "legacy-concept", 1, None)
-    assert relation == ("legacy-playbook", "legacy-concept", 1)
+    assert relation == ("legacy-playbook", "legacy-concept", 1, "TAG", 1)
     assert option_count == 0
