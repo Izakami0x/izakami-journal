@@ -463,7 +463,7 @@ describe("PlaybooksPage", () => {
     fireEvent.change(within(playbookPanel).getByRole("textbox", { name: "Search playbooks" }), {
       target: { value: "Custom playbook 150" },
     });
-    expect(within(playbookPanel).getByText("Custom playbook 150")).toBeTruthy();
+    expect(within(playbookPanel).getByRole("button", { name: "Custom playbook 150" })).toBeTruthy();
     expect(within(playbookPanel).queryByText("Custom playbook 149")).toBeNull();
   });
 
