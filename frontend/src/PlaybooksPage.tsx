@@ -92,6 +92,7 @@ export default function PlaybooksPage() {
   } | null>(null);
   const [performanceLoadErrorFor, setPerformanceLoadErrorFor] = useState<Playbook | null>(null);
   const [showPlaybookEditor, setShowPlaybookEditor] = useState(false);
+  const [playbookViewMode, setPlaybookViewMode] = useState(false);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
@@ -381,8 +382,32 @@ export default function PlaybooksPage() {
     resetPlaybookEditor();
   }
 
+  function buildPlaybookRules(item?: Playbook): PlaybookConceptRule[] {
+    const existing = new Map((item?.concept_rules ?? []).map((rule) => [rule.concept_id, rule]));
+    return concepts.map((concept) => existing.get(concept.id) ?? ({
+      concept_id: concept.id,
+      used: item?.selected_concept_ids.includes(concept.id) ?? false,
+      role: concept.role ?? "TAG",
+      required_to_save: false,
+    }));
+  }
+
+  function newPlaybook() {
+    setEditingPlaybookId(null);
+    setPlaybookViewMode(false);
+    setPlaybookDraft({
+      ...emptyPlaybook,
+      concept_rules: buildPlaybookRules(),
+    });
+    setShowPlaybookEditor(true);
+    setTab("playbooks");
+    setError("");
+    setNotice("");
+  }
+
   function editPlaybook(item: Playbook, trigger: HTMLButtonElement) {
     playbookEditTriggerRef.current = trigger;
+    setPlaybookViewMode(false);
     setShowPlaybookEditor(true);
     setEditingPlaybookId(item.id);
     setPlaybookDraft({
@@ -395,6 +420,28 @@ export default function PlaybooksPage() {
       written_rules: item.written_rules,
       invalidation: item.invalidation,
       selected_concept_ids: [...item.selected_concept_ids],
+      concept_rules: buildPlaybookRules(item),
+    });
+    setError("");
+    setNotice("");
+  }
+
+  function viewPlaybook(item: Playbook, trigger: HTMLButtonElement) {
+    playbookEditTriggerRef.current = trigger;
+    setPlaybookViewMode(true);
+    setShowPlaybookEditor(true);
+    setEditingPlaybookId(item.id);
+    setPlaybookDraft({
+      name: item.name,
+      thesis: item.thesis,
+      instruments_timeframes: item.instruments_timeframes,
+      entry_trigger: item.entry_trigger,
+      stop_loss_rule: item.stop_loss_rule,
+      target_exit_rule: item.target_exit_rule,
+      written_rules: item.written_rules,
+      invalidation: item.invalidation,
+      selected_concept_ids: [...item.selected_concept_ids],
+      concept_rules: buildPlaybookRules(item),
     });
     setError("");
     setNotice("");
@@ -404,13 +451,32 @@ export default function PlaybooksPage() {
     setPlaybookDraft((current) => ({ ...current, [key]: value }));
   }
 
+  function updatePlaybookRule(conceptId: string, changes: Partial<Omit<PlaybookConceptRule, "concept_id">>) {
+    setPlaybookDraft((current) => {
+      const rules = current.concept_rules.map((rule) =>
+        rule.concept_id === conceptId ? { ...rule, ...changes } : rule,
+      );
+      return {
+        ...current,
+        concept_rules: rules,
+        selected_concept_ids: rules.filter((rule) => rule.used).map((rule) => rule.concept_id),
+      };
+    });
+  }
+
+  function requestPlaybookEdit(event: React.MouseEvent<HTMLElement>) {
+    if (!playbookViewMode) return;
+    if (!window.confirm("Do you want to edit the actual Playbook?")) return;
+    const selected = playbooks.find((item) => item.id === editingPlaybookId);
+    if (!selected) return;
+    const trigger = event.currentTarget instanceof HTMLButtonElement
+      ? event.currentTarget
+      : playbookEditTriggerRef.current;
+    if (trigger) editPlaybook(selected, trigger);
+  }
+
   function toggleSelectedConcept(conceptId: string, checked: boolean) {
-    setPlaybookDraft((current) => ({
-      ...current,
-      selected_concept_ids: checked
-        ? [...current.selected_concept_ids, conceptId]
-        : current.selected_concept_ids.filter((id) => id !== conceptId),
-    }));
+    updatePlaybookRule(conceptId, { used: checked });
   }
 
   async function savePlaybook(event: FormEvent<HTMLFormElement>) {
@@ -425,7 +491,10 @@ export default function PlaybooksPage() {
         {
           method: editing ? "PATCH" : "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(playbookDraft),
+          body: JSON.stringify({
+            ...playbookDraft,
+            selected_concept_ids: playbookDraft.concept_rules.filter((rule) => rule.used).map((rule) => rule.concept_id),
+          }),
         },
       );
       setSelectedPlaybookId(editing ? saved.id : null);
@@ -442,10 +511,11 @@ export default function PlaybooksPage() {
 
   async function setPlaybookConceptUsage(conceptId:string, checked:boolean) {
     const selected = playbooks.find((item) => item.id === selectedPlaybookId); if (!selected) return;
-    const selectedConceptIds = checked ? [...selected.selected_concept_ids, conceptId] : selected.selected_concept_ids.filter((id) => id !== conceptId);
+    const currentRules = buildPlaybookRules(selected);
+    const nextRules = currentRules.map((rule) => rule.concept_id === conceptId ? { ...rule, used: checked } : rule);
     setSaving(true); setError(""); setNotice("");
     try {
-      await requestJson<Playbook>(`/api/playbooks/${selected.id}`, { method:"PATCH", headers:{"Content-Type":"application/json"}, body:JSON.stringify({selected_concept_ids:selectedConceptIds}) });
+      await requestJson<Playbook>(`/api/playbooks/${selected.id}`, { method:"PATCH", headers:{"Content-Type":"application/json"}, body:JSON.stringify({concept_rules:nextRules,selected_concept_ids:nextRules.filter((rule) => rule.used).map((rule) => rule.concept_id)}) });
       await loadCatalog(); setNotice(checked ? "Rule added to this Playbook." : "Rule removed from this Playbook.");
     } catch(reason) { setError(reason instanceof Error ? reason.message : "Playbook rules could not be updated."); }
     finally { setSaving(false); }
