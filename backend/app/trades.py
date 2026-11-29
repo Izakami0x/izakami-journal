@@ -752,7 +752,11 @@ def create_trade(db: Session, payload: TradeInput) -> dict:
         values.get(field) is not None for field, _ in _REQUIRED_FOR_CORE_COMPLETENESS
     )
     _validate_concept_inputs(
-        db, concept_ids, concept_values, playbook_id=values.get("playbook_id"), core_complete=core_complete
+        db,
+        concept_ids,
+        concept_values,
+        playbook_id=values.get("playbook_id"),
+        core_complete=core_complete,
     )
 
     sequence = (db.scalar(select(func.max(Trade.sequence))) or 0) + 1
@@ -849,11 +853,19 @@ def update_trade(db: Session, trade_id: str, payload: TradeInput) -> dict:
     )
     if "concept_ids" in payload.model_fields_set or "concept_values" in payload.model_fields_set:
         _validate_concept_inputs(
-            db, next_concept_ids, next_concept_values, playbook_id=values.get("playbook_id", trade.playbook_id), core_complete=core_complete
+            db,
+            next_concept_ids,
+            next_concept_values,
+            playbook_id=values.get("playbook_id", trade.playbook_id),
+            core_complete=core_complete,
         )
     elif core_complete:
         _validate_concept_inputs(
-            db, sorted(existing_concept_ids), existing_values, playbook_id=values.get("playbook_id", trade.playbook_id), core_complete=True
+            db,
+            sorted(existing_concept_ids),
+            existing_values,
+            playbook_id=values.get("playbook_id", trade.playbook_id),
+            core_complete=True,
         )
 
     try:
