@@ -1718,6 +1718,42 @@ def test_trade_typed_concept_values_reject_invalid_or_mismatched_values(client):
     assert mismatched_ids.status_code == 422
 
 
+def test_used_concept_input_type_and_existing_dropdown_values_are_protected(client):
+    dropdown = client.post(
+        "/api/concepts",
+        json={
+            "name": "Session",
+            "role": "TAG",
+            "input_type": "DROPDOWN",
+            "options": ["London", "New York"],
+        },
+    ).json()
+    trade = client.post(
+        "/api/trades",
+        json=complete_trade_payload(
+            concept_ids=[dropdown["id"]],
+            concept_values={dropdown["id"]: "London"},
+        ),
+    )
+    assert trade.status_code == 201, trade.text
+
+    type_change = client.patch(
+        f"/api/concepts/{dropdown['id']}",
+        json={"input_type": "NUMBER"},
+    )
+    option_removal = client.patch(
+        f"/api/concepts/{dropdown['id']}",
+        json={"options": ["New York"]},
+    )
+    assert type_change.status_code == 422
+    assert "used in a Trade" in type_change.json()["detail"]
+    assert option_removal.status_code == 422
+    assert "already used by Trades" in option_removal.json()["detail"]
+
+    historical = client.get(f"/api/trades/{trade.json()['id']}").json()
+    assert historical["concept_values"][dropdown["id"]] == "London"
+
+
 def test_required_to_save_concepts_gate_complete_trades_but_allow_incomplete_drafts(client):
     required = client.post(
         "/api/concepts",
