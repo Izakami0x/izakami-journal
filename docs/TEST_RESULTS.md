@@ -3182,3 +3182,4 @@ The owner-run transcript exposed one migration regression and four Playbooks UI 
 Commits: `d60b724658ea5244ef32801a7a3091e12c05f7ed`, `7d053b84be604f170f86d9eb1e7199bd51bff38c`, and `cb0dd40087a30f37070856a486767395f32ece47`.
 
 These are source corrections only; no post-correction test, Ruff, lint, typecheck, build, migration-upgrade, or visual result is available. The previous transcript's 74 passed/1 failed focused backend and 224 passed/1 failed/1 skipped full backend, plus 32 passed/5 failed focused frontend and 58 passed/5 failed full frontend, apply to the earlier revision only. Re-run all required checks on the latest HEAD and record exact results. GitHub Actions remains paused; Settings remains blocked.
+Follow-up: a second Used-checkbox selector in the Playbook-create regression was also made explicit in commit `2e6f2f65ccfea9a412b3a0e43114dfba4d2a92e0`; this is part of the same test-fixture correction set and remains unverified.
