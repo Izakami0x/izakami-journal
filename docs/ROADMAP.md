@@ -1608,3 +1608,8 @@ The owner reports the focused Trade API module passed 46/46 and the full backend
 ### Playbooks frontend verification update — 2026-11-29
 
 On Windows 10 at `2c8357708c2a4ab8ded8318c471dddfd02d2e42f`, the owner reports 16/17 focused Playbooks tests and 58/59 full frontend tests passed. The sole failure is an ambiguous test query matching both the Playbook selector button and editor heading for the same name. ESLint and typecheck reported no errors; Vite production build passed. The test now targets the selector button by role/name in commit `d5c2dbe09c85e24aae715c381bdc3b1750433cce`. Owner rerun of the corrected test/full frontend checks remains pending. Visual review and explicit Playbooks acceptance remain pending; Settings remains blocked. GitHub Actions remains paused.
+
+
+### Playbooks frontend rerun — second assertion correction — 2026-11-29
+
+At `4ce4346`, the owner reports 16/17 focused Playbooks tests and 58/59 full frontend tests passed. The only failure is the second unscoped duplicate-name query in the same large-library test; the earlier assertion had been corrected, but this later search-result assertion also matched the selected editor heading. ESLint and typecheck completed without reported errors, and the production build passed. The remaining assertion now targets the selection button in `b0cf298`. Owner rerun on the new tip and visual acceptance remain pending. Settings remains blocked; GitHub Actions remains paused.
