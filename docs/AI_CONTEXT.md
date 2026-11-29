@@ -2425,3 +2425,19 @@ Targeted corrections are authored on `phase-09-v2`:
 Commits: `d60b724658ea5244ef32801a7a3091e12c05f7ed`, `7d053b84be604f170f86d9eb1e7199bd51bff38c`, and `cb0dd40087a30f37070856a486767395f32ece47`.
 
 These corrections have not been executed locally. Do not treat earlier failing counts as results for this revision. Run the full D-044 backend/frontend verification and migration upgrade on the current branch tip; visual acceptance remains pending. GitHub Actions remains paused and must not be triggered. Settings remains blocked.
+
+
+## 2026-11-29 — D-044 follow-up verification findings
+
+The owner uploaded a Windows PowerShell transcript for branch HEAD `337ea329831391546725e1d23a8c0b5b26e730d9`. The fast-forward pull and HEAD check succeeded. Backend Ruff/pytest did not execute because the shell was already in the frontend directory, making the root-relative `.venv\Scripts\python` path invalid; the subsequent `Set-Location frontend` also attempted a nonexistent nested directory.
+
+Frontend tests ran: focused Playbooks/Trade tests reported 35 passed and 2 failed; the full suite reported 61 passed and 2 failed. Remaining test failures were an ambiguous Used checkbox query for Custom concept 150 and a typed Trade test that did not select its Playbook before asserting the Playbook-scoped Required-to-save marker. Frontend lint emitted no reported diagnostics. Typecheck and build failed with 21 TypeScript errors caused by a nullable mapped Playbook Concept array and an incompatible type predicate in `TradePage.tsx`.
+
+Follow-up corrections are authored on `phase-09-v2`:
+- Replace the Boolean type-predicate filter with an explicit non-null filter so TypeScript narrows the mapped Playbook Concept entries correctly.
+- Use the exact accessible name `Use Custom concept 150` in the large-catalog test.
+- Select `PB01` in the typed Trade editor test before asserting its relationship-scoped Required-to-save marker.
+
+Commits: `7abe8a3c07ea4289a2183febd7367235756d5758`, `ffa055ac4e45386bd0aaea9be51289d794d9117a`, and `427b475198994bb5b8277bbd7a0a85ab13bcedd1`.
+
+No post-correction tests have run. The lint command reported no diagnostics in the transcript, but the overall gate is not cleared. Re-run backend checks from the repository root, then frontend checks from `frontend`, on the latest HEAD. GitHub Actions remains paused. Settings remains blocked.
