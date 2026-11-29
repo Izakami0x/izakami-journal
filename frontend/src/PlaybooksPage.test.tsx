@@ -358,11 +358,13 @@ describe("PlaybooksPage", () => {
     fetchMock.mockImplementation(async (input, init) => {
       const url = String(input);
       if (url === "/api/concepts" && init?.method === "POST") {
-        const body = JSON.parse(String(init.body)) as { name: string; role: string };
+        const body = JSON.parse(String(init.body)) as {
+          name: string; role: string; input_type: string;
+          required_to_save: boolean; options: string[];
+        };
         return jsonResponse({
           id: "new-concept-uuid",
-          name: body.name,
-          role: body.role,
+          ...body,
           display_order: 4,
           is_archived: false,
         }, 201);
@@ -378,12 +380,24 @@ describe("PlaybooksPage", () => {
     fireEvent.change(screen.getByLabelText("Display name"), {
       target: { value: "Owner concept" },
     });
+    fireEvent.change(screen.getByLabelText("Input type"), { target: { value: "DROPDOWN" } });
+    fireEvent.click(screen.getByRole("checkbox", { name: "Required to save" }));
+    fireEvent.change(screen.getByRole("textbox", { name: /Dropdown options/ }), {
+      target: { value: "London\\nNew York" },
+    });
     fireEvent.click(screen.getByRole("button", { name: "CREATE CONCEPT" }));
 
     await waitFor(() => {
-      expect(fetchMock).toHaveBeenCalledWith("/api/concepts", expect.objectContaining({
-        method: "POST",
-      }));
+      const createCall = fetchMock.mock.calls.find(
+        ([url, init]) => String(url) === "/api/concepts" && init?.method === "POST",
+      );
+      expect(createCall).toBeTruthy();
+      expect(JSON.parse(String(createCall?.[1]?.body))).toMatchObject({
+        name: "Owner concept",
+        input_type: "DROPDOWN",
+        required_to_save: true,
+        options: ["London", "New York"],
+      });
     });
     expect(await screen.findByRole("status")).toHaveTextContent("Concept created.");
   });
@@ -535,7 +549,7 @@ describe("PlaybooksPage", () => {
       playbook: { id: "PB01", name: "Baseline Playbook", thesis: "Source thesis", is_archived: false },
       eligible_trade_count: 2,
       performance: { trades: 2, win_rate: "0.5", net_pl: "10", net_r: "0.5", average_r: "0.25", profit_factor: "2", average_adherence: "0.8", verdict: "Too early (2/30 trades)", t_stat: null },
-      concepts: [{ concept_id: "C01", name: "Concept One", role: "REQUIRED", is_archived: false, used: true, trades: 1, follow_rate: "0.5", net_r: "1", profit_factor: "no losses", win_rate: "1", flag: "low sample" }],
+      concepts: [{ concept_id: "C01", name: "Concept One", role: "REQUIRED", is_archived: false, required_to_save: true, used: true, trades: 1, follow_rate: "0.5", net_r: "1", profit_factor: "no losses", win_rate: "1", flag: "low sample" }],
     };
     fetchMock.mockImplementation(async (input) => {
       if (String(input) === "/api/concepts") return jsonResponse(initialConcepts);
@@ -550,7 +564,48 @@ describe("PlaybooksPage", () => {
     expect(await screen.findByText("Too early (2/30 trades)")).toBeTruthy();
     const rulesTable = screen.getByRole("table");
     expect(within(rulesTable).getByText("Concept One")).toBeTruthy();
+    expect(within(rulesTable).getByText("Required to save")).toBeTruthy();
+    expect(within(rulesTable).getByText("Yes")).toBeTruthy();
+    expect(within(rulesTable).queryByText("Input", { selector: "th" })).toBeNull();
     expect(screen.getByRole("checkbox", { name: "Use Concept One in Baseline Playbook" })).toBeChecked();
+  });
+
+  it("adds existing Concepts through the New Rule / Concept picker without duplicates", async () => {
+    const performance = {
+      playbook: { id: "PB01", name: "Baseline Playbook", thesis: "Source thesis", is_archived: false },
+      eligible_trade_count: 0,
+      performance: { trades: 0, win_rate: null, net_pl: null, net_r: null, average_r: null, profit_factor: null, average_adherence: null, verdict: "Too early (0/30 trades)", t_stat: null },
+      concepts: [
+        { concept_id: "C01", name: "Concept One", role: "REQUIRED", is_archived: false, required_to_save: false, used: true, trades: 0, follow_rate: null, net_r: null, profit_factor: null, win_rate: null, flag: null },
+        { concept_id: "C03", name: "Concept Three", role: "VETO", is_archived: false, required_to_save: false, used: false, trades: 0, follow_rate: null, net_r: null, profit_factor: null, win_rate: null, flag: null },
+      ],
+    };
+    let selectedIds = ["C01", "C02"];
+    fetchMock.mockImplementation(async (input, init) => {
+      const url = String(input);
+      if (url === "/api/concepts") return jsonResponse(initialConcepts);
+      if (url === "/api/playbooks?active_only=true" && init?.method !== "PATCH") {
+        return jsonResponse([{ ...initialPlaybooks[0], selected_concept_ids: selectedIds }]);
+      }
+      if (url === "/api/playbooks/PB01/performance") return jsonResponse(performance);
+      if (url === "/api/playbooks/PB01" && init?.method === "PATCH") {
+        selectedIds = JSON.parse(String(init.body)).selected_concept_ids;
+        return jsonResponse({ ...initialPlaybooks[0], selected_concept_ids: selectedIds });
+      }
+      return jsonResponse({ detail: "Unexpected test request" }, 404);
+    });
+    render(<PlaybooksPage />);
+    await screen.findByRole("heading", { name: "All concepts" });
+    fireEvent.click(screen.getByRole("tab", { name: /PLAYBOOK LIBRARY/ }));
+    fireEvent.click(screen.getByRole("button", { name: "Baseline Playbook" }));
+    await screen.findByText("Too early (0/30 trades)");
+    fireEvent.click(screen.getByRole("button", { name: "+ NEW RULE / CONCEPT" }));
+    const picker = screen.getByRole("dialog", { name: /Add rules to Baseline Playbook/ });
+    expect(within(picker).queryByText("Concept One")).toBeNull();
+    fireEvent.click(within(picker).getByRole("checkbox", { name: /Concept Three/ }));
+    fireEvent.click(within(picker).getByRole("button", { name: "ADD SELECTED" }));
+    await waitFor(() => expect(selectedIds).toContain("C03"));
+    expect(await screen.findByRole("status")).toHaveTextContent("Concepts added to this Playbook.");
   });
 
   it("archives a Playbook and removes it from the active UI", async () => {
