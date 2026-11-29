@@ -660,7 +660,7 @@ export default function PlaybooksPage() {
             </div>
             <form onSubmit={saveConcept}>
               <label className="catalog-field">
-                <span>Display name</span>
+                <span>Name</span>
                 <input ref={conceptNameInputRef} required value={conceptName} onChange={(event) => setConceptName(event.target.value)}
                   placeholder="e.g. Liquidity sweep" />
               </label>
