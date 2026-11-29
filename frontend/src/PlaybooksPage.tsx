@@ -389,7 +389,7 @@ export default function PlaybooksPage() {
     return concepts.map((concept) => existing.get(concept.id) ?? ({
       concept_id: concept.id,
       used: item?.selected_concept_ids.includes(concept.id) ?? false,
-      role: concept.role ?? "TAG",
+      role: "TAG",
       required_to_save: false,
     }));
   }
