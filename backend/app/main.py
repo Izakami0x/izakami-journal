@@ -14,6 +14,7 @@ from sqlalchemy.orm import Session
 
 from .catalog import (
     ConceptCreate,
+    ConceptOptionsUpdate,
     ConceptUpdate,
     EntityOrderInput,
     PlaybookCreate,
@@ -28,6 +29,7 @@ from .catalog import (
     set_concept_archived,
     set_playbook_archived,
     update_concept,
+    update_concept_options,
     update_playbook,
 )
 from .database import DATABASE_PATH, engine, get_db
@@ -111,6 +113,13 @@ def patch_concept(
     concept_id: str, payload: ConceptUpdate, db: Session = Depends(get_db)
 ) -> dict:
     return _catalog_response(lambda: update_concept(db, concept_id, payload))
+
+
+@app.put("/api/concepts/{concept_id}/options", tags=["concepts"])
+def put_concept_options(
+    concept_id: str, payload: ConceptOptionsUpdate, db: Session = Depends(get_db)
+) -> dict:
+    return _catalog_response(lambda: update_concept_options(db, concept_id, payload))
 
 
 @app.post("/api/concepts/{concept_id}/archive", tags=["concepts"])
