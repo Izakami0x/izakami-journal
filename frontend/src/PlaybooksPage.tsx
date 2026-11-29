@@ -137,17 +137,17 @@ export default function PlaybooksPage() {
   }, [showConceptEditor, editingConceptId]);
 
   useEffect(() => {
-    if (editingPlaybookId !== null) {
+    if (showPlaybookEditor && editingPlaybookId !== null) {
       playbookNameInputRef.current?.focus();
       return;
     }
-    if (restorePlaybookFocusRef.current) {
+    if (!showPlaybookEditor && restorePlaybookFocusRef.current) {
       restorePlaybookFocusRef.current = false;
       const trigger = playbookEditTriggerRef.current;
       if (trigger?.isConnected) trigger.focus();
       else playbookSearchInputRef.current?.focus();
     }
-  }, [editingPlaybookId]);
+  }, [editingPlaybookId, showPlaybookEditor]);
 
   useEffect(() => {
     if (showPlaybookEditor && editingPlaybookId === null) {
@@ -500,9 +500,25 @@ export default function PlaybooksPage() {
     if (!showConceptEditor && !showPlaybookEditor && !showConceptPicker) return;
     function closeOnEscape(event: Event) {
       if ((event as { key?: string }).key !== "Escape") return;
-      if (showConceptPicker) setShowConceptPicker(false);
-      else if (showConceptEditor) cancelConceptEdit();
-      else cancelPlaybookEdit();
+      if (showConceptPicker) {
+        setShowConceptPicker(false);
+        return;
+      }
+      if (showConceptEditor) {
+        restoreConceptFocusRef.current = true;
+        setEditingConceptId(null);
+        setConceptName("");
+        setConceptRole("REQUIRED");
+        setConceptInputType("CHECKBOX");
+        setConceptRequiredToSave(false);
+        setConceptOptionsText("");
+        setShowConceptEditor(false);
+        return;
+      }
+      restorePlaybookFocusRef.current = true;
+      setEditingPlaybookId(null);
+      setPlaybookDraft(emptyPlaybook);
+      setShowPlaybookEditor(false);
     }
     window.addEventListener("keydown", closeOnEscape);
     return () => window.removeEventListener("keydown", closeOnEscape);
