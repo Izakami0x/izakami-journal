@@ -620,7 +620,7 @@ export default function PlaybooksPage() {
       <div className="catalog-toolbar">
         <div>
           <span className="catalog-eyebrow">CONFIGURATION LIBRARY</span>
-          <p>Stable IDs keep your setup definitions connected as names and roles evolve.</p>
+          <p>Stable IDs keep your setup definitions connected across Playbooks and Trades.</p>
         </div>
         <div className="catalog-counts">
           <span><strong>{concepts.length}</strong> CONCEPTS</span>
@@ -979,7 +979,7 @@ export default function PlaybooksPage() {
                   <input type="checkbox" checked={conceptPickerSelection.includes(concept.id)}
                     onChange={(event) => setConceptPickerSelection((current) => event.target.checked
                       ? [...current, concept.id] : current.filter((id) => id !== concept.id))} />
-                  <span><strong>{concept.name}</strong><small>{concept.id} · {roleOptions.find((role) => role.value === concept.role)?.label}</small></span>
+                  <span><strong>{concept.name}</strong><small>{concept.id}</small></span>
                 </label>
               ))}
             </div>
