@@ -396,6 +396,7 @@ describe("TradePage", () => {
       const method = init?.method ?? "GET";
       if (url === "/api/trades" && method === "GET") return jsonResponse([]);
       if (url === "/api/trade-options") return jsonResponse(typedOptions);
+      if (url === "/api/concepts") return jsonResponse(typedOptions.concepts);
       if (url === "/api/settings") return jsonResponse(settings);
       if (url === "/api/playbooks") return jsonResponse(playbookDefinitions);
       if (url.startsWith("/api/dashboard/aggregates")) return jsonResponse({ metrics: {} });
