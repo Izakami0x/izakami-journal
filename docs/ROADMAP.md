@@ -1649,3 +1649,16 @@ The first owner-run D-044 verification batch exposed a migration expectation mis
 - [ ] Complete Playbooks desktop light/dark, narrow responsive, keyboard, and View-to-Edit visual review; obtain explicit owner acceptance.
 
 The previous failing counts are historical evidence for the pre-correction revision only. No post-correction verification is claimed. Settings remains blocked; GitHub Actions remains paused and was not triggered.
+
+
+### D-044 owner verification follow-up — 2026-11-29
+
+The owner transcript on `337ea329831391546725e1d23a8c0b5b26e730d9` confirmed a successful fast-forward but no backend test execution due to the PowerShell working directory being `frontend`. Frontend focused/full suites each had two failures: one ambiguous Used checkbox selector and one Trade fixture that omitted Playbook selection. Typecheck/build failed due to a nullable mapped Concept array and an incompatible type predicate. Lint emitted no diagnostics.
+
+Follow-up corrections are authored in `7abe8a3`, `ffa055a`, and `427b475`: explicit non-null narrowing in TradePage and corrected Playbooks/Trade test interactions. Verification remains pending:
+- [ ] Backend Ruff, focused backend tests, and full backend tests from repository root.
+- [ ] Focused and full frontend tests, lint, typecheck, and build from `frontend`.
+- [ ] Migration upgrade verification.
+- [ ] Playbooks visual review and explicit owner acceptance.
+
+Settings remains blocked; GitHub Actions remains paused.
