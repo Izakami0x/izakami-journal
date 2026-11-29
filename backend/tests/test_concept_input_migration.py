@@ -21,7 +21,7 @@ def test_concept_input_migration_preserves_existing_catalog_and_trade_presence(t
                     id, name, role, display_order, is_archived,
                     archived_at, created_at, updated_at
                 ) VALUES (
-                    'legacy-concept', 'Legacy concept', 'TAG', 17, 0,
+                    'legacy-concept', 'Legacy concept', 'ANY_OF', 17, 0,
                     NULL, '2026-01-01T00:00:00+00:00', '2026-01-01T00:00:00+00:00'
                 )
                 """
@@ -84,5 +84,5 @@ def test_concept_input_migration_preserves_existing_catalog_and_trade_presence(t
     engine.dispose()
     assert concept == ("legacy-concept", "CHECKBOX", 0)
     assert presence == ("legacy-trade", "legacy-concept", 1, None)
-    assert relation == ("legacy-playbook", "legacy-concept", 1, "TAG", 1)
+    assert relation == ("legacy-playbook", "legacy-concept", 1, "ANY_OF", 1)
     assert option_count == 0
