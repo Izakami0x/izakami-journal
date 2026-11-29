@@ -3131,3 +3131,8 @@ Implementation and regression tests are authored on phase-09-v2. Added coverage 
 ## 2026-11-29 — D-043 backend verification report
 
 The owner ran the focused D-043 backend regression batch on Windows 10: **72 passed** across `test_concept_input_migration.py`, `test_catalog_management.py`, and `test_trades_api.py`. The full backend suite reported **222 passed, 1 skipped**; the skip is `test_database_paths.py:72`, which checks POSIX permission semantics and is expected on Windows. These are owner-reported local results, not CI. Ruff found one I001 import-order issue in migration 0006. That import-only correction is committed as `69d7bb5045b5ba031c9390af1b471222fd35e8a6`; Ruff rerun is pending. No frontend D-043 checks or visual acceptance are established by this backend run. GitHub Actions remains paused. Settings remains blocked.
+
+
+## 2026-11-29 — Dropdown option test fixture correction
+
+The owner-run frontend batch found one failing Playbooks test. The test supplied a literal backslash-n sequence where the Concept editor expects actual line breaks (one Dropdown option per line). Production code correctly splits the textarea value on newline characters. The fixture is corrected to use an actual newline; this is a test-only change. Rerun focused and full frontend tests, lint, typecheck, and build before marking the frontend gate passed. Owner-reported initial results: 60 tests passed, 1 failed; lint, typecheck, and build passed. GitHub Actions remains paused; visual acceptance remains pending.

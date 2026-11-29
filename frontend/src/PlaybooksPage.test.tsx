@@ -383,7 +383,7 @@ describe("PlaybooksPage", () => {
     fireEvent.change(screen.getByLabelText("Input type"), { target: { value: "DROPDOWN" } });
     fireEvent.click(screen.getByRole("checkbox", { name: "Required to save" }));
     fireEvent.change(screen.getByRole("textbox", { name: /Dropdown options/ }), {
-      target: { value: "London\\nNew York" },
+      target: { value: "London\nNew York" },
     });
     fireEvent.click(screen.getByRole("button", { name: "CREATE CONCEPT" }));
 
