@@ -80,8 +80,11 @@ export default function PlaybooksPage() {
   const [concepts, setConcepts] = useState<Concept[]>([]);
   const [playbooks, setPlaybooks] = useState<Playbook[]>([]);
   const [selectedPlaybookId, setSelectedPlaybookId] = useState<string | null>(null);
-  const [playbookPerformance, setPlaybookPerformance] = useState<PlaybookPerformance | null>(null);
-  const [performanceLoading, setPerformanceLoading] = useState(false);
+  const [performanceSnapshot, setPerformanceSnapshot] = useState<{
+    playbook: Playbook;
+    data: PlaybookPerformance;
+  } | null>(null);
+  const [performanceLoadErrorFor, setPerformanceLoadErrorFor] = useState<Playbook | null>(null);
   const [showPlaybookEditor, setShowPlaybookEditor] = useState(false);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -102,6 +105,13 @@ export default function PlaybooksPage() {
   const playbookEditTriggerRef = useRef<HTMLButtonElement | null>(null);
   const restoreConceptFocusRef = useRef(false);
   const restorePlaybookFocusRef = useRef(false);
+  const selectedPlaybook = playbooks.find((item) => item.id === selectedPlaybookId);
+  const playbookPerformance = performanceSnapshot?.playbook === selectedPlaybook
+    ? performanceSnapshot.data
+    : null;
+  const performanceLoading = selectedPlaybook !== undefined
+    && playbookPerformance === null
+    && performanceLoadErrorFor !== selectedPlaybook;
 
   useEffect(() => {
     if (editingConceptId !== null) {
@@ -184,14 +194,23 @@ export default function PlaybooksPage() {
   }, []);
 
   useEffect(() => {
-    if (selectedPlaybookId === null) { setPlaybookPerformance(null); return; }
-    let active = true; setPerformanceLoading(true);
+    if (selectedPlaybookId === null || selectedPlaybook === undefined) return;
+    let active = true;
     requestJson<PlaybookPerformance>(`/api/playbooks/${selectedPlaybookId}/performance`)
-      .then((result) => { if (active) setPlaybookPerformance(result); })
-      .catch((reason: unknown) => { if (active) setError(reason instanceof Error ? reason.message : "Playbook performance could not be loaded."); })
-      .finally(() => { if (active) setPerformanceLoading(false); });
-    return () => { active = false; };
-  }, [selectedPlaybookId, playbooks]);
+      .then((result) => {
+        if (!active) return;
+        setPerformanceSnapshot({ playbook: selectedPlaybook, data: result });
+        setPerformanceLoadErrorFor(null);
+      })
+      .catch((reason: unknown) => {
+        if (!active) return;
+        setPerformanceLoadErrorFor(selectedPlaybook);
+        setError(reason instanceof Error ? reason.message : "Playbook performance could not be loaded.");
+      });
+    return () => {
+      active = false;
+    };
+  }, [selectedPlaybookId, playbooks, selectedPlaybook]);
 
   const filteredConcepts = useMemo(() => {
     const query = conceptSearch.trim().toLocaleLowerCase();
@@ -521,12 +540,13 @@ export default function PlaybooksPage() {
           </section>
         </div>
 
-      <div className="playbook-selection-tabs" aria-label="Select Playbook" hidden={tab !== "playbooks"}>
+      <div role="tabpanel" id="playbook-library-panel" aria-labelledby="playbook-library-tab" hidden={tab !== "playbooks"}>
+      <div className="playbook-selection-tabs" aria-label="Select Playbook">
         {playbooks.map((item) => <button key={item.id} type="button" aria-pressed={selectedPlaybookId === item.id} className={selectedPlaybookId === item.id ? "selected" : ""} onClick={() => setSelectedPlaybookId(item.id)}>{item.name}</button>)}
         <button type="button" onClick={() => { setEditingPlaybookId(null); setPlaybookDraft(emptyPlaybook); setShowPlaybookEditor(true); setTab("playbooks"); playbookNameInputRef.current?.focus(); }}>+ NEW PLAYBOOK</button>
       </div>
-      {(tab === "playbooks" && (showPlaybookEditor || selectedPlaybookId === null)) && (
-      <div className="catalog-layout" role="tabpanel" id="playbook-library-panel" aria-labelledby="playbook-library-tab">
+      {(showPlaybookEditor || selectedPlaybookId === null) && (
+      <div className="catalog-layout">
           <section className="catalog-card catalog-editor" aria-labelledby="playbook-editor-title">
             <div className="catalog-card-heading">
               <span>PLAYBOOK DEFINITION</span>
@@ -646,7 +666,7 @@ export default function PlaybooksPage() {
           </section>
         </div>
       )}
-        {tab === "playbooks" && !showPlaybookEditor && selectedPlaybookId && (
+        {!showPlaybookEditor && selectedPlaybookId && (
           <section className="catalog-card playbook-performance" aria-labelledby="playbook-performance-title">
             {(() => {
               const selected = playbooks.find((item) => item.id === selectedPlaybookId);
@@ -698,6 +718,7 @@ export default function PlaybooksPage() {
             })()}
           </section>
         )}
+      </div>
 
     </div>
   );
