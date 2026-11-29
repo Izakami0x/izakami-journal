@@ -3228,3 +3228,16 @@ The owner-run frontend batch found one failing Playbooks test. The test supplied
 - The owner reports that the previous D-043 frontend checks passed, but did not provide exact counts or tested HEAD. This does not verify the new D-044 frontend code.
 - D-044 backend and frontend tests, Ruff/lint/typecheck/build, migration upgrade, and visual acceptance are **pending owner-run verification** on the current branch tip.
 - GitHub Actions remains paused and was not triggered. Settings remains blocked until Playbooks verification and explicit visual acceptance are complete.
+
+
+## 2026-11-29 — D-044 verification defects corrected; owner rerun pending
+
+After reviewing the owner's Windows 10 verification transcript, three targeted corrections were authored on `phase-09-v2`:
+
+- Migration 0007 now resets the legacy Concept-level `required_to_save` compatibility field to false after copying its prior value to each Playbook–Concept relationship. This matches the migration regression's preservation contract: the relationship retains the old setting while the now-nonauthoritative global field returns to its neutral default.
+- Playbooks tests now use the explicit accessible names for the Used checkboxes, assert the Playbook-scoped `concept_rules` payload on create, and supply actual newline characters to the Dropdown options textarea.
+- The typed Trade editor test now supplies the selected Playbook's own `concept_rules`; its Concepts fixture no longer treats legacy global Concept role/required fields as authoritative.
+
+Commits: `d60b724` (migration/Ruff import order), `7d053b8` (Playbooks regression fixtures), and `cb0dd40` (Trade Playbook-scoped fixture). These corrections are authored but have **not** been run locally. No production behavior was changed by the frontend test-fixture updates; the migration correction only clears the legacy global Required-to-save field after its value has been preserved in the relationship rows.
+
+The prior owner-run results remain: backend **224 passed, 1 failed, 1 skipped**; frontend **58 passed, 5 failed**. Those counts describe the pre-correction revision and must not be carried forward as current results. Rerun the focused migration/catalog/Trade API tests, full backend suite, Ruff, focused/full frontend tests, lint, typecheck, and build on the latest HEAD. Then perform the Playbooks visual review. Settings remains blocked. GitHub Actions remains paused and was not triggered.
