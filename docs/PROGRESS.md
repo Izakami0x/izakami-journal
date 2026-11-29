@@ -3143,3 +3143,21 @@ The remaining failure is only an ambiguous test query in the large Playbook libr
 A narrow test-only correction was committed on `phase-09-v2` as `d5c2dbe09c85e24aae715c381bdc3b1750433cce`: the assertion now targets the Playbook selection button by accessible role and name. No application code, API, calculation, persistence, schema, workbook, dependency, workflow, or CI behavior changed.
 
 The corrected test has **not** yet been rerun by the owner. Rerun the focused Playbooks tests and full frontend checks on the latest branch tip. Playbooks visual review/explicit acceptance remains pending; do not begin Settings. GitHub Actions remains paused and was not triggered. These are owner-run local results, not CI.
+
+
+## 2026-11-29 — Playbooks frontend rerun: second duplicate assertion found
+
+The owner fast-forwarded the Windows 10 checkout to `4ce4346588c7110502e7a749a4808fd1656f6c98`. The shell was already in the repository's `frontend` directory, so the extra `cd frontend` failed harmlessly; the subsequent npm commands still ran from the correct frontend project, confirmed by Vitest's reported project path.
+
+Results on `4ce4346`:
+- Focused Playbooks tests: **1 failed, 16 passed**.
+- Full frontend suite: **1 failed, 58 passed** across 6 files.
+- ESLint: completed without a reported error.
+- TypeScript typecheck: completed without a reported error.
+- Production build: **passed** (Vite 6.4.6; 35 modules transformed).
+
+The previous test-only correction changed the initial assertion for `Custom playbook 151` to target its selection button, but the same test had a second unscoped `getByText("Custom playbook 150")` assertion after search. The selected Playbook name is also rendered in the editor heading, so this query returned two elements. This is a second ambiguous assertion in the same regression test, not an application failure.
+
+The remaining assertion now targets the selection button by role and accessible name. This test-only change is committed on `phase-09-v2` as `b0cf298fb94fd889c1e70d5845cb9b4c0ca369af`. No application code, API, calculations, persistence, schema, workbook, dependencies, workflow, or CI behavior changed.
+
+The owner has not yet rerun this revision. Rerun the focused Playbooks tests, full frontend tests, lint, typecheck, and build from the current `frontend` directory without changing directories. Playbooks visual review and explicit acceptance remain pending; do not begin Settings. GitHub Actions remains paused and was not triggered. These are owner-run local results, not CI.
