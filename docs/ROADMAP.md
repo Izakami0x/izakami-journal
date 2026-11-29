@@ -1635,3 +1635,17 @@ The persisted Concept model/API extension, typed Trade values, Trade-entry contr
 ## 2026-11-29 — D-043 backend verification report
 
 The owner ran the focused D-043 backend regression batch on Windows 10: **72 passed** across `test_concept_input_migration.py`, `test_catalog_management.py`, and `test_trades_api.py`. The full backend suite reported **222 passed, 1 skipped**; the skip is `test_database_paths.py:72`, which checks POSIX permission semantics and is expected on Windows. These are owner-reported local results, not CI. Ruff found one I001 import-order issue in migration 0006. That import-only correction is committed as `69d7bb5045b5ba031c9390af1b471222fd35e8a6`; Ruff rerun is pending. No frontend D-043 checks or visual acceptance are established by this backend run. GitHub Actions remains paused. Settings remains blocked.
+
+
+### D-044 verification corrections — 2026-11-29
+
+The first owner-run D-044 verification batch exposed a migration expectation mismatch, Ruff import ordering, ambiguous Playbooks checkbox queries, a Dropdown options newline fixture, and an outdated Trade editor fixture that still modeled Concept-global Role/Required-to-save fields. Targeted corrections are authored in commits `d60b724`, `7d053b8`, and `cb0dd40`. The migration now leaves the copied settings on each existing Playbook relationship and resets the legacy Concept-level Required-to-save field to false. Frontend test fixtures now exercise the D-044 relationship contract.
+
+- [x] Correct migration's legacy-field reset and import ordering.
+- [x] Correct Playbooks selectors, create payload assertions, and Dropdown newline fixture.
+- [x] Correct typed Trade fixture to use the selected Playbook's `concept_rules`.
+- [ ] Rerun focused and full backend tests plus Ruff on the latest HEAD.
+- [ ] Rerun focused and full frontend tests, lint, typecheck, and production build.
+- [ ] Complete Playbooks desktop light/dark, narrow responsive, keyboard, and View-to-Edit visual review; obtain explicit owner acceptance.
+
+The previous failing counts are historical evidence for the pre-correction revision only. No post-correction verification is claimed. Settings remains blocked; GitHub Actions remains paused and was not triggered.
