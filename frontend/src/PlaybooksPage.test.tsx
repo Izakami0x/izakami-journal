@@ -180,16 +180,27 @@ describe("PlaybooksPage", () => {
     await screen.findByRole("heading", { name: "All concepts" });
 
     const conceptPanel = screen.getByRole("tabpanel", { name: /CONCEPT LIBRARY/ });
+    expect(within(conceptPanel).getByRole("button", { name: "+ NEW CONCEPT" })).toBeTruthy();
+    fireEvent.click(within(conceptPanel).getByRole("button", { name: "+ NEW CONCEPT" }));
+    expect(within(conceptPanel).getByRole("dialog", { name: "New concept" })).toBeTruthy();
     expect(within(conceptPanel).getByRole("textbox", { name: "Display name" })).toBeTruthy();
     const role = within(conceptPanel).getByRole("combobox", { name: "Role" });
     expect(role).toHaveAttribute("aria-describedby", "concept-role-meaning");
     expect(document.getElementById("concept-role-meaning")).toHaveTextContent(
       "Every selected Required concept must be present.",
     );
+    expect(within(conceptPanel).getByRole("combobox", { name: "Input type" })).toBeTruthy();
+    expect(within(conceptPanel).getByRole("checkbox", { name: "Required to save" })).toBeTruthy();
+    fireEvent.change(within(conceptPanel).getByRole("combobox", { name: "Input type" }), { target: { value: "DROPDOWN" } });
+    expect(within(conceptPanel).getByRole("textbox", { name: /Dropdown options/ })).toBeTruthy();
+    fireEvent.click(within(conceptPanel).getByRole("button", { name: "Close Concept Definition" }));
     expect(within(conceptPanel).getByRole("textbox", { name: "Search concepts" })).toBeTruthy();
 
     fireEvent.click(screen.getByRole("tab", { name: /PLAYBOOK LIBRARY/ }));
     const playbookPanel = screen.getByRole("tabpanel", { name: /PLAYBOOK LIBRARY/ });
+    expect(within(playbookPanel).getByRole("button", { name: "+ ADD PLAYBOOK" })).toBeTruthy();
+    fireEvent.click(within(playbookPanel).getByRole("button", { name: "+ ADD PLAYBOOK" }));
+    expect(within(playbookPanel).getByRole("dialog", { name: "New playbook" })).toBeTruthy();
     for (const name of [
       "Playbook name",
       "Thesis",
@@ -363,6 +374,7 @@ describe("PlaybooksPage", () => {
 
     render(<PlaybooksPage />);
     await screen.findByRole("heading", { name: "All concepts" });
+    fireEvent.click(screen.getByRole("button", { name: "+ NEW CONCEPT" }));
     fireEvent.change(screen.getByLabelText("Display name"), {
       target: { value: "Owner concept" },
     });
@@ -398,6 +410,7 @@ describe("PlaybooksPage", () => {
     await screen.findByRole("heading", { name: "All concepts" });
     fireEvent.click(screen.getByRole("tab", { name: /PLAYBOOK LIBRARY/ }));
     await screen.findByRole("heading", { name: "All playbooks" });
+    fireEvent.click(screen.getByRole("button", { name: "+ ADD PLAYBOOK" }));
     fireEvent.change(screen.getByLabelText("Playbook name"), {
       target: { value: "New setup" },
     });
@@ -500,6 +513,7 @@ describe("PlaybooksPage", () => {
     await screen.findByRole("heading", { name: "All concepts" });
     fireEvent.click(screen.getByRole("tab", { name: /PLAYBOOK LIBRARY/ }));
     await screen.findByRole("heading", { name: "All playbooks" });
+    fireEvent.click(screen.getByRole("button", { name: "+ ADD PLAYBOOK" }));
     fireEvent.change(screen.getByLabelText("Playbook name"), {
       target: { value: "Large catalog setup" },
     });
