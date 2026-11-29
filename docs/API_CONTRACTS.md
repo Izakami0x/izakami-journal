@@ -599,32 +599,32 @@ Required-to-save checks apply to all active Concepts when all seven existing cor
 
 ## 2026-11-29 — D-044 Playbook-scoped Concept rules and Dropdown option management
 
-The D-044 refinement changes the catalog relationship contract while preserving the existing \`selected_concept_ids\` compatibility field.
+The D-044 refinement changes the catalog relationship contract while preserving the existing `selected_concept_ids` compatibility field.
 
 ### Concept definition and options
 
-- \`POST /api/concepts\` and \`PATCH /api/concepts/{concept_id}\` are used by the Concept Definition editor, which edits only \`name\` and \`input_type\`.
+- `POST /api/concepts` and `PATCH /api/concepts/{concept_id}` are used by the Concept Definition editor, which edits only `name` and `input_type`.
 - A Dropdown Concept may initially have an empty option list so it can be created before its options are configured.
-- \`PUT /api/concepts/{concept_id}/options\` accepts \`{ "options": ["London", "New York"] }\`. Values are trimmed, non-empty, unique, and stored in submitted order. The endpoint rejects options for non-Dropdown Concepts and rejects removal of values already used by Trades.
+- `PUT /api/concepts/{concept_id}/options` accepts `{ "options": ["London", "New York"] }`. Values are trimmed, non-empty, unique, and stored in submitted order. The endpoint rejects options for non-Dropdown Concepts and rejects removal of values already used by Trades.
 - Dropdown options are managed separately from the Concept Definition editor. A Dropdown with no options cannot accept a Trade value until options are configured.
 
 ### Playbook Concept rule assignments
 
-\`GET /api/playbooks\` and \`GET /api/playbooks?active_only=true\` now include \`concept_rules\` on each Playbook:
+`GET /api/playbooks` and `GET /api/playbooks?active_only=true` now include `concept_rules` on each Playbook:
 
 | Field | Type | Meaning |
 |---|---|---|
-| \`concept_id\` | string | Stable Concept ID |
-| \`used\` | boolean | Whether this Concept participates in this Playbook |
-| \`role\` | \`REQUIRED\`, \`ANY_OF\`, \`VETO\`, or \`TAG\` | This Playbook's adherence role for the Concept |
-| \`required_to_save\` | boolean | Whether a complete Trade for this Playbook must include this Concept |
+| `concept_id` | string | Stable Concept ID |
+| `used` | boolean | Whether this Concept participates in this Playbook |
+| `role` | `REQUIRED`, `ANY_OF`, `VETO`, or `TAG` | This Playbook's adherence role for the Concept |
+| `required_to_save` | boolean | Whether a complete Trade for this Playbook must include this Concept |
 
-\`selected_concept_ids\` remains in responses as the IDs whose \`concept_rules[].used\` value is true. It remains accepted by create/update requests for compatibility with existing callers.
+`selected_concept_ids` remains in responses as the IDs whose `concept_rules[].used` value is true. It remains accepted by create/update requests for compatibility with existing callers.
 
-\`POST /api/playbooks\` and \`PATCH /api/playbooks/{playbook_id}\` accept \`concept_rules\` as a list of the objects above. The list may update only supplied Concept relationships; omitted relationships remain unchanged. Duplicate Concept IDs and unknown Concept IDs are rejected. Archived Concepts may remain used only when they were already selected by the same Playbook; they cannot be newly selected. When \`concept_rules\` and \`selected_concept_ids\` are both supplied, \`concept_rules\` is authoritative.
+`POST /api/playbooks` and `PATCH /api/playbooks/{playbook_id}` accept `concept_rules` as a list of the objects above. The list may update only supplied Concept relationships; omitted relationships remain unchanged. Duplicate Concept IDs and unknown Concept IDs are rejected. Archived Concepts may remain used only when they were already selected by the same Playbook; they cannot be newly selected. When `concept_rules` and `selected_concept_ids` are both supplied, `concept_rules` is authoritative.
 
-Role and Required-to-save are now persisted on \`playbook_concept\`, not treated as global Concept settings. Migration \`0007_playbook_concept_rules\` copies each existing Concept's legacy role and Required-to-save value to its existing Playbook relationship, preserving current behavior as the starting configuration. New relationships default to Tag and not required unless explicitly configured.
+Role and Required-to-save are now persisted on `playbook_concept`, not treated as global Concept settings. Migration `0007_playbook_concept_rules` copies each existing Concept's legacy role and Required-to-save value to its existing Playbook relationship, preserving current behavior as the starting configuration. New relationships default to Tag and not required unless explicitly configured.
 
-Trade adherence uses the role stored on the selected Playbook relationship. Required-to-save validation checks only relationships that are both \`used=true\` and \`required_to_save=true\` for the Trade's Playbook. It does not apply across unrelated Playbooks and does not change statistical eligibility. Incomplete drafts remain saveable.
+Trade adherence uses the role stored on the selected Playbook relationship. Required-to-save validation checks only relationships that are both `used=true` and `required_to_save=true` for the Trade's Playbook. It does not apply across unrelated Playbooks and does not change statistical eligibility. Incomplete drafts remain saveable.
 
 All financial and statistical calculations remain backend-owned. GitHub Actions remains paused. D-044 implementation and regression coverage are authored; owner-run verification is pending.
