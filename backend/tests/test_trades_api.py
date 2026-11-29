@@ -1772,6 +1772,12 @@ def test_required_to_save_concepts_gate_complete_trades_but_allow_incomplete_dra
         } if rule["concept_id"] == required["id"] else rule
         for rule in baseline_playbook["concept_rules"]
     ]
+    rules.append({
+        "concept_id": required["id"],
+        "used": True,
+        "role": "TAG",
+        "required_to_save": True,
+    })
     configured = client.patch(
         "/api/playbooks/PB01",
         json={"concept_rules": rules},
