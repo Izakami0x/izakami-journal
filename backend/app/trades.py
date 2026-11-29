@@ -528,6 +528,21 @@ def _serialize_trades(db: Session, trades: list[Trade]) -> list[dict]:
     concepts_by_trade: dict[str, list[dict]] = {trade_id: [] for trade_id in trade_ids}
     values_by_trade: dict[str, dict[str, str]] = {trade_id: {} for trade_id in trade_ids}
     concept_ids = {concept.id for _, concept in presence_rows}
+    trade_by_id = {item.id: item for item in trades}
+    rule_settings = {}
+    if playbook_ids:
+        rule_rows = db.execute(
+            select(
+                PlaybookConcept.playbook_id,
+                PlaybookConcept.concept_id,
+                PlaybookConcept.role,
+                PlaybookConcept.required_to_save,
+            ).where(PlaybookConcept.playbook_id.in_(playbook_ids))
+        ).all()
+        rule_settings = {
+            (playbook_id, concept_id): (role, required_to_save)
+            for playbook_id, concept_id, role, required_to_save in rule_rows
+        }
     options_by_concept: dict[str, list[str]] = {concept_id: [] for concept_id in concept_ids}
     if options_by_concept:
         option_rows = db.execute(
@@ -540,14 +555,19 @@ def _serialize_trades(db: Session, trades: list[Trade]) -> list[dict]:
     for presence, concept in presence_rows:
         if presence.present:
             options = options_by_concept[concept.id]
+            trade = trade_by_id[presence.trade_id]
+            role, required_to_save = rule_settings.get(
+                (trade.playbook_id, concept.id),
+                (concept.role, concept.required_to_save),
+            )
             concepts_by_trade[presence.trade_id].append({
                 "id": concept.id,
                 "name": concept.name,
-                "role": concept.role,
+                "role": role,
                 "display_order": concept.display_order,
                 "is_archived": concept.is_archived,
                 "input_type": concept.input_type,
-                "required_to_save": concept.required_to_save,
+                "required_to_save": required_to_save,
                 "options": options,
                 "value": presence.value,
             })
@@ -572,7 +592,7 @@ def _serialize_trades(db: Session, trades: list[Trade]) -> list[dict]:
         select(
             PlaybookConcept.playbook_id,
             Concept.id,
-            Concept.role,
+            PlaybookConcept.role,
             Concept.archived_at,
         )
         .join(Concept, Concept.id == PlaybookConcept.concept_id)
@@ -911,15 +931,16 @@ def read_playbook_performance(db: Session, playbook_id: str) -> dict:
         sum((row.r_multiple for row in comparison_rows), Decimal("0"))
         if comparison_rows else None
     )
-    selected_ids = set(db.scalars(
-        select(PlaybookConcept.concept_id).where(
-            PlaybookConcept.playbook_id == playbook_id,
-            PlaybookConcept.selected.is_(True),
-        )
-    ).all())
+    playbook_rules = {
+        item.concept_id: item
+        for item in db.scalars(
+            select(PlaybookConcept).where(PlaybookConcept.playbook_id == playbook_id)
+        ).all()
+    }
     concepts = db.scalars(select(Concept).order_by(Concept.display_order, Concept.id)).all()
     rule_rows = []
     for concept in concepts:
+        relation = playbook_rules.get(concept.id)
         present = [item for item in eligible if concept.id in item["concept_ids"]]
         count = len(present)
         net_values = [Decimal(item["calculation"]["net_pl"]) for item in present]
@@ -935,11 +956,14 @@ def read_playbook_performance(db: Session, playbook_id: str) -> dict:
         else:
             profit_factor = "–"
         rule_rows.append({
-            "concept_id": concept.id, "name": concept.name, "role": concept.role,
+            "concept_id": concept.id, "name": concept.name,
+            "role": relation.role if relation is not None else concept.role,
             "is_archived": concept.is_archived,
-            "required_to_save": concept.required_to_save,
+            "required_to_save": (
+                relation.required_to_save if relation is not None else False
+            ),
             "input_type": concept.input_type,
-            "used": concept.id in selected_ids,
+            "used": relation.selected if relation is not None else False,
             "trades": count,
             "follow_rate": None if not eligible else Decimal(count) / Decimal(len(eligible)),
             "net_r": None if count == 0 else net_r,
