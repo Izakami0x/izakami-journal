@@ -2,7 +2,7 @@
 
 A trading-playbook research and journaling web application derived from the supplied Excel workbook `Trading_Playbook_Case_Study_Main.xlsx`.
 
-> **Project status (2026-11-29):** Phase 09 work is active only on `phase-09-v2`; preserve `phase-09` and all other branches. Dashboard, D-040 Reports, Journal, and the floating toolbar shell are owner-accepted. Playbooks remains the active Phase 09 slice. The D-042 selected-Playbook performance/archive implementation and prior local verification are recorded in the dated project logs. The owner has now approved D-043: persisted Concept Input type, Required to save, Dropdown options, typed Trade values, and a hybrid Playbooks library/editor UI. The D-043 migration, API, Trade controls, Playbooks UI, and regression tests are authored. Owner-reported Windows 10 backend pytest: 72 focused tests passed; full suite 222 passed, 1 expected POSIX-only skip. Ruff's import-order finding was corrected in commit `69d7bb5045b5ba031c9390af1b471222fd35e8a6`, pending rerun. Frontend checks and visual review remain pending. Do not begin Settings until Playbooks verification and explicit owner visual acceptance clear. GitHub Actions remains paused.
+> **Project status (2026-11-29):** Phase 09 work is active only on `phase-09-v2`; preserve `phase-09` and all other branches. Dashboard, D-040 Reports, Journal, and the floating toolbar shell are owner-accepted. Playbooks remains the active Phase 09 slice. D-043 introduced Concept input definitions, typed Trade values, and the hybrid library/editor UI. The owner reported that the previous D-043 frontend checks passed; exact counts and tested HEAD were not supplied. D-044 is now approved and authored: Concept Add/Edit contains only Name and Input type; Dropdown options have a separate manager; Used, Role, and Required-to-save are scoped to each Playbook–Concept relationship; Playbook View mode is read-only with a confirmation prompt before editing. Migration 0007 preserves existing Playbook behavior by copying legacy Concept settings into existing relationships. D-044 backend/frontend verification, lint/typecheck/build, migration upgrade, and visual acceptance are pending on the current branch tip. Do not begin Settings until Playbooks verification and explicit owner visual acceptance clear. GitHub Actions remains paused.
 
 ## Source of truth
 
@@ -10,7 +10,7 @@ A trading-playbook research and journaling web application derived from the supp
 - [Product Specification](docs/PRODUCT_SPECIFICATION.md) — workbook-derived functional requirements.
 - [Scope and Constraints](docs/SCOPE_AND_CONSTRAINTS.md) — strict feature boundaries and non-goals.
 - [Roadmap](docs/ROADMAP.md) — phase gates and completion criteria.
-- [Database Schema](docs/DATABASE_SCHEMA.md) — approved relational SQLite schema; Settings, Concepts/Playbooks, and the Trade persistence schema are implemented; Trade persistence APIs and the initial Journal UI are implemented; the Edge Ledger Journal rework and floating-toolbar shell are owner-verified and owner-accepted; Playbooks is the next Phase 09 slice.
+- [Database Schema](docs/DATABASE_SCHEMA.md) — approved relational SQLite schema; includes Playbook-scoped Concept rule assignments and typed Trade Concept values.
 - [Progress Log](docs/PROGRESS.md) — dated, evidence-based project history.
 - [Test Results](docs/TEST_RESULTS.md) — test commands, verified outcomes, and known gaps.
 - [Decisions](docs/DECISIONS.md) — approved decisions and unresolved questions.
@@ -548,3 +548,17 @@ The owner approved a hybrid Playbooks workspace: retain the current searchable C
 ## D-043 implementation status — 2026-11-29
 
 The owner-approved Concept input-definition and hybrid Playbooks UI changes are now authored on phase-09-v2: Alembic migration 0006, SQLAlchemy Concept/option and Trade-presence value fields, catalog and Trade API support, Trade-entry Number/Dropdown controls, centered Concept/Playbook editors, library actions, and the New Rule/Concept picker. Regression tests have been added, including a legacy-data migration test. **No new tests, lint, typecheck, or production build have been run on this implementation yet.** The migration and UI require owner-run Windows 10 verification and visual review. Do not begin Settings. GitHub Actions remains paused.
+
+
+## 2026-11-29 — D-044 Playbooks implementation update
+
+The current \`phase-09-v2\` branch now contains the approved D-044 refinement:
+- Concept Definition Add/Edit shows only Name and Input type.
+- Dropdown options are configured separately through the Concept Library's Manage Options action.
+- Each Playbook–Concept relationship stores Used, Role, and Required-to-save independently.
+- Migration \`0007_playbook_concept_rules\` copies existing legacy Concept Role/Required-to-save values into existing Playbook relationships.
+- Trade adherence and complete-Trade Required-to-save validation now read the selected Playbook's own relationship settings.
+- Playbook Add/Edit/View uses a four-column rule table (Concept, Used, Role, Required to save); no Input column.
+- View mode is read-only and prompts before switching into Edit mode.
+
+The owner reported the earlier D-043 frontend checks passed, but the D-044 changes are newly authored and **not yet verified**. Run the current Windows 10 backend/frontend checks and obtain light/dark desktop and narrow-width visual acceptance. GitHub Actions remains paused; do not trigger CI. Settings remains blocked.
