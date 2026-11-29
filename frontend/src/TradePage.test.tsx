@@ -418,6 +418,7 @@ describe("TradePage", () => {
     render(<TradePage />);
     await screen.findByText("No trades recorded yet.");
     fireEvent.click(screen.getByRole("button", { name: "+ ADD TRADE" }));
+    fireEvent.change(screen.getByLabelText("Playbook"), { target: { value: "PB01" } });
     fireEvent.change(await screen.findByLabelText("Risk score"), { target: { value: "0" } });
     fireEvent.change(screen.getByLabelText("Session"), { target: { value: "London" } });
     expect(screen.getByText("Risk score *")).toBeTruthy();
