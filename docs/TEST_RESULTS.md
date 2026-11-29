@@ -3166,3 +3166,19 @@ npm run build
 ```
 
 Record exact outputs, current HEAD, and any failures before changing the verification status. After automated checks, review desktop light/dark at 1440 × 900, narrow responsive layout, keyboard focus, and View-to-Edit confirmation. GitHub Actions remains paused and was not triggered. Settings remains blocked.
+
+
+## 2026-11-29 — D-044 targeted corrections (not yet verified)
+
+The owner-run transcript exposed one migration regression and four Playbooks UI test failures plus one Trade editor fixture failure. The following corrections are now authored on `phase-09-v2`:
+
+- Migration 0007 copies the legacy Concept-level Role/Required-to-save values into the existing relationship rows, then resets the legacy Concept-level `required_to_save` field to false. The migration test expects the relation to retain its copied value and the legacy global field to be neutral.
+- Corrected the migration's Ruff import ordering.
+- Changed Playbooks test selectors to distinguish the Used checkbox from the Required-to-save checkbox by their complete accessible names.
+- Updated the Playbook create test to assert both the backward-compatible `selected_concept_ids` and the authoritative per-Playbook `concept_rules`.
+- Corrected the Dropdown options test to submit real newline characters.
+- Updated the typed Trade editor fixture to provide the selected Playbook's relationship-level rules rather than legacy global Concept role/required values.
+
+Commits: `d60b724658ea5244ef32801a7a3091e12c05f7ed`, `7d053b84be604f170f86d9eb1e7199bd51bff38c`, and `cb0dd40087a30f37070856a486767395f32ece47`.
+
+These are source corrections only; no post-correction test, Ruff, lint, typecheck, build, migration-upgrade, or visual result is available. The previous transcript's 74 passed/1 failed focused backend and 224 passed/1 failed/1 skipped full backend, plus 32 passed/5 failed focused frontend and 58 passed/5 failed full frontend, apply to the earlier revision only. Re-run all required checks on the latest HEAD and record exact results. GitHub Actions remains paused; Settings remains blocked.
