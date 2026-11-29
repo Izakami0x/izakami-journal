@@ -3254,3 +3254,19 @@ The owner-run transcript on `337ea329831391546725e1d23a8c0b5b26e730d9` showed:
 - Frontend lint emitted no diagnostics. Typecheck and build each failed with 21 TypeScript errors rooted in nullable entries from the Playbook Concept mapping and an incompatible type predicate.
 
 Targeted source/test corrections are authored in commits `7abe8a3`, `ffa055a`, and `427b475`: explicit non-null narrowing in `TradePage.tsx`, exact Used checkbox accessible name in the large-catalog test, and explicit Playbook selection in the typed Trade test. These corrections are not yet verified. Re-run backend checks from the repository root and frontend checks from the frontend directory on the latest HEAD. Do not begin Settings. GitHub Actions remains paused.
+
+
+## 2026-11-29 — D-044 verification: one frontend test query remains
+
+The owner supplied a Windows 10 PowerShell transcript for branch `phase-09-v2`, tested HEAD `305a13102a9a8e797d18300b2068bc2c319f249d`.
+
+- Backend Ruff: passed.
+- Focused backend regression batch: 75 passed.
+- Full backend suite: 225 passed, 1 skipped (`test_database_paths.py:72`, POSIX permission semantics only).
+- Focused frontend tests: 36 passed, 1 failed.
+- Full frontend tests: 62 passed, 1 failed.
+- Frontend lint: no diagnostics reported.
+- Frontend typecheck: passed.
+- Frontend production build: passed.
+
+The sole frontend failure is in `TradePage.test.tsx`, test `renders Number and Dropdown Concept inputs and submits typed values`. Its unscoped `getByLabelText("Playbook")` matches both the Journal filter and the Add Trade editor selector. The test now scopes the selector query to the `Add trade` dialog. This is a test-only correction; it has not yet been owner-run. Backend and build/typecheck evidence applies to the tested HEAD above, not to the subsequent correction commit. No migration-upgrade or visual-acceptance evidence was supplied. GitHub Actions remains paused; Settings remains blocked.
