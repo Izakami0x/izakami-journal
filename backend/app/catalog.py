@@ -293,9 +293,25 @@ def read_concepts(db: Session, active_only: bool = False) -> list[dict]:
     statement = select(Concept)
     if active_only:
         statement = statement.where(Concept.is_archived.is_(False))
+    items = db.scalars(statement.order_by(Concept.display_order, Concept.id)).all()
+    options_by_concept: dict[str, list[str]] = {item.id: [] for item in items}
+    if options_by_concept:
+        option_rows = db.execute(
+            select(ConceptOption.concept_id, ConceptOption.value)
+            .where(ConceptOption.concept_id.in_(options_by_concept))
+            .order_by(ConceptOption.concept_id, ConceptOption.position)
+        ).all()
+        for concept_id, value in option_rows:
+            options_by_concept[concept_id].append(value)
     return [
-        _concept_payload(db, item)
-        for item in db.scalars(statement.order_by(Concept.display_order, Concept.id))
+        {
+            "id": item.id, "name": item.name, "role": item.role,
+            "display_order": item.display_order, "is_archived": item.is_archived,
+            "archived_at": item.archived_at, "input_type": item.input_type,
+            "required_to_save": item.required_to_save,
+            "options": options_by_concept[item.id],
+        }
+        for item in items
     ]
 
 
