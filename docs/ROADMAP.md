@@ -1628,3 +1628,8 @@ Before Phase 09 Playbooks exit, complete: Alembic/model support for input type, 
 ## D-043 implementation update — authored, verification pending (2026-11-29)
 
 The persisted Concept model/API extension, typed Trade values, Trade-entry controls, hybrid Concept/Playbook library UI, centered editors, Rules table Required-to-save column, and New Rule/Concept picker are authored on phase-09-v2. Migration regression and API/UI tests are also authored. The next gate is owner-run Windows 10 migration/backend/frontend verification followed by desktop, narrow, light/dark, and keyboard visual review. No new verification pass is claimed. Settings remains blocked; GitHub Actions remains paused.
+
+
+## 2026-11-29 — D-043 backend verification report
+
+The owner ran the focused D-043 backend regression batch on Windows 10: **72 passed** across `test_concept_input_migration.py`, `test_catalog_management.py`, and `test_trades_api.py`. The full backend suite reported **222 passed, 1 skipped**; the skip is `test_database_paths.py:72`, which checks POSIX permission semantics and is expected on Windows. These are owner-reported local results, not CI. Ruff found one I001 import-order issue in migration 0006. That import-only correction is committed as `69d7bb5045b5ba031c9390af1b471222fd35e8a6`; Ruff rerun is pending. No frontend D-043 checks or visual acceptance are established by this backend run. GitHub Actions remains paused. Settings remains blocked.

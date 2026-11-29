@@ -3195,3 +3195,8 @@ Frontend:
 - Added Number and Dropdown controls to Trade entry.
 
 Regression tests are authored for migration preservation, Concept defaults/validation/options, typed Trade values, required-to-save draft compatibility, historical option/type protection, modal flows, rule picker, and typed Trade controls. **No tests, Ruff, ESLint, typecheck, build, migration upgrade, or visual review have been run on these changes.** This is implementation authored, not verified. GitHub Actions remains paused. Do not begin Settings.
+
+
+## 2026-11-29 — D-043 backend verification report
+
+The owner ran the focused D-043 backend regression batch on Windows 10: **72 passed** across `test_concept_input_migration.py`, `test_catalog_management.py`, and `test_trades_api.py`. The full backend suite reported **222 passed, 1 skipped**; the skip is `test_database_paths.py:72`, which checks POSIX permission semantics and is expected on Windows. These are owner-reported local results, not CI. Ruff found one I001 import-order issue in migration 0006. That import-only correction is committed as `69d7bb5045b5ba031c9390af1b471222fd35e8a6`; Ruff rerun is pending. No frontend D-043 checks or visual acceptance are established by this backend run. GitHub Actions remains paused. Settings remains blocked.
