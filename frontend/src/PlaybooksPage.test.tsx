@@ -531,7 +531,7 @@ describe("PlaybooksPage", () => {
     fireEvent.change(screen.getByLabelText("Playbook name"), {
       target: { value: "Large catalog setup" },
     });
-    fireEvent.click(await screen.findByRole("checkbox", { name: /Custom concept 150/ }));
+    fireEvent.click(await screen.findByRole("checkbox", { name: "Use Custom concept 150" }));
     fireEvent.click(screen.getByRole("button", { name: "CREATE PLAYBOOK" }));
 
     await waitFor(() => {
