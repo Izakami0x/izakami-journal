@@ -24,26 +24,22 @@ This document records the API behavior implemented in `backend/app/main.py`, `ba
 
 Returns all Concepts, including archived records. Each item contains. Add `?active_only=true` to return only non-archived Concepts; this is the intended source for new selection controls.
 
-- `id`, `name`, `role`, `display_order`, `is_archived`.
+- `id`, `name`, `display_order`, `is_archived`, `input_type`, and ordered `options`.
+- Legacy `role` and `required_to_save` fields remain in some Concept responses for compatibility, but are not authoritative for Playbook or Trade behavior. Read those values from each Playbook's `concept_rules`.
 
 The caller must use `is_archived` to distinguish active entries from archived historical references. New selection controls should offer active Concepts by default.
 
 ### `POST /api/concepts`
 
-Creates a Concept. Request:
-
-```json
-{
-  "name": "Concept label",
-  "role": "REQUIRED"
-}
-```
-
-Allowed roles are `REQUIRED`, `ANY_OF`, `TAG`, and `VETO`. The name is trimmed and must not be empty. The server assigns a UUID, appends display order after the current maximum, and initializes the Concept as active. Returns HTTP 201 and the created record.
+Creates a Concept. The active Concept Definition editor sends `name` and `input_type` (`CHECKBOX`, `NUMBER`, or `DROPDOWN`). A Dropdown may be created with an empty options list and configured through the separate options endpoint below. Legacy `role` and `required_to_save` request fields are accepted for compatibility but do not configure any Playbook rule. The name is trimmed and must not be empty. The server assigns a UUID, appends display order after the current maximum, and initializes the Concept as active. Returns HTTP 201 and the created record.
 
 ### `PATCH /api/concepts/{concept_id}`
 
-Partially updates `name` and/or `role`. At least one field is required. A supplied name must not be empty; a supplied role must use the supported vocabulary. The ID and display order are not mutable through this endpoint. Archived Concepts may be edited; their identity and references remain unchanged.
+Partially updates the Concept Definition's `name` and/or `input_type`. At least one field is required. The ID and display order are not mutable through this endpoint. Archived Concepts may be edited; their identity and references remain unchanged. Legacy `role` and `required_to_save` fields are not active Playbook settings; use the Playbook relationship contract.
+
+### `PUT /api/concepts/{concept_id}/options`
+
+Updates a Dropdown Concept's ordered options list using `{ "options": ["London", "New York"] }`. Values are trimmed, non-empty, unique, and stored in submitted order. Options are rejected for Checkbox/Number Concepts. A value already used by a Trade cannot be removed. This endpoint is the only UI path for managing Dropdown choices; they are not part of the Concept Definition modal.
 
 ### `PUT /api/concepts/order`
 
@@ -57,7 +53,7 @@ Set the archive flag to true or false. These actions do not delete the Concept o
 
 ### `GET /api/playbooks`
 
-Returns all Playbooks, including archived records. Each item contains the authored fields, `display_order`, `is_archived`, and `selected_concept_ids`. Add `?active_only=true` to return only non-archived Playbooks; this is the intended source for new Trade selections. The selected IDs include existing selected relationships even when their Concept is archived; this is necessary to preserve historical configuration and permit an explicit removal through a later edit.
+Returns all Playbooks, including archived records. Each item contains the authored fields, `display_order`, `is_archived`, backward-compatible `selected_concept_ids`, and `concept_rules` with each relationship's `concept_id`, `used`, `role`, and `required_to_save`. Add `?active_only=true` to return only non-archived Playbooks; this is the intended source for new Trade selections. Selected IDs include existing selected relationships even when their Concept is archived; this preserves historical configuration and permits explicit removal through a later edit.
 
 ### `POST /api/playbooks`
 
@@ -71,7 +67,7 @@ Creates a Playbook. Required request field: non-empty `name`. Optional authored 
 - `written_rules`
 - `invalidation`
 
-`selected_concept_ids` defaults to an empty list. IDs must be unique and refer to existing, active Concepts. Archived or unknown Concepts are rejected. The server assigns a UUID, appends display order, initializes the Playbook as active, and stores explicit selected/unselected flags for the Concepts that exist at creation time. Returns HTTP 201.
+`selected_concept_ids` defaults to an empty list for compatibility. The preferred `concept_rules` list assigns `concept_id`, `used`, `role`, and `required_to_save` per Playbook. If both fields are supplied, `concept_rules` is authoritative. IDs must be unique and refer to existing Concepts; archived Concepts cannot be newly marked used. Unspecified relationships default to Used=false, Role=TAG, and Required-to-save=false. The server assigns a UUID, appends display order, initializes the Playbook as active, and stores the submitted relationship configuration. Returns HTTP 201.
 
 ### `PUT /api/playbooks/order`
 
@@ -79,7 +75,7 @@ Reorders the complete Playbook collection. The `ordered_ids` list must contain e
 
 ### `PATCH /api/playbooks/{playbook_id}`
 
-Partially updates authored text fields and/or `selected_concept_ids`. At least one field is required. A supplied name must not be empty; supplied text fields cannot be null. If `selected_concept_ids` is omitted, existing relationships are unchanged.
+Partially updates authored text fields and/or `concept_rules` (preferred) or backward-compatible `selected_concept_ids`. At least one field is required. A supplied name must not be empty; supplied text fields cannot be null. If both relationship fields are omitted, existing relationships are unchanged. When `concept_rules` is supplied, it is authoritative; omitted relationship rows remain unchanged.
 
 When the relationship list is supplied:
 - Duplicate IDs and unknown IDs are rejected.
