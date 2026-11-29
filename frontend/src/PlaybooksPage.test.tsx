@@ -67,7 +67,7 @@ describe("PlaybooksPage", () => {
       const url = String(input);
       const method = init?.method ?? "GET";
       if (url === "/api/concepts" && method === "GET") return jsonResponse(initialConcepts);
-      if (url === "/api/playbooks" && method === "GET") return jsonResponse(initialPlaybooks);
+      if ((url === "/api/playbooks?active_only=true" || (url === "/api/playbooks?active_only=true" || url === "/api/playbooks")) && method === "GET") return jsonResponse(initialPlaybooks);
       if (url === "/api/concepts/C01" && method === "PATCH") {
         return jsonResponse({ ...initialConcepts[0], name: "Renamed concept" });
       }
@@ -325,7 +325,7 @@ describe("PlaybooksPage", () => {
     }));
     fetchMock.mockImplementation(async (input) => {
       if (String(input) === "/api/concepts") return jsonResponse(manyConcepts);
-      if (String(input) === "/api/playbooks") return jsonResponse([]);
+      if ((String(input) === "/api/playbooks?active_only=true" || String(input) === "/api/playbooks")) return jsonResponse([]);
       return jsonResponse({ detail: "Unexpected test request" }, 404);
     });
 
@@ -357,7 +357,7 @@ describe("PlaybooksPage", () => {
         }, 201);
       }
       if (url === "/api/concepts") return jsonResponse(initialConcepts);
-      if (url === "/api/playbooks") return jsonResponse(initialPlaybooks);
+      if ((url === "/api/playbooks?active_only=true" || url === "/api/playbooks")) return jsonResponse(initialPlaybooks);
       return jsonResponse({ detail: "Unexpected test request" }, 404);
     });
 
@@ -379,7 +379,7 @@ describe("PlaybooksPage", () => {
   it("creates a Playbook with the active Concept selection", async () => {
     fetchMock.mockImplementation(async (input, init) => {
       const url = String(input);
-      if (url === "/api/playbooks" && init?.method === "POST") {
+      if ((url === "/api/playbooks?active_only=true" || url === "/api/playbooks") && init?.method === "POST") {
         const body = JSON.parse(String(init.body)) as { selected_concept_ids: string[] };
         return jsonResponse({
           ...initialPlaybooks[0],
@@ -390,7 +390,7 @@ describe("PlaybooksPage", () => {
         }, 201);
       }
       if (url === "/api/concepts") return jsonResponse(initialConcepts);
-      if (url === "/api/playbooks") return jsonResponse(initialPlaybooks);
+      if ((url === "/api/playbooks?active_only=true" || url === "/api/playbooks")) return jsonResponse(initialPlaybooks);
       return jsonResponse({ detail: "Unexpected test request" }, 404);
     });
 
@@ -421,7 +421,7 @@ describe("PlaybooksPage", () => {
         return jsonResponse({ ...initialConcepts[0], is_archived: true });
       }
       if (url === "/api/concepts") return jsonResponse(initialConcepts);
-      if (url === "/api/playbooks") return jsonResponse(initialPlaybooks);
+      if ((url === "/api/playbooks?active_only=true" || url === "/api/playbooks")) return jsonResponse(initialPlaybooks);
       return jsonResponse({ detail: "Unexpected test request" }, 404);
     });
 
@@ -448,7 +448,7 @@ describe("PlaybooksPage", () => {
     }));
     fetchMock.mockImplementation(async (input) => {
       if (String(input) === "/api/concepts") return jsonResponse(initialConcepts);
-      if (String(input) === "/api/playbooks") return jsonResponse(manyPlaybooks);
+      if ((String(input) === "/api/playbooks?active_only=true" || String(input) === "/api/playbooks")) return jsonResponse(manyPlaybooks);
       return jsonResponse({ detail: "Unexpected test request" }, 404);
     });
 
@@ -480,7 +480,7 @@ describe("PlaybooksPage", () => {
     ];
     fetchMock.mockImplementation(async (input, init) => {
       const url = String(input);
-      if (url === "/api/playbooks" && init?.method === "POST") {
+      if ((url === "/api/playbooks?active_only=true" || url === "/api/playbooks") && init?.method === "POST") {
         const body = JSON.parse(String(init.body)) as { selected_concept_ids: string[] };
         return jsonResponse({
           ...initialPlaybooks[0],
@@ -491,7 +491,7 @@ describe("PlaybooksPage", () => {
         }, 201);
       }
       if (url === "/api/concepts") return jsonResponse(manyConcepts);
-      if (url === "/api/playbooks") return jsonResponse([]);
+      if ((url === "/api/playbooks?active_only=true" || url === "/api/playbooks")) return jsonResponse([]);
       return jsonResponse({ detail: "Unexpected test request" }, 404);
     });
 
@@ -512,6 +512,49 @@ describe("PlaybooksPage", () => {
       expect(createCall).toBeTruthy();
       expect(JSON.parse(String(createCall?.[1]?.body)).selected_concept_ids).toEqual(["custom-150"]);
     });
+  });
+
+
+  it("loads selected Playbook performance and per-Concept metrics from the API", async () => {
+    const performance = {
+      playbook: { id: "PB01", name: "Baseline Playbook", thesis: "Source thesis", is_archived: false },
+      eligible_trade_count: 2,
+      performance: { trades: 2, win_rate: "0.5", net_pl: "10", net_r: "0.5", average_r: "0.25", profit_factor: "2", average_adherence: "0.8", verdict: "Too early (2/30 trades)", t_stat: null },
+      concepts: [{ concept_id: "C01", name: "Concept One", role: "REQUIRED", is_archived: false, used: true, trades: 1, follow_rate: "0.5", net_r: "1", profit_factor: "no losses", win_rate: "1", flag: "low sample" }],
+    };
+    fetchMock.mockImplementation(async (input) => {
+      if (String(input) === "/api/concepts") return jsonResponse(initialConcepts);
+      if (String(input) === "/api/playbooks?active_only=true") return jsonResponse(initialPlaybooks);
+      if (String(input) === "/api/playbooks/PB01/performance") return jsonResponse(performance);
+      return jsonResponse({ detail: "Unexpected test request" }, 404);
+    });
+    render(<PlaybooksPage />);
+    await screen.findByRole("heading", { name: "All concepts" });
+    fireEvent.click(screen.getByRole("tab", { name: /PLAYBOOK LIBRARY/ }));
+    fireEvent.click(screen.getByRole("button", { name: "Baseline Playbook" }));
+    expect(await screen.findByText("Too early (2/30 trades)")).toBeTruthy();
+    expect(screen.getByText("Concept One")).toBeTruthy();
+    expect(screen.getByRole("checkbox", { name: "Use Concept One in Baseline Playbook" })).toBeChecked();
+  });
+
+  it("archives a Playbook and removes it from the active UI", async () => {
+    let archived = false;
+    fetchMock.mockImplementation(async (input, init) => {
+      const url = String(input);
+      if (url === "/api/concepts") return jsonResponse(initialConcepts);
+      if (url === "/api/playbooks?active_only=true") return jsonResponse(archived ? [] : initialPlaybooks);
+      if (url === "/api/playbooks/PB01/archive" && init?.method === "POST") {
+        archived = true;
+        return jsonResponse({ ...initialPlaybooks[0], is_archived: true });
+      }
+      return jsonResponse({ detail: "Unexpected test request" }, 404);
+    });
+    render(<PlaybooksPage />);
+    await screen.findByRole("heading", { name: "All concepts" });
+    fireEvent.click(screen.getByRole("tab", { name: /PLAYBOOK LIBRARY/ }));
+    fireEvent.click(screen.getByRole("button", { name: "Archive Baseline Playbook" }));
+    await waitFor(() => expect(screen.queryByText("Baseline Playbook")).toBeNull());
+    expect(await screen.findByRole("status")).toHaveTextContent("Playbook archived and removed from the active UI");
   });
 
 });

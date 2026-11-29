@@ -42,6 +42,7 @@ from .trades import (
     create_trade,
     list_trades,
     read_dashboard_aggregates,
+    read_playbook_performance,
     read_trade,
     update_trade,
 )
@@ -142,6 +143,11 @@ def patch_playbook(
     playbook_id: str, payload: PlaybookUpdate, db: Session = Depends(get_db)
 ) -> dict:
     return _catalog_response(lambda: update_playbook(db, playbook_id, payload))
+
+
+@app.get("/api/playbooks/{playbook_id}/performance", tags=["playbooks"])
+def get_playbook_performance(playbook_id: str, db: Session = Depends(get_db)) -> dict:
+    return _catalog_response(lambda: read_playbook_performance(db, playbook_id))
 
 
 @app.post("/api/playbooks/{playbook_id}/archive", tags=["playbooks"])

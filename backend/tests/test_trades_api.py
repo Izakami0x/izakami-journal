@@ -1598,3 +1598,43 @@ def test_dashboard_target_ladder_uses_the_combined_dashboard_filter_population(c
     ]
     assert targets[-1]["eligible_count"] == 1
     assert targets[-1]["reached_count"] == 1
+
+
+def test_playbook_performance_uses_valid_taken_and_missed_trades_and_concept_presence(client):
+    winning = client.post("/api/trades", json=complete_trade_payload(concept_ids=["C01"]))
+    losing = client.post("/api/trades", json=complete_trade_payload(
+        status="MISSED", exit_price="1.08", concept_ids=["C16"],
+    ))
+    incomplete = client.post("/api/trades", json={"playbook_id": "PB01"})
+    assert winning.status_code == losing.status_code == incomplete.status_code == 201
+    response = client.get("/api/playbooks/PB01/performance")
+    assert response.status_code == 200, response.text
+    result = response.json()
+    assert result["eligible_trade_count"] == 2
+    assert result["performance"]["trades"] == 2
+    assert result["performance"]["win_rate"] == "0.5"
+    assert result["performance"]["net_r"] == "0"
+    assert result["performance"]["profit_factor"] == "1"
+    by_id = {item["concept_id"]: item for item in result["concepts"]}
+    assert by_id["C01"]["follow_rate"] == "0.5"
+    assert by_id["C01"]["net_r"] == "2"
+    assert by_id["C01"]["profit_factor"] == "no losses"
+    assert by_id["C01"]["win_rate"] == "1"
+    assert by_id["C01"]["used"] is True
+    assert by_id["C16"]["follow_rate"] == "0.5"
+    assert by_id["C16"]["net_r"] == "-2"
+    assert by_id["C16"]["profit_factor"] == "0"
+    assert by_id["C16"]["win_rate"] == "0"
+    assert by_id["C16"]["used"] is False
+
+
+def test_playbook_performance_keeps_archived_playbook_history_and_rejects_unknown_id(client):
+    trade = client.post("/api/trades", json=complete_trade_payload()).json()
+    assert client.post("/api/playbooks/PB01/archive").status_code == 200
+    response = client.get("/api/playbooks/PB01/performance")
+    assert response.status_code == 200
+    assert response.json()["playbook"]["is_archived"] is True
+    assert response.json()["eligible_trade_count"] == 1
+    assert client.get(f"/api/trades/{trade['id']}").json()["playbook"]["is_archived"] is True
+    assert client.get("/api/playbooks/missing/performance").status_code == 404
+

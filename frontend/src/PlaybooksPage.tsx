@@ -26,6 +26,8 @@ interface Playbook {
 }
 
 type PlaybookDraft = Omit<Playbook, "id" | "display_order" | "is_archived">;
+interface PlaybookRulePerformance { concept_id:string; name:string; role:ConceptRole; is_archived:boolean; used:boolean; trades:number; follow_rate:string|null; net_r:string|null; profit_factor:string|null; win_rate:string|null; flag:string|null; }
+interface PlaybookPerformance { playbook:{id:string;name:string;thesis:string;is_archived:boolean}; eligible_trade_count:number; performance:{trades:number;win_rate:string|null;net_pl:string|null;net_r:string|null;average_r:string|null;profit_factor:string|null;average_adherence:string|null;verdict:string;t_stat:string|null}; concepts:PlaybookRulePerformance[]; }
 
 const roleOptions: { value: ConceptRole; label: string; meaning: string }[] = [
   { value: "REQUIRED", label: "Required", meaning: "Every selected Required concept must be present." },
@@ -70,10 +72,16 @@ async function requestJson<T>(url: string, init?: RequestInit): Promise<T> {
   return (await response.json()) as T;
 }
 
+function formatMetric(value:string|null):string { if(value===null)return "–"; if(value==="no losses"||value==="–")return value; const n=Number(value); return Number.isFinite(n)?n.toFixed(2):value; }
+function formatPercent(value:string|null):string { if(value===null)return "–"; const n=Number(value); return Number.isFinite(n)?`${(n*100).toFixed(1)}%`:"–"; }
+
 export default function PlaybooksPage() {
   const [tab, setTab] = useState<"concepts" | "playbooks">("concepts");
   const [concepts, setConcepts] = useState<Concept[]>([]);
   const [playbooks, setPlaybooks] = useState<Playbook[]>([]);
+  const [selectedPlaybookId, setSelectedPlaybookId] = useState<string | null>(null);
+  const [playbookPerformance, setPlaybookPerformance] = useState<PlaybookPerformance | null>(null);
+  const [performanceLoading, setPerformanceLoading] = useState(false);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
@@ -142,17 +150,18 @@ export default function PlaybooksPage() {
   async function loadCatalog() {
     const [nextConcepts, nextPlaybooks] = await Promise.all([
       requestJson<Concept[]>("/api/concepts"),
-      requestJson<Playbook[]>("/api/playbooks"),
+      requestJson<Playbook[]>("/api/playbooks?active_only=true"),
     ]);
     setConcepts(nextConcepts);
     setPlaybooks(nextPlaybooks);
+    setSelectedPlaybookId((current) => current && nextPlaybooks.some((item) => item.id === current) ? current : null);
   }
 
   useEffect(() => {
     let active = true;
     Promise.all([
       requestJson<Concept[]>("/api/concepts"),
-      requestJson<Playbook[]>("/api/playbooks"),
+      requestJson<Playbook[]>("/api/playbooks?active_only=true"),
     ]).then(([nextConcepts, nextPlaybooks]) => {
       if (!active) return;
       setConcepts(nextConcepts);
@@ -166,6 +175,16 @@ export default function PlaybooksPage() {
       active = false;
     };
   }, []);
+
+  useEffect(() => {
+    if (selectedPlaybookId === null) { setPlaybookPerformance(null); return; }
+    let active = true; setPerformanceLoading(true);
+    requestJson<PlaybookPerformance>(`/api/playbooks/${selectedPlaybookId}/performance`)
+      .then((result) => { if (active) setPlaybookPerformance(result); })
+      .catch((reason: unknown) => { if (active) setError(reason instanceof Error ? reason.message : "Playbook performance could not be loaded."); })
+      .finally(() => { if (active) setPerformanceLoading(false); });
+    return () => { active = false; };
+  }, [selectedPlaybookId]);
 
   const filteredConcepts = useMemo(() => {
     const query = conceptSearch.trim().toLocaleLowerCase();
@@ -333,6 +352,17 @@ export default function PlaybooksPage() {
     }
   }
 
+  async function setPlaybookConceptUsage(conceptId:string, checked:boolean) {
+    const selected = playbooks.find((item) => item.id === selectedPlaybookId); if (!selected) return;
+    const selectedConceptIds = checked ? [...selected.selected_concept_ids, conceptId] : selected.selected_concept_ids.filter((id) => id !== conceptId);
+    setSaving(true); setError(""); setNotice("");
+    try {
+      await requestJson<Playbook>(`/api/playbooks/${selected.id}`, { method:"PATCH", headers:{"Content-Type":"application/json"}, body:JSON.stringify({selected_concept_ids:selectedConceptIds}) });
+      await loadCatalog(); setNotice(checked ? "Rule added to this Playbook." : "Rule removed from this Playbook.");
+    } catch(reason) { setError(reason instanceof Error ? reason.message : "Playbook rules could not be updated."); }
+    finally { setSaving(false); }
+  }
+
   async function movePlaybook(id: string, offset: -1 | 1) {
     const index = playbooks.findIndex((item) => item.id === id);
     const target = index + offset;
@@ -343,12 +373,12 @@ export default function PlaybooksPage() {
     setError("");
     setNotice("");
     try {
-      const saved = await requestJson<Playbook[]>("/api/playbooks/order", {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ordered_ids: reordered.map((item) => item.id) }),
-      });
-      setPlaybooks(saved);
+      const allPlaybooks = await requestJson<Playbook[]>("/api/playbooks");
+      const activeSlots = allPlaybooks.map((item, slot) => item.is_archived ? -1 : slot).filter((slot) => slot >= 0);
+      const completeOrder = [...allPlaybooks];
+      activeSlots.forEach((slot, activeIndex) => { completeOrder[slot] = reordered[activeIndex]; });
+      await requestJson<Playbook[]>("/api/playbooks/order", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ordered_ids: completeOrder.map((item) => item.id) }) });
+      await loadCatalog();
       setNotice("Playbook order saved.");
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "Playbook order could not be saved.");
@@ -362,11 +392,10 @@ export default function PlaybooksPage() {
     setError("");
     setNotice("");
     try {
-      await requestJson<Playbook>(`/api/playbooks/${item.id}/${item.is_archived ? "restore" : "archive"}`, {
-        method: "POST",
-      });
+      await requestJson<Playbook>(`/api/playbooks/${item.id}/archive`, { method: "POST" });
+      if (selectedPlaybookId === item.id) setSelectedPlaybookId(null);
       await loadCatalog();
-      setNotice(item.is_archived ? "Playbook restored to active use." : "Playbook archived; historical references were preserved.");
+      setNotice("Playbook archived and removed from the active UI; historical references were preserved.");
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "Playbook archive state could not be changed.");
     } finally {
@@ -481,6 +510,10 @@ export default function PlaybooksPage() {
           </section>
         </div>
 
+      <div className="playbook-selection-tabs" aria-label="Select Playbook" hidden={tab !== "playbooks"}>
+        {playbooks.map((item) => <button key={item.id} type="button" aria-pressed={selectedPlaybookId === item.id} className={selectedPlaybookId === item.id ? "selected" : ""} onClick={() => setSelectedPlaybookId(item.id)}>{item.name}</button>)}
+        <button type="button" onClick={() => { setEditingPlaybookId(null); setPlaybookDraft(emptyPlaybook); setTab("playbooks"); playbookNameInputRef.current?.focus(); }}>+ NEW PLAYBOOK</button>
+      </div>
       <div className="catalog-layout" role="tabpanel" id="playbook-library-panel" aria-labelledby="playbook-library-tab" hidden={tab !== "playbooks"}>
           <section className="catalog-card catalog-editor" aria-labelledby="playbook-editor-title">
             <div className="catalog-card-heading">
@@ -590,17 +623,56 @@ export default function PlaybooksPage() {
                     </div>
                     <div className="catalog-entity-actions">
                       <button type="button" aria-label={"Edit " + item.name} onClick={(event) => editPlaybook(item, event.currentTarget)} disabled={saving}>EDIT</button>
-                      <button type="button" aria-label={(item.is_archived ? "Restore " : "Archive ") + item.name} onClick={() => togglePlaybookArchive(item)} disabled={saving}>
-                        {item.is_archived ? "RESTORE" : "ARCHIVE"}
-                      </button>
+                      <button type="button" aria-label={"Archive " + item.name} onClick={() => togglePlaybookArchive(item)} disabled={saving}>ARCHIVE</button>
                     </div>
                   </article>
                 );
               })}
               {filteredPlaybooks.length === 0 && <p className="catalog-empty">No playbooks match this search.</p>}
             </div>
-            <p className="catalog-list-note">Archived Playbooks remain available for historical references and are excluded from future Trade selections.</p>
+            <p className="catalog-list-note">Archived Playbooks disappear from this active library. Existing Trade records and historical references remain intact.</p>
           </section>
+        {selectedPlaybookId && (
+          <section className="catalog-card playbook-performance" aria-labelledby="playbook-performance-title">
+            {(() => {
+              const selected = playbooks.find((item) => item.id === selectedPlaybookId);
+              if (!selected) return null;
+              return <>
+                <div className="playbook-performance-heading">
+                  <div><span>SELECTED PLAYBOOK</span><h2 id="playbook-performance-title">{selected.name}</h2>{selected.thesis && <p>{selected.thesis}</p>}</div>
+                  <div className="catalog-entity-actions">
+                    <button type="button" onClick={(event) => editPlaybook(selected, event.currentTarget)} disabled={saving}>EDIT PLAYBOOK</button>
+                    <button type="button" onClick={() => togglePlaybookArchive(selected)} disabled={saving}>ARCHIVE PLAYBOOK</button>
+                  </div>
+                </div>
+                {performanceLoading && <p className="catalog-empty" role="status">Loading Playbook performance…</p>}
+                {!performanceLoading && playbookPerformance && playbookPerformance.playbook.id === selected.id && <>
+                  <div className="playbook-performance-stats">
+                    <div><span>TRADES</span><strong>{playbookPerformance.performance.trades}</strong></div>
+                    <div><span>WIN RATE</span><strong>{formatPercent(playbookPerformance.performance.win_rate)}</strong></div>
+                    <div><span>NET P/L</span><strong>{formatMetric(playbookPerformance.performance.net_pl)}</strong></div>
+                    <div><span>NET R</span><strong>{formatMetric(playbookPerformance.performance.net_r)}{playbookPerformance.performance.net_r === null ? "" : "R"}</strong></div>
+                    <div><span>PROFIT FACTOR</span><strong>{formatMetric(playbookPerformance.performance.profit_factor)}</strong></div>
+                    <div><span>VERDICT</span><strong>{playbookPerformance.performance.verdict}</strong></div>
+                  </div>
+                  <div className="playbook-rules-heading"><div><span>RULE LIBRARY</span><h3>Rules</h3></div><p>{playbookPerformance.eligible_trade_count} eligible Trades · TAKEN and MISSED setups included</p></div>
+                  <div className="playbook-rules-table-wrap"><table className="playbook-rules-table">
+                    <thead><tr><th>Rule</th><th>Used</th><th>Role</th><th>Follow rate</th><th>Net R</th><th>Profit factor</th><th>Win rate</th></tr></thead>
+                    {roleOptions.map((role) => <tbody key={role.value}>
+                      <tr className="playbook-rule-group"><th colSpan={7}><strong>{role.label}</strong><span>{role.meaning}</span></th></tr>
+                      {playbookPerformance.concepts.filter((concept) => concept.role === role.value).map((concept) => <tr key={concept.concept_id} className={concept.is_archived ? "archived" : ""}>
+                        <td><strong>{concept.name}</strong>{concept.is_archived && <small>ARCHIVED</small>}{concept.flag && <small>{concept.flag}</small>}</td>
+                        <td><input type="checkbox" aria-label={`Use ${concept.name} in ${selected.name}`} checked={concept.used} disabled={saving || (concept.is_archived && !concept.used)} onChange={(event) => void setPlaybookConceptUsage(concept.concept_id,event.target.checked)} /></td>
+                        <td>{role.label}</td><td>{formatPercent(concept.follow_rate)}</td><td>{formatMetric(concept.net_r)}{concept.net_r === null ? "" : "R"}</td><td>{formatMetric(concept.profit_factor)}</td><td>{formatPercent(concept.win_rate)}</td>
+                      </tr>)}
+                    </tbody>)}
+                  </table></div>
+                </>}
+              </>;
+            })()}
+          </section>
+        )}
+
         </div>
     </div>
   );

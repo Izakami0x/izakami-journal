@@ -715,6 +715,97 @@ def update_trade(db: Session, trade_id: str, payload: TradeInput) -> dict:
 
 
 
+def read_playbook_performance(db: Session, playbook_id: str) -> dict:
+    """Return workbook-eligible Playbook and per-Concept performance.
+
+    Uses date-range-valid Trades after Phase 06 all-statistics eligibility.
+    Includes TAKEN and MISSED setups; Dashboard Phase/Status filters do not apply.
+    """
+    playbook = db.get(Playbook, playbook_id)
+    if playbook is None:
+        raise KeyError(f"Playbook '{playbook_id}' was not found.")
+    trades = db.scalars(
+        select(Trade).where(Trade.playbook_id == playbook_id).order_by(Trade.sequence)
+    ).all()
+    serialized = _serialize_trades(db, trades)
+    eligible = [item for item in serialized if item["statistical_eligibility"]["all_statistics"]]
+    comparison_rows = []
+    for item in eligible:
+        calculation = item["calculation"]
+        if calculation is None:
+            raise RuntimeError("An eligible Playbook Trade has no calculation.")
+        adherence = item["adherence"]
+        comparison_rows.append(DashboardComparisonTrade(
+            playbook_id=playbook_id, phase=item["phase"],
+            status=item["status"] or "TAKEN",
+            net_pl=Decimal(calculation["net_pl"]),
+            r_multiple=Decimal(calculation["r_multiple"]),
+            adherence=(None if adherence is None or adherence["rule_adherence"] is None
+                       else Decimal(adherence["rule_adherence"])),
+        ))
+    settings = db.get(SettingsProfile, "default")
+    min_playbook_sample = settings.min_trades_playbook if settings is not None else 30
+    min_breakdown_sample = settings.min_trades_breakdown if settings is not None else 10
+    summary = calculate_dashboard_date_comparisons(
+        comparison_rows,
+        [DashboardComparisonPlaybook(playbook.id, playbook.name, playbook.is_archived)],
+        min_playbook_sample=min_playbook_sample,
+        min_breakdown_sample=min_breakdown_sample,
+    )["playbooks"][0]
+    summary["net_r"] = (
+        sum((row.r_multiple for row in comparison_rows), Decimal("0"))
+        if comparison_rows else None
+    )
+    selected_ids = set(db.scalars(
+        select(PlaybookConcept.concept_id).where(
+            PlaybookConcept.playbook_id == playbook_id,
+            PlaybookConcept.selected.is_(True),
+        )
+    ).all())
+    concepts = db.scalars(select(Concept).order_by(Concept.display_order, Concept.id)).all()
+    rule_rows = []
+    for concept in concepts:
+        present = [item for item in eligible if concept.id in item["concept_ids"]]
+        count = len(present)
+        net_values = [Decimal(item["calculation"]["net_pl"]) for item in present]
+        net_r = sum((Decimal(item["calculation"]["r_multiple"]) for item in present), Decimal("0"))
+        gross_profit = sum((value for value in net_values if value > 0), Decimal("0"))
+        gross_loss = -sum((value for value in net_values if value < 0), Decimal("0"))
+        if count == 0:
+            profit_factor = None
+        elif gross_loss > 0:
+            profit_factor = gross_profit / gross_loss
+        elif gross_profit > 0:
+            profit_factor = "no losses"
+        else:
+            profit_factor = "–"
+        rule_rows.append({
+            "concept_id": concept.id, "name": concept.name, "role": concept.role,
+            "is_archived": concept.is_archived, "used": concept.id in selected_ids,
+            "trades": count,
+            "follow_rate": None if not eligible else Decimal(count) / Decimal(len(eligible)),
+            "net_r": None if count == 0 else net_r,
+            "profit_factor": profit_factor,
+            "win_rate": None if count == 0 else Decimal(sum(value > 0 for value in net_values)) / Decimal(count),
+            "flag": "low sample" if 0 < count < min_breakdown_sample else None,
+        })
+    def decimal_strings(value):
+        if isinstance(value, Decimal):
+            return format(value, "f")
+        if isinstance(value, dict):
+            return {key: decimal_strings(item) for key, item in value.items()}
+        if isinstance(value, list):
+            return [decimal_strings(item) for item in value]
+        return value
+    return {
+        "playbook": {"id": playbook.id, "name": playbook.name, "thesis": playbook.thesis,
+                     "is_archived": playbook.is_archived},
+        "eligible_trade_count": len(eligible),
+        "performance": decimal_strings(summary),
+        "concepts": decimal_strings(rule_rows),
+    }
+
+
 def read_dashboard_aggregates(
     db: Session,
     *,
