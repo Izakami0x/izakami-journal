@@ -26,11 +26,11 @@ interface Playbook {
   display_order: number;
   is_archived: boolean;
   selected_concept_ids: string[];
-  concept_rules: PlaybookConceptRule[];
+  concept_rules?: PlaybookConceptRule[];
 }
 
 type PlaybookConceptRule = { concept_id: string; used: boolean; role: ConceptRole; required_to_save: boolean };
-type PlaybookDraft = Omit<Playbook, "id" | "display_order" | "is_archived">;
+type PlaybookDraft = Omit<Playbook, "id" | "display_order" | "is_archived" | "concept_rules"> & { concept_rules: PlaybookConceptRule[] };
 interface PlaybookRulePerformance { concept_id:string; name:string; role:ConceptRole; is_archived:boolean; required_to_save:boolean; used:boolean; trades:number; follow_rate:string|null; net_r:string|null; profit_factor:string|null; win_rate:string|null; flag:string|null; }
 interface PlaybookPerformance { playbook:{id:string;name:string;thesis:string;is_archived:boolean}; eligible_trade_count:number; performance:{trades:number;win_rate:string|null;net_pl:string|null;net_r:string|null;average_r:string|null;profit_factor:string|null;average_adherence:string|null;verdict:string;t_stat:string|null}; concepts:PlaybookRulePerformance[]; }
 
@@ -465,15 +465,13 @@ export default function PlaybooksPage() {
     });
   }
 
-  function requestPlaybookEdit(event: React.MouseEvent<HTMLElement>) {
+  function requestPlaybookEdit() {
     if (!playbookViewMode) return;
     if (!window.confirm("Do you want to edit the actual Playbook?")) return;
     const selected = playbooks.find((item) => item.id === editingPlaybookId);
-    if (!selected) return;
-    const trigger = event.currentTarget instanceof HTMLButtonElement
-      ? event.currentTarget
-      : playbookEditTriggerRef.current;
-    if (trigger) editPlaybook(selected, trigger);
+    if (selected && playbookEditTriggerRef.current) {
+      editPlaybook(selected, playbookEditTriggerRef.current);
+    }
   }
 
   function toggleSelectedConcept(conceptId: string, checked: boolean) {
@@ -768,7 +766,7 @@ export default function PlaybooksPage() {
               <h2 id="playbook-editor-title">{playbookViewMode ? "View playbook" : editingPlaybookId ? "Edit playbook" : "New playbook"}</h2>
               <p>{playbookViewMode ? "Review the Playbook definition and its rule assignments." : "Define the thesis, execution rules, and the concepts that make up this setup."}</p>
             </div>
-            <form onSubmit={savePlaybook}>
+            <form onSubmit={playbookViewMode ? (event) => event.preventDefault() : savePlaybook}>
               <label className="catalog-field">
                 <span>Playbook name</span>
                 <input ref={playbookNameInputRef} required readOnly={playbookViewMode} onClick={playbookViewMode ? requestPlaybookEdit : undefined} value={playbookDraft.name}
@@ -831,7 +829,7 @@ export default function PlaybooksPage() {
                           <td><strong>{concept.name}</strong><small>{concept.id}{concept.is_archived ? " · Archived" : ""}</small></td>
                           <td><input type="checkbox" aria-label={`Use ${concept.name}`} checked={rule.used}
                             disabled={archivedUnused || saving}
-                            onChange={(event) => playbookViewMode ? requestPlaybookEdit(event) : updatePlaybookRule(concept.id, { used: event.target.checked })} /></td>
+                            onChange={(event) => playbookViewMode ? requestPlaybookEdit() : updatePlaybookRule(concept.id, { used: event.target.checked })} /></td>
                           <td><select aria-label={`Role for ${concept.name}`} value={rule.role}
                             disabled={archivedUnused || saving}
                             onChange={(event) => playbookViewMode ? requestPlaybookEdit(event) : updatePlaybookRule(concept.id, { role: event.target.value as ConceptRole })}>
