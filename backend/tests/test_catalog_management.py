@@ -469,7 +469,6 @@ def test_concept_input_definition_create_update_and_safe_type_switch(client):
 
 def test_concept_input_definition_validation(client):
     invalid = [
-        {"name": "Empty dropdown", "role": "TAG", "input_type": "DROPDOWN"},
         {
             "name": "Duplicate dropdown",
             "role": "TAG",
@@ -487,6 +486,13 @@ def test_concept_input_definition_validation(client):
     ]
     for payload in invalid:
         assert client.post("/api/concepts", json=payload).status_code == 422
+
+    empty_dropdown = client.post(
+        "/api/concepts",
+        json={"name": "Dropdown options configured later", "input_type": "DROPDOWN"},
+    )
+    assert empty_dropdown.status_code == 201
+    assert empty_dropdown.json()["options"] == []
 
     dropdown = client.post(
         "/api/concepts",
