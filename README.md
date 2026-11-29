@@ -567,3 +567,8 @@ The owner reported the earlier D-043 frontend checks passed, but the D-044 chang
 ## D-044 verification correction checkpoint — 2026-11-29
 
 Following the first owner-run D-044 verification batch, targeted fixes were authored on `phase-09-v2`: migration 0007 now resets the legacy Concept-level Required-to-save field after copying its value into existing Playbook relationships; the migration import order is corrected; Playbooks test selectors/payload assertions and Dropdown newline fixture now match the approved contract; and the typed Trade fixture now models selected-Playbook `concept_rules`. Commits: `d60b724`, `7d053b8`, and `cb0dd40`. These fixes are **not yet verified**. Rerun all required backend/frontend checks and migration upgrade on the latest HEAD, then obtain explicit Playbooks visual acceptance. Settings remains blocked. GitHub Actions remains paused and was not triggered.
+
+
+## D-044 verification follow-up — 2026-11-29
+
+The latest owner transcript confirmed the branch fast-forwarded to the prior correction checkpoint but exposed a TypeScript null-narrowing defect in the Trade Playbook Concept overlay, two remaining frontend test-fixture/selector mismatches, and a PowerShell working-directory mistake that prevented backend checks from running. A type-safe non-null filter and targeted test corrections are now authored in commits `7abe8a3`, `ffa055a`, and `427b475`. These changes have not yet been locally verified. Use the repository root for backend commands and enter `frontend` only for frontend commands. Settings remains blocked; GitHub Actions remains paused.
