@@ -3136,3 +3136,33 @@ The owner ran the focused D-043 backend regression batch on Windows 10: **72 pas
 ## 2026-11-29 — Dropdown option test fixture correction
 
 The owner-run frontend batch found one failing Playbooks test. The test supplied a literal backslash-n sequence where the Concept editor expects actual line breaks (one Dropdown option per line). Production code correctly splits the textarea value on newline characters. The fixture is corrected to use an actual newline; this is a test-only change. Rerun focused and full frontend tests, lint, typecheck, and build before marking the frontend gate passed. Owner-reported initial results: 60 tests passed, 1 failed; lint, typecheck, and build passed. GitHub Actions remains paused; visual acceptance remains pending.
+
+
+## 2026-11-29 — D-044 Playbook-scoped Concept rules (verification pending)
+
+The D-044 implementation adds migration 0007, relationship-level Role and Required-to-save settings, a separate Dropdown options endpoint, Playbook-specific Trade adherence/Required-to-save behavior, and the Playbooks Add/Edit/View UI changes. Regression tests were authored for:
+- migration of legacy Concept Role/Required-to-save values into existing Playbook relationships;
+- independent Role/Required-to-save settings for the same Concept in two Playbooks;
+- Trade adherence using the selected Playbook's Role;
+- Required-to-save enforcement isolated to the selected Playbook;
+- Dropdown Concept creation followed by separate option management;
+- Concept editor field scope, Playbook rule columns, Dropdown options manager, and read-only View confirmation.
+
+**No D-044 test result is claimed yet.** The owner reports that the previous D-043 frontend test/lint/typecheck/build batch passed, but exact counts and tested HEAD were not supplied; that run predates D-044 and is not evidence for the current code. Earlier D-043 backend results also predate migration 0007.
+
+Required owner-run Windows 10 checks from the repository root:
+
+```powershell
+.venv\Scripts\python -m ruff check backend
+.venv\Scripts\python -m pytest backend/tests/test_concept_input_migration.py backend/tests/test_catalog_management.py backend/tests/test_trades_api.py
+.venv\Scripts\python -m pytest
+
+cd frontend
+npm test -- src/PlaybooksPage.test.tsx src/TradePage.test.tsx
+npm test
+npm run lint
+npm run typecheck
+npm run build
+```
+
+Record exact outputs, current HEAD, and any failures before changing the verification status. After automated checks, review desktop light/dark at 1440 × 900, narrow responsive layout, keyboard focus, and View-to-Edit confirmation. GitHub Actions remains paused and was not triggered. Settings remains blocked.
