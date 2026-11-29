@@ -110,7 +110,7 @@ These endpoints establish the catalog-reference boundary for the future Trade wo
 
 Returns the active catalog entities available when starting a new Trade:
 
-- `concepts`: active Concept `id`, `name`, `role`, `display_order`, and `is_archived`.
+- `concepts`: active Concept `id`, `name`, `display_order`, `is_archived`, `input_type`, and ordered `options`. The catalog-only Role placeholder is Tag; actual Role and Required-to-save values come from the selected Playbook's `concept_rules`.
 - `playbooks`: active Playbook `id`, `name`, `display_order`, and `is_archived`.
 
 Archived entities are excluded. The endpoint uses stable IDs; display order is presentation metadata only.
@@ -128,7 +128,7 @@ Resolves the references already stored by a historical Trade, including archived
 
 - The Playbook and every Concept are resolved by immutable ID.
 - Archived entities are valid historical references and are returned with `is_archived: true`.
-- Current names, roles, and display-order values are returned; a rename or reorder does not change the stored identity.
+- Current names and display-order values are returned; a rename or reorder does not change the stored identity. Role and Required-to-save are resolved from the selected Playbook relationship only when that Concept is Used; otherwise the reference is treated as an extra Tag.
 - The Concept response preserves the order of the submitted ID list. It does not imply a product-level concept ordering rule.
 - Unknown IDs and duplicate Concept IDs are rejected with HTTP 422. Unknown Playbook IDs are also rejected with HTTP 422.
 - Extra request fields are rejected.
