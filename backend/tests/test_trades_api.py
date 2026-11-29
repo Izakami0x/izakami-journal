@@ -1813,3 +1813,53 @@ def test_required_to_save_concepts_gate_complete_trades_but_allow_incomplete_dra
         ),
     )
     assert independent_trade.status_code == 201, independent_trade.text
+
+def test_trade_adherence_uses_the_selected_playbooks_own_concept_role(client):
+    required_playbook = client.post(
+        "/api/playbooks",
+        json={
+            "name": "Required C01",
+            "concept_rules": [{
+                "concept_id": "C01",
+                "used": True,
+                "role": "REQUIRED",
+                "required_to_save": False,
+            }],
+        },
+    )
+    tag_playbook = client.post(
+        "/api/playbooks",
+        json={
+            "name": "Tag C01",
+            "concept_rules": [{
+                "concept_id": "C01",
+                "used": True,
+                "role": "TAG",
+                "required_to_save": False,
+            }],
+        },
+    )
+    assert required_playbook.status_code == 201, required_playbook.text
+    assert tag_playbook.status_code == 201, tag_playbook.text
+
+    required_trade = client.post(
+        "/api/trades",
+        json=complete_trade_payload(
+            playbook_id=required_playbook.json()["id"],
+            concept_ids=[],
+        ),
+    )
+    tag_trade = client.post(
+        "/api/trades",
+        json=complete_trade_payload(
+            playbook_id=tag_playbook.json()["id"],
+            concept_ids=[],
+        ),
+    )
+    assert required_trade.status_code == 201, required_trade.text
+    assert tag_trade.status_code == 201, tag_trade.text
+    assert required_trade.json()["adherence"]["rules_required"] == 1
+    assert required_trade.json()["adherence"]["rules_met"] == 0
+    assert tag_trade.json()["adherence"]["rules_required"] == 0
+    assert tag_trade.json()["adherence"]["rule_adherence"] is None
+
