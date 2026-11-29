@@ -572,3 +572,8 @@ Following the first owner-run D-044 verification batch, targeted fixes were auth
 ## D-044 verification follow-up — 2026-11-29
 
 The latest owner transcript confirmed the branch fast-forwarded to the prior correction checkpoint but exposed a TypeScript null-narrowing defect in the Trade Playbook Concept overlay, two remaining frontend test-fixture/selector mismatches, and a PowerShell working-directory mistake that prevented backend checks from running. A type-safe non-null filter and targeted test corrections are now authored in commits `7abe8a3`, `ffa055a`, and `427b475`. These changes have not yet been locally verified. Use the repository root for backend commands and enter `frontend` only for frontend commands. Settings remains blocked; GitHub Actions remains paused.
+
+
+## D-044 verification update — 2026-11-29
+
+Owner-run Windows 10 verification on branch `phase-09-v2`, HEAD `305a13102a9a8e797d18300b2068bc2c319f249d`: backend Ruff passed; focused backend tests passed (75); full backend tests passed (225, 1 expected POSIX-only skip); frontend lint emitted no diagnostics; TypeScript typecheck and production build passed. Frontend tests reported 36 passed / 1 failed in the focused run and 62 passed / 1 failed in the full run. The sole failure is an ambiguous test selector matching both the Journal Playbook filter and the Add Trade editor's Playbook selector. A test-only correction scopes the query to the Add Trade dialog. That correction has not yet been run by the owner. Migration upgrade and Playbooks visual acceptance remain pending. GitHub Actions remains paused; Settings remains blocked.
