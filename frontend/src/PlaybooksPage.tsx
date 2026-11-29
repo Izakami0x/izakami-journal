@@ -8,6 +8,9 @@ interface Concept {
   role: ConceptRole;
   display_order: number;
   is_archived: boolean;
+  input_type: "CHECKBOX" | "NUMBER" | "DROPDOWN";
+  required_to_save: boolean;
+  options: string[];
 }
 
 interface Playbook {
@@ -26,7 +29,7 @@ interface Playbook {
 }
 
 type PlaybookDraft = Omit<Playbook, "id" | "display_order" | "is_archived">;
-interface PlaybookRulePerformance { concept_id:string; name:string; role:ConceptRole; is_archived:boolean; used:boolean; trades:number; follow_rate:string|null; net_r:string|null; profit_factor:string|null; win_rate:string|null; flag:string|null; }
+interface PlaybookRulePerformance { concept_id:string; name:string; role:ConceptRole; is_archived:boolean; required_to_save:boolean; used:boolean; trades:number; follow_rate:string|null; net_r:string|null; profit_factor:string|null; win_rate:string|null; flag:string|null; }
 interface PlaybookPerformance { playbook:{id:string;name:string;thesis:string;is_archived:boolean}; eligible_trade_count:number; performance:{trades:number;win_rate:string|null;net_pl:string|null;net_r:string|null;average_r:string|null;profit_factor:string|null;average_adherence:string|null;verdict:string;t_stat:string|null}; concepts:PlaybookRulePerformance[]; }
 
 const roleOptions: { value: ConceptRole; label: string; meaning: string }[] = [
@@ -93,8 +96,14 @@ export default function PlaybooksPage() {
   const [conceptSearch, setConceptSearch] = useState("");
   const [playbookSearch, setPlaybookSearch] = useState("");
   const [editingConceptId, setEditingConceptId] = useState<string | null>(null);
+  const [showConceptEditor, setShowConceptEditor] = useState(false);
   const [conceptName, setConceptName] = useState("");
   const [conceptRole, setConceptRole] = useState<ConceptRole>("REQUIRED");
+  const [conceptInputType, setConceptInputType] = useState<"CHECKBOX" | "NUMBER" | "DROPDOWN">("CHECKBOX");
+  const [conceptRequiredToSave, setConceptRequiredToSave] = useState(false);
+  const [conceptOptionsText, setConceptOptionsText] = useState("");
+  const [showConceptPicker, setShowConceptPicker] = useState(false);
+  const [conceptPickerSelection, setConceptPickerSelection] = useState<string[]>([]);
   const [editingPlaybookId, setEditingPlaybookId] = useState<string | null>(null);
   const [playbookDraft, setPlaybookDraft] = useState<PlaybookDraft>(emptyPlaybook);
   const conceptNameInputRef = useRef<HTMLInputElement>(null);
@@ -115,7 +124,7 @@ export default function PlaybooksPage() {
     && performanceLoadErrorFor !== selectedPlaybook;
 
   useEffect(() => {
-    if (editingConceptId !== null) {
+    if (showConceptEditor) {
       conceptNameInputRef.current?.focus();
       return;
     }
@@ -125,7 +134,7 @@ export default function PlaybooksPage() {
       if (trigger?.isConnected) trigger.focus();
       else conceptSearchInputRef.current?.focus();
     }
-  }, [editingConceptId]);
+  }, [showConceptEditor, editingConceptId]);
 
   useEffect(() => {
     if (editingPlaybookId !== null) {
@@ -231,6 +240,22 @@ export default function PlaybooksPage() {
     setEditingConceptId(null);
     setConceptName("");
     setConceptRole("REQUIRED");
+    setConceptInputType("CHECKBOX");
+    setConceptRequiredToSave(false);
+    setConceptOptionsText("");
+    setShowConceptEditor(false);
+  }
+
+  function newConcept() {
+    setEditingConceptId(null);
+    setConceptName("");
+    setConceptRole("REQUIRED");
+    setConceptInputType("CHECKBOX");
+    setConceptRequiredToSave(false);
+    setConceptOptionsText("");
+    setShowConceptEditor(true);
+    setError("");
+    setNotice("");
   }
 
   function cancelConceptEdit() {
@@ -243,6 +268,10 @@ export default function PlaybooksPage() {
     setEditingConceptId(item.id);
     setConceptName(item.name);
     setConceptRole(item.role);
+    setConceptInputType(item.input_type ?? "CHECKBOX");
+    setConceptRequiredToSave(item.required_to_save ?? false);
+    setConceptOptionsText((item.options ?? []).join("\n"));
+    setShowConceptEditor(true);
     setError("");
     setNotice("");
   }
@@ -259,7 +288,15 @@ export default function PlaybooksPage() {
         {
           method: editing ? "PATCH" : "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ name: conceptName, role: conceptRole }),
+          body: JSON.stringify({
+            name: conceptName,
+            role: conceptRole,
+            input_type: conceptInputType,
+            required_to_save: conceptRequiredToSave,
+            options: conceptInputType === "DROPDOWN"
+              ? conceptOptionsText.split("\n").map((option) => option.trim()).filter(Boolean)
+              : [],
+          }),
         },
       );
       await loadCatalog();
@@ -425,6 +462,7 @@ export default function PlaybooksPage() {
     try {
       await requestJson<Playbook>(`/api/playbooks/${item.id}/archive`, { method: "POST" });
       if (selectedPlaybookId === item.id) setSelectedPlaybookId(null);
+      if (editingPlaybookId === item.id) resetPlaybookEditor();
       await loadCatalog();
       setNotice("Playbook archived and removed from the active UI; historical references were preserved.");
     } catch (reason) {
@@ -433,6 +471,42 @@ export default function PlaybooksPage() {
       setSaving(false);
     }
   }
+
+  async function addSelectedConcepts() {
+    const selected = playbooks.find((item) => item.id === selectedPlaybookId);
+    if (!selected || conceptPickerSelection.length === 0) return;
+    const selectedConceptIds = [...new Set([...selected.selected_concept_ids, ...conceptPickerSelection])];
+    setSaving(true);
+    setError("");
+    setNotice("");
+    try {
+      await requestJson<Playbook>(`/api/playbooks/${selected.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ selected_concept_ids: selectedConceptIds }),
+      });
+      setShowConceptPicker(false);
+      setConceptPickerSelection([]);
+      await loadCatalog();
+      setNotice("Concepts added to this Playbook.");
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : "Concepts could not be added.");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  useEffect(() => {
+    if (!showConceptEditor && !showPlaybookEditor && !showConceptPicker) return;
+    function closeOnEscape(event: globalThis.KeyboardEvent) {
+      if (event.key !== "Escape") return;
+      if (showConceptPicker) setShowConceptPicker(false);
+      else if (showConceptEditor) cancelConceptEdit();
+      else cancelPlaybookEdit();
+    }
+    window.addEventListener("keydown", closeOnEscape);
+    return () => window.removeEventListener("keydown", closeOnEscape);
+  }, [showConceptEditor, showPlaybookEditor, showConceptPicker]);
 
   if (loading) return <div className="catalog-state" role="status">Loading Concepts and Playbooks…</div>;
 
@@ -468,7 +542,9 @@ export default function PlaybooksPage() {
       {notice && <div className="catalog-feedback" role="status">{notice}</div>}
 
       <div className="catalog-layout" role="tabpanel" id="concept-library-panel" aria-labelledby="concept-library-tab" hidden={tab !== "concepts"}>
-          <section className="catalog-card catalog-editor" aria-labelledby="concept-editor-title">
+          {showConceptEditor && <div className="catalog-modal-backdrop">
+          <section className="catalog-card catalog-editor catalog-modal" role="dialog" aria-modal="true" aria-labelledby="concept-editor-title">
+            <button className="catalog-modal-close" type="button" aria-label="Close Concept Definition" onClick={cancelConceptEdit}>×</button>
             <div className="catalog-card-heading">
               <span>CONCEPT DEFINITION</span>
               <h2 id="concept-editor-title">{editingConceptId ? "Edit concept" : "New concept"}</h2>
@@ -489,6 +565,22 @@ export default function PlaybooksPage() {
               <p className="catalog-role-meaning" id="concept-role-meaning">
                 {roleOptions.find((option) => option.value === conceptRole)?.meaning}
               </p>
+              <label className="catalog-field">
+                <span>Input type</span>
+                <select value={conceptInputType} onChange={(event) => setConceptInputType(event.target.value as "CHECKBOX" | "NUMBER" | "DROPDOWN")}>
+                  <option value="CHECKBOX">Checkbox</option>
+                  <option value="NUMBER">Number</option>
+                  <option value="DROPDOWN">Dropdown</option>
+                </select>
+              </label>
+              <label className="catalog-toggle-field">
+                <input type="checkbox" checked={conceptRequiredToSave} onChange={(event) => setConceptRequiredToSave(event.target.checked)} />
+                <span>Required to save</span>
+              </label>
+              {conceptInputType === "DROPDOWN" && <label className="catalog-field">
+                <span>Dropdown options · one option per line</span>
+                <textarea rows={4} value={conceptOptionsText} onChange={(event) => setConceptOptionsText(event.target.value)} placeholder={"London\nNew York\nAsia"} />
+              </label>}
               <div className="catalog-form-actions">
                 <button className="catalog-primary" type="submit" disabled={saving || !conceptName.trim()}>
                   {saving ? "SAVING…" : editingConceptId ? "SAVE CONCEPT" : "CREATE CONCEPT"}
@@ -498,15 +590,19 @@ export default function PlaybooksPage() {
               </div>
             </form>
           </section>
+          </div>}
 
           <section className="catalog-card catalog-library" aria-labelledby="concept-list-title">
             <div className="catalog-list-heading">
               <div><span>IDENTITY / ROLE / STATUS</span><h2 id="concept-list-title">All concepts</h2></div>
-              <label className="catalog-search">
+              <div className="catalog-list-actions">
+                <button type="button" className="catalog-primary" onClick={newConcept} disabled={saving}>+ NEW CONCEPT</button>
+                <label className="catalog-search">
                 <span className="sr-only">Search concepts</span>
                 <input ref={conceptSearchInputRef} aria-label="Search concepts" placeholder="Search concepts…" value={conceptSearch}
                   onChange={(event) => setConceptSearch(event.target.value)} />
-              </label>
+                </label>
+              </div>
             </div>
             <div className="catalog-entity-list">
               {filteredConcepts.map((item) => {
@@ -524,7 +620,7 @@ export default function PlaybooksPage() {
                         <strong>{item.name}</strong>
                         {item.is_archived && <span className="catalog-archived-label">ARCHIVED</span>}
                       </div>
-                      <div className="catalog-entity-meta"><code>{item.id}</code><span>{roleOptions.find((role) => role.value === item.role)?.label}</span></div>
+                      <div className="catalog-entity-meta"><code>{item.id}</code><span>{roleOptions.find((role) => role.value === item.role)?.label}</span><span>{(item.input_type ?? "CHECKBOX").toLowerCase()}</span>{item.required_to_save && <span>Required to save</span>}</div>
                     </div>
                     <div className="catalog-entity-actions">
                       <button type="button" aria-label={"Edit " + item.name} onClick={(event) => editConcept(item, event.currentTarget)} disabled={saving}>EDIT</button>
@@ -544,11 +640,11 @@ export default function PlaybooksPage() {
       <div role="tabpanel" id="playbook-library-panel" aria-labelledby="playbook-library-tab" hidden={tab !== "playbooks"}>
       <div className="playbook-selection-tabs" aria-label="Select Playbook">
         {playbooks.map((item) => <button key={item.id} type="button" aria-pressed={selectedPlaybookId === item.id} className={selectedPlaybookId === item.id ? "selected" : ""} onClick={() => setSelectedPlaybookId(item.id)}>{item.name}</button>)}
-        <button type="button" onClick={() => { setEditingPlaybookId(null); setPlaybookDraft(emptyPlaybook); setShowPlaybookEditor(true); setTab("playbooks"); playbookNameInputRef.current?.focus(); }}>+ NEW PLAYBOOK</button>
       </div>
-      {(showPlaybookEditor || selectedPlaybookId === null) && (
-      <div className="catalog-layout">
-          <section className="catalog-card catalog-editor" aria-labelledby="playbook-editor-title">
+      {showPlaybookEditor && (
+      <div className="catalog-modal-backdrop">
+          <section className="catalog-card catalog-editor catalog-modal" role="dialog" aria-modal="true" aria-labelledby="playbook-editor-title">
+            <button className="catalog-modal-close" type="button" aria-label="Close Playbook Definition" onClick={cancelPlaybookEdit}>×</button>
             <div className="catalog-card-heading">
               <span>PLAYBOOK DEFINITION</span>
               <h2 id="playbook-editor-title">{editingPlaybookId ? "Edit playbook" : "New playbook"}</h2>
@@ -617,6 +713,11 @@ export default function PlaybooksPage() {
                 </div>
               </fieldset>
               <div className="catalog-form-actions">
+                {editingPlaybookId && <button className="catalog-danger" type="button" disabled={saving}
+                  onClick={() => {
+                    const editing = playbooks.find((item) => item.id === editingPlaybookId);
+                    if (editing) void togglePlaybookArchive(editing);
+                  }}>ARCHIVE PLAYBOOK</button>}
                 <button className="catalog-primary" type="submit" disabled={saving || !playbookDraft.name.trim()}>
                   {saving ? "SAVING…" : editingPlaybookId ? "SAVE PLAYBOOK" : "CREATE PLAYBOOK"}
                 </button>
@@ -626,14 +727,27 @@ export default function PlaybooksPage() {
             </form>
           </section>
 
-          <section className="catalog-card catalog-library" aria-labelledby="playbook-list-title">
+
+        </div>
+      )}
+
+      <div className="catalog-library-layout">
+                  <section className="catalog-card catalog-library" aria-labelledby="playbook-list-title">
             <div className="catalog-list-heading">
               <div><span>IDENTITY / RULES / STATUS</span><h2 id="playbook-list-title">All playbooks</h2></div>
-              <label className="catalog-search">
+              <div className="catalog-list-actions">
+                <button type="button" className="catalog-primary" onClick={() => {
+                  setEditingPlaybookId(null);
+                  setPlaybookDraft(emptyPlaybook);
+                  setShowPlaybookEditor(true);
+                  setTab("playbooks");
+                }} disabled={saving}>+ ADD PLAYBOOK</button>
+                <label className="catalog-search">
                 <span className="sr-only">Search playbooks</span>
                 <input ref={playbookSearchInputRef} aria-label="Search playbooks" placeholder="Search playbooks…" value={playbookSearch}
                   onChange={(event) => setPlaybookSearch(event.target.value)} />
-              </label>
+                </label>
+              </div>
             </div>
             <div className="catalog-entity-list">
               {filteredPlaybooks.map((item) => {
@@ -665,8 +779,7 @@ export default function PlaybooksPage() {
             </div>
             <p className="catalog-list-note">Archived Playbooks disappear from this active library. Existing Trade records and historical references remain intact.</p>
           </section>
-        </div>
-      )}
+      </div>
         {!showPlaybookEditor && selectedPlaybookId && (
           <section className="catalog-card playbook-performance" aria-labelledby="playbook-performance-title">
             {(() => {
@@ -702,15 +815,24 @@ export default function PlaybooksPage() {
                     <div><span>ADHERENCE</span><strong>{formatPercent(playbookPerformance.performance.average_adherence)}</strong></div>
                     <div><span>VERDICT</span><strong>{playbookPerformance.performance.verdict}</strong></div>
                   </div>
-                  <div className="playbook-rules-heading"><div><span>RULE LIBRARY</span><h3>Rules</h3></div><p>{playbookPerformance.eligible_trade_count} eligible Trades · TAKEN and MISSED setups included</p></div>
+                  <div className="playbook-rules-heading">
+                    <div><span>RULE LIBRARY</span><h3>Rules</h3></div>
+                    <div className="playbook-rules-actions">
+                      <p>{playbookPerformance.eligible_trade_count} eligible Trades · TAKEN and MISSED setups included</p>
+                      <button type="button" className="catalog-secondary" onClick={() => {
+                        setConceptPickerSelection([]);
+                        setShowConceptPicker(true);
+                      }}>+ NEW RULE / CONCEPT</button>
+                    </div>
+                  </div>
                   <div className="playbook-rules-table-wrap"><table className="playbook-rules-table">
-                    <thead><tr><th>Rule</th><th>Used</th><th>Role</th><th>Follow rate</th><th>Net R</th><th>Profit factor</th><th>Win rate</th></tr></thead>
+                    <thead><tr><th>Rule</th><th>Used</th><th>Role</th><th>Required to save</th><th>Follow rate</th><th>Net R</th><th>Profit factor</th><th>Win rate</th></tr></thead>
                     {roleOptions.map((role) => <tbody key={role.value}>
-                      <tr className="playbook-rule-group"><th colSpan={7}><strong>{role.label}</strong><span>{role.meaning}</span></th></tr>
+                      <tr className="playbook-rule-group"><th colSpan={8}><strong>{role.label}</strong><span>{role.meaning}</span></th></tr>
                       {playbookPerformance.concepts.filter((concept) => concept.role === role.value).map((concept) => <tr key={concept.concept_id} className={concept.is_archived ? "archived" : ""}>
                         <td><strong>{concept.name}</strong>{concept.is_archived && <small>ARCHIVED</small>}{concept.flag && <small>{concept.flag}</small>}</td>
                         <td><input type="checkbox" aria-label={`Use ${concept.name} in ${selected.name}`} checked={concept.used} disabled={saving || (concept.is_archived && !concept.used)} onChange={(event) => void setPlaybookConceptUsage(concept.concept_id,event.target.checked)} /></td>
-                        <td>{role.label}</td><td>{formatPercent(concept.follow_rate)}</td><td>{formatMetric(concept.net_r)}{concept.net_r === null ? "" : "R"}</td><td>{formatMetric(concept.profit_factor)}</td><td>{formatPercent(concept.win_rate)}</td>
+                        <td>{role.label}</td><td>{concept.required_to_save ? "Yes" : "No"}</td><td>{formatPercent(concept.follow_rate)}</td><td>{formatMetric(concept.net_r)}{concept.net_r === null ? "" : "R"}</td><td>{formatMetric(concept.profit_factor)}</td><td>{formatPercent(concept.win_rate)}</td>
                       </tr>)}
                     </tbody>)}
                   </table></div>
@@ -721,6 +843,33 @@ export default function PlaybooksPage() {
         )}
       </div>
 
+
+      {showConceptPicker && selectedPlaybook && (
+        <div className="catalog-modal-backdrop">
+          <section className="catalog-card catalog-modal concept-picker-modal" role="dialog" aria-modal="true" aria-labelledby="concept-picker-title">
+            <button className="catalog-modal-close" type="button" aria-label="Close Concept picker" onClick={() => setShowConceptPicker(false)}>×</button>
+            <div className="catalog-card-heading">
+              <span>RULE LIBRARY</span>
+              <h2 id="concept-picker-title">Add rules to {selectedPlaybook.name}</h2>
+              <p>Select active Concepts that are not already attached to this Playbook.</p>
+            </div>
+            <div className="catalog-concept-options">
+              {concepts.filter((concept) => !concept.is_archived && !selectedPlaybook.selected_concept_ids.includes(concept.id)).map((concept) => (
+                <label className="catalog-concept-option" key={concept.id}>
+                  <input type="checkbox" checked={conceptPickerSelection.includes(concept.id)}
+                    onChange={(event) => setConceptPickerSelection((current) => event.target.checked
+                      ? [...current, concept.id] : current.filter((id) => id !== concept.id))} />
+                  <span><strong>{concept.name}</strong><small>{concept.id} · {roleOptions.find((role) => role.value === concept.role)?.label}</small></span>
+                </label>
+              ))}
+            </div>
+            <div className="catalog-form-actions">
+              <button type="button" className="catalog-primary" disabled={saving || conceptPickerSelection.length === 0} onClick={() => void addSelectedConcepts()}>ADD SELECTED</button>
+              <button type="button" className="catalog-secondary" onClick={() => { setShowConceptPicker(false); setTab("concepts"); newConcept(); }}>CREATE NEW CONCEPT</button>
+            </div>
+          </section>
+        </div>
+      )}
     </div>
   );
 }
