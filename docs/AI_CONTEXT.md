@@ -2350,3 +2350,8 @@ The previous test-only correction changed the initial assertion for `Custom play
 The remaining assertion now targets the selection button by role and accessible name. This test-only change is committed on `phase-09-v2` as `b0cf298fb94fd889c1e70d5845cb9b4c0ca369af`. No application code, API, calculations, persistence, schema, workbook, dependencies, workflow, or CI behavior changed.
 
 The owner has not yet rerun this revision. Rerun the focused Playbooks tests, full frontend tests, lint, typecheck, and build from the current `frontend` directory without changing directories. Playbooks visual review and explicit acceptance remain pending; do not begin Settings. GitHub Actions remains paused and was not triggered. These are owner-run local results, not CI.
+
+
+## 2026-11-29 — Playbooks search assertion scope
+
+The Playbook selector buttons and the searchable `All playbooks` catalog list are separate UI surfaces. Search filters the catalog list; it does not remove Playbooks from the selector. Regression assertions for search inclusion/exclusion must be scoped to the `All playbooks` region, not the entire Playbooks tabpanel. Do not change selector behavior to satisfy a test that conflates these surfaces. Test-only correction `28672e363c36e17ccb39738078c6f46e2a8eaa4a` scopes both assertions to that region; owner verification remains pending.
