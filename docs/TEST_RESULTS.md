@@ -3040,3 +3040,20 @@ The results are owner-run local verification, not GitHub Actions CI. Frontend fo
 - Commit `c397eb547bdda90782ba47e99ccd1ad67c7cc0e6`: scope the repeated `Concept One` assertion to the Rules table, avoiding a duplicate match in the management catalog.
 
 The corrected revision has not yet been owner-run. The earlier typecheck/build passes do not apply to the corrected revision. Rerun focused/full frontend tests, lint, typecheck, and build on the latest branch tip. Playbooks visual review/acceptance remains pending. These are owner-run local results, not CI; GitHub Actions remains paused and was not triggered.
+
+
+## 2026-11-29 — Playbooks frontend rerun after first correction
+
+**Environment:** Owner-reported Windows 10 local run after fast-forward to `89a09bdc41973d8bbbc0a2b33a9c6a0c99a05fee`.
+
+| Command | Result | Evidence |
+|---|---|---|
+| `npm test -- src/PlaybooksPage.test.tsx` | FAIL | 16 failed / 1 passed. |
+| `npm test` | FAIL | 16 failed / 43 passed across 6 files. All 16 failures were Playbooks tests cascading from the same component render TypeError. |
+| `npm run lint` | No error reported | The supplied transcript proceeds to typecheck without an ESLint error summary. |
+| `npm run typecheck` | FAIL | TS18047: `performanceSnapshot` possibly null at `PlaybooksPage.tsx:110`. |
+| `npm run build` | FAIL | Build's TypeScript step reported the same TS18047 error. |
+
+Root cause: optional chaining in the snapshot comparison returned `undefined`; when `selectedPlaybook` was also `undefined`, the equality check passed and the code dereferenced `.data` on a null snapshot.
+
+Correction authored in commit `dfb6f5ec92d78f07ec64b857acfcbf6b5ed0fe2f`: explicitly guard `performanceSnapshot !== null` before comparing and reading its data. This corrected revision has not yet been owner-run. Rerun focused/full tests, lint, typecheck, and build. Playbooks visual acceptance remains pending. These are owner-run local results, not CI; GitHub Actions remains paused.
