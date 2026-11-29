@@ -175,7 +175,7 @@ describe("PlaybooksPage", () => {
     expect(document.getElementById("playbook-library-panel")).toHaveAttribute("hidden");
   });
 
-  it("exposes accessible names and the Concept role guidance as a field description", async () => {
+  it("exposes the two-field Concept editor and per-Playbook rule controls", async () => {
     render(<PlaybooksPage />);
     await screen.findByRole("heading", { name: "All concepts" });
 
@@ -214,6 +214,9 @@ describe("PlaybooksPage", () => {
     expect(within(ruleTable).getByRole("columnheader", { name: "Role" })).toBeTruthy();
     expect(within(ruleTable).getByRole("columnheader", { name: "Required to save" })).toBeTruthy();
     expect(within(ruleTable).queryByRole("columnheader", { name: "Input" })).toBeNull();
+    expect(within(ruleTable).getByRole("checkbox", { name: "Use Concept One" })).toBeTruthy();
+    expect(within(ruleTable).getByRole("combobox", { name: "Role for Concept One" })).toBeTruthy();
+    expect(within(ruleTable).getByRole("checkbox", { name: "Required to save Concept One" })).toBeTruthy();
     expect(within(playbookPanel).getByRole("textbox", { name: "Search playbooks" })).toBeTruthy();
   });
 
