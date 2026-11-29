@@ -482,10 +482,6 @@ export default function PlaybooksPage() {
     }
   }
 
-  function toggleSelectedConcept(conceptId: string, checked: boolean) {
-    updatePlaybookRule(conceptId, { used: checked });
-  }
-
   async function savePlaybook(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setSaving(true);
@@ -514,18 +510,6 @@ export default function PlaybooksPage() {
     } finally {
       setSaving(false);
     }
-  }
-
-  async function setPlaybookConceptUsage(conceptId:string, checked:boolean) {
-    const selected = playbooks.find((item) => item.id === selectedPlaybookId); if (!selected) return;
-    const currentRules = buildPlaybookRules(selected);
-    const nextRules = currentRules.map((rule) => rule.concept_id === conceptId ? { ...rule, used: checked } : rule);
-    setSaving(true); setError(""); setNotice("");
-    try {
-      await requestJson<Playbook>(`/api/playbooks/${selected.id}`, { method:"PATCH", headers:{"Content-Type":"application/json"}, body:JSON.stringify({concept_rules:nextRules,selected_concept_ids:nextRules.filter((rule) => rule.used).map((rule) => rule.concept_id)}) });
-      await loadCatalog(); setNotice(checked ? "Rule added to this Playbook." : "Rule removed from this Playbook.");
-    } catch(reason) { setError(reason instanceof Error ? reason.message : "Playbook rules could not be updated."); }
-    finally { setSaving(false); }
   }
 
   async function movePlaybook(id: string, offset: -1 | 1) {
@@ -767,7 +751,7 @@ export default function PlaybooksPage() {
       </div>
       {showPlaybookEditor && (
       <div className="catalog-modal-backdrop">
-          <section className="catalog-card catalog-editor catalog-modal" role="dialog" aria-modal="true" aria-labelledby="playbook-editor-title">
+          <section className="catalog-card catalog-editor catalog-modal playbook-definition-modal" role="dialog" aria-modal="true" aria-labelledby="playbook-editor-title">
             <button className="catalog-modal-close" type="button" aria-label="Close Playbook Definition" onClick={cancelPlaybookEdit}>×</button>
             <div className="catalog-card-heading">
               <span>PLAYBOOK DEFINITION</span>
