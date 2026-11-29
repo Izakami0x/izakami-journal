@@ -1591,8 +1591,13 @@ The existing archive API is exposed prominently in the selected view and active 
 - [x] Add read-only backend Playbook/per-Concept performance endpoint and regression coverage.
 - [x] Add selected Playbook tabs, performance summary, role-grouped Rules table, and API-backed Used toggles.
 - [x] Expose Archive Playbook action and hide archived Playbooks from active UI without deleting history.
-- [ ] Owner-run backend Ruff and focused/full pytest on Windows 10.
+- [x] Owner-run focused/full backend pytest on Windows 10 (46 focused tests; 214 passed, 1 expected POSIX-only skip). - [ ] Rerun backend Ruff after the E501 formatting correction in 55d91464086e24cd8322932ef2418ceef72c6202.
 - [ ] Owner-run focused/full frontend tests, lint, typecheck, and production build.
 - [ ] Owner visual review of Playbooks at 1440 × 900 in light/dark and narrow responsive widths, then explicit acceptance.
 
 GitHub Actions remains paused and was not triggered. Do not begin Settings or another screen until this Playbooks gate clears.
+
+
+### Playbooks backend verification update — 2026-11-29
+
+The owner reports the focused Trade API module passed 46/46 and the full backend suite passed 214 tests with one expected Windows skip (backend/tests/test_database_paths.py:72, POSIX permission semantics only). The initial Ruff run failed on one E501 line in the new Playbook performance test; it was reformatted in 55d91464086e24cd8322932ef2418ceef72c6202, and Ruff must be rerun. Exact tested source SHA and working-tree state were not supplied. Frontend checks and explicit visual acceptance remain pending. Do not begin Settings. CI remains paused.
