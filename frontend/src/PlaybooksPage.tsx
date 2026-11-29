@@ -475,6 +475,12 @@ export default function PlaybooksPage() {
     }
   }
 
+  function handleReadOnlyEditAttempt(event: KeyboardEvent<HTMLInputElement | HTMLTextAreaElement>) {
+    if (event.key.length === 1 || event.key === "Backspace" || event.key === "Delete") {
+      requestPlaybookEdit();
+    }
+  }
+
   function requestPerformanceEdit(selected: Playbook) {
     if (!window.confirm("Do you want to edit the actual Playbook?")) return;
     if (performanceEditTriggerRef.current) {
@@ -761,45 +767,45 @@ export default function PlaybooksPage() {
             <form onSubmit={playbookViewMode ? (event) => event.preventDefault() : savePlaybook}>
               <label className="catalog-field">
                 <span>Playbook name</span>
-                <input ref={playbookNameInputRef} required readOnly={playbookViewMode} onClick={playbookViewMode ? requestPlaybookEdit : undefined} value={playbookDraft.name}
+                <input ref={playbookNameInputRef} required readOnly={playbookViewMode} onKeyDown={playbookViewMode ? handleReadOnlyEditAttempt : undefined} value={playbookDraft.name}
                   onChange={(event) => updatePlaybookField("name", event.target.value)}
                   placeholder="e.g. Reversal setup" />
               </label>
               <label className="catalog-field">
                 <span>Thesis</span>
-                <textarea rows={3} readOnly={playbookViewMode} onClick={playbookViewMode ? requestPlaybookEdit : undefined} value={playbookDraft.thesis}
+                <textarea rows={3} readOnly={playbookViewMode} onKeyDown={playbookViewMode ? handleReadOnlyEditAttempt : undefined} value={playbookDraft.thesis}
                   onChange={(event) => updatePlaybookField("thesis", event.target.value)} />
               </label>
               <label className="catalog-field">
                 <span>Instruments / timeframes</span>
-                <textarea rows={2} readOnly={playbookViewMode} onClick={playbookViewMode ? requestPlaybookEdit : undefined} value={playbookDraft.instruments_timeframes}
+                <textarea rows={2} readOnly={playbookViewMode} onKeyDown={playbookViewMode ? handleReadOnlyEditAttempt : undefined} value={playbookDraft.instruments_timeframes}
                   onChange={(event) => updatePlaybookField("instruments_timeframes", event.target.value)} />
               </label>
               <div className="catalog-field-grid">
                 <label className="catalog-field">
                   <span>Entry trigger</span>
-                  <textarea rows={3} readOnly={playbookViewMode} onClick={playbookViewMode ? requestPlaybookEdit : undefined} value={playbookDraft.entry_trigger}
+                  <textarea rows={3} readOnly={playbookViewMode} onKeyDown={playbookViewMode ? handleReadOnlyEditAttempt : undefined} value={playbookDraft.entry_trigger}
                     onChange={(event) => updatePlaybookField("entry_trigger", event.target.value)} />
                 </label>
                 <label className="catalog-field">
                   <span>Stop-loss rule</span>
-                  <textarea rows={3} readOnly={playbookViewMode} onClick={playbookViewMode ? requestPlaybookEdit : undefined} value={playbookDraft.stop_loss_rule}
+                  <textarea rows={3} readOnly={playbookViewMode} onKeyDown={playbookViewMode ? handleReadOnlyEditAttempt : undefined} value={playbookDraft.stop_loss_rule}
                     onChange={(event) => updatePlaybookField("stop_loss_rule", event.target.value)} />
                 </label>
                 <label className="catalog-field">
                   <span>Target / exit rule</span>
-                  <textarea rows={3} readOnly={playbookViewMode} onClick={playbookViewMode ? requestPlaybookEdit : undefined} value={playbookDraft.target_exit_rule}
+                  <textarea rows={3} readOnly={playbookViewMode} onKeyDown={playbookViewMode ? handleReadOnlyEditAttempt : undefined} value={playbookDraft.target_exit_rule}
                     onChange={(event) => updatePlaybookField("target_exit_rule", event.target.value)} />
                 </label>
                 <label className="catalog-field">
                   <span>Invalidation</span>
-                  <textarea rows={3} readOnly={playbookViewMode} onClick={playbookViewMode ? requestPlaybookEdit : undefined} value={playbookDraft.invalidation}
+                  <textarea rows={3} readOnly={playbookViewMode} onKeyDown={playbookViewMode ? handleReadOnlyEditAttempt : undefined} value={playbookDraft.invalidation}
                     onChange={(event) => updatePlaybookField("invalidation", event.target.value)} />
                 </label>
               </div>
               <label className="catalog-field">
                 <span>Written rules</span>
-                <textarea rows={3} readOnly={playbookViewMode} onClick={playbookViewMode ? requestPlaybookEdit : undefined} value={playbookDraft.written_rules}
+                <textarea rows={3} readOnly={playbookViewMode} onKeyDown={playbookViewMode ? handleReadOnlyEditAttempt : undefined} value={playbookDraft.written_rules}
                   onChange={(event) => updatePlaybookField("written_rules", event.target.value)} />
               </label>
 
