@@ -248,10 +248,7 @@ export default function PlaybooksPage() {
   function newConcept() {
     setEditingConceptId(null);
     setConceptName("");
-    setConceptRole("REQUIRED");
     setConceptInputType("CHECKBOX");
-    setConceptRequiredToSave(false);
-    setConceptOptionsText("");
     setShowConceptEditor(true);
     setError("");
     setNotice("");
@@ -296,6 +293,37 @@ export default function PlaybooksPage() {
       setNotice(editing ? "Concept updated." : "Concept created.");
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "Concept could not be saved.");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  function manageConceptOptions(item: Concept) {
+    setManagingOptionsConceptId(item.id);
+    setOptionsDraftText((item.options ?? []).join("\n"));
+    setError("");
+    setNotice("");
+  }
+
+  async function saveConceptOptions(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!managingOptionsConceptId) return;
+    const options = optionsDraftText.split("\n").map((item) => item.trim()).filter(Boolean);
+    setSaving(true);
+    setError("");
+    setNotice("");
+    try {
+      await requestJson<Concept>(`/api/concepts/${managingOptionsConceptId}/options`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ options }),
+      });
+      await loadCatalog();
+      setManagingOptionsConceptId(null);
+      setOptionsDraftText("");
+      setNotice("Dropdown options saved.");
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : "Dropdown options could not be saved.");
     } finally {
       setSaving(false);
     }
@@ -492,21 +520,22 @@ export default function PlaybooksPage() {
   }
 
   useEffect(() => {
-    if (!showConceptEditor && !showPlaybookEditor && !showConceptPicker) return;
+    if (!showConceptEditor && !showPlaybookEditor && !showConceptPicker && !managingOptionsConceptId) return;
     function closeOnEscape(event: Event) {
       if ((event as { key?: string }).key !== "Escape") return;
       if (showConceptPicker) {
         setShowConceptPicker(false);
         return;
       }
+      if (managingOptionsConceptId) {
+        setManagingOptionsConceptId(null);
+        return;
+      }
       if (showConceptEditor) {
         restoreConceptFocusRef.current = true;
         setEditingConceptId(null);
         setConceptName("");
-        setConceptRole("REQUIRED");
         setConceptInputType("CHECKBOX");
-        setConceptRequiredToSave(false);
-        setConceptOptionsText("");
         setShowConceptEditor(false);
         return;
       }
@@ -517,7 +546,7 @@ export default function PlaybooksPage() {
     }
     window.addEventListener("keydown", closeOnEscape);
     return () => window.removeEventListener("keydown", closeOnEscape);
-  }, [showConceptEditor, showPlaybookEditor, showConceptPicker]);
+  }, [showConceptEditor, showPlaybookEditor, showConceptPicker, managingOptionsConceptId]);
 
   if (loading) return <div className="catalog-state" role="status">Loading Concepts and Playbooks…</div>;
 
@@ -559,7 +588,7 @@ export default function PlaybooksPage() {
             <div className="catalog-card-heading">
               <span>CONCEPT DEFINITION</span>
               <h2 id="concept-editor-title">{editingConceptId ? "Edit concept" : "New concept"}</h2>
-              <p>Concept IDs are permanent. Rename or change a role without breaking references.</p>
+              <p>Concept IDs are permanent. Define the name and the type of value recorded for this Concept.</p>
             </div>
             <form onSubmit={saveConcept}>
               <label className="catalog-field">
@@ -568,15 +597,6 @@ export default function PlaybooksPage() {
                   placeholder="e.g. Liquidity sweep" />
               </label>
               <label className="catalog-field">
-                <span>Role</span>
-                <select aria-describedby="concept-role-meaning" value={conceptRole} onChange={(event) => setConceptRole(event.target.value as ConceptRole)}>
-                  {roleOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
-                </select>
-              </label>
-              <p className="catalog-role-meaning" id="concept-role-meaning">
-                {roleOptions.find((option) => option.value === conceptRole)?.meaning}
-              </p>
-              <label className="catalog-field">
                 <span>Input type</span>
                 <select value={conceptInputType} onChange={(event) => setConceptInputType(event.target.value as "CHECKBOX" | "NUMBER" | "DROPDOWN")}>
                   <option value="CHECKBOX">Checkbox</option>
@@ -584,14 +604,6 @@ export default function PlaybooksPage() {
                   <option value="DROPDOWN">Dropdown</option>
                 </select>
               </label>
-              <label className="catalog-toggle-field">
-                <input type="checkbox" checked={conceptRequiredToSave} onChange={(event) => setConceptRequiredToSave(event.target.checked)} />
-                <span>Required to save</span>
-              </label>
-              {conceptInputType === "DROPDOWN" && <label className="catalog-field">
-                <span>Dropdown options · one option per line</span>
-                <textarea rows={4} value={conceptOptionsText} onChange={(event) => setConceptOptionsText(event.target.value)} placeholder={"London\nNew York\nAsia"} />
-              </label>}
               <div className="catalog-form-actions">
                 <button className="catalog-primary" type="submit" disabled={saving || !conceptName.trim()}>
                   {saving ? "SAVING…" : editingConceptId ? "SAVE CONCEPT" : "CREATE CONCEPT"}
@@ -603,9 +615,32 @@ export default function PlaybooksPage() {
           </section>
           </div>}
 
+          {managingOptionsConceptId && (
+            <div className="catalog-modal-backdrop">
+              <section className="catalog-card catalog-editor catalog-modal" role="dialog" aria-modal="true" aria-labelledby="concept-options-title">
+                <button className="catalog-modal-close" type="button" aria-label="Close Dropdown options" onClick={() => setManagingOptionsConceptId(null)}>×</button>
+                <div className="catalog-card-heading">
+                  <span>CONCEPT INPUT</span>
+                  <h2 id="concept-options-title">Manage Dropdown options</h2>
+                  <p>{concepts.find((item) => item.id === managingOptionsConceptId)?.name ?? "Concept"} · one option per line</p>
+                </div>
+                <form onSubmit={saveConceptOptions}>
+                  <label className="catalog-field">
+                    <span>Options</span>
+                    <textarea rows={7} autoFocus value={optionsDraftText} onChange={(event) => setOptionsDraftText(event.target.value)} placeholder={"London\nNew York\nAsia"} />
+                  </label>
+                  <div className="catalog-form-actions">
+                    <button className="catalog-primary" type="submit" disabled={saving || !optionsDraftText.split("\n").some((item) => item.trim())}>SAVE OPTIONS</button>
+                    <button className="catalog-secondary" type="button" onClick={() => setManagingOptionsConceptId(null)}>CANCEL</button>
+                  </div>
+                </form>
+              </section>
+            </div>
+          )}
+
           <section className="catalog-card catalog-library" aria-labelledby="concept-list-title">
             <div className="catalog-list-heading">
-              <div><span>IDENTITY / ROLE / STATUS</span><h2 id="concept-list-title">All concepts</h2></div>
+              <div><span>CONCEPT DEFINITIONS</span><h2 id="concept-list-title">All concepts</h2></div>
               <div className="catalog-list-actions">
                 <button type="button" className="catalog-primary" onClick={newConcept} disabled={saving}>+ NEW CONCEPT</button>
                 <label className="catalog-search">
@@ -631,10 +666,11 @@ export default function PlaybooksPage() {
                         <strong>{item.name}</strong>
                         {item.is_archived && <span className="catalog-archived-label">ARCHIVED</span>}
                       </div>
-                      <div className="catalog-entity-meta"><code>{item.id}</code><span>{roleOptions.find((role) => role.value === item.role)?.label}</span><span>{(item.input_type ?? "CHECKBOX").toLowerCase()}</span>{item.required_to_save && <span>Required to save</span>}</div>
+                      <div className="catalog-entity-meta"><code>{item.id}</code><span>{(item.input_type ?? "CHECKBOX").toLowerCase()}</span>{item.input_type === "DROPDOWN" && <span>{(item.options ?? []).length} options</span>}</div>
                     </div>
                     <div className="catalog-entity-actions">
                       <button type="button" aria-label={"Edit " + item.name} onClick={(event) => editConcept(item, event.currentTarget)} disabled={saving}>EDIT</button>
+                      {item.input_type === "DROPDOWN" && <button type="button" aria-label={"Manage options for " + item.name} onClick={() => manageConceptOptions(item)} disabled={saving}>OPTIONS</button>}
                       <button type="button" aria-label={(item.is_archived ? "Restore " : "Archive ") + item.name} onClick={() => toggleConceptArchive(item)} disabled={saving}>
                         {item.is_archived ? "RESTORE" : "ARCHIVE"}
                       </button>
