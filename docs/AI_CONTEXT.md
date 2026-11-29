@@ -2305,3 +2305,12 @@ Correction authored on `phase-09-v2`:
 - The duplicate-name regression assertion is scoped to the Rules table.
 
 Frontend implementation commit: `f0765aeeddf2a913a45214399b999238f942a853`; focused test correction commit: `c397eb547bdda90782ba47e99ccd1ad67c7cc0e6`. These changes are authored, not yet rerun locally. The initial passing typecheck/build do not verify this corrected revision. Rerun focused/full frontend tests, lint, typecheck, and production build on the latest branch tip. Then perform owner visual review in light/dark at 1440 × 900 and narrow widths and explicitly accept Playbooks before proceeding to Settings. No backend, API, calculation, schema, workbook, dependency, workflow, or CI changes. GitHub Actions remains paused.
+
+
+## 2026-11-29 — Playbooks frontend rerun exposed null-snapshot guard defect
+
+The owner fast-forwarded `phase-09-v2` to `89a09bdc41973d8bbbc0a2b33a9c6a0c99a05fee` and ran the requested Windows 10 frontend batch. The focused Playbooks suite reported 16 failed / 1 passed; the full suite reported 16 failed / 43 passed. The common root cause was a render-time TypeError in `PlaybooksPage.tsx`: optional chaining in the snapshot comparison allowed the `null` snapshot and `undefined` selected Playbook to compare equal, then attempted to read `.data` from null. TypeScript independently reported TS18047 at the same expression; therefore the production build also failed. ESLint completed without a reported error in the supplied transcript. The failures are a cascading render failure from this one defect, not 16 independently diagnosed behavior regressions.
+
+Correction authored on `phase-09-v2` in commit `dfb6f5ec92d78f07ec64b857acfcbf6b5ed0fe2f`: explicitly require `performanceSnapshot !== null` before comparing its Playbook and reading its data. This preserves the intended derived-loading approach and addresses the null dereference/type narrowing issue.
+
+This correction has not yet been run by the owner. Rerun focused/full frontend tests, lint, typecheck, and production build on the latest branch tip. Visual review remains blocked until automated checks pass. Do not begin Settings. No backend, API, calculations, schema, workbook, dependencies, workflows, or CI changes. GitHub Actions remains paused.
