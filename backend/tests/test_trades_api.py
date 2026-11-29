@@ -1761,9 +1761,22 @@ def test_required_to_save_concepts_gate_complete_trades_but_allow_incomplete_dra
             "name": "Execution grade",
             "role": "TAG",
             "input_type": "NUMBER",
-            "required_to_save": True,
         },
     ).json()
+    baseline_playbook = client.get("/api/playbooks/PB01").json()
+    rules = [
+        {
+            **rule,
+            "used": True,
+            "required_to_save": True,
+        } if rule["concept_id"] == required["id"] else rule
+        for rule in baseline_playbook["concept_rules"]
+    ]
+    configured = client.patch(
+        "/api/playbooks/PB01",
+        json={"concept_rules": rules},
+    )
+    assert configured.status_code == 200, configured.text
 
     draft = client.post("/api/trades", json={})
     assert draft.status_code == 201, draft.text
