@@ -3183,3 +3183,24 @@ Commits: `d60b724658ea5244ef32801a7a3091e12c05f7ed`, `7d053b84be604f170f86d9eb1e
 
 These are source corrections only; no post-correction test, Ruff, lint, typecheck, build, migration-upgrade, or visual result is available. The previous transcript's 74 passed/1 failed focused backend and 224 passed/1 failed/1 skipped full backend, plus 32 passed/5 failed focused frontend and 58 passed/5 failed full frontend, apply to the earlier revision only. Re-run all required checks on the latest HEAD and record exact results. GitHub Actions remains paused; Settings remains blocked.
 Follow-up: a second Used-checkbox selector in the Playbook-create regression was also made explicit in commit `2e6f2f65ccfea9a412b3a0e43114dfba4d2a92e0`; this is part of the same test-fixture correction set and remains unverified.
+
+
+## 2026-11-29 — D-044 owner verification follow-up
+
+Transcript environment: Windows 10 (Windows NT 10.0.19045), Windows PowerShell 5.1. Repository HEAD tested: `337ea329831391546725e1d23a8c0b5b26e730d9`.
+
+- `git pull --ff-only origin phase-09-v2`: fast-forward succeeded.
+- `git status --short --branch`: branch tracked `origin/phase-09-v2`; only the transcript file was untracked.
+- Backend Ruff and pytest: **not executed**. The shell was already in `frontend`, so the relative `.venv\Scripts\python` path did not resolve. `Set-Location frontend` then failed because it attempted `frontend\frontend`.
+- Focused frontend tests: **35 passed, 2 failed**.
+- Full frontend tests: **61 passed, 2 failed**.
+- Frontend lint: command ran with no reported diagnostics.
+- Frontend typecheck: failed with 21 TypeScript errors in `TradePage.tsx`, originating from nullable mapped Playbook Concept entries and an incompatible type predicate.
+- Frontend production build: failed on the same TypeScript errors.
+- No migration upgrade or visual acceptance was recorded.
+
+The two frontend test failures were:
+1. Large Playbook catalog test used an ambiguous checkbox name for Custom concept 150; the two accessible controls are `Use Custom concept 150` and `Required to save Custom concept 150`.
+2. Typed Trade test did not select the Playbook before expecting its scoped Required-to-save marker.
+
+Corrections are authored but not yet verified in commits `7abe8a3c07ea4289a2183febd7367235756d5758`, `ffa055ac4e45386bd0aaea9be51289d794d9117a`, and `427b475198994bb5b8277bbd7a0a85ab13bcedd1`. The earlier lint run is a command-level result only; overall frontend verification remains blocked. GitHub Actions was not triggered and remains paused.
