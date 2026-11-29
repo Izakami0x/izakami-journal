@@ -86,7 +86,7 @@ function toDraft(trade: Trade): TradeDraft {
     size: trade.size ?? "", fees: trade.fees ?? "0", mae_price: trade.mae_price ?? "",
     mfe_price: trade.mfe_price ?? "", mistake_tag: trade.mistake_tag ?? "",
     notes: trade.notes ?? "", concept_ids: [...trade.concept_ids],
-    concept_values: { ...trade.concept_values },
+    concept_values: { ...(trade.concept_values ?? {}) },
     evidence_links: { ...trade.evidence_links },
   };
 }
@@ -633,11 +633,10 @@ export default function TradePage({ initialTradeId, addTradeRequest = 0, initial
                                 ) : inputType === "NUMBER" ? (
                                   <input type="number" step="any" aria-label={concept.name}
                                     value={draft.concept_values[concept.id] ?? ""} disabled={disabled}
-                                    required={Boolean(concept.required_to_save)}
                                     onChange={(e) => updateConceptValue(concept.id, e.target.value)} />
                                 ) : (
                                   <select aria-label={concept.name} value={draft.concept_values[concept.id] ?? ""}
-                                    disabled={disabled} required={Boolean(concept.required_to_save)}
+                                    disabled={disabled}
                                     onChange={(e) => updateConceptValue(concept.id, e.target.value)}>
                                     <option value="">Select…</option>
                                     {(concept.options ?? []).map((option) => <option key={option} value={option}>{option}</option>)}

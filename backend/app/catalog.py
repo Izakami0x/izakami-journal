@@ -384,11 +384,28 @@ def update_concept(db: Session, concept_id: str, payload: ConceptUpdate) -> dict
     item = db.get(Concept, concept_id)
     if item is None:
         raise KeyError(f"Concept '{concept_id}' was not found.")
-    for field, value in payload.model_dump(exclude_unset=True).items():
-        setattr(item, field, value)
-    item.updated_at = datetime.now(UTC).isoformat()
-    db.commit()
-    db.refresh(item)
+    changes = payload.model_dump(exclude_unset=True, exclude={"options"})
+    current_type = item.input_type
+    current_options = db.scalars(
+        select(ConceptOption.value).where(ConceptOption.concept_id == item.id)
+        .order_by(ConceptOption.position)
+    ).all()
+    next_type = changes.get("input_type", current_type)
+    next_options = payload.options if "options" in payload.model_fields_set else (
+        [] if next_type != current_type else list(current_options)
+    )
+    _validate_concept_definition(next_type, next_options)
+    try:
+        for field, value in changes.items():
+            setattr(item, field, value)
+        if "options" in payload.model_fields_set or next_type != current_type:
+            _write_concept_options(db, item.id, next_options)
+        item.updated_at = datetime.now(UTC).isoformat()
+        db.commit()
+        db.refresh(item)
+    except Exception:
+        db.rollback()
+        raise
     return _concept_payload(db, item)
 
 
@@ -405,11 +422,7 @@ def set_concept_archived(db: Session, concept_id: str, archived: bool) -> dict:
     item.updated_at = now
     db.commit()
     db.refresh(item)
-    return {
-        "id": item.id, "name": item.name, "role": item.role,
-        "display_order": item.display_order, "is_archived": item.is_archived,
-        "archived_at": item.archived_at,
-    }
+    return _concept_payload(db, item)
 
 
 def _validate_selection(

@@ -45,9 +45,6 @@ class InstrumentSetting(Base):
 
 class Concept(Base):
     __tablename__ = "concept"
-    __table_args__ = (
-        CheckConstraint("input_type IN ('CHECKBOX', 'NUMBER', 'DROPDOWN')", name="ck_concept_input_type"),
-    )
     id: Mapped[str] = mapped_column(String, primary_key=True)
     name: Mapped[str] = mapped_column(Text, nullable=False)
     role: Mapped[str] = mapped_column(String(16), nullable=False)

@@ -10,28 +10,26 @@ depends_on = None
 
 
 def upgrade() -> None:
-    # SQLite requires table recreation to add a CHECK constraint safely.
-    with op.batch_alter_table("concept", recreate="always") as batch_op:
-        batch_op.add_column(
-            sa.Column(
-                "input_type",
-                sa.String(length=16),
-                nullable=False,
-                server_default="CHECKBOX",
-            )
-        )
-        batch_op.add_column(
-            sa.Column(
-                "required_to_save",
-                sa.Boolean(),
-                nullable=False,
-                server_default=sa.false(),
-            )
-        )
-        batch_op.create_check_constraint(
-            "ck_concept_input_type",
-            "input_type IN ('CHECKBOX', 'NUMBER', 'DROPDOWN')",
-        )
+    # Additive columns avoid rebuilding the referenced Concept table in SQLite.
+    # API validation restricts input_type to the supported values.
+    op.add_column(
+        "concept",
+        sa.Column(
+            "input_type",
+            sa.String(length=16),
+            nullable=False,
+            server_default="CHECKBOX",
+        ),
+    )
+    op.add_column(
+        "concept",
+        sa.Column(
+            "required_to_save",
+            sa.Boolean(),
+            nullable=False,
+            server_default=sa.false(),
+        ),
+    )
     op.create_table(
         "concept_option",
         sa.Column("concept_id", sa.String(), nullable=False),
@@ -58,7 +56,5 @@ def downgrade() -> None:
     op.drop_column("trade_concept_presence", "value")
     op.drop_index("ix_concept_option_concept_id", table_name="concept_option")
     op.drop_table("concept_option")
-    with op.batch_alter_table("concept", recreate="always") as batch_op:
-        batch_op.drop_constraint("ck_concept_input_type", type_="check")
-        batch_op.drop_column("required_to_save")
-        batch_op.drop_column("input_type")
+    op.drop_column("concept", "required_to_save")
+    op.drop_column("concept", "input_type")
