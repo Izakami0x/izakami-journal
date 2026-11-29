@@ -9,9 +9,10 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator, model_valida
 from sqlalchemy import delete, func, select
 from sqlalchemy.orm import Session
 
-from .models import Concept, Playbook, PlaybookConcept
+from .models import Concept, ConceptOption, Playbook, PlaybookConcept
 
 ConceptRole = Literal["REQUIRED", "ANY_OF", "TAG", "VETO"]
+ConceptInputType = Literal["CHECKBOX", "NUMBER", "DROPDOWN"]
 
 BASELINE_CONCEPTS = [
     ("C01", "Bias determined (W/D structure)", "REQUIRED"),
@@ -92,6 +93,22 @@ class ConceptCreate(BaseModel):
     model_config = ConfigDict(extra="forbid")
     name: str
     role: ConceptRole
+    input_type: ConceptInputType = "CHECKBOX"
+    required_to_save: bool = False
+    options: list[str] = Field(default_factory=list)
+
+    @field_validator("options")
+    @classmethod
+    def validate_options(cls, value: list[str]) -> list[str]:
+        normalized = [_clean_name(item) for item in value]
+        if len(normalized) != len(set(normalized)):
+            raise ValueError("Dropdown options must be unique.")
+        return normalized
+
+    @model_validator(mode="after")
+    def validate_definition(self):
+        _validate_concept_definition(self.input_type, self.options)
+        return self
 
     @field_validator("name")
     @classmethod
@@ -103,6 +120,26 @@ class ConceptUpdate(BaseModel):
     model_config = ConfigDict(extra="forbid")
     name: str | None = None
     role: ConceptRole | None = None
+    input_type: ConceptInputType | None = None
+    required_to_save: bool | None = None
+    options: list[str] | None = None
+
+    @field_validator("options", mode="before")
+    @classmethod
+    def validate_options(cls, value):
+        if value is None or not isinstance(value, list):
+            raise ValueError("Options must be a list of strings.")
+        normalized = [_clean_name(item) for item in value]
+        if len(normalized) != len(set(normalized)):
+            raise ValueError("Dropdown options must be unique.")
+        return normalized
+
+    @field_validator("required_to_save", mode="before")
+    @classmethod
+    def validate_required_to_save(cls, value):
+        if value is None or not isinstance(value, bool):
+            raise ValueError("Required to save must be a boolean.")
+        return value
 
     @field_validator("name", mode="before")
     @classmethod
@@ -115,8 +152,9 @@ class ConceptUpdate(BaseModel):
     def require_change(self):
         if not self.model_fields_set:
             raise ValueError("Provide at least one Concept field to update.")
-        if "role" in self.model_fields_set and self.role is None:
-            raise ValueError("Role cannot be null.")
+        for field in ("role", "input_type", "required_to_save"):
+            if field in self.model_fields_set and getattr(self, field) is None:
+                raise ValueError("Updated Concept fields cannot be null.")
         return self
 
 
@@ -189,6 +227,35 @@ class PlaybookUpdate(BaseModel):
         return self
 
 
+def _validate_concept_definition(input_type: str, options: list[str]) -> None:
+    if input_type == "DROPDOWN" and not options:
+        raise ValueError("Dropdown Concepts require at least one option.")
+    if input_type != "DROPDOWN" and options:
+        raise ValueError("Options are only allowed for Dropdown Concepts.")
+
+
+def _concept_payload(db: Session, item: Concept) -> dict:
+    options = db.scalars(
+        select(ConceptOption.value)
+        .where(ConceptOption.concept_id == item.id)
+        .order_by(ConceptOption.position)
+    ).all()
+    return {
+        "id": item.id, "name": item.name, "role": item.role,
+        "display_order": item.display_order, "is_archived": item.is_archived,
+        "archived_at": item.archived_at, "input_type": item.input_type,
+        "required_to_save": item.required_to_save, "options": list(options),
+    }
+
+
+def _write_concept_options(db: Session, concept_id: str, options: list[str]) -> None:
+    db.execute(delete(ConceptOption).where(ConceptOption.concept_id == concept_id))
+    db.add_all([
+        ConceptOption(concept_id=concept_id, position=index, value=value)
+        for index, value in enumerate(options)
+    ])
+
+
 def ensure_catalog_defaults(db: Session) -> None:
     """Insert missing workbook baseline configuration without overwriting edits."""
     now = datetime.now(UTC).isoformat()
@@ -227,14 +294,7 @@ def read_concepts(db: Session, active_only: bool = False) -> list[dict]:
     if active_only:
         statement = statement.where(Concept.is_archived.is_(False))
     return [
-        {
-            "id": item.id,
-            "name": item.name,
-            "role": item.role,
-            "display_order": item.display_order,
-            "is_archived": item.is_archived,
-            "archived_at": item.archived_at,
-        }
+        _concept_payload(db, item)
         for item in db.scalars(statement.order_by(Concept.display_order, Concept.id))
     ]
 
@@ -285,19 +345,23 @@ def create_concept(db: Session, payload: ConceptCreate) -> dict:
         id=str(uuid4()),
         name=payload.name,
         role=payload.role,
+        input_type=payload.input_type,
+        required_to_save=payload.required_to_save,
         display_order=next_order,
         is_archived=False,
         created_at=now,
         updated_at=now,
     )
-    db.add(item)
-    db.commit()
-    db.refresh(item)
-    return {
-        "id": item.id, "name": item.name, "role": item.role,
-        "display_order": item.display_order, "is_archived": item.is_archived,
-        "archived_at": item.archived_at,
-    }
+    try:
+        db.add(item)
+        db.flush()
+        _write_concept_options(db, item.id, payload.options)
+        db.commit()
+        db.refresh(item)
+    except Exception:
+        db.rollback()
+        raise
+    return _concept_payload(db, item)
 
 
 def update_concept(db: Session, concept_id: str, payload: ConceptUpdate) -> dict:
@@ -309,11 +373,7 @@ def update_concept(db: Session, concept_id: str, payload: ConceptUpdate) -> dict
     item.updated_at = datetime.now(UTC).isoformat()
     db.commit()
     db.refresh(item)
-    return {
-        "id": item.id, "name": item.name, "role": item.role,
-        "display_order": item.display_order, "is_archived": item.is_archived,
-        "archived_at": item.archived_at,
-    }
+    return _concept_payload(db, item)
 
 
 def set_concept_archived(db: Session, concept_id: str, archived: bool) -> dict:

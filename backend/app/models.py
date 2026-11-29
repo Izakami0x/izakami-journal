@@ -45,14 +45,32 @@ class InstrumentSetting(Base):
 
 class Concept(Base):
     __tablename__ = "concept"
+    __table_args__ = (
+        CheckConstraint("input_type IN ('CHECKBOX', 'NUMBER', 'DROPDOWN')", name="ck_concept_input_type"),
+    )
     id: Mapped[str] = mapped_column(String, primary_key=True)
     name: Mapped[str] = mapped_column(Text, nullable=False)
     role: Mapped[str] = mapped_column(String(16), nullable=False)
     display_order: Mapped[int] = mapped_column(Integer, nullable=False)
     is_archived: Mapped[bool] = mapped_column(default=False, nullable=False)
     archived_at: Mapped[str | None] = mapped_column(String(40), nullable=True)
+    input_type: Mapped[str] = mapped_column(String(16), nullable=False, default="CHECKBOX", server_default="CHECKBOX")
+    required_to_save: Mapped[bool] = mapped_column(default=False, server_default="0", nullable=False)
     created_at: Mapped[str] = mapped_column(String(40), nullable=False)
     updated_at: Mapped[str] = mapped_column(String(40), nullable=False)
+
+
+class ConceptOption(Base):
+    __tablename__ = "concept_option"
+    __table_args__ = (
+        CheckConstraint("position >= 0", name="ck_concept_option_position_nonnegative"),
+        Index("ix_concept_option_concept_id", "concept_id"),
+    )
+    concept_id: Mapped[str] = mapped_column(
+        String, ForeignKey("concept.id", ondelete="CASCADE"), primary_key=True
+    )
+    position: Mapped[int] = mapped_column(Integer, primary_key=True)
+    value: Mapped[str] = mapped_column(Text, nullable=False)
 
 
 class Playbook(Base):
@@ -134,6 +152,7 @@ class TradeConceptPresence(Base):
         String, ForeignKey("concept.id", ondelete="RESTRICT"), primary_key=True
     )
     present: Mapped[bool] = mapped_column(default=True, server_default="1", nullable=False)
+    value: Mapped[str | None] = mapped_column(Text, nullable=True)
 
 
 class EvidenceLink(Base):
