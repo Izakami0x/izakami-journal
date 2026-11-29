@@ -432,3 +432,64 @@ def test_playbook_reads_keep_query_count_constant_for_large_collections(
     assert len(response.json()) == 151
     assert len(select_statements) == 2
 
+
+def test_concept_input_definition_create_update_and_safe_type_switch(client):
+    created = client.post(
+        "/api/concepts",
+        json={
+            "name": "Session type",
+            "role": "TAG",
+            "input_type": "DROPDOWN",
+            "required_to_save": True,
+            "options": ["London", "New York", "Asia"],
+        },
+    )
+    assert created.status_code == 201, created.text
+    concept = created.json()
+    assert concept["input_type"] == "DROPDOWN"
+    assert concept["required_to_save"] is True
+    assert concept["options"] == ["London", "New York", "Asia"]
+
+    updated = client.patch(
+        f"/api/concepts/{concept['id']}",
+        json={"options": ["Asia", "London"]},
+    )
+    assert updated.status_code == 200, updated.text
+    assert updated.json()["options"] == ["Asia", "London"]
+
+    switched = client.patch(
+        f"/api/concepts/{concept['id']}",
+        json={"input_type": "NUMBER"},
+    )
+    assert switched.status_code == 200, switched.text
+    assert switched.json()["input_type"] == "NUMBER"
+    assert switched.json()["options"] == []
+    assert switched.json()["required_to_save"] is True
+
+
+def test_concept_input_definition_validation(client):
+    invalid = [
+        {"name": "Empty dropdown", "role": "TAG", "input_type": "DROPDOWN"},
+        {"name": "Duplicate dropdown", "role": "TAG", "input_type": "DROPDOWN", "options": ["A", "A"]},
+        {"name": "Blank dropdown option", "role": "TAG", "input_type": "DROPDOWN", "options": ["A", " "]},
+        {"name": "Options on checkbox", "role": "TAG", "input_type": "CHECKBOX", "options": ["A"]},
+        {"name": "Unknown input", "role": "TAG", "input_type": "TEXT"},
+    ]
+    for payload in invalid:
+        assert client.post("/api/concepts", json=payload).status_code == 422
+
+    dropdown = client.post(
+        "/api/concepts",
+        json={"name": "Valid dropdown", "role": "TAG", "input_type": "DROPDOWN", "options": ["A", "B"]},
+    ).json()
+    assert client.patch(
+        f"/api/concepts/{dropdown['id']}",
+        json={"input_type": "CHECKBOX", "options": ["A"]},
+    ).status_code == 422
+
+
+def test_existing_concepts_default_to_checkbox_not_required_and_no_options(client):
+    concepts = seed(client)
+    assert all(item["input_type"] == "CHECKBOX" for item in concepts)
+    assert all(item["required_to_save"] is False for item in concepts)
+    assert all(item["options"] == [] for item in concepts)

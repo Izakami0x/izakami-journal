@@ -1640,3 +1640,107 @@ def test_playbook_performance_keeps_archived_playbook_history_and_rejects_unknow
     assert client.get(f"/api/trades/{trade['id']}").json()["playbook"]["is_archived"] is True
     assert client.get("/api/playbooks/missing/performance").status_code == 404
 
+
+def test_trade_persists_number_and_dropdown_concept_values(client):
+    number = client.post(
+        "/api/concepts",
+        json={"name": "Risk score", "role": "TAG", "input_type": "NUMBER"},
+    ).json()
+    dropdown = client.post(
+        "/api/concepts",
+        json={
+            "name": "Session",
+            "role": "TAG",
+            "input_type": "DROPDOWN",
+            "options": ["London", "New York"],
+        },
+    ).json()
+
+    response = client.post(
+        "/api/trades",
+        json=complete_trade_payload(
+            concept_ids=[number["id"], dropdown["id"]],
+            concept_values={number["id"]: "0", dropdown["id"]: "London"},
+        ),
+    )
+    assert response.status_code == 201, response.text
+    trade = response.json()
+    assert trade["concept_values"] == {
+        number["id"]: "0",
+        dropdown["id"]: "London",
+    }
+    values_by_id = {item["id"]: item for item in trade["concepts"]}
+    assert values_by_id[number["id"]]["value"] == "0"
+    assert values_by_id[number["id"]]["input_type"] == "NUMBER"
+    assert values_by_id[dropdown["id"]]["value"] == "London"
+    assert values_by_id[dropdown["id"]]["options"] == ["London", "New York"]
+
+
+def test_trade_typed_concept_values_reject_invalid_or_mismatched_values(client):
+    number = client.post(
+        "/api/concepts",
+        json={"name": "Risk score", "role": "TAG", "input_type": "NUMBER"},
+    ).json()
+    dropdown = client.post(
+        "/api/concepts",
+        json={
+            "name": "Session",
+            "role": "TAG",
+            "input_type": "DROPDOWN",
+            "options": ["London", "New York"],
+        },
+    ).json()
+    invalid_number = client.post(
+        "/api/trades",
+        json=complete_trade_payload(
+            concept_ids=[number["id"]],
+            concept_values={number["id"]: "not numeric"},
+        ),
+    )
+    invalid_option = client.post(
+        "/api/trades",
+        json=complete_trade_payload(
+            concept_ids=[dropdown["id"]],
+            concept_values={dropdown["id"]: "Tokyo"},
+        ),
+    )
+    missing_value = client.post(
+        "/api/trades",
+        json=complete_trade_payload(concept_ids=[number["id"]]),
+    )
+    mismatched_ids = client.post(
+        "/api/trades",
+        json=complete_trade_payload(concept_ids=[], concept_values={number["id"]: "1"}),
+    )
+    assert invalid_number.status_code == 422
+    assert invalid_option.status_code == 422
+    assert missing_value.status_code == 422
+    assert mismatched_ids.status_code == 422
+
+
+def test_required_to_save_concepts_gate_complete_trades_but_allow_incomplete_drafts(client):
+    required = client.post(
+        "/api/concepts",
+        json={
+            "name": "Execution grade",
+            "role": "TAG",
+            "input_type": "NUMBER",
+            "required_to_save": True,
+        },
+    ).json()
+
+    draft = client.post("/api/trades", json={})
+    assert draft.status_code == 201, draft.text
+
+    rejected = client.post("/api/trades", json=complete_trade_payload())
+    assert rejected.status_code == 422
+    assert "Execution grade" in rejected.json()["detail"]
+
+    accepted = client.post(
+        "/api/trades",
+        json=complete_trade_payload(
+            concept_ids=[required["id"]],
+            concept_values={required["id"]: "7.5"},
+        ),
+    )
+    assert accepted.status_code == 201, accepted.text
