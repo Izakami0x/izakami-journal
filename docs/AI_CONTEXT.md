@@ -2403,7 +2403,7 @@ Each Playbook owns its Concept rule assignments. The `playbook_concept` relation
 - `role`: REQUIRED, ANY_OF, VETO, or TAG
 - `required_to_save`: whether a complete Trade assigned to this Playbook must include the Concept
 
-The same Concept may have different Role and Required-to-save settings in different Playbooks. New Playbook relationships default to Used=false, Role=TAG, Required-to-save=false. Existing relationships retain their current behavior through migration `0007_playbook_concept_rules`, which copies the legacy Concept role and Required-to-save values onto each existing relationship. Do not use the legacy global Concept fields for current Playbook or Trade behavior.
+The same Concept may have different Role and Required-to-save settings in different Playbooks. Unspecified Playbook relationships default to Used=false, Role=TAG, and Required-to-save=false; explicitly selected rules set Used=true. Existing relationships retain their current behavior through migration `0007_playbook_concept_rules`, which copies the legacy Concept role and Required-to-save values onto each existing relationship. Do not use the legacy global Concept fields for current Playbook or Trade behavior.
 
 `GET /api/playbooks` returns `concept_rules` as well as backward-compatible `selected_concept_ids`. Create/update requests accept per-Playbook rule assignments. When supplied, `concept_rules` is authoritative; omitted relationship rows remain unchanged. Trade adherence uses each selected relationship's Role. Required-to-save validation applies only to Used and Required-to-save relationships for the Trade's selected Playbook; it does not leak to another Playbook and does not affect statistical eligibility. Incomplete drafts remain saveable.
 
