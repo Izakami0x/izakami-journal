@@ -3205,3 +3205,26 @@ The owner ran the focused D-043 backend regression batch on Windows 10: **72 pas
 ## 2026-11-29 — Dropdown option test fixture correction
 
 The owner-run frontend batch found one failing Playbooks test. The test supplied a literal backslash-n sequence where the Concept editor expects actual line breaks (one Dropdown option per line). Production code correctly splits the textarea value on newline characters. The fixture is corrected to use an actual newline; this is a test-only change. Rerun focused and full frontend tests, lint, typecheck, and build before marking the frontend gate passed. Owner-reported initial results: 60 tests passed, 1 failed; lint, typecheck, and build passed. GitHub Actions remains paused; visual acceptance remains pending.
+
+
+## 2026-11-29 — D-044 Playbook-scoped Concept rules authored
+
+### Owner-approved behavior
+- Concept Add/Edit contains only Name and Input type.
+- Dropdown options are managed separately from the Concept Definition modal through a Manage Options action in the Concept Library.
+- Every Playbook–Concept relationship owns Used, Role (Required / Any of / Veto / Tag), and Required to save. A Concept may have different settings in different Playbooks.
+- Playbook Add/Edit/View uses Concept, Used, Role, and Required to save columns. The Input column is excluded.
+- View mode is read-only; attempting to interact with a field or rule control asks whether to edit the actual Playbook.
+
+### Implementation authored on phase-09-v2
+- Added migration 0007_playbook_concept_rules; it copies legacy Concept Role/Required-to-save values into each existing Playbook relationship.
+- Extended PlaybookConcept and catalog APIs with relationship-level role/required fields and concept_rules response/request data; retained selected_concept_ids compatibility.
+- Added PUT /api/concepts/{concept_id}/options; Dropdown Concepts may be created before options are configured, but Trade Dropdown values still require a saved matching option.
+- Updated Trade adherence, complete-Trade Required-to-save validation, performance breakdowns, and Trade editor rule display to use the selected Playbook's relationship values.
+- Updated Playbooks Concept editor, options manager, Playbook rule editor, and read-only View/confirmation behavior.
+- Added migration/catalog/Trade API and Playbooks UI regression tests. No workbook, dependency, workflow, or CI changes.
+
+### Verification status
+- The owner reports that the previous D-043 frontend checks passed, but did not provide exact counts or tested HEAD. This does not verify the new D-044 frontend code.
+- D-044 backend and frontend tests, Ruff/lint/typecheck/build, migration upgrade, and visual acceptance are **pending owner-run verification** on the current branch tip.
+- GitHub Actions remains paused and was not triggered. Settings remains blocked until Playbooks verification and explicit visual acceptance are complete.
