@@ -424,7 +424,7 @@ describe("PlaybooksPage", () => {
     fireEvent.change(screen.getByLabelText("Playbook name"), {
       target: { value: "New setup" },
     });
-    fireEvent.click(screen.getByRole("checkbox", { name: /Concept Three/ }));
+    fireEvent.click(screen.getByRole("checkbox", { name: "Use Concept Three" }));
     fireEvent.click(screen.getByRole("button", { name: "CREATE PLAYBOOK" }));
 
     await waitFor(() => {
