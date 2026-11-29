@@ -7,7 +7,7 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from .models import Concept, ConceptOption, Playbook
+from .models import Concept, ConceptOption, Playbook, PlaybookConcept
 
 
 class TradeReferenceResolutionInput(BaseModel):
@@ -50,11 +50,11 @@ def read_trade_options(db: Session) -> dict:
             {
                 "id": item.id,
                 "name": item.name,
-                "role": item.role,
+                "role": "TAG",
                 "display_order": item.display_order,
                 "is_archived": item.is_archived,
                 "input_type": item.input_type,
-                "required_to_save": item.required_to_save,
+                "required_to_save": False,
                 "options": options_by_concept[item.id],
             }
             for item in concepts
@@ -90,6 +90,15 @@ def resolve_trade_references(
     missing = [item for item in payload.concept_ids if item not in concepts_by_id]
     if missing:
         raise ValueError(f"Unknown Concept ID(s): {', '.join(missing)}.")
+    rules_by_concept = {
+        item.concept_id: item
+        for item in db.scalars(
+            select(PlaybookConcept).where(
+                PlaybookConcept.playbook_id == payload.playbook_id,
+                PlaybookConcept.concept_id.in_(payload.concept_ids),
+            )
+        ).all()
+    } if payload.concept_ids else {}
     options_by_concept = {concept_id: [] for concept_id in payload.concept_ids}
     if options_by_concept:
         option_rows = db.execute(
@@ -111,10 +120,16 @@ def resolve_trade_references(
             {
                 "id": concept_id,
                 "name": concepts_by_id[concept_id].name,
-                "role": concepts_by_id[concept_id].role,
+                "role": (
+                    rules_by_concept[concept_id].role
+                    if concept_id in rules_by_concept else "TAG"
+                ),
                 "display_order": concepts_by_id[concept_id].display_order,
                 "input_type": concepts_by_id[concept_id].input_type,
-                "required_to_save": concepts_by_id[concept_id].required_to_save,
+                "required_to_save": (
+                    rules_by_concept[concept_id].required_to_save
+                    if concept_id in rules_by_concept else False
+                ),
                 "options": options_by_concept[concept_id],
                 "is_archived": concepts_by_id[concept_id].is_archived,
             }
