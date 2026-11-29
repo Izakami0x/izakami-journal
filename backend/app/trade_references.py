@@ -7,7 +7,7 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from .models import Concept, Playbook
+from .models import Concept, ConceptOption, Playbook
 
 
 class TradeReferenceResolutionInput(BaseModel):
@@ -24,16 +24,6 @@ class TradeReferenceResolutionInput(BaseModel):
         return value
 
 
-def _read_concept_options(db: Session, concept_id: str) -> list[str]:
-    from .models import ConceptOption
-
-    return list(db.scalars(
-        select(ConceptOption.value)
-        .where(ConceptOption.concept_id == concept_id)
-        .order_by(ConceptOption.position)
-    ).all())
-
-
 def read_trade_options(db: Session) -> dict:
     """Return active Concepts and Playbooks offered for a new Trade."""
     concepts = db.scalars(
@@ -46,6 +36,15 @@ def read_trade_options(db: Session) -> dict:
         .where(Playbook.is_archived.is_(False))
         .order_by(Playbook.display_order, Playbook.id)
     ).all()
+    options_by_concept = {item.id: [] for item in concepts}
+    if options_by_concept:
+        option_rows = db.execute(
+            select(ConceptOption.concept_id, ConceptOption.value)
+            .where(ConceptOption.concept_id.in_(options_by_concept))
+            .order_by(ConceptOption.concept_id, ConceptOption.position)
+        ).all()
+        for concept_id, value in option_rows:
+            options_by_concept[concept_id].append(value)
     return {
         "concepts": [
             {
@@ -56,7 +55,7 @@ def read_trade_options(db: Session) -> dict:
                 "is_archived": item.is_archived,
                 "input_type": item.input_type,
                 "required_to_save": item.required_to_save,
-                "options": _read_concept_options(db, item.id),
+                "options": options_by_concept[item.id],
             }
             for item in concepts
         ],
@@ -91,6 +90,15 @@ def resolve_trade_references(
     missing = [item for item in payload.concept_ids if item not in concepts_by_id]
     if missing:
         raise ValueError(f"Unknown Concept ID(s): {', '.join(missing)}.")
+    options_by_concept = {concept_id: [] for concept_id in payload.concept_ids}
+    if options_by_concept:
+        option_rows = db.execute(
+            select(ConceptOption.concept_id, ConceptOption.value)
+            .where(ConceptOption.concept_id.in_(options_by_concept))
+            .order_by(ConceptOption.concept_id, ConceptOption.position)
+        ).all()
+        for concept_id, value in option_rows:
+            options_by_concept[concept_id].append(value)
 
     return {
         "playbook": {
@@ -107,7 +115,7 @@ def resolve_trade_references(
                 "display_order": concepts_by_id[concept_id].display_order,
                 "input_type": concepts_by_id[concept_id].input_type,
                 "required_to_save": concepts_by_id[concept_id].required_to_save,
-                "options": _read_concept_options(db, concept_id),
+                "options": options_by_concept[concept_id],
                 "is_archived": concepts_by_id[concept_id].is_archived,
             }
             for concept_id in payload.concept_ids
