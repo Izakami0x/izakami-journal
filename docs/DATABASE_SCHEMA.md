@@ -260,3 +260,14 @@ The owner reports that the migration/schema regression tests and full backend su
 The owner approved persisted Concept input definitions. Extend concept with input_type (CHECKBOX, NUMBER, or DROPDOWN), required_to_save (non-null boolean), and ordered Dropdown options. Prefer a normalized child table keyed by Concept ID and option position/value rather than an opaque JSON string. Existing Concepts migrate to CHECKBOX, false, and no options. Do not change IDs, display order, roles, archive timestamps, PlaybookConcept rows, TradeConceptPresence rows, or historical Trade references.
 
 TradeConceptPresence currently stores boolean present per Concept/Trade. Add a nullable textual value (or equivalent additive representation) for Number/Dropdown values while preserving present and existing checkbox rows. Do not invent values for historical records. Dropdown values must match the Concept's current options. Required-to-save validation must preserve incomplete-draft behavior and be covered by regression tests. Implementation status: pending; this is an approved design constraint, not evidence of a completed migration.
+
+
+## D-043 implementation status — authored, verification pending
+
+Migration 0006 is authored as an additive SQLite migration:
+- concept.input_type: non-null text, default CHECKBOX.
+- concept.required_to_save: non-null boolean, default false.
+- concept_option: normalized ordered options keyed by Concept ID and position, with per-Concept value uniqueness.
+- trade_concept_presence.value: nullable text for Number/Dropdown values; the existing present flag remains unchanged.
+
+Existing Concepts receive CHECKBOX/false/no-options defaults. Existing Trade presence and PlaybookConcept rows are preserved; no historical values are invented. Input type cannot change after a Concept has any Trade presence row, and a Dropdown option used by a Trade cannot be removed. This protects historical input meaning. No migration execution or regression result is claimed yet.

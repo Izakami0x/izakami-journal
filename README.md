@@ -543,3 +543,8 @@ Owner local verification and visual confirmation for this exact revision remain 
 ## Phase 09 Playbooks scope update — D-043 (2026-11-29)
 
 The owner approved a hybrid Playbooks workspace: retain the current searchable Concept and Playbook libraries/list views, add dedicated centered Concept Definition and Playbook editors, and retain the Edge Ledger role-grouped Rules table. D-043 supersedes D-042's exclusion of Concept Input type and Required-to-save fields. The production Concept model/API/database will persist input type, required-to-save, and ordered Dropdown options. Existing Concepts receive safe migration defaults; existing IDs, archive intervals, Playbook relationships, Trade-presence records, and historical Trade references must remain intact. Dropdown choices are used by Trade entry. See D-043 in docs/DECISIONS.md and the corresponding schema/API/UI specifications. This extension is approved but not yet implemented or verified.
+
+
+## D-043 implementation status — 2026-11-29
+
+The owner-approved Concept input-definition and hybrid Playbooks UI changes are now authored on phase-09-v2: Alembic migration 0006, SQLAlchemy Concept/option and Trade-presence value fields, catalog and Trade API support, Trade-entry Number/Dropdown controls, centered Concept/Playbook editors, library actions, and the New Rule/Concept picker. Regression tests have been added, including a legacy-data migration test. **No new tests, lint, typecheck, or production build have been run on this implementation yet.** The migration and UI require owner-run Windows 10 verification and visual review. Do not begin Settings. GitHub Actions remains paused.

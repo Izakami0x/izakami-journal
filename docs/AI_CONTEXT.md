@@ -2366,3 +2366,19 @@ Keep the current searchable ordered Concept Library and Playbook Library list vi
 Analytics remain backend-owned and scoped to the selected Playbook; do not show them as global Concept metrics. Trade entry consumes persisted input definitions; preserve Checkbox behavior and add typed Number/Dropdown values with Dropdown option validation. Required-to-save validation must preserve incomplete drafts and must not silently become workbook statistical eligibility. Keep financial/statistical calculations in backend Decimal code.
 
 D-043 authorizes the necessary SQLite/Alembic, model, API, Trade-entry UI, Playbooks UI, and regression-test changes only. No workbook, dependency, workflow/CI, unrelated feature, or branch changes. Work only on phase-09-v2; CI remains paused. Do not begin Settings until Playbooks automated verification and owner visual acceptance clear.
+
+
+## D-043 implementation state — 2026-11-29
+
+The D-043 code is authored on phase-09-v2 but is not yet owner-verified. Current changes include migration 0006, Concept input fields/options, typed Trade Concept values, API read/write validation, Trade entry controls, hybrid library/modal UI, the New Rule/Concept picker, and new regression tests. Treat all of this as **implementation authored, verification pending**. Do not claim tests, lint, typecheck, build, migration upgrade, or visual acceptance have passed.
+
+Compatibility rules implemented:
+- Existing Concepts migrate to CHECKBOX, required_to_save=false, and no options.
+- TradeConceptPresence retains its existing present flag and gains nullable value text. Historical checkbox rows keep value=NULL.
+- Trade payloads retain concept_ids as the set of present Concepts and add concept_values keyed by Concept ID for Number/Dropdown values. Number values are normalized decimal strings; Dropdown values must exactly match an active option.
+- Required-to-save applies to active Concepts when all seven existing core Trade fields are complete. Incomplete drafts remain saveable; required Concept inputs do not become statistical eligibility rules.
+- Once a Concept has a Trade presence row, its input type cannot be changed. Dropdown options already used by Trade values cannot be removed. Create a new Concept for a different input type to preserve historical meaning.
+- The selected-Playbook performance API exposes required_to_save per Concept. Follow rate, Net R, PF, and win rate remain backend-owned and Playbook-scoped.
+- The global Concept Library remains a searchable list. Its editor and the Playbook editor are centered modals. The Playbooks Rules table has no Input column; it retains Required to save and the existing analytics. New Rule/Concept attaches existing active Concepts and links to Concept creation.
+
+The branch remains phase-09-v2 only. Do not trigger GitHub Actions. Settings remains blocked until all Playbooks automated checks and owner visual acceptance are complete.

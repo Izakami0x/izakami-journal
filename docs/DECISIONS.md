@@ -195,3 +195,12 @@ Persist Concept input_type (CHECKBOX, NUMBER, DROPDOWN), required_to_save (boole
 Trade entry consumes these definitions. Preserve existing Checkbox behavior; add Number and Dropdown values using a backwards-compatible typed representation. Dropdown values must match the Concept's saved options. Required-to-save is a Trade save validation rule, not a workbook statistical eligibility rule. Preserve incomplete-draft behavior for unrelated core fields and report precise missing required Concept inputs.
 
 Follow rate, Net R, Profit factor, and Win rate remain backend-provided selected-Playbook metrics; do not show them as universal global Concept metrics. The owner authorizes SQLite/Alembic, SQLAlchemy model, catalog and Trade APIs, Trade-entry UI, Playbooks UI, and regression tests. No workbook edits, dependency changes, workflow/CI changes, unrelated features, or branch changes. Work only on phase-09-v2; CI remains paused. Playbooks verification and owner visual acceptance remain required before Settings.
+
+
+### D-043 implementation clarification — historical input compatibility
+
+The authored implementation keeps the original TradeConceptPresence.present flag and adds nullable value text for Number/Dropdown entries. Existing checkbox rows are not rewritten. Trade API reads preserve concept_ids and also return concept_values keyed by Concept ID. Number values are normalized decimal strings; Dropdown values must match the saved option list.
+
+To prevent historical Trades from being reinterpreted, input_type becomes immutable after a Concept has any Trade presence row. Dropdown options may be added or reordered, but an option already used by a Trade value cannot be removed. Create a new Concept if a different input type is needed.
+
+Required-to-save is enforced for a complete Trade only after all seven existing core fields are populated. Incomplete drafts remain saveable, and this field does not alter workbook statistical eligibility. These are implementation clarifications in support of D-043's approved data-preservation and draft-compatibility requirements.
