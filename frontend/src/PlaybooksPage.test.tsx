@@ -671,9 +671,13 @@ describe("PlaybooksPage", () => {
     const name = within(view).getByRole("textbox", { name: "Playbook name" });
     expect(name).toHaveAttribute("readonly");
 
-    const confirm = vi.spyOn(window, "confirm").mockReturnValue(true);
-    fireEvent.keyDown(name, { key: "X" });
+    const confirm = vi.spyOn(window, "confirm").mockReturnValue(false);
+    fireEvent.click(within(view).getByRole("checkbox", { name: "Use Concept One" }));
     expect(confirm).toHaveBeenCalledWith("Do you want to edit the actual Playbook?");
+    expect(screen.getByRole("dialog", { name: "View playbook" })).toBeTruthy();
+
+    confirm.mockReturnValue(true);
+    fireEvent.keyDown(name, { key: "X" });
     expect(screen.getByRole("dialog", { name: "Edit playbook" })).toBeTruthy();
     expect(within(screen.getByRole("dialog", { name: "Edit playbook" }))
       .getByRole("textbox", { name: "Playbook name" })).not.toHaveAttribute("readonly");
