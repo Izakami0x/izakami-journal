@@ -538,3 +538,8 @@ The owner has not yet rerun local checks or confirmed the rendered result after 
 Owner clarification: do not replace the danger-colored gauge track background with another color. The `background` declaration is now removed entirely from the shared `.trade-kpi-gauge, .trade-kpi-wl` rule. The rule retains only its height, overflow, and border-radius declarations. The KPI card surface remains unchanged; the green value/fill styling remains governed by its separate existing rule. This is a CSS-only change with no data or calculation impact.
 
 Owner local verification and visual confirmation for this exact revision remain pending. GitHub Actions remains paused; continue only on `phase-09-v2`.
+
+
+## Phase 09 Playbooks scope update — D-043 (2026-11-29)
+
+The owner approved a hybrid Playbooks workspace: retain the current searchable Concept and Playbook libraries/list views, add dedicated centered Concept Definition and Playbook editors, and retain the Edge Ledger role-grouped Rules table. D-043 supersedes D-042's exclusion of Concept Input type and Required-to-save fields. The production Concept model/API/database will persist input type, required-to-save, and ordered Dropdown options. Existing Concepts receive safe migration defaults; existing IDs, archive intervals, Playbook relationships, Trade-presence records, and historical Trade references must remain intact. Dropdown choices are used by Trade entry. See D-043 in docs/DECISIONS.md and the corresponding schema/API/UI specifications. This extension is approved but not yet implemented or verified.

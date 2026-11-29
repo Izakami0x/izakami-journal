@@ -221,3 +221,8 @@ A screen is not accepted merely because code exists or automated tests pass. Bef
 - `design/edge-ledger/style.css` (design-token and visual-spec header, layout, overlay, and responsive rules)
 - `design/edge-ledger/reference/README.md`
 - All available `prototype-light-*.png` and `prototype-dark-*.png` screenshot targets listed in the reference README.
+
+
+## Phase 09 Playbooks hybrid clarification — D-043 (owner approved 2026-11-29)
+
+Keep the current Concept Library as a searchable ordered list with identity, role, archive state, and row actions. Add New Concept; create/edit opens a centered modal styled after the Edge Ledger Concept Definition card, with Input type, Required to save, and a conditional ordered options editor for Dropdown. Keep the current Playbook Library list and summary. Add Add Playbook; create/edit opens a centered modal based on the Edge Ledger Playbook definition card, with editable name, thesis, entry trigger, stop-loss rule, target/exit rule, invalidation, and archive action. Keep the selected-Playbook Rules table grouped Required, Any of, Veto, and Tag. Keep Used, Required to save, and backend-provided Follow rate, Net R, Profit factor, and Win rate. Remove the Input column; the Concept Library owns Input type. Add New Rule/Concept to attach an existing active Concept without duplicating it and provide a path to create a Concept. Do not move selected-Playbook analytics into the global Concept Library. The prototype remains visual/interaction reference only; production data and analytics remain API-backed.

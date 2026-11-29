@@ -3108,3 +3108,8 @@ The owner has not yet rerun this revision. Rerun the focused Playbooks tests, fu
 | `npm run build` | PASS | Vite 6.4.6; 35 modules transformed. |
 
 The failing assertion queried the entire Playbooks tabpanel for absence of `Custom playbook 149`. The Playbook selection buttons intentionally remain visible and unfiltered; only the catalog list beneath the `All playbooks` heading is filtered. The test now scopes both search-result assertions to that accessible region. Test-only correction committed as `28672e363c36e17ccb39738078c6f46e2a8eaa4a`; owner rerun is pending. This is local owner-run evidence, not CI. Playbooks visual review/acceptance remains pending; Settings remains blocked. GitHub Actions remains paused and was not triggered.
+
+
+## 2026-11-29 — D-043 implementation gate opened (not run)
+
+The owner approved the persisted Concept input-definition and hybrid Playbooks UI extension. No code changes or tests are included in this approval record. Migration, catalog API, Trade typed-value persistence, required-to-save behavior, Trade-entry controls, centered modals, Rules table adjustments, and all associated regressions remain not implemented/not run. Do not infer a pass from prior Playbooks verification; it predates this newly approved scope. GitHub Actions remains paused.

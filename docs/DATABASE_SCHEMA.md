@@ -253,3 +253,10 @@ Added nullable `concept.archived_at` through Alembic migration `0005_concept_arc
 ## 2026-11-27 — Concept archive timestamp verification
 
 The owner reports that the migration/schema regression tests and full backend suite passed on Windows 10 at `phase-07` HEAD `a98b8029f10a435cff16fd6d417273782f2313fd`. The full suite had one expected skip for POSIX-only permission semantics (`backend/tests/test_database_paths.py:72`). This is local owner-reported verification, not CI. The `archived_at` column lifecycle and migration boundary are verified by the reported test run; D-033 adherence behavior is not implemented by this schema change.
+
+
+## D-043 — Concept input definitions (approved; implementation pending)
+
+The owner approved persisted Concept input definitions. Extend concept with input_type (CHECKBOX, NUMBER, or DROPDOWN), required_to_save (non-null boolean), and ordered Dropdown options. Prefer a normalized child table keyed by Concept ID and option position/value rather than an opaque JSON string. Existing Concepts migrate to CHECKBOX, false, and no options. Do not change IDs, display order, roles, archive timestamps, PlaybookConcept rows, TradeConceptPresence rows, or historical Trade references.
+
+TradeConceptPresence currently stores boolean present per Concept/Trade. Add a nullable textual value (or equivalent additive representation) for Number/Dropdown values while preserving present and existing checkbox rows. Do not invent values for historical records. Dropdown values must match the Concept's current options. Required-to-save validation must preserve incomplete-draft behavior and be covered by regression tests. Implementation status: pending; this is an approved design constraint, not evidence of a completed migration.
