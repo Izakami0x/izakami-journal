@@ -3125,3 +3125,21 @@ The correction has **not** been run by the owner. The earlier typecheck/build pa
 After fast-forwarding to `89a09bd`, the owner reran frontend checks on Windows 10. Focused Playbooks tests: **16 failed / 1 passed**; full suite: **16 failed / 43 passed**. The failures shared a render-time TypeError: when both the performance snapshot and selected Playbook were absent, the optional-chain comparison evaluated equal and the component dereferenced `.data` on a null snapshot. Typecheck reported TS18047 at the same expression; production build consequently failed. ESLint completed without a reported error in the supplied output.
 
 Corrected in `dfb6f5e` by explicitly checking `performanceSnapshot !== null` before accessing its Playbook/data. This is authored but not yet rerun locally. Focused/full tests, lint, typecheck, build, and visual acceptance remain gates. Do not proceed to Settings. CI remains paused.
+
+
+## 2026-11-29 — Playbooks frontend rerun and remaining test assertion
+
+The owner fast-forwarded the Windows 10 checkout to `2c8357708c2a4ab8ded8318c471dddfd02d2e42f` and ran the requested frontend commands from the already-open `frontend` directory. The extra `cd frontend` therefore produced a harmless path error (`frontend\\frontend` did not exist); the subsequent npm commands still ran from the correct frontend directory, as confirmed by Vitest's reported project path.
+
+Results on that commit:
+- Focused Playbooks tests: **1 failed, 16 passed**.
+- Full frontend suite: **1 failed, 58 passed** across 6 files.
+- ESLint: no error reported; the transcript proceeded to typecheck.
+- TypeScript typecheck: completed with no reported error.
+- Production build: **passed** (Vite 6.4.6; 35 modules transformed).
+
+The remaining failure is only an ambiguous test query in the large Playbook library test. `Custom playbook 151` intentionally appears twice inside the Playbooks panel: once as a selection button and once as the editor heading. The assertion used `getByText`, which requires a unique match. The production UI behavior is not implicated by this failure.
+
+A narrow test-only correction was committed on `phase-09-v2` as `d5c2dbe09c85e24aae715c381bdc3b1750433cce`: the assertion now targets the Playbook selection button by accessible role and name. No application code, API, calculation, persistence, schema, workbook, dependency, workflow, or CI behavior changed.
+
+The corrected test has **not** yet been rerun by the owner. Rerun the focused Playbooks tests and full frontend checks on the latest branch tip. Playbooks visual review/explicit acceptance remains pending; do not begin Settings. GitHub Actions remains paused and was not triggered. These are owner-run local results, not CI.
