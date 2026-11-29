@@ -20,16 +20,18 @@
 
 ## Current next actions
 
-**Current active gate — Playbooks selected view, performance, and archive behavior:**
-- [x] Shared shell, Dashboard, Reports, and Journal owner-accepted; toolbar verification and visual-acceptance gate cleared.
-- [x] Playbooks read-only performance API, selected-view table, and active-only archive hiding authored on `phase-09-v2`.
-- [x] Owner-run focused/full backend pytest on Windows 10 (46 focused tests; 214 passed, 1 expected POSIX-only skip).
-- [x] Owner reran backend Ruff after the E501 formatting correction; owner reported “All checks passed!”.
-- [ ] Rerun frontend focused/full tests, lint, typecheck, and production build after the Playbooks tabpanel, performance-loading, and test-query corrections (initial run: focused 2 failed/15 passed; full 2 failed/57 passed; lint 1 error; typecheck/build passed on the pre-correction revision).
-- [ ] Owner visual review in light/dark at 1440 × 900 and narrow widths, then explicit Playbooks acceptance.
-- [ ] Only after Playbooks acceptance, proceed to Settings.
+**Current active gate — D-044 Playbooks per-Playbook rule configuration:**
+- [x] Owner-approved D-044 semantics: Concept Add/Edit only Name/Input type; separate Dropdown option management; per-Playbook Used/Role/Required-to-save; read-only View prompt.
+- [x] Add migration 0007 to preserve legacy Role/Required-to-save values on existing Playbook–Concept relationships.
+- [x] Implement per-Playbook rule API/model, Trade adherence and Required-to-save validation, and Trade editor role resolution.
+- [x] Implement Concept options endpoint/manager and Playbook Add/Edit/View rule table without an Input column.
+- [x] Author migration, catalog, Trade API, and frontend regression coverage.
+- [ ] Owner-run Windows 10 backend Ruff, focused migration/catalog/Trade API tests, and full backend pytest on the current branch tip.
+- [ ] Owner-run frontend focused Playbooks/Trade tests, full test suite, lint, typecheck, and production build on the current branch tip.
+- [ ] Review desktop light/dark at 1440 × 900, narrow responsive layout, keyboard focus, and View-to-Edit confirmation; then provide explicit Playbooks acceptance.
+- [ ] Only after Playbooks automated verification and explicit visual acceptance, proceed to Settings.
 
-GitHub Actions remains paused and was not triggered; continue only on `phase-09-v2`.
+The owner reports the previous D-043 frontend test/lint/typecheck/build batch passed; exact counts and tested HEAD were not supplied. That evidence predates D-044 and does not verify the current code. Earlier D-043 backend results likewise predate migration 0007. GitHub Actions remains paused and must not be triggered; continue only on `phase-09-v2`.
 
 **Previous Journal gate — New/Edit Trade editor on `phase-09-v2`:**
 - [x] Shared shell, Dashboard, and D-040 Reports owner-accepted.
