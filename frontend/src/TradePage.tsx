@@ -58,7 +58,7 @@ const blankDraft: TradeDraft = {
   trade_date: "", entry_time: "", symbol: "", direction: "", playbook_id: "",
   phase: "", status: "TAKEN", entry_price: "", initial_stop: "", exit_price: "",
   size: "", fees: "0", mae_price: "", mfe_price: "", mistake_tag: "", notes: "",
-  concept_ids: [], evidence_links: {},
+  concept_ids: [], concept_values: {}, evidence_links: {},
 };
 
 async function responseError(response: Response): Promise<string> {
