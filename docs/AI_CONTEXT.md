@@ -2293,3 +2293,15 @@ Implementation is authored on `phase-09-v2`. Owner-run backend Ruff/pytest and f
 ## 2026-11-29 — Playbooks backend verification checkpoint
 
 The owner reports Windows 10 backend pytest success for Playbooks: 46 focused Trade API tests passed; the full backend suite passed 214 with one expected POSIX-only permission test skipped. Ruff initially failed on one E501 line in the Playbooks regression test; the line was reformatted in commit 55d91464086e24cd8322932ef2418ceef72c6202, pending owner rerun. These are owner-run local results, not CI. Playbooks frontend checks and visual acceptance remain pending; do not begin Settings until both gates clear. GitHub Actions remains paused. Continue only on phase-09-v2.
+
+
+## 2026-11-29 — Playbooks frontend verification findings and correction authored
+
+The owner ran the first Windows 10 frontend verification batch. Focused Playbooks tests: 2 failed, 15 passed. Full frontend suite: 2 failed, 57 passed. ESLint: one error in `PlaybooksPage.tsx` at the performance-loading effect (synchronous state updates inside the effect). TypeScript typecheck and production build passed. The two failures were: (1) the tab test expected both management tabpanels to exist, but the Playbooks panel was conditionally mounted only for the editor/empty-selection view; (2) the performance test used an unscoped `getByText("Concept One")`, which matched the same Concept in the management catalog and performance table.
+
+Correction authored on `phase-09-v2`:
+- The Playbooks management tabpanel now remains mounted and owns the Playbook selection tabs, management editor/list, and selected-Playbook performance view. It is hidden when the Concepts tab is active, preserving the tab's accessible control relationship across views.
+- Performance loading is derived from whether the response snapshot belongs to the currently selected Playbook object. The effect now only performs the request and records its asynchronous result/error; it no longer synchronously clears or sets loading state.
+- The duplicate-name regression assertion is scoped to the Rules table.
+
+Frontend implementation commit: `f0765aeeddf2a913a45214399b999238f942a853`; focused test correction commit: `c397eb547bdda90782ba47e99ccd1ad67c7cc0e6`. These changes are authored, not yet rerun locally. The initial passing typecheck/build do not verify this corrected revision. Rerun focused/full frontend tests, lint, typecheck, and production build on the latest branch tip. Then perform owner visual review in light/dark at 1440 × 900 and narrow widths and explicitly accept Playbooks before proceeding to Settings. No backend, API, calculation, schema, workbook, dependency, workflow, or CI changes. GitHub Actions remains paused.
