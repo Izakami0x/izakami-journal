@@ -306,8 +306,8 @@ describe("PlaybooksPage", () => {
     await screen.findByRole("heading", { name: "All playbooks" });
     fireEvent.click(screen.getByRole("button", { name: "Edit Baseline Playbook" }));
 
-    const retained = screen.getByRole("checkbox", { name: /Archived Concept/ });
-    const active = screen.getByRole("checkbox", { name: /Concept Three/ });
+    const retained = screen.getByRole("checkbox", { name: "Use Archived Concept" });
+    const active = screen.getByRole("checkbox", { name: "Use Concept Three" });
     expect(retained).toBeChecked();
     expect(retained).not.toBeDisabled();
     expect(active).not.toBeChecked();
@@ -402,7 +402,7 @@ describe("PlaybooksPage", () => {
     fetchMock.mockImplementation(async (input, init) => {
       const url = String(input);
       if ((url === "/api/playbooks?active_only=true" || url === "/api/playbooks") && init?.method === "POST") {
-        const body = JSON.parse(String(init.body)) as { selected_concept_ids: string[] };
+        const body = JSON.parse(String(init.body)) as { selected_concept_ids: string[]; concept_rules: Array<{ concept_id: string; used: boolean; role: string; required_to_save: boolean }> };
         return jsonResponse({
           ...initialPlaybooks[0],
           ...body,
@@ -432,7 +432,11 @@ describe("PlaybooksPage", () => {
         ([url, init]) => String(url) === "/api/playbooks" && init?.method === "POST",
       );
       expect(createCall).toBeTruthy();
-      expect(JSON.parse(String(createCall?.[1]?.body)).selected_concept_ids).toEqual(["C03"]);
+      const body = JSON.parse(String(createCall?.[1]?.body)) as { selected_concept_ids: string[]; concept_rules: Array<{ concept_id: string; used: boolean; role: string; required_to_save: boolean }> };
+      expect(body.selected_concept_ids).toEqual(["C03"]);
+      expect(body.concept_rules.find((rule) => rule.concept_id === "C03")).toEqual({
+        concept_id: "C03", used: true, role: "TAG", required_to_save: false,
+      });
     });
     expect(await screen.findByRole("status")).toHaveTextContent("Playbook created.");
   });
@@ -649,7 +653,7 @@ describe("PlaybooksPage", () => {
     fireEvent.click(screen.getByRole("button", { name: "Manage options for Concept One" }));
     const dialog = screen.getByRole("dialog", { name: "Manage Dropdown options" });
     const options = within(dialog).getByRole("textbox", { name: "Options" });
-    fireEvent.change(options, { target: { value: "London\\nNew York\\nTokyo" } });
+    fireEvent.change(options, { target: { value: "London\nNew York\nTokyo" } });
     fireEvent.click(within(dialog).getByRole("button", { name: "SAVE OPTIONS" }));
     await waitFor(() => {
       const call = fetchMock.mock.calls.find(([url, init]) =>
