@@ -609,6 +609,7 @@ export default function PlaybooksPage() {
       restorePlaybookFocusRef.current = true;
       setEditingPlaybookId(null);
       setPlaybookDraft(emptyPlaybook);
+      setPlaybookViewMode(false);
       setShowPlaybookEditor(false);
     }
     window.addEventListener("keydown", closeOnEscape);
