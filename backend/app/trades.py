@@ -265,6 +265,7 @@ def _validate_concept_inputs(
     concept_ids: list[str],
     concept_values: dict[str, str],
     *,
+    playbook_id: str | None,
     core_complete: bool,
 ) -> None:
     if not set(concept_values).issubset(set(concept_ids)):
@@ -297,17 +298,25 @@ def _validate_concept_inputs(
         concept = concepts[concept_id]
         if concept.input_type != "CHECKBOX" and concept_id not in concept_values:
             raise ValueError(f"Concept {concept_id} requires a value.")
-    if core_complete:
+    if core_complete and playbook_id is not None:
         required = db.scalars(
-            select(Concept).where(
+            select(Concept)
+            .join(
+                PlaybookConcept,
+                PlaybookConcept.concept_id == Concept.id,
+            )
+            .where(
+                PlaybookConcept.playbook_id == playbook_id,
+                PlaybookConcept.selected.is_(True),
+                PlaybookConcept.required_to_save.is_(True),
                 Concept.is_archived.is_(False),
-                Concept.required_to_save.is_(True),
             )
         ).all()
         absent = [item.name for item in required if item.id not in set(concept_ids)]
         if absent:
             raise ValueError(
-                "Complete Trades require these Concept inputs: " + ", ".join(absent)
+                "Complete Trades require these Concept inputs for this Playbook: "
+                + ", ".join(absent)
             )
 
 
@@ -723,7 +732,7 @@ def create_trade(db: Session, payload: TradeInput) -> dict:
         values.get(field) is not None for field, _ in _REQUIRED_FOR_CORE_COMPLETENESS
     )
     _validate_concept_inputs(
-        db, concept_ids, concept_values, core_complete=core_complete
+        db, concept_ids, concept_values, playbook_id=values.get("playbook_id"), core_complete=core_complete
     )
 
     sequence = (db.scalar(select(func.max(Trade.sequence))) or 0) + 1
@@ -820,11 +829,11 @@ def update_trade(db: Session, trade_id: str, payload: TradeInput) -> dict:
     )
     if "concept_ids" in payload.model_fields_set or "concept_values" in payload.model_fields_set:
         _validate_concept_inputs(
-            db, next_concept_ids, next_concept_values, core_complete=core_complete
+            db, next_concept_ids, next_concept_values, playbook_id=values.get("playbook_id", trade.playbook_id), core_complete=core_complete
         )
     elif core_complete:
         _validate_concept_inputs(
-            db, sorted(existing_concept_ids), existing_values, core_complete=True
+            db, sorted(existing_concept_ids), existing_values, playbook_id=values.get("playbook_id", trade.playbook_id), core_complete=True
         )
 
     try:
