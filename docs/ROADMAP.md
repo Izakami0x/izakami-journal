@@ -23,7 +23,8 @@
 **Current active gate — Playbooks selected view, performance, and archive behavior:**
 - [x] Shared shell, Dashboard, Reports, and Journal owner-accepted; toolbar verification and visual-acceptance gate cleared.
 - [x] Playbooks read-only performance API, selected-view table, and active-only archive hiding authored on `phase-09-v2`.
-- [ ] Owner-run backend Ruff and focused/full pytest.
+- [x] Owner-run focused/full backend pytest on Windows 10 (46 focused tests; 214 passed, 1 expected POSIX-only skip).
+- [ ] Owner reruns backend Ruff after the E501 formatting correction in 55d91464086e24cd8322932ef2418ceef72c6202.
 - [ ] Owner-run frontend focused/full tests, lint, typecheck, and production build.
 - [ ] Owner visual review in light/dark at 1440 × 900 and narrow widths, then explicit Playbooks acceptance.
 - [ ] Only after Playbooks acceptance, proceed to Settings.
@@ -1591,7 +1592,8 @@ The existing archive API is exposed prominently in the selected view and active 
 - [x] Add read-only backend Playbook/per-Concept performance endpoint and regression coverage.
 - [x] Add selected Playbook tabs, performance summary, role-grouped Rules table, and API-backed Used toggles.
 - [x] Expose Archive Playbook action and hide archived Playbooks from active UI without deleting history.
-- [x] Owner-run focused/full backend pytest on Windows 10 (46 focused tests; 214 passed, 1 expected POSIX-only skip). - [ ] Rerun backend Ruff after the E501 formatting correction in 55d91464086e24cd8322932ef2418ceef72c6202.
+- [x] Owner-run focused/full backend pytest on Windows 10 (46 focused tests; 214 passed, 1 expected POSIX-only skip).
+- [ ] Owner reruns backend Ruff after the E501 formatting correction in 55d91464086e24cd8322932ef2418ceef72c6202.
 - [ ] Owner-run focused/full frontend tests, lint, typecheck, and production build.
 - [ ] Owner visual review of Playbooks at 1440 × 900 in light/dark and narrow responsive widths, then explicit acceptance.
 
