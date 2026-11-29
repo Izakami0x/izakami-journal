@@ -307,9 +307,9 @@ export default function TradePage({ initialTradeId, addTradeRequest = 0, initial
         })
         .filter((concept): concept is CatalogReference => Boolean(concept))
     : [];
-  const editorOutsideConcepts = editorAvailableConcepts.filter(
-    (concept) => !editorPlaybook?.selected_concept_ids.includes(concept.id),
-  );
+  const editorOutsideConcepts = editorAvailableConcepts
+    .filter((concept) => !editorPlaybook?.selected_concept_ids.includes(concept.id))
+    .map((concept) => ({ ...concept, role: "TAG", required_to_save: false }));
 
   function openTrade(trade: Trade, trigger: HTMLButtonElement) {
     rowTriggerRef.current = trigger;
