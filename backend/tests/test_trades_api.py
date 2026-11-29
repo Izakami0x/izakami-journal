@@ -1793,3 +1793,17 @@ def test_required_to_save_concepts_gate_complete_trades_but_allow_incomplete_dra
         ),
     )
     assert accepted.status_code == 201, accepted.text
+
+    independent_playbook = client.post(
+        "/api/playbooks",
+        json={"name": "No required execution grade"},
+    )
+    assert independent_playbook.status_code == 201, independent_playbook.text
+    independent_trade = client.post(
+        "/api/trades",
+        json=complete_trade_payload(
+            playbook_id=independent_playbook.json()["id"],
+            concept_ids=[],
+        ),
+    )
+    assert independent_trade.status_code == 201, independent_trade.text
