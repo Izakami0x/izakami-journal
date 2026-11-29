@@ -1662,3 +1662,8 @@ Follow-up corrections are authored in `7abe8a3`, `ffa055a`, and `427b475`: expli
 - [ ] Playbooks visual review and explicit owner acceptance.
 
 Settings remains blocked; GitHub Actions remains paused.
+
+
+## D-044 verification gate update — 2026-11-29
+
+Backend verification is owner-reported passed on `305a13102a9a8e797d18300b2068bc2c319f249d` (Ruff; focused 75 passed; full 225 passed / 1 expected Windows skip). Frontend lint emitted no diagnostics, typecheck passed, and production build passed on that same HEAD. Frontend automated tests remain blocked by one ambiguous Playbook selector query (focused 36 passed / 1 failed; full 62 passed / 1 failed). A test-only scoping correction has been authored but awaits owner rerun. Migration upgrade and Playbooks visual review/explicit acceptance remain required before this phase gate clears. Settings must not begin until those gates are complete. GitHub Actions remains paused.
