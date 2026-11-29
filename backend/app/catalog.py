@@ -246,7 +246,7 @@ class PlaybookUpdate(BaseModel):
     @field_validator(
         "thesis", "instruments_timeframes", "entry_trigger", "stop_loss_rule",
         "target_exit_rule", "written_rules", "invalidation", "selected_concept_ids",
-        mode="before",
+        "concept_rules", mode="before",
     )
     @classmethod
     def reject_null_fields(cls, value):
