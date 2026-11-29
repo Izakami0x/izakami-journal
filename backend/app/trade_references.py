@@ -96,6 +96,7 @@ def resolve_trade_references(
             select(PlaybookConcept).where(
                 PlaybookConcept.playbook_id == payload.playbook_id,
                 PlaybookConcept.concept_id.in_(payload.concept_ids),
+                PlaybookConcept.selected.is_(True),
             )
         ).all()
     } if payload.concept_ids else {}
