@@ -7,11 +7,11 @@ import { EMPTY_DASHBOARD_FILTERS, type DashboardFilters } from "./dashboardFilte
 import ReportsPage from "./ReportsPage";
 
 const areas = [
-  { id: "dashboard", label: "Dashboard", icon: "gauge" },
-  { id: "journal", label: "Journal", icon: "book" },
-  { id: "reports", label: "Reports", icon: "candle" },
-  { id: "playbooks", label: "Playbooks", icon: "target" },
-  { id: "settings", label: "Settings", icon: "sliders" },
+  { id: "dashboard", label: "Dashboard", icon: "gauge", code: 1 },
+  { id: "journal", label: "Journal", icon: "book", code: 2 },
+  { id: "reports", label: "Reports", icon: "candle", code: 3 },
+  { id: "playbooks", label: "Playbooks", icon: "target", code: 4 },
+  { id: "settings", label: "Settings", icon: "sliders", code: 5 },
 ] as const;
 
 type AreaId = (typeof areas)[number]["id"];

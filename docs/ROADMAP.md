@@ -26,7 +26,10 @@
 - [x] Review the supplied toolbar HTML/CSS/JS in `design/references/toolbar/`.
 - [x] Replace the persistent sidebar with a floating, proximity-revealed center-left toolbar using repository theme tokens.
 - [x] Connect the top action to the existing Add Trade workflow and preserve five-page navigation.
-- [ ] Owner-run focused App/TradePage tests, full frontend suite, lint, typecheck, and production build.
+- [x] Owner-run focused App tests (9/9), focused TradePage tests (16/16), full frontend suite (57/57), and ESLint passed on Windows 10 at `4f67f05761a20f7c55d219de0cf817e40b4bc14b`.
+- [x] Identify the shared TS2339 failure: `active.code` was used by the foundation fallback, but navigation-area metadata did not declare `code`.
+- [x] Add explicit numeric codes to all five navigation-area definitions; this is a type-only metadata correction and preserves the existing fallback display.
+- [ ] Rerun focused App/TradePage tests, full frontend suite, lint, typecheck, and production build on the correction commit.
 - [ ] Owner visual review in light/dark at 1440 × 900 and narrow width; verify hover/focus labels, active icon-only state, proximity reveal/hide, toolbar-only blur, and Add Trade behavior.
 - [ ] Explicit owner acceptance of the revised shared shell. Playbooks remains paused until this gate clears; GitHub Actions remains paused.
 

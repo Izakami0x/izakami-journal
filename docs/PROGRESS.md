@@ -3062,3 +3062,18 @@ The owner supplied the toolbar reference files under `design/references/toolbar/
 The toolbar follows the supplied icon order: Add Trade, Dashboard, Journal, Reports, Playbooks, divider, Settings. The top action routes to Journal and opens the existing Add Trade modal through keyed initial state, avoiding synchronous state updates inside an effect; the originating toolbar button remains the modal's focus-return target. Active navigation is indicated by icon highlight only; section labels appear on hover/focus. Existing repository light/dark tokens are used. Keyboard shortcuts from the reference, the skip link, page-heading focus transfer, keyboard focus, touch reveal, and reduced-motion handling are retained.
 
 This is a shared-shell presentation/interaction change only. No backend/API/domain/calculation/database/workbook/dependency/workflow behavior was changed. Focused/full frontend tests, lint, typecheck, production build, and owner visual acceptance for this revision have not yet been run/reported. GitHub Actions remains paused and was not triggered. Work remains only on `phase-09-v2`; Playbooks must wait until the toolbar shell gate is cleared.
+
+
+## 2026-11-29 — Floating toolbar owner-run verification and TypeScript correction
+
+The owner pulled and tested toolbar commit `4f67f05761a20f7c55d219de0cf817e40b4bc14b` on Windows 10. Reported results:
+- `npm test -- src/App.test.tsx`: PASS, 9/9.
+- `npm test -- src/TradePage.test.tsx`: PASS, 16/16.
+- `npm test`: PASS, 6 test files, 57/57.
+- `npm run lint`: PASS.
+- `npm run typecheck`: FAIL, TS2339 at `frontend/src/App.tsx:221`: `active.code` did not exist on the inferred navigation-area union.
+- `npm run build`: FAIL on the same TypeScript error; no production bundle was produced.
+
+The correction adds numeric `code` metadata to each of the five navigation-area entries, matching the existing foundation fallback's `00{active.code}` display. This is a narrow TypeScript model correction; no route, navigation, toolbar, API, workbook, calculation, persistence, or product behavior changes. The correction is authored on `phase-09-v2`; owner rerun is required before marking typecheck/build passed.
+
+Toolbar visual review and explicit owner acceptance have not yet been reported. GitHub Actions remains paused and was not triggered. Do not begin Playbooks until the corrected local checks and toolbar visual acceptance clear the shared-shell gate.

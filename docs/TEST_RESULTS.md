@@ -2970,3 +2970,19 @@ Owner local verification and visual confirmation for this exact revision remain 
 The owner confirms all requested local Windows 10 frontend checks now work after the latest Journal changes: focused TradePage tests, focused App tests, full frontend test suite, `npm run lint`, `npm run typecheck`, and `npm run build`. Exact command output, counts, runtime versions, local working-tree state, and tested commit SHA were not supplied; no numeric totals or tested SHA are inferred. This is owner-reported local verification, not GitHub Actions CI.
 
 The owner explicitly confirms the Journal visual review is satisfactory and that screenshots are not required as documentation evidence. This verbal confirmation is accepted for the New/Edit Trade editor and the Journal slice; it is not an independent screenshot inspection. The Journal verification and owner-acceptance gates are cleared. GitHub Actions remains paused and was not triggered. Work remains only on `phase-09-v2`.
+
+
+## 2026-11-29 — Floating toolbar verification on Windows 10
+
+**Tested source commit:** `4f67f05761a20f7c55d219de0cf817e40b4bc14b` (owner pulled this commit on `phase-09-v2`; local working-tree cleanliness was not reported).
+
+| Command | Result | Evidence |
+|---|---|---|
+| `npm test -- src/App.test.tsx` | PASS | 1 file; 9 tests passed |
+| `npm test -- src/TradePage.test.tsx` | PASS | 1 file; 16 tests passed |
+| `npm test` | PASS | 6 files; 57 tests passed |
+| `npm run lint` | PASS | ESLint completed without reported errors |
+| `npm run typecheck` | FAIL | TS2339 at `src/App.tsx:221`: `active.code` is absent from the navigation-area union type |
+| `npm run build` | FAIL | TypeScript compilation stopped on the same TS2339 error; Vite production build did not complete |
+
+**Correction authored:** add numeric `code` metadata (1–5) to each navigation-area object so the existing foundation fallback's `active.code` reference is correctly typed. This correction has not yet been owner-run. Do not claim typecheck or build success until the owner reruns them on the correction commit. Toolbar visual review/acceptance remains pending. These are owner-run local results, not CI; GitHub Actions remains paused and was not triggered.
