@@ -3021,3 +3021,22 @@ Added backend API regressions for selected-Playbook performance across eligible 
 | `.venv\\Scripts\\python -m pytest` | PASS | 214 passed, 1 skipped; skip at `backend/tests/test_database_paths.py:72` because POSIX permission semantics do not apply on Windows. |
 
 The results are owner-run local verification, not GitHub Actions CI. Frontend focused/full tests, lint, typecheck, production build, and Playbooks visual review/explicit acceptance remain pending. GitHub Actions remains paused and was not triggered.
+
+
+## 2026-11-29 — Playbooks first frontend verification and correction handoff
+
+**Environment:** Owner-reported Windows 10 local run. The exact tested source SHA and local working-tree state were not supplied.
+
+| Command | Result | Evidence |
+|---|---|---|
+| `npm test -- src/PlaybooksPage.test.tsx` | FAIL | 2 failed, 15 passed. Failures: expected both management tabpanels to exist; the Playbooks tabpanel was conditionally mounted. |
+| `npm test` | FAIL | 2 failed, 57 passed. The same two Playbooks test failures were present in the full suite. |
+| `npm run lint` | FAIL | One ESLint error at `PlaybooksPage.tsx` performance-loading effect for synchronous state updates inside the effect. |
+| `npm run typecheck` | PASS | Owner reported success on the pre-correction revision. |
+| `npm run build` | PASS | Owner reported success on the pre-correction revision. |
+
+**Corrections authored on `phase-09-v2`:**
+- Commit `f0765aeeddf2a913a45214399b999238f942a853`: persist the Playbooks tabpanel across tab states and include all Playbooks-tab content within it; derive performance loading from a response snapshot keyed to the selected Playbook rather than synchronously updating loading state inside the effect.
+- Commit `c397eb547bdda90782ba47e99ccd1ad67c7cc0e6`: scope the repeated `Concept One` assertion to the Rules table, avoiding a duplicate match in the management catalog.
+
+The corrected revision has not yet been owner-run. The earlier typecheck/build passes do not apply to the corrected revision. Rerun focused/full frontend tests, lint, typecheck, and build on the latest branch tip. Playbooks visual review/acceptance remains pending. These are owner-run local results, not CI; GitHub Actions remains paused and was not triggered.
