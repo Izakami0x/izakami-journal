@@ -166,3 +166,8 @@ The owner reports the first four Journal visual checks complete (desktop light, 
 ### 2026-11-29 — Owner floating toolbar override (current shell refinement)
 
 The owner supplied `design/references/toolbar/` and explicitly requested that it replace the persistent sidebar before Playbooks starts. The production shell is adapted in React/TypeScript: top Add Trade action opens the existing Journal modal; Dashboard, Journal, Reports, Playbooks, and Settings use the reference icons/order; active state is highlight-only; names are hover/focus tooltips. The toolbar is centered vertically at the left edge, floats over the page, reveals near the left-edge proximity zone, and applies translucent backdrop blur only to its own panel. It does not reserve page width or add a full-screen overlay. Theme colors come from the current repository tokens. Keyboard shortcuts from the supplied reference are retained, while keyboard focus, touch reveal, reduced motion, and the skip link remain supported. Automated checks and owner visual acceptance for this shell refinement are pending; do not start Playbooks until this shared-shell change is verified and accepted. GitHub Actions remains paused.
+
+
+### Playbooks — implementation authored (2026-11-29)
+
+Selected-Playbook tabs, summary/performance context, and role-grouped Rules table are authored. The new read-only API returns workbook-eligible Playbook performance and per-Concept follow rate, Net R, PF, and win rate using backend Decimal calculations. The existing archive API is exposed in the UI; active catalogue reads exclude archived Playbooks, while historical Trade references remain intact. Owner-run verification and visual acceptance are pending. Do not advance to Settings until this gate clears.

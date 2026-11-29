@@ -20,20 +20,15 @@
 
 ## Current next actions
 
-**Current active gate — floating navigation toolbar on `phase-09-v2`:**
-- [x] Journal visual and automated-check gate cleared by owner report.
-- [x] Read the current README and AI Context; verified the authorized branch is `phase-09-v2`.
-- [x] Review the supplied toolbar HTML/CSS/JS in `design/references/toolbar/`.
-- [x] Replace the persistent sidebar with a floating, proximity-revealed center-left toolbar using repository theme tokens.
-- [x] Connect the top action to the existing Add Trade workflow and preserve five-page navigation.
-- [x] Owner-run focused App tests (9/9), focused TradePage tests (16/16), full frontend suite (57/57), and ESLint passed on Windows 10 at `4f67f05761a20f7c55d219de0cf817e40b4bc14b`.
-- [x] Identify the shared TS2339 failure: `active.code` was used by the foundation fallback, but navigation-area metadata did not declare `code`.
-- [x] Add explicit numeric codes to all five navigation-area definitions; this is a type-only metadata correction and preserves the existing fallback display.
-- [x] Owner confirms the corrected revision passes focused App/TradePage tests, the full frontend suite, lint, TypeScript typecheck, and production build on Windows 10. Exact command transcripts, counts, runtime versions, and tested HEAD SHA were not supplied.
-- [x] Owner confirms the toolbar visual tests/review passed, including the requested visual behavior; verbal confirmation is accepted as the visual-acceptance record. No independent screenshot inspection is claimed.
-- [x] Shared-shell verification and owner visual-acceptance gate cleared. Playbooks is the next Phase 09 slice; GitHub Actions remains paused and was not triggered.
+**Current active gate — Playbooks selected view, performance, and archive behavior:**
+- [x] Shared shell, Dashboard, Reports, and Journal owner-accepted; toolbar verification and visual-acceptance gate cleared.
+- [x] Playbooks read-only performance API, selected-view table, and active-only archive hiding authored on `phase-09-v2`.
+- [ ] Owner-run backend Ruff and focused/full pytest.
+- [ ] Owner-run frontend focused/full tests, lint, typecheck, and production build.
+- [ ] Owner visual review in light/dark at 1440 × 900 and narrow widths, then explicit Playbooks acceptance.
+- [ ] Only after Playbooks acceptance, proceed to Settings.
 
-### Historical Journal gate record (superseded by the owner acceptance recorded below)
+GitHub Actions remains paused and was not triggered; continue only on `phase-09-v2`.
 
 **Previous Journal gate — New/Edit Trade editor on `phase-09-v2`:**
 - [x] Shared shell, Dashboard, and D-040 Reports owner-accepted.

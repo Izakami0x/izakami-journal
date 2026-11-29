@@ -161,6 +161,9 @@ This component is shared by the Journal side drawer Notes tab and Add/Edit modal
 
 ## 7. Playbooks
 
+**Production-model clarification (D-042):** The Edge Ledger's Input and Required to save columns are prototype-only and are not part of the approved production Concept model; omit them rather than inventing persistence fields. The production Rules table retains Rule, Used, Role, Follow rate, Net R, Profit factor, and Win rate. Per-Concept performance is supplied by the backend using eligible Trades assigned to the selected Playbook. Archive is available from the selected Playbook and removes the Playbook from the active UI while preserving historical references.
+
+
 - Page title and concise explanation that the Journal checklist is built from Playbooks.
 - Playbook tabs across the top, with a “+ New playbook” action.
 - Selected Playbook summary card:
