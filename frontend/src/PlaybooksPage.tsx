@@ -829,7 +829,7 @@ export default function PlaybooksPage() {
                           </select></td>
                           <td><input type="checkbox" aria-label={`Required to save ${concept.name}`} checked={rule.required_to_save}
                             disabled={archivedUnused || saving}
-                            onChange={(event) => playbookViewMode ? requestPlaybookEdit(event) : updatePlaybookRule(concept.id, { required_to_save: event.target.checked })} /></td>
+                            onChange={(event) => playbookViewMode ? requestPlaybookEdit() : updatePlaybookRule(concept.id, { required_to_save: event.target.checked })} /></td>
                         </tr>;
                       })}
                     </tbody>
