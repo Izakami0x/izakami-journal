@@ -374,6 +374,7 @@ export default function PlaybooksPage() {
   function resetPlaybookEditor() {
     setEditingPlaybookId(null);
     setPlaybookDraft(emptyPlaybook);
+    setPlaybookViewMode(false);
     setShowPlaybookEditor(false);
   }
 
@@ -764,82 +765,98 @@ export default function PlaybooksPage() {
             <button className="catalog-modal-close" type="button" aria-label="Close Playbook Definition" onClick={cancelPlaybookEdit}>×</button>
             <div className="catalog-card-heading">
               <span>PLAYBOOK DEFINITION</span>
-              <h2 id="playbook-editor-title">{editingPlaybookId ? "Edit playbook" : "New playbook"}</h2>
-              <p>Define the thesis, execution rules, and the concepts that make up this setup.</p>
+              <h2 id="playbook-editor-title">{playbookViewMode ? "View playbook" : editingPlaybookId ? "Edit playbook" : "New playbook"}</h2>
+              <p>{playbookViewMode ? "Review the Playbook definition and its rule assignments." : "Define the thesis, execution rules, and the concepts that make up this setup."}</p>
             </div>
             <form onSubmit={savePlaybook}>
               <label className="catalog-field">
                 <span>Playbook name</span>
-                <input ref={playbookNameInputRef} required value={playbookDraft.name}
+                <input ref={playbookNameInputRef} required readOnly={playbookViewMode} onClick={playbookViewMode ? requestPlaybookEdit : undefined} value={playbookDraft.name}
                   onChange={(event) => updatePlaybookField("name", event.target.value)}
                   placeholder="e.g. Reversal setup" />
               </label>
               <label className="catalog-field">
                 <span>Thesis</span>
-                <textarea rows={3} value={playbookDraft.thesis}
+                <textarea rows={3} readOnly={playbookViewMode} onClick={playbookViewMode ? requestPlaybookEdit : undefined} value={playbookDraft.thesis}
                   onChange={(event) => updatePlaybookField("thesis", event.target.value)} />
               </label>
               <label className="catalog-field">
                 <span>Instruments / timeframes</span>
-                <textarea rows={2} value={playbookDraft.instruments_timeframes}
+                <textarea rows={2} readOnly={playbookViewMode} onClick={playbookViewMode ? requestPlaybookEdit : undefined} value={playbookDraft.instruments_timeframes}
                   onChange={(event) => updatePlaybookField("instruments_timeframes", event.target.value)} />
               </label>
               <div className="catalog-field-grid">
                 <label className="catalog-field">
                   <span>Entry trigger</span>
-                  <textarea rows={3} value={playbookDraft.entry_trigger}
+                  <textarea rows={3} readOnly={playbookViewMode} onClick={playbookViewMode ? requestPlaybookEdit : undefined} value={playbookDraft.entry_trigger}
                     onChange={(event) => updatePlaybookField("entry_trigger", event.target.value)} />
                 </label>
                 <label className="catalog-field">
                   <span>Stop-loss rule</span>
-                  <textarea rows={3} value={playbookDraft.stop_loss_rule}
+                  <textarea rows={3} readOnly={playbookViewMode} onClick={playbookViewMode ? requestPlaybookEdit : undefined} value={playbookDraft.stop_loss_rule}
                     onChange={(event) => updatePlaybookField("stop_loss_rule", event.target.value)} />
                 </label>
                 <label className="catalog-field">
                   <span>Target / exit rule</span>
-                  <textarea rows={3} value={playbookDraft.target_exit_rule}
+                  <textarea rows={3} readOnly={playbookViewMode} onClick={playbookViewMode ? requestPlaybookEdit : undefined} value={playbookDraft.target_exit_rule}
                     onChange={(event) => updatePlaybookField("target_exit_rule", event.target.value)} />
                 </label>
                 <label className="catalog-field">
                   <span>Invalidation</span>
-                  <textarea rows={3} value={playbookDraft.invalidation}
+                  <textarea rows={3} readOnly={playbookViewMode} onClick={playbookViewMode ? requestPlaybookEdit : undefined} value={playbookDraft.invalidation}
                     onChange={(event) => updatePlaybookField("invalidation", event.target.value)} />
                 </label>
               </div>
               <label className="catalog-field">
                 <span>Written rules</span>
-                <textarea rows={3} value={playbookDraft.written_rules}
+                <textarea rows={3} readOnly={playbookViewMode} onClick={playbookViewMode ? requestPlaybookEdit : undefined} value={playbookDraft.written_rules}
                   onChange={(event) => updatePlaybookField("written_rules", event.target.value)} />
               </label>
 
-              <fieldset className="catalog-concept-picker">
-                <legend>Concept selection</legend>
-                <p>Select the Concepts that define this Playbook. Archived selections already attached to this Playbook can be retained or removed, but cannot be newly added.</p>
-                <div className="catalog-concept-options">
-                  {concepts.map((concept) => {
-                    const checked = playbookDraft.selected_concept_ids.includes(concept.id);
-                    const disabled = concept.is_archived && !checked;
-                    return (
-                      <label className={disabled ? "catalog-concept-option disabled" : "catalog-concept-option"} key={concept.id}>
-                        <input type="checkbox" checked={checked} disabled={disabled}
-                          onChange={(event) => toggleSelectedConcept(concept.id, event.target.checked)} />
-                        <span><strong>{concept.name}</strong><small>{concept.id} · {roleOptions.find((role) => role.value === concept.role)?.label}{concept.is_archived ? " · Archived" : ""}</small></span>
-                      </label>
-                    );
-                  })}
+              <section className="catalog-concept-picker" aria-labelledby="playbook-concept-rules-title">
+                <div className="catalog-list-heading">
+                  <div><span>RULE ASSIGNMENTS</span><h3 id="playbook-concept-rules-title">Concepts</h3></div>
                 </div>
-              </fieldset>
+                <p>Configure whether each Concept is used in this Playbook, its role, and whether it is required to save a complete Trade.</p>
+                <div className="playbook-rule-editor-table-wrap">
+                  <table className="playbook-rule-editor-table">
+                    <thead><tr><th>Concept</th><th>Used</th><th>Role</th><th>Required to save</th></tr></thead>
+                    <tbody>
+                      {concepts.map((concept) => {
+                        const rule = playbookDraft.concept_rules.find((item) => item.concept_id === concept.id) ?? {
+                          concept_id: concept.id, used: false, role: "TAG" as ConceptRole, required_to_save: false,
+                        };
+                        const archivedUnused = concept.is_archived && !rule.used;
+                        return <tr key={concept.id} className={archivedUnused ? "archived" : ""}>
+                          <td><strong>{concept.name}</strong><small>{concept.id}{concept.is_archived ? " · Archived" : ""}</small></td>
+                          <td><input type="checkbox" aria-label={`Use ${concept.name}`} checked={rule.used}
+                            disabled={archivedUnused || saving}
+                            onChange={(event) => playbookViewMode ? requestPlaybookEdit(event) : updatePlaybookRule(concept.id, { used: event.target.checked })} /></td>
+                          <td><select aria-label={`Role for ${concept.name}`} value={rule.role}
+                            disabled={archivedUnused || saving}
+                            onChange={(event) => playbookViewMode ? requestPlaybookEdit(event) : updatePlaybookRule(concept.id, { role: event.target.value as ConceptRole })}>
+                            {roleOptions.map((role) => <option key={role.value} value={role.value}>{role.label}</option>)}
+                          </select></td>
+                          <td><input type="checkbox" aria-label={`Required to save ${concept.name}`} checked={rule.required_to_save}
+                            disabled={archivedUnused || saving}
+                            onChange={(event) => playbookViewMode ? requestPlaybookEdit(event) : updatePlaybookRule(concept.id, { required_to_save: event.target.checked })} /></td>
+                        </tr>;
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              </section>
               <div className="catalog-form-actions">
-                {editingPlaybookId && <button className="catalog-danger" type="button" disabled={saving}
+                {!playbookViewMode && editingPlaybookId && <button className="catalog-danger" type="button" disabled={saving}
                   onClick={() => {
                     const editing = playbooks.find((item) => item.id === editingPlaybookId);
                     if (editing) void togglePlaybookArchive(editing);
                   }}>ARCHIVE PLAYBOOK</button>}
-                <button className="catalog-primary" type="submit" disabled={saving || !playbookDraft.name.trim()}>
+                {!playbookViewMode && <button className="catalog-primary" type="submit" disabled={saving || !playbookDraft.name.trim()}>
                   {saving ? "SAVING…" : editingPlaybookId ? "SAVE PLAYBOOK" : "CREATE PLAYBOOK"}
-                </button>
-                {editingPlaybookId && <button className="catalog-secondary" type="button"
-                  onClick={cancelPlaybookEdit}>CANCEL</button>}
+                </button>}
+                {playbookViewMode && <button className="catalog-primary" type="button" onClick={() => setPlaybookViewMode(false)}>EDIT PLAYBOOK</button>}
+                <button className="catalog-secondary" type="button" onClick={cancelPlaybookEdit}>{playbookViewMode ? "CLOSE" : "CANCEL"}</button>
               </div>
             </form>
           </section>
@@ -853,12 +870,7 @@ export default function PlaybooksPage() {
             <div className="catalog-list-heading">
               <div><span>IDENTITY / RULES / STATUS</span><h2 id="playbook-list-title">All playbooks</h2></div>
               <div className="catalog-list-actions">
-                <button type="button" className="catalog-primary" onClick={() => {
-                  setEditingPlaybookId(null);
-                  setPlaybookDraft(emptyPlaybook);
-                  setShowPlaybookEditor(true);
-                  setTab("playbooks");
-                }} disabled={saving}>+ ADD PLAYBOOK</button>
+                <button type="button" className="catalog-primary" onClick={newPlaybook} disabled={saving}>+ ADD PLAYBOOK</button>
                 <label className="catalog-search">
                 <span className="sr-only">Search playbooks</span>
                 <input ref={playbookSearchInputRef} aria-label="Search playbooks" placeholder="Search playbooks…" value={playbookSearch}
@@ -886,6 +898,7 @@ export default function PlaybooksPage() {
                       {item.thesis && <p className="catalog-entity-summary">{item.thesis}</p>}
                     </div>
                     <div className="catalog-entity-actions">
+                      <button type="button" aria-label={"View " + item.name} onClick={(event) => viewPlaybook(item, event.currentTarget)} disabled={saving}>VIEW</button>
                       <button type="button" aria-label={"Edit " + item.name} onClick={(event) => editPlaybook(item, event.currentTarget)} disabled={saving}>EDIT</button>
                       <button type="button" aria-label={"Archive " + item.name} onClick={() => togglePlaybookArchive(item)} disabled={saving}>ARCHIVE</button>
                     </div>
