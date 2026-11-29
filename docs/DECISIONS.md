@@ -204,3 +204,17 @@ The authored implementation keeps the original TradeConceptPresence.present flag
 To prevent historical Trades from being reinterpreted, input_type becomes immutable after a Concept has any Trade presence row. Dropdown options may be added or reordered, but an option already used by a Trade value cannot be removed. Create a new Concept if a different input type is needed.
 
 Required-to-save is enforced for a complete Trade only after all seven existing core fields are populated. Incomplete drafts remain saveable, and this field does not alter workbook statistical eligibility. These are implementation clarifications in support of D-043's approved data-preservation and draft-compatibility requirements.
+
+
+## D-044 — Playbook-scoped Concept rules and separate Dropdown options management — 2026-11-29
+
+**Status:** Approved by owner. This refines D-043's property placement and editor behavior; it does not change D-042's performance population, metrics, archive semantics, or backend calculation ownership.
+
+1. **Concept Definition editor:** Add/Edit contains only Concept name and Input type. Role and Required-to-save are not global Concept properties in the active UI or Trade behavior.
+2. **Dropdown options:** Manage options separately from the Concept Definition modal, using a Manage Options action in the Concept Library list. A Dropdown Concept may be created before options are configured; a Trade cannot save a Dropdown value that is not in its saved option list.
+3. **Playbook-owned rules:** Every Playbook–Concept relationship owns Used, Role (Required / Any of / Veto / Tag), and Required to save. The same Concept can have different roles and save requirements in different Playbooks. The Input column is excluded from the Playbook rule table because Input type belongs to the Concept definition.
+4. **Migration:** Add the per-relationship Role and Required-to-save fields. Copy legacy Concept-level values to each existing relationship so current Playbooks preserve their behavior. New relationships default to Used=false, Role=Tag, Required-to-save=false.
+5. **Trade behavior:** Adherence uses the Role on the Trade's selected Playbook relationship. Required-to-save applies only to Used relationships marked Required-to-save for that Playbook, and only when the seven existing core Trade fields are complete. Incomplete drafts remain saveable. These checks do not alter statistical eligibility.
+6. **View behavior:** Playbook View mode is read-only. Attempting to interact with a field, Used checkbox, or Role/Required control prompts whether to edit the actual Playbook. Edit mode opens only after confirmation; a direct Edit Playbook action is also available.
+
+The owner authorizes the additive SQLite/Alembic migration, SQLAlchemy relationship model, catalog/Trade APIs, Trade editor role resolution, Playbooks UI, and regression tests required for these semantics. Preserve stable Concept/Playbook IDs, Trade presence/value rows, historical references, archive behavior, and all existing financial calculations. No workbook, dependency, workflow, CI, or unrelated feature changes. Work only on \`phase-09-v2\`; GitHub Actions remains paused. Automated verification and explicit Playbooks visual acceptance remain mandatory before Settings.
