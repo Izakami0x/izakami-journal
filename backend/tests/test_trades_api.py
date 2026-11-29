@@ -1601,9 +1601,9 @@ def test_dashboard_target_ladder_uses_the_combined_dashboard_filter_population(c
 
 
 def test_playbook_performance_uses_valid_taken_and_missed_trades_and_concept_presence(client):
-    winning = client.post("/api/trades", json=complete_trade_payload(concept_ids=["C01"]))
+    winning = client.post("/api/trades", json=complete_trade_payload(entry_price="1.1", fees="0", concept_ids=["C01"]))
     losing = client.post("/api/trades", json=complete_trade_payload(
-        status="MISSED", exit_price="1.08", concept_ids=["C16"],
+        status="MISSED", entry_price="1.1", exit_price="1.08", fees="0", concept_ids=["C16"],
     ))
     incomplete = client.post("/api/trades", json={"playbook_id": "PB01"})
     assert winning.status_code == losing.status_code == incomplete.status_code == 201
@@ -1612,19 +1612,19 @@ def test_playbook_performance_uses_valid_taken_and_missed_trades_and_concept_pre
     result = response.json()
     assert result["eligible_trade_count"] == 2
     assert result["performance"]["trades"] == 2
-    assert result["performance"]["win_rate"] == "0.5"
-    assert result["performance"]["net_r"] == "0"
-    assert result["performance"]["profit_factor"] == "1"
+    assert Decimal(result["performance"]["win_rate"]) == Decimal("0.5")
+    assert Decimal(result["performance"]["net_r"]) == Decimal("0")
+    assert Decimal(result["performance"]["profit_factor"]) == Decimal("1")
     by_id = {item["concept_id"]: item for item in result["concepts"]}
-    assert by_id["C01"]["follow_rate"] == "0.5"
-    assert by_id["C01"]["net_r"] == "2"
+    assert Decimal(by_id["C01"]["follow_rate"]) == Decimal("0.5")
+    assert Decimal(by_id["C01"]["net_r"]) == Decimal("2")
     assert by_id["C01"]["profit_factor"] == "no losses"
-    assert by_id["C01"]["win_rate"] == "1"
+    assert Decimal(by_id["C01"]["win_rate"]) == Decimal("1")
     assert by_id["C01"]["used"] is True
-    assert by_id["C16"]["follow_rate"] == "0.5"
-    assert by_id["C16"]["net_r"] == "-2"
-    assert by_id["C16"]["profit_factor"] == "0"
-    assert by_id["C16"]["win_rate"] == "0"
+    assert Decimal(by_id["C16"]["follow_rate"]) == Decimal("0.5")
+    assert Decimal(by_id["C16"]["net_r"]) == Decimal("-2")
+    assert Decimal(by_id["C16"]["profit_factor"]) == Decimal("0")
+    assert Decimal(by_id["C16"]["win_rate"]) == Decimal("0")
     assert by_id["C16"]["used"] is False
 
 
