@@ -49,3 +49,12 @@ Verification and owner visual acceptance are pending; see docs/TEST_RESULTS.md a
 - Matched the reference Save trade / Close header actions and modal sizing while retaining the production data model and existing evidence-link fields.
 - Kept calculations backend-owned; new or changed results are shown after persistence rather than approximated in the browser.
 - Added/updated regression coverage. Local tests, lint, typecheck, build, and editor visual acceptance are pending.
+
+
+## 2026-11-29 — Playbooks Concept definitions and hybrid editor (D-043)
+
+- Added persisted Concept input types (Checkbox, Number, Dropdown), Required to save, and ordered Dropdown options.
+- Added typed Number/Dropdown values to Trade persistence and Trade-entry controls while retaining existing checkbox presence compatibility.
+- Added centered Concept Definition and Playbook editor modals while retaining searchable Concept and Playbook library lists.
+- Added a New Rule/Concept picker and Required-to-save column to selected-Playbook Rules.
+- Added migration, API, Trade, and frontend regression coverage. Verification and owner visual acceptance are pending; GitHub Actions remains paused.
