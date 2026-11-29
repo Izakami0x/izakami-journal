@@ -85,12 +85,12 @@ Do not remove punctuation or internal characters from the comparison key. Preser
 |---|---|---|
 | id | TEXT PK | Immutable; C01–C16 for workbook baseline, UUID for new Concepts |
 | name | TEXT | Editable, non-empty |
-| role | TEXT | `REQUIRED`, `ANY_OF`, `TAG`, or `VETO`; editable assignment |
+| input_type | TEXT | `CHECKBOX`, `NUMBER`, or `DROPDOWN`; defines the Trade-entry value control |
 | display_order | INTEGER | Editable ordering; not identity |
 | is_archived | INTEGER | Boolean; default false; archived Concepts are hidden from new selections by default |
 | created_at / updated_at | TEXT | Application metadata |
 
-The role vocabulary and calculation semantics are invariant. A user's change to a concept's assigned role is a normal configuration edit and can create a field-level Merge conflict. There is no fixed count limit.
+The legacy `role` and `required_to_save` Concept columns remain for compatibility with the original catalog and migration history. They are not authoritative after migration 0007; active role and Required-to-save settings live on each `playbook_concept` relationship. The Concept Definition editor edits only name and input type. There is no fixed count limit.
 
 ### 2.6 `playbook` — unbounded playbook library
 
@@ -111,16 +111,18 @@ The role vocabulary and calculation semantics are invariant. A user's change to 
 
 Performance outputs (trade count, win rate, net P/L, expectancy, profit factor, average adherence, t-stat, verdict) are derived and are not persisted as user inputs. There is no fixed count limit.
 
-### 2.7 `playbook_concept` — selected concepts for each playbook
+### 2.7 `playbook_concept` — Playbook-specific Concept rules
 
 | Column | Type | Rules |
 |---|---|---|
 | playbook_id | TEXT FK | References `playbook.id` |
 | concept_id | TEXT FK | References `concept.id` |
-| selected | INTEGER | Boolean; only selected relations need be stored |
+| selected | INTEGER | Boolean; UI label: Used |
+| role | TEXT | `REQUIRED`, `ANY_OF`, `TAG`, or `VETO`; scoped to this Playbook |
+| required_to_save | INTEGER | Boolean; complete Trades for this Playbook must include the Concept when selected and true |
 | PRIMARY KEY | | (`playbook_id`, `concept_id`) |
 
-A playbook can select any number of existing Concepts. Validate all references against the complete staged Concept collection during import. Do not store role semantics on the relationship; role belongs to the Concept.
+A Concept may have a different role and Required-to-save setting in every Playbook. Existing rows are retained; migration 0007 copies legacy Concept values into each existing relationship as the initial configuration. A Playbook may have explicit unselected rows so role/required settings survive toggling Used off. Validate all references against the complete staged Concept collection during import.
 
 ### 2.8 `trade` — journal records
 
