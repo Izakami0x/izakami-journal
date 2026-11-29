@@ -537,7 +537,10 @@ def _serialize_trades(db: Session, trades: list[Trade]) -> list[dict]:
                 PlaybookConcept.concept_id,
                 PlaybookConcept.role,
                 PlaybookConcept.required_to_save,
-            ).where(PlaybookConcept.playbook_id.in_(playbook_ids))
+            ).where(
+                PlaybookConcept.playbook_id.in_(playbook_ids),
+                PlaybookConcept.selected.is_(True),
+            )
         ).all()
         rule_settings = {
             (playbook_id, concept_id): (role, required_to_save)
