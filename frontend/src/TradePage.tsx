@@ -36,7 +36,11 @@ type Trade = {
   adherence: { rules_required: number; rules_met: number; rule_adherence: string | null; veto_count: number; extra_concept_count: number; plan_followed: boolean | null } | null;
 };
 type Options = { concepts: CatalogReference[]; playbooks: CatalogReference[] };
-type PlaybookDetail = { id: string; name: string; thesis: string | null; written_rules: string | null; selected_concept_ids: string[]; is_archived: boolean };
+type PlaybookDetail = {
+  id: string; name: string; thesis: string | null; written_rules: string | null;
+  selected_concept_ids: string[]; is_archived: boolean;
+  concept_rules?: Array<{ concept_id: string; used: boolean; role: string; required_to_save: boolean }>;
+};
 type JournalSummary = { trade_count: number; wins?: number; losses?: number; breakeven?: number; net_pl: string | null; net_r?: string | null; profit_factor: string | null; win_rate: string | null; risk_reward?: { average_winner_r?: string | null; average_loser_r?: string | null; realized_reward_risk?: string | null }; cumulative_r_curve?: { points: Array<{ cumulative_r: string }> } };
 type JournalSettings = { mistake_tags: string[] };
 type TradeDraft = {
@@ -291,7 +295,16 @@ export default function TradePage({ initialTradeId, addTradeRequest = 0, initial
   );
   const editorPlaybookConcepts = editorPlaybook
     ? editorPlaybook.selected_concept_ids
-        .map((id) => editorConceptCatalog.find((concept) => concept.id === id))
+        .map((id) => {
+          const concept = editorConceptCatalog.find((item) => item.id === id);
+          if (!concept) return null;
+          const rule = editorPlaybook.concept_rules?.find((item) => item.concept_id === id);
+          return {
+            ...concept,
+            role: rule?.role ?? concept.role ?? "TAG",
+            required_to_save: rule?.required_to_save ?? false,
+          };
+        })
         .filter((concept): concept is CatalogReference => Boolean(concept))
     : [];
   const editorOutsideConcepts = editorAvailableConcepts.filter(
