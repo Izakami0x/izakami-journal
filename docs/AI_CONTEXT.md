@@ -2355,3 +2355,14 @@ The owner has not yet rerun this revision. Rerun the focused Playbooks tests, fu
 ## 2026-11-29 — Playbooks search assertion scope
 
 The Playbook selector buttons and the searchable `All playbooks` catalog list are separate UI surfaces. Search filters the catalog list; it does not remove Playbooks from the selector. Regression assertions for search inclusion/exclusion must be scoped to the `All playbooks` region, not the entire Playbooks tabpanel. Do not change selector behavior to satisfy a test that conflates these surfaces. Test-only correction `28672e363c36e17ccb39738078c6f46e2a8eaa4a` scopes both assertions to that region; owner verification remains pending.
+
+
+## Owner-approved Playbooks model/UI extension — D-043 (2026-11-29)
+
+D-043 supersedes D-042 only for Concept input properties and Playbooks presentation. Persist Concept input_type (CHECKBOX, NUMBER, DROPDOWN), required_to_save (boolean), and ordered Dropdown options. Dropdown requires a non-empty, trimmed, unique option list. Checkbox and Number have no options. Reject incompatible payloads; clear Dropdown options atomically when switching type or reject the update. Existing Concepts migrate to CHECKBOX, false, and no options. Preserve IDs, order, roles, archive state/timestamps, PlaybookConcept relations, TradeConceptPresence rows, and historical Trade references.
+
+Keep the current searchable ordered Concept Library and Playbook Library list views. Add dedicated New Concept and Add Playbook actions with centered modals styled after the Edge Ledger Concept Definition and Playbook definition cards. Concept editor includes input type, Required to save, and conditional Dropdown options. Playbook editor includes editable name, thesis, entry trigger, stop-loss rule, target/exit rule, invalidation, and archive action. Retain the selected-Playbook Rules grouping and Used, Required to save, Follow rate, Net R, Profit factor, and Win rate. Remove the Rules table Input column; input type belongs in the Concept Library. Add New Rule/Concept to attach existing active Concepts without duplicates and provide a route to create a Concept.
+
+Analytics remain backend-owned and scoped to the selected Playbook; do not show them as global Concept metrics. Trade entry consumes persisted input definitions; preserve Checkbox behavior and add typed Number/Dropdown values with Dropdown option validation. Required-to-save validation must preserve incomplete drafts and must not silently become workbook statistical eligibility. Keep financial/statistical calculations in backend Decimal code.
+
+D-043 authorizes the necessary SQLite/Alembic, model, API, Trade-entry UI, Playbooks UI, and regression-test changes only. No workbook, dependency, workflow/CI, unrelated feature, or branch changes. Work only on phase-09-v2; CI remains paused. Do not begin Settings until Playbooks automated verification and owner visual acceptance clear.

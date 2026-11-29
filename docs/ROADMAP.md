@@ -1618,3 +1618,8 @@ At `4ce4346`, the owner reports 16/17 focused Playbooks tests and 58/59 full fro
 ### Playbooks search regression follow-up — 2026-11-29
 
 The large-library search test now checks filtered results inside the `All playbooks` catalog region, not the whole tabpanel. The selection-button strip remains an independent, unfiltered Playbook selector by design. Test-only correction `28672e363c36e17ccb39738078c6f46e2a8eaa4a` awaits owner verification. Playbooks automated verification and visual acceptance remain open; Settings is still blocked.
+
+
+## Phase 09 — D-043 Playbooks scope extension (approved; implementation pending)
+
+Before Phase 09 Playbooks exit, complete: Alembic/model support for input type, required-to-save, ordered Dropdown options, and backwards-compatible typed Trade Concept values; catalog API validation/read/write; Trade API/UI integration for Checkbox, Number, and Dropdown; required-to-save diagnostics that preserve incomplete drafts; hybrid searchable library lists with dedicated create actions and centered Concept/Playbook modals; Rules table with role grouping and selected-Playbook analytics but no Input column; New Rule/Concept picker; migration/API/Trade/frontend/accessibility/responsive/theme/data-preservation verification; and owner visual acceptance. Settings remains blocked until all Playbooks gates clear. GitHub Actions remains paused. This entry records scope only; no implementation or pass is claimed.

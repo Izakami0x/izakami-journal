@@ -3166,3 +3166,10 @@ The owner has not yet rerun this revision. Rerun the focused Playbooks tests, fu
 ## 2026-11-29 — Playbooks search regression assertion scope correction
 
 The owner reran frontend checks on `79fe0821599ed393d669919f13d54a7d200353d1`: focused Playbooks tests 16 passed/1 failed; full frontend tests 58 passed/1 failed across 6 files; ESLint and TypeScript typecheck completed without reported errors; production build passed (Vite 6.4.6, 35 modules transformed). The remaining assertion incorrectly searched the entire Playbooks tabpanel for the absence of `Custom playbook 149`. The selection-button strip intentionally remains unfiltered; only the `All playbooks` catalog list responds to the search input. The test now scopes the positive and negative assertions to the accessible `All playbooks` region. Test-only commit: `28672e363c36e17ccb39738078c6f46e2a8eaa4a`. This correction has not been owner-run. Playbooks visual review/acceptance remains pending; Settings remains blocked. GitHub Actions remains paused and was not triggered.
+
+
+## 2026-11-29 — D-043 approved Playbooks model/UI extension
+
+The owner approved persisted Concept Input type (Checkbox, Number, Dropdown), Required to save, and ordered Dropdown options, including their use in Trade entry. The owner also approved the hybrid UI: retain searchable Concept/Playbook library lists; add New Concept and Add Playbook actions; use centered Concept Definition and Playbook editor modals; retain grouped Rules and selected-Playbook metrics, remove the Rules Input column, keep Required to save, and add New Rule/Concept.
+
+Approval/scope record only: no migration, API, frontend implementation, test, or verification is claimed. Preserve IDs, order, archive history, Playbook relationships, Trade presence, historical references, and incomplete-draft behavior. Work only on phase-09-v2; GitHub Actions remains paused. Settings remains blocked.

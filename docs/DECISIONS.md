@@ -182,3 +182,16 @@ The first owner-run Windows 10 check exposed an extra closing parenthesis in `Tr
 - Omit prototype Input and Required-to-save columns because the production Concept schema does not define those properties.
 - Expose Archive Playbook in the selected view and active list. Archived Playbooks disappear from the normal active UI but are not deleted; existing Trade references and historical analytics remain resolvable. The restore endpoint remains a recovery path, not a normal UI archive browser.
 - No database/schema/workbook/dependency/workflow changes. Work only on `phase-09-v2`; GitHub Actions remains paused.
+
+
+## D-043 — Playbooks hybrid UI and persisted Concept input definitions — 2026-11-29
+
+**Status:** Approved by owner for Phase 09 implementation. This supersedes D-042 only for the Concept-property exclusion and Playbooks presentation. D-042 remains authoritative for performance population, metric definitions, archive visibility, and backend-owned calculations.
+
+The owner approved a hybrid workspace. Keep the current searchable, ordered Concept Library list, search, identity, role, archive state, and Edit/Archive/Restore actions. Add New Concept; create/edit opens a centered modal styled after the Edge Ledger Concept Definition card. Keep the current searchable Playbook Library and summary; add Add Playbook; create/edit opens a centered modal with editable name, thesis, entry trigger, stop-loss rule, target/exit rule, invalidation, and archive action. Keep the Rules table grouped Required / Any of / Veto / Tag with Used, Required to save, Follow rate, Net R, Profit factor, and Win rate. Remove the Input column; input type is defined in the Concept Library. Add New Rule/Concept to select an existing active Concept without duplicating it and provide a route to create a Concept.
+
+Persist Concept input_type (CHECKBOX, NUMBER, DROPDOWN), required_to_save (boolean), and ordered options. Dropdown requires at least one trimmed, non-empty, unique option. Checkbox and Number store no options. Reject incompatible payloads; switching away from Dropdown must clear options atomically or reject the update. Existing Concepts migrate to CHECKBOX, false, and no options. Preserve IDs, order, roles, archive state/timestamps, PlaybookConcept relationships, TradeConceptPresence rows, and historical Trade references.
+
+Trade entry consumes these definitions. Preserve existing Checkbox behavior; add Number and Dropdown values using a backwards-compatible typed representation. Dropdown values must match the Concept's saved options. Required-to-save is a Trade save validation rule, not a workbook statistical eligibility rule. Preserve incomplete-draft behavior for unrelated core fields and report precise missing required Concept inputs.
+
+Follow rate, Net R, Profit factor, and Win rate remain backend-provided selected-Playbook metrics; do not show them as universal global Concept metrics. The owner authorizes SQLite/Alembic, SQLAlchemy model, catalog and Trade APIs, Trade-entry UI, Playbooks UI, and regression tests. No workbook edits, dependency changes, workflow/CI changes, unrelated features, or branch changes. Work only on phase-09-v2; CI remains paused. Playbooks verification and owner visual acceptance remain required before Settings.
