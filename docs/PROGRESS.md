@@ -3242,3 +3242,15 @@ Commits: `d60b724` (migration/Ruff import order), `7d053b8` (Playbooks regressio
 
 The prior owner-run results remain: backend **224 passed, 1 failed, 1 skipped**; frontend **58 passed, 5 failed**. Those counts describe the pre-correction revision and must not be carried forward as current results. Rerun the focused migration/catalog/Trade API tests, full backend suite, Ruff, focused/full frontend tests, lint, typecheck, and build on the latest HEAD. Then perform the Playbooks visual review. Settings remains blocked. GitHub Actions remains paused and was not triggered.
 Follow-up: a second Used-checkbox selector in the Playbook-create regression was also made explicit in commit `2e6f2f65ccfea9a412b3a0e43114dfba4d2a92e0`; this is part of the same test-fixture correction set and remains unverified.
+
+
+## 2026-11-29 — D-044 follow-up fixes after owner verification transcript
+
+The owner-run transcript on `337ea329831391546725e1d23a8c0b5b26e730d9` showed:
+- Git fast-forward and HEAD verification succeeded.
+- Backend Ruff/pytest did not run because the PowerShell session was already in `frontend`; root-relative `.venv\Scripts\python` was therefore unresolved. The next `Set-Location frontend` targeted `frontend\frontend`.
+- Focused frontend tests: 35 passed, 2 failed. Full frontend tests: 61 passed, 2 failed.
+- The remaining Playbooks failure was an ambiguous Custom concept 150 checkbox selector. The remaining Trade failure asserted a Playbook-scoped Required-to-save marker without first selecting the Playbook.
+- Frontend lint emitted no diagnostics. Typecheck and build each failed with 21 TypeScript errors rooted in nullable entries from the Playbook Concept mapping and an incompatible type predicate.
+
+Targeted source/test corrections are authored in commits `7abe8a3`, `ffa055a`, and `427b475`: explicit non-null narrowing in `TradePage.tsx`, exact Used checkbox accessible name in the large-catalog test, and explicit Playbook selection in the typed Trade test. These corrections are not yet verified. Re-run backend checks from the repository root and frontend checks from the frontend directory on the latest HEAD. Do not begin Settings. GitHub Actions remains paused.
