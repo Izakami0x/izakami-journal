@@ -305,7 +305,7 @@ export default function TradePage({ initialTradeId, addTradeRequest = 0, initial
             required_to_save: rule?.required_to_save ?? false,
           };
         })
-        .filter((concept): concept is CatalogReference => Boolean(concept))
+        .filter((concept) => concept !== null)
     : [];
   const editorOutsideConcepts = editorAvailableConcepts
     .filter((concept) => !editorPlaybook?.selected_concept_ids.includes(concept.id))
