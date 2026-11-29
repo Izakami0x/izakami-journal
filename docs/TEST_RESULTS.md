@@ -3008,3 +3008,16 @@ The tested commit SHA, runtime versions, exact outputs, and local working-tree s
 ## 2026-11-29 — Playbooks performance API and archive UI regressions authored
 
 Added backend API regressions for selected-Playbook performance across eligible TAKEN and MISSED Trades, exclusion of incomplete/ineligible records, per-Concept follow rate/Net R/PF/win-rate values, archived Playbook historical references, and unknown Playbook IDs. Added frontend regressions for API-backed selected-Playbook metrics and archive removal from the active UI. These tests are authored but **not yet run by the owner**. Backend Ruff and focused/full pytest, frontend focused/full tests, lint, typecheck, production build, and Playbooks visual review remain pending. GitHub Actions remains paused and was not triggered.
+
+
+## 2026-11-29 — Playbooks backend verification and lint follow-up
+
+**Environment:** Owner-reported Windows 10 local run. Exact tested source SHA and local working-tree state were not supplied.
+
+| Command | Result | Evidence |
+|---|---|---|
+| `.venv\\Scripts\\python -m ruff check backend` | FAIL on initial run | One E501 line-length violation at `backend/tests/test_trades_api.py:1604` (119 characters; limit 100). The test call was reformatted in commit `55d91464086e24cd8322932ef2418ceef72c6202`; corrected Ruff rerun is pending. |
+| `.venv\\Scripts\\python -m pytest backend/tests/test_trades_api.py` | PASS | 46 tests passed. |
+| `.venv\\Scripts\\python -m pytest` | PASS | 214 passed, 1 skipped; skip at `backend/tests/test_database_paths.py:72` because POSIX permission semantics do not apply on Windows. |
+
+The results are owner-run local verification, not GitHub Actions CI. Frontend focused/full tests, lint, typecheck, production build, and Playbooks visual review/explicit acceptance remain pending. GitHub Actions remains paused and was not triggered.
