@@ -28,7 +28,7 @@ type Trade = {
   status: "TAKEN" | "MISSED"; entry_price: string | null; initial_stop: string | null;
   exit_price: string | null; size: string | null; fees: string; mae_price: string | null;
   mfe_price: string | null; mistake_tag: string | null; notes: string | null;
-  concept_ids: string[]; concept_values: Record<string, string>;
+  concept_ids: string[]; concept_values?: Record<string, string>;
   concepts: CatalogReference[]; evidence_links: Record<string, string>;
   draft: { is_incomplete: boolean; missing_required_fields: string[] };
   diagnostics: TradeDiagnostics;

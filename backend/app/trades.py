@@ -43,6 +43,7 @@ from .calculations import (
 )
 from .models import (
     Concept,
+    ConceptOption,
     EvidenceLink,
     InstrumentSetting,
     MistakeTag,
@@ -517,13 +518,19 @@ def _serialize_trades(db: Session, trades: list[Trade]) -> list[dict]:
     ).all()
     concepts_by_trade: dict[str, list[dict]] = {trade_id: [] for trade_id in trade_ids}
     values_by_trade: dict[str, dict[str, str]] = {trade_id: {} for trade_id in trade_ids}
+    concept_ids = {concept.id for _, concept in presence_rows}
+    options_by_concept: dict[str, list[str]] = {concept_id: [] for concept_id in concept_ids}
+    if options_by_concept:
+        option_rows = db.execute(
+            select(ConceptOption.concept_id, ConceptOption.value)
+            .where(ConceptOption.concept_id.in_(options_by_concept))
+            .order_by(ConceptOption.concept_id, ConceptOption.position)
+        ).all()
+        for concept_id, value in option_rows:
+            options_by_concept[concept_id].append(value)
     for presence, concept in presence_rows:
         if presence.present:
-            options = db.scalars(
-                select(ConceptOption.value)
-                .where(ConceptOption.concept_id == concept.id)
-                .order_by(ConceptOption.position)
-            ).all()
+            options = options_by_concept[concept.id]
             concepts_by_trade[presence.trade_id].append({
                 "id": concept.id,
                 "name": concept.name,
@@ -532,7 +539,7 @@ def _serialize_trades(db: Session, trades: list[Trade]) -> list[dict]:
                 "is_archived": concept.is_archived,
                 "input_type": concept.input_type,
                 "required_to_save": concept.required_to_save,
-                "options": list(options),
+                "options": options,
                 "value": presence.value,
             })
             if presence.value is not None:
