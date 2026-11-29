@@ -597,7 +597,7 @@ describe("PlaybooksPage", () => {
     render(<PlaybooksPage />);
     await screen.findByRole("heading", { name: "All concepts" });
     fireEvent.click(screen.getByRole("tab", { name: /PLAYBOOK LIBRARY/ }));
-    fireEvent.click(screen.getByRole("button", { name: "Baseline Playbook" }));
+    fireEvent.click(screen.getAllByRole("button", { name: "Baseline Playbook" })[0]);
     await screen.findByText("Too early (0/30 trades)");
     fireEvent.click(screen.getByRole("button", { name: "+ NEW RULE / CONCEPT" }));
     const picker = screen.getByRole("dialog", { name: /Add rules to Baseline Playbook/ });
