@@ -184,15 +184,11 @@ describe("PlaybooksPage", () => {
     fireEvent.click(within(conceptPanel).getByRole("button", { name: "+ NEW CONCEPT" }));
     expect(within(conceptPanel).getByRole("dialog", { name: "New concept" })).toBeTruthy();
     expect(within(conceptPanel).getByRole("textbox", { name: "Display name" })).toBeTruthy();
-    const role = within(conceptPanel).getByRole("combobox", { name: "Role" });
-    expect(role).toHaveAttribute("aria-describedby", "concept-role-meaning");
-    expect(document.getElementById("concept-role-meaning")).toHaveTextContent(
-      "Every selected Required concept must be present.",
-    );
     expect(within(conceptPanel).getByRole("combobox", { name: "Input type" })).toBeTruthy();
-    expect(within(conceptPanel).getByRole("checkbox", { name: "Required to save" })).toBeTruthy();
+    expect(within(conceptPanel).queryByRole("combobox", { name: "Role" })).toBeNull();
+    expect(within(conceptPanel).queryByRole("checkbox", { name: "Required to save" })).toBeNull();
     fireEvent.change(within(conceptPanel).getByRole("combobox", { name: "Input type" }), { target: { value: "DROPDOWN" } });
-    expect(within(conceptPanel).getByRole("textbox", { name: /Dropdown options/ })).toBeTruthy();
+    expect(within(conceptPanel).queryByRole("textbox", { name: /Dropdown options/ })).toBeNull();
     fireEvent.click(within(conceptPanel).getByRole("button", { name: "Close Concept Definition" }));
     expect(within(conceptPanel).getByRole("textbox", { name: "Search concepts" })).toBeTruthy();
 
@@ -213,7 +209,11 @@ describe("PlaybooksPage", () => {
     ]) {
       expect(within(playbookPanel).getByRole("textbox", { name })).toBeTruthy();
     }
-    expect(within(playbookPanel).getByRole("group", { name: "Concept selection" })).toBeTruthy();
+    const ruleTable = within(playbookPanel).getByRole("table");
+    expect(within(ruleTable).getByRole("columnheader", { name: "Used" })).toBeTruthy();
+    expect(within(ruleTable).getByRole("columnheader", { name: "Role" })).toBeTruthy();
+    expect(within(ruleTable).getByRole("columnheader", { name: "Required to save" })).toBeTruthy();
+    expect(within(ruleTable).queryByRole("columnheader", { name: "Input" })).toBeNull();
     expect(within(playbookPanel).getByRole("textbox", { name: "Search playbooks" })).toBeTruthy();
   });
 
@@ -359,8 +359,7 @@ describe("PlaybooksPage", () => {
       const url = String(input);
       if (url === "/api/concepts" && init?.method === "POST") {
         const body = JSON.parse(String(init.body)) as {
-          name: string; role: string; input_type: string;
-          required_to_save: boolean; options: string[];
+          name: string; input_type: string;
         };
         return jsonResponse({
           id: "new-concept-uuid",
@@ -381,10 +380,6 @@ describe("PlaybooksPage", () => {
       target: { value: "Owner concept" },
     });
     fireEvent.change(screen.getByLabelText("Input type"), { target: { value: "DROPDOWN" } });
-    fireEvent.click(screen.getByRole("checkbox", { name: "Required to save" }));
-    fireEvent.change(screen.getByRole("textbox", { name: /Dropdown options/ }), {
-      target: { value: "London\nNew York" },
-    });
     fireEvent.click(screen.getByRole("button", { name: "CREATE CONCEPT" }));
 
     await waitFor(() => {
@@ -392,11 +387,9 @@ describe("PlaybooksPage", () => {
         ([url, init]) => String(url) === "/api/concepts" && init?.method === "POST",
       );
       expect(createCall).toBeTruthy();
-      expect(JSON.parse(String(createCall?.[1]?.body))).toMatchObject({
+      expect(JSON.parse(String(createCall?.[1]?.body))).toEqual({
         name: "Owner concept",
         input_type: "DROPDOWN",
-        required_to_save: true,
-        options: ["London", "New York"],
       });
     });
     expect(await screen.findByRole("status")).toHaveTextContent("Concept created.");
