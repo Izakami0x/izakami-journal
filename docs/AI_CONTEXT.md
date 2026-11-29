@@ -2441,3 +2441,8 @@ Follow-up corrections are authored on `phase-09-v2`:
 Commits: `7abe8a3c07ea4289a2183febd7367235756d5758`, `ffa055ac4e45386bd0aaea9be51289d794d9117a`, and `427b475198994bb5b8277bbd7a0a85ab13bcedd1`.
 
 No post-correction tests have run. The lint command reported no diagnostics in the transcript, but the overall gate is not cleared. Re-run backend checks from the repository root, then frontend checks from `frontend`, on the latest HEAD. GitHub Actions remains paused. Settings remains blocked.
+
+
+## 2026-11-29 — D-044 latest verification state
+
+Owner-run Windows 10 verification on `phase-09-v2` HEAD `305a13102a9a8e797d18300b2068bc2c319f249d`: Ruff passed; focused backend tests 75 passed; full backend suite 225 passed / 1 expected POSIX-only skip; frontend lint emitted no diagnostics; frontend typecheck and production build passed. Focused frontend tests had 36 passed / 1 failed; full frontend tests had 62 passed / 1 failed. The single failure is a test query ambiguity: the global Journal filter and Add Trade dialog each label a select as Playbook. The test correction now scopes the query to the Add Trade dialog using Testing Library `within`; this correction is authored but not owner-verified. Do not claim the frontend test gate is clear until focused and full frontend suites pass on the new commit. Migration upgrade and Playbooks visual acceptance are still pending. Do not begin Settings. GitHub Actions remains paused and must not be triggered.
