@@ -558,7 +558,7 @@ def _serialize_trades(db: Session, trades: list[Trade]) -> list[dict]:
             trade = trade_by_id[presence.trade_id]
             role, required_to_save = rule_settings.get(
                 (trade.playbook_id, concept.id),
-                (concept.role, concept.required_to_save),
+                ("TAG", False),
             )
             concepts_by_trade[presence.trade_id].append({
                 "id": concept.id,
@@ -969,7 +969,7 @@ def read_playbook_performance(db: Session, playbook_id: str) -> dict:
             profit_factor = "–"
         rule_rows.append({
             "concept_id": concept.id, "name": concept.name,
-            "role": relation.role if relation is not None else concept.role,
+            "role": relation.role if relation is not None else "TAG",
             "is_archived": concept.is_archived,
             "required_to_save": (
                 relation.required_to_save if relation is not None else False
