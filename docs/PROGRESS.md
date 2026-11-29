@@ -3161,3 +3161,8 @@ The previous test-only correction changed the initial assertion for `Custom play
 The remaining assertion now targets the selection button by role and accessible name. This test-only change is committed on `phase-09-v2` as `b0cf298fb94fd889c1e70d5845cb9b4c0ca369af`. No application code, API, calculations, persistence, schema, workbook, dependencies, workflow, or CI behavior changed.
 
 The owner has not yet rerun this revision. Rerun the focused Playbooks tests, full frontend tests, lint, typecheck, and build from the current `frontend` directory without changing directories. Playbooks visual review and explicit acceptance remain pending; do not begin Settings. GitHub Actions remains paused and was not triggered. These are owner-run local results, not CI.
+
+
+## 2026-11-29 — Playbooks search regression assertion scope correction
+
+The owner reran frontend checks on `79fe0821599ed393d669919f13d54a7d200353d1`: focused Playbooks tests 16 passed/1 failed; full frontend tests 58 passed/1 failed across 6 files; ESLint and TypeScript typecheck completed without reported errors; production build passed (Vite 6.4.6, 35 modules transformed). The remaining assertion incorrectly searched the entire Playbooks tabpanel for the absence of `Custom playbook 149`. The selection-button strip intentionally remains unfiltered; only the `All playbooks` catalog list responds to the search input. The test now scopes the positive and negative assertions to the accessible `All playbooks` region. Test-only commit: `28672e363c36e17ccb39738078c6f46e2a8eaa4a`. This correction has not been owner-run. Playbooks visual review/acceptance remains pending; Settings remains blocked. GitHub Actions remains paused and was not triggered.
