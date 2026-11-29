@@ -2410,3 +2410,18 @@ The same Concept may have different Role and Required-to-save settings in differ
 Playbook Add/Edit/View uses one centered definition surface with a rule table containing Concept, Used, Role, and Required to save. Do not add an Input column. View mode is read-only: field/checkbox/role interaction prompts whether the owner wants to edit the actual Playbook; only after confirmation switch to Edit mode. The explicit Edit Playbook action is also available.
 
 The current implementation adds migration 0007, per-Playbook API/model behavior, the separate Dropdown options endpoint, Trade editor role overlay, Playbooks modal/view behavior, and regression tests. All new D-044 changes are authored but **verification is pending**. Do not claim backend/frontend tests, Ruff, lint, typecheck, build, migration upgrade, or visual acceptance passed until the owner runs the current branch tip. GitHub Actions remains paused. Continue only on `phase-09-v2`; do not begin Settings until Playbooks automated checks and owner visual acceptance are clear.
+
+
+## 2026-11-29 — D-044 targeted verification corrections
+
+The first owner-run D-044 verification transcript identified a migration regression (legacy Concept `required_to_save` remained true after its value had been copied to the Playbook relationship), a Ruff import-order issue, ambiguous Playbooks checkbox test selectors, an escaped-newline Dropdown test fixture, and a Trade editor fixture that still modeled the superseded Concept-global Role/Required-to-save contract.
+
+Targeted corrections are authored on `phase-09-v2`:
+- Migration 0007 now clears the legacy Concept-level `required_to_save` compatibility field after copying it to existing PlaybookConcept rows. The relationship-level values remain authoritative and preserve the prior behavior.
+- Migration import ordering is corrected.
+- Playbooks tests use exact Used/Required-to-save accessible names, assert the relationship-level create payload, and use actual newline characters for Dropdown options.
+- The typed Trade editor test supplies relationship-level rules from the selected Playbook and neutral legacy Concept fields.
+
+Commits: `d60b724658ea5244ef32801a7a3091e12c05f7ed`, `7d053b84be604f170f86d9eb1e7199bd51bff38c`, and `cb0dd40087a30f37070856a486767395f32ece47`.
+
+These corrections have not been executed locally. Do not treat earlier failing counts as results for this revision. Run the full D-044 backend/frontend verification and migration upgrade on the current branch tip; visual acceptance remains pending. GitHub Actions remains paused and must not be triggered. Settings remains blocked.
