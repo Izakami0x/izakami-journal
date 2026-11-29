@@ -457,7 +457,7 @@ describe("PlaybooksPage", () => {
     fireEvent.click(screen.getByRole("tab", { name: /PLAYBOOK LIBRARY/ }));
     const playbookPanel = screen.getByRole("tabpanel", { name: /PLAYBOOK LIBRARY/ });
 
-    expect(within(playbookPanel).getByText("Custom playbook 151")).toBeTruthy();
+    expect(within(playbookPanel).getByRole("button", { name: "Custom playbook 151" })).toBeTruthy();
     expect(screen.getByText("151", { selector: ".catalog-counts strong" })).toBeTruthy();
 
     fireEvent.change(within(playbookPanel).getByRole("textbox", { name: "Search playbooks" }), {
