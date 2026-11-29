@@ -2288,3 +2288,8 @@ The owner approved the Phase 09 Playbooks implementation recommendation: add rea
 Playbook archiving uses the existing archive endpoint and archive flag. The active Playbooks UI fetches `/api/playbooks?active_only=true`; archived items disappear from active tabs/list. Do not delete Playbook rows or historical Trade references. The restore endpoint remains available for recovery, but the normal UI does not show archived Playbooks or a restore list. Existing Trade reads and analytics must continue resolving archived historical references.
 
 Implementation is authored on `phase-09-v2`. Owner-run backend Ruff/pytest and frontend focused/full tests, lint, typecheck, production build, and Playbooks visual acceptance remain pending. GitHub Actions remains paused and must not be triggered.
+
+
+## 2026-11-29 — Playbooks backend verification checkpoint
+
+The owner reports Windows 10 backend pytest success for Playbooks: 46 focused Trade API tests passed; the full backend suite passed 214 with one expected POSIX-only permission test skipped. Ruff initially failed on one E501 line in the Playbooks regression test; the line was reformatted in commit 55d91464086e24cd8322932ef2418ceef72c6202, pending owner rerun. These are owner-run local results, not CI. Playbooks frontend checks and visual acceptance remain pending; do not begin Settings until both gates clear. GitHub Actions remains paused. Continue only on phase-09-v2.
