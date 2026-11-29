@@ -1,7 +1,7 @@
 """Persist Concept input definitions and typed Trade concept values."""
 
-from alembic import op
 import sqlalchemy as sa
+from alembic import op
 
 revision = "0006_concept_input_definitions"
 down_revision = "0005_concept_archive_timestamp"
