@@ -100,6 +100,12 @@ class PlaybookConcept(Base):
         String, ForeignKey("concept.id", ondelete="RESTRICT"), primary_key=True
     )
     selected: Mapped[bool] = mapped_column(default=True, nullable=False)
+    role: Mapped[str] = mapped_column(
+        String(16), nullable=False, default="TAG", server_default="TAG"
+    )
+    required_to_save: Mapped[bool] = mapped_column(
+        default=False, server_default="0", nullable=False
+    )
 
 
 class Trade(Base):
