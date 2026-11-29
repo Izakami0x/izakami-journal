@@ -1613,3 +1613,8 @@ On Windows 10 at `2c8357708c2a4ab8ded8318c471dddfd02d2e42f`, the owner reports 1
 ### Playbooks frontend rerun — second assertion correction — 2026-11-29
 
 At `4ce4346`, the owner reports 16/17 focused Playbooks tests and 58/59 full frontend tests passed. The only failure is the second unscoped duplicate-name query in the same large-library test; the earlier assertion had been corrected, but this later search-result assertion also matched the selected editor heading. ESLint and typecheck completed without reported errors, and the production build passed. The remaining assertion now targets the selection button in `b0cf298`. Owner rerun on the new tip and visual acceptance remain pending. Settings remains blocked; GitHub Actions remains paused.
+
+
+### Playbooks search regression follow-up — 2026-11-29
+
+The large-library search test now checks filtered results inside the `All playbooks` catalog region, not the whole tabpanel. The selection-button strip remains an independent, unfiltered Playbook selector by design. Test-only correction `28672e363c36e17ccb39738078c6f46e2a8eaa4a` awaits owner verification. Playbooks automated verification and visual acceptance remain open; Settings is still blocked.
