@@ -1,7 +1,13 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent, type MouseEvent } from "react";
 import { EMPTY_DASHBOARD_FILTERS, type DashboardFilters } from "./dashboardFilters";
 
-type CatalogReference = { id: string; name: string; role?: string; is_archived: boolean };
+type CatalogReference = {
+  id: string; name: string; role?: string; is_archived: boolean;
+  input_type?: "CHECKBOX" | "NUMBER" | "DROPDOWN";
+  required_to_save?: boolean;
+  options?: string[];
+  value?: string | null;
+};
 type TradeDiagnostic = {
   code: string;
   field: string | null;
@@ -22,7 +28,8 @@ type Trade = {
   status: "TAKEN" | "MISSED"; entry_price: string | null; initial_stop: string | null;
   exit_price: string | null; size: string | null; fees: string; mae_price: string | null;
   mfe_price: string | null; mistake_tag: string | null; notes: string | null;
-  concept_ids: string[]; concepts: CatalogReference[]; evidence_links: Record<string, string>;
+  concept_ids: string[]; concept_values: Record<string, string>;
+  concepts: CatalogReference[]; evidence_links: Record<string, string>;
   draft: { is_incomplete: boolean; missing_required_fields: string[] };
   diagnostics: TradeDiagnostics;
   calculation: { net_pl: string | null; r_multiple: string | null; outcome: string | null } | null;
@@ -36,7 +43,8 @@ type TradeDraft = {
   trade_date: string; entry_time: string; symbol: string; direction: string; playbook_id: string;
   phase: string; status: string; entry_price: string; initial_stop: string; exit_price: string;
   size: string; fees: string; mae_price: string; mfe_price: string; mistake_tag: string;
-  notes: string; concept_ids: string[]; evidence_links: Record<string, string>;
+  notes: string; concept_ids: string[]; concept_values: Record<string, string>;
+  evidence_links: Record<string, string>;
 };
 
 const evidenceFields = [
@@ -78,6 +86,7 @@ function toDraft(trade: Trade): TradeDraft {
     size: trade.size ?? "", fees: trade.fees ?? "0", mae_price: trade.mae_price ?? "",
     mfe_price: trade.mfe_price ?? "", mistake_tag: trade.mistake_tag ?? "",
     notes: trade.notes ?? "", concept_ids: [...trade.concept_ids],
+    concept_values: { ...trade.concept_values },
     evidence_links: { ...trade.evidence_links },
   };
 }
@@ -92,7 +101,8 @@ function inputPayload(draft: TradeDraft) {
     size: nullable(draft.size), fees: draft.fees.trim() || "0",
     mae_price: nullable(draft.mae_price), mfe_price: nullable(draft.mfe_price),
     mistake_tag: nullable(draft.mistake_tag), notes: nullable(draft.notes),
-    concept_ids: draft.concept_ids, evidence_links: Object.fromEntries(
+    concept_ids: draft.concept_ids, concept_values: draft.concept_values,
+    evidence_links: Object.fromEntries(
       Object.entries(draft.evidence_links).filter(([, value]) => value.trim()),
     ),
   };
@@ -328,7 +338,25 @@ export default function TradePage({ initialTradeId, addTradeRequest = 0, initial
       concept_ids: checked
         ? [...current.concept_ids, id]
         : current.concept_ids.filter((item) => item !== id),
+      concept_values: checked ? current.concept_values : Object.fromEntries(
+        Object.entries(current.concept_values).filter(([key]) => key !== id),
+      ),
     }));
+  }
+  function updateConceptValue(id: string, value: string) {
+    setDraft((current) => {
+      const concept_values = { ...current.concept_values };
+      if (value.trim()) concept_values[id] = value;
+      else delete concept_values[id];
+      const present = value.trim().length > 0;
+      return {
+        ...current,
+        concept_values,
+        concept_ids: present
+          ? current.concept_ids.includes(id) ? current.concept_ids : [...current.concept_ids, id]
+          : current.concept_ids.filter((item) => item !== id),
+      };
+    });
   }
 
   async function saveTrade(event: FormEvent<HTMLFormElement>) {
@@ -595,9 +623,28 @@ export default function TradePage({ initialTradeId, addTradeRequest = 0, initial
                         <div className="trade-playbook-role-options">
                           {roleConcepts.map((concept) => {
                             const checked = draft.concept_ids.includes(concept.id);
+                            const inputType = concept.input_type ?? "CHECKBOX";
+                            const disabled = concept.is_archived && !checked;
                             return <label className={concept.is_archived ? "trade-concept-option archived" : "trade-concept-option"} key={concept.id}>
-                              <input type="checkbox" checked={checked} disabled={concept.is_archived && !checked} onChange={(e) => toggleConcept(concept.id, e.target.checked)} />
-                              <span><strong>{concept.name}</strong><small>{concept.id}{concept.is_archived ? " · Archived" : ""}</small></span>
+                              <span className="trade-concept-input">
+                                {inputType === "CHECKBOX" ? (
+                                  <input type="checkbox" checked={checked} disabled={disabled}
+                                    onChange={(e) => toggleConcept(concept.id, e.target.checked)} />
+                                ) : inputType === "NUMBER" ? (
+                                  <input type="number" step="any" aria-label={concept.name}
+                                    value={draft.concept_values[concept.id] ?? ""} disabled={disabled}
+                                    required={Boolean(concept.required_to_save)}
+                                    onChange={(e) => updateConceptValue(concept.id, e.target.value)} />
+                                ) : (
+                                  <select aria-label={concept.name} value={draft.concept_values[concept.id] ?? ""}
+                                    disabled={disabled} required={Boolean(concept.required_to_save)}
+                                    onChange={(e) => updateConceptValue(concept.id, e.target.value)}>
+                                    <option value="">Select…</option>
+                                    {(concept.options ?? []).map((option) => <option key={option} value={option}>{option}</option>)}
+                                  </select>
+                                )}
+                              </span>
+                              <span><strong>{concept.name}{concept.required_to_save ? " *" : ""}</strong><small>{concept.id}{concept.input_type ? " · " + inputType.toLowerCase() : ""}{concept.is_archived ? " · Archived" : ""}</small></span>
                               {concept.is_archived && <span className="trade-archived-label">ARCHIVED</span>}
                             </label>;
                           })}
@@ -610,9 +657,28 @@ export default function TradePage({ initialTradeId, addTradeRequest = 0, initial
                         <div className="trade-playbook-role-options">
                           {editorOutsideConcepts.map((concept) => {
                             const checked = draft.concept_ids.includes(concept.id);
+                            const inputType = concept.input_type ?? "CHECKBOX";
+                            const disabled = concept.is_archived && !checked;
                             return <label className={concept.is_archived ? "trade-concept-option archived" : "trade-concept-option"} key={concept.id}>
-                              <input type="checkbox" checked={checked} disabled={concept.is_archived && !checked} onChange={(e) => toggleConcept(concept.id, e.target.checked)} />
-                              <span><strong>{concept.name}</strong><small>{concept.id} · {concept.role ?? "Concept"}{concept.is_archived ? " · Archived" : ""}</small></span>
+                              <span className="trade-concept-input">
+                                {inputType === "CHECKBOX" ? (
+                                  <input type="checkbox" checked={checked} disabled={disabled}
+                                    onChange={(e) => toggleConcept(concept.id, e.target.checked)} />
+                                ) : inputType === "NUMBER" ? (
+                                  <input type="number" step="any" aria-label={concept.name}
+                                    value={draft.concept_values[concept.id] ?? ""} disabled={disabled}
+                                    required={Boolean(concept.required_to_save)}
+                                    onChange={(e) => updateConceptValue(concept.id, e.target.value)} />
+                                ) : (
+                                  <select aria-label={concept.name} value={draft.concept_values[concept.id] ?? ""}
+                                    disabled={disabled} required={Boolean(concept.required_to_save)}
+                                    onChange={(e) => updateConceptValue(concept.id, e.target.value)}>
+                                    <option value="">Select…</option>
+                                    {(concept.options ?? []).map((option) => <option key={option} value={option}>{option}</option>)}
+                                  </select>
+                                )}
+                              </span>
+                              <span><strong>{concept.name}{concept.required_to_save ? " *" : ""}</strong><small>{concept.id} · {inputType.toLowerCase()}{concept.is_archived ? " · Archived" : ""}</small></span>
                               {concept.is_archived && <span className="trade-archived-label">ARCHIVED</span>}
                             </label>;
                           })}
