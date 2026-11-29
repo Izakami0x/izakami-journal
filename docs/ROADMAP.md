@@ -13,7 +13,7 @@
 | 06 | Trade journal and validation | Complete | Trade CRUD/UI plus workbook-derived record diagnostics: all-statistics exclusions, warning-only conditions, and analysis-specific omissions; deterministic API and field-level UI feedback verified. No trading metrics or statistical aggregates are calculated in this phase |
 | 07 | Calculation engine | Complete — closed after owner-run Windows 10 verification at `ce3bd8b91cc436dcf640f2c5e54b4462afb7cf2a` (Ruff passed; focused Trade API 40 passed; full backend suite 190 passed, 1 expected Windows-only skip; clean working tree) | Consume Phase 06 diagnostic classifications; R-only and Currency P/L modes plus all derived metrics, statistical inclusion, and adherence pass reference test vectors |
 | 08 | Dashboard and analytics | In progress — Tasks 01–06 owner-accepted; P08-EXIT-01 correction authored, Windows 10 verification and visual acceptance pending | All workbook dashboard sections, filters, charts, intentional filter exceptions, and four collapsible Dashboard groups match the approved source/specification |
-| 09 | UI integration and refinement | In progress — shared shell, Dashboard, Reports, and Journal owner-accepted; owner-supplied floating toolbar shell override is the current refinement and must be verified/accepted before Playbooks. | Implement the sole Edge Ledger reference across all five screens, preserve workbook/API behavior, and pass responsive/accessibility checks with owner review per slice |
+| 09 | UI integration and refinement | In progress — shared shell, Dashboard, Reports, and Journal owner-accepted; floating toolbar shell now owner-verified and accepted; Playbooks is next. | Implement the sole Edge Ledger reference across all five screens, preserve workbook/API behavior, and pass responsive/accessibility checks with owner review per slice |
 | 10 | Full verification | Not started | Unit, integration, end-to-end, regression, edge-case, and manual test suites pass |
 | 11 | Production hardening | Not started | Security, persistence, recovery, performance, error handling, and deployment checks pass |
 | 12 | Release | Not started | Production build, deployment/runbook, release notes, known limitations, and sign-off complete |
@@ -29,9 +29,9 @@
 - [x] Owner-run focused App tests (9/9), focused TradePage tests (16/16), full frontend suite (57/57), and ESLint passed on Windows 10 at `4f67f05761a20f7c55d219de0cf817e40b4bc14b`.
 - [x] Identify the shared TS2339 failure: `active.code` was used by the foundation fallback, but navigation-area metadata did not declare `code`.
 - [x] Add explicit numeric codes to all five navigation-area definitions; this is a type-only metadata correction and preserves the existing fallback display.
-- [ ] Rerun focused App/TradePage tests, full frontend suite, lint, typecheck, and production build on the correction commit.
-- [ ] Owner visual review in light/dark at 1440 × 900 and narrow width; verify hover/focus labels, active icon-only state, proximity reveal/hide, toolbar-only blur, and Add Trade behavior.
-- [ ] Explicit owner acceptance of the revised shared shell. Playbooks remains paused until this gate clears; GitHub Actions remains paused.
+- [x] Owner confirms the corrected revision passes focused App/TradePage tests, the full frontend suite, lint, TypeScript typecheck, and production build on Windows 10. Exact command transcripts, counts, runtime versions, and tested HEAD SHA were not supplied.
+- [x] Owner confirms the toolbar visual tests/review passed, including the requested visual behavior; verbal confirmation is accepted as the visual-acceptance record. No independent screenshot inspection is claimed.
+- [x] Shared-shell verification and owner visual-acceptance gate cleared. Playbooks is the next Phase 09 slice; GitHub Actions remains paused and was not triggered.
 
 ### Historical Journal gate record (superseded by the owner acceptance recorded below)
 

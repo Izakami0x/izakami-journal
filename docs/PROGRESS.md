@@ -3077,3 +3077,10 @@ The owner pulled and tested toolbar commit `4f67f05761a20f7c55d219de0cf817e40b4b
 The correction adds numeric `code` metadata to each of the five navigation-area entries, matching the existing foundation fallback's `00{active.code}` display. This is a narrow TypeScript model correction; no route, navigation, toolbar, API, workbook, calculation, persistence, or product behavior changes. The correction is authored on `phase-09-v2`; owner rerun is required before marking typecheck/build passed.
 
 Toolbar visual review and explicit owner acceptance have not yet been reported. GitHub Actions remains paused and was not triggered. Do not begin Playbooks until the corrected local checks and toolbar visual acceptance clear the shared-shell gate.
+
+
+## 2026-11-29 — Floating toolbar corrected-revision verification and visual acceptance
+
+The owner confirms that the corrected floating-toolbar revision on `phase-09-v2` passes all previously requested frontend checks on Windows 10: focused App tests, focused TradePage tests, the full frontend test suite, ESLint, TypeScript typecheck, and production build. The owner also confirms that the visual tests/review passed. This verbal confirmation is accepted as the toolbar visual-acceptance record; no independent screenshot inspection is claimed.
+
+Exact command transcripts, individual test counts, runtime versions, local working-tree state, and tested HEAD SHA were not supplied and are not inferred. The result is owner-reported local verification, not GitHub Actions CI. GitHub Actions remains paused and was not triggered. The floating-toolbar shared-shell gate is cleared; Playbooks is the next Phase 09 slice. Continue only on `phase-09-v2`.

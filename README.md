@@ -2,7 +2,7 @@
 
 A trading-playbook research and journaling web application derived from the supplied Excel workbook `Trading_Playbook_Case_Study_Main.xlsx`.
 
-> **Project status (2026-11-29):** Phase 09 work is active only on `phase-09-v2`; preserve `phase-09` and all other branches. `design/edge-ledger/` remains the page-composition reference; the owner-supplied `design/references/toolbar/` overrides the shared navigation shell. Dashboard, D-040 Reports, and Journal are owner-accepted. For toolbar commit `4f67f05761a20f7c55d219de0cf817e40b4bc14b`, the owner reports Windows 10 App tests 9/9, TradePage tests 16/16, full frontend tests 57/57, and ESLint passed; typecheck and production build both failed on TS2339 at `App.tsx:221` (`active.code` missing from navigation-area types). A narrow type correction is authored and awaits rerun. Toolbar visual acceptance remains pending. This is owner-reported local verification, not CI. GitHub Actions remains paused. Playbooks remains paused until toolbar checks and visual acceptance clear.
+> **Project status (2026-11-29):** Phase 09 work is active only on `phase-09-v2`; preserve `phase-09` and all other branches. `design/edge-ledger/` remains the page-composition reference; the owner-supplied `design/references/toolbar/` overrides the shared navigation shell. Dashboard, D-040 Reports, Journal, and the floating toolbar shell are owner-accepted. The owner confirms the corrected toolbar revision passes all requested Windows 10 frontend checks, including focused App/TradePage tests, the full frontend suite, lint, typecheck, and production build, and confirms the visual tests/review passed. Exact command transcripts, counts, runtime versions, and tested commit SHA were not supplied. This is owner-reported local verification, not CI. GitHub Actions remains paused. Playbooks is the next Phase 09 slice.
 
 ## Source of truth
 
@@ -10,7 +10,7 @@ A trading-playbook research and journaling web application derived from the supp
 - [Product Specification](docs/PRODUCT_SPECIFICATION.md) — workbook-derived functional requirements.
 - [Scope and Constraints](docs/SCOPE_AND_CONSTRAINTS.md) — strict feature boundaries and non-goals.
 - [Roadmap](docs/ROADMAP.md) — phase gates and completion criteria.
-- [Database Schema](docs/DATABASE_SCHEMA.md) — approved relational SQLite schema; Settings, Concepts/Playbooks, and the Trade persistence schema are implemented; Trade persistence APIs and the initial Journal UI are implemented; the Edge Ledger Journal rework is owner-verified and owner-accepted; Playbooks is next after the current floating-toolbar shell refinement is verified and accepted.
+- [Database Schema](docs/DATABASE_SCHEMA.md) — approved relational SQLite schema; Settings, Concepts/Playbooks, and the Trade persistence schema are implemented; Trade persistence APIs and the initial Journal UI are implemented; the Edge Ledger Journal rework and floating-toolbar shell are owner-verified and owner-accepted; Playbooks is the next Phase 09 slice.
 - [Progress Log](docs/PROGRESS.md) — dated, evidence-based project history.
 - [Test Results](docs/TEST_RESULTS.md) — test commands, verified outcomes, and known gaps.
 - [Decisions](docs/DECISIONS.md) — approved decisions and unresolved questions.

@@ -2274,3 +2274,8 @@ The owner also explicitly confirms the Journal visual review is satisfactory and
 ## 2026-11-29 — Owner-approved floating toolbar shell override
 
 The owner explicitly requests replacement of the oversized sidebar with the supplied `design/references/toolbar/` reference. This applies to the shared navigation shell before Playbooks begins. Implement only on `phase-09-v2`. Preserve Edge Ledger page compositions and the repository's theme palette. The toolbar must float at center-left, overlay rather than reserve layout width, auto-hide/reveal by pointer proximity, blur only its own surface, provide Add Trade at the top, show active navigation by highlight only, and reveal labels on hover/focus. Retain keyboard navigation, touch access, reduced-motion behavior, and the skip link. Do not trigger GitHub Actions CI.
+
+
+## 2026-11-29 — Floating toolbar verification and owner visual acceptance
+
+The owner confirms the corrected floating-toolbar revision on `phase-09-v2` passes the previously requested Windows 10 frontend checks: focused App tests, focused TradePage tests, full frontend tests, ESLint, TypeScript typecheck, and production build. The owner also confirms the visual tests/review passed. This verbal confirmation is accepted as the toolbar's owner visual-acceptance record; no independent screenshot inspection is claimed. Exact command transcripts, counts, runtime versions, local working-tree state, and tested HEAD SHA were not supplied and are not inferred. This is owner-reported local verification, not CI. GitHub Actions remains paused and was not triggered. The shared-shell gate is cleared; Playbooks is the next Phase 09 slice. Continue only on `phase-09-v2`.

@@ -2986,3 +2986,20 @@ The owner explicitly confirms the Journal visual review is satisfactory and that
 | `npm run build` | FAIL | TypeScript compilation stopped on the same TS2339 error; Vite production build did not complete |
 
 **Correction authored:** add numeric `code` metadata (1–5) to each navigation-area object so the existing foundation fallback's `active.code` reference is correctly typed. This correction has not yet been owner-run. Do not claim typecheck or build success until the owner reruns them on the correction commit. Toolbar visual review/acceptance remains pending. These are owner-run local results, not CI; GitHub Actions remains paused and was not triggered.
+
+
+## 2026-11-29 — Floating toolbar corrected-revision owner verification
+
+**Environment:** Owner-reported Windows 10 local verification on `phase-09-v2`. The owner confirms all previously requested checks passed on the corrected toolbar revision:
+
+| Check | Result | Evidence |
+|---|---|---|
+| Focused App tests (`npm test -- src/App.test.tsx`) | PASS | Owner confirms pass; exact count/transcript not supplied |
+| Focused TradePage tests (`npm test -- src/TradePage.test.tsx`) | PASS | Owner confirms pass; exact count/transcript not supplied |
+| Full frontend suite (`npm test`) | PASS | Owner confirms pass; exact file/test counts not supplied |
+| ESLint (`npm run lint`) | PASS | Owner confirms pass; transcript not supplied |
+| TypeScript (`npm run typecheck`) | PASS | Owner confirms pass; transcript not supplied |
+| Production build (`npm run build`) | PASS | Owner confirms pass; transcript not supplied |
+| Toolbar visual tests/review | PASS | Owner confirms visual tests/review passed; verbal confirmation accepted as visual acceptance; no independent screenshot inspection is claimed |
+
+The tested commit SHA, runtime versions, exact outputs, and local working-tree state were not supplied. Do not infer them. This is owner-reported local verification, not GitHub Actions CI. GitHub Actions remains paused and was not triggered. **Floating-toolbar shared-shell gate: CLEARED.** Playbooks is the next Phase 09 slice; continue only on `phase-09-v2`.
