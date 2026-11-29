@@ -786,7 +786,10 @@ def read_playbook_performance(db: Session, playbook_id: str) -> dict:
             "follow_rate": None if not eligible else Decimal(count) / Decimal(len(eligible)),
             "net_r": None if count == 0 else net_r,
             "profit_factor": profit_factor,
-            "win_rate": None if count == 0 else Decimal(sum(value > 0 for value in net_values)) / Decimal(count),
+            "win_rate": (
+                None if count == 0
+                else Decimal(sum(value > 0 for value in net_values)) / Decimal(count)
+            ),
             "flag": "low sample" if 0 < count < min_breakdown_sample else None,
         })
     def decimal_strings(value):

@@ -32,8 +32,8 @@ interface PlaybookPerformance { playbook:{id:string;name:string;thesis:string;is
 const roleOptions: { value: ConceptRole; label: string; meaning: string }[] = [
   { value: "REQUIRED", label: "Required", meaning: "Every selected Required concept must be present." },
   { value: "ANY_OF", label: "Any of", meaning: "At least one selected member of this group must be present." },
-  { value: "TAG", label: "Tag", meaning: "Descriptive only; no adherence penalty." },
   { value: "VETO", label: "Veto", meaning: "If present, the plan is not followed." },
+  { value: "TAG", label: "Tag", meaning: "Descriptive only; no adherence penalty." },
 ];
 
 const emptyPlaybook: PlaybookDraft = {
@@ -82,6 +82,7 @@ export default function PlaybooksPage() {
   const [selectedPlaybookId, setSelectedPlaybookId] = useState<string | null>(null);
   const [playbookPerformance, setPlaybookPerformance] = useState<PlaybookPerformance | null>(null);
   const [performanceLoading, setPerformanceLoading] = useState(false);
+  const [showPlaybookEditor, setShowPlaybookEditor] = useState(false);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
@@ -184,7 +185,7 @@ export default function PlaybooksPage() {
       .catch((reason: unknown) => { if (active) setError(reason instanceof Error ? reason.message : "Playbook performance could not be loaded."); })
       .finally(() => { if (active) setPerformanceLoading(false); });
     return () => { active = false; };
-  }, [selectedPlaybookId]);
+  }, [selectedPlaybookId, playbooks]);
 
   const filteredConcepts = useMemo(() => {
     const query = conceptSearch.trim().toLocaleLowerCase();
@@ -289,6 +290,7 @@ export default function PlaybooksPage() {
   function resetPlaybookEditor() {
     setEditingPlaybookId(null);
     setPlaybookDraft(emptyPlaybook);
+    setShowPlaybookEditor(false);
   }
 
   function cancelPlaybookEdit() {
@@ -298,6 +300,7 @@ export default function PlaybooksPage() {
 
   function editPlaybook(item: Playbook, trigger: HTMLButtonElement) {
     playbookEditTriggerRef.current = trigger;
+    setShowPlaybookEditor(true);
     setEditingPlaybookId(item.id);
     setPlaybookDraft({
       name: item.name,
@@ -334,7 +337,7 @@ export default function PlaybooksPage() {
     setNotice("");
     try {
       const editing = editingPlaybookId !== null;
-      await requestJson<Playbook>(
+      const saved = await requestJson<Playbook>(
         editing ? `/api/playbooks/${editingPlaybookId}` : "/api/playbooks",
         {
           method: editing ? "PATCH" : "POST",
@@ -342,6 +345,8 @@ export default function PlaybooksPage() {
           body: JSON.stringify(playbookDraft),
         },
       );
+      setSelectedPlaybookId(editing ? saved.id : null);
+      setShowPlaybookEditor(false);
       await loadCatalog();
       resetPlaybookEditor();
       setNotice(editing ? "Playbook updated." : "Playbook created.");
@@ -512,9 +517,10 @@ export default function PlaybooksPage() {
 
       <div className="playbook-selection-tabs" aria-label="Select Playbook" hidden={tab !== "playbooks"}>
         {playbooks.map((item) => <button key={item.id} type="button" aria-pressed={selectedPlaybookId === item.id} className={selectedPlaybookId === item.id ? "selected" : ""} onClick={() => setSelectedPlaybookId(item.id)}>{item.name}</button>)}
-        <button type="button" onClick={() => { setEditingPlaybookId(null); setPlaybookDraft(emptyPlaybook); setTab("playbooks"); playbookNameInputRef.current?.focus(); }}>+ NEW PLAYBOOK</button>
+        <button type="button" onClick={() => { setEditingPlaybookId(null); setPlaybookDraft(emptyPlaybook); setShowPlaybookEditor(true); setTab("playbooks"); playbookNameInputRef.current?.focus(); }}>+ NEW PLAYBOOK</button>
       </div>
-      <div className="catalog-layout" role="tabpanel" id="playbook-library-panel" aria-labelledby="playbook-library-tab" hidden={tab !== "playbooks"}>
+      {(tab === "playbooks" && (showPlaybookEditor || selectedPlaybookId === null)) && (
+      <div className="catalog-layout" role="tabpanel" id="playbook-library-panel" aria-labelledby="playbook-library-tab">
           <section className="catalog-card catalog-editor" aria-labelledby="playbook-editor-title">
             <div className="catalog-card-heading">
               <span>PLAYBOOK DEFINITION</span>
@@ -632,14 +638,26 @@ export default function PlaybooksPage() {
             </div>
             <p className="catalog-list-note">Archived Playbooks disappear from this active library. Existing Trade records and historical references remain intact.</p>
           </section>
-        {selectedPlaybookId && (
+        </div>
+      )}
+        {tab === "playbooks" && !showPlaybookEditor && selectedPlaybookId && (
           <section className="catalog-card playbook-performance" aria-labelledby="playbook-performance-title">
             {(() => {
               const selected = playbooks.find((item) => item.id === selectedPlaybookId);
               if (!selected) return null;
               return <>
                 <div className="playbook-performance-heading">
-                  <div><span>SELECTED PLAYBOOK</span><h2 id="playbook-performance-title">{selected.name}</h2>{selected.thesis && <p>{selected.thesis}</p>}</div>
+                  <div><span>SELECTED PLAYBOOK</span><h2 id="playbook-performance-title">{selected.name}</h2>{selected.thesis && <p>{selected.thesis}</p>}
+                    <div className="playbook-summary-fields">
+                      {[
+                        ["Instruments / timeframes", selected.instruments_timeframes],
+                        ["Entry trigger", selected.entry_trigger],
+                        ["Stop-loss rule", selected.stop_loss_rule],
+                        ["Target / exit rule", selected.target_exit_rule],
+                        ["Invalidation", selected.invalidation],
+                        ["Written rules", selected.written_rules],
+                      ].filter(([, value]) => Boolean(value)).map(([label, value]) => <div key={label}><span>{label}</span><p>{value}</p></div>)}
+                    </div></div>
                   <div className="catalog-entity-actions">
                     <button type="button" onClick={(event) => editPlaybook(selected, event.currentTarget)} disabled={saving}>EDIT PLAYBOOK</button>
                     <button type="button" onClick={() => togglePlaybookArchive(selected)} disabled={saving}>ARCHIVE PLAYBOOK</button>
@@ -653,6 +671,8 @@ export default function PlaybooksPage() {
                     <div><span>NET P/L</span><strong>{formatMetric(playbookPerformance.performance.net_pl)}</strong></div>
                     <div><span>NET R</span><strong>{formatMetric(playbookPerformance.performance.net_r)}{playbookPerformance.performance.net_r === null ? "" : "R"}</strong></div>
                     <div><span>PROFIT FACTOR</span><strong>{formatMetric(playbookPerformance.performance.profit_factor)}</strong></div>
+                    <div><span>AVERAGE R</span><strong>{formatMetric(playbookPerformance.performance.average_r)}{playbookPerformance.performance.average_r === null ? "" : "R"}</strong></div>
+                    <div><span>ADHERENCE</span><strong>{formatPercent(playbookPerformance.performance.average_adherence)}</strong></div>
                     <div><span>VERDICT</span><strong>{playbookPerformance.performance.verdict}</strong></div>
                   </div>
                   <div className="playbook-rules-heading"><div><span>RULE LIBRARY</span><h3>Rules</h3></div><p>{playbookPerformance.eligible_trade_count} eligible Trades · TAKEN and MISSED setups included</p></div>
@@ -673,7 +693,6 @@ export default function PlaybooksPage() {
           </section>
         )}
 
-        </div>
     </div>
   );
 }
