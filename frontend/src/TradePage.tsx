@@ -301,7 +301,7 @@ export default function TradePage({ initialTradeId, addTradeRequest = 0, initial
           const rule = editorPlaybook.concept_rules?.find((item) => item.concept_id === id);
           return {
             ...concept,
-            role: rule?.role ?? concept.role ?? "TAG",
+            role: rule?.role ?? "TAG",
             required_to_save: rule?.required_to_save ?? false,
           };
         })
