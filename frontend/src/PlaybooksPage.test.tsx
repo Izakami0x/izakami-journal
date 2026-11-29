@@ -67,7 +67,7 @@ describe("PlaybooksPage", () => {
       const url = String(input);
       const method = init?.method ?? "GET";
       if (url === "/api/concepts" && method === "GET") return jsonResponse(initialConcepts);
-      if ((url === "/api/playbooks?active_only=true" || (url === "/api/playbooks?active_only=true" || url === "/api/playbooks")) && method === "GET") return jsonResponse(initialPlaybooks);
+      if ((url === "/api/playbooks?active_only=true" || url === "/api/playbooks") && method === "GET") return jsonResponse(initialPlaybooks);
       if (url === "/api/concepts/C01" && method === "PATCH") {
         return jsonResponse({ ...initialConcepts[0], name: "Renamed concept" });
       }
