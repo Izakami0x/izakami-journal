@@ -115,6 +115,7 @@ export default function PlaybooksPage() {
   const playbookSearchInputRef = useRef<HTMLInputElement>(null);
   const conceptEditTriggerRef = useRef<HTMLButtonElement | null>(null);
   const playbookEditTriggerRef = useRef<HTMLButtonElement | null>(null);
+  const performanceEditTriggerRef = useRef<HTMLButtonElement | null>(null);
   const restoreConceptFocusRef = useRef(false);
   const restorePlaybookFocusRef = useRef(false);
   const selectedPlaybook = playbooks.find((item) => item.id === selectedPlaybookId);
@@ -471,6 +472,13 @@ export default function PlaybooksPage() {
     const selected = playbooks.find((item) => item.id === editingPlaybookId);
     if (selected && playbookEditTriggerRef.current) {
       editPlaybook(selected, playbookEditTriggerRef.current);
+    }
+  }
+
+  function requestPerformanceEdit(selected: Playbook) {
+    if (!window.confirm("Do you want to edit the actual Playbook?")) return;
+    if (performanceEditTriggerRef.current) {
+      editPlaybook(selected, performanceEditTriggerRef.current);
     }
   }
 
@@ -832,7 +840,7 @@ export default function PlaybooksPage() {
                             onChange={(event) => playbookViewMode ? requestPlaybookEdit() : updatePlaybookRule(concept.id, { used: event.target.checked })} /></td>
                           <td><select aria-label={`Role for ${concept.name}`} value={rule.role}
                             disabled={archivedUnused || saving}
-                            onChange={(event) => playbookViewMode ? requestPlaybookEdit(event) : updatePlaybookRule(concept.id, { role: event.target.value as ConceptRole })}>
+                            onChange={(event) => playbookViewMode ? requestPlaybookEdit() : updatePlaybookRule(concept.id, { role: event.target.value as ConceptRole })}>
                             {roleOptions.map((role) => <option key={role.value} value={role.value}>{role.label}</option>)}
                           </select></td>
                           <td><input type="checkbox" aria-label={`Required to save ${concept.name}`} checked={rule.required_to_save}
@@ -927,7 +935,7 @@ export default function PlaybooksPage() {
                       ].filter(([, value]) => Boolean(value)).map(([label, value]) => <div key={label}><span>{label}</span><p>{value}</p></div>)}
                     </div></div>
                   <div className="catalog-entity-actions">
-                    <button type="button" onClick={(event) => editPlaybook(selected, event.currentTarget)} disabled={saving}>EDIT PLAYBOOK</button>
+                    <button ref={performanceEditTriggerRef} type="button" onClick={(event) => editPlaybook(selected, event.currentTarget)} disabled={saving}>EDIT PLAYBOOK</button>
                     <button type="button" onClick={() => togglePlaybookArchive(selected)} disabled={saving}>ARCHIVE PLAYBOOK</button>
                   </div>
                 </div>
@@ -959,7 +967,7 @@ export default function PlaybooksPage() {
                       <tr className="playbook-rule-group"><th colSpan={8}><strong>{role.label}</strong><span>{role.meaning}</span></th></tr>
                       {playbookPerformance.concepts.filter((concept) => concept.role === role.value).map((concept) => <tr key={concept.concept_id} className={concept.is_archived ? "archived" : ""}>
                         <td><strong>{concept.name}</strong>{concept.is_archived && <small>ARCHIVED</small>}{concept.flag && <small>{concept.flag}</small>}</td>
-                        <td><input type="checkbox" aria-label={`Use ${concept.name} in ${selected.name}`} checked={concept.used} disabled={saving || (concept.is_archived && !concept.used)} onChange={(event) => void setPlaybookConceptUsage(concept.concept_id,event.target.checked)} /></td>
+                        <td><input type="checkbox" aria-label={`Use ${concept.name} in ${selected.name}`} checked={concept.used} disabled={saving || (concept.is_archived && !concept.used)} onChange={() => requestPerformanceEdit(selected)} /></td>
                         <td>{role.label}</td><td>{concept.required_to_save ? "Yes" : "No"}</td><td>{formatPercent(concept.follow_rate)}</td><td>{formatMetric(concept.net_r)}{concept.net_r === null ? "" : "R"}</td><td>{formatMetric(concept.profit_factor)}</td><td>{formatPercent(concept.win_rate)}</td>
                       </tr>)}
                     </tbody>)}
