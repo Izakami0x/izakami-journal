@@ -382,4 +382,43 @@ describe("TradePage", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent("Invalid trade date.");
     expect(screen.getByRole("heading", { name: "Add trade" })).toBeTruthy();
   });
+  it("renders Number and Dropdown Concept inputs and submits typed values", async () => {
+    const typedOptions = {
+      concepts: [
+        { id: "C01", name: "Risk score", role: "REQUIRED", is_archived: false, input_type: "NUMBER", required_to_save: true, options: [] },
+        { id: "C02", name: "Session", role: "TAG", is_archived: false, input_type: "DROPDOWN", required_to_save: false, options: ["London", "New York"] },
+      ],
+      playbooks: [{ id: "PB01", name: "Reversal setup", is_archived: false }],
+    };
+    let submitted: Record<string, unknown> | null = null;
+    fetchMock.mockImplementation(async (input, init) => {
+      const url = String(input);
+      const method = init?.method ?? "GET";
+      if (url === "/api/trades" && method === "GET") return jsonResponse([]);
+      if (url === "/api/trade-options") return jsonResponse(typedOptions);
+      if (url === "/api/settings") return jsonResponse(settings);
+      if (url === "/api/playbooks") return jsonResponse(playbookDefinitions);
+      if (url.startsWith("/api/dashboard/aggregates")) return jsonResponse({ metrics: {} });
+      if (url === "/api/trades" && method === "POST") {
+        submitted = JSON.parse(String(init?.body)) as Record<string, unknown>;
+        return jsonResponse({ ...archivedTrade, ...submitted, id: "new-trade", sequence: 1 }, 201);
+      }
+      return jsonResponse({ detail: "Unexpected test request" }, 404);
+    });
+
+    render(<TradePage />);
+    await screen.findByText("No trades recorded yet.");
+    fireEvent.click(screen.getByRole("button", { name: "+ ADD TRADE" }));
+    fireEvent.change(await screen.findByLabelText("Risk score"), { target: { value: "0" } });
+    fireEvent.change(screen.getByLabelText("Session"), { target: { value: "London" } });
+    expect(screen.getByText("Risk score *")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Save trade" }));
+
+    await waitFor(() => expect(submitted).not.toBeNull());
+    expect(submitted).toMatchObject({
+      concept_ids: ["C01", "C02"],
+      concept_values: { C01: "0", C02: "London" },
+    });
+  });
+
 });
