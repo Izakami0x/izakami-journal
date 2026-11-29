@@ -562,3 +562,8 @@ The current \`phase-09-v2\` branch now contains the approved D-044 refinement:
 - View mode is read-only and prompts before switching into Edit mode.
 
 The owner reported the earlier D-043 frontend checks passed, but the D-044 changes are newly authored and **not yet verified**. Run the current Windows 10 backend/frontend checks and obtain light/dark desktop and narrow-width visual acceptance. GitHub Actions remains paused; do not trigger CI. Settings remains blocked.
+
+
+## D-044 verification correction checkpoint — 2026-11-29
+
+Following the first owner-run D-044 verification batch, targeted fixes were authored on `phase-09-v2`: migration 0007 now resets the legacy Concept-level Required-to-save field after copying its value into existing Playbook relationships; the migration import order is corrected; Playbooks test selectors/payload assertions and Dropdown newline fixture now match the approved contract; and the typed Trade fixture now models selected-Playbook `concept_rules`. Commits: `d60b724`, `7d053b8`, and `cb0dd40`. These fixes are **not yet verified**. Rerun all required backend/frontend checks and migration upgrade on the latest HEAD, then obtain explicit Playbooks visual acceptance. Settings remains blocked. GitHub Actions remains paused and was not triggered.
