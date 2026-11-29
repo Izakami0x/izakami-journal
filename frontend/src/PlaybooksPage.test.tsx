@@ -533,7 +533,8 @@ describe("PlaybooksPage", () => {
     fireEvent.click(screen.getByRole("tab", { name: /PLAYBOOK LIBRARY/ }));
     fireEvent.click(screen.getByRole("button", { name: "Baseline Playbook" }));
     expect(await screen.findByText("Too early (2/30 trades)")).toBeTruthy();
-    expect(screen.getByText("Concept One")).toBeTruthy();
+    const rulesTable = screen.getByRole("table");
+    expect(within(rulesTable).getByText("Concept One")).toBeTruthy();
     expect(screen.getByRole("checkbox", { name: "Use Concept One in Baseline Playbook" })).toBeChecked();
   });
 
