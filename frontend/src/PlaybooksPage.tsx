@@ -498,8 +498,8 @@ export default function PlaybooksPage() {
 
   useEffect(() => {
     if (!showConceptEditor && !showPlaybookEditor && !showConceptPicker) return;
-    function closeOnEscape(event: globalThis.KeyboardEvent) {
-      if (event.key !== "Escape") return;
+    function closeOnEscape(event: Event) {
+      if ((event as { key?: string }).key !== "Escape") return;
       if (showConceptPicker) setShowConceptPicker(false);
       else if (showConceptEditor) cancelConceptEdit();
       else cancelPlaybookEdit();

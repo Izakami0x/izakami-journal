@@ -1266,3 +1266,24 @@ h1:focus-visible { outline:2px solid var(--brand-focus); outline-offset:4px; bor
   .catalog-list-actions .catalog-search { width: 100%; }
   .playbook-rules-actions { align-items: stretch; justify-content: flex-start; flex-direction: column; }
 }
+
+.catalog-layout > .catalog-library { grid-column: 1 / -1; }
+.trade-concept-input { display: flex; align-items: center; min-width: 88px; }
+.trade-concept-input input[type="number"],
+.trade-concept-input select {
+  width: 100%;
+  min-width: 80px;
+  max-width: 130px;
+  height: 30px;
+  padding: 0 7px;
+  border: 1px solid var(--control-border);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 10px;
+}
+.trade-concept-input input[type="number"]:focus-visible,
+.trade-concept-input select:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}

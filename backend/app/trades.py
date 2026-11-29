@@ -917,7 +917,10 @@ def read_playbook_performance(db: Session, playbook_id: str) -> dict:
             profit_factor = "–"
         rule_rows.append({
             "concept_id": concept.id, "name": concept.name, "role": concept.role,
-            "is_archived": concept.is_archived, "used": concept.id in selected_ids,
+            "is_archived": concept.is_archived,
+            "required_to_save": concept.required_to_save,
+            "input_type": concept.input_type,
+            "used": concept.id in selected_ids,
             "trades": count,
             "follow_rate": None if not eligible else Decimal(count) / Decimal(len(eligible)),
             "net_r": None if count == 0 else net_r,
