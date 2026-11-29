@@ -300,6 +300,7 @@ export default function PlaybooksPage() {
         },
       );
       await loadCatalog();
+      restoreConceptFocusRef.current = true;
       resetConceptEditor();
       setNotice(editing ? "Concept updated." : "Concept created.");
     } catch (reason) {
@@ -409,8 +410,8 @@ export default function PlaybooksPage() {
         },
       );
       setSelectedPlaybookId(editing ? saved.id : null);
-      setShowPlaybookEditor(false);
       await loadCatalog();
+      restorePlaybookFocusRef.current = true;
       resetPlaybookEditor();
       setNotice(editing ? "Playbook updated." : "Playbook created.");
     } catch (reason) {
@@ -462,7 +463,10 @@ export default function PlaybooksPage() {
     try {
       await requestJson<Playbook>(`/api/playbooks/${item.id}/archive`, { method: "POST" });
       if (selectedPlaybookId === item.id) setSelectedPlaybookId(null);
-      if (editingPlaybookId === item.id) resetPlaybookEditor();
+      if (editingPlaybookId === item.id) {
+        restorePlaybookFocusRef.current = true;
+        resetPlaybookEditor();
+      }
       await loadCatalog();
       setNotice("Playbook archived and removed from the active UI; historical references were preserved.");
     } catch (reason) {
