@@ -170,3 +170,15 @@ D-040 clarification: Reports consumes the exact same Dashboard filter state hois
 
 The first owner-run Windows 10 check exposed an extra closing parenthesis in `TradePage.tsx`'s filtered-trade expression. This prevented TradePage/App test collection and caused typecheck/build parser failures; 32 tests in four other suites passed. ESLint completed with a React Fast Refresh warning. The syntax-only correction is authored on `phase-09-v2` at `b116173627402d38ee4518965eb5489d2ed3b664`. No verification pass is claimed; owner rerun and Journal visual acceptance remain required. CI remains paused.
 
+
+
+## D-042 — Playbooks performance presentation and archive visibility (2026-11-29)
+
+**Status:** Approved by owner for Phase 09 implementation.
+
+- Reproduce the Edge Ledger selected-Playbook hierarchy with active Playbook tabs, summary/performance context, and role-grouped Concept Rules table.
+- Add a read-only backend performance endpoint. Use the workbook's date-range-valid Playbook population after Phase 06 `all_statistics` eligibility; include TAKEN and MISSED setups and do not inherit Dashboard Phase/Status filters.
+- Per-Concept follow rate is present eligible Trades divided by all eligible Trades for the Playbook. Net R is the sum of R multiples for Trades where that Concept is present. PF and win rate use net P/L, preserving the workbook's profitability basis. All financial/statistical calculations remain backend-owned and Decimal-based.
+- Omit prototype Input and Required-to-save columns because the production Concept schema does not define those properties.
+- Expose Archive Playbook in the selected view and active list. Archived Playbooks disappear from the normal active UI but are not deleted; existing Trade references and historical analytics remain resolvable. The restore endpoint remains a recovery path, not a normal UI archive browser.
+- No database/schema/workbook/dependency/workflow changes. Work only on `phase-09-v2`; GitHub Actions remains paused.

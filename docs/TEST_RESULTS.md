@@ -3003,3 +3003,8 @@ The owner explicitly confirms the Journal visual review is satisfactory and that
 | Toolbar visual tests/review | PASS | Owner confirms visual tests/review passed; verbal confirmation accepted as visual acceptance; no independent screenshot inspection is claimed |
 
 The tested commit SHA, runtime versions, exact outputs, and local working-tree state were not supplied. Do not infer them. This is owner-reported local verification, not GitHub Actions CI. GitHub Actions remains paused and was not triggered. **Floating-toolbar shared-shell gate: CLEARED.** Playbooks is the next Phase 09 slice; continue only on `phase-09-v2`.
+
+
+## 2026-11-29 — Playbooks performance API and archive UI regressions authored
+
+Added backend API regressions for selected-Playbook performance across eligible TAKEN and MISSED Trades, exclusion of incomplete/ineligible records, per-Concept follow rate/Net R/PF/win-rate values, archived Playbook historical references, and unknown Playbook IDs. Added frontend regressions for API-backed selected-Playbook metrics and archive removal from the active UI. These tests are authored but **not yet run by the owner**. Backend Ruff and focused/full pytest, frontend focused/full tests, lint, typecheck, production build, and Playbooks visual review remain pending. GitHub Actions remains paused and was not triggered.

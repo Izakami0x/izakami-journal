@@ -13,7 +13,7 @@
 | 06 | Trade journal and validation | Complete | Trade CRUD/UI plus workbook-derived record diagnostics: all-statistics exclusions, warning-only conditions, and analysis-specific omissions; deterministic API and field-level UI feedback verified. No trading metrics or statistical aggregates are calculated in this phase |
 | 07 | Calculation engine | Complete — closed after owner-run Windows 10 verification at `ce3bd8b91cc436dcf640f2c5e54b4462afb7cf2a` (Ruff passed; focused Trade API 40 passed; full backend suite 190 passed, 1 expected Windows-only skip; clean working tree) | Consume Phase 06 diagnostic classifications; R-only and Currency P/L modes plus all derived metrics, statistical inclusion, and adherence pass reference test vectors |
 | 08 | Dashboard and analytics | In progress — Tasks 01–06 owner-accepted; P08-EXIT-01 correction authored, Windows 10 verification and visual acceptance pending | All workbook dashboard sections, filters, charts, intentional filter exceptions, and four collapsible Dashboard groups match the approved source/specification |
-| 09 | UI integration and refinement | In progress — shared shell, Dashboard, Reports, and Journal owner-accepted; floating toolbar shell now owner-verified and accepted; Playbooks is next. | Implement the sole Edge Ledger reference across all five screens, preserve workbook/API behavior, and pass responsive/accessibility checks with owner review per slice |
+| 09 | UI integration and refinement | In progress — shared shell, Dashboard, Reports, Journal, and toolbar owner-accepted; Playbooks selected-view/performance and archive visibility authored; owner verification/visual acceptance pending. | Implement the sole Edge Ledger reference across all five screens, preserve workbook/API behavior, and pass responsive/accessibility checks with owner review per slice |
 | 10 | Full verification | Not started | Unit, integration, end-to-end, regression, edge-case, and manual test suites pass |
 | 11 | Production hardening | Not started | Security, persistence, recovery, performance, error handling, and deployment checks pass |
 | 12 | Release | Not started | Production build, deployment/runbook, release notes, known limitations, and sign-off complete |
@@ -1585,3 +1585,19 @@ The owner confirms that all requested Journal frontend checks now work: focused 
 The owner also explicitly confirms the Journal visual review is satisfactory and that screenshots are not required as documentation evidence. This verbal confirmation is accepted as the owner visual-acceptance record for the New/Edit Trade editor and the Journal slice, including the previously reported desktop light/dark, narrow responsive, and drawer/navigation checks. No independent screenshot inspection is claimed.
 
 **Journal gate: CLEARED.** Focused/full frontend tests, lint, typecheck, production build, and owner visual acceptance are accepted on the evidence stated above. This is not a claim of CI success. GitHub Actions remains paused and was not triggered. Work remains restricted to `phase-09-v2`; no other branch was changed. Playbooks may now begin as the next Phase 09 slice, subject to the existing roadmap and AI Context instructions.
+
+
+## 2026-11-29 — Playbooks selected-view, performance API, and archive visibility
+
+The active Phase 09 slice is Playbooks on `phase-09-v2`. The selected-Playbook view requests backend-owned performance and per-Concept metrics; its Rules table is grouped by Required, Any of, Veto, and Tag. The performance API uses the workbook's Playbook population: date-range-valid, Phase 06 `all_statistics`-eligible Trades for the selected Playbook, including TAKEN and MISSED, without Dashboard Phase/Status filters. Per-Concept follow rate uses present eligible Trades divided by all eligible Trades for that Playbook; Net R sums present-row R multiples; PF and win rate use net P/L. Input and Required-to-save are omitted because they are not represented in the production Concept schema.
+
+The existing archive API is exposed prominently in the selected view and active list. The UI reads `/api/playbooks?active_only=true`, so an archived Playbook disappears from the active UI. Its database row and historical Trade references remain preserved; the backend restore endpoint remains available for recovery but no archived list is shown in the normal UI.
+
+- [x] Add read-only backend Playbook/per-Concept performance endpoint and regression coverage.
+- [x] Add selected Playbook tabs, performance summary, role-grouped Rules table, and API-backed Used toggles.
+- [x] Expose Archive Playbook action and hide archived Playbooks from active UI without deleting history.
+- [ ] Owner-run backend Ruff and focused/full pytest on Windows 10.
+- [ ] Owner-run focused/full frontend tests, lint, typecheck, and production build.
+- [ ] Owner visual review of Playbooks at 1440 × 900 in light/dark and narrow responsive widths, then explicit acceptance.
+
+GitHub Actions remains paused and was not triggered. Do not begin Settings or another screen until this Playbooks gate clears.
