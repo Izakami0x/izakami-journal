@@ -549,8 +549,8 @@ def _write_playbook_selections(
             relation = PlaybookConcept(
                 playbook_id=playbook_id,
                 concept_id=concept.id,
-                role=concept.role,
-                required_to_save=concept.required_to_save,
+                role="TAG",
+                required_to_save=False,
             )
             db.add(relation)
         relation.selected = concept.id in selected_ids
