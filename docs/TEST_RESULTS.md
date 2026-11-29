@@ -3113,3 +3113,16 @@ The failing assertion queried the entire Playbooks tabpanel for absence of `Cust
 ## 2026-11-29 — D-043 implementation gate opened (not run)
 
 The owner approved the persisted Concept input-definition and hybrid Playbooks UI extension. No code changes or tests are included in this approval record. Migration, catalog API, Trade typed-value persistence, required-to-save behavior, Trade-entry controls, centered modals, Rules table adjustments, and all associated regressions remain not implemented/not run. Do not infer a pass from prior Playbooks verification; it predates this newly approved scope. GitHub Actions remains paused.
+
+
+## 2026-11-29 — D-043 implementation verification status
+
+Implementation and regression tests are authored on phase-09-v2. Added coverage includes:
+- Alembic migration preservation of a legacy Concept, TradeConceptPresence row, and PlaybookConcept relationship, including CHECKBOX/false/no-options defaults.
+- Concept input type validation, Dropdown option validation/order, type switching, and existing defaults.
+- Number/Dropdown Trade value persistence and validation.
+- Required-to-save behavior for complete Trades while allowing incomplete drafts.
+- Protection against changing input type after Trade use and removing Dropdown options already used by Trades.
+- Centered Concept/Playbook editor flows, New Rule/Concept picker, Required-to-save Rules column, and typed Trade-entry controls.
+
+**Execution status:** not run. No new backend pytest, migration upgrade, Ruff, frontend Vitest, ESLint, TypeScript typecheck, production build, or visual review is claimed. The earlier Playbooks test results predate D-043 and do not verify this implementation. Run all checks locally on Windows 10 after updating the checkout to the latest phase-09-v2 tip. GitHub Actions remains paused.

@@ -1623,3 +1623,8 @@ The large-library search test now checks filtered results inside the `All playbo
 ## Phase 09 — D-043 Playbooks scope extension (approved; implementation pending)
 
 Before Phase 09 Playbooks exit, complete: Alembic/model support for input type, required-to-save, ordered Dropdown options, and backwards-compatible typed Trade Concept values; catalog API validation/read/write; Trade API/UI integration for Checkbox, Number, and Dropdown; required-to-save diagnostics that preserve incomplete drafts; hybrid searchable library lists with dedicated create actions and centered Concept/Playbook modals; Rules table with role grouping and selected-Playbook analytics but no Input column; New Rule/Concept picker; migration/API/Trade/frontend/accessibility/responsive/theme/data-preservation verification; and owner visual acceptance. Settings remains blocked until all Playbooks gates clear. GitHub Actions remains paused. This entry records scope only; no implementation or pass is claimed.
+
+
+## D-043 implementation update — authored, verification pending (2026-11-29)
+
+The persisted Concept model/API extension, typed Trade values, Trade-entry controls, hybrid Concept/Playbook library UI, centered editors, Rules table Required-to-save column, and New Rule/Concept picker are authored on phase-09-v2. Migration regression and API/UI tests are also authored. The next gate is owner-run Windows 10 migration/backend/frontend verification followed by desktop, narrow, light/dark, and keyboard visual review. No new verification pass is claimed. Settings remains blocked; GitHub Actions remains paused.

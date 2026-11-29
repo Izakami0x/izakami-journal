@@ -3173,3 +3173,25 @@ The owner reran frontend checks on `79fe0821599ed393d669919f13d54a7d200353d1`: f
 The owner approved persisted Concept Input type (Checkbox, Number, Dropdown), Required to save, and ordered Dropdown options, including their use in Trade entry. The owner also approved the hybrid UI: retain searchable Concept/Playbook library lists; add New Concept and Add Playbook actions; use centered Concept Definition and Playbook editor modals; retain grouped Rules and selected-Playbook metrics, remove the Rules Input column, keep Required to save, and add New Rule/Concept.
 
 Approval/scope record only: no migration, API, frontend implementation, test, or verification is claimed. Preserve IDs, order, archive history, Playbook relationships, Trade presence, historical references, and incomplete-draft behavior. Work only on phase-09-v2; GitHub Actions remains paused. Settings remains blocked.
+
+
+## 2026-11-29 — D-043 implementation authored
+
+The owner-approved D-043 extension is now authored on phase-09-v2.
+
+Backend:
+- Added migration 0006 for Concept input_type, required_to_save, normalized ordered Dropdown options, and nullable TradeConceptPresence.value.
+- Added Concept create/read/update validation and ordered options persistence.
+- Added Number/Dropdown Trade value persistence and serialization while retaining concept_ids and checkbox presence compatibility.
+- Added Required-to-save validation for complete Trades while preserving incomplete drafts.
+- Added historical compatibility protection: input type cannot change after a Concept is used in a Trade; used Dropdown options cannot be removed.
+- Exposed input definitions in Trade options/reference APIs and Required to save in selected-Playbook performance rows.
+
+Frontend:
+- Added centered Concept Definition modal with Input type, Required to save, and conditional Dropdown options.
+- Preserved searchable Concept and Playbook library lists and row actions; added New Concept and Add Playbook actions.
+- Added centered Playbook definition modal with editable fields and archive action.
+- Retained grouped Rules and selected-Playbook analytics, added Required to save, and added the New Rule/Concept picker. The Rules table has no Input column.
+- Added Number and Dropdown controls to Trade entry.
+
+Regression tests are authored for migration preservation, Concept defaults/validation/options, typed Trade values, required-to-save draft compatibility, historical option/type protection, modal flows, rule picker, and typed Trade controls. **No tests, Ruff, ESLint, typecheck, build, migration upgrade, or visual review have been run on these changes.** This is implementation authored, not verified. GitHub Actions remains paused. Do not begin Settings.
