@@ -324,6 +324,8 @@ def ensure_catalog_defaults(db: Session) -> None:
                 playbook_id="PB01",
                 concept_id=concept_id,
                 selected=selected,
+                role=db.get(Concept, concept_id).role,
+                required_to_save=False,
             ))
     db.commit()
 
