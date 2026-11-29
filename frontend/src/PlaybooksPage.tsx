@@ -129,6 +129,12 @@ export default function PlaybooksPage() {
     }
   }, [editingPlaybookId]);
 
+  useEffect(() => {
+    if (showPlaybookEditor && editingPlaybookId === null) {
+      playbookNameInputRef.current?.focus();
+    }
+  }, [showPlaybookEditor, editingPlaybookId]);
+
   function handleCatalogTabKeyDown(event: KeyboardEvent<HTMLButtonElement>) {
     const nextTab = event.key === "ArrowRight" || event.key === "ArrowDown"
       ? (tab === "concepts" ? "playbooks" : "concepts")
