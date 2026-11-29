@@ -566,7 +566,9 @@ def test_playbook_concept_roles_and_required_flags_are_independent(client):
     baseline = next(item for item in reread if item["id"] == "PB01")
     independent = next(item for item in reread if item["id"] == second.json()["id"])
     baseline_rule = next(item for item in baseline["concept_rules"] if item["concept_id"] == "C01")
-    independent_rule = next(item for item in independent["concept_rules"] if item["concept_id"] == "C01")
+    independent_rule = next(
+        item for item in independent["concept_rules"] if item["concept_id"] == "C01"
+    )
     assert baseline_rule["role"] == "REQUIRED"
     assert baseline_rule["required_to_save"] is True
     assert independent_rule["role"] == "TAG"
