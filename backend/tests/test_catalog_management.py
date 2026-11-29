@@ -508,3 +508,87 @@ def test_existing_concepts_default_to_checkbox_not_required_and_no_options(clien
     assert all(item["input_type"] == "CHECKBOX" for item in concepts)
     assert all(item["required_to_save"] is False for item in concepts)
     assert all(item["options"] == [] for item in concepts)
+
+def test_playbook_concept_roles_and_required_flags_are_independent(client):
+    seed(client)
+    first = client.patch(
+        "/api/playbooks/PB01",
+        json={
+            "concept_rules": [
+                {
+                    "concept_id": "C01",
+                    "used": True,
+                    "role": "REQUIRED",
+                    "required_to_save": True,
+                }
+            ]
+        },
+    )
+    assert first.status_code == 200
+    first_rule = next(
+        item for item in first.json()["concept_rules"] if item["concept_id"] == "C01"
+    )
+    assert first_rule == {
+        "concept_id": "C01",
+        "used": True,
+        "role": "REQUIRED",
+        "required_to_save": True,
+    }
+
+    second = client.post(
+        "/api/playbooks",
+        json={
+            "name": "Independent role setup",
+            "concept_rules": [
+                {
+                    "concept_id": "C01",
+                    "used": True,
+                    "role": "TAG",
+                    "required_to_save": False,
+                }
+            ],
+        },
+    )
+    assert second.status_code == 201
+    second_rule = next(
+        item for item in second.json()["concept_rules"] if item["concept_id"] == "C01"
+    )
+    assert second_rule["role"] == "TAG"
+    assert second_rule["required_to_save"] is False
+
+    reread = client.get("/api/playbooks").json()
+    baseline = next(item for item in reread if item["id"] == "PB01")
+    independent = next(item for item in reread if item["id"] == second.json()["id"])
+    baseline_rule = next(item for item in baseline["concept_rules"] if item["concept_id"] == "C01")
+    independent_rule = next(item for item in independent["concept_rules"] if item["concept_id"] == "C01")
+    assert baseline_rule["role"] == "REQUIRED"
+    assert baseline_rule["required_to_save"] is True
+    assert independent_rule["role"] == "TAG"
+    assert independent_rule["required_to_save"] is False
+
+
+def test_dropdown_options_are_managed_separately_from_concept_definition(client):
+    created = client.post(
+        "/api/concepts",
+        json={"name": "Market session", "input_type": "DROPDOWN"},
+    )
+    assert created.status_code == 201
+    concept_id = created.json()["id"]
+    assert created.json()["options"] == []
+
+    updated = client.put(
+        f"/api/concepts/{concept_id}/options",
+        json={"options": ["London", "New York", "Asia"]},
+    )
+    assert updated.status_code == 200
+    assert updated.json()["options"] == ["London", "New York", "Asia"]
+
+    duplicate = client.put(
+        f"/api/concepts/{concept_id}/options",
+        json={"options": ["London", "London"]},
+    )
+    assert duplicate.status_code == 422
+    assert client.get("/api/concepts").json()[-1]["options"] == [
+        "London", "New York", "Asia"
+    ]
+
