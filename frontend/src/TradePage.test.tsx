@@ -385,11 +385,19 @@ describe("TradePage", () => {
   it("renders Number and Dropdown Concept inputs and submits typed values", async () => {
     const typedOptions = {
       concepts: [
-        { id: "C01", name: "Risk score", role: "REQUIRED", is_archived: false, input_type: "NUMBER", required_to_save: true, options: [] },
+        { id: "C01", name: "Risk score", role: "TAG", is_archived: false, input_type: "NUMBER", required_to_save: false, options: [] },
         { id: "C02", name: "Session", role: "TAG", is_archived: false, input_type: "DROPDOWN", required_to_save: false, options: ["London", "New York"] },
       ],
       playbooks: [{ id: "PB01", name: "Reversal setup", is_archived: false }],
     };
+    const typedPlaybooks = [{
+      ...playbookDefinitions[0],
+      selected_concept_ids: ["C01", "C02"],
+      concept_rules: [
+        { concept_id: "C01", used: true, role: "REQUIRED", required_to_save: true },
+        { concept_id: "C02", used: true, role: "TAG", required_to_save: false },
+      ],
+    }];
     let submitted: Record<string, unknown> | null = null;
     fetchMock.mockImplementation(async (input, init) => {
       const url = String(input);
@@ -398,7 +406,7 @@ describe("TradePage", () => {
       if (url === "/api/trade-options") return jsonResponse(typedOptions);
       if (url === "/api/concepts") return jsonResponse(typedOptions.concepts);
       if (url === "/api/settings") return jsonResponse(settings);
-      if (url === "/api/playbooks") return jsonResponse(playbookDefinitions);
+      if (url === "/api/playbooks") return jsonResponse(typedPlaybooks);
       if (url.startsWith("/api/dashboard/aggregates")) return jsonResponse({ metrics: {} });
       if (url === "/api/trades" && method === "POST") {
         submitted = JSON.parse(String(init?.body)) as Record<string, unknown>;
