@@ -591,7 +591,11 @@ def _write_playbook_rules(
 
 
 def create_playbook(db: Session, payload: PlaybookCreate) -> dict:
-    selected_ids = payload.selected_concept_ids
+    selected_ids = (
+        [rule.concept_id for rule in payload.concept_rules if rule.used]
+        if payload.concept_rules is not None
+        else payload.selected_concept_ids
+    )
     _validate_selection(db, selected_ids)
     now = datetime.now(UTC).isoformat()
     next_order = (db.scalar(select(func.max(Playbook.display_order))) or 0) + 1
