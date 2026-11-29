@@ -1763,7 +1763,7 @@ def test_required_to_save_concepts_gate_complete_trades_but_allow_incomplete_dra
             "input_type": "NUMBER",
         },
     ).json()
-    baseline_playbook = client.get("/api/playbooks/PB01").json()
+    baseline_playbook = client.get("/api/playbooks").json()[0]
     rules = [
         {
             **rule,
