@@ -620,7 +620,10 @@ def update_playbook(db: Session, playbook_id: str, payload: PlaybookUpdate) -> d
         raise KeyError(f"Playbook '{playbook_id}' was not found.")
     values = payload.model_dump(exclude_unset=True)
     selected_ids = values.pop("selected_concept_ids", None)
-    concept_rules = values.pop("concept_rules", None)
+    values.pop("concept_rules", None)
+    concept_rules = (
+        payload.concept_rules if "concept_rules" in payload.model_fields_set else None
+    )
     if concept_rules is not None:
         current_selected = set(db.scalars(
             select(PlaybookConcept.concept_id).where(
