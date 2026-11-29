@@ -95,6 +95,7 @@ class TradeInput(BaseModel):
     mistake_tag: str | None = None
     notes: str | None = None
     concept_ids: list[str] = Field(default_factory=list)
+    concept_values: dict[str, str] = Field(default_factory=dict)
     evidence_links: dict[str, str] = Field(default_factory=dict)
 
     @field_validator(
@@ -183,6 +184,24 @@ class TradeInput(BaseModel):
             raise ValueError("Concept references must not contain duplicate IDs.")
         return normalized
 
+    @field_validator("concept_values", mode="before")
+    @classmethod
+    def valid_concept_values(cls, value):
+        if value is None:
+            return {}
+        if not isinstance(value, dict):
+            raise ValueError("concept_values must be an object keyed by Concept ID.")
+        result = {}
+        for concept_id, raw_value in value.items():
+            if not isinstance(concept_id, str) or not concept_id.strip():
+                raise ValueError("Concept value keys must be non-empty Concept IDs.")
+            if not isinstance(raw_value, str):
+                raise ValueError("Concept values must be strings.")
+            normalized = raw_value.strip()
+            if normalized:
+                result[concept_id.strip()] = normalized
+        return result
+
     @field_validator("evidence_links", mode="before")
     @classmethod
     def valid_evidence_links(cls, value):
@@ -238,6 +257,57 @@ def _active_reference_check(
             "Archived Concepts cannot be newly selected: " + ", ".join(archived_new)
         )
 
+
+
+def _validate_concept_inputs(
+    db: Session,
+    concept_ids: list[str],
+    concept_values: dict[str, str],
+    *,
+    core_complete: bool,
+) -> None:
+    if not set(concept_values).issubset(set(concept_ids)):
+        raise ValueError("Typed Concept values must belong to present Concept IDs.")
+    concepts = {
+        item.id: item
+        for item in db.scalars(select(Concept).where(Concept.id.in_(concept_ids)))
+    } if concept_ids else {}
+    missing = [concept_id for concept_id in concept_ids if concept_id not in concepts]
+    if missing:
+        raise ValueError(f"Unknown Concept ID(s): {', '.join(missing)}.")
+    for concept_id, value in concept_values.items():
+        concept = concepts[concept_id]
+        if concept.input_type == "CHECKBOX":
+            raise ValueError(f"Checkbox Concept {concept_id} cannot have a typed value.")
+        if concept.input_type == "NUMBER":
+            try:
+                decimal_text(value)
+            except ValueError as exc:
+                raise ValueError(f"Concept {concept_id} requires a valid number.") from exc
+        elif concept.input_type == "DROPDOWN":
+            options = db.scalars(
+                select(ConceptOption.value)
+                .where(ConceptOption.concept_id == concept_id)
+                .order_by(ConceptOption.position)
+            ).all()
+            if value not in options:
+                raise ValueError(f"Concept {concept_id} value must match one of its options.")
+    for concept_id in concept_ids:
+        concept = concepts[concept_id]
+        if concept.input_type != "CHECKBOX" and concept_id not in concept_values:
+            raise ValueError(f"Concept {concept_id} requires a value.")
+    if core_complete:
+        required = db.scalars(
+            select(Concept).where(
+                Concept.is_archived.is_(False),
+                Concept.required_to_save.is_(True),
+            )
+        ).all()
+        absent = [item.name for item in required if item.id not in set(concept_ids)]
+        if absent:
+            raise ValueError(
+                "Complete Trades require these Concept inputs: " + ", ".join(absent)
+            )
 
 
 def _diagnostic(
@@ -446,15 +516,27 @@ def _serialize_trades(db: Session, trades: list[Trade]) -> list[dict]:
         .order_by(TradeConceptPresence.trade_id, Concept.display_order, Concept.id)
     ).all()
     concepts_by_trade: dict[str, list[dict]] = {trade_id: [] for trade_id in trade_ids}
+    values_by_trade: dict[str, dict[str, str]] = {trade_id: {} for trade_id in trade_ids}
     for presence, concept in presence_rows:
         if presence.present:
+            options = db.scalars(
+                select(ConceptOption.value)
+                .where(ConceptOption.concept_id == concept.id)
+                .order_by(ConceptOption.position)
+            ).all()
             concepts_by_trade[presence.trade_id].append({
                 "id": concept.id,
                 "name": concept.name,
                 "role": concept.role,
                 "display_order": concept.display_order,
                 "is_archived": concept.is_archived,
+                "input_type": concept.input_type,
+                "required_to_save": concept.required_to_save,
+                "options": list(options),
+                "value": presence.value,
             })
+            if presence.value is not None:
+                values_by_trade[presence.trade_id][concept.id] = presence.value
 
     evidence_rows = db.scalars(
         select(EvidenceLink).where(EvidenceLink.trade_id.in_(trade_ids))
@@ -582,6 +664,7 @@ def _serialize_trades(db: Session, trades: list[Trade]) -> list[dict]:
             "mistake_tag": trade.mistake_tag,
             "notes": trade.notes,
             "concept_ids": [item["id"] for item in concepts],
+            "concept_values": values_by_trade[trade.id],
             "concepts": concepts,
             "evidence_links": evidence_by_trade[trade.id],
             "diagnostics": diagnostics,
@@ -624,10 +707,15 @@ def read_trade(db: Session, trade_id: str) -> dict:
 
 
 def create_trade(db: Session, payload: TradeInput) -> dict:
-    values = payload.model_dump(exclude={"concept_ids", "evidence_links"})
+    values = payload.model_dump(exclude={"concept_ids", "concept_values", "evidence_links"})
     concept_ids = payload.concept_ids
+    concept_values = payload.concept_values
     evidence_links = payload.evidence_links
     _active_reference_check(db, values.get("playbook_id"), concept_ids)
+    core_complete = all(values.get(field) is not None for field, _ in _REQUIRED_FOR_CORE_COMPLETENESS)
+    _validate_concept_inputs(
+        db, concept_ids, concept_values, core_complete=core_complete
+    )
 
     sequence = (db.scalar(select(func.max(Trade.sequence))) or 0) + 1
     now = datetime.now(UTC).isoformat()
@@ -644,7 +732,12 @@ def create_trade(db: Session, payload: TradeInput) -> dict:
         db.add(trade)
         db.flush()
         db.add_all([
-            TradeConceptPresence(trade_id=trade.id, concept_id=concept_id, present=True)
+            TradeConceptPresence(
+                trade_id=trade.id,
+                concept_id=concept_id,
+                present=True,
+                value=concept_values.get(concept_id),
+            )
             for concept_id in concept_ids
         ])
         db.add_all([
@@ -664,7 +757,7 @@ def update_trade(db: Session, trade_id: str, payload: TradeInput) -> dict:
         raise KeyError(f"Trade '{trade_id}' was not found.")
 
     values = payload.model_dump(
-        exclude={"concept_ids", "evidence_links"}, exclude_unset=True
+        exclude={"concept_ids", "concept_values", "evidence_links"}, exclude_unset=True
     )
     existing_concept_ids = set(db.scalars(
         select(TradeConceptPresence.concept_id).where(
@@ -680,25 +773,61 @@ def update_trade(db: Session, trade_id: str, payload: TradeInput) -> dict:
             [],
             retained_playbook_id=trade.playbook_id,
         )
-    if "concept_ids" in payload.model_fields_set:
+    if "concept_values" in payload.model_fields_set and "concept_ids" not in payload.model_fields_set:
+        raise ValueError("concept_ids must be supplied when updating typed Concept values.")
+    next_concept_ids = (
+        payload.concept_ids if "concept_ids" in payload.model_fields_set
+        else sorted(existing_concept_ids)
+    )
+    existing_values = {
+        row.concept_id: row.value
+        for row in db.scalars(
+            select(TradeConceptPresence).where(
+                TradeConceptPresence.trade_id == trade_id,
+                TradeConceptPresence.present.is_(True),
+            )
+        )
+        if row.value is not None
+    }
+    next_concept_values = (
+        payload.concept_values if "concept_values" in payload.model_fields_set
+        else {key: value for key, value in existing_values.items() if key in next_concept_ids}
+    )
+    if "concept_ids" in payload.model_fields_set or "concept_values" in payload.model_fields_set:
         _active_reference_check(
             db,
-            trade.playbook_id,
-            payload.concept_ids,
+            values.get("playbook_id", trade.playbook_id),
+            next_concept_ids,
             retained_playbook_id=trade.playbook_id,
             retained_concept_ids=existing_concept_ids,
+        )
+    prospective = {field: getattr(trade, field) for field, _ in _REQUIRED_FOR_CORE_COMPLETENESS}
+    prospective.update({key: value for key, value in values.items() if key in prospective})
+    core_complete = all(prospective[field] is not None for field, _ in _REQUIRED_FOR_CORE_COMPLETENESS)
+    if "concept_ids" in payload.model_fields_set or "concept_values" in payload.model_fields_set:
+        _validate_concept_inputs(
+            db, next_concept_ids, next_concept_values, core_complete=core_complete
+        )
+    elif core_complete:
+        _validate_concept_inputs(
+            db, sorted(existing_concept_ids), existing_values, core_complete=True
         )
 
     try:
         for field, value in values.items():
             setattr(trade, field, value)
-        if "concept_ids" in payload.model_fields_set:
+        if "concept_ids" in payload.model_fields_set or "concept_values" in payload.model_fields_set:
             db.execute(delete(TradeConceptPresence).where(
                 TradeConceptPresence.trade_id == trade_id
             ))
             db.add_all([
-                TradeConceptPresence(trade_id=trade_id, concept_id=concept_id, present=True)
-                for concept_id in payload.concept_ids
+                TradeConceptPresence(
+                    trade_id=trade_id,
+                    concept_id=concept_id,
+                    present=True,
+                    value=next_concept_values.get(concept_id),
+                )
+                for concept_id in next_concept_ids
             ])
         if "evidence_links" in payload.model_fields_set:
             db.execute(delete(EvidenceLink).where(EvidenceLink.trade_id == trade_id))
