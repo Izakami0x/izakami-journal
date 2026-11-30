@@ -706,16 +706,16 @@ export default function DashboardPage({onSelectTrade,filters,onFiltersChange}:{o
   const lowConfidence = (metrics?.trade_count ?? 0) < 30;
 
   const disciplineRows = metrics ? [
-    { label: "Plan followed", trades: metrics.execution_behavior.plan_followed_comparison.followed.trades, win_rate: formatPercent(metrics.execution_behavior.plan_followed_comparison.followed.win_rate), average_r: formatR(metrics.execution_behavior.plan_followed_comparison.followed.average_r), profit_factor: formatNumber(metrics.execution_behavior.plan_followed_comparison.followed.profit_factor) },
-    { label: "Plan not followed", trades: metrics.execution_behavior.plan_followed_comparison.not_followed.trades, win_rate: formatPercent(metrics.execution_behavior.plan_followed_comparison.not_followed.win_rate), average_r: formatR(metrics.execution_behavior.plan_followed_comparison.not_followed.average_r), profit_factor: formatNumber(metrics.execution_behavior.plan_followed_comparison.not_followed.profit_factor) },
+    { label: "Plan followed", trades: metrics.execution_behavior.plan_followed_comparison.followed.trades, win_rate: metrics.execution_behavior.plan_followed_comparison.followed.win_rate, average_r: metrics.execution_behavior.plan_followed_comparison.followed.average_r, profit_factor: metrics.execution_behavior.plan_followed_comparison.followed.profit_factor },
+    { label: "Plan not followed", trades: metrics.execution_behavior.plan_followed_comparison.not_followed.trades, win_rate: metrics.execution_behavior.plan_followed_comparison.not_followed.win_rate, average_r: metrics.execution_behavior.plan_followed_comparison.not_followed.average_r, profit_factor: metrics.execution_behavior.plan_followed_comparison.not_followed.profit_factor },
   ] : [];
   const mistakeRows = metrics ? Object.entries(metrics.execution_behavior.mistake_tag_performance).map(([tag, row]) => ({
-    label: tag === "None" ? "No mistake tag" : tag, trades: row.trades, win_rate: formatPercent(row.win_rate), average_r: formatR(row.average_r),
-    profit_factor: formatNumber(row.profit_factor), adherence: formatPercent(row.average_adherence),
+    label: tag === "None" ? "No mistake tag" : tag, trades: row.trades, win_rate: row.win_rate, average_r: row.average_r,
+    profit_factor: row.profit_factor, adherence: row.average_adherence,
   })) : [];
   const breakdownTableRows = breakdownRows.map((row) => ({
-    label: row.label, trades: row.trades, win_rate: formatPercent(row.win_rate), average_r: formatR(row.average_r),
-    profit_factor: formatNumber(row.profit_factor), adherence: formatPercent(row.average_adherence),
+    label: row.label, trades: row.trades, win_rate: row.win_rate, average_r: row.average_r,
+    profit_factor: row.profit_factor, adherence: row.average_adherence,
   }));
   const targetRows = metrics?.target_tests.map((row) => ({
     label: formatNumber(row.target_r) + "R", target: formatNumber(row.target_r) + "R", trades: row.eligible_count,
@@ -808,14 +808,14 @@ export default function DashboardPage({onSelectTrade,filters,onFiltersChange}:{o
             <div className="edge-analysis-left">
               <article className="edge-card"><h3>Does discipline pay?</h3>
                 <DashboardSortableTable emptyMessage="No discipline comparison data." rows={disciplineRows} columns={[
-                  { key: "label", label: "Plan" }, { key: "trades", label: "Trades" }, { key: "win_rate", label: "Win rate" },
-                  { key: "average_r", label: "Avg R" }, { key: "profit_factor", label: "Profit factor" },
+                  { key: "label", label: "Plan" }, { key: "trades", label: "Trades" }, { key: "win_rate", label: "Win rate", render: (value) => value === null ? <span className="edge-missing">—</span> : formatPercent(String(value)) },
+                  { key: "average_r", label: "Avg R", render: (value) => value === null ? <span className="edge-missing">—</span> : formatR(String(value)) }, { key: "profit_factor", label: "Profit factor", render: (value) => value === null ? <span className="edge-missing">—</span> : formatNumber(String(value)) },
                 ]} />
               </article>
               <article className="edge-card"><h3>Cost of mistakes</h3>
                 <DashboardSortableTable emptyMessage="No mistake-tag data." rows={mistakeRows} columns={[
-                  { key: "label", label: "Mistake tag" }, { key: "trades", label: "Trades" }, { key: "win_rate", label: "Win rate" },
-                  { key: "average_r", label: "Avg R" }, { key: "profit_factor", label: "Profit factor" }, { key: "adherence", label: "Adherence" },
+                  { key: "label", label: "Mistake tag" }, { key: "trades", label: "Trades" }, { key: "win_rate", label: "Win rate", render: (value) => value === null ? <span className="edge-missing">—</span> : formatPercent(String(value)) },
+                  { key: "average_r", label: "Avg R", render: (value) => value === null ? <span className="edge-missing">—</span> : formatR(String(value)) }, { key: "profit_factor", label: "Profit factor", render: (value) => value === null ? <span className="edge-missing">—</span> : formatNumber(String(value)) }, { key: "adherence", label: "Adherence", render: (value) => value === null ? <span className="edge-missing">—</span> : formatPercent(String(value)) },
                 ]} />
               </article>
               <article className="edge-card"><h3>Breakdown</h3>
@@ -824,16 +824,16 @@ export default function DashboardPage({onSelectTrade,filters,onFiltersChange}:{o
                     <button key={tab} type="button" role="tab" aria-selected={breakdownTab === tab} className={breakdownTab === tab ? "active" : ""} onClick={() => setBreakdownTab(tab)}>{tab}</button>)}
                 </div>
                 <DashboardSortableTable emptyMessage="No breakdown data for this dimension." rows={breakdownTableRows} columns={[
-                  { key: "label", label: breakdownTab }, { key: "trades", label: "Trades" }, { key: "win_rate", label: "Win rate" },
-                  { key: "average_r", label: "Avg R" }, { key: "profit_factor", label: "Profit factor" }, { key: "adherence", label: "Adherence" },
+                  { key: "label", label: breakdownTab }, { key: "trades", label: "Trades" }, { key: "win_rate", label: "Win rate", render: (value) => value === null ? <span className="edge-missing">—</span> : formatPercent(String(value)) },
+                  { key: "average_r", label: "Avg R", render: (value) => value === null ? <span className="edge-missing">—</span> : formatR(String(value)) }, { key: "profit_factor", label: "Profit factor", render: (value) => value === null ? <span className="edge-missing">—</span> : formatNumber(String(value)) }, { key: "adherence", label: "Adherence", render: (value) => value === null ? <span className="edge-missing">—</span> : formatPercent(String(value)) },
                 ]} />
               </article>
               <article className="edge-card"><h3>Target test</h3>
                 <p className="edge-card-note">How often MFE reached a fixed target. Optimistic upper bound.</p>
                 <DashboardSortableTable emptyMessage="No target-test data for this sample." rows={targetRows} columns={[
                   { key: "target", label: "Target" }, { key: "eligible", label: "With MFE" }, { key: "reached", label: "Reached" },
-                  { key: "reach_rate", label: "Reach rate", render: (value) => <span className="edge-reach-cell">{formatPercent(typeof value === "string" ? value : null)}<i><b style={{ width: Math.max(0, Math.min(100, (safeNumber(value as string | number | null) ?? 0) * 100)) + "%" }} /></i></span> },
-                  { key: "expectancy", label: "Est. expectancy", render: (value) => formatR(typeof value === "string" ? value : null) },
+                  { key: "reach_rate", label: "Reach rate", render: (value) => value === null ? <span className="edge-missing">—</span> : <span className="edge-reach-cell">{formatPercent(String(value))}<i><b style={{ width: Math.max(0, Math.min(100, (safeNumber(value as string | number | null) ?? 0) * 100)) + "%" }} /></i></span> },
+                  { key: "expectancy", label: "Est. expectancy", render: (value) => value === null ? <span className="edge-missing">—</span> : formatR(String(value)) },
                 ]} />
                 <p className="edge-target-footnote"><button type="button" aria-expanded={showTargetNote} onClick={() => setShowTargetNote((value) => !value)}>ⓘ Method note</button>{showTargetNote && <span>Optimistic upper-bound only; MFE does not establish event order relative to stop or exit.</span>}</p>
               </article>
