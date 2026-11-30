@@ -1692,3 +1692,8 @@ The first owner-run verification exposed three stale Playbooks test fixtures tha
 - [ ] Verify independent archive toggles, bottom placement, Restore actions, and keyboard/focus behavior.
 
 Do not close the Settings/catalog refinement gate until all checks and owner visual acceptance are complete. GitHub Actions remains paused and must not be triggered.
+
+
+## 2026-11-30 — Archived catalog row layout correction
+
+Owner visual review found that archived Concept and Playbook rows collapsed their detail column to the 30px ordering-control track. Active rows contain three grid children, but archived rows intentionally omit the ordering controls and contain only details plus actions; the shared three-column grid therefore placed details in the narrow first track. The CSS now gives archived rows a two-column desktop layout (details flex, actions intrinsic) and a stacked narrow layout (actions below details). This is presentation-only; active rows, archive/restore behavior, APIs, data, and Settings are unchanged. Owner rerun and visual acceptance are pending.
