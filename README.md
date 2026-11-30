@@ -2,7 +2,7 @@
 
 A trading-playbook research and journaling web application derived from the supplied Excel workbook `Trading_Playbook_Case_Study_Main.xlsx`.
 
-> **Project status (2026-12-01):** Continue only on phase-09-v2; preserve phase-09 and all other branches. The shared shell, Reports, Journal, Playbooks, and Settings have owner visual acceptance; the Add/Edit Trade modal is owner-reported working. D-045 adds Text Input alongside Dropdown. Dashboard D-046 refinements are authored; the first Windows 10 run exposed empty-metrics and test-query issues, now corrected. Owner screenshots exposed calendar row compression and horizontal scrolling in Recent trades; a layout correction and regression assertion are authored, with verification pending. A Playbook Restore defect was found: the frontend always called the archive endpoint. The handler now calls the restore endpoint for archived records and a regression test covers restoration; verification is pending. Phase 09 and Phase 10 gates remain open until required evidence is recorded. GitHub Actions remains paused.
+> **Project status (2026-12-01):** Continue only on phase-09-v2; preserve phase-09 and all other branches. The shared shell, Reports, Journal, Playbooks, Settings, Add/Edit Trade modal, and Dashboard D-046 layout have owner acceptance. The owner reports that Playbook Restore works and all frontend tests, lint, typecheck, and production build pass after the fix; exact counts and tested HEAD were not supplied. D-045 adds Text Input alongside Dropdown. D-046 calendar and Recent trades layout defects are visually resolved and accepted. Phase 09 and Phase 10 gates remain open until all remaining evidence is recorded. GitHub Actions remains paused.
 
 ## Source of truth
 
