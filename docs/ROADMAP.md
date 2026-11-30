@@ -1805,3 +1805,8 @@ The first owner-run attempt exposed six Playbooks frontend test failures, one ES
 
 
 The owner confirms all requested automated checks passed and the visual review is accepted. D-047 is complete. The change remains presentation-only and preserves the existing D-044 Playbook–Concept relationship semantics, request payload, validation, and save behavior. Exact final command output, counts, environment details, and tested HEAD were not supplied; do not infer them. This closes the D-047 refinement only; it does not by itself close Phase 09 or authorize Phase 10. GitHub Actions remains paused. Continue only on `phase-09-v2`.
+
+
+## 2026-12-01 — D-047 acceptance status corrected
+
+The owner clarified that the final typecheck/build did not pass: both commands reported TS18047 at `PlaybooksPage.test.tsx:979` because the async test's payload variable was nullable while accessed as a holder. The test-only declaration/assignment/assertion has been corrected in commit `3093dc2360a1c178ead16f424a31105dc3358bd7`. Frontend tests, lint, and visual review remain owner-reported passed, but D-047 is **not closed** until the corrected `npm run typecheck` and `npm run build` pass. No production behavior or API contract was changed. GitHub Actions remains paused.
