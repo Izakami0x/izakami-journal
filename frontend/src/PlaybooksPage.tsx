@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent, type MouseEvent as ReactMouseEvent } from "react";
 
 type ConceptRole = "REQUIRED" | "ANY_OF" | "TAG" | "VETO";
 
@@ -134,6 +134,12 @@ export default function PlaybooksPage() {
   const [conceptPickerSelection, setConceptPickerSelection] = useState<string[]>([]);
   const [editingPlaybookId, setEditingPlaybookId] = useState<string | null>(null);
   const [playbookDraft, setPlaybookDraft] = useState<PlaybookDraft>(emptyPlaybook);
+  const [playbookEditorTab, setPlaybookEditorTab] = useState<"details" | "rules">("details");
+  const [playbookConceptSearch, setPlaybookConceptSearch] = useState("");
+  const [showUnusedPlaybookConcepts, setShowUnusedPlaybookConcepts] = useState(false);
+  const [playbookRuleGroups, setPlaybookRuleGroups] = useState<Record<string, string>>({});
+  const playbookInitialDraftRef = useRef(JSON.stringify(emptyPlaybook));
+  const playbookNameFieldRef = useRef<HTMLInputElement>(null);
   const conceptNameInputRef = useRef<HTMLInputElement>(null);
   const playbookNameInputRef = useRef<HTMLInputElement>(null);
   const conceptSearchInputRef = useRef<HTMLInputElement>(null);
@@ -143,6 +149,8 @@ export default function PlaybooksPage() {
   const performanceEditTriggerRef = useRef<HTMLButtonElement | null>(null);
   const restoreConceptFocusRef = useRef(false);
   const restorePlaybookFocusRef = useRef(false);
+  const playbookDirty = JSON.stringify(playbookDraft) !== playbookInitialDraftRef.current;
+  const usedPlaybookConceptCount = playbookDraft.concept_rules.filter((rule) => rule.used).length;
   const selectedPlaybook = playbooks.find((item) => item.id === selectedPlaybookId);
   const playbookPerformance = performanceSnapshot !== null
     && performanceSnapshot.playbook === selectedPlaybook
@@ -418,9 +426,33 @@ export default function PlaybooksPage() {
     setShowPlaybookEditor(false);
   }
 
-  function cancelPlaybookEdit() {
+  function cancelPlaybookEdit(force = false) {
+    if (!force && playbookDirty && !window.confirm("Discard unsaved Playbook changes?")) return;
     restorePlaybookFocusRef.current = true;
     resetPlaybookEditor();
+  }
+
+  function handlePlaybookTabKeyDown(event: KeyboardEvent<HTMLButtonElement>) {
+    const next = event.key === "ArrowRight" || event.key === "ArrowDown"
+      ? (playbookEditorTab === "details" ? "rules" : "details")
+      : event.key === "ArrowLeft" || event.key === "ArrowUp"
+        ? (playbookEditorTab === "rules" ? "details" : "rules")
+        : event.key === "Home" ? "details" : event.key === "End" ? "rules" : null;
+    if (next === null) return;
+    event.preventDefault();
+    setPlaybookEditorTab(next);
+    document.getElementById(next === "details" ? "pb-details-tab" : "pb-rules-tab")?.focus();
+  }
+
+  function closePlaybookEditorFromBackdrop(event: ReactMouseEvent<HTMLDivElement>) {
+    if (event.target === event.currentTarget) cancelPlaybookEdit();
+  }
+
+  function handlePlaybookInvalid(event: FormEvent<HTMLFormElement>) {
+    const target = event.target;
+    if (!(target instanceof HTMLElement)) return;
+    setPlaybookEditorTab(target.closest(".pb-rules-panel") ? "rules" : "details");
+    window.requestAnimationFrame(() => target.focus());
   }
 
   function buildPlaybookRules(item?: Playbook): PlaybookConceptRule[] {
@@ -433,13 +465,20 @@ export default function PlaybooksPage() {
     }));
   }
 
+  function snapshotPlaybookRuleGroups(rules: PlaybookConceptRule[]) {
+    setPlaybookRuleGroups(Object.fromEntries(rules.map((rule) => [rule.concept_id, rule.used ? rule.role : "NOT_USED"])));
+    setShowUnusedPlaybookConcepts(false);
+  }
+
   function newPlaybook() {
     setEditingPlaybookId(null);
     setPlaybookViewMode(false);
-    setPlaybookDraft({
-      ...emptyPlaybook,
-      concept_rules: buildPlaybookRules(),
-    });
+    const draft = { ...emptyPlaybook, concept_rules: buildPlaybookRules() };
+    setPlaybookDraft(draft);
+    playbookInitialDraftRef.current = JSON.stringify(draft);
+    snapshotPlaybookRuleGroups(draft.concept_rules);
+    setPlaybookEditorTab("details");
+    setPlaybookConceptSearch("");
     setShowPlaybookEditor(true);
     setTab("playbooks");
     setError("");
@@ -451,18 +490,17 @@ export default function PlaybooksPage() {
     setPlaybookViewMode(false);
     setShowPlaybookEditor(true);
     setEditingPlaybookId(item.id);
-    setPlaybookDraft({
-      name: item.name,
-      thesis: item.thesis,
-      instruments_timeframes: item.instruments_timeframes,
-      entry_trigger: item.entry_trigger,
-      stop_loss_rule: item.stop_loss_rule,
-      target_exit_rule: item.target_exit_rule,
-      written_rules: item.written_rules,
-      invalidation: item.invalidation,
-      selected_concept_ids: [...item.selected_concept_ids],
-      concept_rules: buildPlaybookRules(item),
-    });
+    const draft: PlaybookDraft = {
+      name: item.name, thesis: item.thesis, instruments_timeframes: item.instruments_timeframes,
+      entry_trigger: item.entry_trigger, stop_loss_rule: item.stop_loss_rule, target_exit_rule: item.target_exit_rule,
+      written_rules: item.written_rules, invalidation: item.invalidation,
+      selected_concept_ids: [...item.selected_concept_ids], concept_rules: buildPlaybookRules(item),
+    };
+    setPlaybookDraft(draft);
+    playbookInitialDraftRef.current = JSON.stringify(draft);
+    snapshotPlaybookRuleGroups(draft.concept_rules);
+    setPlaybookEditorTab("details");
+    setPlaybookConceptSearch("");
     setError("");
     setNotice("");
   }
@@ -472,18 +510,17 @@ export default function PlaybooksPage() {
     setPlaybookViewMode(true);
     setShowPlaybookEditor(true);
     setEditingPlaybookId(item.id);
-    setPlaybookDraft({
-      name: item.name,
-      thesis: item.thesis,
-      instruments_timeframes: item.instruments_timeframes,
-      entry_trigger: item.entry_trigger,
-      stop_loss_rule: item.stop_loss_rule,
-      target_exit_rule: item.target_exit_rule,
-      written_rules: item.written_rules,
-      invalidation: item.invalidation,
-      selected_concept_ids: [...item.selected_concept_ids],
-      concept_rules: buildPlaybookRules(item),
-    });
+    const draft: PlaybookDraft = {
+      name: item.name, thesis: item.thesis, instruments_timeframes: item.instruments_timeframes,
+      entry_trigger: item.entry_trigger, stop_loss_rule: item.stop_loss_rule, target_exit_rule: item.target_exit_rule,
+      written_rules: item.written_rules, invalidation: item.invalidation,
+      selected_concept_ids: [...item.selected_concept_ids], concept_rules: buildPlaybookRules(item),
+    };
+    setPlaybookDraft(draft);
+    playbookInitialDraftRef.current = JSON.stringify(draft);
+    snapshotPlaybookRuleGroups(draft.concept_rules);
+    setPlaybookEditorTab("details");
+    setPlaybookConceptSearch("");
     setError("");
     setNotice("");
   }
@@ -552,6 +589,13 @@ export default function PlaybooksPage() {
       setNotice(editing ? "Playbook updated." : "Playbook created.");
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "Playbook could not be saved.");
+      const message = reason instanceof Error ? reason.message.toLocaleLowerCase() : "";
+      const ruleError = /concept_rules|concept_id|role|required_to_save|used/.test(message);
+      setPlaybookEditorTab(ruleError ? "rules" : "details");
+      window.requestAnimationFrame(() => {
+        if (ruleError) document.querySelector<HTMLElement>(".pb-rules-panel select, .pb-rules-panel input")?.focus();
+        else playbookNameFieldRef.current?.focus();
+      });
     } finally {
       setSaving(false);
     }
@@ -583,6 +627,7 @@ export default function PlaybooksPage() {
 
   async function togglePlaybookArchive(item: Playbook) {
     const action = item.is_archived ? "restore" : "archive";
+    if (!item.is_archived && !window.confirm("Archive this Playbook? Historical Trade references will be preserved.")) return;
     setSaving(true);
     setError("");
     setNotice("");
@@ -648,15 +693,11 @@ export default function PlaybooksPage() {
         setShowConceptEditor(false);
         return;
       }
-      restorePlaybookFocusRef.current = true;
-      setEditingPlaybookId(null);
-      setPlaybookDraft(emptyPlaybook);
-      setPlaybookViewMode(false);
-      setShowPlaybookEditor(false);
+      cancelPlaybookEdit();
     }
     window.addEventListener("keydown", closeOnEscape);
     return () => window.removeEventListener("keydown", closeOnEscape);
-  }, [showConceptEditor, showPlaybookEditor, showConceptPicker, managingOptionsConceptId]);
+  }, [showConceptEditor, showPlaybookEditor, showConceptPicker, managingOptionsConceptId, playbookDirty]);
 
   if (loading) return <div className="catalog-state" role="status">Loading Concepts and Playbooks…</div>;
 
@@ -814,108 +855,117 @@ export default function PlaybooksPage() {
         {playbooks.filter((item) => !item.is_archived).map((item) => <button key={item.id} type="button" aria-pressed={selectedPlaybookId === item.id} className={selectedPlaybookId === item.id ? "selected" : ""} onClick={() => setSelectedPlaybookId(item.id)}>{item.name}</button>)}
       </div>
       {showPlaybookEditor && (
-      <div className="catalog-modal-backdrop">
+        <div className="catalog-modal-backdrop" onMouseDown={closePlaybookEditorFromBackdrop}>
           <section className="catalog-card catalog-editor catalog-modal playbook-definition-modal" role="dialog" aria-modal="true" aria-labelledby="playbook-editor-title" onKeyDown={containDialogTabFocus}>
-            <button className="catalog-modal-close" type="button" aria-label="Close Playbook Definition" onClick={cancelPlaybookEdit}>×</button>
-            <div className="catalog-card-heading">
-              <span>PLAYBOOK DEFINITION</span>
-              <h2 id="playbook-editor-title">{playbookViewMode ? "View playbook" : editingPlaybookId ? "Edit playbook" : "New playbook"}</h2>
-              <p>{playbookViewMode ? "Review the Playbook definition and its rule assignments." : "Define the thesis, execution rules, and the concepts that make up this setup."}</p>
-            </div>
-            <form onSubmit={playbookViewMode ? (event) => event.preventDefault() : savePlaybook}>
-              <label className="catalog-field">
-                <span>Playbook name</span>
-                <input ref={playbookNameInputRef} required readOnly={playbookViewMode} onKeyDown={playbookViewMode ? handleReadOnlyEditAttempt : undefined} value={playbookDraft.name}
-                  onChange={(event) => updatePlaybookField("name", event.target.value)}
-                  placeholder="e.g. Reversal setup" />
-              </label>
-              <label className="catalog-field">
-                <span>Thesis</span>
-                <textarea rows={3} readOnly={playbookViewMode} onKeyDown={playbookViewMode ? handleReadOnlyEditAttempt : undefined} value={playbookDraft.thesis}
-                  onChange={(event) => updatePlaybookField("thesis", event.target.value)} />
-              </label>
-              <label className="catalog-field">
-                <span>Instruments / timeframes</span>
-                <textarea rows={2} readOnly={playbookViewMode} onKeyDown={playbookViewMode ? handleReadOnlyEditAttempt : undefined} value={playbookDraft.instruments_timeframes}
-                  onChange={(event) => updatePlaybookField("instruments_timeframes", event.target.value)} />
-              </label>
-              <div className="catalog-field-grid">
-                <label className="catalog-field">
-                  <span>Entry trigger</span>
-                  <textarea rows={3} readOnly={playbookViewMode} onKeyDown={playbookViewMode ? handleReadOnlyEditAttempt : undefined} value={playbookDraft.entry_trigger}
-                    onChange={(event) => updatePlaybookField("entry_trigger", event.target.value)} />
-                </label>
-                <label className="catalog-field">
-                  <span>Stop-loss rule</span>
-                  <textarea rows={3} readOnly={playbookViewMode} onKeyDown={playbookViewMode ? handleReadOnlyEditAttempt : undefined} value={playbookDraft.stop_loss_rule}
-                    onChange={(event) => updatePlaybookField("stop_loss_rule", event.target.value)} />
-                </label>
-                <label className="catalog-field">
-                  <span>Target / exit rule</span>
-                  <textarea rows={3} readOnly={playbookViewMode} onKeyDown={playbookViewMode ? handleReadOnlyEditAttempt : undefined} value={playbookDraft.target_exit_rule}
-                    onChange={(event) => updatePlaybookField("target_exit_rule", event.target.value)} />
-                </label>
-                <label className="catalog-field">
-                  <span>Invalidation</span>
-                  <textarea rows={3} readOnly={playbookViewMode} onKeyDown={playbookViewMode ? handleReadOnlyEditAttempt : undefined} value={playbookDraft.invalidation}
-                    onChange={(event) => updatePlaybookField("invalidation", event.target.value)} />
-                </label>
+            <form onSubmit={playbookViewMode ? (event) => event.preventDefault() : savePlaybook} onInvalidCapture={handlePlaybookInvalid}>
+              <header className="pb-header">
+                <h2 id="playbook-editor-title">{playbookViewMode ? "View playbook" : editingPlaybookId ? "Edit playbook" : "New playbook"}</h2>
+                <button className="catalog-modal-close" type="button" aria-label="Close Playbook Definition" onClick={() => cancelPlaybookEdit()}>×</button>
+              </header>
+              <div className="pb-tabs" role="tablist" aria-label="Playbook editor sections">
+                <button id="pb-details-tab" type="button" role="tab" aria-controls="pb-details-panel" aria-selected={playbookEditorTab === "details"} tabIndex={playbookEditorTab === "details" ? 0 : -1} onClick={() => setPlaybookEditorTab("details")} onKeyDown={handlePlaybookTabKeyDown}>Details</button>
+                <button id="pb-rules-tab" type="button" role="tab" aria-controls="pb-rules-panel" aria-selected={playbookEditorTab === "rules"} tabIndex={playbookEditorTab === "rules" ? 0 : -1} onClick={() => setPlaybookEditorTab("rules")} onKeyDown={handlePlaybookTabKeyDown}>Rules <span>{usedPlaybookConceptCount}</span></button>
               </div>
-              <label className="catalog-field">
-                <span>Written rules</span>
-                <textarea rows={3} readOnly={playbookViewMode} onKeyDown={playbookViewMode ? handleReadOnlyEditAttempt : undefined} value={playbookDraft.written_rules}
-                  onChange={(event) => updatePlaybookField("written_rules", event.target.value)} />
-              </label>
-
-              <section className="catalog-concept-picker" aria-labelledby="playbook-concept-rules-title">
-                <div className="catalog-list-heading">
-                  <div><span>RULE ASSIGNMENTS</span><h3 id="playbook-concept-rules-title">Concepts</h3></div>
-                </div>
-                <p>Configure whether each Concept is used in this Playbook, its role, and whether it is required to save a complete Trade.</p>
-                <div className="playbook-rule-editor-table-wrap">
-                  <table className="playbook-rule-editor-table">
-                    <thead><tr><th>Concept</th><th>Used</th><th>Role</th><th>Required to save</th></tr></thead>
-                    <tbody>
-                      {concepts.map((concept) => {
-                        const rule = playbookDraft.concept_rules.find((item) => item.concept_id === concept.id) ?? {
-                          concept_id: concept.id, used: false, role: "TAG" as ConceptRole, required_to_save: false,
-                        };
-                        const archivedUnused = concept.is_archived && !rule.used;
-                        return <tr key={concept.id} className={archivedUnused ? "archived" : ""}>
-                          <td><strong>{concept.name}</strong>{concept.is_archived && <small>Archived</small>}</td>
-                          <td><input type="checkbox" aria-label={`Use ${concept.name}`} checked={rule.used}
-                            disabled={archivedUnused || saving}
-                            onChange={(event) => playbookViewMode ? requestPlaybookEdit() : updatePlaybookRule(concept.id, { used: event.target.checked })} /></td>
-                          <td><select aria-label={`Role for ${concept.name}`} value={rule.role}
-                            disabled={archivedUnused || saving}
-                            onChange={(event) => playbookViewMode ? requestPlaybookEdit() : updatePlaybookRule(concept.id, { role: event.target.value as ConceptRole })}>
-                            {roleOptions.map((role) => <option key={role.value} value={role.value}>{role.label}</option>)}
-                          </select></td>
-                          <td><input type="checkbox" aria-label={`Required to save ${concept.name}`} checked={rule.required_to_save}
-                            disabled={archivedUnused || saving}
-                            onChange={(event) => playbookViewMode ? requestPlaybookEdit() : updatePlaybookRule(concept.id, { required_to_save: event.target.checked })} /></td>
-                        </tr>;
+              <div className="pb-body">
+                <section id="pb-details-panel" className="pb-details-panel" role="tabpanel" aria-labelledby="pb-details-tab" hidden={playbookEditorTab !== "details"}>
+                  <div className="pb-fields">
+                    <label className="catalog-field pb-full"><span>Playbook name</span>
+                      <input ref={playbookNameFieldRef} required readOnly={playbookViewMode} name="name" onKeyDown={playbookViewMode ? handleReadOnlyEditAttempt : undefined} value={playbookDraft.name} onChange={(event) => updatePlaybookField("name", event.target.value)} placeholder="e.g. Reversal setup" />
+                    </label>
+                    <label className="catalog-field pb-full"><span>Thesis</span>
+                      <textarea rows={2} readOnly={playbookViewMode} name="thesis" onKeyDown={playbookViewMode ? handleReadOnlyEditAttempt : undefined} value={playbookDraft.thesis} onChange={(event) => updatePlaybookField("thesis", event.target.value)} placeholder="Why this setup may have an edge" />
+                    </label>
+                    <label className="catalog-field pb-full"><span>Instruments / timeframes</span>
+                      <textarea rows={2} readOnly={playbookViewMode} name="instruments_timeframes" onKeyDown={playbookViewMode ? handleReadOnlyEditAttempt : undefined} value={playbookDraft.instruments_timeframes} onChange={(event) => updatePlaybookField("instruments_timeframes", event.target.value)} placeholder="e.g. EURUSD · 4H / 1H / M15" />
+                    </label>
+                    <label className="catalog-field"><span>Entry trigger{!playbookDraft.entry_trigger.trim() && <em className="pb-not-defined">Not defined</em>}</span>
+                      <textarea rows={2} readOnly={playbookViewMode} name="entry_trigger" onKeyDown={playbookViewMode ? handleReadOnlyEditAttempt : undefined} value={playbookDraft.entry_trigger} onChange={(event) => updatePlaybookField("entry_trigger", event.target.value)} placeholder="What confirms the entry?" />
+                    </label>
+                    <label className="catalog-field"><span>Stop-loss rule{!playbookDraft.stop_loss_rule.trim() && <em className="pb-not-defined">Not defined</em>}</span>
+                      <textarea rows={2} readOnly={playbookViewMode} name="stop_loss_rule" onKeyDown={playbookViewMode ? handleReadOnlyEditAttempt : undefined} value={playbookDraft.stop_loss_rule} onChange={(event) => updatePlaybookField("stop_loss_rule", event.target.value)} placeholder="Where and why is the setup invalidated?" />
+                    </label>
+                    <label className="catalog-field"><span>Target / exit rule{!playbookDraft.target_exit_rule.trim() && <em className="pb-not-defined">Not defined</em>}</span>
+                      <textarea rows={2} readOnly={playbookViewMode} name="target_exit_rule" onKeyDown={playbookViewMode ? handleReadOnlyEditAttempt : undefined} value={playbookDraft.target_exit_rule} onChange={(event) => updatePlaybookField("target_exit_rule", event.target.value)} placeholder="How is the position managed or exited?" />
+                    </label>
+                    <label className="catalog-field"><span>Invalidation{!playbookDraft.invalidation.trim() && <em className="pb-not-defined">Not defined</em>}</span>
+                      <textarea rows={2} readOnly={playbookViewMode} name="invalidation" onKeyDown={playbookViewMode ? handleReadOnlyEditAttempt : undefined} value={playbookDraft.invalidation} onChange={(event) => updatePlaybookField("invalidation", event.target.value)} placeholder="What proves the setup thesis wrong?" />
+                    </label>
+                    <label className="catalog-field pb-full"><span>Written rules{!playbookDraft.written_rules.trim() && <em className="pb-not-defined">Not defined</em>}</span>
+                      <textarea rows={2} readOnly={playbookViewMode} name="written_rules" onKeyDown={playbookViewMode ? handleReadOnlyEditAttempt : undefined} value={playbookDraft.written_rules} onChange={(event) => updatePlaybookField("written_rules", event.target.value)} placeholder="One rule per line" />
+                    </label>
+                  </div>
+                </section>
+                <section id="pb-rules-panel" className="pb-rules-panel" role="tabpanel" aria-labelledby="pb-rules-tab" hidden={playbookEditorTab !== "rules"}>
+                  <div className="pb-rules-toolbar">
+                    <label className="sr-only" htmlFor="pb-concept-search">Search concepts</label>
+                    <input id="pb-concept-search" type="search" placeholder="Search concepts" value={playbookConceptSearch} onChange={(event) => setPlaybookConceptSearch(event.target.value)} />
+                  </div>
+                  <div className="pb-columns" aria-hidden="true"><span>Concept</span><span>Role</span><span>Needed to complete trade</span></div>
+                  {(["REQUIRED", "ANY_OF", "VETO", "TAG", "NOT_USED"] as const).map((group) => {
+                    const meta = {
+                      REQUIRED: { title: "Required", hint: "All must be present" },
+                      ANY_OF: { title: "Any of", hint: "At least one must be present" },
+                      VETO: { title: "Veto", hint: "Presence disqualifies the setup" },
+                      TAG: { title: "Tag", hint: "Recorded only" },
+                      NOT_USED: { title: "Not used", hint: "Not part of this Playbook" },
+                    }[group];
+                    const query = playbookConceptSearch.trim().toLocaleLowerCase();
+                    const rows = concepts.filter((concept) => {
+                      const rule = playbookDraft.concept_rules.find((item) => item.concept_id === concept.id);
+                      if (concept.is_archived && !rule?.used) return false;
+                      return (playbookRuleGroups[concept.id] ?? "NOT_USED") === group &&
+                        (!query || concept.name.toLocaleLowerCase().includes(query));
+                    });
+                    const count = group === "NOT_USED"
+                      ? playbookDraft.concept_rules.filter((rule) => !rule.used).length
+                      : playbookDraft.concept_rules.filter((rule) => rule.used && rule.role === group).length;
+                    const collapsed = group === "NOT_USED" && !showUnusedPlaybookConcepts;
+                    if (rows.length === 0) return null;
+                    return <section className="pb-group" key={group}>
+                      <button className="pb-group-title" type="button" aria-expanded={!collapsed} onClick={() => group === "NOT_USED" && setShowUnusedPlaybookConcepts((value) => !value)}>
+                        <span>{meta.title} <small>{count}</small></span><span>{meta.hint}</span>
+                      </button>
+                      {!collapsed && rows.map((concept) => {
+                        const rule = playbookDraft.concept_rules.find((item) => item.concept_id === concept.id) ?? { concept_id: concept.id, used: false, role: "TAG" as ConceptRole, required_to_save: false };
+                        const archivedUsed = concept.is_archived && rule.used;
+                        return <div className="pb-row" key={concept.id}>
+                          <div className="pb-concept-name"><strong>{concept.name}</strong>{archivedUsed && <><span className="pb-badge">Archived</span><small>Still affects this playbook</small></>}</div>
+                          <label className="pb-role-control"><span className="sr-only">Role for {concept.name}</span>
+                            <select aria-label={"Role for " + concept.name} value={rule.used ? rule.role : "NOT_USED"} disabled={saving || (concept.is_archived && !rule.used)}
+                              onChange={(event) => {
+                                if (playbookViewMode) { requestPlaybookEdit(); return; }
+                                const value = event.target.value;
+                                if (value === "NOT_USED") updatePlaybookRule(concept.id, { used: false });
+                                else updatePlaybookRule(concept.id, { used: true, role: value as ConceptRole });
+                              }}>
+                              <option value="NOT_USED">Not used</option><option value="REQUIRED">Required</option><option value="ANY_OF">Any of</option><option value="VETO">Veto</option><option value="TAG">Tag</option>
+                            </select>
+                          </label>
+                          <label className="pb-required-control"><span>Needed to complete trade</span>
+                            <input type="checkbox" aria-label={"Needed to complete trade " + concept.name} checked={rule.required_to_save} disabled={saving || !rule.used}
+                              onChange={(event) => playbookViewMode ? requestPlaybookEdit() : updatePlaybookRule(concept.id, { required_to_save: event.target.checked })} />
+                          </label>
+                        </div>;
                       })}
-                    </tbody>
-                  </table>
-                </div>
-              </section>
-              <div className="catalog-form-actions">
-                {!playbookViewMode && editingPlaybookId && <button className="catalog-danger" type="button" disabled={saving}
-                  onClick={() => {
-                    const editing = playbooks.find((item) => item.id === editingPlaybookId);
-                    if (editing) void togglePlaybookArchive(editing);
-                  }}>ARCHIVE PLAYBOOK</button>}
-                {!playbookViewMode && <button className="catalog-primary" type="submit" disabled={saving || !playbookDraft.name.trim()}>
-                  {saving ? "SAVING…" : editingPlaybookId ? "SAVE PLAYBOOK" : "CREATE PLAYBOOK"}
-                </button>}
-                {playbookViewMode && <button className="catalog-primary" type="button" onClick={() => setPlaybookViewMode(false)}>EDIT PLAYBOOK</button>}
-                <button className="catalog-secondary" type="button" onClick={cancelPlaybookEdit}>{playbookViewMode ? "CLOSE" : "CANCEL"}</button>
+                    </section>;
+                  })}
+                </section>
               </div>
+              <footer className="pb-footer">
+                {!playbookViewMode && editingPlaybookId && <button className="catalog-danger" type="button" disabled={saving} onClick={() => {
+                  const editing = playbooks.find((item) => item.id === editingPlaybookId);
+                  if (editing) void togglePlaybookArchive(editing);
+                }}>Archive playbook</button>}
+                {playbookDirty && !playbookViewMode && <span className="pb-unsaved">Unsaved changes</span>}
+                <div className="pb-footer-end">
+                  {!playbookViewMode && <button className="catalog-secondary" type="button" onClick={() => cancelPlaybookEdit()}>Cancel</button>}
+                  {playbookViewMode && <button className="catalog-secondary" type="button" onClick={() => cancelPlaybookEdit()}>Close</button>}
+                  {!playbookViewMode && <button className="catalog-primary" type="submit" disabled={saving || !playbookDraft.name.trim()}>{saving ? "Saving…" : editingPlaybookId ? "Save" : "Create"}</button>}
+                  {playbookViewMode && <button className="catalog-primary" type="button" onClick={requestPlaybookEdit}>Edit playbook</button>}
+                </div>
+              </footer>
             </form>
           </section>
-
-
         </div>
       )}
 
