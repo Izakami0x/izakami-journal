@@ -5,7 +5,7 @@
 **Primary source:** `Trading_Playbook_Case_Study_Main.xlsx` supplied by the project owner  
 **Repository:** `Izakami0x/izakami-journal`
 
-Current handoff: work only on phase-09-v2. The shared shell, Reports, Journal, Playbooks, Settings, Add/Edit Trade modal, and Dashboard D-046 layout have owner acceptance. The owner reports Playbook Restore and all frontend tests/lint/typecheck/build passed after the fix; exact counts and tested HEAD were not supplied. D-045 adds Text Input alongside Dropdown. D-047 is the active Playbook Definition modal presentation redesign; its implementation is authored, but automated verification and owner visual acceptance remain pending. Do not change data model, API, validation, save logic, or other pages for D-047. GitHub Actions remains paused.
+Current handoff: work only on phase-09-v2. The shared shell, Reports, Journal, Playbooks, Settings, Add/Edit Trade modal, and Dashboard D-046 layout have owner acceptance. The owner reports Playbook Restore and all frontend tests/lint/typecheck/build passed after the fix; exact counts and tested HEAD were not supplied. D-045 adds Text Input alongside Dropdown. D-047 is the active Playbook Definition modal presentation redesign. Owner reports focused Playbooks tests 33/33, full frontend tests 83/83, and ESLint passing; a type-only follow-up addresses remaining TypeScript errors. Corrected typecheck/build and visual acceptance remain pending. Do not change data model, API, validation, save logic, or other pages for D-047. GitHub Actions remains paused.
 
 This document is the persistent handoff contract for every AI assistant, agent, or developer working on Izakami Journal. Read it before planning, coding, reviewing, or changing project documentation. If a future instruction conflicts with this document, identify the conflict explicitly and ask for clarification when it changes approved scope. Never silently reinterpret the product.
 
@@ -2519,3 +2519,8 @@ D-047 verification handoff update (2026-12-01): the first owner run reported 77/
 ## 2026-12-01 D-047 latest verification handoff
 
 Owner reports focused Playbooks tests 33/33 passed, full frontend tests 83/83 passed, and ESLint passed. Typecheck still failed on the validation path callback's implicit type and TypeScript narrowing of the asynchronous PATCH test payload; a follow-up type-only correction is authored on `phase-09-v2`. No corrected typecheck/build result or explicit visual acceptance is available yet. Keep D-047 open. Read README and this file before any further repository work; preserve presentation-only scope, branch discipline, and paused CI policy.
+
+
+## D-047 verification status — 2026-12-01
+
+The latest owner-run Windows checks report 33/33 focused Playbooks tests, 83/83 full frontend tests, and ESLint passing. The typecheck still had two errors; follow-up changes now explicitly type validation path segments and capture the asynchronous PATCH payload in a mutable holder, including waiting on that holder's current value. Corrected typecheck/build and visual acceptance have not yet been reported. Do not mark D-047 accepted. Continue only on `phase-09-v2`; CI remains paused.
