@@ -3270,3 +3270,22 @@ The owner supplied a Windows 10 PowerShell transcript for branch `phase-09-v2`, 
 - Frontend production build: passed.
 
 The sole frontend failure is in `TradePage.test.tsx`, test `renders Number and Dropdown Concept inputs and submits typed values`. Its unscoped `getByLabelText("Playbook")` matches both the Journal filter and the Add Trade editor selector. The test now scopes the selector query to the `Add trade` dialog. This is a test-only correction; it has not yet been owner-run. Backend and build/typecheck evidence applies to the tested HEAD above, not to the subsequent correction commit. No migration-upgrade or visual-acceptance evidence was supplied. GitHub Actions remains paused; Settings remains blocked.
+
+
+## 2026-11-30 — D-044 Playbooks accepted; Settings presentation refactor authored
+
+### Gate transition
+- The owner reports all D-044 frontend tests passed, including the visual checks, and explicitly directed work to proceed. Exact counts, tested HEAD SHA, and transcript were not supplied.
+- This clears the Playbooks screen gate by owner confirmation. It is not GitHub Actions CI.
+- Previously recorded backend evidence remains tied to its exact tested HEAD in the D-044 verification entry; no new backend pass is claimed here.
+
+### Settings implementation authored on `phase-09-v2`
+- Reorganized the existing Settings UI around the Edge Ledger reference: P/L mode is first, profile assumptions use a compact two-column grid, and the page uses one configuration card.
+- Preserved the existing `GET /api/settings` and `PUT /api/settings` behavior and all current settings fields.
+- Retained instrument multiplier editing, session name/start-hour editing, mistake-tag add/remove behavior, the fixed `None` tag, backend validation feedback, and the data-portability status note.
+- No backend/API, database/schema, workbook, dependency, workflow, or import/export/backup implementation change was made.
+- Updated Settings regression coverage to assert the new single-card structure and the retained settings groups.
+
+### Verification status
+- Settings focused/full frontend tests, lint, typecheck, production build, and Settings-specific visual acceptance have **not yet been run/reported** for this refactor.
+- GitHub Actions remains paused and was not triggered. Continue only on `phase-09-v2`.
