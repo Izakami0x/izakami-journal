@@ -1803,6 +1803,5 @@ The first owner-run attempt exposed six Playbooks frontend test failures, one ES
 
 ## 2026-12-01 — D-047 Playbook Definition modal complete
 
-<badge>Owner accepted</badge>
 
 The owner confirms all requested automated checks passed and the visual review is accepted. D-047 is complete. The change remains presentation-only and preserves the existing D-044 Playbook–Concept relationship semantics, request payload, validation, and save behavior. Exact final command output, counts, environment details, and tested HEAD were not supplied; do not infer them. This closes the D-047 refinement only; it does not by itself close Phase 09 or authorize Phase 10. GitHub Actions remains paused. Continue only on `phase-09-v2`.
