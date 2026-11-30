@@ -666,7 +666,7 @@ export default function PlaybooksPage() {
       <div className="catalog-toolbar">
         <div>
           <span className="catalog-eyebrow">CONFIGURATION LIBRARY</span>
-          <p>Stable IDs keep your setup definitions connected across Playbooks and Trades.</p>
+          
         </div>
         <div className="catalog-counts">
           <span><strong>{concepts.length}</strong> CONCEPTS</span>
@@ -695,7 +695,7 @@ export default function PlaybooksPage() {
             <div className="catalog-card-heading">
               <span>CONCEPT DEFINITION</span>
               <h2 id="concept-editor-title">{editingConceptId ? "Edit concept" : "New concept"}</h2>
-              <p>Concept IDs are permanent. Define the name and the type of value recorded for this Concept.</p>
+              <p>Define the name and the type of value recorded for this Concept.</p>
             </div>
             <form onSubmit={saveConcept}>
               <label className="catalog-field">
@@ -775,7 +775,7 @@ export default function PlaybooksPage() {
                         <strong>{item.name}</strong>
                         {item.is_archived && <span className="catalog-archived-label">ARCHIVED</span>}
                       </div>
-                      <div className="catalog-entity-meta"><code>{item.id}</code><span>{(item.input_type ?? "CHECKBOX").toLowerCase()}</span>{item.input_type === "DROPDOWN" && <span>{(item.options ?? []).length} options</span>}</div>
+                      <div className="catalog-entity-meta"><span>{(item.input_type ?? "CHECKBOX").toLowerCase()}</span>{item.input_type === "DROPDOWN" && <span>{(item.options ?? []).length} options</span>}</div>
                     </div>
                     <div className="catalog-entity-actions">
                       <button type="button" aria-label={"Edit " + item.name} onClick={(event) => editConcept(item, event.currentTarget)} disabled={saving}>EDIT</button>
@@ -794,7 +794,7 @@ export default function PlaybooksPage() {
               <div className="catalog-entity-list">
                 {filteredArchivedConcepts.map((item) => <article className="catalog-entity archived" key={item.id}>
                   <div className="catalog-entity-main"><div className="catalog-entity-title"><strong>{item.name}</strong><span className="catalog-archived-label">ARCHIVED</span></div>
-                    <div className="catalog-entity-meta"><code>{item.id}</code><span>{(item.input_type ?? "CHECKBOX").toLowerCase()}</span>{item.input_type === "DROPDOWN" && <span>{(item.options ?? []).length} options</span>}</div></div>
+                    <div className="catalog-entity-meta"><span>{(item.input_type ?? "CHECKBOX").toLowerCase()}</span>{item.input_type === "DROPDOWN" && <span>{(item.options ?? []).length} options</span>}</div></div>
                   <div className="catalog-entity-actions"><button type="button" aria-label={"Edit " + item.name} onClick={(event) => editConcept(item, event.currentTarget)} disabled={saving}>EDIT</button>
                     {item.input_type === "DROPDOWN" && <button type="button" aria-label={"Manage options for " + item.name} onClick={() => manageConceptOptions(item)} disabled={saving}>OPTIONS</button>}
                     <button type="button" aria-label={"Restore " + item.name} onClick={() => toggleConceptArchive(item)} disabled={saving}>RESTORE</button></div>
@@ -879,7 +879,7 @@ export default function PlaybooksPage() {
                         };
                         const archivedUnused = concept.is_archived && !rule.used;
                         return <tr key={concept.id} className={archivedUnused ? "archived" : ""}>
-                          <td><strong>{concept.name}</strong><small>{concept.id}{concept.is_archived ? " · Archived" : ""}</small></td>
+                          <td><strong>{concept.name}</strong>{concept.is_archived && <small>Archived</small>}</td>
                           <td><input type="checkbox" aria-label={`Use ${concept.name}`} checked={rule.used}
                             disabled={archivedUnused || saving}
                             onChange={(event) => playbookViewMode ? requestPlaybookEdit() : updatePlaybookRule(concept.id, { used: event.target.checked })} /></td>
@@ -946,7 +946,7 @@ export default function PlaybooksPage() {
                         <strong>{item.name}</strong>
                         {item.is_archived && <span className="catalog-archived-label">ARCHIVED</span>}
                       </div>
-                      <div className="catalog-entity-meta"><code>{item.id}</code><span>{item.selected_concept_ids.length} selected concepts</span></div>
+                      <div className="catalog-entity-meta"><span>{item.selected_concept_ids.length} selected concepts</span></div>
                       {item.thesis && <p className="catalog-entity-summary">{item.thesis}</p>}
                     </div>
                     <div className="catalog-entity-actions">
@@ -964,7 +964,7 @@ export default function PlaybooksPage() {
               <div className="catalog-entity-list">
                 {filteredArchivedPlaybooks.map((item) => <article className="catalog-entity archived" key={item.id}>
                   <div className="catalog-entity-main"><div className="catalog-entity-title"><strong>{item.name}</strong><span className="catalog-archived-label">ARCHIVED</span></div>
-                    <div className="catalog-entity-meta"><code>{item.id}</code><span>{item.selected_concept_ids.length} selected concepts</span></div>
+                    <div className="catalog-entity-meta"><span>{item.selected_concept_ids.length} selected concepts</span></div>
                     {item.thesis && <p className="catalog-entity-summary">{item.thesis}</p>}</div>
                   <div className="catalog-entity-actions"><button type="button" aria-label={"View " + item.name} onClick={(event) => viewPlaybook(item, event.currentTarget)} disabled={saving}>VIEW</button>
                     <button type="button" aria-label={"Edit " + item.name} onClick={(event) => editPlaybook(item, event.currentTarget)} disabled={saving}>EDIT</button>
@@ -1055,7 +1055,7 @@ export default function PlaybooksPage() {
                   <input type="checkbox" checked={conceptPickerSelection.includes(concept.id)}
                     onChange={(event) => setConceptPickerSelection((current) => event.target.checked
                       ? [...current, concept.id] : current.filter((id) => id !== concept.id))} />
-                  <span><strong>{concept.name}</strong><small>{concept.id}</small></span>
+                  <span><strong>{concept.name}</strong></span>
                 </label>
               ))}
             </div>
