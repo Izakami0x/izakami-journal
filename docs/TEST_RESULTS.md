@@ -3312,3 +3312,9 @@ Implementation authored on phase-09-v2:
 - Existing legacy Dropdown behavior and option management are preserved.
 
 **Verification status: NOT RUN.** Owner must run focused backend/frontend tests, full backend/frontend suites, Ruff, frontend lint/typecheck/build, and current-database smoke checks as applicable. No migration was added. Owner visual review of the new Text selector and Trade text field remains pending. GitHub Actions remains paused.
+
+## 2026-11-30 — Playbook creation 500 regression correction
+
+A production-only failure was traced to the configured SQLAlchemy session using `autoflush=False`. Playbook creation queued default relationship rows and then attempted to query/update them while applying `concept_rules`; the pending rows were invisible to the query, leading to duplicate `(playbook_id, concept_id)` inserts. An explicit flush now separates initial relationship creation from rule updates. Added a regression test using `Session(autoflush=False)` with both selected IDs and complete per-Concept rules.
+
+**Status: authored, not yet owner-verified.** No test, Ruff, migration, or live-database smoke result is claimed. GitHub Actions was not triggered.
