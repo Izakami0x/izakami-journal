@@ -36,7 +36,7 @@ function containDialogTabFocus(event: KeyboardEvent<HTMLElement>) {
   if (event.key !== "Tab") return;
   const focusable = Array.from(event.currentTarget.querySelectorAll<HTMLElement>(
     'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
-  )).filter((element) => element.getAttribute("aria-hidden") !== "true");
+  )).filter((element) => element.getAttribute("aria-hidden") !== "true" && element.closest("[hidden]") === null);
   if (focusable.length === 0) {
     event.preventDefault();
     return;
@@ -917,12 +917,12 @@ export default function PlaybooksPage() {
                         (!query || concept.name.toLocaleLowerCase().includes(query));
                     });
                     const count = group === "NOT_USED"
-                      ? playbookDraft.concept_rules.filter((rule) => !rule.used).length
+                      ? playbookDraft.concept_rules.filter((rule) => !rule.used && !concepts.find((concept) => concept.id === rule.concept_id)?.is_archived).length
                       : playbookDraft.concept_rules.filter((rule) => rule.used && rule.role === group).length;
                     const collapsed = group === "NOT_USED" && !showUnusedPlaybookConcepts;
                     if (rows.length === 0) return null;
                     return <section className="pb-group" key={group}>
-                      <button className="pb-group-title" type="button" aria-expanded={!collapsed} onClick={() => group === "NOT_USED" && setShowUnusedPlaybookConcepts((value) => !value)}>
+                      <button className="pb-group-title" type="button" aria-expanded={!collapsed} disabled={group !== "NOT_USED"} onClick={() => group === "NOT_USED" && setShowUnusedPlaybookConcepts((value) => !value)}>
                         <span>{meta.title} <small>{count}</small></span><span>{meta.hint}</span>
                       </button>
                       {!collapsed && rows.map((concept) => {
