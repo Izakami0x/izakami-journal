@@ -257,3 +257,10 @@ This decision supersedes D-039 and the Edge Ledger Dashboard composition details
 - The cumulative-R points supply trade sequence, cumulative R, peak R, and drawdown R, but no trade date or per-trade R. The SVG tooltip therefore identifies the trade sequence and available cumulative/drawdown values; it cannot show a date or individual trade R without changing the API response.
 
 No backend, API, domain, schema, workbook, dependency, CI/workflow, or branch-integration change is authorized. Continue only on phase-09-v2. Automated Windows 10 frontend tests, lint, typecheck, build, and light/dark/responsive visual review remain pending. GitHub Actions remains paused.
+
+
+### D-046 owner screenshot follow-up — activity row layout — 2026-12-01
+
+The owner reviewed the Dashboard activity row and identified two presentation defects. The monthly calendar's outer grid was retaining an eight-column template while each nested weekday/week row also defined its own eight columns; each nested row was therefore placed into a single outer grid track and compressed. The outer calendar grid now uses one full-width column so every nested row receives the available card width. The Recent trades table inherited the shared 520px minimum table width, which forced horizontal scrolling inside its narrower card and hid Net R. The Recent trades table now overrides that minimum, uses fixed proportional columns, and fits its card without a horizontal scrollbar. Other analytical tables retain their existing minimum width/overflow behavior. No API, data, calculation, sorting, or trade-selection behavior changes.
+
+The owner supplied screenshots showing both defects. The CSS and calendar row-structure regression assertion are authored on phase-09-v2; owner-run frontend checks and post-fix desktop/light-dark/responsive visual confirmation remain pending.
