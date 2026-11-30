@@ -1799,3 +1799,10 @@ Do not mark D-047 accepted until all owner-run automated checks and explicit vis
 ### D-047 corrective verification follow-up — 2026-12-01
 
 The first owner-run attempt exposed six Playbooks frontend test failures, one ESLint error, and three TypeScript errors (also blocking the build). Root causes and corrective source/test changes are documented in `docs/PROGRESS.md` and `docs/TEST_RESULTS.md`. The corrections are authored; all D-047 automated gates remain unchecked until the owner reruns them on the latest `phase-09-v2` tip. Do not infer a pass from the fixes being committed.
+
+
+## 2026-12-01 — D-047 Playbook Definition modal complete
+
+<badge>Owner accepted</badge>
+
+The owner confirms all requested automated checks passed and the visual review is accepted. D-047 is complete. The change remains presentation-only and preserves the existing D-044 Playbook–Concept relationship semantics, request payload, validation, and save behavior. Exact final command output, counts, environment details, and tested HEAD were not supplied; do not infer them. This closes the D-047 refinement only; it does not by itself close Phase 09 or authorize Phase 10. GitHub Actions remains paused. Continue only on `phase-09-v2`.
