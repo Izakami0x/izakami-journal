@@ -577,3 +577,8 @@ The latest owner transcript confirmed the branch fast-forwarded to the prior cor
 ## D-044 verification update — 2026-11-29
 
 Owner-run Windows 10 verification on branch `phase-09-v2`, HEAD `305a13102a9a8e797d18300b2068bc2c319f249d`: backend Ruff passed; focused backend tests passed (75); full backend tests passed (225, 1 expected POSIX-only skip); frontend lint emitted no diagnostics; TypeScript typecheck and production build passed. Frontend tests reported 36 passed / 1 failed in the focused run and 62 passed / 1 failed in the full run. The sole failure is an ambiguous test selector matching both the Journal Playbook filter and the Add Trade editor's Playbook selector. A test-only correction scopes the query to the Add Trade dialog. That correction has not yet been run by the owner. Migration upgrade and Playbooks visual acceptance remain pending. GitHub Actions remains paused; Settings remains blocked.
+
+
+## 2026-11-30 — Archived catalog row layout correction
+
+Owner visual review found that archived Concept and Playbook rows collapsed their detail column to the 30px ordering-control track. Active rows contain three grid children, but archived rows intentionally omit the ordering controls and contain only details plus actions; the shared three-column grid therefore placed details in the narrow first track. The CSS now gives archived rows a two-column desktop layout (details flex, actions intrinsic) and a stacked narrow layout (actions below details). This is presentation-only; active rows, archive/restore behavior, APIs, data, and Settings are unchanged. Owner rerun and visual acceptance are pending.
