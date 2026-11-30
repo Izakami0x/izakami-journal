@@ -1785,9 +1785,10 @@ The owner additionally confirmed that the Dashboard Monthly activity calendar an
 
 The Add/Edit/View Playbook modal's two-tab presentation redesign is authored on `phase-09-v2`. It is presentation-only and must preserve D-044 relationship semantics, existing request/payload shape, backend validation, and save logic.
 
-- [ ] Run focused Playbooks tests: `npm test -- src/PlaybooksPage.test.tsx`.
-- [ ] Run full frontend tests: `npm test`.
-- [ ] Run `npm run lint`, `npm run typecheck`, and `npm run build`.
+- [x] Run focused Playbooks tests: `npm test -- src/PlaybooksPage.test.tsx` — owner reports 33/33 passed.
+- [x] Run full frontend tests: `npm test` — owner reports 83/83 passed across six files.
+- [x] Run `npm run lint` — owner reports ESLint passed with no diagnostics.
+- [ ] Rerun `npm run typecheck` and `npm run build` after the latest type-only correction; prior typecheck still failed and no corrected build result has been supplied.
 - [ ] Review desktop light and dark themes; verify fixed header/tabs/footer and active-panel-only scrolling.
 - [ ] Review 360px mobile: no horizontal scroll, visible Needed to complete trade labels, usable controls, and Save visible without scrolling.
 - [ ] Verify unchanged Playbook save payload, role mapping, archived Concept visibility, dirty discard prompts, archive confirmation, View-mode edit confirmation, tab keyboard navigation, and focus containment.
