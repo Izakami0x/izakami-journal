@@ -236,3 +236,8 @@ The hybrid Concept/Playbook library and modal editors, New Rule/Concept picker, 
 ## Owner-approved catalog archive presentation refinement — 2026-11-30
 
 In both Concept Library and Playbook Library, show active records by default. Archived records must be hidden behind an independent Show archived control for each library and, when expanded, appear in a clearly separated section at the bottom of that library. Preserve Restore actions and all existing historical-reference semantics. This owner clarification refines library presentation without changing the API or data model. Settings should use the available content width on desktop rather than an arbitrary narrow fixed cap, while preserving responsive breakpoints.
+
+
+## Catalog presentation refinement — hide internal identifiers (2026-11-30)
+
+Concept and Playbook IDs remain stable internal identifiers used by the API, database relationships, ordering, archive/restore, and Trade references. Do not render raw IDs/UUIDs in the normal Concept Library, Playbook Library, Playbook rule table, or Concept picker. Show user-meaningful labels and metadata instead. Keep IDs in persistence and API payloads; this is a presentation-only change. Search and actions must continue to operate on stable IDs internally.
