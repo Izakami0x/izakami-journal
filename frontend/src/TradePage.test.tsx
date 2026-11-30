@@ -143,10 +143,10 @@ describe("TradePage", () => {
     expect(selector?.textContent).toContain("Playbook");
     expect(selector?.textContent).toContain("Phase");
     expect(selector?.textContent).toContain("Status");
-    expect(document.querySelector(".trade-editor-form > .trade-editor-prices")).toBeTruthy();
-    expect(document.querySelector(".trade-editor-form > .trade-playbook-checklist")).toBeTruthy();
-    expect(document.querySelector(".trade-editor-form > .trade-editor-advanced")).toBeTruthy();
-    expect(document.querySelector(".trade-editor-form > .trade-editor-evidence")).toBeTruthy();
+    expect(document.querySelector(".trade-editor-sidebar > .trade-editor-prices")).toBeTruthy();
+    expect(document.querySelector(".trade-editor-sidebar > .trade-playbook-checklist")).toBeTruthy();
+    expect(document.querySelector(".trade-editor-sidebar > .trade-editor-advanced")).toBeTruthy();
+    expect(document.querySelector(".trade-editor-evidence-column > .trade-editor-evidence")).toBeTruthy();
     expect(document.querySelector(".trade-editor-topbar")).toBeTruthy();
     expect(screen.getByText("Result:")).toBeTruthy();
     expect(screen.getByText("pending")).toBeTruthy();
