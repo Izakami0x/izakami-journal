@@ -3312,18 +3312,3 @@ Implementation authored on phase-09-v2:
 - Existing legacy Dropdown behavior and option management are preserved.
 
 **Verification status: NOT RUN.** Owner must run focused backend/frontend tests, full backend/frontend suites, Ruff, frontend lint/typecheck/build, and current-database smoke checks as applicable. No migration was added. Owner visual review of the new Text selector and Trade text field remains pending. GitHub Actions remains paused.
-
-
-## 2026-11-30 — D-045 Text Concept input
-
-The owner requested replacing the Dropdown choice with Text in the Concept Definition input-type selector. D-045 records the approved behavior: new Concepts offer Checkbox, Number, and Text; Text is free-form and persists through the existing concept_values / TradeConceptPresence.value text path. Existing Dropdown Concepts remain supported as legacy records so historical Trade values are not reinterpreted; their options editor and Trade select renderer remain available only for those records. Text does not accept options. No database migration is required because the existing input_type string and nullable Trade value columns already support this representation.
-
-Implementation authored on phase-09-v2:
-- Backend catalog validation accepts TEXT as a Concept input type.
-- Trade input validation accepts free-form Text values through the existing string-value path.
-- New Concept UI offers Checkbox, Number, Text; Dropdown is shown only when editing a pre-existing Dropdown Concept, labeled "Dropdown (existing)".
-- Trade editor renders Text Concepts as text inputs in both Playbook rule groups and Concepts outside the selected Playbook.
-- Added backend catalog, backend Trade API, Playbooks selector, and Trade editor regression coverage.
-- Existing legacy Dropdown behavior and option management are preserved.
-
-**Verification status: NOT RUN.** Owner must run focused backend/frontend tests, full backend/frontend suites, Ruff, frontend lint/typecheck/build, and current-database smoke checks as applicable. No migration was added. Owner visual review of the new Text selector and Trade text field remains pending. GitHub Actions remains paused.
