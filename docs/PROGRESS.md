@@ -3327,3 +3327,10 @@ Phase 09 screen-level owner acceptance is now recorded for the shared shell, Das
 ## 2026-11-30 — Responsive catalog visual acceptance
 
 The owner confirmed that the narrow-viewport Concept and Playbook catalog layout works. Together with the previously accepted desktop archive layout and Settings screen, this closes the responsive visual review for the latest Settings/catalog presentation refinement. Keyboard/focus-specific review has not been separately confirmed and remains an explicit accessibility check before Phase 09 closure. The owner-run frontend verification remains 65/65 tests across six files, with lint, typecheck, and production build passing; exact tested HEAD and working-tree status were not included in the transcript.
+
+
+## 2026-11-30 — Catalog modal keyboard focus containment
+
+The keyboard/focus review identified that the Concept editor, Dropdown options editor, Playbook editor, and Concept picker were exposed as `aria-modal="true"` dialogs but did not contain sequential Tab/Shift+Tab navigation. Added a shared dialog key handler that wraps focus between the first and last enabled focusable controls, and gave the Concept picker close control initial focus. Added a PlaybooksPage regression covering forward and reverse focus wrapping in the Concept editor and forward wrapping in the Dropdown options and Playbook editors. This is a focused accessibility correction; catalog data, archive behavior, Settings, and backend/API behavior are unchanged.
+
+**Verification status: NOT RUN.** The code and regression test are authored on `phase-09-v2`; owner-run focused/full frontend tests, lint, typecheck, build, and browser keyboard review remain pending. Do not mark Phase 09 closed or begin Phase 10 until verification and owner acceptance are recorded. GitHub Actions remains paused.
