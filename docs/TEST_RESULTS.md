@@ -3440,3 +3440,10 @@ D-047 type-check follow-up (2026-12-01): the async request-body test now waits f
 ## 2026-12-01 — D-047 final owner verification and visual acceptance
 
 The owner confirms that all requested D-047 automated checks passed and that the Playbook Definition modal visual review is accepted. D-047 is closed. The owner did not provide the final command transcript, per-command counts, runtime/environment details, or tested HEAD SHA in this confirmation; exact results are therefore not inferred. This is owner-reported local verification, not GitHub Actions CI. The earlier focused/full test counts and interim typecheck failures above describe earlier revisions only. GitHub Actions remains paused and was not triggered.
+
+
+## 2026-12-01 — D-047 final typecheck/build correction pending rerun
+
+The owner corrected an earlier verification report: `npm run typecheck` and `npm run build` both fail with TS18047 at `PlaybooksPage.test.tsx:979`, because the test declared `savedBody` as a nullable record but accessed `savedBody.current`. The test now consistently declares a non-null holder object containing a nullable `current` payload, assigns the PATCH request body to that property, waits for it to be populated, and compares the captured payload. Commit: `3093dc2360a1c178ead16f424a31105dc3358bd7`.
+
+Focused/full frontend tests, lint, and visual review are owner-reported passed; exact counts and tested HEAD are not supplied. The corrected typecheck and production build are **NOT YET RUN**. Do not mark D-047 complete until both pass. This is owner-reported local verification, not CI. GitHub Actions remains paused.
