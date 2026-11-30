@@ -1732,3 +1732,9 @@ The owner-run first verification at the initial redesign commit reported 66/69 f
 ## 2026-12-01 — Add/Edit Trade modal remaining verification
 
 The owner-run Windows 10 rerun at HEAD 5828f17f1e0bf3391d1f54d0d24d00d74adbe0e2 reports 18/19 focused TradePage tests and 68/69 full frontend tests passing; lint, typecheck, and production build pass. The single failure is a brittle exact-text query for the nested Required marker in the typed Concept input test. A test-only assertion now checks the marker inside the Risk score field label; rerun focused/full frontend tests, lint, typecheck, and build on the resulting branch tip. Then complete light/dark, responsive, keyboard/focus, scroll, and save/edit visual review. Do not close Phase 09 or start Phase 10 until the remaining evidence is recorded. GitHub Actions remains paused; continue only on phase-09-v2.
+
+
+
+## 2026-12-01 — Dashboard D-046 verification gate reopened
+
+D-046 is the current owner-approved Dashboard presentation direction and supersedes conflicting Dashboard composition details from D-039 only. The redesigned Dashboard implementation and regression tests are authored on phase-09-v2; no local verification is claimed yet. Run the focused Dashboard tests and the full frontend test/lint/typecheck/build commands on Windows 10, then review light/dark at 1440px and responsive widths (1199px, 899px, 599px, and 399px). Verify quick ranges/reset, chart keyboard tooltips, table sorting/unused rows, calendar navigation, and trade selection. Obtain explicit owner visual acceptance before closing this Dashboard refinement or Phase 09. GitHub Actions remains paused.
