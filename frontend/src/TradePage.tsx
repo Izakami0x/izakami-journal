@@ -532,8 +532,7 @@ export default function TradePage({ initialTradeId, addTradeRequest = 0, initial
               </section>;
             })()}
 
-            <form id="trade-editor-form" className="trade-editor-form" onSubmit={saveTrade}>
-              <div className="trade-editor-selector-bar trade-editor-identity" aria-label="Trade identity and classification">
+            <div className="trade-editor-selector-bar trade-editor-identity" aria-label="Trade identity and classification">
                 <label className="trade-field">
                   <span>Symbol</span>
                   <input ref={symbolRef} value={draft.symbol} onChange={(e) => update("symbol", e.target.value)} />
