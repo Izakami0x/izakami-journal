@@ -203,7 +203,7 @@ export default function App() {
               aria-label={darkMode ? "Switch to light theme" : "Switch to dark theme"}
             >
               <span aria-hidden="true">{darkMode ? "☼" : "◐"}</span>
-              {darkMode ? "Light" : "Dark"}
+              {activeArea === "dashboard" ? (darkMode ? "Light" : "Dark") : (darkMode ? "LIGHT" : "DARK")}
             </button>
           </div>
           {activeArea === "dashboard" ? (
