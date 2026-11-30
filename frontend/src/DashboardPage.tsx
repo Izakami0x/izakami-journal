@@ -323,7 +323,7 @@ function EdgeCurve({ curve }: { curve: DashboardCumulativeCurve }) {
         ><title>{"Trade #" + point.source.trade_index + " · " + formatSignedR(point.source.drawdown_r) + " drawdown · cumulative " + formatSignedR(point.source.cumulative_r)}</title></circle>)}
       <circle cx={peak.x} cy={peak.y} r="4" className="edge-peak-point" />
       <text x={Math.min(right - 4, peak.x + 8)} y={Math.max(top + 12, peak.y - 10)} className="edge-annotation">Peak {peakText}</text>
-      {troughIndex > peakIndex && <text x={Math.min(right - 4, trough.x + 6)} y={bottom - 7} className="edge-annotation">Max drawdown {drawdownText}</text>}
+      <text x={Math.min(right - 4, trough.x + 6)} y={bottom - 7} className="edge-annotation">Max drawdown {drawdownText}</text>
       {axisIndexes.map((index) => <text key={index} x={x(index)} y="207" textAnchor={index === 0 ? "start" : index === points.length - 1 ? "end" : "middle"} className="edge-axis-label">{"#" + points[index]!.trade_index}</text>)}
     </svg>
     {points.length < 3 && <p className="edge-card-note">More trades will reveal the curve.</p>}
@@ -399,7 +399,7 @@ interface DashboardTableColumn {
   render?: (value: DashboardTableValue, row: Record<string, DashboardTableValue>) => ReactNode;
 }
 function DashboardSortableTable({ columns, rows, emptyMessage }: { columns: DashboardTableColumn[]; rows: Record<string, DashboardTableValue>[]; emptyMessage: string }) {
-  const [sort, setSort] = useState({ key: "trades", direction: "desc" as "asc" | "desc" });
+  const [sort, setSort] = useState(() => ({ key: columns.some((column) => column.key === "trades") ? "trades" : columns.some((column) => column.key === "eligible") ? "eligible" : columns[0]?.key ?? "", direction: "desc" as "asc" | "desc" }));
   const [showUnused, setShowUnused] = useState(false);
   const active = rows.filter((row) => Number(row.trades ?? 0) > 0);
   const unused = rows.filter((row) => Number(row.trades ?? 0) <= 0);
@@ -428,8 +428,8 @@ function DashboardSortableTable({ columns, rows, emptyMessage }: { columns: Dash
           {columns.map((column, index) => {
             const value = row[column.key] ?? null;
             return index === 0
-              ? <th key={column.key} scope="row">{column.render ? column.render(value, row) : value === null ? "—" : String(value)}</th>
-              : <td key={column.key}>{column.render ? column.render(value, row) : value === null ? <span className="edge-missing">—</span> : String(value)}</td>;
+              ? <th key={column.key} scope="row">{column.render ? column.render(value, row) : value === null || value === "—" ? <span className="edge-missing">—</span> : String(value)}</th>
+              : <td key={column.key}>{column.render ? column.render(value, row) : value === null || value === "—" ? <span className="edge-missing">—</span> : String(value)}</td>;
           })}
         </tr>)}</tbody>
       </table>
@@ -448,7 +448,7 @@ function EdgeConceptComparison({ concepts }: { concepts: DashboardConceptBreakdo
     { role: "TAG", label: "Tag" },
   ];
   const comparable = concepts.filter((concept) => concept.present.trades > 0 && concept.not_present.trades > 0
-    && safeNumber(concept.present.average_r) !== null && safeNumber(concept.not_present.average_r) !== null);
+    && safeNumber(concept.present.average_r) !== null && safeNumber(concept.not_present.average_r) !== null && safeNumber(concept.average_r_difference) !== null);
   const unavailable = concepts.filter((concept) => !comparable.includes(concept));
   const extent = Math.max(1, ...comparable.flatMap((concept) => [Math.abs(Number(concept.present.average_r)), Math.abs(Number(concept.not_present.average_r))]));
   const axisX = (value: number) => 12 + (value + extent) / (extent * 2) * 296;
@@ -463,7 +463,7 @@ function EdgeConceptComparison({ concepts }: { concepts: DashboardConceptBreakdo
         {rows.map((concept) => {
           const present = Number(concept.present.average_r);
           const absent = Number(concept.not_present.average_r);
-          const delta = safeNumber(concept.average_r_difference) ?? (present - absent);
+          const delta = safeNumber(concept.average_r_difference) ?? 0;
           const lowSample = concept.present.trades < 3 || concept.not_present.trades < 3;
           const xPresent = axisX(present), xAbsent = axisX(absent);
           return <div className={"edge-concept-dumbbell" + (lowSample ? " is-low-sample" : "")} key={concept.concept_id}>
