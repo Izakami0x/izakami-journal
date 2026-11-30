@@ -743,6 +743,34 @@ describe("PlaybooksPage", () => {
   });
 
 
+  it("restores an archived Playbook to the active library", async () => {
+    let archived = true;
+    fetchMock.mockImplementation(async (input, init) => {
+      const url = String(input);
+      if (url === "/api/concepts") return jsonResponse(initialConcepts);
+      if (url === "/api/playbooks") {
+        return jsonResponse(archived
+          ? [{ ...initialPlaybooks[0], is_archived: true }]
+          : initialPlaybooks);
+      }
+      if (url === "/api/playbooks/PB01/restore" && init?.method === "POST") {
+        archived = false;
+        return jsonResponse({ ...initialPlaybooks[0], is_archived: false });
+      }
+      return jsonResponse({ detail: "Unexpected test request" }, 404);
+    });
+    render(<PlaybooksPage />);
+    await screen.findByRole("heading", { name: "All concepts" });
+    fireEvent.click(screen.getByRole("tab", { name: /PLAYBOOK LIBRARY/ }));
+    fireEvent.click(screen.getByRole("button", { name: /SHOW ARCHIVED/ }));
+    expect(await screen.findByRole("button", { name: "Restore Baseline Playbook" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Restore Baseline Playbook" }));
+    expect(await screen.findByRole("status")).toHaveTextContent("Playbook restored to active use.");
+    expect(await screen.findByRole("button", { name: "Archive Baseline Playbook" })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Restore Baseline Playbook" })).toBeNull();
+  });
+
+
   it("manages Dropdown options separately from the Concept definition", async () => {
     let savedOptions = ["London", "New York"];
     const dropdownConcepts = initialConcepts.map((concept) => ({
