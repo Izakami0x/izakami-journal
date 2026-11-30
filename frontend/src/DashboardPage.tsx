@@ -316,7 +316,6 @@ function EdgeCurve({ curve }: { curve: DashboardCumulativeCurve }) {
         <line x1={left} x2={right} y1={y(tick)} y2={y(tick)} className="edge-gridline" />
         <text x="56" y={y(tick) + 4} textAnchor="end" className="edge-axis-label">{formatNumber(tick.toString())}R</text>
       </g>)}
-      <line x1={left} x2={right} y1={zero} y2={zero} className="edge-zero" />
       {troughIndex > drawdownPeakIndex && <rect x={drawdownPeak.x} y={top} width={Math.max(1, trough.x - drawdownPeak.x)} height={bottom - top} className="edge-drawdown-span" />}
       {plotted.slice(0, -1).map((point, index) => {
         const next = plotted[index + 1]!;
@@ -324,6 +323,7 @@ function EdgeCurve({ curve }: { curve: DashboardCumulativeCurve }) {
         return <polygon key={index} points={point.x + "," + zero + " " + point.x + "," + point.y + " " + next.x + "," + next.y + " " + next.x + "," + zero}
           className={positive ? "edge-area-positive" : "edge-area-negative"} />;
       })}
+      <line x1={left} x2={right} y1={zero} y2={zero} className="edge-zero" />
       <polyline points={line} className="edge-line" />
       {plotted.map((point, index) => <circle key={point.source.trade_index} cx={point.x} cy={point.y} r="3" className="edge-curve-point" tabIndex={0}
         aria-label={"Trade #" + point.source.trade_index + " · " + formatSignedR(point.source.cumulative_r) + " cumulative"}
@@ -356,7 +356,6 @@ function EdgeDaily({ rows }: { rows: DashboardDailyR[] }) {
         <line x1={left} x2={right} y1={top + (hi - tick) / range * (bottom - top)} y2={top + (hi - tick) / range * (bottom - top)} className="edge-gridline" />
         <text x="36" y={top + (hi - tick) / range * (bottom - top) + 4} textAnchor="end" className="edge-axis-label">{formatNumber(tick.toString())}R</text>
       </g>)}
-      <line x1={left} x2={right} y1={zero} y2={zero} className="edge-zero" />
       {visible.map((row, index) => {
         const value = safeNumber(row.net_r) ?? 0;
         const height = Math.abs(value) / range * (bottom - top);
@@ -372,6 +371,7 @@ function EdgeDaily({ rows }: { rows: DashboardDailyR[] }) {
           {(index === 0 || index === visible.length - 1 || index % Math.max(1, Math.ceil(visible.length / 5)) === 0) && <text x={barX + width / 2} y="194" textAnchor="middle" className="edge-axis-label">{dayLabel}</text>}
         </g>;
       })}
+      <line x1={left} x2={right} y1={zero} y2={zero} className="edge-zero" />
     </svg>
     <p className="edge-card-note">{rows.length > 31 ? "Showing last 30 days · " + visible[0]!.date + " to " + visible[visible.length - 1]!.date : rows.length + " trading days"}</p>
   </div>;
