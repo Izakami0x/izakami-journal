@@ -51,6 +51,7 @@ describe("SettingsPage", () => {
     expect(await screen.findByLabelText("P/L mode")).toHaveProperty("value", "R_ONLY");
     expect(screen.getByLabelText("Starting balance")).toHaveProperty("value", "10000");
     expect(container.querySelectorAll(".settings-config-card")).toHaveLength(1);
+    expect(container.querySelector(".settings-page")?.classList.contains("settings-page")).toBe(true);
     expect(container.querySelector(".settings-config-card")?.firstElementChild?.classList.contains("settings-mode-control")).toBe(true);
     for (const label of [
       "Assumed risk per trade",
