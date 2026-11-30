@@ -325,7 +325,7 @@ function EdgeCurve({ curve }: { curve: DashboardCumulativeCurve }) {
       })}
       <line x1={left} x2={right} y1={zero} y2={zero} className="edge-zero" />
       <polyline points={line} className="edge-line" />
-      {plotted.map((point, index) => <circle key={point.source.trade_index} cx={point.x} cy={point.y} r="3" className="edge-curve-point" tabIndex={0}
+      {plotted.map((point) => <circle key={point.source.trade_index} cx={point.x} cy={point.y} r="3" className="edge-curve-point" tabIndex={0}
         aria-label={"Trade #" + point.source.trade_index + " · " + formatSignedR(point.source.cumulative_r) + " cumulative"}
         ><title>{"Trade #" + point.source.trade_index + " · " + formatSignedR(point.source.drawdown_r) + " drawdown · cumulative " + formatSignedR(point.source.cumulative_r)}</title></circle>)}
       <circle cx={peak.x} cy={peak.y} r="4" className="edge-peak-point" />
@@ -479,7 +479,7 @@ function EdgeConceptComparison({ concepts }: { concepts: DashboardConceptBreakdo
           const lowSample = concept.present.trades < 3 || concept.not_present.trades < 3;
           const xPresent = axisX(present), xAbsent = axisX(absent);
           return <div className={"edge-concept-dumbbell" + (lowSample ? " is-low-sample" : "")} key={concept.concept_id}>
-            <div className="edge-concept-meta"><span>{concept.name}<small>present {concept.present.trades} · absent {concept.not_present.trades}</small></span>{lowSample && <span className="edge-low-n">Low n</span>}</div>
+            <div className="edge-concept-meta"><span>{concept.name}<small>present {concept.present.trades} · absent {concept.not_present.trades}</small></span>{lowSample && <span className="edge-low-n">low n</span>}</div>
             <svg className="edge-dumbbell-track" viewBox="0 0 320 34" role="img" aria-label={concept.name + ": present " + formatR(concept.present.average_r) + ", absent " + formatR(concept.not_present.average_r)}>
               <line x1="12" x2="308" y1="17" y2="17" className="edge-dumbbell-axis" />
               <line x1={axisX(0)} x2={axisX(0)} y1="3" y2="31" className="edge-dumbbell-zero" />
