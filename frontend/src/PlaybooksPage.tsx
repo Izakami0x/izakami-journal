@@ -85,7 +85,7 @@ async function responseError(response: Response): Promise<string> {
       return body.detail.map((item) => {
         if (typeof item === "object" && item !== null && "msg" in item) {
           const location = "loc" in item && Array.isArray(item.loc)
-            ? item.loc.filter((part): part is string => typeof part === "string" && part !== "body").join(".")
+            ? item.loc.filter((part): part is string | number => (typeof part === "string" || typeof part === "number") && part !== "body").join(".")
             : "";
           return location ? `${location}: ${String(item.msg)}` : String(item.msg);
         }
@@ -141,10 +141,10 @@ export default function PlaybooksPage() {
   const [playbookConceptSearch, setPlaybookConceptSearch] = useState("");
   const [showUnusedPlaybookConcepts, setShowUnusedPlaybookConcepts] = useState(false);
   const [playbookRuleGroups, setPlaybookRuleGroups] = useState<Record<string, string>>({});
-  const playbookInitialDraftRef = useRef(JSON.stringify(emptyPlaybook));
+  const [playbookInitialDraft, setPlaybookInitialDraft] = useState(JSON.stringify(emptyPlaybook));
   const playbookNameFieldRef = useRef<HTMLInputElement>(null);
+  const pendingPlaybookFocusRef = useRef<string | null>(null);
   const conceptNameInputRef = useRef<HTMLInputElement>(null);
-  const playbookNameInputRef = useRef<HTMLInputElement>(null);
   const conceptSearchInputRef = useRef<HTMLInputElement>(null);
   const playbookSearchInputRef = useRef<HTMLInputElement>(null);
   const conceptEditTriggerRef = useRef<HTMLButtonElement | null>(null);
@@ -152,7 +152,7 @@ export default function PlaybooksPage() {
   const performanceEditTriggerRef = useRef<HTMLButtonElement | null>(null);
   const restoreConceptFocusRef = useRef(false);
   const restorePlaybookFocusRef = useRef(false);
-  const playbookDirty = JSON.stringify(playbookDraft) !== playbookInitialDraftRef.current;
+  const playbookDirty = JSON.stringify(playbookDraft) !== playbookInitialDraft;
   const usedPlaybookConceptCount = playbookDraft.concept_rules.filter((rule) => rule.used).length;
   const selectedPlaybook = playbooks.find((item) => item.id === selectedPlaybookId);
   const playbookPerformance = performanceSnapshot !== null
@@ -177,11 +177,11 @@ export default function PlaybooksPage() {
   }, [showConceptEditor, editingConceptId]);
 
   useEffect(() => {
-    if (showPlaybookEditor && editingPlaybookId !== null) {
-      playbookNameInputRef.current?.focus();
+    if (showPlaybookEditor) {
+      playbookNameFieldRef.current?.focus();
       return;
     }
-    if (!showPlaybookEditor && restorePlaybookFocusRef.current) {
+    if (restorePlaybookFocusRef.current) {
       restorePlaybookFocusRef.current = false;
       const trigger = playbookEditTriggerRef.current;
       if (trigger?.isConnected) trigger.focus();
@@ -190,10 +190,14 @@ export default function PlaybooksPage() {
   }, [editingPlaybookId, showPlaybookEditor]);
 
   useEffect(() => {
-    if (showPlaybookEditor && editingPlaybookId === null) {
-      playbookNameInputRef.current?.focus();
+    const fieldName = pendingPlaybookFocusRef.current;
+    if (!showPlaybookEditor || fieldName === null) return;
+    const field = document.querySelector<HTMLElement>('.playbook-definition-modal [name="' + fieldName + '"]');
+    if (field && field.closest("[hidden]") === null) {
+      field.focus();
+      pendingPlaybookFocusRef.current = null;
     }
-  }, [showPlaybookEditor, editingPlaybookId]);
+  }, [error, playbookEditorTab, showPlaybookEditor]);
 
   function handleCatalogTabKeyDown(event: KeyboardEvent<HTMLButtonElement>) {
     const nextTab = event.key === "ArrowRight" || event.key === "ArrowDown"
@@ -478,7 +482,7 @@ export default function PlaybooksPage() {
     setPlaybookViewMode(false);
     const draft = { ...emptyPlaybook, concept_rules: buildPlaybookRules() };
     setPlaybookDraft(draft);
-    playbookInitialDraftRef.current = JSON.stringify(draft);
+    setPlaybookInitialDraft(JSON.stringify(draft));
     snapshotPlaybookRuleGroups(draft.concept_rules);
     setPlaybookEditorTab("details");
     setPlaybookConceptSearch("");
@@ -500,7 +504,7 @@ export default function PlaybooksPage() {
       selected_concept_ids: [...item.selected_concept_ids], concept_rules: buildPlaybookRules(item),
     };
     setPlaybookDraft(draft);
-    playbookInitialDraftRef.current = JSON.stringify(draft);
+    setPlaybookInitialDraft(JSON.stringify(draft));
     snapshotPlaybookRuleGroups(draft.concept_rules);
     setPlaybookEditorTab("details");
     setPlaybookConceptSearch("");
@@ -520,7 +524,7 @@ export default function PlaybooksPage() {
       selected_concept_ids: [...item.selected_concept_ids], concept_rules: buildPlaybookRules(item),
     };
     setPlaybookDraft(draft);
-    playbookInitialDraftRef.current = JSON.stringify(draft);
+    setPlaybookInitialDraft(JSON.stringify(draft));
     snapshotPlaybookRuleGroups(draft.concept_rules);
     setPlaybookEditorTab("details");
     setPlaybookConceptSearch("");
@@ -602,6 +606,7 @@ export default function PlaybooksPage() {
         ? firstErrorLocation
         : detailFieldNames.find((field) => message.includes(field));
       setPlaybookEditorTab(ruleError ? "rules" : "details");
+      if (!ruleError) pendingPlaybookFocusRef.current = firstDetailField ?? "name";
       window.requestAnimationFrame(() => {
         if (ruleError) {
           const ruleIndex = Number(message.match(/concept_rules\.(\d+)/)?.[1]);
@@ -613,10 +618,6 @@ export default function PlaybooksPage() {
           const ruleControl = ruleField === "required_to_save" ? 'input[type="checkbox"]' : "select";
           (ruleRow?.querySelector<HTMLElement>(ruleControl)
             ?? document.querySelector<HTMLElement>(".pb-rules-panel .pb-row select, .pb-rules-panel .pb-row input"))?.focus();
-        } else if (firstDetailField) {
-          document.querySelector<HTMLElement>(`.playbook-definition-modal [name="${firstDetailField}"]`)?.focus();
-        } else {
-          playbookNameFieldRef.current?.focus();
         }
       });
     } finally {
@@ -912,7 +913,7 @@ export default function PlaybooksPage() {
                     <label className="catalog-field pb-full"><span>Instruments / timeframes</span>
                       <textarea rows={2} readOnly={playbookViewMode} name="instruments_timeframes" onKeyDown={playbookViewMode ? handleReadOnlyEditAttempt : undefined} value={playbookDraft.instruments_timeframes} onChange={(event) => updatePlaybookField("instruments_timeframes", event.target.value)} placeholder="e.g. EURUSD · 4H / 1H / M15" />
                     </label>
-                    <label className="catalog-field"><span>Entry trigger{!playbookDraft.entry_trigger.trim() && <em className="pb-not-defined">Not defined</em>}</span>
+                    <label className="catalog-field"><span>Entry trigger{!playbookDraft.entry_trigger.trim() && <em className="pb-not-defined" aria-hidden="true">Not defined</em>}</span>
                       <textarea rows={2} readOnly={playbookViewMode} name="entry_trigger" onKeyDown={playbookViewMode ? handleReadOnlyEditAttempt : undefined} value={playbookDraft.entry_trigger} onChange={(event) => updatePlaybookField("entry_trigger", event.target.value)} placeholder="What confirms the entry?" />
                     </label>
                     <label className="catalog-field"><span>Stop-loss rule{!playbookDraft.stop_loss_rule.trim() && <em className="pb-not-defined">Not defined</em>}</span>
