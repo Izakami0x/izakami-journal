@@ -1782,7 +1782,7 @@ h1:focus-visible { outline:2px solid var(--brand-focus); outline-offset:4px; bor
 .edge-dashboard .dashboard-r-calendar-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .edge-dashboard .dashboard-r-calendar-tools > span { margin-right: 4px; color: var(--brand-muted); font-size: 12px; font-variant-numeric: tabular-nums; }
 .edge-dashboard .dashboard-r-calendar-tools button { min-width: 32px; height: 32px; padding: 0 8px; border: 1px solid var(--brand-line); border-radius: 7px; background: var(--brand-surface); color: var(--brand-text); font-size: 12px; cursor: pointer; }
-.edge-dashboard .dashboard-r-calendar-grid { display: grid; gap: 4px; }
+.edge-dashboard .dashboard-r-calendar-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
 .edge-dashboard .dashboard-r-calendar-row { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)) minmax(58px, .8fr); gap: 4px; }
 .edge-dashboard .dashboard-r-calendar-weekdays > div { display: grid; min-height: 22px; place-items: center; color: var(--brand-muted); font-size: 11px; font-weight: 500; }
 .edge-dashboard .dashboard-r-calendar-day,
@@ -1824,6 +1824,16 @@ h1:focus-visible { outline:2px solid var(--brand-focus); outline-offset:4px; bor
 .edge-dashboard .edge-tabs button.active { border-bottom-color: var(--brand-accent); background: transparent; color: var(--brand-accent); font-weight: 600; }
 .edge-dashboard .dashboard-table-wrap { width: 100%; min-width: 0; overflow-x: auto; }
 .edge-dashboard .edge-table { width: 100%; min-width: 520px; border-collapse: collapse; font-size: 13px; text-align: right; font-variant-numeric: tabular-nums; }
+.edge-dashboard .edge-recent-card .dashboard-table-wrap { overflow-x: visible; }
+.edge-dashboard .edge-recent-card .edge-recent-table { width: 100%; min-width: 0; table-layout: fixed; }
+.edge-dashboard .edge-recent-table th,
+.edge-dashboard .edge-recent-table td { padding-right: 6px; padding-left: 6px; }
+.edge-dashboard .edge-recent-table th:nth-child(1),
+.edge-dashboard .edge-recent-table td:nth-child(1) { width: 44%; }
+.edge-dashboard .edge-recent-table th:nth-child(2),
+.edge-dashboard .edge-recent-table td:nth-child(2) { width: 28%; }
+.edge-dashboard .edge-recent-table th:nth-child(3),
+.edge-dashboard .edge-recent-table td:nth-child(3) { width: 28%; }
 .edge-dashboard .edge-table th,
 .edge-dashboard .edge-table td { height: 40px; padding: 8px 10px; border-bottom: 1px solid var(--brand-line); color: var(--brand-text); font-size: 13px; font-weight: 400; white-space: nowrap; text-align: right; }
 .edge-dashboard .edge-table thead th { height: 36px; color: var(--brand-muted); font-size: 12px; font-weight: 500; }
