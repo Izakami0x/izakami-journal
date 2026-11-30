@@ -1824,3 +1824,8 @@ The Rules tab now updates group placement immediately when a Concept's Role chan
 The split list/detail presentation is authored on `phase-09-v2`. It replaces the old Playbook View modal while retaining Add/Edit modals. All data and backend-owned calculation behavior remain unchanged. The settings-driven minimum Playbook sample threshold controls the early-data notice and Verdict visibility. The `follow_rate` field is confirmed to represent presence frequency, displayed as Present in with its present-trade count and percentage.
 
 **Verification pending:** focused/full frontend tests, lint, typecheck, production build, desktop light/dark, narrow layout, keyboard navigation, native overflow menus, and mobile selection-to-detail scrolling. GitHub Actions remains paused.
+
+
+### D-048 follow-up correction — 2026-12-01
+
+The first owner rerun after the JSX fix exposed obsolete `setPlaybookViewMode(false)` calls in the retained Add/Edit handlers and an unused catch parameter. Both source issues are corrected in `9e11697f940c16d499a72e78992ea91685619b53`. This does not change the Add/Edit modal flow or performance-load error behavior. **Focused/full frontend tests, lint, typecheck, and production build remain pending on the corrected branch tip.** Do not close D-048 or proceed to the next gated slice until these checks and the required desktop light/dark, narrow/mobile, keyboard/menu, archive/restore, table overflow, and unchanged save-payload reviews are accepted. GitHub Actions remains paused.
