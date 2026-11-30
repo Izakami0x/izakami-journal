@@ -960,13 +960,13 @@ describe("PlaybooksPage", () => {
         { concept_id: "C03", used: false, role: "VETO" as const, required_to_save: false },
       ],
     };
-    let savedBody: Record<string, unknown> | null = null;
+    const savedBody: { current: Record<string, unknown> | null } = { current: null };
     fetchMock.mockImplementation(async (input, init) => {
       const url = String(input);
       if (url === "/api/concepts") return jsonResponse(initialConcepts);
       if (url === "/api/playbooks" && (init?.method ?? "GET") === "GET") return jsonResponse([playbook]);
       if (url === "/api/playbooks/PB01" && init?.method === "PATCH") {
-        savedBody = JSON.parse(String(init.body)) as Record<string, unknown>;
+        savedBody.current = JSON.parse(String(init.body)) as Record<string, unknown>;
         return jsonResponse(playbook);
       }
       return jsonResponse({ detail: "Unexpected test request" }, 404);
@@ -977,7 +977,7 @@ describe("PlaybooksPage", () => {
     fireEvent.click(screen.getByRole("button", { name: "Edit Baseline Playbook" }));
     fireEvent.click(screen.getByRole("button", { name: "Save" }));
     await waitFor(() => expect(savedBody.current).not.toBeNull());
-    expect(savedBody).toEqual({
+    expect(savedBody.current).toEqual({
       name: "Baseline Playbook",
       thesis: "Source thesis",
       instruments_timeframes: "",
