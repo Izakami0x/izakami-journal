@@ -3318,3 +3318,7 @@ Implementation authored on phase-09-v2:
 A production-only failure was traced to the configured SQLAlchemy session using `autoflush=False`. Playbook creation queued default relationship rows and then attempted to query/update them while applying `concept_rules`; the pending rows were invisible to the query, leading to duplicate `(playbook_id, concept_id)` inserts. An explicit flush now separates initial relationship creation from rule updates. Added a regression test using `Session(autoflush=False)` with both selected IDs and complete per-Concept rules.
 
 **Status: authored, not yet owner-verified.** No test, Ruff, migration, or live-database smoke result is claimed. GitHub Actions was not triggered.
+
+## 2026-12-01 — Add/Edit Trade modal redesign
+
+The owner supplied a presentation-only redesign. Component markup, CSS overrides, and frontend regression coverage are authored on `phase-09-v2`. The updated test asserts the new sticky-header/grid structure and checks that Advanced fields are collapsed by default and Concept IDs are not visible as text. No frontend test, lint, typecheck, build, browser visual, theme, responsive, keyboard, or live save result has been run for this revision. **Verification pending.** GitHub Actions was not triggered. Do not infer acceptance from the presence of code.
