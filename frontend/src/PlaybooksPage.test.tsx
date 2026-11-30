@@ -223,14 +223,17 @@ describe("PlaybooksPage", () => {
     ]) {
       expect(within(playbookPanel).getByRole("textbox", { name })).toBeTruthy();
     }
-    const ruleTable = within(playbookPanel).getByRole("table");
-    expect(within(ruleTable).getByRole("columnheader", { name: "Used" })).toBeTruthy();
-    expect(within(ruleTable).getByRole("columnheader", { name: "Role" })).toBeTruthy();
-    expect(within(ruleTable).getByRole("columnheader", { name: "Required to save" })).toBeTruthy();
-    expect(within(ruleTable).queryByRole("columnheader", { name: "Input" })).toBeNull();
-    expect(within(ruleTable).getByRole("checkbox", { name: "Use Concept One" })).toBeTruthy();
-    expect(within(ruleTable).getByRole("combobox", { name: "Role for Concept One" })).toBeTruthy();
-    expect(within(ruleTable).getByRole("checkbox", { name: "Required to save Concept One" })).toBeTruthy();
+    expect(within(playbookPanel).getByRole("tab", { name: /Details/ })).toHaveAttribute("aria-selected", "true");
+    const rulesTab = within(playbookPanel).getByRole("tab", { name: /Rules 0/ });
+    fireEvent.click(rulesTab);
+    const rulesPanel = within(playbookPanel).getByRole("tabpanel", { name: "Rules 0" });
+    expect(within(rulesPanel).getByText("Concept", { selector: ".pb-columns span" })).toBeTruthy();
+    expect(within(rulesPanel).getByText("Role", { selector: ".pb-columns span" })).toBeTruthy();
+    expect(within(rulesPanel).getByText("Needed to complete trade", { selector: ".pb-columns span" })).toBeTruthy();
+    expect(within(rulesPanel).queryByText("Input")).toBeNull();
+    fireEvent.click(within(rulesPanel).getByRole("button", { name: /Not used/ }));
+    expect(within(rulesPanel).getByRole("combobox", { name: "Role for Concept One" })).toHaveValue("NOT_USED");
+    expect(within(rulesPanel).getByRole("checkbox", { name: "Needed to complete trade Concept One" })).toBeDisabled();
     expect(within(playbookPanel).getByRole("textbox", { name: "Search playbooks" })).toBeTruthy();
   });
 
@@ -369,11 +372,11 @@ describe("PlaybooksPage", () => {
     await screen.findByRole("heading", { name: "All playbooks" });
     fireEvent.click(screen.getByRole("button", { name: "Edit Baseline Playbook" }));
 
-    const retained = screen.getByRole("checkbox", { name: "Use Archived Concept" });
-    const active = screen.getByRole("checkbox", { name: "Use Concept Three" });
-    expect(retained).toBeChecked();
+    const retained = screen.getByRole("combobox", { name: "Role for Archived Concept" });
+    const active = screen.getByRole("combobox", { name: "Role for Concept Three" });
+    expect(retained).toHaveValue("TAG");
     expect(retained).not.toBeDisabled();
-    expect(active).not.toBeChecked();
+    expect(active).toHaveValue("NOT_USED");
     expect(active).not.toBeDisabled();
   });
 
@@ -487,7 +490,8 @@ describe("PlaybooksPage", () => {
     fireEvent.change(screen.getByLabelText("Playbook name"), {
       target: { value: "New setup" },
     });
-    fireEvent.click(screen.getByRole("checkbox", { name: "Use Concept Three" }));
+    fireEvent.click(screen.getByRole("button", { name: /Not used/ }));
+    fireEvent.change(screen.getByRole("combobox", { name: "Role for Concept Three" }), { target: { value: "TAG" } });
     fireEvent.click(screen.getByRole("button", { name: "CREATE PLAYBOOK" }));
 
     await waitFor(() => {
@@ -641,7 +645,8 @@ describe("PlaybooksPage", () => {
     fireEvent.change(screen.getByLabelText("Playbook name"), {
       target: { value: "Large catalog setup" },
     });
-    fireEvent.click(await screen.findByRole("checkbox", { name: "Use Custom concept 150" }));
+    fireEvent.click(screen.getByRole("button", { name: /Not used/ }));
+    fireEvent.change(await screen.findByRole("combobox", { name: "Role for Custom concept 150" }), { target: { value: "REQUIRED" } });
     fireEvent.click(screen.getByRole("button", { name: "CREATE PLAYBOOK" }));
 
     await waitFor(() => {
@@ -818,7 +823,7 @@ describe("PlaybooksPage", () => {
     expect(name).toHaveAttribute("readonly");
 
     const confirm = vi.spyOn(window, "confirm").mockReturnValue(false);
-    fireEvent.click(within(view).getByRole("checkbox", { name: "Use Concept One" }));
+    fireEvent.change(within(view).getByRole("combobox", { name: "Role for Concept One" }), { target: { value: "REQUIRED" } });
     expect(confirm).toHaveBeenCalledWith("Do you want to edit the actual Playbook?");
     expect(screen.getByRole("dialog", { name: "View playbook" })).toBeTruthy();
 
