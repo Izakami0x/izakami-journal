@@ -88,6 +88,7 @@ describe("PlaybooksPage", () => {
 
   afterEach(() => {
     vi.unstubAllGlobals();
+    vi.restoreAllMocks();
   });
 
   it("keeps theme text, accent, and focus tokens above WCAG contrast thresholds", () => {
@@ -215,6 +216,7 @@ describe("PlaybooksPage", () => {
     expect(within(playbookPanel).getByRole("button", { name: "+ ADD PLAYBOOK" })).toBeTruthy();
     fireEvent.click(within(playbookPanel).getByRole("button", { name: "+ ADD PLAYBOOK" }));
     expect(within(playbookPanel).getByRole("dialog", { name: "New playbook" })).toBeTruthy();
+    expect(within(playbookPanel).queryByText("Unsaved changes")).toBeNull();
     for (const name of [
       "Playbook name",
       "Thesis",
