@@ -234,7 +234,9 @@ describe("Dashboard", () => {
     render(<DashboardHarness />);
     await screen.findByRole("region", { name: "Dashboard key performance indicators" });
     fireEvent.click(screen.getByRole("tab", { name: "Status" }));
-    const reveal = await screen.findByRole("button", { name: "Show 1 unused" });
+    const breakdownCard = screen.getByRole("heading", { name: "Breakdown" }).closest("article");
+    expect(breakdownCard).not.toBeNull();
+    const reveal = within(breakdownCard as HTMLElement).getByRole("button", { name: "Show 1 unused" });
     expect(screen.queryByText("MISSED")).toBeNull();
     fireEvent.click(reveal);
     expect(screen.getByText("MISSED")).toBeTruthy();
