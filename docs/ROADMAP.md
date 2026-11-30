@@ -1672,3 +1672,8 @@ Backend verification is owner-reported passed on `305a13102a9a8e797d18300b2068bc
 ## Settings first verification follow-up — 2026-11-30
 
 The first owner-run full frontend suite for the Settings presentation refactor reported 62 passed / 1 failed. The sole failure was a stale stylesheet-string assertion in the Playbooks regression test: it expected the former Settings input dimensions (38px height / 10px horizontal padding), while the approved compact Settings controls use 33px / 9px. A test-only correction was committed as `527546625697881bf35509b2dbacb64664bd1344`; production styles and behavior were not changed. The focused Settings test previously reported 4 passed. Rerun focused/full frontend tests, lint, typecheck, and build on the latest HEAD, then complete Settings light/dark, narrow-layout, and keyboard/focus visual review. Settings remains open; GitHub Actions remains paused.
+
+
+## Owner-requested Settings/catalog presentation refinement — 2026-11-30
+
+The owner requested a full-width Settings content layout to use the available desktop area and separate archive disclosure controls for the Concept and Playbook libraries. Archived entries are hidden by default, revealed independently, and grouped in sections at the bottom of the respective library. Existing archive/restore operations and historical references remain unchanged. Implementation and regression coverage are authored on `phase-09-v2`; rerun focused/full frontend tests, lint, typecheck, and build, then complete desktop light/dark, narrow layout, and keyboard/focus visual review. Settings remains open. GitHub Actions remains paused.
