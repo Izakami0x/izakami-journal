@@ -3393,3 +3393,22 @@ Corrections authored on `phase-09-v2`: use the native `open` boolean attribute f
 ## 2026-12-01 — Add/Edit Trade modal verification follow-up
 
 The owner reran verification after pulling HEAD 5828f17f1e0bf3391d1f54d0d24d00d74adbe0e2 on Windows 10. The focused TradePage suite reported **18 passed / 1 failed**; the full frontend suite reported **68 passed / 1 failed**. Frontend lint, typecheck, and production build completed successfully. The two earlier failures concerning collapsed Advanced fields and Playbook-scoped Required progress now pass. The remaining failure is the typed Concept input test's exact getByText("Risk score *") query. The production markup places the asterisk inside a nested <em aria-label="Required">; Testing Library's text query does not combine the parent text node with the nested element. This is a test-selector mismatch, not evidence of a production rendering or data-submission defect. A test-only assertion now locates the Risk score input's containing label and verifies its accessible Required marker. This correction is authored but not yet owner-run. No production component, API, data model, validation, or calculation behavior is changed. GitHub Actions remains paused.
+
+
+
+## 2026-12-01 — Dashboard D-046 visual/layout refinement authored
+
+Read the current README, AI Context, DashboardPage, dashboardFilters, DashboardPage tests, App tests, the Edge Ledger Dashboard specification/content-placement audit, D-039, and the existing Dashboard/Edge CSS rules before editing. Confirmed the active branch was phase-09-v2 at ed968604a6d334b66295e50a4cde029a28150d70.
+
+Authored a Dashboard-only presentation refinement:
+- Replaced win/day gauges with stacked outcome bars and the profit-factor ring with a scale bar.
+- Reordered the existing SVG chart row to Cumulative R (6/12), Net daily R (3/12), Trade expectancy (3/12), adding axes, markers, labels, zero baselines, peak/drawdown context, and keyboard-focusable SVG data points.
+- Reworked filters with sticky desktop placement, quick date ranges, reset count, and responsive controls.
+- Added calendar Today/month summary/legend controls.
+- Split Playbook analysis into independent 7/5 columns, with separate discipline and mistake-cost cards, underline breakdown tabs, target-test reach bars/footnote disclosure, sortable tables, zero-trade disclosure, and grouped concept dumbbells.
+- Updated the existing shell theme toggle label to sentence-case Light/Dark without changing its accessible switch names.
+- Added Dashboard regression tests for KPI visual types, quick ranges, and hidden zero-trade rows; updated the alert assertion to reflect the mistake-tag chip moving into the verdict strip.
+
+No API calls, response types, backend/domain calculations, filter populations, schema, workbook, dependencies, or CI workflows were intentionally changed. The recent-trades response does not contain direction or Playbook name; cumulative-R points do not contain dates or per-trade R. Those requested labels/tooltips cannot be fully populated without an API/data-contract change and are not fabricated. D-046 records this limitation and supersedes conflicting Dashboard presentation details in D-039 while retaining the ban on the hybrid eight-chart matrix.
+
+**Verification status:** no local Windows 10 commands have been run for this authored slice. Focused/full frontend tests, lint, typecheck, production build, and light/dark/responsive visual review are pending owner verification. GitHub Actions remains paused. Continue only on phase-09-v2.
