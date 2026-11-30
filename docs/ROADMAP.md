@@ -1739,3 +1739,17 @@ The owner-run Windows 10 rerun at HEAD 5828f17f1e0bf3391d1f54d0d24d00d74adbe0e2 
 ## 2026-12-01 — Dashboard D-046 verification gate reopened
 
 D-046 is the current owner-approved Dashboard presentation direction and supersedes conflicting Dashboard composition details from D-039 only. The redesigned Dashboard implementation and regression tests are authored on phase-09-v2; no local verification is claimed yet. Run the focused Dashboard tests and the full frontend test/lint/typecheck/build commands on Windows 10, then review light/dark at 1440px and responsive widths (1199px, 899px, 599px, and 399px). Verify quick ranges/reset, chart keyboard tooltips, table sorting/unused rows, calendar navigation, and trade selection. Obtain explicit owner visual acceptance before closing this Dashboard refinement or Phase 09. GitHub Actions remains paused.
+
+
+## 2026-12-01 — Dashboard D-046 first verification and correction
+
+Owner-run Windows 10 results: TradePage focused tests passed 19/19; Dashboard focused tests failed 1/11; the full frontend suite reported 70 passed / 4 failed across six files. ESLint, typecheck, and production build passed. The tested HEAD SHA was not included in the transcript.
+
+Two corrections are authored on `phase-09-v2`: empty/incomplete aggregate metrics are normalized to the existing no-eligible-trades state before nested metric access, and the zero-trade disclosure test scopes its query to the Breakdown card because other analysis cards legitimately render independent controls with the same accessible name. No data/API/calculation/backend behavior changed beyond guarding the already-supported empty state.
+
+- [ ] Rerun `npm test -- src/DashboardPage.test.tsx`.
+- [ ] Rerun `npm test`.
+- [ ] Rerun `npm run lint`, `npm run typecheck`, and `npm run build`.
+- [ ] Complete D-046 light/dark and responsive visual review and owner acceptance.
+
+Keep D-046 and Phase 09 open until the corrected checks and visual review are confirmed. GitHub Actions remains paused.
