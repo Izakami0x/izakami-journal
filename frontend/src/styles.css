@@ -1647,7 +1647,7 @@ h1:focus-visible { outline:2px solid var(--brand-focus); outline-offset:4px; bor
 
 
 /* Dashboard visual/layout refinement — final overrides for the Dashboard selectors above. */
-.page-content:has(.edge-dashboard) { width: min(1320px, 100%); max-width: 1320px; padding: 24px; }
+.page-content:has(.edge-dashboard) { width: 100%; max-width: var(--content-max-width); padding: 24px; }
 .page-content:has(.edge-dashboard) .page-heading-row { align-items: center; margin-bottom: 16px; }
 .page-content:has(.edge-dashboard) .page-heading-row h1 { font-size: 24px; font-weight: 600; letter-spacing: -.02em; }
 .page-content:has(.edge-dashboard) .page-description { margin-top: 4px; color: var(--brand-muted); font-size: 13px; font-weight: 400; }
