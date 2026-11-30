@@ -13,25 +13,25 @@
 | 06 | Trade journal and validation | Complete | Trade CRUD/UI plus workbook-derived record diagnostics: all-statistics exclusions, warning-only conditions, and analysis-specific omissions; deterministic API and field-level UI feedback verified. No trading metrics or statistical aggregates are calculated in this phase |
 | 07 | Calculation engine | Complete — closed after owner-run Windows 10 verification at `ce3bd8b91cc436dcf640f2c5e54b4462afb7cf2a` (Ruff passed; focused Trade API 40 passed; full backend suite 190 passed, 1 expected Windows-only skip; clean working tree) | Consume Phase 06 diagnostic classifications; R-only and Currency P/L modes plus all derived metrics, statistical inclusion, and adherence pass reference test vectors |
 | 08 | Dashboard and analytics | In progress — Tasks 01–06 owner-accepted; P08-EXIT-01 correction authored, Windows 10 verification and visual acceptance pending | All workbook dashboard sections, filters, charts, intentional filter exceptions, and four collapsible Dashboard groups match the approved source/specification |
-| 09 | UI integration and refinement | In progress — shared shell, Dashboard, Reports, Journal, and toolbar owner-accepted; D-044 Playbook-scoped Concept rules and editor/view refinement authored; current automated verification and Playbooks visual acceptance pending. | Implement the sole Edge Ledger reference across all five screens, preserve workbook/API behavior, and pass responsive/accessibility checks with owner review per slice |
+| 09 | UI integration and refinement | In progress — shared shell, Dashboard, Reports, Journal, and Playbooks owner-accepted; Settings is the active slice. | Implement the sole Edge Ledger reference across all five screens, preserve workbook/API behavior, and pass responsive/accessibility checks with owner review per slice |
 | 10 | Full verification | Not started | Unit, integration, end-to-end, regression, edge-case, and manual test suites pass |
 | 11 | Production hardening | Not started | Security, persistence, recovery, performance, error handling, and deployment checks pass |
 | 12 | Release | Not started | Production build, deployment/runbook, release notes, known limitations, and sign-off complete |
 
 ## Current next actions
 
-**Current active gate — D-044 Playbooks per-Playbook rule configuration:**
-- [x] Owner-approved D-044 semantics: Concept Add/Edit only Name/Input type; separate Dropdown option management; per-Playbook Used/Role/Required-to-save; read-only View prompt.
-- [x] Add migration 0007 to preserve legacy Role/Required-to-save values on existing Playbook–Concept relationships.
-- [x] Implement per-Playbook rule API/model, Trade adherence and Required-to-save validation, and Trade editor role resolution.
-- [x] Implement Concept options endpoint/manager and Playbook Add/Edit/View rule table without an Input column.
-- [x] Author migration, catalog, Trade API, and frontend regression coverage.
-- [ ] Owner-run Windows 10 backend Ruff, focused migration/catalog/Trade API tests, and full backend pytest on the current branch tip.
-- [ ] Owner-run frontend focused Playbooks/Trade tests, full test suite, lint, typecheck, and production build on the current branch tip.
-- [ ] Review desktop light/dark at 1440 × 900, narrow responsive layout, keyboard focus, and View-to-Edit confirmation; then provide explicit Playbooks acceptance.
-- [ ] Only after Playbooks automated verification and explicit visual acceptance, proceed to Settings.
+**Current active slice — Phase 09 Settings:**
+- [x] Owner-approved Edge Ledger Settings composition: compact single configuration card, P/L mode first, grouped two-column fields, Sessions, and Mistake tags.
+- [x] D-044 Playbooks implementation and frontend gate cleared by owner report: all frontend tests passed, including visual checks. Exact counts and tested HEAD were not supplied.
+- [x] Existing Settings API/model/persistence and validation remain the source of truth; no backend/API or schema change is planned.
+- [x] Refactor Settings presentation into one compact card while retaining starting balance, P/L mode, assumed risk, all analysis thresholds, instrument multipliers, editable session names/hours, mistake tags, and the data-portability status note.
+- [x] Add/update focused Settings layout regression coverage.
+- [ ] Owner-run focused Settings tests and full frontend test suite on the current branch tip.
+- [ ] Owner-run frontend lint, typecheck, and production build on the current branch tip.
+- [ ] Review Settings in light/dark at 1440 × 900, narrow responsive layout, and keyboard/focus behavior; obtain explicit Settings visual acceptance.
+- [ ] After all five Phase 09 screens are accepted, reconcile Phase 09 exit criteria and proceed to Phase 10 Full verification.
 
-The owner reports the previous D-043 frontend test/lint/typecheck/build batch passed; exact counts and tested HEAD were not supplied. That evidence predates D-044 and does not verify the current code. Earlier D-043 backend results likewise predate migration 0007. GitHub Actions remains paused and must not be triggered; continue only on `phase-09-v2`.
+The owner-reported Playbooks frontend pass and visual acceptance clear the prior gate. Exact counts, transcript, and tested HEAD SHA were not supplied. The prior backend evidence remains separately recorded against HEAD `305a13102a9a8e797d18300b2068bc2c319f249d` (Ruff passed; focused 75 passed; full backend 225 passed, 1 expected Windows skip). These are local owner-run results, not CI. GitHub Actions remains paused and must not be triggered; continue only on `phase-09-v2`.
 
 **Previous Journal gate — New/Edit Trade editor on `phase-09-v2`:**
 - [x] Shared shell, Dashboard, and D-040 Reports owner-accepted.
