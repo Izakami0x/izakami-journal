@@ -99,6 +99,8 @@ export default function PlaybooksPage() {
   const [notice, setNotice] = useState("");
   const [conceptSearch, setConceptSearch] = useState("");
   const [playbookSearch, setPlaybookSearch] = useState("");
+  const [showArchivedConcepts, setShowArchivedConcepts] = useState(false);
+  const [showArchivedPlaybooks, setShowArchivedPlaybooks] = useState(false);
   const [editingConceptId, setEditingConceptId] = useState<string | null>(null);
   const [showConceptEditor, setShowConceptEditor] = useState(false);
   const [conceptName, setConceptName] = useState("");
@@ -181,7 +183,7 @@ export default function PlaybooksPage() {
   async function loadCatalog() {
     const [nextConcepts, nextPlaybooks] = await Promise.all([
       requestJson<Concept[]>("/api/concepts"),
-      requestJson<Playbook[]>("/api/playbooks?active_only=true"),
+      requestJson<Playbook[]>("/api/playbooks"),
     ]);
     setConcepts(nextConcepts);
     setPlaybooks(nextPlaybooks);
@@ -192,7 +194,7 @@ export default function PlaybooksPage() {
     let active = true;
     Promise.all([
       requestJson<Concept[]>("/api/concepts"),
-      requestJson<Playbook[]>("/api/playbooks?active_only=true"),
+      requestJson<Playbook[]>("/api/playbooks"),
     ]).then(([nextConcepts, nextPlaybooks]) => {
       if (!active) return;
       setConcepts(nextConcepts);
@@ -228,15 +230,29 @@ export default function PlaybooksPage() {
 
   const filteredConcepts = useMemo(() => {
     const query = conceptSearch.trim().toLocaleLowerCase();
-    return concepts.filter((item) =>
-      !query || item.name.toLocaleLowerCase().includes(query) || item.id.toLocaleLowerCase().includes(query),
+    return concepts.filter((item) => !item.is_archived &&
+      (!query || item.name.toLocaleLowerCase().includes(query) || item.id.toLocaleLowerCase().includes(query)),
+    );
+  }, [conceptSearch, concepts]);
+
+  const filteredArchivedConcepts = useMemo(() => {
+    const query = conceptSearch.trim().toLocaleLowerCase();
+    return concepts.filter((item) => item.is_archived &&
+      (!query || item.name.toLocaleLowerCase().includes(query) || item.id.toLocaleLowerCase().includes(query)),
     );
   }, [conceptSearch, concepts]);
 
   const filteredPlaybooks = useMemo(() => {
     const query = playbookSearch.trim().toLocaleLowerCase();
-    return playbooks.filter((item) =>
-      !query || item.name.toLocaleLowerCase().includes(query) || item.id.toLocaleLowerCase().includes(query),
+    return playbooks.filter((item) => !item.is_archived &&
+      (!query || item.name.toLocaleLowerCase().includes(query) || item.id.toLocaleLowerCase().includes(query)),
+    );
+  }, [playbookSearch, playbooks]);
+
+  const filteredArchivedPlaybooks = useMemo(() => {
+    const query = playbookSearch.trim().toLocaleLowerCase();
+    return playbooks.filter((item) => item.is_archived &&
+      (!query || item.name.toLocaleLowerCase().includes(query) || item.id.toLocaleLowerCase().includes(query)),
     );
   }, [playbookSearch, playbooks]);
 
@@ -710,6 +726,7 @@ export default function PlaybooksPage() {
             <div className="catalog-list-heading">
               <div><span>CONCEPT DEFINITIONS</span><h2 id="concept-list-title">All concepts</h2></div>
               <div className="catalog-list-actions">
+                <button type="button" className="catalog-secondary catalog-archive-toggle" aria-expanded={showArchivedConcepts} onClick={() => setShowArchivedConcepts((value) => !value)}>{showArchivedConcepts ? "HIDE ARCHIVED" : `SHOW ARCHIVED (${filteredArchivedConcepts.length})`}</button>
                 <button type="button" className="catalog-primary" onClick={newConcept} disabled={saving}>+ NEW CONCEPT</button>
                 <label className="catalog-search">
                 <span className="sr-only">Search concepts</span>
@@ -746,15 +763,28 @@ export default function PlaybooksPage() {
                   </article>
                 );
               })}
-              {filteredConcepts.length === 0 && <p className="catalog-empty">No concepts match this search.</p>}
+              {filteredConcepts.length === 0 && <p className="catalog-empty">No active concepts match this search.</p>}
             </div>
+            {showArchivedConcepts && <section className="catalog-archived-section" aria-label="Archived concepts">
+              <div className="catalog-archived-heading"><h3>Archived concepts</h3><span>{filteredArchivedConcepts.length} archived</span></div>
+              <div className="catalog-entity-list">
+                {filteredArchivedConcepts.map((item) => <article className="catalog-entity archived" key={item.id}>
+                  <div className="catalog-entity-main"><div className="catalog-entity-title"><strong>{item.name}</strong><span className="catalog-archived-label">ARCHIVED</span></div>
+                    <div className="catalog-entity-meta"><code>{item.id}</code><span>{(item.input_type ?? "CHECKBOX").toLowerCase()}</span>{item.input_type === "DROPDOWN" && <span>{(item.options ?? []).length} options</span>}</div></div>
+                  <div className="catalog-entity-actions"><button type="button" aria-label={"Edit " + item.name} onClick={(event) => editConcept(item, event.currentTarget)} disabled={saving}>EDIT</button>
+                    {item.input_type === "DROPDOWN" && <button type="button" aria-label={"Manage options for " + item.name} onClick={() => manageConceptOptions(item)} disabled={saving}>OPTIONS</button>}
+                    <button type="button" aria-label={"Restore " + item.name} onClick={() => toggleConceptArchive(item)} disabled={saving}>RESTORE</button></div>
+                </article>)}
+                {filteredArchivedConcepts.length === 0 && <p className="catalog-empty">No archived concepts match this search.</p>}
+              </div>
+            </section>}
             <p className="catalog-list-note">Archived concepts remain in historical Playbook references. They are unavailable for new selections unless restored.</p>
           </section>
         </div>
 
       <div role="tabpanel" id="playbook-library-panel" aria-labelledby="playbook-library-tab" hidden={tab !== "playbooks"}>
       <div className="playbook-selection-tabs" aria-label="Select Playbook">
-        {playbooks.map((item) => <button key={item.id} type="button" aria-pressed={selectedPlaybookId === item.id} className={selectedPlaybookId === item.id ? "selected" : ""} onClick={() => setSelectedPlaybookId(item.id)}>{item.name}</button>)}
+        {playbooks.filter((item) => !item.is_archived).map((item) => <button key={item.id} type="button" aria-pressed={selectedPlaybookId === item.id} className={selectedPlaybookId === item.id ? "selected" : ""} onClick={() => setSelectedPlaybookId(item.id)}>{item.name}</button>)}
       </div>
       {showPlaybookEditor && (
       <div className="catalog-modal-backdrop">
@@ -867,6 +897,7 @@ export default function PlaybooksPage() {
             <div className="catalog-list-heading">
               <div><span>IDENTITY / RULES / STATUS</span><h2 id="playbook-list-title">All playbooks</h2></div>
               <div className="catalog-list-actions">
+                <button type="button" className="catalog-secondary catalog-archive-toggle" aria-expanded={showArchivedPlaybooks} onClick={() => setShowArchivedPlaybooks((value) => !value)}>{showArchivedPlaybooks ? "HIDE ARCHIVED" : `SHOW ARCHIVED (${filteredArchivedPlaybooks.length})`}</button>
                 <button type="button" className="catalog-primary" onClick={newPlaybook} disabled={saving}>+ ADD PLAYBOOK</button>
                 <label className="catalog-search">
                 <span className="sr-only">Search playbooks</span>
@@ -902,9 +933,23 @@ export default function PlaybooksPage() {
                   </article>
                 );
               })}
-              {filteredPlaybooks.length === 0 && <p className="catalog-empty">No playbooks match this search.</p>}
+              {filteredPlaybooks.length === 0 && <p className="catalog-empty">No active playbooks match this search.</p>}
             </div>
-            <p className="catalog-list-note">Archived Playbooks disappear from this active library. Existing Trade records and historical references remain intact.</p>
+            {showArchivedPlaybooks && <section className="catalog-archived-section" aria-label="Archived playbooks">
+              <div className="catalog-archived-heading"><h3>Archived playbooks</h3><span>{filteredArchivedPlaybooks.length} archived</span></div>
+              <div className="catalog-entity-list">
+                {filteredArchivedPlaybooks.map((item) => <article className="catalog-entity archived" key={item.id}>
+                  <div className="catalog-entity-main"><div className="catalog-entity-title"><strong>{item.name}</strong><span className="catalog-archived-label">ARCHIVED</span></div>
+                    <div className="catalog-entity-meta"><code>{item.id}</code><span>{item.selected_concept_ids.length} selected concepts</span></div>
+                    {item.thesis && <p className="catalog-entity-summary">{item.thesis}</p>}</div>
+                  <div className="catalog-entity-actions"><button type="button" aria-label={"View " + item.name} onClick={(event) => viewPlaybook(item, event.currentTarget)} disabled={saving}>VIEW</button>
+                    <button type="button" aria-label={"Edit " + item.name} onClick={(event) => editPlaybook(item, event.currentTarget)} disabled={saving}>EDIT</button>
+                    <button type="button" aria-label={"Restore " + item.name} onClick={() => togglePlaybookArchive(item)} disabled={saving}>RESTORE</button></div>
+                </article>)}
+                {filteredArchivedPlaybooks.length === 0 && <p className="catalog-empty">No archived playbooks match this search.</p>}
+              </div>
+            </section>}
+            <p className="catalog-list-note">Archived Playbooks remain available here for restoration. Existing Trade records and historical references remain intact.</p>
           </section>
       </div>
         {!showPlaybookEditor && selectedPlaybookId && (
