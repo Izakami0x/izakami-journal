@@ -88,7 +88,7 @@ h1:focus-visible { outline:2px solid var(--brand-focus); outline-offset:4px; bor
   .skip-link { transition:transform 120ms ease; }
 }
 
-.settings-page { display: grid; gap: 12px; width: min(100%, 760px); }
+.settings-page { display: grid; gap: 12px; width: 100%; max-width: none; }
 .settings-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 18px; padding: 0 0 2px; }
 .settings-eyebrow { color: var(--subtle); font-size: 9px; font-weight: 700; letter-spacing: .15em; }
 .settings-toolbar p { margin: 6px 0 0; color: var(--muted); font-size: 11px; line-height: 1.55; }
@@ -103,7 +103,7 @@ h1:focus-visible { outline:2px solid var(--brand-focus); outline-offset:4px; bor
 .settings-field input:focus, .settings-field select:focus { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 .settings-field small { color: var(--muted); font-size: 9px; line-height: 1.4; }
 .settings-field-hint { margin: 0; color: var(--muted); font-size: 10px; line-height: 1.45; }
-.settings-profile-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 9px; margin-top: 13px; }
+.settings-profile-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px 12px; margin-top: 13px; }
 .settings-group { margin-top: 17px; padding-top: 14px; border-top: 1px solid var(--line); }
 .settings-group-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
 .settings-group-heading h2 { margin: 0; color: var(--text); font-size: 12px; font-weight: 650; letter-spacing: -.01em; }
@@ -127,6 +127,7 @@ h1:focus-visible { outline:2px solid var(--brand-focus); outline-offset:4px; bor
 .settings-state { padding: 20px; border: 1px solid var(--line); border-radius: 9px; background: var(--surface); color: var(--muted); font-size: 11px; }
 @media (max-width: 900px) {
   .settings-page { width: 100%; }
+  .settings-profile-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 600px) {
   .settings-toolbar { align-items: flex-start; flex-wrap: wrap; }
@@ -1308,3 +1309,9 @@ h1:focus-visible { outline:2px solid var(--brand-focus); outline-offset:4px; bor
   .playbook-definition-modal { width: 100%; }
   .playbook-rule-editor-table { min-width: 580px; }
 }
+
+.catalog-archived-section { margin-top: 14px; padding-top: 13px; border-top: 1px solid var(--line); }
+.catalog-archived-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 5px; }
+.catalog-archived-heading h3 { margin: 0; color: var(--muted); font-size: 10px; font-weight: 650; letter-spacing: .04em; text-transform: uppercase; }
+.catalog-archived-heading span { color: var(--subtle); font-size: 9px; }
+.catalog-archive-toggle { white-space: nowrap; }
