@@ -1603,3 +1603,21 @@ h1:focus-visible { outline:2px solid var(--brand-focus); outline-offset:4px; bor
   .trade-editor-form { gap: 16px !important; padding: 0 12px 16px; }
   .trade-editor-form > .trade-diagnostics { margin: 0 12px; }
 }
+
+.trade-editor-heading p { white-space: nowrap; }
+.trade-editor-selector-bar {
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+}
+.trade-editor .trade-diagnostics,
+.trade-editor .trade-diagnostics *,
+.trade-editor .trade-diagnostic-group,
+.trade-editor .trade-diagnostics-note { font-size: 11px; }
+.trade-editor .trade-diagnostics-heading strong,
+.trade-editor .trade-diagnostic-group > strong { font-size: 11px; }
+@media (max-width: 600px) {
+  .trade-editor-heading p { white-space: normal; }
+  .trade-editor-selector-bar { padding: 0 0 16px; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: transparent; }
+}
