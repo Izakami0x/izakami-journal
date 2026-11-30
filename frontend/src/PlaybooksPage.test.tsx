@@ -886,6 +886,10 @@ describe("PlaybooksPage", () => {
     fireEvent.click(within(dialog).getByRole("button", { name: "Cancel" }));
     expect(confirm).toHaveBeenCalledWith("Discard unsaved Playbook changes?");
     expect(screen.getByRole("dialog", { name: "Edit playbook" })).toBeInTheDocument();
+    fireEvent.click(within(dialog).getByRole("button", { name: "Close Playbook Definition" }));
+    fireEvent.mouseDown(dialog.parentElement as HTMLElement);
+    expect(confirm).toHaveBeenCalledTimes(3);
+    expect(screen.getByRole("dialog", { name: "Edit playbook" })).toBeInTheDocument();
     confirm.mockReturnValue(true);
     fireEvent.keyDown(within(dialog).getByRole("button", { name: "Close Playbook Definition" }), { key: "Escape" });
     expect(screen.queryByRole("dialog", { name: "Edit playbook" })).toBeNull();
