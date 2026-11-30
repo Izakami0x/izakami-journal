@@ -3417,3 +3417,18 @@ The owner supplied local Windows frontend output for the initial D-047 modal imp
 The failures were traced and corrective changes were authored in `frontend/src/PlaybooksPage.tsx` and `frontend/src/PlaybooksPage.test.tsx`: attach focus behavior to the actual name-field ref; defer server-validation focus until the Details panel is visible; exclude decorative Not defined warning text from the form controls' accessible names; expand the collapsed Not used group in the test before querying its row; move the dirty baseline from a render-read ref to React state; explicitly type validation path parts; and use a typed nullable test payload with a null guard.
 
 **Corrected checks: NOT RUN.** No pass is claimed for the corrective commit. Await the owner's focused/full tests, lint, typecheck, and production build. GitHub Actions remains paused and was not triggered.
+
+
+## 2026-12-01 — D-047 corrected test/lint rerun
+
+Owner-run Windows 10 results after the first corrective commit:
+
+| Check | Result | Evidence / notes |
+|---|---|---|
+| `npm test -- src/PlaybooksPage.test.tsx` | PASS | 33/33 Playbooks tests passed |
+| `npm test` | PASS | 83/83 frontend tests passed across 6 files |
+| `npm run lint` | PASS | ESLint completed with no diagnostics |
+| `npm run typecheck` | FAIL | Remaining TypeScript errors: explicit type needed for the validation-location callback parameter; test payload capture is narrowed to `never` because assignment occurs inside the asynchronous fetch mock |
+| `npm run build` | NOT SHOWN | Earlier build was blocked by TypeScript; no corrected build result was supplied |
+
+A type-only correction is now authored: the validation path callback parameter is `unknown`, and the test captures its asynchronous payload through a mutable `current` holder before checking its shape. These edits do not change production behavior or the API payload. Rerun typecheck and build on the latest branch tip; keep D-047 open pending those checks and explicit visual acceptance. GitHub Actions remains paused and was not triggered.
