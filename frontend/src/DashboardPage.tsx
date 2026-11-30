@@ -313,9 +313,10 @@ function EdgeCurve({ curve }: { curve: DashboardCumulativeCurve }) {
     <svg className="edge-chart edge-curve-chart" viewBox="0 0 680 226" role="img"
       aria-label={"Cumulative R starts " + start + ", ends " + end + ", peak " + peakText + ", maximum drawdown " + drawdownText}>
       {ticks.map((tick, index) => <g key={index}>
-        <line x1={left} x2={right} y1={y(tick)} y2={y(tick)} className={Math.abs(tick) < range / 1000 ? "edge-zero" : "edge-gridline"} />
+        <line x1={left} x2={right} y1={y(tick)} y2={y(tick)} className="edge-gridline" />
         <text x="56" y={y(tick) + 4} textAnchor="end" className="edge-axis-label">{formatNumber(tick.toString())}R</text>
       </g>)}
+      <line x1={left} x2={right} y1={zero} y2={zero} className="edge-zero" />
       {troughIndex > drawdownPeakIndex && <rect x={drawdownPeak.x} y={top} width={Math.max(1, trough.x - drawdownPeak.x)} height={bottom - top} className="edge-drawdown-span" />}
       {plotted.slice(0, -1).map((point, index) => {
         const next = plotted[index + 1]!;
@@ -352,9 +353,10 @@ function EdgeDaily({ rows }: { rows: DashboardDailyR[] }) {
     <svg className="edge-chart edge-daily-chart" viewBox="0 0 680 205" role="img"
       aria-label={"Net daily R for " + visible.length + " trading days, from " + visible[0]!.date + " to " + visible[visible.length - 1]!.date}>
       {ticks.map((tick, index) => <g key={index}>
-        <line x1={left} x2={right} y1={top + (hi - tick) / range * (bottom - top)} y2={top + (hi - tick) / range * (bottom - top)} className={index === 1 ? "edge-zero" : "edge-gridline"} />
+        <line x1={left} x2={right} y1={top + (hi - tick) / range * (bottom - top)} y2={top + (hi - tick) / range * (bottom - top)} className="edge-gridline" />
         <text x="36" y={top + (hi - tick) / range * (bottom - top) + 4} textAnchor="end" className="edge-axis-label">{formatNumber(tick.toString())}R</text>
       </g>)}
+      <line x1={left} x2={right} y1={zero} y2={zero} className="edge-zero" />
       {visible.map((row, index) => {
         const value = safeNumber(row.net_r) ?? 0;
         const height = Math.abs(value) / range * (bottom - top);
@@ -434,7 +436,7 @@ function DashboardSortableTable({ columns, rows, emptyMessage }: { columns: Dash
           {columns.map((column, index) => {
             const value = row[column.key] ?? null;
             return index === 0
-              ? <th key={column.key} scope="row">{column.render ? column.render(value, row) : value === null || value === "—" ? <span className="edge-missing">—</span> : String(value)}</th>
+              ? <th key={column.key} scope="row">{column.render ? column.render(value, row) : value === null || value === "—" || value === "–" ? <span className="edge-missing">—</span> : String(value)}</th>
               : <td key={column.key}>{column.render ? column.render(value, row) : value === null || value === "—" ? <span className="edge-missing">—</span> : String(value)}</td>;
           })}
         </tr>)}</tbody>
@@ -815,7 +817,7 @@ export default function DashboardPage({onSelectTrade,filters,onFiltersChange}:{o
               <article className="edge-card"><h3>Does discipline pay?</h3>
                 <DashboardSortableTable emptyMessage="No discipline comparison data." rows={disciplineRows} columns={[
                   { key: "label", label: "Plan" }, { key: "trades", label: "Trades" }, { key: "win_rate", label: "Win rate", render: (value) => value === null ? <span className="edge-missing">—</span> : formatPercent(String(value)) },
-                  { key: "average_r", label: "Avg R", render: (value) => value === null ? <span className="edge-missing">—</span> : formatR(String(value)) }, { key: "profit_factor", label: "Profit factor", render: (value) => value === null ? <span className="edge-missing">—</span> : formatNumber(String(value)) },
+                  { key: "average_r", label: "Avg R", render: (value) => value === null ? <span className="edge-missing">—</span> : formatR(String(value)) }, { key: "profit_factor", label: "Profit factor", render: (value) => value === null || value === "–" || value === "—" ? <span className="edge-missing">—</span> : formatNumber(String(value)) },
                 ]} />
               </article>
               <article className="edge-card"><h3>Cost of mistakes</h3>
