@@ -1,6 +1,6 @@
 # Phase 09 Implementation Plan
 
-**Status:** The shared Edge Ledger shell and Dashboard are owner-accepted. D-040 Reports is owner-accepted by owner-reported frontend test pass and verbal visual confirmation. The current slice is the Edge Ledger Journal rework, authored on `phase-09-v2`; focused/full frontend tests, lint, typecheck, production build, and owner visual acceptance remain pending. GitHub Actions is paused. Exact test transcript/count/tested HEAD and corrected-run lint/typecheck/build for Reports were not supplied.
+**Status (2026-11-30):** The shared shell, Dashboard, Reports, Journal, and Playbooks are owner-accepted. The owner reports that all D-044 frontend tests passed, including visual checks; exact counts and tested HEAD were not supplied. Settings is the active Phase 09 slice. Its compact Edge Ledger presentation refactor is authored on `phase-09-v2`; focused/full frontend tests, lint, typecheck, production build, and Settings visual acceptance remain pending. GitHub Actions is paused.
 **Recorded:** 2026-11-28  
 **Development branch:** `phase-09-v2` only  
 **Visual comparison target:** Edge Ledger reference screenshots at 1440 × 900 in light and dark themes, plus a narrow viewport.  
@@ -171,3 +171,12 @@ The owner supplied `design/references/toolbar/` and explicitly requested that it
 ### Playbooks — implementation authored (2026-11-29)
 
 Selected-Playbook tabs, summary/performance context, and role-grouped Rules table are authored. The new read-only API returns workbook-eligible Playbook performance and per-Concept follow rate, Net R, PF, and win rate using backend Decimal calculations. The existing archive API is exposed in the UI; active catalogue reads exclude archived Playbooks, while historical Trade references remain intact. Owner-run verification and visual acceptance are pending. Do not advance to Settings until this gate clears.
+
+
+## 2026-11-30 — Settings screen implementation slice
+
+The D-044 Playbooks gate has cleared by owner report. Settings is now the active screen in the Phase 09 sequence.
+
+The Settings UI must follow the Edge Ledger compact single-card composition while preserving the complete production configuration contract. Put P/L mode first; group numeric assumptions in two columns; retain instrument multipliers, editable session names/start hours, mistake tags, and the existing data-portability status. Continue using the existing Settings API and validation. Do not add import/export/backup placeholder actions or make backend/schema changes as part of this presentation slice.
+
+Implementation is authored in `frontend/src/SettingsPage.tsx` and `frontend/src/styles.css`, with regression updates in `frontend/src/SettingsPage.test.tsx`. Owner-run focused/full frontend checks, lint, typecheck, build, light/dark desktop comparison, narrow layout, keyboard/focus review, and explicit Settings visual acceptance remain pending. See `docs/TEST_RESULTS.md` for the verification commands and evidence boundary.
