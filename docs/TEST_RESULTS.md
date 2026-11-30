@@ -3349,3 +3349,11 @@ Owner-run Windows 10 frontend results after pulling 5828f17f1e0bf3391d1f54d0d24d
 | Production build | PASS | npm run build; Vite production bundle completed |
 
 The prior collapsed-Advanced and Playbook Required-progress regressions passed on this run. A test-only selector correction is authored: assert the Required marker within the label containing the Risk score input rather than matching a combined text string. This correction has not yet been executed locally. These are owner-run local checks, not GitHub Actions CI. Visual acceptance, browser keyboard review, and corrected automated verification remain pending.
+
+
+
+## 2026-12-01 — Dashboard D-046 verification pending
+
+The Dashboard presentation refinement and new regression tests are authored on phase-09-v2. No test, lint, typecheck, or build result is recorded for this slice because the owner's Windows 10 environment has not run the updated branch tip. Required owner-run commands from frontend are: npm test -- src/DashboardPage.test.tsx; npm test; npm run lint; npm run typecheck; npm run build.
+
+Record exact counts, environment, and tested HEAD after execution. Then complete the light/dark, desktop, tablet, and mobile visual review. GitHub Actions remains paused; these are local verification gates, not CI.
