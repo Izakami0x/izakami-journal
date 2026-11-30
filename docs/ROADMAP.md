@@ -25,7 +25,8 @@
 - [x] Latest owner-run frontend suite: 65 passed across 6 files; lint, typecheck, and production build passed (Windows 10; exact tested HEAD omitted).
 - [x] Archived Playbook desktop row layout visually accepted after the two-column grid correction.
 - [x] Narrow-viewport Concept and Playbook catalog layout confirmed working by the owner.
-- [ ] Verify the new catalog modal Tab/Shift+Tab focus-containment regression, full frontend suite, lint, typecheck, and build; then perform browser keyboard review and record exact tested HEAD/working-tree state.
+- [ ] Verify D-045 backend/frontend regressions, focused/full backend and frontend suites, Ruff, frontend lint/typecheck/build; then visually review the Text selector and Trade text input.
+- [ ] Verify the catalog modal Tab/Shift+Tab focus-containment regression and perform browser keyboard review; record exact tested HEAD/working-tree state.
 - [ ] Close Phase 09 after the remaining responsive/accessibility evidence is recorded.
 
 **Next phase gate:** Phase 08 is closed. Phase 10 Full verification remains gated on Phase 09 closure; complete the remaining keyboard/focus review and record the exact tested HEAD/working-tree state first. GitHub Actions remains paused; do not trigger CI. Continue only on phase-09-v2.
