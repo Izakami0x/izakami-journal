@@ -993,5 +993,29 @@ describe("PlaybooksPage", () => {
     });
   });
 
+  it("opens the first validation-error tab and focuses its field", async () => {
+    fetchMock.mockImplementation(async (input, init) => {
+      const url = String(input);
+      if (url === "/api/concepts") return jsonResponse(initialConcepts);
+      if (url === "/api/playbooks" && (init?.method ?? "GET") === "GET") return jsonResponse(initialPlaybooks);
+      if (url === "/api/playbooks/PB01" && init?.method === "PATCH") {
+        return jsonResponse({ detail: [{ loc: ["body", "entry_trigger"], msg: "Invalid entry trigger" }] }, 422);
+      }
+      return jsonResponse({ detail: "Unexpected test request" }, 404);
+    });
+    render(<PlaybooksPage />);
+    await screen.findByRole("heading", { name: "All concepts" });
+    fireEvent.click(screen.getByRole("tab", { name: /PLAYBOOK LIBRARY/ }));
+    fireEvent.click(screen.getByRole("button", { name: "Edit Baseline Playbook" }));
+    const dialog = screen.getByRole("dialog", { name: "Edit playbook" });
+    fireEvent.click(within(dialog).getByRole("tab", { name: /Rules/ }));
+    fireEvent.click(within(dialog).getByRole("button", { name: "Save" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("entry_trigger: Invalid entry trigger");
+    await waitFor(() => {
+      expect(within(dialog).getByRole("tab", { name: /Details/ })).toHaveAttribute("aria-selected", "true");
+      expect(within(dialog).getByRole("textbox", { name: "Entry trigger" })).toHaveFocus();
+    });
+  });
+
 
 });
