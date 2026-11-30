@@ -180,7 +180,8 @@ describe("Dashboard", () => {
     expect(alerts.textContent).toContain("Losing streak");
     expect(alerts.textContent).toContain("day(s) over daily trade limit");
     expect(alerts.textContent).toContain("veto ticked");
-    expect(alerts.textContent).toContain("mistake tag");
+    expect(alerts.textContent).not.toContain("mistake tag");
+    expect(screen.getByText("1 trade(s) with a mistake tag")).toBeTruthy();
     expect(screen.getByText(/Descriptive association, not causal evidence/)).toBeTruthy();
   });
 
@@ -216,6 +217,45 @@ describe("Dashboard", () => {
     const button = await screen.findByRole("button", { name: "2026-11-25" });
     fireEvent.click(button);
     expect(onSelectTrade).toHaveBeenCalledWith("trade-2");
+  });
+
+
+  it("uses stacked outcome bars and a profit-factor scale instead of gauges or rings", async () => {
+    const { container } = render(<DashboardHarness />);
+    expect(await screen.findByRole("region", { name: "Dashboard key performance indicators" })).toBeTruthy();
+    expect(container.querySelector(".edge-gauge")).toBeNull();
+    expect(container.querySelector(".edge-ring")).toBeNull();
+    expect(container.querySelectorAll(".edge-stack-bar")).toHaveLength(2);
+    expect(screen.getByRole("img", { name: /Profit factor scale from zero to three/ })).toBeTruthy();
+    expect(screen.getByText("Low confidence (n=2)")).toBeTruthy();
+  });
+
+  it("keeps zero-trade breakdown rows collapsed until requested", async () => {
+    render(<DashboardHarness />);
+    await screen.findByRole("region", { name: "Dashboard key performance indicators" });
+    fireEvent.click(screen.getByRole("tab", { name: "Status" }));
+    const reveal = await screen.findByRole("button", { name: "Show 1 unused" });
+    expect(screen.queryByText("MISSED")).toBeNull();
+    fireEvent.click(reveal);
+    expect(screen.getByText("MISSED")).toBeTruthy();
+    expect(reveal.getAttribute("aria-expanded")).toBe("true");
+  });
+
+  it("applies quick date ranges through the existing aggregate filter request", async () => {
+    const fetchMock = vi.mocked(fetch);
+    render(<DashboardHarness />);
+    await screen.findByRole("option", { name: "Archived setup (Archived)" });
+    const today = new Date();
+    const end = today.getFullYear() + "-" + String(today.getMonth() + 1).padStart(2, "0") + "-" + String(today.getDate()).padStart(2, "0");
+    const startDate = new Date(today);
+    startDate.setDate(startDate.getDate() - 6);
+    const start = startDate.getFullYear() + "-" + String(startDate.getMonth() + 1).padStart(2, "0") + "-" + String(startDate.getDate()).padStart(2, "0");
+    fireEvent.click(screen.getByRole("button", { name: "7D" }));
+    expect(screen.getByRole("button", { name: "7D" }).getAttribute("aria-pressed")).toBe("true");
+    await waitFor(() => {
+      const urls = fetchMock.mock.calls.map(([input]) => String(input));
+      expect(urls).toContain("/api/dashboard/aggregates?from_date=" + start + "&to_date=" + end);
+    });
   });
 
   it("shows a retry action when the aggregate API fails", async () => {
