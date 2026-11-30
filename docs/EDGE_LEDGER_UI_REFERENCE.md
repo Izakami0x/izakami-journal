@@ -241,3 +241,9 @@ In both Concept Library and Playbook Library, show active records by default. Ar
 ## Catalog presentation refinement — hide internal identifiers (2026-11-30)
 
 Concept and Playbook IDs remain stable internal identifiers used by the API, database relationships, ordering, archive/restore, and Trade references. Do not render raw IDs/UUIDs in the normal Concept Library, Playbook Library, Playbook rule table, or Concept picker. Show user-meaningful labels and metadata instead. Keep IDs in persistence and API payloads; this is a presentation-only change. Search and actions must continue to operate on stable IDs internally.
+
+
+
+## Dashboard-specific owner override — D-046 (2026-12-01)
+
+The owner's newer Dashboard redesign task is authoritative for the Dashboard presentation where it differs from the exact composition in Section 3 above. It keeps the five KPI overview, three existing analytical charts, recent Trades/calendar activity, and Playbook analysis/breakdown/target-test content, but changes the KPI visuals, chart ordering and spans, analysis-column arrangement, table interactions, filters, and responsive details as documented in D-046 (docs/DECISIONS.md). This is a Dashboard-only presentation override; it does not change API/data shapes, workbook semantics, filters, calculations, or the other screens. The rejected hybrid eight-chart matrix remains prohibited. Where the existing API does not provide recent-trade direction/Playbook name or cumulative-point dates/per-trade R, do not fabricate those values.
