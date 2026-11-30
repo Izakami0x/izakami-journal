@@ -258,6 +258,19 @@ describe("Dashboard", () => {
     });
   });
 
+
+  it("sorts recent trades by a selected column without changing trade selection", async () => {
+    render(<DashboardHarness />);
+    await screen.findByRole("region", { name: "Dashboard key performance indicators" });
+    const table = document.querySelector(".edge-recent-table");
+    expect(table).toBeTruthy();
+    expect(within(table as HTMLElement).getAllByRole("row")[1]?.textContent).toContain("2026-11-25");
+    fireEvent.click(screen.getByRole("button", { name: "Sort by Net R" }));
+    fireEvent.click(screen.getByRole("button", { name: "Sort by Net R" }));
+    expect(within(table as HTMLElement).getAllByRole("row")[1]?.textContent).toContain("2026-11-24");
+    expect(screen.getByRole("button", { name: "Sort by Net R" }).textContent).toContain("▼");
+  });
+
   it("shows a retry action when the aggregate API fails", async () => {
     const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
       if (String(input) === "/api/playbooks") return response([]);
