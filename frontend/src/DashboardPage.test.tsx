@@ -194,6 +194,12 @@ describe("Dashboard", () => {
     expect(screen.getByText("November 2026")).toBeTruthy();
     expect(screen.getByLabelText("2026-11-24: +2.00R, 1 trade")).toBeTruthy();
     expect(screen.getByLabelText("2026-11-25: −1.00R, 1 trade")).toBeTruthy();
+    const calendarGrid = calendar.querySelector(".dashboard-r-calendar-grid");
+    expect(calendarGrid).toBeTruthy();
+    expect(calendarGrid?.children.length).toBeGreaterThan(1);
+    for (const row of Array.from(calendarGrid?.children ?? [])) {
+      expect(row.childElementCount).toBe(8);
+    }
   });
 
   it("includes selected filters in the aggregate API request", async () => {
