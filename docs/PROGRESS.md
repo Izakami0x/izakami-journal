@@ -3412,3 +3412,14 @@ Authored a Dashboard-only presentation refinement:
 No API calls, response types, backend/domain calculations, filter populations, schema, workbook, dependencies, or CI workflows were intentionally changed. The recent-trades response does not contain direction or Playbook name; cumulative-R points do not contain dates or per-trade R. Those requested labels/tooltips cannot be fully populated without an API/data-contract change and are not fabricated. D-046 records this limitation and supersedes conflicting Dashboard presentation details in D-039 while retaining the ban on the hybrid eight-chart matrix.
 
 **Verification status:** no local Windows 10 commands have been run for this authored slice. Focused/full frontend tests, lint, typecheck, production build, and light/dark/responsive visual review are pending owner verification. GitHub Actions remains paused. Continue only on phase-09-v2.
+
+
+## 2026-12-01 — Dashboard D-046 first Windows verification
+
+The owner reports the focused TradePage suite passed (19/19). The full frontend suite reported 70 passed / 4 failed across six files; the focused Dashboard suite reported 10 passed / 1 failed. Frontend ESLint, TypeScript typecheck, and production build passed. The owner transcript did not include the tested HEAD SHA or a final working-tree status.
+
+Failure review found two causes:
+- The App test's no-data aggregate fixture returns `metrics: {}`. DashboardPage previously treated any non-null metrics object as complete and dereferenced nested fields before reaching its intended empty-state branch. The component now normalizes a response without an `overall_verdict.label` to unavailable metrics, allowing the existing no-eligible-trades state to render without dereferencing incomplete metric data.
+- D-046 intentionally adds independent unused-row disclosures to multiple analysis tables. The Dashboard test queried the generic accessible name globally and found two valid "Show 1 unused" buttons. The test now scopes the query to the Breakdown card it is exercising; production disclosure behavior is unchanged.
+
+These corrections are authored on `phase-09-v2` in commits `0f8d0d3` and `604d609`. No API, response shape, calculation, backend, schema, workbook, dependency, workflow, or branch-integration change was made. The corrected Dashboard focused/full frontend tests, lint, typecheck, build, and D-046 light/dark/responsive visual review remain pending owner rerun. GitHub Actions remains paused.
