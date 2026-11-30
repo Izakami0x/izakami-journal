@@ -708,9 +708,8 @@ export default function PlaybooksPage() {
                 <select value={conceptInputType} onChange={(event) => setConceptInputType(event.target.value as "CHECKBOX" | "NUMBER" | "TEXT" | "DROPDOWN")}>
                   <option value="CHECKBOX">Checkbox</option>
                   <option value="NUMBER">Number</option>
-                  <option value="TEXT">Text</option>
-                  {editingConceptId && concepts.find((item) => item.id === editingConceptId)?.input_type === "DROPDOWN"
-                    && <option value="DROPDOWN">Dropdown (existing)</option>}
+                  <option value="DROPDOWN">Dropdown</option>
+                  <option value="TEXT">Text Input</option>
                 </select>
               </label>
               <div className="catalog-form-actions">
