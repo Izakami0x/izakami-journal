@@ -500,7 +500,6 @@ export default function PlaybooksPage() {
 
   function editPlaybook(item: Playbook, trigger: HTMLButtonElement) {
     playbookEditTriggerRef.current = trigger;
-    setPlaybookViewMode(false);
     setShowPlaybookEditor(true);
     setEditingPlaybookId(item.id);
     const draft: PlaybookDraft = {
