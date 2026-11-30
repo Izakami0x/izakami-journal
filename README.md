@@ -2,7 +2,7 @@
 
 A trading-playbook research and journaling web application derived from the supplied Excel workbook `Trading_Playbook_Case_Study_Main.xlsx`.
 
-> **Project status (2026-12-01):** Continue only on phase-09-v2; preserve phase-09 and all other branches. The shared shell, Reports, Journal, Playbooks, and Settings have owner visual acceptance; the Add/Edit Trade modal is owner-reported working. D-045 adds Text Input alongside Dropdown. The Dashboard D-046 visual/layout refinement is authored and awaiting Windows 10 frontend verification plus light/dark/responsive owner review. D-046 supersedes conflicting Dashboard composition details from D-039 only; the hybrid eight-chart matrix remains excluded. Phase 09 and Phase 10 gates remain open until required evidence is recorded. GitHub Actions remains paused.
+> **Project status (2026-12-01):** Continue only on phase-09-v2; preserve phase-09 and all other branches. The shared shell, Reports, Journal, Playbooks, and Settings have owner visual acceptance; the Add/Edit Trade modal is owner-reported working. D-045 adds Text Input alongside Dropdown. The Dashboard D-046 visual/layout refinement is authored; the first Windows 10 run found an empty-metrics guard issue and an over-broad repeated-button test query. Corrections are committed and focused/full frontend reruns plus light/dark/responsive owner review are pending. The owner reports the TradePage focused suite now passes 19/19; full-suite verification remains open. D-046 supersedes conflicting Dashboard composition details from D-039 only; the hybrid eight-chart matrix remains excluded. Phase 09 and Phase 10 gates remain open until required evidence is recorded. GitHub Actions remains paused.
 
 ## Source of truth
 
