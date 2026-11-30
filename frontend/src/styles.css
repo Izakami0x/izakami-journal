@@ -1644,3 +1644,285 @@ h1:focus-visible { outline:2px solid var(--brand-focus); outline-offset:4px; bor
 .trade-editor-layout,
 .trade-editor-sidebar,
 .trade-editor-evidence-column { display: contents; }
+
+
+/* Dashboard visual/layout refinement — final overrides for the Dashboard selectors above. */
+.page-content:has(.edge-dashboard) { width: min(1320px, 100%); max-width: 1320px; padding: 24px; }
+.page-content:has(.edge-dashboard) .page-heading-row { align-items: center; margin-bottom: 16px; }
+.page-content:has(.edge-dashboard) .page-heading-row h1 { font-size: 24px; font-weight: 600; letter-spacing: -.02em; }
+.page-content:has(.edge-dashboard) .page-description { margin-top: 4px; color: var(--brand-muted); font-size: 13px; font-weight: 400; }
+.page-content:has(.edge-dashboard) .theme-toggle { min-height: 32px; height: 32px; gap: 7px; padding: 0 10px; border-radius: 7px; font-size: 11px; font-weight: 600; }
+.page-content:has(.edge-dashboard) .theme-toggle span { font-size: 14px; }
+
+.edge-dashboard {
+  display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); align-items: start;
+  gap: 16px; min-width: 0; color: var(--brand-text); font-size: 13px;
+}
+.edge-dashboard > * { grid-column: 1 / -1; min-width: 0; }
+.edge-dashboard .edge-filter-bar {
+  position: sticky; z-index: 20; top: 0; display: flex; flex-wrap: nowrap; align-items: end;
+  gap: 8px; padding: 10px 12px; border: 1px solid var(--brand-line); border-bottom-color: var(--brand-line);
+  border-radius: 9px; background: color-mix(in srgb, var(--brand-surface) 92%, transparent); backdrop-filter: blur(8px);
+}
+.edge-dashboard .edge-filter-bar label { flex: 1 1 110px; min-width: 0; gap: 5px; color: var(--brand-muted); font-size: 12px; }
+.edge-dashboard .edge-filter-bar label > span { font-size: 12px; }
+.edge-dashboard .edge-filter-bar select,
+.edge-dashboard .edge-filter-bar input { min-width: 0; width: 100%; height: 36px; min-height: 36px; padding: 0 9px; border: 1px solid var(--brand-line); border-radius: 7px; background: var(--brand-surface); color: var(--brand-text); font: inherit; font-size: 13px; }
+.edge-dashboard .edge-filter-bar button { min-height: 32px; height: 32px; padding: 0 9px; border: 1px solid var(--brand-line); border-radius: 7px; background: transparent; color: var(--brand-text); font-size: 11px; cursor: pointer; }
+.edge-dashboard .edge-filter-bar button:disabled { opacity: .5; border-color: var(--brand-line); cursor: default; }
+.edge-dashboard .edge-filter-bar input[type="date"] { color-scheme: light; }
+.theme-dark .edge-dashboard .edge-filter-bar input[type="date"] { color-scheme: dark; }
+.edge-dashboard .edge-quick-ranges { display: inline-flex; flex: 0 0 auto; align-items: center; gap: 0; padding: 2px; border: 1px solid var(--brand-line); border-radius: 8px; }
+.edge-dashboard .edge-filter-bar .edge-quick-ranges button { min-width: 34px; padding: 0 7px; border: 0; border-radius: 5px; color: var(--brand-muted); font-size: 11px; }
+.edge-dashboard .edge-filter-bar .edge-quick-ranges button.is-active { background: color-mix(in srgb, var(--brand-accent) 13%, var(--brand-surface)); color: var(--brand-accent); font-weight: 650; }
+.edge-dashboard .edge-filter-bar .edge-reset-button { display: inline-flex; flex: 0 0 auto; align-items: center; gap: 6px; min-height: 36px; height: 36px; padding: 0 11px; color: var(--brand-text); font-size: 12px; }
+.edge-dashboard .edge-reset-button span { display: inline-grid; min-width: 18px; height: 18px; place-items: center; padding: 0 4px; border-radius: 999px; background: color-mix(in srgb, var(--brand-accent) 14%, var(--brand-surface)); color: var(--brand-accent); font-size: 11px; font-variant-numeric: tabular-nums; }
+.edge-dashboard .edge-active-filters { gap: 6px; }
+.edge-dashboard .edge-active-filters span { padding: 4px 8px; border: 1px solid var(--brand-line); border-radius: 999px; background: var(--brand-surface); color: var(--brand-muted); font-size: 11px; }
+
+.edge-dashboard .edge-verdict { display: grid; grid-template-columns: minmax(0, 1fr) 240px; align-items: center; gap: 24px; min-height: 80px; padding: 12px 18px; border: 1px solid var(--brand-line); border-left: 3px solid var(--brand-accent); border-radius: var(--radius-card, 9px); background: var(--brand-surface); }
+.edge-dashboard .edge-verdict.verdict-positive { border-left-color: var(--brand-positive); }
+.edge-dashboard .edge-verdict.verdict-negative { border-left-color: var(--brand-negative); }
+.edge-dashboard .edge-verdict-copy { min-width: 0; }
+.edge-dashboard .edge-kicker { color: var(--brand-muted); font-size: 11px; font-weight: 600; letter-spacing: .06em; }
+.edge-dashboard .edge-verdict h2 { margin: 3px 0; color: var(--brand-text); font-size: 20px; font-weight: 600; letter-spacing: -.02em; }
+.edge-dashboard .edge-verdict.verdict-positive h2 { color: var(--brand-positive); }
+.edge-dashboard .edge-verdict.verdict-negative h2 { color: var(--brand-negative); }
+.edge-dashboard .edge-verdict p { margin: 0; color: var(--brand-muted); font-size: 12px; line-height: 1.4; }
+.edge-dashboard .edge-mistake-chip { display: inline-flex; margin-top: 6px; padding: 3px 8px; border: 1px solid color-mix(in srgb, var(--brand-accent) 55%, var(--brand-line)); border-radius: 999px; background: color-mix(in srgb, var(--brand-accent) 9%, var(--brand-surface)); color: var(--brand-accent); font-size: 11px; }
+.edge-dashboard .edge-sample { display: grid; gap: 7px; color: var(--brand-muted); font-size: 12px; }
+.edge-dashboard .edge-sample strong { color: var(--brand-muted); font-size: 12px; font-weight: 500; font-variant-numeric: tabular-nums; }
+.edge-dashboard .edge-progress { height: 8px; border-radius: 999px; background: color-mix(in srgb, var(--brand-line) 72%, var(--brand-surface)); }
+.edge-dashboard .edge-progress i { border-radius: 999px; background: var(--brand-accent); transition: width 250ms ease; }
+.edge-dashboard .edge-alerts { display: flex; flex-wrap: wrap; gap: 7px; }
+.edge-dashboard .edge-alerts span { padding: 4px 9px; border: 1px solid color-mix(in srgb, var(--brand-accent) 40%, var(--brand-line)); border-radius: 999px; background: color-mix(in srgb, var(--brand-accent) 8%, var(--brand-surface)); color: var(--brand-accent); font-size: 11px; font-weight: 500; }
+
+.edge-dashboard .edge-kpi-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); align-items: start; gap: 16px; }
+.edge-dashboard .edge-kpi,
+.edge-dashboard .edge-card { min-width: 0; border: 1px solid var(--brand-line); border-radius: var(--radius-card, 9px); background: var(--brand-surface); box-shadow: 0 1px 2px rgb(12 20 32 / 6%); }
+.theme-dark .edge-dashboard .edge-kpi,
+.theme-dark .edge-dashboard .edge-card { box-shadow: none; }
+.edge-dashboard .edge-kpi { display: flex; min-height: 112px; flex-direction: column; align-items: stretch; gap: 7px; padding: 16px 18px; }
+.edge-dashboard .edge-kpi > span { color: var(--brand-muted); font-size: 12px; font-weight: 500; }
+.edge-dashboard .edge-kpi-value { display: block; min-width: 0; color: var(--brand-text); font-size: clamp(24px, 2.2vw, 30px); font-weight: 600; line-height: 1.1; letter-spacing: -.02em; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.edge-dashboard .edge-kpi-visual { display: flex; width: 100%; min-width: 0; min-height: 8px; align-items: center; margin-top: 2px; }
+.edge-dashboard .edge-kpi small { display: block; margin-top: auto; color: var(--brand-muted); font-size: 12px; line-height: 1.35; font-variant-numeric: tabular-nums; }
+.edge-dashboard .edge-sparkline { display: block; width: 100%; height: 32px; margin: 0; }
+.edge-dashboard .edge-sparkline polyline { fill: none; stroke: var(--brand-accent); stroke-width: 1.5; }
+.edge-dashboard .edge-sparkline-empty { width: 100%; height: 32px; }
+.edge-dashboard .edge-stack-wrap { display: grid; width: 100%; gap: 4px; }
+.edge-dashboard .edge-stack-bar { display: flex; width: 100%; height: 8px; overflow: hidden; border-radius: 999px; background: var(--brand-line); }
+.edge-dashboard .edge-stack-bar i { display: block; height: 100%; }
+.edge-dashboard .edge-stack-win { background: var(--brand-positive); }
+.edge-dashboard .edge-stack-flat { background: var(--brand-muted); }
+.edge-dashboard .edge-stack-loss { background: var(--brand-negative); }
+.edge-dashboard .edge-stack-empty { color: var(--brand-muted); font-size: 11px; }
+.edge-dashboard .edge-profit-factor-scale { display: grid; width: 100%; gap: 5px; }
+.edge-dashboard .edge-profit-factor-track { position: relative; height: 8px; border-radius: 999px; background: var(--brand-line); }
+.edge-dashboard .edge-profit-factor-track > i { display: block; height: 100%; border-radius: 999px; background: var(--brand-accent); }
+.edge-dashboard .edge-profit-factor-marker { position: absolute; top: -3px; left: 33.333%; height: 14px; border-left: 1px solid var(--brand-text); }
+.edge-dashboard .edge-profit-factor-break-even { color: var(--brand-muted); font-size: 11px; }
+.edge-dashboard .edge-contribution { width: 100%; height: 8px; overflow: hidden; border-radius: 999px; background: var(--brand-negative); }
+.edge-dashboard .edge-contribution i { height: 100%; background: var(--brand-positive); }
+
+.edge-dashboard .edge-analytics-grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); align-items: start; gap: 16px; }
+.edge-dashboard .edge-analytics-grid > .edge-card { min-width: 0; min-height: 280px; padding: 20px; }
+.edge-dashboard .edge-chart-hero { grid-column: span 6; }
+.edge-dashboard .edge-daily-card,
+.edge-dashboard .edge-expectancy-card { grid-column: span 3; }
+.edge-dashboard .edge-card h3 { margin: 0 0 12px; color: var(--brand-text); font-size: 14px; font-weight: 600; line-height: 1.35; }
+.edge-dashboard .edge-card-note,
+.edge-dashboard .edge-card p,
+.edge-dashboard .edge-empty { color: var(--brand-muted); font-size: 12px; line-height: 1.5; }
+.edge-dashboard .edge-empty { margin: 8px 0 0; }
+.edge-dashboard .edge-expectancy-value { display: block; margin: 2px 0 4px; color: var(--brand-text); font-size: 30px; font-weight: 600; line-height: 1.1; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.edge-dashboard .edge-expectancy-bars { display: grid; gap: 7px; margin-top: 12px; }
+.edge-dashboard .edge-expectancy-labels { display: flex; justify-content: space-between; gap: 8px; color: var(--brand-muted); font-size: 11px; }
+.edge-dashboard .edge-expectancy-track { display: flex; width: 100%; height: 8px; overflow: hidden; border-radius: 999px; background: var(--brand-line); }
+.edge-dashboard .edge-expectancy-track i { display: block; height: 100%; }
+.edge-dashboard .edge-expectancy-win { background: var(--brand-positive); }
+.edge-dashboard .edge-expectancy-loss { background: var(--brand-negative); }
+.edge-dashboard .edge-expectancy-foot { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 16px; }
+.edge-dashboard .edge-expectancy-foot > div { display: grid; align-content: start; gap: 5px; padding-top: 9px; border-top: 1px solid var(--brand-line); }
+.edge-dashboard .edge-expectancy-foot span { color: var(--brand-muted); font-size: 12px; }
+.edge-dashboard .edge-expectancy-foot b { color: var(--brand-text); font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.edge-dashboard .edge-expectancy-foot .is-low-confidence { opacity: .6; }
+.edge-dashboard .edge-low-n { display: inline-flex; width: fit-content; padding: 2px 6px; border: 1px solid var(--brand-line); border-radius: 999px; color: var(--brand-muted); font-size: 11px; font-style: normal; font-weight: 500; }
+.edge-dashboard .edge-curve-chart { width: 100%; height: 200px; }
+.edge-dashboard .edge-daily-chart { width: 100%; height: 200px; }
+.edge-dashboard .edge-gridline { stroke: var(--brand-line); stroke-width: 1; }
+.edge-dashboard .edge-zero { stroke: color-mix(in srgb, var(--brand-muted) 85%, var(--brand-text)); stroke-width: 1.4; stroke-dasharray: none; }
+.edge-dashboard .edge-axis-label { fill: var(--brand-muted); font-size: 11px; font-weight: 400; }
+.edge-dashboard .edge-value-label { fill: var(--brand-muted); font-size: 11px; }
+.edge-dashboard .edge-annotation { fill: var(--brand-muted); font-size: 11px; font-weight: 600; }
+.edge-dashboard .edge-line { fill: none; stroke: var(--brand-accent); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.edge-dashboard .edge-area-positive { fill: color-mix(in srgb, var(--brand-positive) 12%, transparent); }
+.edge-dashboard .edge-area-negative { fill: color-mix(in srgb, var(--brand-negative) 12%, transparent); }
+.edge-dashboard .edge-curve-point { fill: var(--brand-accent); stroke: var(--brand-surface); stroke-width: 1; cursor: help; }
+.edge-dashboard .edge-curve-point:focus-visible,
+.edge-dashboard .edge-daily-chart rect:focus-visible { outline: none; stroke: var(--brand-focus); stroke-width: 3; }
+.edge-dashboard .edge-peak-point { fill: var(--brand-accent); stroke: var(--brand-surface); stroke-width: 1.5; }
+.edge-dashboard .edge-drawdown-span { fill: color-mix(in srgb, var(--brand-negative) 7%, transparent); }
+.edge-dashboard .edge-chart-summary { display: flex; justify-content: space-between; gap: 8px; color: var(--brand-muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+
+.edge-dashboard .edge-activity-grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); align-items: start; gap: 16px; }
+.edge-dashboard .edge-activity-grid > .edge-card { min-width: 0; padding: 20px; }
+.edge-dashboard .edge-recent-card { grid-column: span 4; }
+.edge-dashboard .edge-calendar-card { grid-column: span 8; }
+.edge-dashboard .edge-recent-table tbody tr { height: 40px; cursor: pointer; }
+.edge-dashboard .edge-recent-table tbody tr:hover { background: color-mix(in srgb, var(--brand-accent) 5%, var(--brand-surface)); }
+.edge-dashboard .edge-recent-table tbody tr:focus-visible { outline: 2px solid var(--brand-focus); outline-offset: -2px; }
+.edge-dashboard .edge-row-link { padding: 0; border: 0; background: none; color: var(--brand-accent); font: inherit; font-size: 13px; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
+.edge-dashboard .dashboard-monthly-r { margin: 0; padding: 0; border: 0; border-radius: 0; background: transparent; }
+.edge-dashboard .dashboard-r-calendar-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
+.edge-dashboard .dashboard-r-calendar-header > strong { color: var(--brand-text); font-size: 14px; font-weight: 600; }
+.edge-dashboard .dashboard-r-calendar-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.edge-dashboard .dashboard-r-calendar-tools > span { margin-right: 4px; color: var(--brand-muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+.edge-dashboard .dashboard-r-calendar-tools button { min-width: 32px; height: 32px; padding: 0 8px; border: 1px solid var(--brand-line); border-radius: 7px; background: var(--brand-surface); color: var(--brand-text); font-size: 12px; cursor: pointer; }
+.edge-dashboard .dashboard-r-calendar-grid { display: grid; gap: 4px; }
+.edge-dashboard .dashboard-r-calendar-row { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)) minmax(58px, .8fr); gap: 4px; }
+.edge-dashboard .dashboard-r-calendar-weekdays > div { display: grid; min-height: 22px; place-items: center; color: var(--brand-muted); font-size: 11px; font-weight: 500; }
+.edge-dashboard .dashboard-r-calendar-day,
+.edge-dashboard .dashboard-r-calendar-outside,
+.edge-dashboard .dashboard-r-calendar-week-total { display: flex; min-width: 0; min-height: 64px; flex-direction: column; align-items: flex-start; gap: 4px; padding: 7px; border: 1px solid var(--brand-line); border-radius: 6px; background: var(--brand-surface); }
+.edge-dashboard .dashboard-r-calendar-outside { visibility: hidden; }
+.edge-dashboard .dashboard-r-calendar-day.empty { border-color: color-mix(in srgb, var(--brand-line) 65%, transparent); background: transparent; }
+.edge-dashboard .dashboard-r-calendar-day.positive { border-color: color-mix(in srgb, var(--brand-positive) 35%, var(--brand-line)); background: color-mix(in srgb, var(--brand-positive) 8%, var(--brand-surface)); }
+.edge-dashboard .dashboard-r-calendar-day.negative { border-color: color-mix(in srgb, var(--brand-negative) 35%, var(--brand-line)); background: color-mix(in srgb, var(--brand-negative) 8%, var(--brand-surface)); }
+.edge-dashboard .dashboard-r-calendar-day.flat { background: color-mix(in srgb, var(--brand-muted) 5%, var(--brand-surface)); }
+.edge-dashboard .dashboard-r-calendar-day.is-today { outline: 1.5px solid var(--brand-accent); outline-offset: -2px; }
+.edge-dashboard .dashboard-r-calendar-date { color: var(--brand-muted); font-size: 11px; }
+.edge-dashboard .dashboard-r-calendar-day strong,
+.edge-dashboard .dashboard-r-calendar-week-total strong { color: var(--brand-text); font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.edge-dashboard .dashboard-r-calendar-day small,
+.edge-dashboard .dashboard-r-calendar-week-total small { color: var(--brand-muted); font-size: 11px; }
+.edge-dashboard .dashboard-r-calendar-week-total { justify-content: center; align-items: center; background: var(--brand-surface-raised); text-align: center; }
+.edge-dashboard .dashboard-r-calendar-week-total > span { color: var(--brand-muted); font-size: 11px; }
+.edge-dashboard .dashboard-calendar-legend { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 10px; color: var(--brand-muted); font-size: 11px; }
+.edge-dashboard .dashboard-calendar-legend span { display: inline-flex; align-items: center; gap: 5px; }
+.edge-dashboard .dashboard-calendar-legend i { width: 8px; height: 8px; border-radius: 2px; }
+.edge-dashboard .dashboard-calendar-legend .profit { background: var(--brand-positive); }
+.edge-dashboard .dashboard-calendar-legend .loss { background: var(--brand-negative); }
+.edge-dashboard .dashboard-calendar-legend .none { border: 1px solid var(--brand-line); background: transparent; }
+
+.edge-dashboard .edge-analysis-section { display: grid; gap: 12px; }
+.edge-dashboard .edge-analysis-heading { display: grid; gap: 3px; }
+.edge-dashboard .edge-section-title { margin: 0; color: var(--brand-text); font-size: 18px; font-weight: 600; }
+.edge-dashboard .edge-analysis-heading p { margin: 0; color: var(--brand-muted); font-size: 13px; }
+.edge-dashboard .edge-analysis-grid { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); align-items: start; gap: 16px; }
+.edge-dashboard .edge-analysis-left { display: flex; min-width: 0; flex-direction: column; gap: 16px; }
+.edge-dashboard .edge-analysis-left > .edge-card,
+.edge-dashboard .edge-concept-card { min-width: 0; padding: 20px; align-self: start; }
+.edge-dashboard .edge-concept-card > .edge-card-note { margin: -4px 0 12px; }
+.edge-dashboard .edge-subheading { margin: 16px 0 8px; color: var(--brand-text); font-size: 14px; }
+
+.edge-dashboard .edge-tabs { display: flex; flex-wrap: nowrap; gap: 0; max-width: 100%; overflow-x: auto; margin: 0 0 12px; border-bottom: 1px solid var(--brand-line); scrollbar-width: thin; }
+.edge-dashboard .edge-tabs button { flex: 0 0 auto; min-height: 40px; padding: 10px 14px; border: 0; border-bottom: 2px solid transparent; border-radius: 0; background: transparent; color: var(--brand-muted); font-size: 13px; font-weight: 500; white-space: nowrap; cursor: pointer; }
+.edge-dashboard .edge-tabs button.active { border-bottom-color: var(--brand-accent); background: transparent; color: var(--brand-accent); font-weight: 600; }
+.edge-dashboard .dashboard-table-wrap { width: 100%; min-width: 0; overflow-x: auto; }
+.edge-dashboard .edge-table { width: 100%; min-width: 520px; border-collapse: collapse; font-size: 13px; text-align: right; font-variant-numeric: tabular-nums; }
+.edge-dashboard .edge-table th,
+.edge-dashboard .edge-table td { height: 40px; padding: 8px 10px; border-bottom: 1px solid var(--brand-line); color: var(--brand-text); font-size: 13px; font-weight: 400; white-space: nowrap; text-align: right; }
+.edge-dashboard .edge-table thead th { height: 36px; color: var(--brand-muted); font-size: 12px; font-weight: 500; }
+.edge-dashboard .edge-table th:first-child,
+.edge-dashboard .edge-table td:first-child,
+.edge-dashboard .edge-table .edge-table-identity { text-align: left; }
+.edge-dashboard .edge-table tbody th { font-weight: 500; }
+.edge-dashboard .edge-table tbody tr.is-unused { opacity: .55; }
+.edge-dashboard .edge-sort-button { display: inline-flex; align-items: center; gap: 4px; padding: 0; border: 0; background: transparent; color: inherit; font: inherit; font-size: 12px; cursor: pointer; }
+.edge-dashboard .edge-table th:not(:first-child) .edge-sort-button { justify-content: flex-end; }
+.edge-dashboard .edge-missing { color: var(--brand-muted); }
+.edge-dashboard .edge-unused-toggle { margin-top: 9px; padding: 4px 0; border: 0; background: transparent; color: var(--brand-accent); font-size: 12px; cursor: pointer; }
+.edge-dashboard .edge-reach-cell { display: inline-flex; align-items: center; justify-content: flex-end; gap: 7px; }
+.edge-dashboard .edge-reach-cell > i { display: inline-block; width: 60px; height: 6px; overflow: hidden; border-radius: 999px; background: var(--brand-line); }
+.edge-dashboard .edge-reach-cell > i > b { display: block; height: 100%; border-radius: inherit; background: var(--brand-accent); }
+.edge-dashboard .edge-target-footnote { display: flex; flex-wrap: wrap; align-items: baseline; gap: 7px; margin: 10px 0 0; color: var(--brand-muted); font-size: 12px; }
+.edge-dashboard .edge-target-footnote button { padding: 0; border: 0; background: transparent; color: var(--brand-accent); font-size: 12px; cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
+.edge-dashboard .edge-target-footnote span { color: var(--brand-muted); font-size: 12px; }
+
+.edge-dashboard .edge-concept-group { display: grid; gap: 6px; margin-top: 12px; }
+.edge-dashboard .edge-concept-group h4 { margin: 0 0 2px; color: var(--brand-muted); font-size: 12px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
+.edge-dashboard .edge-concept-dumbbell { display: grid; grid-template-columns: minmax(0, 1fr) minmax(130px, 1.1fr) auto; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 1px solid var(--brand-line); }
+.edge-dashboard .edge-concept-dumbbell.is-low-sample { opacity: .6; }
+.edge-dashboard .edge-concept-meta { display: flex; min-width: 0; align-items: center; justify-content: space-between; gap: 5px; color: var(--brand-text); font-size: 13px; }
+.edge-dashboard .edge-concept-meta > span:first-child { min-width: 0; overflow-wrap: anywhere; }
+.edge-dashboard .edge-concept-meta small { display: block; margin-top: 2px; color: var(--brand-muted); font-size: 11px; }
+.edge-dashboard .edge-dumbbell-track { display: block; width: 100%; min-width: 0; height: 30px; overflow: visible; }
+.edge-dashboard .edge-dumbbell-axis { stroke: var(--brand-line); stroke-width: 1; }
+.edge-dashboard .edge-dumbbell-zero { stroke: var(--brand-muted); stroke-width: 1.2; }
+.edge-dashboard .edge-dumbbell-positive { stroke: var(--brand-positive); stroke-width: 2; }
+.edge-dashboard .edge-dumbbell-negative { stroke: var(--brand-negative); stroke-width: 2; }
+.edge-dashboard .edge-dumbbell-present { fill: var(--brand-accent); stroke: var(--brand-accent); stroke-width: 2; }
+.edge-dashboard .edge-dumbbell-absent { fill: var(--brand-surface); stroke: var(--brand-accent); stroke-width: 2; }
+.edge-dashboard .edge-concept-dumbbell > strong { font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.edge-dashboard .edge-dumbbell-ticks { display: flex; justify-content: space-between; gap: 8px; margin: 6px 0 0; color: var(--brand-muted); font-size: 11px; font-variant-numeric: tabular-nums; }
+.edge-dashboard .edge-no-comparison { margin-top: 12px; padding-top: 9px; border-top: 1px solid var(--brand-line); }
+.edge-dashboard .edge-no-comparison summary { color: var(--brand-muted); font-size: 12px; cursor: pointer; }
+.edge-dashboard .edge-no-comparison p { margin: 6px 0 0; color: var(--brand-muted); font-size: 12px; }
+.edge-dashboard .edge-positive-text { color: var(--brand-positive) !important; }
+.edge-dashboard .edge-negative-text { color: var(--brand-negative) !important; }
+.edge-dashboard button:focus-visible,
+.edge-dashboard select:focus-visible,
+.edge-dashboard input:focus-visible,
+.edge-dashboard summary:focus-visible,
+.edge-dashboard tr:focus-visible { outline: 2px solid var(--brand-focus); outline-offset: 2px; }
+
+@media (max-width: 1199px) and (min-width: 900px) {
+  .edge-dashboard .edge-kpi-grid { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+  .edge-dashboard .edge-chart-hero { grid-column: 1 / -1; }
+  .edge-dashboard .edge-daily-card,
+  .edge-dashboard .edge-expectancy-card { grid-column: span 6; }
+  .edge-dashboard .edge-activity-grid { grid-template-columns: minmax(0, 1fr); }
+  .edge-dashboard .edge-recent-card,
+  .edge-dashboard .edge-calendar-card { grid-column: 1 / -1; }
+  .edge-dashboard .edge-analysis-grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 899px) {
+  .edge-dashboard { grid-template-columns: minmax(0, 1fr); }
+  .edge-dashboard > * { grid-column: 1 / -1; }
+  .edge-dashboard .edge-filter-bar { position: static; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .edge-dashboard .edge-filter-bar label { min-width: 0; }
+  .edge-dashboard .edge-quick-ranges { grid-column: 1 / -1; justify-content: stretch; }
+  .edge-dashboard .edge-quick-ranges button { flex: 1; }
+  .edge-dashboard .edge-reset-button { grid-column: 1 / -1; justify-content: center; }
+  .edge-dashboard .edge-verdict { grid-template-columns: minmax(0, 1fr); }
+  .edge-dashboard .edge-kpi-grid,
+  .edge-dashboard .edge-analytics-grid,
+  .edge-dashboard .edge-activity-grid,
+  .edge-dashboard .edge-analysis-grid { grid-template-columns: minmax(0, 1fr); }
+  .edge-dashboard .edge-chart-hero,
+  .edge-dashboard .edge-daily-card,
+  .edge-dashboard .edge-expectancy-card,
+  .edge-dashboard .edge-recent-card,
+  .edge-dashboard .edge-calendar-card { grid-column: 1 / -1; }
+  .edge-dashboard .dashboard-r-calendar-row { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+  .edge-dashboard .dashboard-r-calendar-weekdays > div:last-child,
+  .edge-dashboard .dashboard-r-calendar-week-total { display: none; }
+  .edge-dashboard .dashboard-r-calendar-day,
+  .edge-dashboard .dashboard-r-calendar-outside { min-height: 48px; }
+  .edge-dashboard .dashboard-r-calendar-day strong { font-size: 13px; }
+  .edge-dashboard .dashboard-r-calendar-day small { display: none; }
+}
+@media (max-width: 599px) {
+  .page-content:has(.edge-dashboard) { padding: 16px 12px; }
+  .page-content:has(.edge-dashboard) .page-heading-row { gap: 10px; }
+  .page-content:has(.edge-dashboard) .theme-toggle { flex: 0 0 auto; }
+  .edge-dashboard .edge-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .edge-dashboard .edge-kpi { padding: 13px; }
+  .edge-dashboard .edge-kpi-value { font-size: 24px; }
+  .edge-dashboard .edge-card { padding: 15px; }
+  .edge-dashboard .edge-curve-chart,
+  .edge-dashboard .edge-daily-chart { height: 160px; }
+  .edge-dashboard .edge-concept-dumbbell { grid-template-columns: minmax(0, 1fr) auto; }
+  .edge-dashboard .edge-dumbbell-track { grid-column: 1 / -1; grid-row: 2; }
+  .edge-dashboard .edge-concept-dumbbell > strong { grid-column: 2; grid-row: 1; }
+  .edge-dashboard .dashboard-r-calendar-tools > span { width: 100%; }
+}
+@media (max-width: 399px) {
+  .edge-dashboard .edge-kpi-grid { grid-template-columns: minmax(0, 1fr); }
+  .edge-dashboard .edge-filter-bar { grid-template-columns: minmax(0, 1fr); }
+  .edge-dashboard .edge-quick-ranges { grid-column: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .edge-dashboard .edge-progress i { transition: none; }
+}
