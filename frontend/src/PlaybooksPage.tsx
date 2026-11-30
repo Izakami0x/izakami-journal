@@ -582,18 +582,21 @@ export default function PlaybooksPage() {
   }
 
   async function togglePlaybookArchive(item: Playbook) {
+    const action = item.is_archived ? "restore" : "archive";
     setSaving(true);
     setError("");
     setNotice("");
     try {
-      await requestJson<Playbook>(`/api/playbooks/${item.id}/archive`, { method: "POST" });
-      if (selectedPlaybookId === item.id) setSelectedPlaybookId(null);
-      if (editingPlaybookId === item.id) {
+      await requestJson<Playbook>(`/api/playbooks/${item.id}/${action}`, { method: "POST" });
+      if (!item.is_archived && selectedPlaybookId === item.id) setSelectedPlaybookId(null);
+      if (!item.is_archived && editingPlaybookId === item.id) {
         restorePlaybookFocusRef.current = true;
         resetPlaybookEditor();
       }
       await loadCatalog();
-      setNotice("Playbook archived and removed from the active UI; historical references were preserved.");
+      setNotice(item.is_archived
+        ? "Playbook restored to active use."
+        : "Playbook archived and removed from the active UI; historical references were preserved.");
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "Playbook archive state could not be changed.");
     } finally {
