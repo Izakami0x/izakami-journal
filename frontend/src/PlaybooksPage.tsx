@@ -31,6 +31,29 @@ interface Playbook {
 
 type PlaybookConceptRule = { concept_id: string; used: boolean; role: ConceptRole; required_to_save: boolean };
 type PlaybookDraft = Omit<Playbook, "id" | "display_order" | "is_archived" | "concept_rules"> & { concept_rules: PlaybookConceptRule[] };
+
+function containDialogTabFocus(event: KeyboardEvent<HTMLElement>) {
+  if (event.key !== "Tab") return;
+  const focusable = Array.from(event.currentTarget.querySelectorAll<HTMLElement>(
+    'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+  )).filter((element) => element.getAttribute("aria-hidden") !== "true");
+  if (focusable.length === 0) {
+    event.preventDefault();
+    return;
+  }
+
+  const first = focusable[0];
+  const last = focusable[focusable.length - 1];
+  const active = document.activeElement;
+  if (event.shiftKey && (active === first || !event.currentTarget.contains(active))) {
+    event.preventDefault();
+    last.focus();
+  } else if (!event.shiftKey && (active === last || !event.currentTarget.contains(active))) {
+    event.preventDefault();
+    first.focus();
+  }
+}
+
 interface PlaybookRulePerformance { concept_id:string; name:string; role:ConceptRole; is_archived:boolean; required_to_save:boolean; used:boolean; trades:number; follow_rate:string|null; net_r:string|null; profit_factor:string|null; win_rate:string|null; flag:string|null; }
 interface PlaybookPerformance { playbook:{id:string;name:string;thesis:string;is_archived:boolean}; eligible_trade_count:number; performance:{trades:number;win_rate:string|null;net_pl:string|null;net_r:string|null;average_r:string|null;profit_factor:string|null;average_adherence:string|null;verdict:string;t_stat:string|null}; concepts:PlaybookRulePerformance[]; }
 
@@ -667,7 +690,7 @@ export default function PlaybooksPage() {
 
       <div className="catalog-layout" role="tabpanel" id="concept-library-panel" aria-labelledby="concept-library-tab" hidden={tab !== "concepts"}>
           {showConceptEditor && <div className="catalog-modal-backdrop">
-          <section className="catalog-card catalog-editor catalog-modal" role="dialog" aria-modal="true" aria-labelledby="concept-editor-title">
+          <section className="catalog-card catalog-editor catalog-modal" role="dialog" aria-modal="true" aria-labelledby="concept-editor-title" onKeyDown={containDialogTabFocus}>
             <button className="catalog-modal-close" type="button" aria-label="Close Concept Definition" onClick={cancelConceptEdit}>×</button>
             <div className="catalog-card-heading">
               <span>CONCEPT DEFINITION</span>
@@ -701,7 +724,7 @@ export default function PlaybooksPage() {
 
           {managingOptionsConceptId && (
             <div className="catalog-modal-backdrop">
-              <section className="catalog-card catalog-editor catalog-modal" role="dialog" aria-modal="true" aria-labelledby="concept-options-title">
+              <section className="catalog-card catalog-editor catalog-modal" role="dialog" aria-modal="true" aria-labelledby="concept-options-title" onKeyDown={containDialogTabFocus}>
                 <button className="catalog-modal-close" type="button" aria-label="Close Dropdown options" onClick={() => setManagingOptionsConceptId(null)}>×</button>
                 <div className="catalog-card-heading">
                   <span>CONCEPT INPUT</span>
@@ -788,7 +811,7 @@ export default function PlaybooksPage() {
       </div>
       {showPlaybookEditor && (
       <div className="catalog-modal-backdrop">
-          <section className="catalog-card catalog-editor catalog-modal playbook-definition-modal" role="dialog" aria-modal="true" aria-labelledby="playbook-editor-title">
+          <section className="catalog-card catalog-editor catalog-modal playbook-definition-modal" role="dialog" aria-modal="true" aria-labelledby="playbook-editor-title" onKeyDown={containDialogTabFocus}>
             <button className="catalog-modal-close" type="button" aria-label="Close Playbook Definition" onClick={cancelPlaybookEdit}>×</button>
             <div className="catalog-card-heading">
               <span>PLAYBOOK DEFINITION</span>
@@ -1018,8 +1041,8 @@ export default function PlaybooksPage() {
 
       {showConceptPicker && selectedPlaybook && (
         <div className="catalog-modal-backdrop">
-          <section className="catalog-card catalog-modal concept-picker-modal" role="dialog" aria-modal="true" aria-labelledby="concept-picker-title">
-            <button className="catalog-modal-close" type="button" aria-label="Close Concept picker" onClick={() => setShowConceptPicker(false)}>×</button>
+          <section className="catalog-card catalog-modal concept-picker-modal" role="dialog" aria-modal="true" aria-labelledby="concept-picker-title" onKeyDown={containDialogTabFocus}>
+            <button className="catalog-modal-close" type="button" autoFocus aria-label="Close Concept picker" onClick={() => setShowConceptPicker(false)}>×</button>
             <div className="catalog-card-heading">
               <span>RULE LIBRARY</span>
               <h2 id="concept-picker-title">Add rules to {selectedPlaybook.name}</h2>
