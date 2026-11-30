@@ -945,5 +945,49 @@ describe("PlaybooksPage", () => {
     expect(within(dialog).queryByText("Archived Concept")).toBeNull();
   });
 
+  it("saves an unchanged Playbook with the same fields and relationship payload", async () => {
+    const playbook = {
+      ...initialPlaybooks[0],
+      concept_rules: [
+        { concept_id: "C01", used: true, role: "REQUIRED" as const, required_to_save: false },
+        { concept_id: "C02", used: true, role: "TAG" as const, required_to_save: true },
+        { concept_id: "C03", used: false, role: "VETO" as const, required_to_save: false },
+      ],
+    };
+    let savedBody: Record<string, unknown> | null = null;
+    fetchMock.mockImplementation(async (input, init) => {
+      const url = String(input);
+      if (url === "/api/concepts") return jsonResponse(initialConcepts);
+      if (url === "/api/playbooks" && (init?.method ?? "GET") === "GET") return jsonResponse([playbook]);
+      if (url === "/api/playbooks/PB01" && init?.method === "PATCH") {
+        savedBody = JSON.parse(String(init.body)) as Record<string, unknown>;
+        return jsonResponse(playbook);
+      }
+      return jsonResponse({ detail: "Unexpected test request" }, 404);
+    });
+    render(<PlaybooksPage />);
+    await screen.findByRole("heading", { name: "All concepts" });
+    fireEvent.click(screen.getByRole("tab", { name: /PLAYBOOK LIBRARY/ }));
+    fireEvent.click(screen.getByRole("button", { name: "Edit Baseline Playbook" }));
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
+    await waitFor(() => expect(savedBody).not.toBeNull());
+    expect(savedBody).toEqual({
+      name: "Baseline Playbook",
+      thesis: "Source thesis",
+      instruments_timeframes: "",
+      entry_trigger: "",
+      stop_loss_rule: "",
+      target_exit_rule: "",
+      written_rules: "",
+      invalidation: "",
+      selected_concept_ids: ["C01", "C02"],
+      concept_rules: [
+        { concept_id: "C01", used: true, role: "REQUIRED", required_to_save: false },
+        { concept_id: "C02", used: true, role: "TAG", required_to_save: true },
+        { concept_id: "C03", used: false, role: "VETO", required_to_save: false },
+      ],
+    });
+  });
+
 
 });
