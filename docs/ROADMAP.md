@@ -1765,3 +1765,10 @@ Owner screenshot review found that the monthly calendar nested rows were being c
 - [ ] Confirm calendar labels/day cells are readable and all three Recent trades columns, including Net R, are visible without a scrollbar in light/dark and responsive layouts.
 
 GitHub Actions remains paused. Keep D-046 and Phase 09 open until corrected checks and visual acceptance are confirmed.
+
+
+## 2026-12-01 — Playbook restore action correction
+
+The owner reported that Restore did not work in the Playbook Library. Inspection found that the shared Playbook archive handler always posted to `/api/playbooks/{id}/archive`, even when invoked by the archived-row Restore button. The handler now chooses `/restore` for archived records and `/archive` for active records, with distinct success notices. Archiving still clears an active selection/editor as before; restoring does not discard the current selection. Added a frontend regression test that starts with an archived Playbook, invokes Restore, verifies the `/restore` request, and confirms the Playbook returns to the active list. Backend API, database, relationships, historical Trade references, and archive semantics are unchanged.
+
+**Verification status: NOT RUN.** Owner must run the focused Playbooks tests, full frontend suite, lint, typecheck, and production build on the updated `phase-09-v2` tip. GitHub Actions remains paused.
