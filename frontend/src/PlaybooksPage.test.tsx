@@ -278,7 +278,7 @@ describe("PlaybooksPage", () => {
     fireEvent.click(screen.getByRole("button", { name: "+ ADD PLAYBOOK" }));
     const playbookDialog = screen.getByRole("dialog", { name: "New playbook" });
     const playbookName = within(playbookDialog).getByRole("textbox", { name: "Playbook name" });
-    const playbookLastAction = within(playbookDialog).getByRole("button", { name: "CANCEL" });
+    const playbookLastAction = within(playbookDialog).getByRole("button", { name: "Cancel" });
     const playbookClose = within(playbookDialog).getByRole("button", { name: "Close Playbook Definition" });
     await waitFor(() => expect(playbookName).toHaveFocus());
     playbookLastAction.focus();
@@ -344,7 +344,7 @@ describe("PlaybooksPage", () => {
     const playbookEdit = screen.getByRole("button", { name: "Edit Baseline Playbook" });
     fireEvent.click(playbookEdit);
     await waitFor(() => expect(screen.getByLabelText("Playbook name")).toHaveFocus());
-    fireEvent.click(screen.getByRole("button", { name: "CANCEL" }));
+    fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
     await waitFor(() => expect(playbookEdit).toHaveFocus());
   });
 
@@ -742,9 +742,11 @@ describe("PlaybooksPage", () => {
     render(<PlaybooksPage />);
     await screen.findByRole("heading", { name: "All concepts" });
     fireEvent.click(screen.getByRole("tab", { name: /PLAYBOOK LIBRARY/ }));
+    const archiveConfirm = vi.spyOn(window, "confirm").mockReturnValue(true);
     fireEvent.click(screen.getByRole("button", { name: "Archive Baseline Playbook" }));
     await waitFor(() => expect(screen.queryByText("Baseline Playbook")).toBeNull());
     expect(await screen.findByRole("status")).toHaveTextContent("Playbook archived and removed from the active UI");
+    archiveConfirm.mockRestore();
   });
 
 
@@ -833,6 +835,67 @@ describe("PlaybooksPage", () => {
     expect(within(screen.getByRole("dialog", { name: "Edit playbook" }))
       .getByRole("textbox", { name: "Playbook name" })).not.toHaveAttribute("readonly");
     confirm.mockRestore();
+  });
+
+  it("keeps both editor tabs mounted, updates rule state, and keeps Save in the footer", async () => {
+    render(<PlaybooksPage />);
+    await screen.findByRole("heading", { name: "All concepts" });
+    fireEvent.click(screen.getByRole("tab", { name: /PLAYBOOK LIBRARY/ }));
+    fireEvent.click(screen.getByRole("button", { name: "Edit Baseline Playbook" }));
+    const dialog = screen.getByRole("dialog", { name: "Edit playbook" });
+    const rulesTab = within(dialog).getByRole("tab", { name: /Rules 2/ });
+    fireEvent.click(rulesTab);
+    const rulesPanel = within(dialog).getByRole("tabpanel", { name: /Rules/ });
+    expect(within(rulesPanel).getByText("Concept", { selector: ".pb-columns span" })).toBeTruthy();
+    expect(within(rulesPanel).getByText("Role", { selector: ".pb-columns span" })).toBeTruthy();
+    expect(within(rulesPanel).getByText("Needed to complete trade", { selector: ".pb-columns span" })).toBeTruthy();
+    expect(within(rulesPanel).getByRole("button", { name: /Not used/ })).toHaveAttribute("aria-expanded", "false");
+    const conceptRole = within(rulesPanel).getByRole("combobox", { name: "Role for Concept One" });
+    fireEvent.change(conceptRole, { target: { value: "VETO" } });
+    expect(conceptRole).toHaveValue("VETO");
+    expect(within(dialog).getByRole("button", { name: "Save" })).toBeInTheDocument();
+    expect(dialog.querySelector("#pb-details-panel")).toHaveAttribute("hidden");
+    expect(dialog.querySelector("#pb-rules-panel")).not.toHaveAttribute("hidden");
+    fireEvent.click(within(dialog).getByRole("tab", { name: /Details/ }));
+    expect(dialog.querySelector("#pb-details-panel")).not.toHaveAttribute("hidden");
+    expect(dialog.querySelector("#pb-rules-panel")).toHaveAttribute("hidden");
+    expect(within(dialog).getByRole("textbox", { name: "Thesis" })).toHaveValue("Source thesis");
+  });
+
+  it("asks before discarding dirty Playbook edits", async () => {
+    render(<PlaybooksPage />);
+    await screen.findByRole("heading", { name: "All concepts" });
+    fireEvent.click(screen.getByRole("tab", { name: /PLAYBOOK LIBRARY/ }));
+    fireEvent.click(screen.getByRole("button", { name: "Edit Baseline Playbook" }));
+    const dialog = screen.getByRole("dialog", { name: "Edit playbook" });
+    fireEvent.change(within(dialog).getByRole("textbox", { name: "Playbook name" }), { target: { value: "Changed name" } });
+    expect(within(dialog).getByText("Unsaved changes")).toBeInTheDocument();
+    const confirm = vi.spyOn(window, "confirm").mockReturnValue(false);
+    fireEvent.click(within(dialog).getByRole("button", { name: "Cancel" }));
+    expect(confirm).toHaveBeenCalledWith("Discard unsaved Playbook changes?");
+    expect(screen.getByRole("dialog", { name: "Edit playbook" })).toBeInTheDocument();
+    confirm.mockReturnValue(true);
+    fireEvent.keyDown(within(dialog).getByRole("button", { name: "Close Playbook Definition" }), { key: "Escape" });
+    expect(screen.queryByRole("dialog", { name: "Edit playbook" })).toBeNull();
+    confirm.mockRestore();
+  });
+
+  it("keeps Required role separate from the Needed to complete trade checkbox", async () => {
+    render(<PlaybooksPage />);
+    await screen.findByRole("heading", { name: "All concepts" });
+    fireEvent.click(screen.getByRole("tab", { name: /PLAYBOOK LIBRARY/ }));
+    fireEvent.click(screen.getByRole("button", { name: "+ ADD PLAYBOOK" }));
+    const dialog = screen.getByRole("dialog", { name: "New playbook" });
+    fireEvent.click(within(dialog).getByRole("tab", { name: /Rules/ }));
+    fireEvent.click(within(dialog).getByRole("button", { name: /Not used/ }));
+    const role = within(dialog).getByRole("combobox", { name: "Role for Concept One" });
+    const needed = within(dialog).getByRole("checkbox", { name: "Needed to complete trade Concept One" });
+    expect(needed).toBeDisabled();
+    fireEvent.change(role, { target: { value: "REQUIRED" } });
+    expect(role).toHaveValue("REQUIRED");
+    expect(needed).not.toBeDisabled();
+    fireEvent.click(needed);
+    expect(needed).toBeChecked();
   });
 
 });
