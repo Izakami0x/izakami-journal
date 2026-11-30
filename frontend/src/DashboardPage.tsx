@@ -386,8 +386,9 @@ function EdgeExpectancyBars({ winners, losers }: { winners: string | null; loser
     <div className="edge-expectancy-labels"><span>Winners add {winners === null ? "—" : formatSignedR(String(Math.abs(safeNumber(winners) ?? 0)))}</span><span>Losers take {losers === null ? "—" : formatSignedR("-" + Math.abs(safeNumber(losers) ?? 0))}</span></div>
     <div className="edge-expectancy-track" role="img" aria-label={"Winners add " + (winners === null ? "—" : formatSignedR(String(Math.abs(safeNumber(winners) ?? 0)))) + ", losers take " + (losers === null ? "—" : formatSignedR("-" + Math.abs(safeNumber(losers) ?? 0))) }>
       <i className="edge-expectancy-win" style={{ width: winWidth + "%" }} />
-      <i className="edge-expectancy-loss" style={{ width: (100 - winWidth) + "%" }} />
+      <i className="edge-expectancy-loss" style={{ width: (total > 0 ? 100 - winWidth : 0) + "%" }} />
     </div>
+    {total === 0 && <p className="edge-empty">No expectancy contribution data.</p>}
   </div>;
 }
 
@@ -712,6 +713,7 @@ export default function DashboardPage({onSelectTrade,filters,onFiltersChange}:{o
   const noLosses = profitFactor === "no losses";
   const rewardRisk = metrics?.risk_reward.realized_reward_risk ?? null;
   const rewardRiskNumber = safeNumber(rewardRisk);
+  const hasRewardRisk = rewardRiskNumber !== null || rewardRisk === "no losses";
   const rewardWinWidth = rewardRiskNumber !== null ? rewardRiskNumber / (1 + rewardRiskNumber) * 100 : rewardRisk === "no losses" ? 100 : 0;
   const mistakeCount = kpis?.trades_with_mistake_tag ?? 0;
   const minTrades = dashboardSettings?.min_trades_playbook ?? 30;
@@ -781,7 +783,7 @@ export default function DashboardPage({onSelectTrade,filters,onFiltersChange}:{o
           </EdgeMetric>
           <EdgeMetric label="Average win / loss" value={rewardRisk === "no losses" ? "∞ : 1" : rewardRiskNumber === null ? "—" : formatNumber(rewardRisk) + " : 1"}
             note={"Avg win " + (metrics.risk_reward.average_winner_r === null ? "—" : formatSignedR(String(Math.abs(Number(metrics.risk_reward.average_winner_r))))) + " · avg loss " + (metrics.risk_reward.average_loser_r === null ? "—" : formatSignedR(String(-Math.abs(Number(metrics.risk_reward.average_loser_r)))))}>
-            <div className="edge-contribution" role="img" aria-label="Average win and loss contribution"><i style={{ width: rewardWinWidth + "%" }} /></div>
+            <div className={"edge-contribution" + (hasRewardRisk ? "" : " is-empty")} role="img" aria-label={hasRewardRisk ? "Average win and loss contribution" : "Average win and loss contribution unavailable"}><i style={{ width: rewardWinWidth + "%" }} /></div>
           </EdgeMetric>
         </section>
         <section className="edge-analytics-grid" aria-label="Performance analytics">
