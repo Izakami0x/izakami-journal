@@ -613,3 +613,6 @@ Owner screenshots exposed two D-046 presentation defects: the calendar's outer e
 
 
 D-047 verification follow-up: the initial owner run reported 77/83 frontend tests passing, six Playbooks test failures, one lint error, and three TypeScript errors. Corrective changes are authored on `phase-09-v2`; rerun all local checks before D-047 acceptance. No CI was triggered.
+
+
+D-047 owner rerun update (2026-12-01): focused Playbooks tests passed 33/33, the full frontend suite passed 83/83, and ESLint passed. TypeScript typecheck still exposed two type issues (validation-path callback parameter and asynchronous test payload narrowing); narrow type-only corrections are now authored. A corrected typecheck/build result and visual acceptance are still pending. No CI was triggered.
