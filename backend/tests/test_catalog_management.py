@@ -482,10 +482,21 @@ def test_concept_input_definition_validation(client):
             "options": ["A", " "],
         },
         {"name": "Options on checkbox", "role": "TAG", "input_type": "CHECKBOX", "options": ["A"]},
-        {"name": "Unknown input", "role": "TAG", "input_type": "TEXT"},
     ]
     for payload in invalid:
         assert client.post("/api/concepts", json=payload).status_code == 422
+
+    text_concept = client.post(
+        "/api/concepts",
+        json={"name": "Market condition", "input_type": "TEXT"},
+    )
+    assert text_concept.status_code == 201, text_concept.text
+    assert text_concept.json()["input_type"] == "TEXT"
+    assert text_concept.json()["options"] == []
+    assert client.patch(
+        f"/api/concepts/{text_concept.json()['id']}",
+        json={"options": ["not allowed"]},
+    ).status_code == 422
 
     empty_dropdown = client.post(
         "/api/concepts",
