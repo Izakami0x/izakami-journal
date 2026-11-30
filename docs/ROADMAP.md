@@ -1753,3 +1753,15 @@ Two corrections are authored on `phase-09-v2`: empty/incomplete aggregate metric
 - [ ] Complete D-046 light/dark and responsive visual review and owner acceptance.
 
 Keep D-046 and Phase 09 open until the corrected checks and visual review are confirmed. GitHub Actions remains paused.
+
+
+## 2026-12-01 — Dashboard activity row layout correction
+
+Owner screenshot review found that the monthly calendar nested rows were being compressed by the outer grid's eight-column template, and the Recent trades table's inherited 520px minimum width forced horizontal scrolling that hid Net R. A presentation-only correction now gives the calendar outer grid one full-width column and lets its weekday/week rows own the eight tracks; the Recent trades table fits its card using fixed proportional columns and no horizontal scrolling. Other analysis tables are unchanged.
+
+- [ ] Run npm test -- src/DashboardPage.test.tsx.
+- [ ] Run npm test.
+- [ ] Run npm run lint, npm run typecheck, and npm run build.
+- [ ] Confirm calendar labels/day cells are readable and all three Recent trades columns, including Net R, are visible without a scrollbar in light/dark and responsive layouts.
+
+GitHub Actions remains paused. Keep D-046 and Phase 09 open until corrected checks and visual acceptance are confirmed.
