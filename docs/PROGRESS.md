@@ -3289,3 +3289,8 @@ The sole frontend failure is in `TradePage.test.tsx`, test `renders Number and D
 ### Verification status
 - Settings focused/full frontend tests, lint, typecheck, production build, and Settings-specific visual acceptance have **not yet been run/reported** for this refactor.
 - GitHub Actions remains paused and was not triggered. Continue only on `phase-09-v2`.
+
+
+## 2026-11-30 — Settings stylesheet regression test corrected
+
+The first owner-run Settings verification reported 62 passed / 1 failed in the full frontend suite. The only failure was a stale exact CSS assertion in `PlaybooksPage.test.tsx`, which expected the previous 38px / 10px Settings controls while the compact Settings layout correctly uses 33px / 9px. The assertion is now aligned with the current stylesheet in commit `527546625697881bf35509b2dbacb64664bd1344`. This is test-only; production CSS and behavior are unchanged. Rerun the focused Settings test, full frontend suite, lint, typecheck, and build on the latest branch tip. Settings visual acceptance remains pending. GitHub Actions remains paused and was not triggered.
