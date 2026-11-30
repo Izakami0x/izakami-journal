@@ -108,6 +108,10 @@ describe("PlaybooksPage", () => {
       ".settings-field input, .settings-field select { width: 100%; min-width: 0; height: 33px; padding: 0 9px; border: 1px solid var(--control-border);",
     );
     expect(stylesheet).toContain(".settings-page { display: grid; gap: 12px; width: 100%; max-width: none; }");
+    expect(stylesheet).toContain(".catalog-modal.playbook-definition-modal {");
+    expect(stylesheet).toContain("  overflow-y: auto;\n  overflow-x: hidden;\n  padding: 20px 24px;");
+    expect(stylesheet).toContain(".pb-required-control span { display: inline; }");
+    expect(stylesheet).toContain("grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);");
     expect(stylesheet).toContain(".catalog-archived-section { margin-top: 14px; padding-top: 13px; border-top: 1px solid var(--line); }");
     expect(stylesheet).toContain(
       ".catalog-field input, .catalog-field select, .catalog-field textarea, .catalog-search input { width: 100%; min-width: 0; padding: 10px; border: 1px solid var(--control-border);",
@@ -851,8 +855,10 @@ describe("PlaybooksPage", () => {
     expect(within(rulesPanel).getByText("Needed to complete trade", { selector: ".pb-columns span" })).toBeTruthy();
     expect(within(rulesPanel).getByRole("button", { name: /Not used/ })).toHaveAttribute("aria-expanded", "false");
     const conceptRole = within(rulesPanel).getByRole("combobox", { name: "Role for Concept One" });
-    fireEvent.change(conceptRole, { target: { value: "VETO" } });
-    expect(conceptRole).toHaveValue("VETO");
+    fireEvent.change(conceptRole, { target: { value: "NOT_USED" } });
+    expect(conceptRole).toHaveValue("NOT_USED");
+    expect(within(dialog).getByRole("tab", { name: /Rules 1/ })).toBeInTheDocument();
+    expect(within(rulesPanel).getByRole("button", { name: /Tag/ })).toHaveTextContent("Tag 1");
     expect(within(dialog).getByRole("button", { name: "Save" })).toBeInTheDocument();
     expect(dialog.querySelector("#pb-details-panel")).toHaveAttribute("hidden");
     expect(dialog.querySelector("#pb-rules-panel")).not.toHaveAttribute("hidden");
@@ -897,5 +903,17 @@ describe("PlaybooksPage", () => {
     fireEvent.click(needed);
     expect(needed).toBeChecked();
   });
+  it("retains archived Concepts used by the Playbook with an Archived badge and explanation", async () => {
+    render(<PlaybooksPage />);
+    await screen.findByRole("heading", { name: "All concepts" });
+    fireEvent.click(screen.getByRole("tab", { name: /PLAYBOOK LIBRARY/ }));
+    fireEvent.click(screen.getByRole("button", { name: "Edit Baseline Playbook" }));
+    const dialog = screen.getByRole("dialog", { name: "Edit playbook" });
+    fireEvent.click(within(dialog).getByRole("tab", { name: /Rules/ }));
+    expect(within(dialog).getByText("Archived Concept")).toBeInTheDocument();
+    expect(within(dialog).getByText("Still affects this playbook")).toBeInTheDocument();
+    expect(within(dialog).getByText("Archived", { selector: ".pb-badge" })).toBeInTheDocument();
+  });
+
 
 });
