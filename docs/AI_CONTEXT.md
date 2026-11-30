@@ -2465,3 +2465,12 @@ The first owner-run Settings verification reported 62 passed / 1 failed in the f
 ## 2026-11-30 — Owner-requested Settings width and catalog archive presentation
 
 The owner requested that Settings use the available desktop content width instead of leaving a large unused right-side area, while retaining responsive narrow layouts. The owner also requested that archived Concepts and Playbooks be hidden by default in their respective libraries, revealed through independent Show archived controls, and displayed in distinct sections at the bottom of each library. This is a presentation refinement only: retain existing archive/restore API semantics, stable IDs, archived Trade/Playbook references, and active-only selection behavior. The implementation fetches archived Playbooks through the existing unfiltered catalog endpoint; no backend or schema changes are authorized. Owner-run automated verification and visual acceptance for this refinement are pending. Continue only on `phase-09-v2`; GitHub Actions remains paused.
+
+
+## 2026-11-30 — Settings/catalog test fixture correction
+
+The owner-provided transcript for the Settings width/catalog archive refinement showed 61 passed / 3 failed in the full frontend suite. All three failures were Playbooks test fixtures returning Unexpected test request because they mocked /api/playbooks?active_only=true while the current UI reads the unfiltered /api/playbooks endpoint to include archived records. The focused Settings file passed 4 tests; lint and typecheck completed without reported diagnostics; Vite production build passed. Tested HEAD was not included in the transcript.
+
+Test-only correction commit: d04ea1299e9122f088b0af2b4f4797d7e8db8d73. Three fixture expectations now match the unfiltered GET; the archive reload fixture returns the archived record. Added direct coverage that archived Concepts remain hidden by default and appear with Restore in the bottom archive section when expanded. No production behavior or API contract changed.
+
+The correction is not yet verified. Rerun focused and full frontend tests, lint, typecheck, and build, then obtain desktop light/dark, narrow-width, and keyboard/focus visual acceptance. Continue only on phase-09-v2; do not trigger GitHub Actions or change other branches.
