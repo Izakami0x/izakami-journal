@@ -298,6 +298,12 @@ function EdgeCurve({ curve }: { curve: DashboardCumulativeCurve }) {
   const drawdownValues = points.map((point) => safeNumber(point.drawdown_r) ?? 0);
   const troughIndex = drawdownValues.indexOf(Math.min(...drawdownValues));
   const trough = plotted[troughIndex]!;
+  const drawdownPeakValue = safeNumber(points[troughIndex]!.peak_r) ?? 0;
+  let drawdownPeakIndex = 0;
+  for (let index = 0; index <= troughIndex; index += 1) {
+    if (Math.abs((safeNumber(points[index]!.cumulative_r) ?? 0) - drawdownPeakValue) < 0.0000001) drawdownPeakIndex = index;
+  }
+  const drawdownPeak = plotted[drawdownPeakIndex]!;
   const start = formatSignedR(points[0]!.cumulative_r);
   const end = formatSignedR(points[points.length - 1]!.cumulative_r);
   const peakText = formatSignedR(curve.peak_r);
@@ -310,7 +316,7 @@ function EdgeCurve({ curve }: { curve: DashboardCumulativeCurve }) {
         <line x1={left} x2={right} y1={y(tick)} y2={y(tick)} className={Math.abs(tick) < range / 1000 ? "edge-zero" : "edge-gridline"} />
         <text x="56" y={y(tick) + 4} textAnchor="end" className="edge-axis-label">{formatNumber(tick.toString())}R</text>
       </g>)}
-      {troughIndex > peakIndex && <rect x={peak.x} y={top} width={Math.max(1, trough.x - peak.x)} height={bottom - top} className="edge-drawdown-span" />}
+      {troughIndex > drawdownPeakIndex && <rect x={drawdownPeak.x} y={top} width={Math.max(1, trough.x - drawdownPeak.x)} height={bottom - top} className="edge-drawdown-span" />}
       {plotted.slice(0, -1).map((point, index) => {
         const next = plotted[index + 1]!;
         const positive = (point.value + next.value) / 2 >= 0;
