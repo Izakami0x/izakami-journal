@@ -3423,3 +3423,10 @@ Failure review found two causes:
 - D-046 intentionally adds independent unused-row disclosures to multiple analysis tables. The Dashboard test queried the generic accessible name globally and found two valid "Show 1 unused" buttons. The test now scopes the query to the Breakdown card it is exercising; production disclosure behavior is unchanged.
 
 These corrections are authored on `phase-09-v2` in commits `0f8d0d3` and `604d609`. No API, response shape, calculation, backend, schema, workbook, dependency, workflow, or branch-integration change was made. The corrected Dashboard focused/full frontend tests, lint, typecheck, build, and D-046 light/dark/responsive visual review remain pending owner rerun. GitHub Actions remains paused.
+
+
+## 2026-12-01 — Dashboard activity row layout correction authored
+
+Owner screenshots exposed two D-046 presentation defects: the calendar's outer eight-column grid compressed each nested weekday/week row into one track, overlapping day/weekday labels; and the Recent trades table inherited the shared 520px minimum width, causing horizontal scrolling and hiding Net R. The calendar outer grid now has one full-width column while each row retains its own eight-column day/week layout. The Recent trades table now overrides the shared minimum width, uses fixed proportional columns, and fits the card without horizontal scrolling. Other dashboard analysis tables retain their existing overflow behavior. Added a calendar row-structure regression assertion. No API, response, calculation, sorting, selection, backend, schema, workbook, dependency, or workflow behavior changed.
+
+**Verification status: NOT RUN.** Owner must rerun focused/full Dashboard frontend tests, lint, typecheck, and build, then review the activity row in desktop light/dark and narrow layouts. GitHub Actions remains paused; continue only on phase-09-v2.
