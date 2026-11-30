@@ -13,7 +13,7 @@
 | 06 | Trade journal and validation | Complete | Trade CRUD/UI plus workbook-derived record diagnostics: all-statistics exclusions, warning-only conditions, and analysis-specific omissions; deterministic API and field-level UI feedback verified. No trading metrics or statistical aggregates are calculated in this phase |
 | 07 | Calculation engine | Complete — closed after owner-run Windows 10 verification at `ce3bd8b91cc436dcf640f2c5e54b4462afb7cf2a` (Ruff passed; focused Trade API 40 passed; full backend suite 190 passed, 1 expected Windows-only skip; clean working tree) | Consume Phase 06 diagnostic classifications; R-only and Currency P/L modes plus all derived metrics, statistical inclusion, and adherence pass reference test vectors |
 | 08 | Dashboard and analytics | Complete — Tasks 01–06 and P08-EXIT-01 owner-accepted; see Phase 08 Exit Audit | All workbook dashboard sections, filters, charts, intentional filter exceptions, and four collapsible Dashboard groups match the approved source/specification |
-| 09 | UI integration and refinement | Screen-level owner acceptance complete; narrow-viewport catalog layout accepted; keyboard/focus-specific review remains open. | Implement the sole Edge Ledger reference across all five screens, preserve workbook/API behavior, and pass responsive/accessibility checks with owner review per slice |
+| 09 | UI integration and refinement | In progress — prior screen-level acceptance remains valid, but the D-046 Dashboard presentation refinement is authored and awaits automated verification plus light/dark/responsive owner review; catalog keyboard/focus review also remains open. | Implement the approved Edge Ledger direction plus current owner overrides, preserve workbook/API behavior, and pass responsive/accessibility checks with owner review per slice |
 | 10 | Full verification | Not started | Unit, integration, end-to-end, regression, edge-case, and manual test suites pass |
 | 11 | Production hardening | Not started | Security, persistence, recovery, performance, error handling, and deployment checks pass |
 | 12 | Release | Not started | Production build, deployment/runbook, release notes, known limitations, and sign-off complete |
@@ -21,7 +21,8 @@
 ## Current next actions
 
 **Phase 09 — final exit reconciliation:**
-- [x] Shared shell, Dashboard, Reports, Journal, Playbooks, and Settings have owner visual acceptance.
+- [x] Shared shell, prior Dashboard composition, Reports, Journal, Playbooks, and Settings have owner visual acceptance.
+- [ ] Verify and obtain owner visual acceptance for the newer D-046 Dashboard layout/KPI/chart/table refinement; record the exact tested HEAD and Windows 10 results.
 - [x] Latest owner-run frontend suite: 65 passed across 6 files; lint, typecheck, and production build passed (Windows 10; exact tested HEAD omitted).
 - [x] Archived Playbook desktop row layout visually accepted after the two-column grid correction.
 - [x] Narrow-viewport Concept and Playbook catalog layout confirmed working by the owner.
