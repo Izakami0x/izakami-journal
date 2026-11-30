@@ -3299,3 +3299,12 @@ The first owner-run Settings verification reported 62 passed / 1 failed in the f
 ## 2026-11-30 — Settings width and catalog archive presentation refinement
 
 Following review of the 1440×900 Settings screenshot, the Settings page width cap was removed so the configuration card can use the available content width. The profile assumptions grid now uses three columns on wide screens, two at intermediate widths, and one on narrow screens. In the Concept and Playbook libraries, archived entries are hidden by default and shown in independent expandable archive sections at the bottom of each library. The Playbook catalog now reads the existing unfiltered endpoint so archived Playbooks can be displayed and restored; no backend/API/schema changes were made. Regression tests were updated for archive visibility and layout CSS. All checks for this new revision remain pending; do not treat the earlier user-reported test pass as verification of these changes. Visual acceptance remains pending.
+
+
+## 2026-11-30 — Catalog test fixtures aligned with unfiltered archive reads
+
+The owner-requested Settings width and catalog archive presentation is authored: Settings uses the available content width; active Concepts and Playbooks remain the default lists; each library has an independent archive disclosure; archived rows render in a separate bottom section with Restore actions. The existing unfiltered GET /api/playbooks endpoint supplies archived Playbooks; archive/restore semantics and historical references are unchanged.
+
+The owner-run transcript showed three Playbooks test failures caused by fixtures still mocking the superseded /api/playbooks?active_only=true read. The UI's unfiltered endpoint request was unexpected to those mocks. The test fixtures now match the current request, and an archived-Concept visibility/bottom-section regression was added in commit d04ea1299e9122f088b0af2b4f4797d7e8db8d73. This correction is test-only.
+
+The supplied pre-correction run had 61 passed / 3 failed in the full frontend suite; lint and typecheck completed without reported diagnostics; production build passed. The corrected tests and all checks remain pending owner rerun. Visual acceptance remains pending. GitHub Actions remains paused.
