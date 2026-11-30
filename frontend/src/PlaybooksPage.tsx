@@ -547,6 +547,14 @@ export default function PlaybooksPage() {
         selected_concept_ids: rules.filter((rule) => rule.used).map((rule) => rule.concept_id),
       };
     });
+    if (changes.used === false) {
+      setPlaybookRuleGroups((current) => ({ ...current, [conceptId]: "NOT_USED" }));
+      setShowUnusedPlaybookConcepts(true);
+    } else if (changes.used === true && changes.role) {
+      setPlaybookRuleGroups((current) => ({ ...current, [conceptId]: changes.role as ConceptRole }));
+    } else if (changes.role) {
+      setPlaybookRuleGroups((current) => ({ ...current, [conceptId]: changes.role as ConceptRole }));
+    }
   }
 
   function requestPlaybookEdit() {
