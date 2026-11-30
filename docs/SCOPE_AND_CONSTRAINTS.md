@@ -22,7 +22,7 @@ The supplied Excel workbook is the boundary of the initial product. Implement it
 
 D-025 extends the workbook's fixed concept/playbook slot counts: users may add Concepts and Playbooks without a product-level maximum. New entries use immutable UUIDs and must be supported in selection controls, trade references, analytics, persistence, and `.izj` import/export/merge. The original workbook entries remain baseline configuration.
 
-D-044 refines the approved catalog behavior: Concept definitions contain only Name and Input type; Dropdown options are managed separately; Used, Role, and Required-to-save are Playbook–Concept relationship properties, not global Concept settings. This is an approved extension of the existing Concept/Playbook workflow, not a new product area.
+D-044 refines the approved catalog behavior: Concept definitions contain only Name and Input type; legacy Dropdown options are managed separately; Used, Role, and Required-to-save are Playbook–Concept relationship properties, not global Concept settings. D-045 replaces Dropdown with free-form Text for new Concept definitions while preserving existing Dropdown records for historical compatibility. These are approved extensions of the existing Concept/Playbook workflow, not new product areas.
 
 ## 4. Out of scope unless explicitly approved
 
