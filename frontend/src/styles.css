@@ -1621,3 +1621,21 @@ h1:focus-visible { outline:2px solid var(--brand-focus); outline-offset:4px; bor
   .trade-editor-heading p { white-space: normal; }
   .trade-editor-selector-bar { padding: 0 0 16px; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: transparent; }
 }
+
+.trade-editor-identity > .trade-field:first-child { grid-column: span 2; }
+.trade-editor-form:not(:has(> .trade-diagnostics)) {
+  grid-template-areas:
+    "actions actions"
+    "identity identity"
+    "prices evidence"
+    "concepts evidence"
+    "advanced evidence";
+}
+@media (max-width: 900px) {
+  .trade-editor-form:not(:has(> .trade-diagnostics)) {
+    grid-template-areas: "actions" "identity" "prices" "concepts" "advanced" "evidence";
+  }
+}
+@media (max-width: 600px) {
+  .trade-editor-identity > .trade-field:first-child { grid-column: auto; }
+}
