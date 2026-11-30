@@ -1810,3 +1810,10 @@ The owner confirms all requested automated checks passed and the visual review i
 ## 2026-12-01 — D-047 acceptance status corrected
 
 The owner clarified that the final typecheck/build did not pass: both commands reported TS18047 at `PlaybooksPage.test.tsx:979` because the async test's payload variable was nullable while accessed as a holder. The test-only declaration/assignment/assertion has been corrected in commit `3093dc2360a1c178ead16f424a31105dc3358bd7`. Frontend tests, lint, and visual review remain owner-reported passed, but D-047 is **not closed** until the corrected `npm run typecheck` and `npm run build` pass. No production behavior or API contract was changed. GitHub Actions remains paused.
+
+
+## 2026-12-01 — Playbook live regrouping UX follow-up
+
+The Rules tab now updates group placement immediately when a Concept's Role changes, without requiring Save or reopening the Playbook. Switching to Not used moves the row into the Not used section and expands it; switching to an active role moves the row into the corresponding active group. Added a regression test for both directions in one unsaved editing session. No API, save payload, backend, or data-model changes are intended.
+
+**Verification pending:** focused/full frontend tests, lint, typecheck, production build, and owner visual review. This is a small follow-up to the accepted D-047 modal, not a new phase or scope expansion. GitHub Actions remains paused.
