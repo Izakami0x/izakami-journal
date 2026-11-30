@@ -582,7 +582,9 @@ export default function TradePage({ initialTradeId, addTradeRequest = 0, initial
                 </label>
               </div>
 
-                                <fieldset className="trade-editor-section trade-editor-prices">
+              <div className="trade-editor-layout">
+                <aside className="trade-editor-sidebar">
+                  <fieldset className="trade-editor-section trade-editor-prices">
                     <legend>Prices & sizing</legend>
                     <div className="trade-editor-price-grid">
                       {([
@@ -717,7 +719,9 @@ export default function TradePage({ initialTradeId, addTradeRequest = 0, initial
                     </div>
                   </details>
 
-                <fieldset className="trade-evidence trade-editor-evidence">
+                </aside>
+                <section className="trade-editor-evidence-column">
+                  <fieldset className="trade-evidence trade-editor-evidence">
                     <legend>Evidence and notes</legend>
                     <div className="trade-evidence-mode" role="group" aria-label="Evidence layout">
                       <button type="button" className={evidenceMode === "page" ? "is-active" : ""} aria-pressed={evidenceMode === "page"} onClick={() => setEvidenceMode("page")}>Whole page</button>
@@ -753,7 +757,9 @@ export default function TradePage({ initialTradeId, addTradeRequest = 0, initial
                       const [key, label] = evidenceFields.find(([field]) => field === activeEvidenceSection) ?? evidenceFields[0];
                       return <div className="trade-evidence-focused"><h3>{label}</h3><label className="trade-field"><span>{label} URL</span><input type="url" value={draft.evidence_links[key] ?? ""} onChange={(e) => updateEvidence(key, e.target.value)} placeholder="https://" /></label></div>;
                     })()}
-                </fieldset>
+                  </fieldset>
+                </section>
+              </div>
 
             </form>
           </section>
