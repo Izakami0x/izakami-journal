@@ -143,9 +143,13 @@ describe("TradePage", () => {
     expect(selector?.textContent).toContain("Playbook");
     expect(selector?.textContent).toContain("Phase");
     expect(selector?.textContent).toContain("Status");
-    expect(document.querySelector(".trade-editor-layout > .trade-editor-sidebar")).toBeTruthy();
-    expect(document.querySelector(".trade-editor-layout > .trade-editor-evidence-column")).toBeTruthy();
-    expect(screen.getByRole("region", { name: "Trade result summary" })).toBeTruthy();
+    expect(document.querySelector(".trade-editor-form > .trade-editor-prices")).toBeTruthy();
+    expect(document.querySelector(".trade-editor-form > .trade-playbook-checklist")).toBeTruthy();
+    expect(document.querySelector(".trade-editor-form > .trade-editor-advanced")).toBeTruthy();
+    expect(document.querySelector(".trade-editor-form > .trade-editor-evidence")).toBeTruthy();
+    expect(document.querySelector(".trade-editor-topbar")).toBeTruthy();
+    expect(screen.getByText("Result:")).toBeTruthy();
+    expect(screen.getByText("pending")).toBeTruthy();
     expect(screen.getByRole("region", { name: "Playbook checklist" })).toBeTruthy();
     expect(screen.getByRole("group", { name: "Direction" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Save trade" })).toBeTruthy();
@@ -153,6 +157,21 @@ describe("TradePage", () => {
     fireEvent.change(within(selector as HTMLElement).getByLabelText("Playbook"), { target: { value: "PB01" } });
     expect(screen.getByText("Liquidity sweep")).toBeTruthy();
     expect(document.querySelector(".trade-playbook-role-group")).toBeTruthy();
+  });
+
+  it("keeps advanced price fields collapsed by default and removes internal Concept IDs from checklist text", async () => {
+    render(<TradePage />);
+    await screen.findByText("No trades recorded yet.");
+    fireEvent.click(screen.getByRole("button", { name: "+ ADD TRADE" }));
+    const dialog = await screen.findByRole("dialog", { name: "Add trade" });
+    const advanced = dialog.querySelector(".trade-editor-advanced") as HTMLDetailsElement;
+    expect(advanced).toBeTruthy();
+    expect(advanced.open).toBe(false);
+    expect(within(dialog).queryByLabelText("MAE price")).toBeNull();
+    fireEvent.change(within(dialog).getByLabelText("Playbook"), { target: { value: "PB01" } });
+    expect(within(dialog).getByText("Liquidity sweep")).toBeTruthy();
+    expect(within(dialog).queryByText("C01", { exact: true })).toBeNull();
+    expect(within(dialog).queryByText(/· checkbox/i)).toBeNull();
   });
 
   it("groups notes and timeframe evidence before side-by-side Entry and Exit links", async () => {
