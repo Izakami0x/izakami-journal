@@ -3494,3 +3494,7 @@ The owner reran the frontend checks after the missing JSX closing tag was correc
 | `npm run build` | FAIL | Blocked by the same three TypeScript errors. |
 
 Corrective source commit: `9e11697f940c16d499a72e78992ea91685619b53`. Removed the two stale view-mode setter calls and the unused catch parameter. This preserves the retained Add/Edit modal flow and existing performance-load error handling; no API, data, calculations, validation, or save payload changes are intended. **All five checks must be rerun against this commit; no pass is claimed.** GitHub Actions remains paused and was not triggered.
+
+## 2026-12-01 — D-048 remaining Edit-handler correction
+
+After the earlier reported verification failures, source inspection at branch tip `b216c4805ca9d85a2fd60db9ab6f91c85d452c97` found one remaining `setPlaybookViewMode(false)` reference in `editPlaybook()`. Removed that obsolete call in `c4ab89e508771325f15533016640be8ee322d15b`. The existing Playbooks tests already exercise opening the Edit modal; no test expectation was weakened or changed. The previous owner-reported failed verification results remain historical and do not verify this correction. Rerun the focused Playbooks test, full frontend suite, lint, typecheck, and build on the latest branch tip. No pass is claimed. GitHub Actions remains paused and was not triggered.
