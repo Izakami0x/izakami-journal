@@ -5,6 +5,8 @@
 **Primary source:** `Trading_Playbook_Case_Study_Main.xlsx` supplied by the project owner  
 **Repository:** `Izakami0x/izakami-journal`
 
+Current handoff: work only on phase-09-v2. Phase 09 screens (shared shell, Dashboard, Reports, Journal, Playbooks, Settings) have owner visual acceptance; the latest owner-run frontend checks report 65 tests passed plus lint, typecheck, and build success, but omit tested HEAD. Narrow/keyboard evidence for the final Settings/catalog refinement remains open. Phase 08 P08-EXIT-01 remains the earlier-phase blocker; do not start Phase 10 until Phase 08 closes. GitHub Actions is paused.
+
 This document is the persistent handoff contract for every AI assistant, agent, or developer working on Izakami Journal. Read it before planning, coding, reviewing, or changing project documentation. If a future instruction conflicts with this document, identify the conflict explicitly and ask for clarification when it changes approved scope. Never silently reinterpret the product.
 
 ## 1. Product identity and goal
