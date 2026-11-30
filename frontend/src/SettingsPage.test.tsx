@@ -47,9 +47,12 @@ describe("SettingsPage", () => {
 
   it("loads persisted settings from the local API", async () => {
     fetchMock.mockResolvedValueOnce(jsonResponse(initialSettings));
-    render(<SettingsPage />);
-    expect(await screen.findByRole("heading", { name: "Account assumptions" })).toBeTruthy();
+    const { container } = render(<SettingsPage />);
+    expect(await screen.findByLabelText("P/L mode")).toHaveProperty("value", "R_ONLY");
     expect(screen.getByLabelText("Starting balance")).toHaveProperty("value", "10000");
+    expect(container.querySelectorAll(".settings-config-card")).toHaveLength(1);
+    expect(screen.getByRole("heading", { name: "Instrument multipliers" })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Sessions (start hour)" })).toBeTruthy();
     expect(fetchMock).toHaveBeenCalledWith("/api/settings");
   });
 
