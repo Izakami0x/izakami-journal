@@ -1013,7 +1013,7 @@ describe("PlaybooksPage", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent("entry_trigger: Invalid entry trigger");
     await waitFor(() => {
       expect(within(dialog).getByRole("tab", { name: /Details/ })).toHaveAttribute("aria-selected", "true");
-      expect(within(dialog).getByRole("textbox", { name: "Entry trigger" })).toHaveFocus();
+      expect(within(dialog).getByRole("textbox", { name: /Entry trigger/ })).toHaveFocus();
     });
   });
 
