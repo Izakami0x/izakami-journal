@@ -612,6 +612,9 @@ def create_playbook(db: Session, payload: PlaybookCreate) -> dict:
     db.flush()
     _write_playbook_selections(db, item.id, set(selected_ids))
     if payload.concept_rules is not None:
+        # SessionLocal disables autoflush; persist the initial relationship rows
+        # before _write_playbook_rules queries them to update their rule fields.
+        db.flush()
         _write_playbook_rules(db, item.id, payload.concept_rules)
     db.commit()
     db.refresh(item)
