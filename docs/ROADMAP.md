@@ -1695,3 +1695,14 @@ Do not close the Settings/catalog refinement gate until all checks and owner vis
 ## 2026-11-30 — Archived catalog row layout correction
 
 Owner visual review found that archived Concept and Playbook rows collapsed their detail column to the 30px ordering-control track. Active rows contain three grid children, but archived rows intentionally omit the ordering controls and contain only details plus actions; the shared three-column grid therefore placed details in the narrow first track. The CSS now gives archived rows a two-column desktop layout (details flex, actions intrinsic) and a stacked narrow layout (actions below details). This is presentation-only; active rows, archive/restore behavior, APIs, data, and Settings are unchanged. Owner rerun and visual acceptance are pending.
+
+## Playbook creation HTTP 500 — 2026-11-30
+
+The owner-reported Playbook creation failure was traced to the production session's `autoflush=False` setting. The creation service queued initial PlaybookConcept rows and then queried them before flushing while applying `concept_rules`, causing duplicate composite-key inserts. A targeted explicit flush and a regression test using an autoflush-disabled session are authored on `phase-09-v2`.
+
+- [ ] Run focused catalog backend tests.
+- [ ] Run the full backend suite.
+- [ ] Run Ruff.
+- [ ] Retry Playbook creation against the existing local database and confirm the saved rules.
+
+Do not reset or replace the owner's database. GitHub Actions remains paused.
