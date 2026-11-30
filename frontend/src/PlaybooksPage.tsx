@@ -36,7 +36,7 @@ function containDialogTabFocus(event: KeyboardEvent<HTMLElement>) {
   if (event.key !== "Tab") return;
   const focusable = Array.from(event.currentTarget.querySelectorAll<HTMLElement>(
     'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
-  )).filter((element) => element.getAttribute("aria-hidden") !== "true" && element.closest("[hidden]") === null);
+  )).filter((element) => element.getAttribute("aria-hidden") !== "true" && element.getAttribute("tabindex") !== "-1" && element.closest("[hidden]") === null);
   if (focusable.length === 0) {
     event.preventDefault();
     return;
@@ -591,9 +591,12 @@ export default function PlaybooksPage() {
       setError(reason instanceof Error ? reason.message : "Playbook could not be saved.");
       const message = reason instanceof Error ? reason.message.toLocaleLowerCase() : "";
       const ruleError = /concept_rules|concept_id|role|required_to_save|used/.test(message);
+      const detailFieldNames = ["name", "thesis", "instruments_timeframes", "entry_trigger", "stop_loss_rule", "target_exit_rule", "invalidation", "written_rules"];
+      const firstDetailField = detailFieldNames.find((field) => message.includes(field));
       setPlaybookEditorTab(ruleError ? "rules" : "details");
       window.requestAnimationFrame(() => {
         if (ruleError) document.querySelector<HTMLElement>(".pb-rules-panel select, .pb-rules-panel input")?.focus();
+        else if (firstDetailField) document.querySelector<HTMLElement>(`.playbook-definition-modal [name="${firstDetailField}"]`)?.focus();
         else playbookNameFieldRef.current?.focus();
       });
     } finally {
