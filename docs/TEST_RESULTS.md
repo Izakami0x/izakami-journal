@@ -3222,3 +3222,23 @@ Corrections are authored but not yet verified in commits `7abe8a3c07ea4289a2183f
 | `npm run build` | PASS — Vite production build completed |
 
 The one frontend failure is a test-only query ambiguity in `TradePage.test.tsx`: `getByLabelText("Playbook")` matches both the Journal filter and the Add Trade editor selector. The test now scopes the query to the `Add trade` dialog. This correction is not included in the tested HEAD and has not yet been rerun. Therefore the D-044 frontend automated-test gate remains open. The transcript contains no migration-upgrade or visual-acceptance result. These are owner-run local checks, not CI. GitHub Actions remains paused.
+
+
+## 2026-11-30 — D-044 Playbooks owner acceptance and Settings refactor status
+
+The owner reports that **all frontend tests passed**, including the Playbooks visual checks, and directed the project to proceed to Settings. This clears the D-044 frontend and visual acceptance gates by owner report. The exact command output, test counts, environment details, tested HEAD SHA, and visual viewport/theme checklist were not supplied; none are inferred. This is owner-run local evidence, not GitHub Actions CI.
+
+The latest exact backend evidence remains the separately recorded Windows 10 run on `305a13102a9a8e797d18300b2068bc2c319f249d`: Ruff passed; focused backend tests 75 passed; full backend suite 225 passed with one expected POSIX-only skip. Do not relabel that result as a test of the later Settings presentation commits. No GitHub Actions workflow was triggered.
+
+The Settings presentation refactor is now authored on `phase-09-v2`. Its frontend verification has not yet been run/reported. Required owner-run checks from the repository root:
+
+```powershell
+cd frontend
+npm test -- src/SettingsPage.test.tsx
+npm test
+npm run lint
+npm run typecheck
+npm run build
+```
+
+After automated checks, review Settings in light and dark themes at 1440 × 900, then a narrow viewport, including keyboard/focus behavior. Record exact current HEAD, command outputs, and explicit Settings visual acceptance. GitHub Actions remains paused and must not be triggered.
