@@ -3487,3 +3487,8 @@ Authored a narrowly scoped follow-up on `phase-09-v2`: explicitly type the valid
 
 
 D-047 test assertion follow-up (2026-12-01): inspection of the type-only test fix found the wait condition still observed the holder object rather than its asynchronously assigned `current` payload. Corrected the wait condition to observe `savedBody.current` before narrowing and asserting the captured request body. This is test synchronization only; no production behavior or request payload changes. Owner rerun of typecheck/build remains pending.
+
+
+## 2026-12-01 — D-047 Playbook Definition modal accepted
+
+The owner confirms that all requested automated checks passed and the Playbook Definition modal visual review is accepted. This closes D-047. Exact command transcripts, individual pass counts, runtime/environment details, and tested HEAD SHA were not supplied, so none are inferred. The redesign remains presentation-only: no API, request payload, validation, save logic, data model, or backend behavior was changed. The earlier failure/correction entries above remain historical records for their respective revisions. GitHub Actions remains paused and was not triggered. Continue only on `phase-09-v2`.
