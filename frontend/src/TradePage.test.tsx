@@ -3,7 +3,7 @@ import { fireEvent, render, screen, waitFor, within } from "@testing-library/rea
 import TradePage from "./TradePage";
 
 const settings = { mistake_tags: ["None", "FOMO/chased", "Revenge trade"] };
-const playbookDefinitions = [{ id: "PB01", name: "Reversal setup", thesis: null, written_rules: null, selected_concept_ids: ["C01"], is_archived: false }];
+const playbookDefinitions = [{ id: "PB01", name: "Reversal setup", thesis: null, written_rules: null, selected_concept_ids: ["C01"], concept_rules: [{ concept_id: "C01", used: true, role: "REQUIRED", required_to_save: false }], is_archived: false }];
 const activeOptions = {
   concepts: [{ id: "C01", name: "Liquidity sweep", role: "REQUIRED", is_archived: false }],
   playbooks: [{ id: "PB01", name: "Reversal setup", is_archived: false }],
@@ -167,7 +167,9 @@ describe("TradePage", () => {
     const advanced = dialog.querySelector(".trade-editor-advanced") as HTMLDetailsElement;
     expect(advanced).toBeTruthy();
     expect(advanced.open).toBe(false);
-    expect(within(dialog).queryByLabelText("MAE price")).toBeNull();
+    const maeField = within(dialog).getByLabelText("MAE price");
+    expect(maeField.closest("details")).toBe(advanced);
+    expect(advanced.open).toBe(false);
     fireEvent.change(within(dialog).getByLabelText("Playbook"), { target: { value: "PB01" } });
     expect(within(dialog).getByText("Liquidity sweep")).toBeTruthy();
     expect(within(dialog).queryByText("C01", { exact: true })).toBeNull();
