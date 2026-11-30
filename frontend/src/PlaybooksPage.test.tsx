@@ -1049,7 +1049,16 @@ describe("PlaybooksPage", () => {
     fireEvent.click(screen.getByRole("tab", { name: /PLAYBOOK LIBRARY/ }));
     fireEvent.click(screen.getByRole("button", { name: "Edit Baseline Playbook" }));
     fireEvent.click(screen.getByRole("tab", { name: /Rules/ }));
-    fireEvent.change(screen.getByRole("combobox", { name: "Role for Concept One" }), { target: { value: "NOT_USED" } });
+    const roleSelect = screen.getByRole("combobox", { name: "Role for Concept One" });
+    fireEvent.change(roleSelect, { target: { value: "NOT_USED" } });
+    const notUsedRow = screen.getByText("Concept One").closest(".pb-row");
+    expect(notUsedRow?.parentElement).toHaveTextContent("Not used");
+
+    fireEvent.change(roleSelect, { target: { value: "VETO" } });
+    const vetoRow = screen.getByText("Concept One").closest(".pb-row");
+    expect(vetoRow?.parentElement).toHaveTextContent("Veto");
+
+    fireEvent.change(roleSelect, { target: { value: "NOT_USED" } });
     fireEvent.click(screen.getByRole("button", { name: "Save" }));
     await waitFor(() => expect(savedBody.current).not.toBeNull());
     if (savedBody.current === null) throw new Error("Playbook PATCH payload was not captured.");
