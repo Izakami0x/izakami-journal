@@ -5,7 +5,7 @@
 **Primary source:** `Trading_Playbook_Case_Study_Main.xlsx` supplied by the project owner  
 **Repository:** `Izakami0x/izakami-journal`
 
-Current handoff: work only on phase-09-v2. Phase 09 screens (shared shell, Dashboard, Reports, Journal, Playbooks, Settings) have owner visual acceptance; Settings-width/catalog-archive refinements and narrow-viewport catalog behavior are accepted. D-045 additive Text Input support alongside Dropdown is authored. The Add/Edit Trade modal redesign is authored. On HEAD 5828f17, owner-run Windows 10 frontend verification reports 18/19 focused TradePage tests and 68/69 full-suite tests passing; lint, typecheck, and production build pass. The sole remaining failure is a stale exact-text test query for a nested accessible Required marker; a test-only correction is being authored. Corrected verification and visual/browser keyboard review remain before Phase 09 closure. Phase 08 is closed. Do not start Phase 10 until Phase 09 closes. GitHub Actions is paused.
+Current handoff: work only on phase-09-v2. The shared shell, Reports, Journal, Playbooks, and Settings have owner visual acceptance; the owner reports the Add/Edit Trade modal is working. D-045 additive Text Input support alongside Dropdown is authored. D-046 is the current owner-approved Dashboard-specific visual/layout refinement and supersedes conflicting Dashboard composition details in D-039 only; the rejected hybrid eight-chart matrix remains prohibited. Dashboard implementation and regression tests are authored; Windows 10 automated verification and light/dark/responsive visual review remain pending. Do not close Phase 09 or start Phase 10 until all remaining evidence is recorded. GitHub Actions is paused.
 
 This document is the persistent handoff contract for every AI assistant, agent, or developer working on Izakami Journal. Read it before planning, coding, reviewing, or changing project documentation. If a future instruction conflicts with this document, identify the conflict explicitly and ask for clarification when it changes approved scope. Never silently reinterpret the product.
 
@@ -2485,3 +2485,22 @@ Owner visual review found that archived Concept and Playbook rows collapsed thei
 ## 2026-12-01 current Trade editor handoff
 
 The owner requested a visual/layout-only redesign of the Add/Edit Trade modal. Implementation is authored on `phase-09-v2`: sticky header with submit Save/Close and compact result pill; full-width identity row; grid areas for identity, prices, checklist, Advanced, Evidence, and header actions; exactly four primary price fields; collapsed Advanced values; per-Playbook checklist progress; hidden internal Concept IDs; stacked Dropdown controls; and compact evidence mode/tabs. Existing API, field names, validation, and backend calculation behavior were not intentionally changed. Frontend verification and light/dark, responsive, keyboard, scroll, and submit/save review remain pending. See the latest dated entries in `docs/PROGRESS.md`, `docs/ROADMAP.md`, and `docs/TEST_RESULTS.md`. Continue only on `phase-09-v2`; GitHub Actions remains paused.
+
+
+
+## 2026-12-01 — Dashboard D-046 visual/layout refinement authored
+
+Read the current README, AI Context, DashboardPage, dashboardFilters, DashboardPage tests, App tests, the Edge Ledger Dashboard specification/content-placement audit, D-039, and the existing Dashboard/Edge CSS rules before editing. Confirmed the active branch was phase-09-v2 at ed968604a6d334b66295e50a4cde029a28150d70.
+
+Authored a Dashboard-only presentation refinement:
+- Replaced win/day gauges with stacked outcome bars and the profit-factor ring with a scale bar.
+- Reordered the existing SVG chart row to Cumulative R (6/12), Net daily R (3/12), Trade expectancy (3/12), adding axes, markers, labels, zero baselines, peak/drawdown context, and keyboard-focusable SVG data points.
+- Reworked filters with sticky desktop placement, quick date ranges, reset count, and responsive controls.
+- Added calendar Today/month summary/legend controls.
+- Split Playbook analysis into independent 7/5 columns, with separate discipline and mistake-cost cards, underline breakdown tabs, target-test reach bars/footnote disclosure, sortable tables, zero-trade disclosure, and grouped concept dumbbells.
+- Updated the existing shell theme toggle label to sentence-case Light/Dark without changing its accessible switch names.
+- Added Dashboard regression tests for KPI visual types, quick ranges, and hidden zero-trade rows; updated the alert assertion to reflect the mistake-tag chip moving into the verdict strip.
+
+No API calls, response types, backend/domain calculations, filter populations, schema, workbook, dependencies, or CI workflows were intentionally changed. The recent-trades response does not contain direction or Playbook name; cumulative-R points do not contain dates or per-trade R. Those requested labels/tooltips cannot be fully populated without an API/data-contract change and are not fabricated. D-046 records this limitation and supersedes conflicting Dashboard presentation details in D-039 while retaining the ban on the hybrid eight-chart matrix.
+
+**Verification status:** no local Windows 10 commands have been run for this authored slice. Focused/full frontend tests, lint, typecheck, production build, and light/dark/responsive visual review are pending owner verification. GitHub Actions remains paused. Continue only on phase-09-v2.
