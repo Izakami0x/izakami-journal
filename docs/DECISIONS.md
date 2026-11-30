@@ -218,3 +218,17 @@ Required-to-save is enforced for a complete Trade only after all seven existing 
 6. **View behavior:** Playbook View mode is read-only. Attempting to interact with a field, Used checkbox, or Role/Required control prompts whether to edit the actual Playbook. Edit mode opens only after confirmation; a direct Edit Playbook action is also available.
 
 The owner authorizes the additive SQLite/Alembic migration, SQLAlchemy relationship model, catalog/Trade APIs, Trade editor role resolution, Playbooks UI, and regression tests required for these semantics. Preserve stable Concept/Playbook IDs, Trade presence/value rows, historical references, archive behavior, and all existing financial calculations. No workbook, dependency, workflow, CI, or unrelated feature changes. Work only on `phase-09-v2`; GitHub Actions remains paused. Automated verification and explicit Playbooks visual acceptance remain mandatory before Settings.
+
+
+## D-045 — Text Concept input replaces new Dropdown selection — 2026-11-30
+
+**Status:** Approved by the owner's explicit request to replace the Dropdown choice with Text in the Concept Definition input-type selector.
+
+1. New Concept definitions offer Checkbox, Number, and Text. Text is a free-form string input; unlike Dropdown, it does not use a predefined options list.
+2. Trade entry renders Text Concepts as ordinary text inputs and persists their values through the existing concept_values string mapping and TradeConceptPresence.value column.
+3. Text values follow the existing typed-value boundary: outer whitespace is trimmed, blank values are treated as absent, internal whitespace/content is retained, and a present Text Concept requires a non-empty value. Playbook Required-to-save behavior remains unchanged.
+4. Text Concepts cannot have Dropdown options. No schema migration is needed: concept.input_type is already stored in a string column and Trade values already use nullable text.
+5. Existing Dropdown Concepts and historical Trade values must not be reinterpreted or discarded. Legacy Dropdown records remain readable and editable as Dropdown (existing); their existing option-management and Trade select behavior remain available for those records only. The new Concept selector does not offer Dropdown for new Concepts.
+6. Checkbox and Number behavior, Playbook-scoped Used/Role/Required-to-save, archive/history semantics, financial calculations, and workbook behavior remain unchanged.
+
+This is an owner-approved additive Concept input type and UI-choice refinement. It authorizes the minimal catalog API type extension, Trade-entry renderer, regression tests, and corresponding documentation only. No database migration, workbook edit, dependency change, workflow/CI change, or branch integration is authorized. Continue only on phase-09-v2; GitHub Actions remains paused.
