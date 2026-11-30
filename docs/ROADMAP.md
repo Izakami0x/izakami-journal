@@ -1779,3 +1779,17 @@ The owner reported that Restore did not work in the Playbook Library. Inspection
 The owner reports that Playbook Restore now works in the Playbook Library after the frontend was corrected to call `/api/playbooks/{id}/restore` for archived Playbooks. The owner also reports that all frontend tests passed, including the full suite, and that lint, typecheck, and production build passed after the correction. Exact counts, command transcripts, runtime versions, and tested HEAD SHA were not supplied; none are inferred. These are owner-reported local results, not GitHub Actions CI.
 
 The owner additionally confirmed that the Dashboard Monthly activity calendar and Recent trades layout now look correct. This closes the D-046 visual acceptance for those refinements. Keep Phase 09 and Phase 10 open pending reconciliation of their remaining independent gates. GitHub Actions remains paused and was not triggered.
+
+
+## 2026-12-01 — D-047 Playbook Definition modal verification gate
+
+The Add/Edit/View Playbook modal's two-tab presentation redesign is authored on `phase-09-v2`. It is presentation-only and must preserve D-044 relationship semantics, existing request/payload shape, backend validation, and save logic.
+
+- [ ] Run focused Playbooks tests: `npm test -- src/PlaybooksPage.test.tsx`.
+- [ ] Run full frontend tests: `npm test`.
+- [ ] Run `npm run lint`, `npm run typecheck`, and `npm run build`.
+- [ ] Review desktop light and dark themes; verify fixed header/tabs/footer and active-panel-only scrolling.
+- [ ] Review 360px mobile: no horizontal scroll, visible Needed to complete trade labels, usable controls, and Save visible without scrolling.
+- [ ] Verify unchanged Playbook save payload, role mapping, archived Concept visibility, dirty discard prompts, archive confirmation, View-mode edit confirmation, tab keyboard navigation, and focus containment.
+
+Do not mark D-047 accepted until all owner-run automated checks and explicit visual acceptance are recorded. GitHub Actions remains paused; continue only on phase-09-v2.
