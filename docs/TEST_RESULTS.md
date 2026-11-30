@@ -3357,3 +3357,21 @@ The prior collapsed-Advanced and Playbook Required-progress regressions passed o
 The Dashboard presentation refinement and new regression tests are authored on phase-09-v2. No test, lint, typecheck, or build result is recorded for this slice because the owner's Windows 10 environment has not run the updated branch tip. Required owner-run commands from frontend are: npm test -- src/DashboardPage.test.tsx; npm test; npm run lint; npm run typecheck; npm run build.
 
 Record exact counts, environment, and tested HEAD after execution. Then complete the light/dark, desktop, tablet, and mobile visual review. GitHub Actions remains paused; these are local verification gates, not CI.
+
+
+## 2026-12-01 — Dashboard D-046 first owner-run verification
+
+Owner-provided Windows 10 results (the transcript omitted the tested HEAD SHA and final working-tree status):
+
+| Check | Result | Evidence / notes |
+|---|---|---|
+| Focused TradePage tests | PASS — 19/19 | All Trade editor regressions passed |
+| Focused Dashboard tests | FAIL — 10/11 | Zero-trade disclosure test found two buttons named "Show 1 unused" |
+| Full frontend tests | FAIL — 70 passed / 4 failed across 6 files | One Dashboard selector failure and three App failures caused by the no-data fixture |
+| Frontend lint | PASS | `npm run lint` completed without diagnostics |
+| Frontend typecheck | PASS | `npm run typecheck` completed successfully |
+| Production build | PASS | Vite production build completed successfully |
+
+The App fixture supplies an empty aggregate `metrics: {}`, which is the no-data case exercised by the UI's empty-state assertion. DashboardPage previously dereferenced nested metric properties before reaching that state. The component now treats a metrics object without a string `overall_verdict.label` as unavailable and renders the existing empty state instead. The Dashboard unused-row test now scopes its repeated accessible-name query to the Breakdown card; independent disclosures on the other analysis cards are intentional.
+
+Corrections are authored on `phase-09-v2` in commits `0f8d0d3` and `604d609`. Corrected focused/full frontend tests, lint, typecheck, build, and D-046 light/dark/responsive visual review have not yet been run. These results are owner-run local checks, not CI. GitHub Actions remains paused.
