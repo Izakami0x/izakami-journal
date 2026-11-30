@@ -3,7 +3,7 @@ import { EMPTY_DASHBOARD_FILTERS, type DashboardFilters } from "./dashboardFilte
 
 type CatalogReference = {
   id: string; name: string; role?: string; is_archived: boolean;
-  input_type?: "CHECKBOX" | "NUMBER" | "DROPDOWN";
+  input_type?: "CHECKBOX" | "NUMBER" | "TEXT" | "DROPDOWN";
   required_to_save?: boolean;
   options?: string[];
   value?: string | null;
@@ -647,6 +647,10 @@ export default function TradePage({ initialTradeId, addTradeRequest = 0, initial
                                   <input type="number" step="any" aria-label={concept.name}
                                     value={draft.concept_values[concept.id] ?? ""} disabled={disabled}
                                     onChange={(e) => updateConceptValue(concept.id, e.target.value)} />
+                                ) : inputType === "TEXT" ? (
+                                  <input type="text" aria-label={concept.name}
+                                    value={draft.concept_values[concept.id] ?? ""} disabled={disabled}
+                                    onChange={(e) => updateConceptValue(concept.id, e.target.value)} />
                                 ) : (
                                   <select aria-label={concept.name} value={draft.concept_values[concept.id] ?? ""}
                                     disabled={disabled}
@@ -678,6 +682,11 @@ export default function TradePage({ initialTradeId, addTradeRequest = 0, initial
                                     onChange={(e) => toggleConcept(concept.id, e.target.checked)} />
                                 ) : inputType === "NUMBER" ? (
                                   <input type="number" step="any" aria-label={concept.name}
+                                    value={draft.concept_values[concept.id] ?? ""} disabled={disabled}
+                                    required={Boolean(concept.required_to_save)}
+                                    onChange={(e) => updateConceptValue(concept.id, e.target.value)} />
+                                ) : inputType === "TEXT" ? (
+                                  <input type="text" aria-label={concept.name}
                                     value={draft.concept_values[concept.id] ?? ""} disabled={disabled}
                                     required={Boolean(concept.required_to_save)}
                                     onChange={(e) => updateConceptValue(concept.id, e.target.value)} />
