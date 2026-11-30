@@ -3499,3 +3499,12 @@ The owner confirms that all requested automated checks passed and the Playbook D
 The owner clarified that the previously reported typecheck/build run did not pass. Both `npm run typecheck` and `npm run build` stop at `frontend/src/PlaybooksPage.test.tsx:979` with TS18047 because `savedBody` is still declared as a nullable variable while the assertion accesses `savedBody.current`. Inspection confirmed the declaration and assertion were inconsistent. Corrected the test to use a non-null holder object with a nullable `current` payload, assign the parsed PATCH body to `savedBody.current`, and assert against `savedBody.current`. This is test-only typing/synchronization; production behavior, API payload, and Playbook save logic are unchanged.
 
 The owner reports the focused/full frontend tests, lint, and visual review passed, but typecheck and build are blocked by the TS18047 error above. The holder correction is authored in commit `3093dc2360a1c178ead16f424a31105dc3358bd7`; **corrected local typecheck/build have not yet been run**. D-047 remains open pending those two checks. GitHub Actions remains paused and was not triggered.
+
+
+## 2026-12-01 — Playbook rule groups now update immediately (UX follow-up)
+
+The owner requested live regrouping in the Playbook Definition modal: when a Concept's Role changes, its row should move to the corresponding group immediately rather than waiting for Save/reopen. The Rules editor now updates its group mapping alongside the unsaved Playbook draft. Selecting Not used moves the row into the Not used group and automatically expands that section so the moved row is visible; selecting an active role moves it immediately into that role group. The draft and existing save payload semantics remain unchanged. Added a regression sequence covering active → Not used → Veto → Not used before saving.
+
+Source/test changes: `frontend/src/PlaybooksPage.tsx` and `frontend/src/PlaybooksPage.test.tsx`. Commits: `044cf7948f4397fa003b82da109d2d408fb03a1f`, `2f210f0dbc7da6e70f9f43fd47ae25f2222cf2c8`. This follow-up is authored; focused/full frontend tests, lint, typecheck, build, and visual review are pending owner verification. No backend/API/schema/data-model changes. GitHub Actions remains paused.
+
+The owner subsequently confirmed that the corrected D-047 `npm run typecheck` and `npm run build` pass. Exact transcripts/counts/environment/HEAD were not supplied; this clears the earlier D-047 typecheck/build blocker but does not verify the new live-regrouping follow-up.
