@@ -231,3 +231,8 @@ Keep the current Concept Library as a searchable ordered list with identity, rol
 ## D-043 implementation status — authored, owner review pending (2026-11-29)
 
 The hybrid Concept/Playbook library and modal editors, New Rule/Concept picker, Rules Required-to-save column, and typed Trade controls are authored. The Concept and Playbook libraries remain searchable list views; editor surfaces are centered modals. This does not clear the Playbooks gate. Automated verification and owner visual acceptance at desktop and narrow widths, in light/dark themes and keyboard navigation, remain required. Do not begin Settings.
+
+
+## Owner-approved catalog archive presentation refinement — 2026-11-30
+
+In both Concept Library and Playbook Library, show active records by default. Archived records must be hidden behind an independent Show archived control for each library and, when expanded, appear in a clearly separated section at the bottom of that library. Preserve Restore actions and all existing historical-reference semantics. This owner clarification refines library presentation without changing the API or data model. Settings should use the available content width on desktop rather than an arbitrary narrow fixed cap, while preserving responsive breakpoints.
