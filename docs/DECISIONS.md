@@ -246,7 +246,7 @@ The Dashboard presentation is refined as follows:
 - Keep the three existing SVG analytical charts; order and size them as Cumulative R (6/12), Net daily R (3/12), and Trade expectancy (3/12). Cumulative R uses axes, gridlines, point markers, positive/negative area tint to the zero baseline, peak and drawdown annotations, and focusable native SVG titles. Net daily R uses signed bars, ticks, date labels, and focusable native SVG titles. Do not add a chart library or the rejected hybrid eight-chart matrix.
 - Keep recent trades and monthly activity as the next row, with a 4/8 split. Add month navigation, Today, month summary, and a calendar legend where supported by the existing calendar response.
 - Recompose Playbook analysis into a 7/5 independent-column layout: left stack of Does discipline pay, Cost of mistakes, Breakdown tabs, and Target test; right dumbbell concept comparison grouped Required, Any of, Veto, Tag.
-- Performance tables use right-aligned numeric columns, client-side sortable headers, default Trades-descending order, and zero-trade rows hidden behind Show N unused controls.
+- Analysis tables use right-aligned numeric columns, client-side sortable headers, default Trades-descending order (eligible-count descending for Target test), and zero-trade rows hidden behind Show N unused controls. The Recent trades table sorts by Date descending by default and supports Date, Symbol, and Net R sorting.
 - Add quick date-range chips through the existing Dashboard filter callback, sticky desktop filters, and responsive single-column behavior below 900px.
 - Preserve the existing global theme toggle, using the requested compact Light/Dark presentation.
 
