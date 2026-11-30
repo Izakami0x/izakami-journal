@@ -187,3 +187,8 @@ Implementation is authored in `frontend/src/SettingsPage.tsx` and `frontend/src/
 The owner requested the Settings configuration surface use the available desktop content width and requested independent archive disclosure controls in the Concept and Playbook libraries. Active records remain visible by default. Each Show archived control reveals a distinct archive section at the bottom of its library, including Restore actions. The existing unfiltered GET /api/playbooks endpoint is used to retrieve archived Playbooks; no backend or schema changes are authorized.
 
 Implementation is authored in SettingsPage.tsx, PlaybooksPage.tsx, and styles.css. The initial owner transcript exposed three stale Playbooks test fixtures that mocked the former active-only endpoint. Test fixtures and archived-Concept visibility coverage were corrected in d04ea1299e9122f088b0af2b4f4797d7e8db8d73. Corrected tests and the full frontend checks remain pending. Complete the documented desktop light/dark, narrow-width, and keyboard/focus review before accepting the slice.
+
+
+## 2026-11-30 — Archived catalog row layout correction
+
+Owner visual review found that archived Concept and Playbook rows collapsed their detail column to the 30px ordering-control track. Active rows contain three grid children, but archived rows intentionally omit the ordering controls and contain only details plus actions; the shared three-column grid therefore placed details in the narrow first track. The CSS now gives archived rows a two-column desktop layout (details flex, actions intrinsic) and a stacked narrow layout (actions below details). This is presentation-only; active rows, archive/restore behavior, APIs, data, and Settings are unchanged. Owner rerun and visual acceptance are pending.
