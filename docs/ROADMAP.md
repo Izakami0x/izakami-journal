@@ -1829,3 +1829,5 @@ The split list/detail presentation is authored on `phase-09-v2`. It replaces the
 ### D-048 follow-up correction — 2026-12-01
 
 The first owner rerun after the JSX fix exposed obsolete `setPlaybookViewMode(false)` calls in the retained Add/Edit handlers and an unused catch parameter. Both source issues are corrected in `9e11697f940c16d499a72e78992ea91685619b53`. This does not change the Add/Edit modal flow or performance-load error behavior. **Focused/full frontend tests, lint, typecheck, and production build remain pending on the corrected branch tip.** Do not close D-048 or proceed to the next gated slice until these checks and the required desktop light/dark, narrow/mobile, keyboard/menu, archive/restore, table overflow, and unchanged save-payload reviews are accepted. GitHub Actions remains paused.
+
+A subsequent branch-tip inspection found that one obsolete setter call remained in `editPlaybook()` despite the earlier correction note. The final call was removed in `c4ab89e508771325f15533016640be8ee322d15b`. This is a narrow completion of the same correction; the D-048 verification and owner visual-review gates remain open.
