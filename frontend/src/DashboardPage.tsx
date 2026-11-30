@@ -261,7 +261,7 @@ function EdgeProfitFactorScale({ value }: { value: string | null }) {
   const parsed = safeNumber(value);
   const noLosses = value === "no losses";
   const width = parsed === null ? (noLosses ? 100 : 0) : Math.max(0, Math.min(3, parsed)) / 3 * 100;
-  return <div className="edge-profit-factor-scale" role="img" aria-label={noLosses ? "Profit factor infinite, no losing trades" : "Profit factor scale from zero to three; break-even at one"}>
+  return <div className="edge-profit-factor-scale" role="img" aria-label={noLosses ? "Profit factor infinite, no losing trades" : parsed === null ? "Profit factor unavailable; scale from zero to three, break-even at one" : "Profit factor scale from zero to three; break-even at one"}>
     <div className="edge-profit-factor-track"><i style={{ width: width + "%" }} /><span className="edge-profit-factor-marker" /></div>
     <span className="edge-profit-factor-break-even">Break-even</span>
   </div>;
@@ -785,7 +785,7 @@ export default function DashboardPage({onSelectTrade,filters,onFiltersChange}:{o
           <EdgeMetric label="Trade win %" value={formatPercent(metrics.win_rate)} note={"W " + metrics.wins + " · L " + metrics.losses + " · BE " + metrics.breakeven}>
             <EdgeStackBar wins={metrics.wins} breakeven={metrics.breakeven} losses={metrics.losses} label={"Wins " + metrics.wins + ", breakeven " + metrics.breakeven + ", losses " + metrics.losses} />
           </EdgeMetric>
-          <EdgeMetric label="Profit factor" value={noLosses ? "∞" : formatNumber(profitFactor)} note={noLosses ? "No losing trades" : "Gross profit ÷ gross loss"}>
+          <EdgeMetric label="Profit factor" value={noLosses ? "∞" : formatNumber(profitFactor)} note={noLosses ? "No losing trades" : profitFactor === null ? "No counted trades" : "Gross profit ÷ gross loss"}>
             <EdgeProfitFactorScale value={profitFactor} />
           </EdgeMetric>
           <EdgeMetric label="Day win %" value={formatPercent(kpis?.day_win_rate ?? null)} note={winningDays + " winning · " + losingDays + " losing days"}>
