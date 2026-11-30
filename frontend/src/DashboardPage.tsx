@@ -493,7 +493,7 @@ function EdgeConceptComparison({ concepts }: { concepts: DashboardConceptBreakdo
       </section>;
     })}
     {comparable.length > 0 && <div className="edge-dumbbell-ticks">
-      {[-extent, -extent / 2, 0, extent / 2, extent].map((tick, index) => <span key={index}>{formatSignedR(tick.toString())}</span>)}
+      <div>{[-extent, -extent / 2, 0, extent / 2, extent].map((tick, index) => <span key={index}>{formatSignedR(tick.toString())}</span>)}</div>
     </div>}
     {unavailable.length > 0 && <details className="edge-no-comparison">
       <summary>{unavailable.length} concepts with no comparison yet</summary>
@@ -557,7 +557,7 @@ function DashboardMonthlyRCalendar({ months }: { months: DashboardMonthlyRCalend
               {day && <><strong>{formatSignedR(day.net_r)}</strong><small>{day.trade_count} {day.trade_count === 1 ? "trade" : "trades"}</small></>}
             </div>;
           })}
-          <div className="dashboard-r-calendar-week-total" role="gridcell"
+          <div className={"dashboard-r-calendar-week-total " + (!week ? "empty" : Number(week.net_r) > 0 ? "positive" : Number(week.net_r) < 0 ? "negative" : "flat")} role="gridcell"
             aria-label={week && week.trade_count > 0 ? "Week " + (weekIndex + 1) + ": " + formatSignedR(week.net_r) + ", " + week.trade_count + " trades" : "Week " + (weekIndex + 1) + ": no eligible trades"}>
             <span>Week</span>
             {week && week.trade_count > 0 && <><strong>{formatSignedR(week.net_r)}</strong><small>{week.trade_count} trades</small></>}
