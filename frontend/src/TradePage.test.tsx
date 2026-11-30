@@ -174,6 +174,17 @@ describe("TradePage", () => {
     expect(within(dialog).queryByText(/· checkbox/i)).toBeNull();
   });
 
+  it("updates the required checklist progress when a Concept checkbox is toggled", async () => {
+    render(<TradePage />);
+    await screen.findByText("No trades recorded yet.");
+    fireEvent.click(screen.getByRole("button", { name: "+ ADD TRADE" }));
+    const dialog = await screen.findByRole("dialog", { name: "Add trade" });
+    fireEvent.change(within(dialog).getByLabelText("Playbook"), { target: { value: "PB01" } });
+    expect(within(dialog).getByText("Required 0/1")).toBeTruthy();
+    fireEvent.click(within(dialog).getByRole("checkbox"));
+    expect(within(dialog).getByText("Required 1/1 ✓")).toBeTruthy();
+  });
+
   it("groups notes and timeframe evidence before side-by-side Entry and Exit links", async () => {
     fetchMock.mockImplementation(async (input) => {
       if (String(input) === "/api/trades") return jsonResponse([archivedTrade]);
