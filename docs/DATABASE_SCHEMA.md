@@ -85,7 +85,7 @@ Do not remove punctuation or internal characters from the comparison key. Preser
 |---|---|---|
 | id | TEXT PK | Immutable; C01–C16 for workbook baseline, UUID for new Concepts |
 | name | TEXT | Editable, non-empty |
-| input_type | TEXT | `CHECKBOX`, `NUMBER`, or `DROPDOWN`; defines the Trade-entry value control |
+| input_type | TEXT | `CHECKBOX`, `NUMBER`, or `TEXT` for new Concepts; legacy `DROPDOWN` definitions remain readable for compatibility. Defines the Trade-entry value control |
 | display_order | INTEGER | Editable ordering; not identity |
 | is_archived | INTEGER | Boolean; default false; archived Concepts are hidden from new selections by default |
 | created_at / updated_at | TEXT | Application metadata |
