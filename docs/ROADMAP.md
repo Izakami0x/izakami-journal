@@ -12,8 +12,8 @@
 | 05 | Playbooks and concepts | Complete | Unbounded Concepts and Playbooks; stable IDs, editable roles/fields, archive lifecycle, and active-versus-historical dynamic references verified. Performance outputs are calculated and verified in Phase 07 |
 | 06 | Trade journal and validation | Complete | Trade CRUD/UI plus workbook-derived record diagnostics: all-statistics exclusions, warning-only conditions, and analysis-specific omissions; deterministic API and field-level UI feedback verified. No trading metrics or statistical aggregates are calculated in this phase |
 | 07 | Calculation engine | Complete — closed after owner-run Windows 10 verification at `ce3bd8b91cc436dcf640f2c5e54b4462afb7cf2a` (Ruff passed; focused Trade API 40 passed; full backend suite 190 passed, 1 expected Windows-only skip; clean working tree) | Consume Phase 06 diagnostic classifications; R-only and Currency P/L modes plus all derived metrics, statistical inclusion, and adherence pass reference test vectors |
-| 08 | Dashboard and analytics | In progress — Tasks 01–06 owner-accepted; P08-EXIT-01 correction authored, Windows 10 verification and visual acceptance pending | All workbook dashboard sections, filters, charts, intentional filter exceptions, and four collapsible Dashboard groups match the approved source/specification |
-| 09 | UI integration and refinement | Screen-level owner acceptance complete; final narrow/keyboard evidence for the latest Settings/catalog refinement remains open. | Implement the sole Edge Ledger reference across all five screens, preserve workbook/API behavior, and pass responsive/accessibility checks with owner review per slice |
+| 08 | Dashboard and analytics | Complete — Tasks 01–06 and P08-EXIT-01 owner-accepted; see Phase 08 Exit Audit | All workbook dashboard sections, filters, charts, intentional filter exceptions, and four collapsible Dashboard groups match the approved source/specification |
+| 09 | UI integration and refinement | Screen-level owner acceptance complete; narrow-viewport catalog layout accepted; keyboard/focus-specific review remains open. | Implement the sole Edge Ledger reference across all five screens, preserve workbook/API behavior, and pass responsive/accessibility checks with owner review per slice |
 | 10 | Full verification | Not started | Unit, integration, end-to-end, regression, edge-case, and manual test suites pass |
 | 11 | Production hardening | Not started | Security, persistence, recovery, performance, error handling, and deployment checks pass |
 | 12 | Release | Not started | Production build, deployment/runbook, release notes, known limitations, and sign-off complete |
@@ -24,10 +24,11 @@
 - [x] Shared shell, Dashboard, Reports, Journal, Playbooks, and Settings have owner visual acceptance.
 - [x] Latest owner-run frontend suite: 65 passed across 6 files; lint, typecheck, and production build passed (Windows 10; exact tested HEAD omitted).
 - [x] Archived Playbook desktop row layout visually accepted after the two-column grid correction.
-- [ ] Final narrow-viewport and keyboard/focus review for the latest Settings/catalog refinement; record exact tested HEAD and working-tree state.
+- [x] Narrow-viewport Concept and Playbook catalog layout confirmed working by the owner.
+- [ ] Keyboard/focus-specific review for the latest Settings/catalog refinement; record exact tested HEAD and working-tree state.
 - [ ] Close Phase 09 after the remaining responsive/accessibility evidence is recorded.
 
-**Next phase gate:** Phase 10 Full verification is not eligible yet. Phase 08 remains in progress because P08-EXIT-01 still requires Windows 10 verification and owner visual acceptance. Follow the gate policy: close Phase 08 before beginning Phase 10. GitHub Actions remains paused; do not trigger CI. Continue only on phase-09-v2.
+**Next phase gate:** Phase 08 is closed. Phase 10 Full verification remains gated on Phase 09 closure; complete the remaining keyboard/focus review and record the exact tested HEAD/working-tree state first. GitHub Actions remains paused; do not trigger CI. Continue only on phase-09-v2.
 
 **Previous Journal gate — New/Edit Trade editor on `phase-09-v2`:**
 - [x] Shared shell, Dashboard, and D-040 Reports owner-accepted.
