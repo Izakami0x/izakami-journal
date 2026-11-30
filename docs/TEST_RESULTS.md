@@ -3242,3 +3242,10 @@ npm run build
 ```
 
 After automated checks, review Settings in light and dark themes at 1440 × 900, then a narrow viewport, including keyboard/focus behavior. Record exact current HEAD, command outputs, and explicit Settings visual acceptance. GitHub Actions remains paused and must not be triggered.
+
+
+## 2026-11-30 — Settings first frontend verification and regression correction
+
+The owner supplied a Windows PowerShell verification transcript for the Settings refactor. The full frontend suite reported **62 passed, 1 failed**. The sole failure was a Playbooks stylesheet assertion that still expected the former Settings control dimensions (`height: 38px; padding: 0 10px`) after the approved compact Settings refactor changed those controls to `height: 33px; padding: 0 9px`. The production stylesheet retained the expected selector, width, minimum width, and border behavior; the test's exact CSS expectation was stale.
+
+A test-only correction now updates that expected declaration to the current compact dimensions in commit `527546625697881bf35509b2dbacb64664bd1344`. No production CSS or runtime behavior was changed by this correction. The focused Settings test had previously reported 4 passed. The transcript's lint, typecheck, and build commands did not trigger their failure guards; record them as command-level non-failure evidence, not as independently inspected output. The corrected full test suite and focused Settings test must be rerun on the new HEAD. Settings visual review and explicit owner acceptance remain pending. GitHub Actions remains paused and was not triggered.
