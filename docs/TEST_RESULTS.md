@@ -3464,3 +3464,18 @@ D-048's split list/detail Playbook Library is authored. Added regression coverag
 
 
 D-048 review follow-up: the Playbook-only New Rule / Concept picker test was replaced with coverage confirming rule assignment remains in the Edit modal and the detail has no such action. Archive/restore tests now exercise the per-row native overflow menus; archive confirmation is asserted. Added a threshold-reached test for Verdict and low-sample flags, plus keyboard focus/open checks for the native details menu. No test commands have been run against this revision yet.
+
+
+## 2026-12-01 — D-048 JSX parse failure and correction
+
+Owner-reported local verification on the preceding D-048 revision:
+
+| Command | Result | Detail |
+|---|---|---|
+| `npm test -- src/PlaybooksPage.test.tsx` | FAIL | Vitest could not transform `PlaybooksPage.tsx`: missing closing JSX `</div>` for the Playbook Library tab panel; 0 tests ran. |
+| `npm test` | FAIL | 41 tests passed across the other four suites; `PlaybooksPage.test.tsx` and `App.test.tsx` failed to transform due to the same JSX parse error. |
+| `npm run lint` | FAIL | ESLint parser error at `PlaybooksPage.tsx:1049`. |
+| `npm run typecheck` | FAIL | TS17008/TS1381/TS1005 from the missing JSX closing tag. |
+| `npm run build` | FAIL | Blocked by the same TypeScript JSX parse errors. |
+
+Correction: added the missing Playbook Library tab-panel closing tag in commit `1837306f06f98f5613e17decf39dbd0dac5f9201`. Rerun all five commands against that commit before recording any passing result. GitHub Actions remains paused and was not triggered.
