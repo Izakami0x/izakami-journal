@@ -3454,3 +3454,10 @@ Focused/full frontend tests, lint, and visual review are owner-reported passed; 
 Authored a presentation/state-update refinement so the Rules tab immediately moves a Concept row when its Role changes. Not used selections move into and expand the Not used section; active roles move to their corresponding group. Added regression coverage for active → Not used → Veto → Not used without saving between changes. The existing unsaved draft and request payload remain authoritative; no backend/API/data-model changes.
 
 **Verification pending:** focused Playbooks tests, full frontend suite, lint, typecheck, production build, and owner visual review. GitHub Actions remains paused. Separately, the owner confirms the prior D-047 corrected typecheck and production build now pass; exact command output/counts/environment/HEAD were not supplied.
+
+
+## 2026-12-01 — D-048 Playbook Library redesign verification handoff
+
+D-048's split list/detail Playbook Library is authored. Added regression coverage for default selection, the replacement detail view, early-data notice, conditional Verdict/low-sample behavior, presence count labeling, archived-used Concept badges, and the new layout CSS. The backend definition of `follow_rate` was directly inspected and confirmed as `concept-present eligible trades / all eligible Playbook trades`; it is not a measure of rule adherence.
+
+**Not yet run on the current commit:** `npm test -- src/PlaybooksPage.test.tsx`, `npm test`, `npm run lint`, `npm run typecheck`, and `npm run build`. Also pending owner review: desktop light/dark, narrow/mobile stack and scroll-to-detail, list overflow menus, archived restore, table horizontal scrolling, and unchanged Add/Edit payload behavior. GitHub Actions remains paused and was not triggered.

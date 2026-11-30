@@ -283,3 +283,22 @@ The implementation must not change the database/model, API requests or payload s
 Implementation is authored on `phase-09-v2` in `frontend/src/PlaybooksPage.tsx`, `frontend/src/PlaybooksPage.test.tsx`, and the appended Playbook-modal CSS section in `frontend/src/styles.css`. No backend, schema, API, calculation, workbook, dependency, or CI workflow changes are part of D-047.
 
 **Verification status: NOT RUN.** Focused/full frontend tests, lint, typecheck, production build, and owner visual acceptance in light/dark desktop and 360px mobile remain pending. GitHub Actions remains paused.
+
+
+## D-048 — Playbook Library split list/detail redesign — 2026-12-01
+
+**Status:** Approved by the owner for a presentation-only redesign of the Playbook Library tab. This replaces the earlier Playbook View modal; Add and Edit modals remain.
+
+- Remove the Playbook selection-chip row, Configuration Library eyebrow/header counts, and Identity / Rules / Status list label. Retain the Concept Library / Playbook Library navigation tabs.
+- Use a two-column workspace: 300px Playbook list and flexible selected-Playbook detail. Select the first active Playbook by default and visually highlight the selected row.
+- The list places search, Add Playbook, and the Show archived count link at the top. Rows show only the Playbook name and selected-concept count. Each row uses a keyboard-operable overflow menu for Move up, Move down, Archive (with existing confirmation), or Restore for archived rows. No row View/Edit buttons.
+- The selected detail begins with name, thesis, one Edit Playbook action, and an overflow menu for Archive/Restore. Below the existing settings-driven minimum sample threshold, show the early-data notice and omit Verdict; at/above the threshold show Verdict. Keep the seven requested metrics in a four-column responsive grid.
+- The rule performance table groups only Used concepts by their Playbook-scoped Role. Its columns are Rule, Present in, Net R, Profit factor, and Win rate. The backend `follow_rate` is confirmed to be concept-presence frequency: `trades_present / eligible_playbook_trades`; display the backend-provided present count and percentage, not an adherence rate. Show the Needed to complete trade badge only when the existing relationship flag is true. Keep Archived badges for archived Concepts still used by the Playbook. Suppress per-row low-sample flags while the early-data notice is active.
+- Remove the New Rule / Concept action from this detail; Concept creation remains in the Concept Library.
+- Put the existing definition fields in a collapsed native details disclosure, in this order: instruments/timeframes, entry trigger, stop-loss rule, target/exit rule, invalidation, written rules.
+- On narrow screens, stack list and detail; selecting a row scrolls to the detail. The rule table has a horizontally scrollable wrapper. Native buttons and details/summary menus retain keyboard operation and visible focus.
+- Keep both light and dark themes.
+
+This decision changes only Playbook Library presentation and its replacement of the old View modal. Preserve all existing backend-owned metrics, eligible-trade populations, settings thresholds, API requests/response data, archive/order operations, relationship semantics, Add/Edit modal behavior, and Playbook save payloads. No backend, API, schema, calculation, workbook, dependency, CI workflow, or branch-integration changes are authorized. Continue only on `phase-09-v2`; GitHub Actions remains paused.
+
+**Verification status: NOT RUN.** Owner-run focused/full frontend tests, lint, typecheck, production build, and desktop light/dark plus narrow/mobile keyboard review remain pending.

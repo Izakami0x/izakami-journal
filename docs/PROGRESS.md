@@ -3508,3 +3508,12 @@ The owner requested live regrouping in the Playbook Definition modal: when a Con
 Source/test changes: `frontend/src/PlaybooksPage.tsx` and `frontend/src/PlaybooksPage.test.tsx`. Commits: `044cf7948f4397fa003b82da109d2d408fb03a1f`, `2f210f0dbc7da6e70f9f43fd47ae25f2222cf2c8`. This follow-up is authored; focused/full frontend tests, lint, typecheck, build, and visual review are pending owner verification. No backend/API/schema/data-model changes. GitHub Actions remains paused.
 
 The owner subsequently confirmed that the corrected D-047 `npm run typecheck` and `npm run build` pass. Exact transcripts/counts/environment/HEAD were not supplied; this clears the earlier D-047 typecheck/build blocker but does not verify the new live-regrouping follow-up.
+
+
+## 2026-12-01 — D-048 Playbook Library split list/detail redesign authored
+
+Implemented the owner-approved Playbook Library presentation replacement on `phase-09-v2`. The old Playbook selection chips and View modal are removed. The Playbook Library now uses a 300px list / flexible detail layout, first-active-Playbook default selection, selected-row styling, search/Add/Show archived list controls, per-row native overflow menus for ordering/archive/restore, and a selected detail panel with Edit and Archive/Restore actions. The detail includes the existing settings-driven early-data threshold notice, seven KPI values and conditional Verdict, a horizontally scrollable role-grouped Used-concepts performance table, and a collapsed Playbook definition disclosure. Narrow selection scrolls to detail. Add/Edit modals remain.
+
+The existing backend `follow_rate` implementation was inspected: it is the number of eligible Playbook Trades containing the Concept divided by all eligible Trades for that Playbook. The UI therefore labels this Present in and shows the backend's present count / eligible count plus its backend-provided percentage. No calculations, API payloads, backend, schema, archive semantics, or save behavior were changed intentionally.
+
+**Verification status: NOT RUN.** Focused/full frontend tests, lint, typecheck, production build, light/dark review, responsive review, and keyboard/menu review are pending owner verification. GitHub Actions remains paused; no CI was triggered.

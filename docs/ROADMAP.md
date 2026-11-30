@@ -1817,3 +1817,10 @@ The owner clarified that the final typecheck/build did not pass: both commands r
 The Rules tab now updates group placement immediately when a Concept's Role changes, without requiring Save or reopening the Playbook. Switching to Not used moves the row into the Not used section and expands it; switching to an active role moves the row into the corresponding active group. Added a regression test for both directions in one unsaved editing session. No API, save payload, backend, or data-model changes are intended.
 
 **Verification pending:** focused/full frontend tests, lint, typecheck, production build, and owner visual review. This is a small follow-up to the accepted D-047 modal, not a new phase or scope expansion. GitHub Actions remains paused.
+
+
+## 2026-12-01 — D-048 Playbook Library redesign
+
+The split list/detail presentation is authored on `phase-09-v2`. It replaces the old Playbook View modal while retaining Add/Edit modals. All data and backend-owned calculation behavior remain unchanged. The settings-driven minimum Playbook sample threshold controls the early-data notice and Verdict visibility. The `follow_rate` field is confirmed to represent presence frequency, displayed as Present in with its present-trade count and percentage.
+
+**Verification pending:** focused/full frontend tests, lint, typecheck, production build, desktop light/dark, narrow layout, keyboard navigation, native overflow menus, and mobile selection-to-detail scrolling. GitHub Actions remains paused.

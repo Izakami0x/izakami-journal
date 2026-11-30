@@ -50,6 +50,18 @@ const initialPlaybooks = [{
   selected_concept_ids: ["C01", "C02"],
 }];
 
+
+const initialPerformance = {
+  playbook: { id: "PB01", name: "Baseline Playbook", thesis: "Source thesis", is_archived: false },
+  eligible_trade_count: 2,
+  performance: { trades: 2, win_rate: "0.5", net_pl: "10", net_r: "0.5", average_r: "0.25", profit_factor: "1.5", average_adherence: "0.75", verdict: "Early sample", t_stat: null },
+  concepts: [
+    { concept_id: "C01", name: "Concept One", role: "REQUIRED", is_archived: false, required_to_save: true, used: true, trades: 1, follow_rate: "0.5", net_r: "1", profit_factor: "no losses", win_rate: "1", flag: "low sample" },
+    { concept_id: "C02", name: "Archived Concept", role: "VETO", is_archived: true, required_to_save: false, used: true, trades: 1, follow_rate: "0.5", net_r: "-1", profit_factor: "0", win_rate: "0", flag: "low sample" },
+    { concept_id: "C03", name: "Concept Three", role: "TAG", is_archived: false, required_to_save: false, used: false, trades: 0, follow_rate: "0", net_r: null, profit_factor: null, win_rate: null, flag: null },
+  ],
+};
+
 function jsonResponse(body: unknown, status = 200): Response {
   return {
     ok: status >= 200 && status < 300,
@@ -67,6 +79,8 @@ describe("PlaybooksPage", () => {
       const url = String(input);
       const method = init?.method ?? "GET";
       if (url === "/api/concepts" && method === "GET") return jsonResponse(initialConcepts);
+      if (url === "/api/settings" && method === "GET") return jsonResponse({ profile: { min_trades_playbook: 30 } });
+      if (url === "/api/playbooks/PB01/performance" && method === "GET") return jsonResponse(initialPerformance);
       if ((url === "/api/playbooks?active_only=true" || url === "/api/playbooks") && method === "GET") return jsonResponse(initialPlaybooks);
       if (url === "/api/concepts/C01" && method === "PATCH") {
         return jsonResponse({ ...initialConcepts[0], name: "Renamed concept" });
@@ -114,6 +128,10 @@ describe("PlaybooksPage", () => {
     expect(stylesheet).toContain(".pb-required-control span { display: inline; }");
     expect(stylesheet).toContain("grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);");
     expect(stylesheet).toContain(".catalog-archived-section { margin-top: 14px; padding-top: 13px; border-top: 1px solid var(--line); }");
+    expect(stylesheet).toContain(".pb-library { display:grid; grid-template-columns:300px minmax(0,1fr); gap:16px; align-items:start; }");
+    expect(stylesheet).toContain(".pb-stats { display:grid; grid-template-columns:repeat(4,minmax(0,1fr));");
+    expect(stylesheet).toContain(".pb-detail table { width:100%; min-width:590px;");
+    expect(stylesheet).toContain(".pb-item.is-selected { border-left-color:var(--accent); background:var(--canvas); }");
     expect(stylesheet).toContain(
       ".catalog-field input, .catalog-field select, .catalog-field textarea, .catalog-search input { width: 100%; min-width: 0; padding: 10px; border: 1px solid var(--control-border);",
     );
@@ -213,8 +231,8 @@ describe("PlaybooksPage", () => {
 
     fireEvent.click(screen.getByRole("tab", { name: /PLAYBOOK LIBRARY/ }));
     const playbookPanel = screen.getByRole("tabpanel", { name: /PLAYBOOK LIBRARY/ });
-    expect(within(playbookPanel).getByRole("button", { name: "+ ADD PLAYBOOK" })).toBeTruthy();
-    fireEvent.click(within(playbookPanel).getByRole("button", { name: "+ ADD PLAYBOOK" }));
+    expect(within(playbookPanel).getByRole("button", { name: "+ Add playbook" })).toBeTruthy();
+    fireEvent.click(within(playbookPanel).getByRole("button", { name: "+ Add playbook" }));
     expect(within(playbookPanel).getByRole("dialog", { name: "New playbook" })).toBeTruthy();
     expect(within(playbookPanel).queryByText("Unsaved changes")).toBeNull();
     for (const name of [
@@ -281,7 +299,7 @@ describe("PlaybooksPage", () => {
 
     fireEvent.click(closeOptions);
     fireEvent.click(screen.getByRole("tab", { name: /PLAYBOOK LIBRARY/ }));
-    fireEvent.click(screen.getByRole("button", { name: "+ ADD PLAYBOOK" }));
+    fireEvent.click(screen.getByRole("button", { name: "+ Add playbook" }));
     const playbookDialog = screen.getByRole("dialog", { name: "New playbook" });
     const playbookName = within(playbookDialog).getByRole("textbox", { name: "Playbook name" });
     const playbookLastAction = within(playbookDialog).getByRole("button", { name: "Cancel" });
@@ -330,8 +348,8 @@ describe("PlaybooksPage", () => {
     await waitFor(() => expect(screen.getByLabelText("Name")).toHaveFocus());
 
     fireEvent.click(screen.getByRole("tab", { name: /PLAYBOOK LIBRARY/ }));
-    await screen.findByRole("heading", { name: "All playbooks" });
-    fireEvent.click(screen.getByRole("button", { name: "Edit Baseline Playbook" }));
+    await screen.findByRole("heading", { name: "Baseline Playbook" });
+    fireEvent.click(screen.getByRole("button", { name: "Edit playbook" }));
     await waitFor(() => expect(screen.getByLabelText("Playbook name")).toHaveFocus());
   });
 
@@ -346,8 +364,8 @@ describe("PlaybooksPage", () => {
     await waitFor(() => expect(conceptEdit).toHaveFocus());
 
     fireEvent.click(screen.getByRole("tab", { name: /PLAYBOOK LIBRARY/ }));
-    await screen.findByRole("heading", { name: "All playbooks" });
-    const playbookEdit = screen.getByRole("button", { name: "Edit Baseline Playbook" });
+    await screen.findByRole("heading", { name: "Baseline Playbook" });
+    const playbookEdit = screen.getByRole("button", { name: "Edit playbook" });
     fireEvent.click(playbookEdit);
     await waitFor(() => expect(screen.getByLabelText("Playbook name")).toHaveFocus());
     fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
@@ -375,8 +393,8 @@ describe("PlaybooksPage", () => {
     await screen.findByRole("heading", { name: "All concepts" });
 
     fireEvent.click(screen.getByRole("tab", { name: /PLAYBOOK LIBRARY/ }));
-    await screen.findByRole("heading", { name: "All playbooks" });
-    fireEvent.click(screen.getByRole("button", { name: "Edit Baseline Playbook" }));
+    await screen.findByRole("heading", { name: "Baseline Playbook" });
+    fireEvent.click(screen.getByRole("button", { name: "Edit playbook" }));
     fireEvent.click(screen.getByRole("tab", { name: /Rules/ }));
 
     const notUsedGroup = screen.getByRole("button", { name: /Not used/ });
@@ -494,8 +512,8 @@ describe("PlaybooksPage", () => {
     render(<PlaybooksPage />);
     await screen.findByRole("heading", { name: "All concepts" });
     fireEvent.click(screen.getByRole("tab", { name: /PLAYBOOK LIBRARY/ }));
-    await screen.findByRole("heading", { name: "All playbooks" });
-    fireEvent.click(screen.getByRole("button", { name: "+ ADD PLAYBOOK" }));
+    await screen.findByRole("heading", { name: "Baseline Playbook" });
+    fireEvent.click(screen.getByRole("button", { name: "+ Add playbook" }));
     fireEvent.change(screen.getByLabelText("Playbook name"), {
       target: { value: "New setup" },
     });
@@ -548,7 +566,7 @@ describe("PlaybooksPage", () => {
 
     expect(screen.queryByText("C01", { exact: true })).toBeNull();
     fireEvent.click(screen.getByRole("tab", { name: /PLAYBOOK LIBRARY/i }));
-    await screen.findByRole("heading", { name: "All playbooks" });
+    await screen.findByRole("heading", { name: "Baseline Playbook" });
     expect(screen.queryByText("PB01", { exact: true })).toBeNull();
   });
 
@@ -581,7 +599,7 @@ describe("PlaybooksPage", () => {
     await screen.findByRole("heading", { name: "All concepts" });
     fireEvent.click(screen.getByRole("tab", { name: /PLAYBOOK LIBRARY/ }));
     const panel = screen.getByRole("tabpanel", { name: /PLAYBOOK LIBRARY/ });
-    const library = within(panel).getByRole("region", { name: "All playbooks" });
+    const library = within(panel).getByRole("region", { name: "Baseline Playbook" });
     expect(within(library).queryByText("Archived Playbook")).toBeNull();
     fireEvent.click(within(library).getByRole("button", { name: "SHOW ARCHIVED (1)" }));
     const archived = within(library).getByRole("region", { name: "Archived playbooks" });
@@ -614,7 +632,7 @@ describe("PlaybooksPage", () => {
     fireEvent.change(within(playbookPanel).getByRole("textbox", { name: "Search playbooks" }), {
       target: { value: "Custom playbook 150" },
     });
-    const playbookLibrary = within(playbookPanel).getByRole("region", { name: "All playbooks" });
+    const playbookLibrary = within(playbookPanel).getByRole("region", { name: "Baseline Playbook" });
     expect(within(playbookLibrary).getByText("Custom playbook 150")).toBeTruthy();
     expect(within(playbookLibrary).queryByText("Custom playbook 149")).toBeNull();
   });
@@ -650,8 +668,8 @@ describe("PlaybooksPage", () => {
     render(<PlaybooksPage />);
     await screen.findByRole("heading", { name: "All concepts" });
     fireEvent.click(screen.getByRole("tab", { name: /PLAYBOOK LIBRARY/ }));
-    await screen.findByRole("heading", { name: "All playbooks" });
-    fireEvent.click(screen.getByRole("button", { name: "+ ADD PLAYBOOK" }));
+    await screen.findByRole("heading", { name: "Baseline Playbook" });
+    fireEvent.click(screen.getByRole("button", { name: "+ Add playbook" }));
     fireEvent.change(screen.getByLabelText("Playbook name"), {
       target: { value: "Large catalog setup" },
     });
@@ -780,7 +798,7 @@ describe("PlaybooksPage", () => {
     render(<PlaybooksPage />);
     await screen.findByRole("heading", { name: "All concepts" });
     fireEvent.click(screen.getByRole("tab", { name: /PLAYBOOK LIBRARY/ }));
-    fireEvent.click(screen.getByRole("button", { name: /SHOW ARCHIVED/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Show archived/ }));
     expect(await screen.findByRole("button", { name: "Restore Baseline Playbook" })).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Restore Baseline Playbook" }));
     expect(await screen.findByRole("status")).toHaveTextContent("Playbook restored to active use.");
@@ -826,34 +844,39 @@ describe("PlaybooksPage", () => {
     });
   });
 
-  it("keeps Playbook view read-only and asks before opening the actual editor", async () => {
+  it("selects the first Playbook and shows the split detail view instead of a View modal", async () => {
     render(<PlaybooksPage />);
     await screen.findByRole("heading", { name: "All concepts" });
     fireEvent.click(screen.getByRole("tab", { name: /PLAYBOOK LIBRARY/ }));
-    fireEvent.click(await screen.findByRole("button", { name: "View Baseline Playbook" }));
-    const view = screen.getByRole("dialog", { name: "View playbook" });
-    const name = within(view).getByRole("textbox", { name: "Playbook name" });
-    expect(name).toHaveAttribute("readonly");
-    fireEvent.click(within(view).getByRole("tab", { name: /Rules/ }));
+    expect(screen.getByRole("button", { name: "Select Baseline Playbook" })).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByRole("heading", { name: "Baseline Playbook" })).toBeInTheDocument();
+    expect(screen.getByText("Source thesis")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Edit playbook" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "View Baseline Playbook" })).toBeNull();
+    expect(screen.queryByText("CONFIGURATION LIBRARY")).toBeNull();
+    expect(document.querySelector(".playbook-selection-tabs")).toBeNull();
+    expect(screen.getByText("Playbook definition").closest("details")).not.toHaveAttribute("open");
+  });
 
-    const confirm = vi.spyOn(window, "confirm").mockReturnValue(false);
-    fireEvent.change(within(view).getByRole("combobox", { name: "Role for Concept One" }), { target: { value: "REQUIRED" } });
-    expect(confirm).toHaveBeenCalledWith("Do you want to edit the actual Playbook?");
-    expect(screen.getByRole("dialog", { name: "View playbook" })).toBeTruthy();
-
-    confirm.mockReturnValue(true);
-    fireEvent.keyDown(name, { key: "X" });
-    expect(screen.getByRole("dialog", { name: "Edit playbook" })).toBeTruthy();
-    expect(within(screen.getByRole("dialog", { name: "Edit playbook" }))
-      .getByRole("textbox", { name: "Playbook name" })).not.toHaveAttribute("readonly");
-    confirm.mockRestore();
+  it("shows the early-data notice and presence-based rule table without low-sample flags", async () => {
+    render(<PlaybooksPage />);
+    await screen.findByRole("heading", { name: "All concepts" });
+    fireEvent.click(screen.getByRole("tab", { name: /PLAYBOOK LIBRARY/ }));
+    expect(await screen.findByText("Early data: 2 of 30 trades. Don’t draw conclusions yet.")).toBeInTheDocument();
+    expect(screen.queryByText("Early sample")).toBeNull();
+    expect(screen.getByRole("columnheader", { name: "Present in" })).toBeInTheDocument();
+    expect(screen.getAllByText("1 / 2")).toHaveLength(2);
+    expect(screen.getByText("Needed to complete trade")).toBeInTheDocument();
+    expect(screen.getByText("Archived", { selector: ".pb-badge" })).toBeInTheDocument();
+    expect(screen.queryByText("low sample")).toBeNull();
+    expect(screen.queryByText("Concept Three")).toBeNull();
   });
 
   it("keeps both editor tabs mounted, updates rule state, and keeps Save in the footer", async () => {
     render(<PlaybooksPage />);
     await screen.findByRole("heading", { name: "All concepts" });
     fireEvent.click(screen.getByRole("tab", { name: /PLAYBOOK LIBRARY/ }));
-    fireEvent.click(screen.getByRole("button", { name: "Edit Baseline Playbook" }));
+    fireEvent.click(screen.getByRole("button", { name: "Edit playbook" }));
     const dialog = screen.getByRole("dialog", { name: "Edit playbook" });
     const rulesTab = within(dialog).getByRole("tab", { name: /Rules 2/ });
     fireEvent.click(rulesTab);
@@ -880,7 +903,7 @@ describe("PlaybooksPage", () => {
     render(<PlaybooksPage />);
     await screen.findByRole("heading", { name: "All concepts" });
     fireEvent.click(screen.getByRole("tab", { name: /PLAYBOOK LIBRARY/ }));
-    fireEvent.click(screen.getByRole("button", { name: "Edit Baseline Playbook" }));
+    fireEvent.click(screen.getByRole("button", { name: "Edit playbook" }));
     const dialog = screen.getByRole("dialog", { name: "Edit playbook" });
     fireEvent.change(within(dialog).getByRole("textbox", { name: "Playbook name" }), { target: { value: "Changed name" } });
     expect(within(dialog).getByText("Unsaved changes")).toBeInTheDocument();
@@ -902,7 +925,7 @@ describe("PlaybooksPage", () => {
     render(<PlaybooksPage />);
     await screen.findByRole("heading", { name: "All concepts" });
     fireEvent.click(screen.getByRole("tab", { name: /PLAYBOOK LIBRARY/ }));
-    fireEvent.click(screen.getByRole("button", { name: "+ ADD PLAYBOOK" }));
+    fireEvent.click(screen.getByRole("button", { name: "+ Add playbook" }));
     const dialog = screen.getByRole("dialog", { name: "New playbook" });
     fireEvent.click(within(dialog).getByRole("tab", { name: /Rules/ }));
     fireEvent.click(within(dialog).getByRole("button", { name: /Not used/ }));
@@ -919,7 +942,7 @@ describe("PlaybooksPage", () => {
     render(<PlaybooksPage />);
     await screen.findByRole("heading", { name: "All concepts" });
     fireEvent.click(screen.getByRole("tab", { name: /PLAYBOOK LIBRARY/ }));
-    fireEvent.click(screen.getByRole("button", { name: "Edit Baseline Playbook" }));
+    fireEvent.click(screen.getByRole("button", { name: "Edit playbook" }));
     const dialog = screen.getByRole("dialog", { name: "Edit playbook" });
     fireEvent.click(within(dialog).getByRole("tab", { name: /Rules/ }));
     expect(within(dialog).getByText("Archived Concept")).toBeInTheDocument();
@@ -945,7 +968,7 @@ describe("PlaybooksPage", () => {
     render(<PlaybooksPage />);
     await screen.findByRole("heading", { name: "All concepts" });
     fireEvent.click(screen.getByRole("tab", { name: /PLAYBOOK LIBRARY/ }));
-    fireEvent.click(screen.getByRole("button", { name: "Edit Baseline Playbook" }));
+    fireEvent.click(screen.getByRole("button", { name: "Edit playbook" }));
     const dialog = screen.getByRole("dialog", { name: "Edit playbook" });
     fireEvent.click(within(dialog).getByRole("tab", { name: /Rules/ }));
     expect(within(dialog).queryByText("Archived Concept")).toBeNull();
@@ -974,7 +997,7 @@ describe("PlaybooksPage", () => {
     render(<PlaybooksPage />);
     await screen.findByRole("heading", { name: "All concepts" });
     fireEvent.click(screen.getByRole("tab", { name: /PLAYBOOK LIBRARY/ }));
-    fireEvent.click(screen.getByRole("button", { name: "Edit Baseline Playbook" }));
+    fireEvent.click(screen.getByRole("button", { name: "Edit playbook" }));
     fireEvent.click(screen.getByRole("button", { name: "Save" }));
     await waitFor(() => expect(savedBody.current).not.toBeNull());
     expect(savedBody.current).toEqual({
@@ -1008,7 +1031,7 @@ describe("PlaybooksPage", () => {
     render(<PlaybooksPage />);
     await screen.findByRole("heading", { name: "All concepts" });
     fireEvent.click(screen.getByRole("tab", { name: /PLAYBOOK LIBRARY/ }));
-    fireEvent.click(screen.getByRole("button", { name: "Edit Baseline Playbook" }));
+    fireEvent.click(screen.getByRole("button", { name: "Edit playbook" }));
     const dialog = screen.getByRole("dialog", { name: "Edit playbook" });
     fireEvent.click(within(dialog).getByRole("tab", { name: /Rules/ }));
     fireEvent.click(within(dialog).getByRole("button", { name: "Save" }));
@@ -1047,7 +1070,7 @@ describe("PlaybooksPage", () => {
     render(<PlaybooksPage />);
     await screen.findByRole("heading", { name: "All concepts" });
     fireEvent.click(screen.getByRole("tab", { name: /PLAYBOOK LIBRARY/ }));
-    fireEvent.click(screen.getByRole("button", { name: "Edit Baseline Playbook" }));
+    fireEvent.click(screen.getByRole("button", { name: "Edit playbook" }));
     fireEvent.click(screen.getByRole("tab", { name: /Rules/ }));
     const roleSelect = screen.getByRole("combobox", { name: "Role for Concept One" });
     fireEvent.change(roleSelect, { target: { value: "NOT_USED" } });
