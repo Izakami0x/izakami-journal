@@ -603,9 +603,21 @@ export default function PlaybooksPage() {
         : detailFieldNames.find((field) => message.includes(field));
       setPlaybookEditorTab(ruleError ? "rules" : "details");
       window.requestAnimationFrame(() => {
-        if (ruleError) document.querySelector<HTMLElement>(".pb-rules-panel select, .pb-rules-panel input")?.focus();
-        else if (firstDetailField) document.querySelector<HTMLElement>(`.playbook-definition-modal [name="${firstDetailField}"]`)?.focus();
-        else playbookNameFieldRef.current?.focus();
+        if (ruleError) {
+          const ruleIndex = Number(message.match(/concept_rules\.(\d+)/)?.[1]);
+          const ruleId = Number.isInteger(ruleIndex) ? playbookDraft.concept_rules[ruleIndex]?.concept_id : undefined;
+          const ruleField = message.match(/concept_rules\.\d+\.([a-z_]+)/)?.[1];
+          const ruleRow = ruleId
+            ? Array.from(document.querySelectorAll<HTMLElement>(".pb-row")).find((row) => row.dataset.conceptId === ruleId)
+            : undefined;
+          const ruleControl = ruleField === "required_to_save" ? 'input[type="checkbox"]' : "select";
+          (ruleRow?.querySelector<HTMLElement>(ruleControl)
+            ?? document.querySelector<HTMLElement>(".pb-rules-panel .pb-row select, .pb-rules-panel .pb-row input"))?.focus();
+        } else if (firstDetailField) {
+          document.querySelector<HTMLElement>(`.playbook-definition-modal [name="${firstDetailField}"]`)?.focus();
+        } else {
+          playbookNameFieldRef.current?.focus();
+        }
       });
     } finally {
       setSaving(false);
@@ -944,7 +956,7 @@ export default function PlaybooksPage() {
                       {!collapsed && rows.map((concept) => {
                         const rule = playbookDraft.concept_rules.find((item) => item.concept_id === concept.id) ?? { concept_id: concept.id, used: false, role: "TAG" as ConceptRole, required_to_save: false };
                         const archivedUsed = concept.is_archived && rule.used;
-                        return <div className="pb-row" key={concept.id}>
+                        return <div className="pb-row" key={concept.id} data-concept-id={concept.id}>
                           <div className="pb-concept-name"><strong>{concept.name}</strong>{archivedUsed && <><span className="pb-badge">Archived</span><small>Still affects this playbook</small></>}</div>
                           <label className="pb-role-control"><span className="sr-only">Role for {concept.name}</span>
                             <select aria-label={"Role for " + concept.name} value={rule.used ? rule.role : "NOT_USED"} disabled={saving || (concept.is_archived && !rule.used)}
