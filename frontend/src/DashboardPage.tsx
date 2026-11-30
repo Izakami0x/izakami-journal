@@ -283,8 +283,9 @@ function EdgeCurve({ curve }: { curve: DashboardCumulativeCurve }) {
     .filter((point) => point.value !== null);
   if (points.length === 0) return <p className="edge-empty">No cumulative R data for these filters.</p>;
   const values = points.map((point) => point.value as number);
+  const peakValue = safeNumber(curve.peak_r) ?? Math.max(...values);
   const lo = Math.min(0, ...values);
-  const hi = Math.max(0, ...values);
+  const hi = Math.max(0, peakValue, ...values);
   const range = hi - lo || 1;
   const left = 66, right = 650, top = 22, bottom = 180;
   const x = (index: number) => left + index / Math.max(1, points.length - 1) * (right - left);
@@ -293,17 +294,17 @@ function EdgeCurve({ curve }: { curve: DashboardCumulativeCurve }) {
   const plotted = points.map((point, index) => ({ x: x(index), y: y(point.value as number), value: point.value as number, source: point }));
   const line = plotted.map((point) => point.x + "," + point.y).join(" ");
   const ticks = [0, 1, 2, 3].map((index) => hi - (hi - lo) * index / 3);
-  const peakIndex = values.indexOf(Math.max(...values));
-  const peak = plotted[peakIndex]!;
+  const peakIndex = values.indexOf(peakValue);
+  const peak = peakIndex >= 0 ? plotted[peakIndex]! : { x: left, y: y(peakValue), value: peakValue, source: points[0]! };
   const drawdownValues = points.map((point) => safeNumber(point.drawdown_r) ?? 0);
   const troughIndex = drawdownValues.indexOf(Math.min(...drawdownValues));
   const trough = plotted[troughIndex]!;
   const drawdownPeakValue = safeNumber(points[troughIndex]!.peak_r) ?? 0;
-  let drawdownPeakIndex = 0;
+  let drawdownPeakIndex = -1;
   for (let index = 0; index <= troughIndex; index += 1) {
     if (Math.abs((safeNumber(points[index]!.cumulative_r) ?? 0) - drawdownPeakValue) < 0.0000001) drawdownPeakIndex = index;
   }
-  const drawdownPeak = plotted[drawdownPeakIndex]!;
+  const drawdownPeak = drawdownPeakIndex >= 0 ? plotted[drawdownPeakIndex]! : { x: left, y: y(drawdownPeakValue), value: drawdownPeakValue, source: points[0]! };
   const start = formatSignedR(points[0]!.cumulative_r);
   const end = formatSignedR(points[points.length - 1]!.cumulative_r);
   const peakText = formatSignedR(curve.peak_r);
