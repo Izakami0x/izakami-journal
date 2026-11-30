@@ -3322,3 +3322,15 @@ A production-only failure was traced to the configured SQLAlchemy session using 
 ## 2026-12-01 — Add/Edit Trade modal redesign
 
 The owner supplied a presentation-only redesign. Component markup, CSS overrides, and frontend regression coverage are authored on `phase-09-v2`. The updated tests assert the sticky-header/grid structure, collapsed Advanced fields, hidden Concept IDs, and live Required-progress updates when a Concept checkbox is toggled. No frontend test, lint, typecheck, build, browser visual, theme, responsive, keyboard, or live save result has been run for this revision. **Verification pending.** GitHub Actions was not triggered. Do not infer acceptance from the presence of code.
+
+
+## 2026-12-01 — Add/Edit Trade modal first owner-run verification
+
+At HEAD `7b5d5cca804b0c3777ad363e19939aebe20ea9a7`, the owner ran:
+- `npm test -- src/TradePage.test.tsx`: 16 passed, 3 failed (19 total).
+- `npm test`: 66 passed, 3 failed (69 total, six test files).
+- `npm run lint`: passed.
+- `npm run typecheck`: failed because `TradePage.tsx` passed unsupported `defaultOpen` to native `<details>`.
+- `npm run build`: failed on the same TypeScript error.
+
+The three test failures were: Advanced MAE input queried as absent from the DOM despite being inside a closed `<details>`; Required progress expected 0/1 while the default fixture lacked a Playbook-scoped REQUIRED relation and correctly rendered 0/0; and the typed Concept test expected a spaced required asterisk. A correction is authored to use `open`, align the disclosure test with native hidden-content behavior, add the missing scoped rule to the fixture, and include the marker space. **No corrected test/typecheck/build result is yet available.** GitHub Actions was not triggered.
