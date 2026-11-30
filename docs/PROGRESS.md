@@ -3457,3 +3457,18 @@ Both tab panels remain mounted. Added tab arrow-key navigation, focus trapping t
 Files changed: `frontend/src/PlaybooksPage.tsx`, `frontend/src/PlaybooksPage.test.tsx`, and an appended scoped CSS block in `frontend/src/styles.css`. No backend, API request/payload, validation rule, save logic, schema, workbook, dependency, workflow, or unrelated page change is intended.
 
 **Verification status: NOT RUN.** Owner must run focused and full frontend tests, lint, typecheck, and production build, then review desktop light/dark and 360px mobile behavior. GitHub Actions remains paused. D-047 remains open pending those checks and explicit visual acceptance.
+
+
+### D-047 owner verification feedback and corrective follow-up — 2026-12-01
+
+The owner ran the requested frontend checks against the initial D-047 implementation and reported:
+- Focused `PlaybooksPage.test.tsx`: 6 failures (the supplied output included relevant failures and stack traces).
+- Full frontend suite: 77 passed, 6 failed across the Playbooks suite.
+- ESLint: failed on reading a ref during render for dirty-state calculation.
+- TypeScript/build: failed on the validation-location parser's implicit `any` and two unsafe nullable test-payload casts.
+
+The failures were traced to concrete issues: the modal focus effect referenced a different, unattached ref from the one assigned to the Playbook name input; server validation focus could run while Details was still hidden; warning text was included in the accessible names of empty rule fields; the archived-Concept test queried the Not used group without expanding its intentionally collapsed section; and the dirty baseline was read from a ref during render.
+
+Corrective source/test changes are now authored: focus uses the attached name-field ref; server validation focus is deferred until the selected panel is committed; Not defined remains visible but is hidden from the field's accessible name; the archived-Concept test expands Not used before querying Concept Three; dirty baseline is React state; validation-location parts are explicitly typed; and the payload test uses a typed nullable shape with a null guard. These changes do not alter API requests, payload semantics, validation rules, backend logic, or the data model.
+
+**Corrective verification: NOT RUN.** The owner must rerun focused/full frontend tests, lint, typecheck, and build against the latest branch tip. D-047 remains open pending those results and visual acceptance.
