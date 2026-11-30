@@ -232,3 +232,28 @@ The owner authorizes the additive SQLite/Alembic migration, SQLAlchemy relations
 6. Checkbox and Number behavior, Playbook-scoped Used/Role/Required-to-save, archive/history semantics, financial calculations, and workbook behavior remain unchanged.
 
 This is an additive Concept input type choice and preserves the previously approved Dropdown workflow. It authorizes only the selector/test/documentation correction on top of the already-authored Text implementation. No database migration, workbook edit, dependency change, workflow/CI change, or branch integration is authorized. Continue only on phase-09-v2; GitHub Actions remains paused.
+
+
+
+## D-046 — Dashboard visual and layout refinement — 2026-12-01
+
+**Status:** Approved by owner; implementation authored, verification pending.
+
+The owner explicitly approved a Dashboard-specific visual/layout refinement. It is presentation-only and does not change API calls, response/data shapes, calculation authority, financial metrics, populations, filter semantics, persistence, workbook behavior, dependencies, or backend code.
+
+The Dashboard presentation is refined as follows:
+- Keep the five KPI row, but replace Trade win % and Day win % gauges with three-segment outcome bars, and replace the Profit factor ring with a 0–3 scale and break-even marker.
+- Keep the three existing SVG analytical charts; order and size them as Cumulative R (6/12), Net daily R (3/12), and Trade expectancy (3/12). Cumulative R uses axes, gridlines, point markers, positive/negative area tint to the zero baseline, peak and drawdown annotations, and focusable native SVG titles. Net daily R uses signed bars, ticks, date labels, and focusable native SVG titles. Do not add a chart library or the rejected hybrid eight-chart matrix.
+- Keep recent trades and monthly activity as the next row, with a 4/8 split. Add month navigation, Today, month summary, and a calendar legend where supported by the existing calendar response.
+- Recompose Playbook analysis into a 7/5 independent-column layout: left stack of Does discipline pay, Cost of mistakes, Breakdown tabs, and Target test; right dumbbell concept comparison grouped Required, Any of, Veto, Tag.
+- Performance tables use right-aligned numeric columns, client-side sortable headers, default Trades-descending order, and zero-trade rows hidden behind Show N unused controls.
+- Add quick date-range chips through the existing Dashboard filter callback, sticky desktop filters, and responsive single-column behavior below 900px.
+- Preserve the existing global theme toggle, using the requested compact Light/Dark presentation.
+
+This decision supersedes D-039 and the Edge Ledger Dashboard composition details only where the above presentation instructions conflict. D-039's exclusion of the hybrid eight-chart matrix remains in force. Edge Ledger remains the general visual reference for shared tokens, typography discipline, accessible controls, and the other screens. The existing workbook/API remains the sole authority for business data and calculations.
+
+**Existing API limitations; do not fabricate missing fields:**
+- The current recent-trades projection supplies only Trade ID, date, symbol, and R multiple. It does not supply direction or Playbook name, so the Dashboard must not invent ▲/▼ direction or Playbook columns without a separately approved API/data-contract change.
+- The cumulative-R points supply trade sequence, cumulative R, peak R, and drawdown R, but no trade date or per-trade R. The SVG tooltip therefore identifies the trade sequence and available cumulative/drawdown values; it cannot show a date or individual trade R without changing the API response.
+
+No backend, API, domain, schema, workbook, dependency, CI/workflow, or branch-integration change is authorized. Continue only on phase-09-v2. Automated Windows 10 frontend tests, lint, typecheck, build, and light/dark/responsive visual review remain pending. GitHub Actions remains paused.
