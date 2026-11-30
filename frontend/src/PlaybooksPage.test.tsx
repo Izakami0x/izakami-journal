@@ -199,8 +199,8 @@ describe("PlaybooksPage", () => {
     const inputType = within(conceptPanel).getByRole("combobox", { name: "Input type" });
     expect(within(inputType).getByRole("option", { name: "Checkbox" })).toBeTruthy();
     expect(within(inputType).getByRole("option", { name: "Number" })).toBeTruthy();
-    expect(within(inputType).getByRole("option", { name: "Text" })).toBeTruthy();
-    expect(within(inputType).queryByRole("option", { name: "Dropdown" })).toBeNull();
+    expect(within(inputType).getByRole("option", { name: "Dropdown" })).toBeTruthy();
+    expect(within(inputType).getByRole("option", { name: "Text Input" })).toBeTruthy();
     fireEvent.change(inputType, { target: { value: "TEXT" } });
     expect(within(conceptPanel).queryByRole("textbox", { name: /Dropdown options/ })).toBeNull();
     fireEvent.click(within(conceptPanel).getByRole("button", { name: "Close Concept Definition" }));
