@@ -230,6 +230,15 @@ describe("PlaybooksPage", () => {
   });
 
   it("keeps keyboard Tab navigation inside each modal dialog", async () => {
+    fetchMock.mockImplementation(async (input) => {
+      if (String(input) === "/api/concepts") {
+        return jsonResponse(initialConcepts.map((concept) => concept.id === "C01"
+          ? { ...concept, input_type: "DROPDOWN" as const, options: [] }
+          : concept));
+      }
+      if (String(input) === "/api/playbooks") return jsonResponse(initialPlaybooks);
+      return jsonResponse({ detail: "Unexpected test request" }, 404);
+    });
     render(<PlaybooksPage />);
     await screen.findByRole("heading", { name: "All concepts" });
 
@@ -239,6 +248,7 @@ describe("PlaybooksPage", () => {
     const conceptClose = within(conceptDialog).getByRole("button", { name: "Close Concept Definition" });
     const conceptLastAction = within(conceptDialog).getByRole("button", { name: "CREATE CONCEPT" });
     await waitFor(() => expect(conceptName).toHaveFocus());
+    fireEvent.change(conceptName, { target: { value: "Focus containment test" } });
     conceptLastAction.focus();
     fireEvent.keyDown(conceptLastAction, { key: "Tab" });
     expect(conceptClose).toHaveFocus();
