@@ -85,7 +85,7 @@ async function responseError(response: Response): Promise<string> {
       return body.detail.map((item) => {
         if (typeof item === "object" && item !== null && "msg" in item) {
           const location = "loc" in item && Array.isArray(item.loc)
-            ? item.loc.filter((part): part is string | number => (typeof part === "string" || typeof part === "number") && part !== "body").join(".")
+            ? item.loc.filter((part: unknown): part is string | number => (typeof part === "string" || typeof part === "number") && part !== "body").join(".")
             : "";
           return location ? `${location}: ${String(item.msg)}` : String(item.msg);
         }
