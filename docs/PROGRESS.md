@@ -3364,3 +3364,9 @@ Implementation authored on phase-09-v2:
 - Existing legacy Dropdown behavior and option management are preserved.
 
 **Verification status: NOT RUN.** Owner must run focused backend/frontend tests, full backend/frontend suites, Ruff, frontend lint/typecheck/build, and current-database smoke checks as applicable. No migration was added. Owner visual review of the new Text selector and Trade text field remains pending. GitHub Actions remains paused.
+
+## 2026-11-30 — Playbook creation 500 correction
+
+The owner reported that creating a Playbook returned HTTP 500. Inspection of the production session configuration found `autoflush=False`; `create_playbook` queued the initial PlaybookConcept rows, then queried for them while applying the supplied `concept_rules`. The query could not see the pending rows, so the rule writer attempted duplicate composite-key inserts. Added an explicit flush between initial relationship creation and rule application, plus a regression test that exercises the service with `autoflush=False` and both `selected_concept_ids` and `concept_rules` supplied.
+
+**Verification status: NOT RUN.** The owner must pull the latest `phase-09-v2` commit and run the focused catalog backend tests, full backend suite, and Ruff. Then retry Playbook creation against the existing local database. No database reset or migration is required for this correction. GitHub Actions remains paused.
