@@ -1927,3 +1927,11 @@ h1:focus-visible { outline:2px solid var(--brand-focus); outline-offset:4px; bor
 @media (prefers-reduced-motion: reduce) {
   .edge-dashboard .edge-progress i { transition: none; }
 }
+
+.edge-dashboard .dashboard-error,
+.edge-dashboard .dashboard-note { font-size: 12px; line-height: 1.5; }
+.edge-dashboard .dashboard-r-calendar-empty { color: var(--brand-muted); font-size: 12px; line-height: 1.5; }
+.edge-dashboard .edge-kpi-grid,
+.edge-dashboard .edge-analytics-grid,
+.edge-dashboard .edge-activity-grid,
+.edge-dashboard .edge-analysis-section { margin-top: 16px; }
