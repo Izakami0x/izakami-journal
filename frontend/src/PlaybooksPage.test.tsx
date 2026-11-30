@@ -105,7 +105,7 @@ describe("PlaybooksPage", () => {
     );
 
     expect(stylesheet).toContain(
-      ".settings-field input, .settings-field select { width: 100%; min-width: 0; height: 38px; padding: 0 10px; border: 1px solid var(--control-border);",
+      ".settings-field input, .settings-field select { width: 100%; min-width: 0; height: 33px; padding: 0 9px; border: 1px solid var(--control-border);",
     );
     expect(stylesheet).toContain(
       ".catalog-field input, .catalog-field select, .catalog-field textarea, .catalog-search input { width: 100%; min-width: 0; padding: 10px; border: 1px solid var(--control-border);",
