@@ -1017,5 +1017,40 @@ describe("PlaybooksPage", () => {
     });
   });
 
+  it("maps Not used to Used=false without erasing the relationship's saved role or save requirement", async () => {
+    const playbook = {
+      ...initialPlaybooks[0],
+      concept_rules: [
+        { concept_id: "C01", used: true, role: "REQUIRED" as const, required_to_save: true },
+        { concept_id: "C02", used: false, role: "VETO" as const, required_to_save: false },
+        { concept_id: "C03", used: false, role: "TAG" as const, required_to_save: false },
+      ],
+    };
+    let savedBody: Record<string, unknown> | null = null;
+    fetchMock.mockImplementation(async (input, init) => {
+      const url = String(input);
+      if (url === "/api/concepts") return jsonResponse(initialConcepts);
+      if (url === "/api/playbooks" && (init?.method ?? "GET") === "GET") return jsonResponse([playbook]);
+      if (url === "/api/playbooks/PB01" && init?.method === "PATCH") {
+        savedBody = JSON.parse(String(init.body)) as Record<string, unknown>;
+        return jsonResponse(playbook);
+      }
+      return jsonResponse({ detail: "Unexpected test request" }, 404);
+    });
+    render(<PlaybooksPage />);
+    await screen.findByRole("heading", { name: "All concepts" });
+    fireEvent.click(screen.getByRole("tab", { name: /PLAYBOOK LIBRARY/ }));
+    fireEvent.click(screen.getByRole("button", { name: "Edit Baseline Playbook" }));
+    fireEvent.click(screen.getByRole("tab", { name: /Rules/ }));
+    fireEvent.change(screen.getByRole("combobox", { name: "Role for Concept One" }), { target: { value: "NOT_USED" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
+    await waitFor(() => expect(savedBody).not.toBeNull());
+    const rules = (savedBody as { concept_rules: Array<{ concept_id: string; used: boolean; role: string; required_to_save: boolean }> }).concept_rules;
+    expect(rules.find((rule) => rule.concept_id === "C01")).toEqual({
+      concept_id: "C01", used: false, role: "REQUIRED", required_to_save: true,
+    });
+    expect((savedBody as { selected_concept_ids: string[] }).selected_concept_ids).toEqual(["C02"]);
+  });
+
 
 });
