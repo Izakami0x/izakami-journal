@@ -3479,3 +3479,18 @@ Owner-reported local verification on the preceding D-048 revision:
 | `npm run build` | FAIL | Blocked by the same TypeScript JSX parse errors. |
 
 Correction: added the missing Playbook Library tab-panel closing tag in commit `1837306f06f98f5613e17decf39dbd0dac5f9201`. Rerun all five commands against that commit before recording any passing result. GitHub Actions remains paused and was not triggered.
+
+
+## 2026-12-01 — D-048 post-JSX-correction verification findings
+
+The owner reran the frontend checks after the missing JSX closing tag was corrected. The supplied transcript reports:
+
+| Check | Result | Detail |
+|---|---|---|
+| Focused/full Playbooks tests | FAIL | The Playbooks component rendered its split list/detail layout, but tests exercising Add/Edit failed because `newPlaybook()` and `editPlaybook()` called the removed `setPlaybookViewMode` setter. The test output also showed the performance endpoint in its error state; the transcript does not establish whether that request failure is an independent production defect or a test-fixture condition. |
+| Full frontend suite | FAIL | 64 passed, 21 failed across six files; 16 unhandled errors were reported, including repeated `ReferenceError: setPlaybookViewMode is not defined`. |
+| `npm run lint` | FAIL | Unused `reason` parameter in the Playbooks performance request catch handler at line 261. |
+| `npm run typecheck` | FAIL | One TS6133 unused parameter error and two TS2304 missing setter errors. |
+| `npm run build` | FAIL | Blocked by the same three TypeScript errors. |
+
+Corrective source commit: `9e11697f940c16d499a72e78992ea91685619b53`. Removed the two stale view-mode setter calls and the unused catch parameter. This preserves the retained Add/Edit modal flow and existing performance-load error handling; no API, data, calculations, validation, or save payload changes are intended. **All five checks must be rerun against this commit; no pass is claimed.** GitHub Actions remains paused and was not triggered.
