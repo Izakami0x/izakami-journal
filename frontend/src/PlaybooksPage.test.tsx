@@ -379,6 +379,8 @@ describe("PlaybooksPage", () => {
     fireEvent.click(screen.getByRole("button", { name: "Edit Baseline Playbook" }));
     fireEvent.click(screen.getByRole("tab", { name: /Rules/ }));
 
+    const notUsedGroup = screen.getByRole("button", { name: /Not used/ });
+    fireEvent.click(notUsedGroup);
     const retained = screen.getByRole("combobox", { name: "Role for Archived Concept" });
     const active = screen.getByRole("combobox", { name: "Role for Concept Three" });
     expect(retained).toHaveValue("TAG");
@@ -1026,13 +1028,16 @@ describe("PlaybooksPage", () => {
         { concept_id: "C03", used: false, role: "TAG" as const, required_to_save: false },
       ],
     };
-    let savedBody: Record<string, unknown> | null = null;
+    let savedBody: {
+      concept_rules: Array<{ concept_id: string; used: boolean; role: string; required_to_save: boolean }>;
+      selected_concept_ids: string[];
+    } | null = null;
     fetchMock.mockImplementation(async (input, init) => {
       const url = String(input);
       if (url === "/api/concepts") return jsonResponse(initialConcepts);
       if (url === "/api/playbooks" && (init?.method ?? "GET") === "GET") return jsonResponse([playbook]);
       if (url === "/api/playbooks/PB01" && init?.method === "PATCH") {
-        savedBody = JSON.parse(String(init.body)) as Record<string, unknown>;
+        savedBody = JSON.parse(String(init.body)) as typeof savedBody;
         return jsonResponse(playbook);
       }
       return jsonResponse({ detail: "Unexpected test request" }, 404);
@@ -1045,11 +1050,12 @@ describe("PlaybooksPage", () => {
     fireEvent.change(screen.getByRole("combobox", { name: "Role for Concept One" }), { target: { value: "NOT_USED" } });
     fireEvent.click(screen.getByRole("button", { name: "Save" }));
     await waitFor(() => expect(savedBody).not.toBeNull());
-    const rules = (savedBody as { concept_rules: Array<{ concept_id: string; used: boolean; role: string; required_to_save: boolean }> }).concept_rules;
+    if (savedBody === null) throw new Error("Playbook PATCH payload was not captured.");
+    const rules = savedBody.concept_rules;
     expect(rules.find((rule) => rule.concept_id === "C01")).toEqual({
       concept_id: "C01", used: false, role: "REQUIRED", required_to_save: true,
     });
-    expect((savedBody as { selected_concept_ids: string[] }).selected_concept_ids).toEqual(["C02"]);
+    expect(savedBody.selected_concept_ids).toEqual(["C02"]);
   });
 
 
