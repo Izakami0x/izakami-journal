@@ -1,5 +1,8 @@
 # Local API Contracts
 
+**Current Concept input contract (D-045, 2026-11-30):** New Concept definitions use CHECKBOX, NUMBER, or TEXT. TEXT is free-form. DROPDOWN remains a legacy compatibility type only; existing Dropdown Concepts and their saved options/Trade values continue to work. Do not offer Dropdown for newly created Concepts. See D-045 in DECISIONS.md.
+
+
 **Status:** Implemented contract for Settings, Concept/Playbook catalog APIs, Trade CRUD, Phase 06 Trade diagnostics, and Phase 07 Dashboard aggregates. 
 **Date:** 2026-11-25  
 **Authority:** Product requirements and approved decisions D-025, D-026, and D-031.  
