@@ -2,7 +2,7 @@
 
 A trading-playbook research and journaling web application derived from the supplied Excel workbook `Trading_Playbook_Case_Study_Main.xlsx`.
 
-> **Project status (2026-12-01):** Continue only on phase-09-v2; preserve phase-09 and all other branches. The shared shell, Reports, Journal, Playbooks, Settings, Add/Edit Trade modal, and Dashboard D-046 layout have owner acceptance. The owner reports that Playbook Restore works and all frontend tests, lint, typecheck, and production build pass after the fix; exact counts and tested HEAD were not supplied. D-045 adds Text Input alongside Dropdown. D-046 calendar and Recent trades layout defects are visually resolved and accepted. Phase 09 and Phase 10 gates remain open until all remaining evidence is recorded. GitHub Actions remains paused.
+> **Project status (2026-12-01):** Continue only on phase-09-v2; preserve phase-09 and all other branches. The shared shell, Reports, Journal, Playbooks, Settings, Add/Edit Trade modal, and Dashboard D-046 layout have owner acceptance. The owner reports Playbook Restore and the full frontend verification passed; exact counts/HEAD were not supplied. D-045 adds Text Input alongside Dropdown. D-046 calendar and Recent trades layout are visually accepted. D-047 Playbook Definition modal redesign is authored as a presentation-only change; frontend verification and owner visual acceptance are pending. GitHub Actions remains paused.
 
 ## Source of truth
 
