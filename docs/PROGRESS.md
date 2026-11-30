@@ -3308,3 +3308,8 @@ The owner-requested Settings width and catalog archive presentation is authored:
 The owner-run transcript showed three Playbooks test failures caused by fixtures still mocking the superseded /api/playbooks?active_only=true read. The UI's unfiltered endpoint request was unexpected to those mocks. The test fixtures now match the current request, and an archived-Concept visibility/bottom-section regression was added in commit d04ea1299e9122f088b0af2b4f4797d7e8db8d73. This correction is test-only.
 
 The supplied pre-correction run had 61 passed / 3 failed in the full frontend suite; lint and typecheck completed without reported diagnostics; production build passed. The corrected tests and all checks remain pending owner rerun. Visual acceptance remains pending. GitHub Actions remains paused.
+
+
+## 2026-11-30 — Archived catalog row layout correction
+
+Owner visual review found that archived Concept and Playbook rows collapsed their detail column to the 30px ordering-control track. Active rows contain three grid children, but archived rows intentionally omit the ordering controls and contain only details plus actions; the shared three-column grid therefore placed details in the narrow first track. The CSS now gives archived rows a two-column desktop layout (details flex, actions intrinsic) and a stacked narrow layout (actions below details). This is presentation-only; active rows, archive/restore behavior, APIs, data, and Settings are unchanged. Owner rerun and visual acceptance are pending.
