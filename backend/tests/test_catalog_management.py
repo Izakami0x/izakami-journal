@@ -8,7 +8,12 @@ from sqlalchemy import create_engine, event, select
 from sqlalchemy.orm import Session
 from sqlalchemy.pool import StaticPool
 
-from backend.app.catalog import ensure_catalog_defaults
+from backend.app.catalog import (
+    PlaybookConceptRuleInput,
+    PlaybookCreate,
+    create_playbook,
+    ensure_catalog_defaults,
+)
 from backend.app.database import get_db
 from backend.app.main import app
 from backend.app.models import Base, Concept, Playbook, PlaybookConcept
@@ -610,4 +615,38 @@ def test_dropdown_options_are_managed_separately_from_concept_definition(client)
     assert client.get("/api/concepts").json()[-1]["options"] == [
         "London", "New York", "Asia"
     ]
+
+def test_create_playbook_rules_with_autoflush_disabled(catalog_engine):
+    with Session(catalog_engine, autoflush=False) as db:
+        concepts = db.scalars(
+            select(Concept).order_by(Concept.display_order, Concept.id)
+        ).all()
+        selected_ids = ["C14"]
+        rules = [
+            PlaybookConceptRuleInput(
+                concept_id=concept.id,
+                used=concept.id in selected_ids,
+                role="REQUIRED" if concept.id in selected_ids else "TAG",
+                required_to_save=False,
+            )
+            for concept in concepts
+        ]
+
+        created = create_playbook(
+            db,
+            PlaybookCreate(
+                name="Autoflush-disabled regression",
+                selected_concept_ids=selected_ids,
+                concept_rules=rules,
+            ),
+        )
+
+        assert created["selected_concept_ids"] == selected_ids
+        assert len(created["concept_rules"]) == len(concepts)
+        selected_rule = next(
+            rule for rule in created["concept_rules"]
+            if rule["concept_id"] == "C14"
+        )
+        assert selected_rule["used"] is True
+        assert selected_rule["role"] == "REQUIRED"
 
