@@ -130,13 +130,13 @@ Preserve the hierarchy, compact grids, and labels. Real API availability, workbo
 
 ### Add/Edit Trade modal
 
-- Centered modal, target width `min(1180px, 96vw)`, max height approximately 92vh, internally scrollable.
-- Header identifies Add trade / Edit trade, explains unfinished-draft counting behavior where applicable, and exposes Save trade and Close.
-- Selector bar order: Symbol, Long/Short, Date, Time, Playbook, Phase, Status.
-- Main editor is a two-column composition:
-  - Left column approximately 320px: live Result summary; Entry, Initial stop (1R), Exit, Size, MAE price, MFE price, Fees + slippage, Mistake tag; then the Playbook checklist.
-  - Right column: Evidence and notes.
-- Keep the production field inventory and validation. Do not add demo-only symbol choices or mock fields.
+- Centered modal, width `min(1180px, 94vw)`, max height 94vh, with one outer border and internal scrolling. The header remains sticky while the body scrolls.
+- Sticky header identifies Add trade / Edit trade, uses sentence-case helper text, shows the compact backend-calculated Result pill, and keeps Save trade and Close visible. Save remains a submit button for the existing form.
+- Full-width identity row order: Symbol, Long/Short, Date, Time, Playbook, Phase, Status.
+- Two-column editor below identity: left column (320–400px) contains Prices & sizing with exactly Entry, Initial stop (1R), Exit, and Size; the Playbook checklist; then collapsed Advanced fields (MAE price, MFE price, Fees + slippage, Mistake tag). Advanced opens by default only when one of those values is non-default.
+- Right column: Evidence and notes, with compact segmented mode control, horizontally scrolling underline timeframe tabs, content indicators, and evenly spaced Whole page fields.
+- Concept checklist rows show user-facing names and hints only; internal Concept IDs remain attributes, not visible labels. Dropdown Concept controls stack their label above a full-width select. Required-rule progress updates as checklist values change.
+- Keep the production field inventory, validation, API payloads, and backend calculations unchanged. Do not add demo-only symbol choices or mock fields.
 
 ## 5. Evidence and notes — shared component
 
