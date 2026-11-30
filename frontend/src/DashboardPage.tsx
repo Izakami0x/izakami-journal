@@ -533,7 +533,7 @@ function DashboardMonthlyRCalendar({ months }: { months: DashboardMonthlyRCalend
     <div className="dashboard-r-calendar-header">
       <strong aria-live="polite">{monthLabel}</strong>
       <div className="dashboard-r-calendar-tools">
-        <span>Month total: {formatSignedR(monthTotal.toString())} · {monthTrades} trades</span>
+        <span>Month total: {formatSignedR(monthTotal.toString())} · {monthTrades} {monthTrades === 1 ? "trade" : "trades"}</span>
         <button type="button" onClick={() => setMonthOverride(todayMonth)}>Today</button>
         <button type="button" onClick={() => moveMonth(-1)} aria-label="Previous month">‹</button>
         <button type="button" onClick={() => moveMonth(1)} aria-label="Next month">›</button>
@@ -562,7 +562,7 @@ function DashboardMonthlyRCalendar({ months }: { months: DashboardMonthlyRCalend
           <div className={"dashboard-r-calendar-week-total " + (!week ? "empty" : Number(week.net_r) > 0 ? "positive" : Number(week.net_r) < 0 ? "negative" : "flat")} role="gridcell"
             aria-label={week && week.trade_count > 0 ? "Week " + (weekIndex + 1) + ": " + formatSignedR(week.net_r) + ", " + week.trade_count + " trades" : "Week " + (weekIndex + 1) + ": no eligible trades"}>
             <span>Week</span>
-            {week && week.trade_count > 0 && <><strong>{formatSignedR(week.net_r)}</strong><small>{week.trade_count} trades</small></>}
+            {week && week.trade_count > 0 && <><strong>{formatSignedR(week.net_r)}</strong><small>{week.trade_count} {week.trade_count === 1 ? "trade" : "trades"}</small></>}
           </div>
         </div>;
       })}
