@@ -3334,3 +3334,18 @@ At HEAD `7b5d5cca804b0c3777ad363e19939aebe20ea9a7`, the owner ran:
 - `npm run build`: failed on the same TypeScript error.
 
 The three test failures were: Advanced MAE input queried as absent from the DOM despite being inside a closed `<details>`; Required progress expected 0/1 while the default fixture lacked a Playbook-scoped REQUIRED relation and correctly rendered 0/0; and the typed Concept test expected a spaced required asterisk. A correction is authored to use `open`, align the disclosure test with native hidden-content behavior, add the missing scoped rule to the fixture, and include the marker space. **No corrected test/typecheck/build result is yet available.** GitHub Actions was not triggered.
+
+
+## 2026-12-01 — Add/Edit Trade modal verification at HEAD 5828f17
+
+Owner-run Windows 10 frontend results after pulling 5828f17f1e0bf3391d1f54d0d24d00d74adbe0e2:
+
+| Check | Result | Evidence / notes |
+|---|---|---|
+| Focused TradePage tests | FAIL — 18 passed / 1 failed | Remaining failure: exact getByText("Risk score *") assertion does not match text split between a parent text node and nested <em aria-label="Required"> marker |
+| Full frontend tests | FAIL — 68 passed / 1 failed across 6 files | Same single TradePage assertion; other 68 tests passed |
+| Frontend lint | PASS | npm run lint completed without reported diagnostics |
+| Frontend typecheck | PASS | npm run typecheck completed successfully |
+| Production build | PASS | npm run build; Vite production bundle completed |
+
+The prior collapsed-Advanced and Playbook Required-progress regressions passed on this run. A test-only selector correction is authored: assert the Required marker within the label containing the Risk score input rather than matching a combined text string. This correction has not yet been executed locally. These are owner-run local checks, not GitHub Actions CI. Visual acceptance, browser keyboard review, and corrected automated verification remain pending.
