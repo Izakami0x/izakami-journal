@@ -1677,3 +1677,18 @@ The first owner-run full frontend suite for the Settings presentation refactor r
 ## Owner-requested Settings/catalog presentation refinement — 2026-11-30
 
 The owner requested a full-width Settings content layout to use the available desktop area and separate archive disclosure controls for the Concept and Playbook libraries. Archived entries are hidden by default, revealed independently, and grouped in sections at the bottom of the respective library. Existing archive/restore operations and historical references remain unchanged. Implementation and regression coverage are authored on `phase-09-v2`; rerun focused/full frontend tests, lint, typecheck, and build, then complete desktop light/dark, narrow layout, and keyboard/focus visual review. Settings remains open. GitHub Actions remains paused.
+
+
+### Settings width and catalog archive refinement — verification follow-up (2026-11-30)
+
+The presentation implementation is authored on phase-09-v2: Settings uses the available desktop content width; Concept and Playbook archives are independently hidden by default and expanded into separate bottom sections. Existing archive/restore APIs, persisted data, stable IDs, historical references, and active-only selection behavior remain unchanged.
+
+The first owner-run verification exposed three stale Playbooks test fixtures that mocked /api/playbooks?active_only=true instead of the current unfiltered /api/playbooks catalog read. The test-only correction and archived-Concept bottom-section regression are committed as d04ea1299e9122f088b0af2b4f4797d7e8db8d73.
+
+- [ ] Rerun focused Playbooks and Settings tests.
+- [ ] Rerun the full frontend test suite.
+- [ ] Rerun ESLint, TypeScript typecheck, and production build.
+- [ ] Review Settings and both libraries in light/dark themes at 1440 × 900 and narrow widths.
+- [ ] Verify independent archive toggles, bottom placement, Restore actions, and keyboard/focus behavior.
+
+Do not close the Settings/catalog refinement gate until all checks and owner visual acceptance are complete. GitHub Actions remains paused and must not be triggered.
