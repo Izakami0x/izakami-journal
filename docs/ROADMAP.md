@@ -1706,3 +1706,8 @@ The owner-reported Playbook creation failure was traced to the production sessio
 - [ ] Retry Playbook creation against the existing local database and confirm the saved rules.
 
 Do not reset or replace the owner's database. GitHub Actions remains paused.
+
+
+## 2026-11-30 — Catalog identifier visibility refinement
+
+Owner-requested presentation-only cleanup hides internal Concept and Playbook IDs/UUIDs from normal library rows, Playbook rule rows, and the Concept picker while preserving IDs for database/API relationships and all operations. A regression test covers representative hidden IDs. Frontend verification is pending.
