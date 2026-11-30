@@ -593,7 +593,7 @@ export default function PlaybooksPage() {
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "Playbook could not be saved.");
       const message = reason instanceof Error ? reason.message.toLocaleLowerCase() : "";
-      const firstErrorLocation = message.match(/(?:^|;\\s*)(?:body\\.)?([a-z_]+)/)?.[1] ?? "";
+      const firstErrorLocation = message.match(/(?:^|;\s*)(?:body\.)?([a-z_]+)/)?.[1] ?? "";
       const ruleError = firstErrorLocation
         ? /concept_rules|concept_id|role|required_to_save|used/.test(firstErrorLocation)
         : /concept_rules|concept_id|role|required_to_save|used/.test(message);
