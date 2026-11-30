@@ -1022,7 +1022,7 @@ describe("PlaybooksPage", () => {
       ...initialPlaybooks[0],
       concept_rules: [
         { concept_id: "C01", used: true, role: "REQUIRED" as const, required_to_save: true },
-        { concept_id: "C02", used: false, role: "VETO" as const, required_to_save: false },
+        { concept_id: "C02", used: true, role: "VETO" as const, required_to_save: false },
         { concept_id: "C03", used: false, role: "TAG" as const, required_to_save: false },
       ],
     };
