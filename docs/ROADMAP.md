@@ -1727,3 +1727,8 @@ GitHub Actions remains paused. Do not claim verification until owner-run results
 ## 2026-12-01 — Trade editor first verification and correction
 
 The owner-run first verification at the initial redesign commit reported 66/69 frontend tests passing, with three TradePage failures; ESLint passed; typecheck and build failed on the invalid `defaultOpen` JSX prop. Two assertions/fixtures were inconsistent with native `<details>` visibility and D-044 Playbook-scoped rule semantics, and the required asterisk lacked expected spacing. Corrections are authored: use `open`, assert the MAE field is within a closed Advanced disclosure, give the shared fixture an explicit REQUIRED relation, and space the required marker. The corrected focused/full frontend tests, lint, typecheck, build, and visual review remain open. GitHub Actions remains paused.
+
+
+## 2026-12-01 — Add/Edit Trade modal remaining verification
+
+The owner-run Windows 10 rerun at HEAD 5828f17f1e0bf3391d1f54d0d24d00d74adbe0e2 reports 18/19 focused TradePage tests and 68/69 full frontend tests passing; lint, typecheck, and production build pass. The single failure is a brittle exact-text query for the nested Required marker in the typed Concept input test. A test-only assertion now checks the marker inside the Risk score field label; rerun focused/full frontend tests, lint, typecheck, and build on the resulting branch tip. Then complete light/dark, responsive, keyboard/focus, scroll, and save/edit visual review. Do not close Phase 09 or start Phase 10 until the remaining evidence is recorded. GitHub Actions remains paused; continue only on phase-09-v2.
