@@ -645,7 +645,7 @@ export default function TradePage({ initialTradeId, addTradeRequest = 0, initial
                                   </select>
                                 )}
                               </span>
-                              <span><strong>{concept.name}{concept.required_to_save ? <em aria-label="Required">*</em> : ""}</strong>{concept.is_archived && <small>Archived</small>}</span>
+                              <span><strong>{concept.name}{concept.required_to_save ? <>{" "}<em aria-label="Required">*</em></> : ""}</strong>{concept.is_archived && <small>Archived</small>}</span>
                               {concept.is_archived && <span className="trade-archived-label">ARCHIVED</span>}
                             </label>;
                           })}
@@ -684,7 +684,7 @@ export default function TradePage({ initialTradeId, addTradeRequest = 0, initial
                                   </select>
                                 )}
                               </span>
-                              <span><strong>{concept.name}{concept.required_to_save ? <em aria-label="Required">*</em> : ""}</strong>{concept.is_archived && <small>Archived</small>}</span>
+                              <span><strong>{concept.name}{concept.required_to_save ? <>{" "}<em aria-label="Required">*</em></> : ""}</strong>{concept.is_archived && <small>Archived</small>}</span>
                               {concept.is_archived && <span className="trade-archived-label">ARCHIVED</span>}
                             </label>;
                           })}
@@ -696,7 +696,7 @@ export default function TradePage({ initialTradeId, addTradeRequest = 0, initial
                     )}
                   </section>
 
-                  <details className="trade-editor-advanced" defaultOpen={Boolean(draft.mae_price || draft.mfe_price || Number(draft.fees || 0) !== 0 || draft.mistake_tag)}>
+                  <details className="trade-editor-advanced" open={Boolean(draft.mae_price || draft.mfe_price || Number(draft.fees || 0) !== 0 || draft.mistake_tag)}>
                     <summary>Advanced</summary>
                     <div className="trade-editor-advanced-grid">
                       {([
