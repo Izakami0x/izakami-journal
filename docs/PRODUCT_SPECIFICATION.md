@@ -94,3 +94,8 @@ The workbook specifies evidence hyperlink fields. The prototype's pasted/dropped
 ## 6. Remaining product and delivery decisions
 
 The core local-first architecture, stack, backup/recovery format, import/merge behavior, Decimal/date-time rules, unbounded Concepts/Playbooks model, archive-only lifecycle (D-026), supported OS targets (D-028), and distribution policy (D-029/D-030) are approved. Q-005 is resolved; packaging implementation and platform verification remain pending. The proposed implementation sequence and verification matrix are in `RELEASE_PACKAGING_PLAN.md`. The visual-foundation portion of Q-002 is resolved by owner approval, but final visual review of the running production build remains a release/design verification gate. Chart-library selection is an implementation choice constrained to the workbook's eight existing charts; it must not introduce new metrics or data sources.
+
+
+### Concept input types — owner-approved application extension (D-045)
+
+New Concepts may use Checkbox, Number, or Text inputs. Text accepts a free-form string on each Trade. Existing Dropdown Concepts remain supported for historical compatibility, but Dropdown is no longer offered for new Concept creation. This application extension does not alter the source workbook's original checkbox definitions or any workbook calculation.
