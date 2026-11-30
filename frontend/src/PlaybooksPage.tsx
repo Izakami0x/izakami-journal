@@ -84,7 +84,10 @@ async function responseError(response: Response): Promise<string> {
     if (Array.isArray(body.detail)) {
       return body.detail.map((item) => {
         if (typeof item === "object" && item !== null && "msg" in item) {
-          return String(item.msg);
+          const location = "loc" in item && Array.isArray(item.loc)
+            ? item.loc.filter((part): part is string => typeof part === "string" && part !== "body").join(".")
+            : "";
+          return location ? `${location}: ${String(item.msg)}` : String(item.msg);
         }
         return "Invalid catalog value";
       }).join("; ");
@@ -590,9 +593,14 @@ export default function PlaybooksPage() {
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "Playbook could not be saved.");
       const message = reason instanceof Error ? reason.message.toLocaleLowerCase() : "";
-      const ruleError = /concept_rules|concept_id|role|required_to_save|used/.test(message);
+      const firstErrorLocation = message.match(/(?:^|;\\s*)(?:body\\.)?([a-z_]+)/)?.[1] ?? "";
+      const ruleError = firstErrorLocation
+        ? /concept_rules|concept_id|role|required_to_save|used/.test(firstErrorLocation)
+        : /concept_rules|concept_id|role|required_to_save|used/.test(message);
       const detailFieldNames = ["name", "thesis", "instruments_timeframes", "entry_trigger", "stop_loss_rule", "target_exit_rule", "invalidation", "written_rules"];
-      const firstDetailField = detailFieldNames.find((field) => message.includes(field));
+      const firstDetailField = detailFieldNames.includes(firstErrorLocation)
+        ? firstErrorLocation
+        : detailFieldNames.find((field) => message.includes(field));
       setPlaybookEditorTab(ruleError ? "rules" : "details");
       window.requestAnimationFrame(() => {
         if (ruleError) document.querySelector<HTMLElement>(".pb-rules-panel select, .pb-rules-panel input")?.focus();
