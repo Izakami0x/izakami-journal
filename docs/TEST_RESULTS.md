@@ -3233,7 +3233,7 @@ The latest exact backend evidence remains the separately recorded Windows 10 run
 The Settings presentation refactor is now authored on `phase-09-v2`. Its frontend verification has not yet been run/reported. Required owner-run checks from the repository root:
 
 ```powershell
-cd frontend
+Set-Location .\frontend
 npm test -- src/SettingsPage.test.tsx
 npm test
 npm run lint
