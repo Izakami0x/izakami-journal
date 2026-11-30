@@ -383,8 +383,8 @@ function EdgeExpectancyBars({ winners, losers }: { winners: string | null; loser
   const total = win + loss;
   const winWidth = total > 0 ? win / total * 100 : 0;
   return <div className="edge-expectancy-bars">
-    <div className="edge-expectancy-labels"><span>Winners add {winners === null ? "—" : formatSignedR(winners)}</span><span>Losers take {losers === null ? "—" : formatSignedR("-" + Math.abs(safeNumber(losers) ?? 0))}</span></div>
-    <div className="edge-expectancy-track" role="img" aria-label={"Winners add " + (winners === null ? "—" : formatSignedR(winners)) + ", losers take " + (losers === null ? "—" : formatSignedR("-" + Math.abs(safeNumber(losers) ?? 0))) }>
+    <div className="edge-expectancy-labels"><span>Winners add {winners === null ? "—" : formatSignedR(String(Math.abs(safeNumber(winners) ?? 0)))}</span><span>Losers take {losers === null ? "—" : formatSignedR("-" + Math.abs(safeNumber(losers) ?? 0))}</span></div>
+    <div className="edge-expectancy-track" role="img" aria-label={"Winners add " + (winners === null ? "—" : formatSignedR(String(Math.abs(safeNumber(winners) ?? 0)))) + ", losers take " + (losers === null ? "—" : formatSignedR("-" + Math.abs(safeNumber(losers) ?? 0))) }>
       <i className="edge-expectancy-win" style={{ width: winWidth + "%" }} />
       <i className="edge-expectancy-loss" style={{ width: (100 - winWidth) + "%" }} />
     </div>
@@ -444,6 +444,7 @@ function DashboardSortableTable({ columns, rows, emptyMessage, sampleCount }: { 
     </div>
     {sampleCount === 0 && <p className="edge-empty">No counted trades in this sample.</p>}
     {sampleCount > 0 && sampleCount < 3 && <p className="edge-card-note">Low sample (n={sampleCount}); treat comparisons as descriptive.</p>}
+    {active.length === 0 && sampleCount > 0 && <p className="edge-empty">No groups have counted trades in this sample.</p>}
     {unused.length > 0 && <button type="button" className="edge-unused-toggle" aria-expanded={showUnused} onClick={() => setShowUnused((value) => !value)}>
       {showUnused ? "Hide unused" : "Show " + unused.length + " unused"}
     </button>}
@@ -779,7 +780,7 @@ export default function DashboardPage({onSelectTrade,filters,onFiltersChange}:{o
             <EdgeStackBar wins={winningDays} breakeven={breakevenDays} losses={losingDays} label={"Winning days " + winningDays + ", breakeven days " + breakevenDays + ", losing days " + losingDays} />
           </EdgeMetric>
           <EdgeMetric label="Average win / loss" value={rewardRisk === "no losses" ? "∞ : 1" : rewardRiskNumber === null ? "—" : formatNumber(rewardRisk) + " : 1"}
-            note={"Avg win " + (metrics.risk_reward.average_winner_r === null ? "—" : formatSignedR(metrics.risk_reward.average_winner_r)) + " · avg loss " + (metrics.risk_reward.average_loser_r === null ? "—" : formatSignedR(metrics.risk_reward.average_loser_r))}>
+            note={"Avg win " + (metrics.risk_reward.average_winner_r === null ? "—" : formatSignedR(String(Math.abs(Number(metrics.risk_reward.average_winner_r))))) + " · avg loss " + (metrics.risk_reward.average_loser_r === null ? "—" : formatSignedR(String(-Math.abs(Number(metrics.risk_reward.average_loser_r)))))}>
             <div className="edge-contribution" role="img" aria-label="Average win and loss contribution"><i style={{ width: rewardWinWidth + "%" }} /></div>
           </EdgeMetric>
         </section>
