@@ -207,7 +207,7 @@ export default function SettingsPage() {
       <div className="settings-toolbar">
         <div>
           <div className="settings-eyebrow">LOCAL CONFIGURATION</div>
-          <p>Changes are saved to the local journal database, not to browser storage.</p>
+          <p>Workbook assumptions and reference lists are saved to this device.</p>
         </div>
         <button className="settings-save" type="button" onClick={saveSettings} disabled={saving}>
           {saving ? "SAVING…" : "SAVE SETTINGS"}
@@ -217,36 +217,8 @@ export default function SettingsPage() {
       {error && <div className="settings-feedback settings-feedback-error" role="alert">{error}</div>}
       {savedMessage && <div className="settings-feedback" role="status">{savedMessage}</div>}
 
-      <section className="settings-card" aria-labelledby="settings-account-title">
-        <div className="settings-card-heading">
-          <span>01 / GENERAL</span>
-          <div>
-            <h2 id="settings-account-title">Account assumptions</h2>
-            <p>Set the starting capital used by the journal.</p>
-          </div>
-        </div>
-        <div className="settings-fields settings-fields-single">
-          <label className="settings-field">
-            <span>Starting balance</span>
-            <input
-              aria-label="Starting balance"
-              inputMode="decimal"
-              value={profile.starting_balance}
-              onChange={(event) => updateProfile("starting_balance", event.target.value)}
-            />
-          </label>
-        </div>
-      </section>
-
-      <section className="settings-card" aria-labelledby="settings-pnl-title">
-        <div className="settings-card-heading">
-          <span>02 / CALCULATION</span>
-          <div>
-            <h2 id="settings-pnl-title">P/L calculation mode</h2>
-            <p>Choose how the journal interprets profit, loss, and 1R.</p>
-          </div>
-        </div>
-        <div className="settings-fields settings-fields-two">
+      <section className="settings-card settings-config-card" aria-label="Journal configuration">
+        <div className="settings-mode-control">
           <label className="settings-field">
             <span>P/L mode</span>
             <select
@@ -258,220 +230,196 @@ export default function SettingsPage() {
               <option value="CURRENCY">Currency P/L</option>
             </select>
           </label>
+          <p className="settings-field-hint">
+            {profile.pnl_mode === "R_ONLY"
+              ? "R only: log prices; R is computed. Assumed risk defines the monetary value of 1R."
+              : "Currency P/L: uses position size, instrument value per point, and fees."}
+          </p>
+        </div>
+
+        <div className="settings-profile-grid">
+          <label className="settings-field">
+            <span>Starting balance</span>
+            <input aria-label="Starting balance" inputMode="decimal" value={profile.starting_balance}
+              onChange={(event) => updateProfile("starting_balance", event.target.value)} />
+            <small>Base for equity and return percentage.</small>
+          </label>
           <label className="settings-field">
             <span>Assumed risk per trade</span>
-            <input
-              aria-label="Assumed risk per trade"
-              inputMode="decimal"
-              value={profile.assumed_risk}
-              onChange={(event) => updateProfile("assumed_risk", event.target.value)}
-            />
-          </label>
-        </div>
-        <p className="settings-note">
-          In R-only mode, assumed risk defines monetary 1R. Currency mode uses position size,
-          instrument multiplier, and fees according to the workbook rules.
-        </p>
-      </section>
-
-      <section className="settings-card" aria-labelledby="settings-instruments-title">
-        <div className="settings-card-heading">
-          <span>03 / INSTRUMENTS</span>
-          <div>
-            <h2 id="settings-instruments-title">Instrument multipliers</h2>
-            <p>Multipliers are used only in Currency P/L mode.</p>
-          </div>
-        </div>
-        <div className="settings-list">
-          {settings.instruments.map((instrument, index) => (
-            <div className="settings-list-row instrument-row" key={`${instrument.symbol}-${index}`}>
-              <label className="settings-field">
-                <span>Symbol</span>
-                <input
-                  aria-label={`Instrument symbol ${index + 1}`}
-                  value={instrument.symbol}
-                  onChange={(event) => updateInstrument(index, "symbol", event.target.value)}
-                />
-              </label>
-              <label className="settings-field">
-                <span>Value per point</span>
-                <input
-                  aria-label={`Multiplier for ${instrument.symbol}`}
-                  inputMode="decimal"
-                  value={instrument.value_per_point}
-                  onChange={(event) => updateInstrument(index, "value_per_point", event.target.value)}
-                />
-              </label>
-              <button
-                className="settings-remove"
-                type="button"
-                aria-label={`Remove ${instrument.symbol}`}
-                onClick={() => removeInstrument(instrument.symbol)}
-              >
-                REMOVE
-              </button>
-            </div>
-          ))}
-        </div>
-        <div className="settings-add-row">
-          <label className="settings-field">
-            <span>New symbol</span>
-            <input aria-label="New instrument symbol" value={symbolDraft}
-              onChange={(event) => setSymbolDraft(event.target.value)} />
+            <input aria-label="Assumed risk per trade" inputMode="decimal" value={profile.assumed_risk}
+              onChange={(event) => updateProfile("assumed_risk", event.target.value)} />
+            <small>What 1R is worth in R-only mode.</small>
           </label>
           <label className="settings-field">
-            <span>Value per point</span>
-            <input aria-label="New instrument multiplier" inputMode="decimal"
-              value={multiplierDraft} onChange={(event) => setMultiplierDraft(event.target.value)} />
-          </label>
-          <button className="settings-add" type="button" onClick={addInstrument} disabled={!symbolDraft.trim()}>
-            ADD INSTRUMENT
-          </button>
-        </div>
-      </section>
-
-      <section className="settings-card" aria-labelledby="settings-sessions-title">
-        <div className="settings-card-heading">
-          <span>04 / TIME WINDOWS</span>
-          <div>
-            <h2 id="settings-sessions-title">Trading sessions</h2>
-            <p>Four fixed session slots. Hours use the local time in which trades are logged.</p>
-          </div>
-        </div>
-        <div className="settings-session-list">
-          {settings.sessions.map((session, index) => (
-            <div className="settings-session-row" key={session.id}>
-              <span className="settings-session-index">{String(session.display_order).padStart(2, "0")}</span>
-              <label className="settings-field">
-                <span>Session name</span>
-                <input aria-label={`Session name ${index + 1}`} value={session.name}
-                  onChange={(event) => updateSession(index, "name", event.target.value)} />
-              </label>
-              <label className="settings-field settings-hour-field">
-                <span>Start hour (0–23)</span>
-                <input aria-label={`Start hour ${index + 1}`} type="number" min="0" max="23" step="1"
-                  value={session.start_hour}
-                  onChange={(event) => updateSession(index, "start_hour", Number(event.target.value))} />
-              </label>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      <section className="settings-card" aria-labelledby="settings-thresholds-title">
-        <div className="settings-card-heading">
-          <span>05 / ANALYSIS</span>
-          <div>
-            <h2 id="settings-thresholds-title">Analysis thresholds</h2>
-            <p>Minimum sample sizes, activity limits, and adherence targets.</p>
-          </div>
-        </div>
-        <div className="settings-fields settings-fields-three">
-          <label className="settings-field">
-            <span>Minimum trades / playbook</span>
+            <span>Minimum trades for a verdict</span>
             <input aria-label="Minimum trades per playbook" type="number" min="1" step="1"
               value={profile.min_trades_playbook}
               onChange={(event) => updateProfile("min_trades_playbook", Number(event.target.value))} />
+            <small>Below this sample, the verdict is too early.</small>
           </label>
           <label className="settings-field">
-            <span>Minimum trades / breakdown</span>
+            <span>Minimum trades per breakdown row</span>
             <input aria-label="Minimum trades per breakdown" type="number" min="1" step="1"
               value={profile.min_trades_breakdown}
               onChange={(event) => updateProfile("min_trades_breakdown", Number(event.target.value))} />
+            <small>Smaller groups receive a low-sample warning.</small>
           </label>
           <label className="settings-field">
-            <span>Losing streak alert</span>
-            <input aria-label="Losing streak alert" type="number" min="1" step="1"
-              value={profile.losing_streak_alert}
-              onChange={(event) => updateProfile("losing_streak_alert", Number(event.target.value))} />
-          </label>
-          <label className="settings-field">
-            <span>Maximum trades / day</span>
+            <span>Maximum trades per day</span>
             <input aria-label="Maximum trades per day" type="number" min="1" step="1"
               value={profile.max_trades_day}
               onChange={(event) => updateProfile("max_trades_day", Number(event.target.value))} />
+            <small>Daily activity limit.</small>
           </label>
           <label className="settings-field">
-            <span>Maximum trades / week</span>
+            <span>Maximum trades per week</span>
             <input aria-label="Maximum trades per week" type="number" min="1" step="1"
               value={profile.max_trades_week}
               onChange={(event) => updateProfile("max_trades_week", Number(event.target.value))} />
+            <small>Weekly activity limit.</small>
           </label>
           <label className="settings-field">
             <span>Plan-followed threshold</span>
             <input aria-label="Plan-followed threshold" inputMode="decimal"
               value={profile.plan_followed_threshold}
               onChange={(event) => updateProfile("plan_followed_threshold", event.target.value)} />
+            <small>1 means every required rule must be met.</small>
           </label>
           <label className="settings-field">
             <span>Rule-adherence target</span>
             <input aria-label="Rule-adherence target" inputMode="decimal"
               value={profile.rule_adherence_target}
               onChange={(event) => updateProfile("rule_adherence_target", event.target.value)} />
+            <small>Target used for adherence comparisons.</small>
           </label>
-        </div>
-      </section>
-
-      <section className="settings-card" aria-labelledby="settings-tags-title">
-        <div className="settings-card-heading">
-          <span>06 / DISCIPLINE</span>
-          <div>
-            <h2 id="settings-tags-title">Mistake tags</h2>
-            <p>The reserved “None” option is fixed. Other tags can be added or removed.</p>
-          </div>
-        </div>
-        <div className="settings-tag-list">
-          {settings.mistake_tags.map((tag, index) => (
-            <div className="settings-tag-row" key={`${tag}-${index}`}>
-              <span className="settings-tag-order">{String(index + 1).padStart(2, "0")}</span>
-              <span className="settings-tag-value">{tag}</span>
-              {tag === "None" ? (
-                <span className="settings-tag-fixed">FIXED</span>
-              ) : (
-                <button className="settings-remove" type="button" aria-label={`Remove tag ${tag}`}
-                  onClick={() => removeTag(tag)}>REMOVE</button>
-              )}
-            </div>
-          ))}
-        </div>
-        <div className="settings-add-row settings-tag-add">
           <label className="settings-field">
-            <span>New mistake tag</span>
-            <input aria-label="New mistake tag" value={tagDraft}
-              onChange={(event) => setTagDraft(event.target.value)}
-              onKeyDown={(event) => {
-                if (event.key === "Enter") {
-                  event.preventDefault();
-                  addTag();
-                }
-              }} />
+            <span>Losing-streak alert</span>
+            <input aria-label="Losing streak alert" type="number" min="1" step="1"
+              value={profile.losing_streak_alert}
+              onChange={(event) => updateProfile("losing_streak_alert", Number(event.target.value))} />
+            <small>Consecutive losing trades.</small>
           </label>
-          <button className="settings-add" type="button" onClick={addTag} disabled={!tagDraft.trim()}>
-            ADD TAG
-          </button>
         </div>
-      </section>
 
-      <section className="settings-card settings-future-card" aria-labelledby="settings-portability-title">
-        <div className="settings-card-heading">
-          <span>07 / DATA PORTABILITY</span>
-          <div>
-            <h2 id="settings-portability-title">Import, export, backup, and recovery</h2>
-            <p>This workflow is specified, but its implementation is scheduled separately.</p>
+        <section className="settings-group" aria-labelledby="settings-instruments-title">
+          <div className="settings-group-heading">
+            <div>
+              <h2 id="settings-instruments-title">Instrument multipliers</h2>
+              <p>Used only in Currency P/L mode. Values remain editable assumptions.</p>
+            </div>
           </div>
-        </div>
-        <p className="settings-note">
-          No backup or restore action is available yet. Exported .izj files will be unencrypted
-          and readable by anyone who obtains them. Do not treat this screen as a backup.
-        </p>
-      </section>
+          <div className="settings-list">
+            {settings.instruments.map((instrument, index) => (
+              <div className="settings-list-row instrument-row" key={`${instrument.symbol}-${index}`}>
+                <label className="settings-field">
+                  <span>Symbol</span>
+                  <input aria-label={`Instrument symbol ${index + 1}`} value={instrument.symbol}
+                    onChange={(event) => updateInstrument(index, "symbol", event.target.value)} />
+                </label>
+                <label className="settings-field">
+                  <span>Value per point</span>
+                  <input aria-label={`Multiplier for ${instrument.symbol}`} inputMode="decimal"
+                    value={instrument.value_per_point}
+                    onChange={(event) => updateInstrument(index, "value_per_point", event.target.value)} />
+                </label>
+                <button className="settings-remove" type="button" aria-label={`Remove ${instrument.symbol}`}
+                  onClick={() => removeInstrument(instrument.symbol)}>REMOVE</button>
+              </div>
+            ))}
+          </div>
+          <div className="settings-add-row">
+            <label className="settings-field">
+              <span>New symbol</span>
+              <input aria-label="New instrument symbol" value={symbolDraft}
+                onChange={(event) => setSymbolDraft(event.target.value)} />
+            </label>
+            <label className="settings-field">
+              <span>Value per point</span>
+              <input aria-label="New instrument multiplier" inputMode="decimal" value={multiplierDraft}
+                onChange={(event) => setMultiplierDraft(event.target.value)} />
+            </label>
+            <button className="settings-add" type="button" onClick={addInstrument}
+              disabled={!symbolDraft.trim()}>ADD INSTRUMENT</button>
+          </div>
+        </section>
 
-      <div className="settings-bottom-bar">
-        <span>SETTINGS ARE STORED LOCALLY ON THIS DEVICE</span>
-        <button className="settings-save" type="button" onClick={saveSettings} disabled={saving}>
-          {saving ? "SAVING…" : "SAVE SETTINGS"}
-        </button>
-      </div>
+        <section className="settings-group" aria-labelledby="settings-sessions-title">
+          <div className="settings-group-heading">
+            <div>
+              <h2 id="settings-sessions-title">Sessions (start hour)</h2>
+              <p>Hours use the local time recorded on each Trade.</p>
+            </div>
+          </div>
+          <div className="settings-session-list">
+            {settings.sessions.map((session, index) => (
+              <div className="settings-session-row" key={session.id}>
+                <span className="settings-session-index">{String(session.display_order).padStart(2, "0")}</span>
+                <label className="settings-field">
+                  <span>Session name</span>
+                  <input aria-label={`Session name ${index + 1}`} value={session.name}
+                    onChange={(event) => updateSession(index, "name", event.target.value)} />
+                </label>
+                <label className="settings-field settings-hour-field">
+                  <span>Start hour (0–23)</span>
+                  <input aria-label={`Start hour ${index + 1}`} type="number" min="0" max="23" step="1"
+                    value={session.start_hour}
+                    onChange={(event) => updateSession(index, "start_hour", Number(event.target.value))} />
+                </label>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <section className="settings-group" aria-labelledby="settings-tags-title">
+          <div className="settings-group-heading">
+            <div>
+              <h2 id="settings-tags-title">Mistake tags</h2>
+              <p>“None” is reserved. Other tags can be added or removed.</p>
+            </div>
+          </div>
+          <div className="settings-tag-list">
+            {settings.mistake_tags.map((tag, index) => (
+              <div className="settings-tag-chip" key={`${tag}-${index}`}>
+                <span>{tag}</span>
+                {tag === "None" ? (
+                  <span className="settings-tag-fixed">FIXED</span>
+                ) : (
+                  <button className="settings-tag-remove" type="button" aria-label={`Remove tag ${tag}`}
+                    onClick={() => removeTag(tag)}>×</button>
+                )}
+              </div>
+            ))}
+          </div>
+          <div className="settings-add-row settings-tag-add">
+            <label className="settings-field">
+              <span>New mistake tag</span>
+              <input aria-label="New mistake tag" value={tagDraft}
+                onChange={(event) => setTagDraft(event.target.value)}
+                onKeyDown={(event) => {
+                  if (event.key === "Enter") {
+                    event.preventDefault();
+                    addTag();
+                  }
+                }} />
+            </label>
+            <button className="settings-add" type="button" onClick={addTag}
+              disabled={!tagDraft.trim()}>ADD TAG</button>
+          </div>
+        </section>
+
+        <section className="settings-group settings-portability" aria-labelledby="settings-portability-title">
+          <div className="settings-group-heading">
+            <div>
+              <h2 id="settings-portability-title">Data portability</h2>
+              <p>Import, export, backup, and recovery are specified separately from Settings.</p>
+            </div>
+          </div>
+          <p className="settings-portability-note">
+            No backup or restore action is available yet. Exported .izj files will be unencrypted
+            and readable by anyone who obtains them. This page is not a backup.
+          </p>
+        </section>
+      </section>
     </div>
   );
 }
