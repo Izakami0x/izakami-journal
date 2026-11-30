@@ -490,9 +490,14 @@ export default function TradePage({ initialTradeId, addTradeRequest = 0, initial
             <div className="trade-editor-topbar">
               <div className="trade-editor-heading">
                 <h2 id="trade-editor-title">{editingId === "new" ? "Add trade" : "Edit trade"}</h2>
-                <p>Unfinished trades stay out of the statistics until the required prices are filled.</p>
+                <p>Unfinished trades stay out of statistics until required prices are filled.</p>
               </div>
               <div className="trade-editor-topbar-actions">
+                <div className="trade-editor-result-pill" aria-live="polite">
+                  <span>Result:</span>
+                  {editingTrade?.calculation?.r_multiple != null ? <strong>{formatJournalDecimal(editingTrade.calculation.r_multiple)}R</strong> : <strong>pending</strong>}
+                  {editingTrade?.calculation?.net_pl != null && <span>{formatJournalDecimal(editingTrade.calculation.net_pl)} P/L</span>}
+                </div>
                 <button className="trade-primary" type="submit" form="trade-editor-form" disabled={saving}>
                   {saving ? "Saving…" : "Save trade"}
                 </button>
@@ -527,7 +532,7 @@ export default function TradePage({ initialTradeId, addTradeRequest = 0, initial
             })()}
 
             <form id="trade-editor-form" className="trade-editor-form" onSubmit={saveTrade}>
-              <div className="trade-editor-selector-bar" aria-label="Trade identity and classification">
+              <div className="trade-editor-selector-bar trade-editor-identity" aria-label="Trade identity and classification">
                 <label className="trade-field">
                   <span>Symbol</span>
                   <input ref={symbolRef} value={draft.symbol} onChange={(e) => update("symbol", e.target.value)} />
@@ -579,20 +584,6 @@ export default function TradePage({ initialTradeId, addTradeRequest = 0, initial
 
               <div className="trade-editor-layout">
                 <aside className="trade-editor-sidebar">
-                  <section className="trade-editor-result" aria-label="Trade result summary">
-                    <span>RESULT</span>
-                    {editingTrade?.calculation ? (
-                      <div>
-                        <strong>{editingTrade.calculation.r_multiple == null ? "—" : formatJournalDecimal(editingTrade.calculation.r_multiple) + "R"}</strong>
-                        <span>{editingTrade.calculation.net_pl == null ? "Net P/L —" : "Net P/L " + formatJournalDecimal(editingTrade.calculation.net_pl)}</span>
-                        <span>{editingTrade.adherence?.rule_adherence == null ? "Adherence —" : "Adherence " + (Number(editingTrade.adherence.rule_adherence) * 100).toFixed(1) + "%"}</span>
-                        <span>{editingTrade.adherence ? "Rules " + editingTrade.adherence.rules_met + "/" + editingTrade.adherence.rules_required : "Rules —"}</span>
-                      </div>
-                    ) : (
-                      <p>{editingId === "new" ? "Save the Trade to receive its backend-calculated result." : "Updated calculations are available after saving your changes."}</p>
-                    )}
-                  </section>
-
                   <fieldset className="trade-editor-section trade-editor-prices">
                     <legend>Prices & sizing</legend>
                     <div className="trade-editor-price-grid">
@@ -601,6 +592,19 @@ export default function TradePage({ initialTradeId, addTradeRequest = 0, initial
                         ["initial_stop", "Initial stop (1R)"],
                         ["exit_price", "Exit"],
                         ["size", "Size"],
+                      ] as const).map(([key, label]) => (
+                        <label className="trade-field" key={key}>
+                          <span>{label}</span>
+                          <input inputMode="decimal" type="text" value={draft[key]} onChange={(e) => update(key, e.target.value)} />
+                        </label>
+                      ))}
+                    </div>
+                  </fieldset>
+
+                  <details className="trade-editor-advanced" defaultOpen={Boolean(draft.mae_price || draft.mfe_price || Number(draft.fees || 0) !== 0 || draft.mistake_tag)}>
+                    <summary>Advanced</summary>
+                    <div className="trade-editor-advanced-grid">
+                      {([
                         ["mae_price", "MAE price"],
                         ["mfe_price", "MFE price"],
                         ["fees", "Fees + slippage"],
@@ -618,19 +622,23 @@ export default function TradePage({ initialTradeId, addTradeRequest = 0, initial
                         </select>
                       </label>
                     </div>
-                  </fieldset>
+                  </details>
 
                   <section className="trade-playbook-checklist" aria-label="Playbook checklist">
                     <div className="trade-playbook-checklist-heading">
-                      <h3>Playbook checklist</h3>
-                      <span>{editorPlaybook?.name ?? "Select a Playbook"}</span>
+                      <div><h3>Playbook checklist</h3><span>{editorPlaybook?.name ?? "Select a Playbook"}</span></div>
+                      {(() => {
+                        const required = editorPlaybookConcepts.filter((concept) => concept.role === "REQUIRED");
+                        const completed = required.filter((concept) => draft.concept_ids.includes(concept.id)).length;
+                        return <span className={required.length > 0 && completed === required.length ? "trade-required-progress is-complete" : "trade-required-progress"}>Required {completed}/{required.length}{required.length > 0 && completed === required.length ? " ✓" : ""}</span>;
+                      })()}
                     </div>
                     {!editorPlaybook && <p className="trade-playbook-checklist-note">Choose a Playbook to see its selected concepts and rule groups.</p>}
                     {editorPlaybook && (["REQUIRED", "ANY_OF", "VETO", "TAG"] as const).map((role) => {
                       const roleConcepts = editorPlaybookConcepts.filter((concept) => concept.role === role);
                       if (!roleConcepts.length) return null;
                       const roleLabel = role === "REQUIRED" ? "Required" : role === "ANY_OF" ? "Any of" : role === "VETO" ? "Veto" : "Tag";
-                      const roleMeaning = role === "REQUIRED" ? "Must be present" : role === "ANY_OF" ? "At least one must be present" : role === "VETO" ? "Breaks the Playbook if present" : "Descriptive only";
+                      const roleMeaning = role === "REQUIRED" ? "Must be present" : role === "ANY_OF" ? "At least one must be present" : role === "VETO" ? "Breaks if present" : "Descriptive only";
                       return <div className="trade-playbook-role-group" key={role}>
                         <div className="trade-playbook-role-heading"><strong>{roleLabel}</strong><span>{roleMeaning}</span></div>
                         <div className="trade-playbook-role-options">
@@ -638,7 +646,7 @@ export default function TradePage({ initialTradeId, addTradeRequest = 0, initial
                             const checked = draft.concept_ids.includes(concept.id);
                             const inputType = concept.input_type ?? "CHECKBOX";
                             const disabled = concept.is_archived && !checked;
-                            return <label className={concept.is_archived ? "trade-concept-option archived" : "trade-concept-option"} key={concept.id}>
+                            return <label className={[`trade-concept-option`, concept.is_archived && "archived", inputType === "DROPDOWN" && "is-dropdown"].filter(Boolean).join(" ")} key={concept.id} title={concept.id} data-id={concept.id}>
                               <span className="trade-concept-input">
                                 {inputType === "CHECKBOX" ? (
                                   <input type="checkbox" checked={checked} disabled={disabled}
@@ -660,7 +668,7 @@ export default function TradePage({ initialTradeId, addTradeRequest = 0, initial
                                   </select>
                                 )}
                               </span>
-                              <span><strong>{concept.name}{concept.required_to_save ? " *" : ""}</strong><small>{concept.id}{concept.input_type ? " · " + inputType.toLowerCase() : ""}{concept.is_archived ? " · Archived" : ""}</small></span>
+                              <span><strong>{concept.name}{concept.required_to_save ? <em aria-label="Required">*</em> : ""}</strong>{concept.is_archived && <small>Archived</small>}</span>
                               {concept.is_archived && <span className="trade-archived-label">ARCHIVED</span>}
                             </label>;
                           })}
@@ -699,7 +707,7 @@ export default function TradePage({ initialTradeId, addTradeRequest = 0, initial
                                   </select>
                                 )}
                               </span>
-                              <span><strong>{concept.name}{concept.required_to_save ? " *" : ""}</strong><small>{concept.id} · {inputType.toLowerCase()}{concept.is_archived ? " · Archived" : ""}</small></span>
+                              <span><strong>{concept.name}{concept.required_to_save ? <em aria-label="Required">*</em> : ""}</strong>{concept.is_archived && <small>Archived</small>}</span>
                               {concept.is_archived && <span className="trade-archived-label">ARCHIVED</span>}
                             </label>;
                           })}
@@ -722,17 +730,17 @@ export default function TradePage({ initialTradeId, addTradeRequest = 0, initial
                     {evidenceMode === "timeframe" && <div className="trade-evidence-tabs" role="tablist" aria-label="Evidence sections">
                       {["SUMMARY", ...evidenceFields.map(([key]) => key)].map((key) => {
                         const label = key === "SUMMARY" ? "Summary" : evidenceFields.find(([field]) => field === key)?.[1] ?? key;
-                        return <button key={key} type="button" role="tab" aria-selected={activeEvidenceSection === key} className={activeEvidenceSection === key ? "is-active" : ""} onClick={() => setActiveEvidenceSection(key)}>{label}{key !== "SUMMARY" && draft.evidence_links[key] ? " •" : ""}</button>;
+                        return <button key={key} type="button" role="tab" aria-selected={activeEvidenceSection === key} className={activeEvidenceSection === key ? "is-active" : ""} onClick={() => setActiveEvidenceSection(key)}>{label}{(key === "SUMMARY" ? draft.notes : draft.evidence_links[key]) ? <span className="trade-evidence-tab-dot" aria-label="Has content" /> : null}</button>;
                       })}
                     </div>}
                     {evidenceMode === "page" ? <>
                       <div className="trade-evidence-summary">
                         <h3>Summary</h3>
-                        <label className="trade-field"><span>Notes</span><textarea rows={5} value={draft.notes} onChange={(e) => update("notes", e.target.value)} /></label>
+                        <label className="trade-field"><span>Summary notes</span><textarea rows={5} value={draft.notes} onChange={(e) => update("notes", e.target.value)} /></label>
                       </div>
                       <div className="trade-evidence-context">
                         {evidenceFields.slice(0, 3).map(([key, label]) => <label className="trade-field" key={key}>
-                          <span>{label}</span><input type="url" value={draft.evidence_links[key] ?? ""} onChange={(e) => updateEvidence(key, e.target.value)} placeholder="https://" />
+                          <span>{label}</span><input type="url" value={draft.evidence_links[key] ?? ""} onChange={(e) => updateEvidence(key, e.target.value)} placeholder="Paste chart link…" />
                         </label>)}
                       </div>
                       <div className="trade-evidence-entry-exit">
@@ -743,7 +751,7 @@ export default function TradePage({ initialTradeId, addTradeRequest = 0, initial
                     </> : activeEvidenceSection === "SUMMARY" ? (
                       <div className="trade-evidence-focused">
                         <h3>Summary</h3>
-                        <label className="trade-field"><span>Notes</span><textarea rows={8} value={draft.notes} onChange={(e) => update("notes", e.target.value)} /></label>
+                        <label className="trade-field"><span>Summary notes</span><textarea rows={8} value={draft.notes} onChange={(e) => update("notes", e.target.value)} /></label>
                       </div>
                     ) : (() => {
                       const [key, label] = evidenceFields.find(([field]) => field === activeEvidenceSection) ?? evidenceFields[0];
