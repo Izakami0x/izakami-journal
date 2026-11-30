@@ -1979,3 +1979,220 @@ h1:focus-visible { outline:2px solid var(--brand-focus); outline-offset:4px; bor
 .edge-dashboard .edge-mistake-chip { margin-top: 3px; padding: 2px 8px; line-height: 1.2; }
 
 .edge-dashboard .dashboard-reset { font-size: 12px; }
+
+ 
+/* Playbook definition modal — fixed shell, independently scrollable tab body */
+.catalog-modal.playbook-definition-modal {
+  display: flex;
+  flex-direction: column;
+  width: min(840px, 100%);
+  height: min(90vh, 820px);
+  max-height: min(90vh, 820px);
+  padding: 0;
+  overflow: hidden;
+  border-radius: 12px;
+  background: var(--surface);
+}
+.playbook-definition-modal form {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  gap: 0;
+}
+.pb-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 24px 8px;
+}
+.pb-header h2 { margin: 0; font-size: 20px; font-weight: 600; }
+.playbook-definition-modal .catalog-modal-close {
+  position: static;
+  flex: 0 0 34px;
+  border-radius: 8px;
+}
+.pb-tabs {
+  display: flex;
+  flex: 0 0 auto;
+  gap: 4px;
+  padding: 0 24px;
+  border-bottom: 1px solid var(--line);
+}
+.pb-tabs button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 40px;
+  padding: 0 12px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: none;
+  color: var(--muted);
+  font-size: 13px;
+  cursor: pointer;
+}
+.pb-tabs button[aria-selected="true"] {
+  border-bottom-color: var(--accent);
+  color: var(--text);
+  font-weight: 600;
+}
+.pb-tabs button span { font-size: 11px; font-variant-numeric: tabular-nums; }
+.pb-body {
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 20px 24px;
+}
+.pb-body [hidden] { display: none !important; }
+.pb-fields { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; }
+.pb-full { grid-column: 1 / -1; }
+.playbook-definition-modal .catalog-field { min-width: 0; gap: 7px; }
+.playbook-definition-modal .catalog-field > span {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 7px;
+  font-size: 12px;
+}
+.pb-not-defined { color: var(--warning); font-size: 11px; font-style: normal; font-weight: 500; }
+.playbook-definition-modal .catalog-field :is(input, textarea),
+.pb-body :is(select, input[type="search"]) {
+  width: 100%;
+  min-width: 0;
+  border: 1px solid var(--control-border);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 13px;
+}
+.playbook-definition-modal .catalog-field input { height: 38px; padding: 0 12px; }
+.playbook-definition-modal .catalog-field textarea {
+  min-height: 60px;
+  padding: 10px 12px;
+  resize: none;
+  line-height: 1.5;
+  field-sizing: content;
+}
+.pb-rules-toolbar { margin-bottom: 14px; }
+.pb-body input[type="search"] { height: 36px; padding: 0 12px; }
+.pb-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 140px 180px;
+  gap: 12px;
+  padding: 0 0 7px;
+  color: var(--muted);
+  font-size: 11px;
+}
+.pb-columns > :last-child { text-align: center; }
+.pb-group { margin-top: 12px; min-width: 0; }
+.pb-group-title {
+  display: flex;
+  width: 100%;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 0 6px;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  background: transparent;
+  color: var(--text);
+  text-align: left;
+  font-size: 12px;
+  font-weight: 650;
+  cursor: pointer;
+}
+.pb-group-title > span:last-child {
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 400;
+  text-align: right;
+}
+.pb-group-title small { margin-left: 8px; color: var(--muted); font-size: 11px; font-weight: 400; }
+.pb-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 140px 180px;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  border-bottom: 1px solid var(--line);
+  color: var(--text);
+  font-size: 12px;
+}
+.pb-concept-name { min-width: 0; overflow-wrap: anywhere; }
+.pb-concept-name strong { font-size: 12px; font-weight: 550; }
+.pb-concept-name small { display: block; margin-top: 3px; color: var(--muted); font-size: 11px; }
+.pb-badge { margin-left: 8px; color: var(--warning); font-size: 11px; }
+.pb-row select { height: 34px; padding: 0 8px; }
+.pb-required-control {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 0;
+  color: var(--text);
+  font-size: 11px;
+}
+.pb-required-control input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  flex: 0 0 auto;
+  accent-color: var(--accent);
+}
+.pb-footer {
+  display: flex;
+  flex: 0 0 auto;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-height: 60px;
+  padding: 12px 24px;
+  border-top: 1px solid var(--line);
+  background: var(--surface);
+}
+.pb-footer-end { display: flex; align-items: center; gap: 8px; margin-left: auto; }
+.pb-footer button {
+  min-height: 36px;
+  padding: 0 14px;
+  border-radius: 8px;
+  font-size: 12px;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.pb-footer .catalog-danger { border-color: transparent; }
+.playbook-definition-modal .pb-footer .catalog-primary {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--surface);
+}
+.pb-unsaved { color: var(--warning); font-size: 11px; }
+.playbook-definition-modal :is(button, input, select, textarea):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+@media (max-width: 650px) {
+  .catalog-modal.playbook-definition-modal {
+    width: 100%;
+    height: calc(100dvh - 24px);
+    max-height: calc(100dvh - 24px);
+  }
+  .pb-header { padding: 14px 16px 8px; }
+  .pb-tabs { padding: 0 16px; }
+  .pb-body { padding: 16px; }
+  .pb-fields { grid-template-columns: minmax(0, 1fr); }
+  .pb-full { grid-column: 1; }
+  .pb-columns { display: none; }
+  .pb-row {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 8px 10px;
+    padding: 9px 0;
+  }
+  .pb-row > :first-child { grid-column: 1 / -1; }
+  .pb-row select { width: 100%; }
+  .pb-required-control { justify-content: flex-start; }
+  .pb-required-control span { display: inline; }
+  .pb-footer { padding: 10px 16px; }
+}
