@@ -1676,6 +1676,28 @@ def test_trade_persists_number_and_dropdown_concept_values(client):
     assert values_by_id[dropdown["id"]]["options"] == ["London", "New York"]
 
 
+def test_trade_persists_free_text_concept_values(client):
+    text_concept = client.post(
+        "/api/concepts",
+        json={"name": "Market condition", "input_type": "TEXT"},
+    ).json()
+    value = "Strong bullish displacement above prior-day high"
+    response = client.post(
+        "/api/trades",
+        json=complete_trade_payload(
+            concept_ids=[text_concept["id"]],
+            concept_values={text_concept["id"]: value},
+        ),
+    )
+    assert response.status_code == 201, response.text
+    trade = response.json()
+    assert trade["concept_values"][text_concept["id"]] == value
+    concept = next(item for item in trade["concepts"] if item["id"] == text_concept["id"])
+    assert concept["input_type"] == "TEXT"
+    assert concept["value"] == value
+    assert concept["options"] == []
+
+
 def test_trade_typed_concept_values_reject_invalid_or_mismatched_values(client):
     number = client.post(
         "/api/concepts",
