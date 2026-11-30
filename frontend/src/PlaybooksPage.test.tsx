@@ -107,6 +107,8 @@ describe("PlaybooksPage", () => {
     expect(stylesheet).toContain(
       ".settings-field input, .settings-field select { width: 100%; min-width: 0; height: 33px; padding: 0 9px; border: 1px solid var(--control-border);",
     );
+    expect(stylesheet).toContain(".settings-page { display: grid; gap: 12px; width: 100%; max-width: none; }");
+    expect(stylesheet).toContain(".catalog-archived-section { margin-top: 14px; padding-top: 13px; border-top: 1px solid var(--line); }");
     expect(stylesheet).toContain(
       ".catalog-field input, .catalog-field select, .catalog-field textarea, .catalog-search input { width: 100%; min-width: 0; padding: 10px; border: 1px solid var(--control-border);",
     );
