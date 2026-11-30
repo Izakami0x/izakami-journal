@@ -164,7 +164,14 @@ describe("PlaybooksPage", () => {
     expect(await screen.findByRole("heading", { name: "All concepts" })).toBeTruthy();
     const conceptPanel = screen.getByRole("tabpanel");
     expect(within(conceptPanel).getByText("Concept One")).toBeTruthy();
-    expect(within(conceptPanel).getByText("Archived Concept")).toBeTruthy();
+    expect(within(conceptPanel).queryByText("Archived Concept")).toBeNull();
+    const showArchivedConcepts = within(conceptPanel).getByRole("button", { name: "SHOW ARCHIVED (1)" });
+    fireEvent.click(showArchivedConcepts);
+    const archivedConcepts = within(conceptPanel).getByRole("region", { name: "Archived concepts" });
+    expect(within(archivedConcepts).getByText("Archived Concept")).toBeTruthy();
+    expect(within(archivedConcepts).getByRole("button", { name: "Restore Archived Concept" })).toBeTruthy();
+    fireEvent.click(within(conceptPanel).getByRole("button", { name: "HIDE ARCHIVED" }));
+    expect(within(conceptPanel).queryByText("Archived Concept")).toBeNull();
     const conceptTab = screen.getByRole("tab", { name: /CONCEPT LIBRARY/ });
     expect(conceptTab).toHaveAttribute("aria-selected", "true");
     expect(conceptTab).toHaveAttribute("aria-controls", "concept-library-panel");
@@ -464,6 +471,26 @@ describe("PlaybooksPage", () => {
     expect(await screen.findByRole("status")).toHaveTextContent("Concept archived");
   });
 
+
+  it("shows archived Playbooks only in the expandable section at the bottom of the library", async () => {
+    const archivedPlaybook = { ...initialPlaybooks[0], id: "PB-ARCHIVE", name: "Archived Playbook", is_archived: true };
+    fetchMock.mockImplementation(async (input) => {
+      if (String(input) === "/api/concepts") return jsonResponse(initialConcepts);
+      if (String(input) === "/api/playbooks") return jsonResponse([...initialPlaybooks, archivedPlaybook]);
+      return jsonResponse({ detail: "Unexpected test request" }, 404);
+    });
+
+    render(<PlaybooksPage />);
+    await screen.findByRole("heading", { name: "All concepts" });
+    fireEvent.click(screen.getByRole("tab", { name: /PLAYBOOK LIBRARY/ }));
+    const panel = screen.getByRole("tabpanel", { name: /PLAYBOOK LIBRARY/ });
+    const library = within(panel).getByRole("region", { name: "All playbooks" });
+    expect(within(library).queryByText("Archived Playbook")).toBeNull();
+    fireEvent.click(within(library).getByRole("button", { name: "SHOW ARCHIVED (1)" }));
+    const archived = within(library).getByRole("region", { name: "Archived playbooks" });
+    expect(within(archived).getByText("Archived Playbook")).toBeTruthy();
+    expect(within(archived).getByRole("button", { name: "Restore Archived Playbook" })).toBeTruthy();
+  });
 
   it("searches a Playbook library larger than the workbook baseline without truncating results", async () => {
     const manyPlaybooks = Array.from({ length: 151 }, (_, index) => ({
