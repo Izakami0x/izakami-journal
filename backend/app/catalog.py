@@ -12,7 +12,7 @@ from sqlalchemy.orm import Session
 from .models import Concept, ConceptOption, Playbook, PlaybookConcept, TradeConceptPresence
 
 ConceptRole = Literal["REQUIRED", "ANY_OF", "TAG", "VETO"]
-ConceptInputType = Literal["CHECKBOX", "NUMBER", "DROPDOWN"]
+ConceptInputType = Literal["CHECKBOX", "NUMBER", "TEXT", "DROPDOWN"]
 
 BASELINE_CONCEPTS = [
     ("C01", "Bias determined (W/D structure)", "REQUIRED"),
