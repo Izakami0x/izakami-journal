@@ -192,3 +192,9 @@ Implementation is authored in SettingsPage.tsx, PlaybooksPage.tsx, and styles.cs
 ## 2026-11-30 — Archived catalog row layout correction
 
 Owner visual review found that archived Concept and Playbook rows collapsed their detail column to the 30px ordering-control track. Active rows contain three grid children, but archived rows intentionally omit the ordering controls and contain only details plus actions; the shared three-column grid therefore placed details in the narrow first track. The CSS now gives archived rows a two-column desktop layout (details flex, actions intrinsic) and a stacked narrow layout (actions below details). This is presentation-only; active rows, archive/restore behavior, APIs, data, and Settings are unchanged. Owner rerun and visual acceptance are pending.
+
+
+
+## 2026-12-01 — Dashboard D-046 implementation status
+
+The owner approved a Dashboard-only presentation refinement, recorded in D-046. The implementation is authored in DashboardPage, App theme-toggle presentation, styles, and Dashboard tests. It preserves the existing API and data shapes. Recent-trade direction/Playbook name and cumulative-point date/per-trade R remain unavailable from the existing response and are not fabricated. Run the full local frontend checks and obtain light/dark/responsive owner acceptance before considering this slice complete. No backend/API/schema/workbook/dependency/workflow changes are included.
