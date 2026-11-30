@@ -258,7 +258,7 @@ export default function PlaybooksPage() {
         setPerformanceSnapshot({ playbook: selectedPlaybook, data: result });
         setPerformanceLoadErrorFor(null);
       })
-      .catch((reason: unknown) => {
+      .catch(() => {
         if (!active) return;
         setPerformanceLoadErrorFor(selectedPlaybook);
       });
@@ -486,7 +486,6 @@ export default function PlaybooksPage() {
 
   function newPlaybook() {
     setEditingPlaybookId(null);
-    setPlaybookViewMode(false);
     const draft = { ...emptyPlaybook, concept_rules: buildPlaybookRules() };
     setPlaybookDraft(draft);
     setPlaybookInitialDraft(JSON.stringify(draft));
