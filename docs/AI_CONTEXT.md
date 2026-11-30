@@ -2474,3 +2474,8 @@ The owner-provided transcript for the Settings width/catalog archive refinement 
 Test-only correction commit: d04ea1299e9122f088b0af2b4f4797d7e8db8d73. Three fixture expectations now match the unfiltered GET; the archive reload fixture returns the archived record. Added direct coverage that archived Concepts remain hidden by default and appear with Restore in the bottom archive section when expanded. No production behavior or API contract changed.
 
 The correction is not yet verified. Rerun focused and full frontend tests, lint, typecheck, and build, then obtain desktop light/dark, narrow-width, and keyboard/focus visual acceptance. Continue only on phase-09-v2; do not trigger GitHub Actions or change other branches.
+
+
+## 2026-11-30 — Archived catalog row layout correction
+
+Owner visual review found that archived Concept and Playbook rows collapsed their detail column to the 30px ordering-control track. Active rows contain three grid children, but archived rows intentionally omit the ordering controls and contain only details plus actions; the shared three-column grid therefore placed details in the narrow first track. The CSS now gives archived rows a two-column desktop layout (details flex, actions intrinsic) and a stacked narrow layout (actions below details). This is presentation-only; active rows, archive/restore behavior, APIs, data, and Settings are unchanged. Owner rerun and visual acceptance are pending.
