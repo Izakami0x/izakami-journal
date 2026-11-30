@@ -3322,3 +3322,8 @@ The owner confirmed the Settings screen is satisfactory and supplied a corrected
 The owner-run Windows 10 frontend verification transcript reports: focused Settings test 4 passed; full Vitest suite 65 passed across 6 files; npm run lint completed without diagnostics; npm run typecheck completed without diagnostics; and npm run build succeeded (Vite 6.4.6, 35 modules). The transcript did not include git rev-parse HEAD or working-tree status, so the exact tested commit is unconfirmed. These are local owner-run results, not CI. GitHub Actions remains paused and was not triggered.
 
 Phase 09 screen-level owner acceptance is now recorded for the shared shell, Dashboard, Reports, Journal, Playbooks, and Settings. Narrow viewport and keyboard/focus evidence for the final Settings/catalog refinement remains unconfirmed. Phase 08 still has the P08-EXIT-01 correction awaiting Windows 10 verification and visual acceptance, so the roadmap gate policy does not permit starting Phase 10 until that earlier phase is closed.
+
+
+## 2026-11-30 — Responsive catalog visual acceptance
+
+The owner confirmed that the narrow-viewport Concept and Playbook catalog layout works. Together with the previously accepted desktop archive layout and Settings screen, this closes the responsive visual review for the latest Settings/catalog presentation refinement. Keyboard/focus-specific review has not been separately confirmed and remains an explicit accessibility check before Phase 09 closure. The owner-run frontend verification remains 65/65 tests across six files, with lint, typecheck, and production build passing; exact tested HEAD and working-tree status were not included in the transcript.
