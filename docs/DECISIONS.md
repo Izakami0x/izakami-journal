@@ -264,3 +264,22 @@ No backend, API, domain, schema, workbook, dependency, CI/workflow, or branch-in
 The owner reviewed the Dashboard activity row and identified two presentation defects. The monthly calendar's outer grid was retaining an eight-column template while each nested weekday/week row also defined its own eight columns; each nested row was therefore placed into a single outer grid track and compressed. The outer calendar grid now uses one full-width column so every nested row receives the available card width. The Recent trades table inherited the shared 520px minimum table width, which forced horizontal scrolling inside its narrower card and hid Net R. The Recent trades table now overrides that minimum, uses fixed proportional columns, and fits its card without a horizontal scrollbar. Other analytical tables retain their existing minimum width/overflow behavior. No API, data, calculation, sorting, or trade-selection behavior changes.
 
 The owner supplied screenshots showing both defects. The CSS and calendar row-structure regression assertion are authored on phase-09-v2; owner-run frontend checks and post-fix desktop/light-dark/responsive visual confirmation remain pending.
+
+
+## D-047 — Playbook Definition modal two-tab redesign — 2026-12-01
+
+**Status:** Approved by the owner for a presentation-only implementation.
+
+Replace the single long Add/Edit/View Playbook form with a fixed-shell modal:
+- Fixed header with title and in-row close action; fixed Details/Rules tabs; independently scrollable active panel; fixed footer with Archive, dirty-only Unsaved changes, Cancel/Close, and Save/Create.
+- Details fields remain in the existing persisted order and use full-width name, thesis, and instruments/timeframes; paired entry/stop-loss and target/exit/invalidation fields; and full-width written rules. Textarea placeholders are guidance only and never become saved values. Empty execution-rule fields show a warning-colored Not defined marker without adding validation.
+- Rules uses one Role select per Concept: Not used, Required, Any of, Veto, Tag. Not used maps to Used=false; other choices map to Used=true and the chosen existing Role. The relationship's saved Role and Required-to-save value are retained when it is set to Not used. The independent Needed to complete trade checkbox maps to the existing `required_to_save` field and is disabled while unused.
+- Existing semantics remain authoritative: Required concepts are individually required for adherence; Any-of is one grouped adherence rule requiring at least one member; Veto presence marks the plan not followed; Tag is descriptive and creates no adherence penalty. Needed to complete trade remains separate from the Required adherence Role and applies only through the existing D-044 validation.
+- Role groups and hints follow those existing semantics. Group placement is snapshotted when the modal opens so a changed row does not jump during editing; counts and the Rules used-concept count update immediately. Not used is collapsed by default. Archived unused Concepts are hidden; archived used Concepts remain visible with an Archived badge and the explanation Still affects this playbook.
+- Both tab panels remain mounted. Tabs support tablist semantics and arrow/Home/End navigation. Validation recovery selects the relevant tab and focuses a field. Dirty Close/Cancel/Escape/backdrop dismissal asks before discarding; Playbook archive asks for confirmation. Existing View-mode read-only/edit-confirm behavior and focus containment are retained.
+
+The implementation must not change the database/model, API requests or payload shape, backend validation, Playbook save logic, workbook, dependencies, or unrelated pages. Existing fields and relationship properties remain the only persisted data. Keep light/dark themes, ensure the footer remains visible on desktop and mobile, keep modal text at least 11px, and avoid horizontal overflow at 360px.
+
+Implementation is authored on `phase-09-v2` in `frontend/src/PlaybooksPage.tsx`, `frontend/src/PlaybooksPage.test.tsx`, and the appended Playbook-modal CSS section in `frontend/src/styles.css`. No backend, schema, API, calculation, workbook, dependency, or CI workflow changes are part of D-047.
+
+**Verification status: NOT RUN.** Focused/full frontend tests, lint, typecheck, production build, and owner visual acceptance in light/dark desktop and 360px mobile remain pending. GitHub Actions remains paused.
