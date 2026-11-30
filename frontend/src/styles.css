@@ -649,8 +649,8 @@ h1:focus-visible { outline:2px solid var(--brand-focus); outline-offset:4px; bor
   --brand-focus: #142950;
   --brand-accent: #2d44d8;
   --dashboard-brand-highlight: #e93d0d;
-  --brand-positive: #0e8a66;
-  --brand-negative: #d1453b;
+  --brand-positive: #0a7654;
+  --brand-negative: #c43a32;
   --brand-zero: #627286;
   color: var(--brand-text);
   font-variant-numeric: tabular-nums;
