@@ -674,7 +674,10 @@ export default function DashboardPage({onSelectTrade,filters,onFiltersChange}:{o
     onFiltersChange({ ...filters, [key]: value });
   }
 
-  const metrics = data?.metrics;
+  const responseMetrics = data?.metrics;
+  const metrics = responseMetrics && typeof responseMetrics.overall_verdict?.label === "string"
+    ? responseMetrics
+    : null;
   const isLoading = !reversedDates && requestState?.key !== requestKey;
   const error = requestState?.key === requestKey ? requestState.error ?? "" : "";
 
