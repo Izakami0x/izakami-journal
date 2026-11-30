@@ -5,7 +5,7 @@
 **Primary source:** `Trading_Playbook_Case_Study_Main.xlsx` supplied by the project owner  
 **Repository:** `Izakami0x/izakami-journal`
 
-Current handoff: work only on phase-09-v2. The shared shell, Reports, Journal, Playbooks, Settings, Add/Edit Trade modal, Dashboard D-046 layout, and D-047 Playbook Definition modal have owner acceptance. The owner confirms all requested D-047 automated checks and visual review passed; exact command output, counts, environment details, and tested HEAD were not supplied. D-045 adds Text Input alongside Dropdown. D-047 is complete as a presentation-only change; do not change its data model, API, validation, save logic, or other pages. GitHub Actions remains paused.
+Current handoff: work only on phase-09-v2. The shared shell, Reports, Journal, Playbooks, Settings, Add/Edit Trade modal, and Dashboard D-046 layout have owner acceptance. D-047 Playbook Definition modal visual review is accepted and the owner reports frontend tests and lint passed, but a later rerun found one TypeScript error in the test payload holder; typecheck and build are not yet passing. D-045 adds Text Input alongside Dropdown. Keep D-047 open until corrected typecheck and production build pass. The D-047 work remains presentation-only; do not change its data model, API, validation, or save logic. GitHub Actions remains paused.
 
 This document is the persistent handoff contract for every AI assistant, agent, or developer working on Izakami Journal. Read it before planning, coding, reviewing, or changing project documentation. If a future instruction conflicts with this document, identify the conflict explicitly and ask for clarification when it changes approved scope. Never silently reinterpret the product.
 
