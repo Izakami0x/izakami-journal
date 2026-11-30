@@ -3254,3 +3254,20 @@ A test-only correction now updates that expected declaration to the current comp
 ## 2026-11-30 — Settings width and catalog archive refinement (verification pending)
 
 The owner supplied a 1440×900 Settings screenshot showing the configuration surface occupying only 760px and leaving substantial unused space. The Settings page now uses the available content width; profile fields use a three-column wide layout, two columns at intermediate widths, and one column on narrow screens. The Concept and Playbook libraries now hide archived records by default and expose independent Show archived controls; archived records appear in distinct bottom sections with Restore actions. The Playbook library uses the existing unfiltered `GET /api/playbooks` endpoint to retrieve archived records. No backend, schema, calculation, workbook, dependency, workflow, or CI changes were made. Regression tests were updated, but no checks have been run for these commits yet. Run focused Playbooks and Settings tests, full frontend tests, lint, typecheck, and build on the latest `phase-09-v2` HEAD. Then complete visual review. GitHub Actions remains paused.
+
+
+## 2026-11-30 — Settings/catalog refinement verification finding and test correction
+
+The owner supplied a Windows PowerShell transcript for the Settings width and catalog archive refinement.
+
+Observed results:
+- Focused npm test for PlaybooksPage and SettingsPage: Settings 4 passed; Playbooks 18 passed / 3 failed (25 total across both files).
+- Full npm test: 61 passed / 3 failed across 6 files (64 total).
+- All three failures were in PlaybooksPage.test.tsx and stopped during catalog loading with the fixture response Unexpected test request. The tests still expected GET /api/playbooks?active_only=true, while the current UI intentionally reads the existing unfiltered GET /api/playbooks endpoint so archived Playbooks can be shown and restored.
+- npm run lint and npm run typecheck completed without reported diagnostics.
+- npm run build passed; Vite 6.4.6 transformed 35 modules and completed the production build.
+- The transcript did not include the tested HEAD or working-tree status. These results are owner-run local checks, not CI.
+
+Test-only correction authored in commit d04ea1299e9122f088b0af2b4f4797d7e8db8d73: the three Playbooks test fixtures now mock the unfiltered catalog GET, and the archive test returns the archived Playbook on reload. Added a regression confirming archived Concepts are hidden by default and appear with Restore in the bottom archive section when expanded. No production UI, API, backend, schema, calculation, workbook, dependency, workflow, or CI behavior changed.
+
+The correction has not yet been rerun. Rerun focused Playbooks/Settings tests, the full frontend suite, lint, typecheck, and build on the latest phase-09-v2 tip. Then complete desktop light/dark, narrow-layout, and keyboard/focus visual review. GitHub Actions remains paused and was not triggered.
