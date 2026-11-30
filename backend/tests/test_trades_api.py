@@ -1712,6 +1712,10 @@ def test_trade_typed_concept_values_reject_invalid_or_mismatched_values(client):
             "options": ["London", "New York"],
         },
     ).json()
+    text_concept = client.post(
+        "/api/concepts",
+        json={"name": "Market condition", "input_type": "TEXT"},
+    ).json()
     invalid_number = client.post(
         "/api/trades",
         json=complete_trade_payload(
@@ -1730,6 +1734,10 @@ def test_trade_typed_concept_values_reject_invalid_or_mismatched_values(client):
         "/api/trades",
         json=complete_trade_payload(concept_ids=[number["id"]]),
     )
+    missing_text_value = client.post(
+        "/api/trades",
+        json=complete_trade_payload(concept_ids=[text_concept["id"]]),
+    )
     mismatched_ids = client.post(
         "/api/trades",
         json=complete_trade_payload(concept_ids=[], concept_values={number["id"]: "1"}),
@@ -1737,6 +1745,7 @@ def test_trade_typed_concept_values_reject_invalid_or_mismatched_values(client):
     assert invalid_number.status_code == 422
     assert invalid_option.status_code == 422
     assert missing_value.status_code == 422
+    assert missing_text_value.status_code == 422
     assert mismatched_ids.status_code == 422
 
 
