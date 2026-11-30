@@ -5,6 +5,7 @@ All notable user-visible changes will be recorded here. Documentation-only basel
 ## Unreleased
 
 ### Frontend
+- Reorganized Settings into the compact Edge Ledger single-card layout with P/L mode first, two-column assumptions, and retained instrument, session, mistake-tag, and data-portability configuration. Existing API persistence and validation behavior are unchanged. Verification and Settings visual acceptance are pending.
 - Replaced the persistent sidebar/bottom navigation with the owner-supplied floating center-left toolbar: proximity reveal/hide, toolbar-only backdrop blur, active icon highlight, hover/focus labels, and a top Add Trade action wired to the existing Journal editor. Verification and visual acceptance are pending.
 - Edit actions now move keyboard focus into the selected Concept or Playbook editor; added Vitest and Playwright regressions (CI passed in run [45739426097](https://github.com/Izakami0x/izakami-journal/actions/runs/45739426097)).
 - Aligned the narrow catalog's visual stack with its editor-first DOM/keyboard focus order; added a 390px focus-sequence regression (CI passed in run [45738525956](https://github.com/Izakami0x/izakami-journal/actions/runs/45738525956)).
