@@ -61,3 +61,5 @@ Owner visual review found that archived Concept and Playbook rows collapsed thei
 - Added Tab/Shift+Tab focus containment to the four catalog modal dialogs and regression coverage; owner verification is pending.
 
 - Added the free-form Text Concept input type in place of Dropdown for new Concept definitions and Trade entry; legacy Dropdown Concepts retain their historical options and select behavior. Backend/frontend regression coverage is authored; verification is pending.
+
+- Added the free-form Text Concept input type in place of Dropdown for new Concept definitions and Trade entry; legacy Dropdown Concepts retain their historical options and select behavior. Backend/frontend regression coverage is authored; verification is pending.
