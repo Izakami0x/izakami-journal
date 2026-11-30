@@ -3432,3 +3432,6 @@ Owner-run Windows 10 results after the first corrective commit:
 | `npm run build` | NOT SHOWN | Earlier build was blocked by TypeScript; no corrected build result was supplied |
 
 A type-only correction is now authored: the validation path callback parameter is `unknown`, and the test captures its asynchronous payload through a mutable `current` holder before checking its shape. These edits do not change production behavior or the API payload. Rerun typecheck and build on the latest branch tip; keep D-047 open pending those checks and explicit visual acceptance. GitHub Actions remains paused and was not triggered.
+
+
+D-047 type-check follow-up (2026-12-01): the async request-body test now waits for `savedBody.current` rather than the always-present holder object before narrowing and asserting the payload. This addresses the test's asynchronous capture flow; no corrected local typecheck/build result has been supplied yet.
