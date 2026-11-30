@@ -3520,3 +3520,8 @@ The existing backend `follow_rate` implementation was inspected: it is the numbe
 
 
 D-048 code review follow-up: removed the now-unreachable New Rule / Concept picker (Concept assignment remains in the Add/Edit Playbook Rules editor), made list reordering operate on active Playbooks while preserving archived slots, and kept performance-load feedback from competing with application status announcements. Added coverage for keyboard focus/open behavior of native row menus and for Verdict appearing at the configured threshold. Verification remains pending.
+
+
+## 2026-12-01 — D-048 JSX closing-tag correction
+
+The owner ran focused and full frontend tests, lint, typecheck, and build against the D-048 redesign and reported a shared JSX parse failure in `frontend/src/PlaybooksPage.tsx`: the Playbook Library tab panel was missing its closing `</div>`. This caused Vitest and ESLint parsing errors and TypeScript/build JSX diagnostics; 41 unrelated tests passed while the PlaybooksPage and App suites could not transform. Added the missing panel closing tag in commit `1837306f06f98f5613e17decf39dbd0dac5f9201`. No data, calculations, API contracts, or save logic were changed. **All verification must be rerun against this correction**; D-048 remains unverified. GitHub Actions remains paused and was not triggered.
