@@ -3403,3 +3403,17 @@ The owner additionally confirmed that the Dashboard Monthly activity calendar an
 The owner-approved presentation-only redesign is authored in the Playbook modal component, scoped stylesheet additions, and Playbooks frontend regression tests. Tests now cover the Details/Rules tabs, live used count and stable row placement, the separate Required role and Needed to complete trade control, dirty discard confirmation, archived-used Concept visibility, hiding archived-unused Concepts, and responsive/fixed-shell CSS structure.
 
 No automated result is claimed for this revision. **PENDING OWNER RUN:** focused Playbooks tests, full frontend suite, lint, typecheck, production build, desktop light/dark visual review, and 360px mobile overflow/footer review. Confirm the unchanged Playbook API payload/save behavior. GitHub Actions remains paused and was not triggered.
+
+
+## 2026-12-01 — D-047 initial owner run and corrective changes
+
+The owner supplied local Windows frontend output for the initial D-047 modal implementation:
+- `npm test -- src/PlaybooksPage.test.tsx`: 6 failures (the supplied output includes failures for Details field accessible names, modal focus, archived unused Concept visibility query, and validation-error focus).
+- `npm test`: 77 passed, 6 failed.
+- `npm run lint`: failed because `playbookInitialDraftRef.current` was read during render.
+- `npm run typecheck`: failed with an implicit-any validation-location parameter and two unsafe casts from a nullable captured request body.
+- `npm run build`: failed on the same three TypeScript errors.
+
+The failures were traced and corrective changes were authored in `frontend/src/PlaybooksPage.tsx` and `frontend/src/PlaybooksPage.test.tsx`: attach focus behavior to the actual name-field ref; defer server-validation focus until the Details panel is visible; exclude decorative Not defined warning text from the form controls' accessible names; expand the collapsed Not used group in the test before querying its row; move the dirty baseline from a render-read ref to React state; explicitly type validation path parts; and use a typed nullable test payload with a null guard.
+
+**Corrected checks: NOT RUN.** No pass is claimed for the corrective commit. Await the owner's focused/full tests, lint, typecheck, and production build. GitHub Actions remains paused and was not triggered.
