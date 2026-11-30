@@ -776,7 +776,7 @@ export default function DashboardPage({onSelectTrade,filters,onFiltersChange}:{o
             <EdgeStackBar wins={winningDays} breakeven={breakevenDays} losses={losingDays} label={"Winning days " + winningDays + ", breakeven days " + breakevenDays + ", losing days " + losingDays} />
           </EdgeMetric>
           <EdgeMetric label="Average win / loss" value={rewardRisk === "no losses" ? "∞ : 1" : rewardRiskNumber === null ? "—" : formatNumber(rewardRisk) + " : 1"}
-            note={"Avg win " + formatSignedR(metrics.risk_reward.average_winner_r ?? "0") + " · avg loss " + formatSignedR(metrics.risk_reward.average_loser_r ?? "0")}>
+            note={"Avg win " + (metrics.risk_reward.average_winner_r === null ? "—" : formatSignedR(metrics.risk_reward.average_winner_r)) + " · avg loss " + (metrics.risk_reward.average_loser_r === null ? "—" : formatSignedR(metrics.risk_reward.average_loser_r))}>
             <div className="edge-contribution" role="img" aria-label="Average win and loss contribution"><i style={{ width: rewardWinWidth + "%" }} /></div>
           </EdgeMetric>
         </section>
@@ -823,7 +823,7 @@ export default function DashboardPage({onSelectTrade,filters,onFiltersChange}:{o
               <article className="edge-card"><h3>Cost of mistakes</h3>
                 <DashboardSortableTable emptyMessage="No mistake-tag data." rows={mistakeRows} columns={[
                   { key: "label", label: "Mistake tag" }, { key: "trades", label: "Trades" }, { key: "win_rate", label: "Win rate", render: (value) => value === null ? <span className="edge-missing">—</span> : formatPercent(String(value)) },
-                  { key: "average_r", label: "Avg R", render: (value) => value === null ? <span className="edge-missing">—</span> : formatR(String(value)) }, { key: "profit_factor", label: "Profit factor", render: (value) => value === null ? <span className="edge-missing">—</span> : formatNumber(String(value)) }, { key: "adherence", label: "Adherence", render: (value) => value === null ? <span className="edge-missing">—</span> : formatPercent(String(value)) },
+                  { key: "average_r", label: "Avg R", render: (value) => value === null ? <span className="edge-missing">—</span> : formatR(String(value)) }, { key: "profit_factor", label: "Profit factor", render: (value) => value === null || value === "–" || value === "—" ? <span className="edge-missing">—</span> : formatNumber(String(value)) }, { key: "adherence", label: "Adherence", render: (value) => value === null ? <span className="edge-missing">—</span> : formatPercent(String(value)) },
                 ]} />
               </article>
               <article className="edge-card"><h3>Breakdown</h3>
