@@ -3375,3 +3375,10 @@ Owner-provided Windows 10 results (the transcript omitted the tested HEAD SHA an
 The App fixture supplies an empty aggregate `metrics: {}`, which is the no-data case exercised by the UI's empty-state assertion. DashboardPage previously dereferenced nested metric properties before reaching that state. The component now treats a metrics object without a string `overall_verdict.label` as unavailable and renders the existing empty state instead. The Dashboard unused-row test now scopes its repeated accessible-name query to the Breakdown card; independent disclosures on the other analysis cards are intentional.
 
 Corrections are authored on `phase-09-v2` in commits `0f8d0d3` and `604d609`. Corrected focused/full frontend tests, lint, typecheck, build, and D-046 light/dark/responsive visual review have not yet been run. These results are owner-run local checks, not CI. GitHub Actions remains paused.
+
+
+## 2026-12-01 — Dashboard activity row layout correction (verification pending)
+
+The owner supplied screenshots showing the Monthly activity calendar labels/day cells compressed into narrow tracks and the Recent trades table horizontally scrollable with Net R hidden. Root cause: the outer calendar grid retained an eight-column template even though each nested row defines its own eight columns; Recent trades inherited the shared dashboard table's 520px minimum width. Authored CSS correction: outer calendar grid now has one full-width column; Recent trades alone overrides the minimum width, uses fixed proportional columns, and disables horizontal overflow in its wrapper. Other analysis tables retain existing responsive overflow. Added a structural calendar test asserting each weekday/week row contains eight cells.
+
+No post-correction tests, lint, typecheck, build, or visual review have been run. Do not claim verification. GitHub Actions remains paused.
