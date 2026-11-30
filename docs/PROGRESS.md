@@ -3472,3 +3472,15 @@ The failures were traced to concrete issues: the modal focus effect referenced a
 Corrective source/test changes are now authored: focus uses the attached name-field ref; server validation focus is deferred until the selected panel is committed; Not defined remains visible but is hidden from the field's accessible name; the archived-Concept test expands Not used before querying Concept Three; dirty baseline is React state; validation-location parts are explicitly typed; and the payload test uses a typed nullable shape with a null guard. These changes do not alter API requests, payload semantics, validation rules, backend logic, or the data model.
 
 **Corrective verification: NOT RUN.** The owner must rerun focused/full frontend tests, lint, typecheck, and build against the latest branch tip. D-047 remains open pending those results and visual acceptance.
+
+
+### D-047 owner verification update — 2026-12-01
+
+The owner reran the corrected D-047 slice on Windows 10 at local HEAD `800b18985d54b1d625065d00a04424d80473c674` before the latest type-only follow-up:
+- Focused Playbooks tests: 33/33 passed.
+- Full frontend suite: 83/83 passed across six files.
+- ESLint: passed with no diagnostics.
+- TypeScript typecheck: still failed on an implicit-any validation path parameter and TypeScript control-flow narrowing of a nullable request-payload variable in the test.
+- Production build: not shown as rerun after the corrected test pass; the earlier build was blocked by the same TypeScript issues.
+
+Authored a narrowly scoped follow-up on `phase-09-v2`: explicitly type the validation-path callback argument as `unknown`, and capture the asynchronous PATCH payload in a mutable holder so the test can narrow its current value after the request completes. No runtime modal behavior, API contract, save semantics, or production data shape changes. The latest typecheck/build rerun and D-047 visual acceptance remain pending. GitHub Actions remains paused and was not triggered.
