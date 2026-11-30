@@ -3313,3 +3313,12 @@ The supplied pre-correction run had 61 passed / 3 failed in the full frontend su
 ## 2026-11-30 — Archived catalog row layout correction
 
 Owner visual review found that archived Concept and Playbook rows collapsed their detail column to the 30px ordering-control track. Active rows contain three grid children, but archived rows intentionally omit the ordering controls and contain only details plus actions; the shared three-column grid therefore placed details in the narrow first track. The CSS now gives archived rows a two-column desktop layout (details flex, actions intrinsic) and a stacked narrow layout (actions below details). This is presentation-only; active rows, archive/restore behavior, APIs, data, and Settings are unchanged. Owner rerun and visual acceptance are pending.
+
+
+## 2026-11-30 — Settings and archived catalog visual acceptance
+
+The owner confirmed the Settings screen is satisfactory and supplied a corrected desktop Playbook archive screenshot. Archived Playbook rows now use the full available detail width, readable names/metadata, and a separate right-aligned action group; the earlier narrow-column/overlap defect is no longer present. This is explicit owner visual acceptance of the desktop archived Playbook layout. The owner also confirmed the Concept/Playbook catalog is now fine and directed work to proceed.
+
+The owner-run Windows 10 frontend verification transcript reports: focused Settings test 4 passed; full Vitest suite 65 passed across 6 files; npm run lint completed without diagnostics; npm run typecheck completed without diagnostics; and npm run build succeeded (Vite 6.4.6, 35 modules). The transcript did not include git rev-parse HEAD or working-tree status, so the exact tested commit is unconfirmed. These are local owner-run results, not CI. GitHub Actions remains paused and was not triggered.
+
+Phase 09 screen-level owner acceptance is now recorded for the shared shell, Dashboard, Reports, Journal, Playbooks, and Settings. Narrow viewport and keyboard/focus evidence for the final Settings/catalog refinement remains unconfirmed. Phase 08 still has the P08-EXIT-01 correction awaiting Windows 10 verification and visual acceptance, so the roadmap gate policy does not permit starting Phase 10 until that earlier phase is closed.
