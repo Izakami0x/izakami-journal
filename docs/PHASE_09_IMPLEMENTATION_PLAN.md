@@ -180,3 +180,10 @@ The D-044 Playbooks gate has cleared by owner report. Settings is now the active
 The Settings UI must follow the Edge Ledger compact single-card composition while preserving the complete production configuration contract. Put P/L mode first; group numeric assumptions in two columns; retain instrument multipliers, editable session names/start hours, mistake tags, and the existing data-portability status. Continue using the existing Settings API and validation. Do not add import/export/backup placeholder actions or make backend/schema changes as part of this presentation slice.
 
 Implementation is authored in `frontend/src/SettingsPage.tsx` and `frontend/src/styles.css`, with regression updates in `frontend/src/SettingsPage.test.tsx`. Owner-run focused/full frontend checks, lint, typecheck, build, light/dark desktop comparison, narrow layout, keyboard/focus review, and explicit Settings visual acceptance remain pending. See `docs/TEST_RESULTS.md` for the verification commands and evidence boundary.
+
+
+## 2026-11-30 — Settings width and catalog archive refinement
+
+The owner requested the Settings configuration surface use the available desktop content width and requested independent archive disclosure controls in the Concept and Playbook libraries. Active records remain visible by default. Each Show archived control reveals a distinct archive section at the bottom of its library, including Restore actions. The existing unfiltered GET /api/playbooks endpoint is used to retrieve archived Playbooks; no backend or schema changes are authorized.
+
+Implementation is authored in SettingsPage.tsx, PlaybooksPage.tsx, and styles.css. The initial owner transcript exposed three stale Playbooks test fixtures that mocked the former active-only endpoint. Test fixtures and archived-Concept visibility coverage were corrected in d04ea1299e9122f088b0af2b4f4797d7e8db8d73. Corrected tests and the full frontend checks remain pending. Complete the documented desktop light/dark, narrow-width, and keyboard/focus review before accepting the slice.
