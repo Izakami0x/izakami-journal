@@ -1051,7 +1051,7 @@ describe("PlaybooksPage", () => {
     fireEvent.click(screen.getByRole("tab", { name: /Rules/ }));
     fireEvent.change(screen.getByRole("combobox", { name: "Role for Concept One" }), { target: { value: "NOT_USED" } });
     fireEvent.click(screen.getByRole("button", { name: "Save" }));
-    await waitFor(() => expect(savedBody).not.toBeNull());
+    await waitFor(() => expect(savedBody.current).not.toBeNull());
     if (savedBody.current === null) throw new Error("Playbook PATCH payload was not captured.");
     const payload = savedBody.current;
     const rules = payload.concept_rules;
