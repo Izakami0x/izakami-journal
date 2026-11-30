@@ -120,3 +120,11 @@ The Dashboard retains its accepted Edge Ledger overview and does not duplicate t
 
 
 D-040 clarification: Reports consumes the exact same Dashboard filter state hoisted in the App shell. It does not render a second independent Reports filter bar. The active Playbook, Phase, Status, From, and To selections persist while navigating between Dashboard and Reports; both pages request aggregates using the same normalized filter values. This mirrors the Edge Ledger prototype's shared filter state.
+
+
+
+## 2026-12-01 — Dashboard D-046 presentation refinement
+
+The owner has explicitly approved a newer Dashboard-specific presentation task, recorded as D-046 in docs/DECISIONS.md. The task retains the existing production data families and five KPI / three-chart / activity / Playbook-analysis hierarchy, but changes KPI visuals, chart order and spans, calendar controls, filter range chips, and the Playbook-analysis arrangement. The analysis area now uses independent 7/5 columns: discipline, mistake cost, breakdown tabs, and target test in the left stack; grouped concept dumbbells in the right column. This supersedes the corresponding Dashboard placement details above only where they conflict with D-046. It does not revive the hybrid eight-chart matrix or alter any API population, calculation, data shape, or filter semantics.
+
+The current recent-trades API projection does not contain direction or Playbook name, and cumulative-R points do not contain trade dates or individual trade R. Those fields are intentionally not fabricated. See D-046 for the exact limitation and the owner-approved presentation boundary. Automated and visual verification for this refinement remain pending.
