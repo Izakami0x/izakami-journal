@@ -1938,3 +1938,8 @@ h1:focus-visible { outline:2px solid var(--brand-focus); outline-offset:4px; bor
 .edge-dashboard .edge-analytics-grid,
 .edge-dashboard .edge-activity-grid,
 .edge-dashboard .edge-analysis-section { margin-top: 16px; }
+
+.edge-dashboard .edge-expectancy-card { display: flex; flex-direction: column; }
+.edge-dashboard .edge-expectancy-foot { margin-top: auto; }
+.edge-dashboard .edge-card:has(> .edge-empty) { display: flex; flex-direction: column; }
+.edge-dashboard .edge-card:has(> .edge-empty) > .edge-empty { margin: auto 0; }
