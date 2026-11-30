@@ -457,7 +457,8 @@ describe("TradePage", () => {
     fireEvent.change(await screen.findByLabelText("Risk score"), { target: { value: "0" } });
     fireEvent.change(screen.getByLabelText("Session"), { target: { value: "London" } });
     fireEvent.change(screen.getByLabelText("Market condition"), { target: { value: "Strong displacement" } });
-    expect(screen.getByText("Risk score *")).toBeTruthy();
+    const riskScoreInput = screen.getByLabelText("Risk score");
+    expect(riskScoreInput.closest("label")?.querySelector('em[aria-label="Required"]')).not.toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Save trade" }));
 
     await waitFor(() => expect(submitted).not.toBeNull());
