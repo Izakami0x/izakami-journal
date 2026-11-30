@@ -1711,3 +1711,14 @@ Do not reset or replace the owner's database. GitHub Actions remains paused.
 ## 2026-11-30 — Catalog identifier visibility refinement
 
 Owner-requested presentation-only cleanup hides internal Concept and Playbook IDs/UUIDs from normal library rows, Playbook rule rows, and the Concept picker while preserving IDs for database/API relationships and all operations. A regression test covers representative hidden IDs. Frontend verification is pending.
+
+## Add/Edit Trade modal visual redesign — 2026-12-01
+
+Presentation-only implementation authored on `phase-09-v2`: sticky Save/Close header with compact result, full-width identity row, two-column editor, four-field Prices section, Advanced details, refined Playbook checklist, and compact Evidence workspace. Existing form/API/validation/calculation contracts are intended to remain unchanged.
+
+- [ ] Run focused and full frontend tests.
+- [ ] Run frontend lint, typecheck, and production build.
+- [ ] Visually verify desktop light/dark themes and 900px/600px responsive layouts.
+- [ ] Verify sticky header while scrolling, Evidence mode/tab heights and spacing, Dropdown label/select stacking, live Required count, focus/Tab order, Escape/close, and unchanged form submission.
+
+GitHub Actions remains paused. Do not claim verification until owner-run results are supplied.
