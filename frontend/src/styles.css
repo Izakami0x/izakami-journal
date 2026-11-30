@@ -1961,3 +1961,9 @@ h1:focus-visible { outline:2px solid var(--brand-focus); outline-offset:4px; bor
 .edge-dashboard .edge-contribution.is-empty i { display: none; }
 
 .edge-dashboard .edge-recent-table th:nth-child(2) .edge-sort-button { justify-content: flex-start; }
+
+.edge-dashboard .edge-verdict { padding: 8px 18px; }
+.edge-dashboard .edge-kicker { line-height: 1; }
+.edge-dashboard .edge-verdict h2 { margin: 2px 0; line-height: 1.05; }
+.edge-dashboard .edge-verdict p { line-height: 1.2; }
+.edge-dashboard .edge-mistake-chip { margin-top: 3px; padding: 2px 8px; line-height: 1.2; }
