@@ -1639,3 +1639,8 @@ h1:focus-visible { outline:2px solid var(--brand-focus); outline-offset:4px; bor
 @media (max-width: 600px) {
   .trade-editor-identity > .trade-field:first-child { grid-column: auto; }
 }
+
+/* Preserve legacy layout hooks while letting their children occupy form grid areas. */
+.trade-editor-layout,
+.trade-editor-sidebar,
+.trade-editor-evidence-column { display: contents; }
