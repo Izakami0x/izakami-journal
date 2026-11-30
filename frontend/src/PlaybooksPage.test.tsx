@@ -474,6 +474,23 @@ describe("PlaybooksPage", () => {
   });
 
 
+  it("shows archived Concepts only in the expandable section at the bottom of the library", async () => {
+    fetchMock.mockImplementation(async (input) => {
+      if (String(input) === "/api/concepts") return jsonResponse(initialConcepts);
+      if (String(input) === "/api/playbooks") return jsonResponse(initialPlaybooks);
+      return jsonResponse({ detail: "Unexpected test request" }, 404);
+    });
+
+    render(<PlaybooksPage />);
+    await screen.findByRole("heading", { name: "All concepts" });
+    const library = screen.getByRole("region", { name: "All concepts" });
+    expect(within(library).queryByText("Archived Concept")).toBeNull();
+    fireEvent.click(within(library).getByRole("button", { name: "SHOW ARCHIVED (1)" }));
+    const archived = within(library).getByRole("region", { name: "Archived concepts" });
+    expect(within(archived).getByText("Archived Concept")).toBeTruthy();
+    expect(within(archived).getByRole("button", { name: "Restore Archived Concept" })).toBeTruthy();
+  });
+
   it("shows archived Playbooks only in the expandable section at the bottom of the library", async () => {
     const archivedPlaybook = { ...initialPlaybooks[0], id: "PB-ARCHIVE", name: "Archived Playbook", is_archived: true };
     fetchMock.mockImplementation(async (input) => {
@@ -582,7 +599,7 @@ describe("PlaybooksPage", () => {
     };
     fetchMock.mockImplementation(async (input) => {
       if (String(input) === "/api/concepts") return jsonResponse(initialConcepts);
-      if (String(input) === "/api/playbooks?active_only=true") return jsonResponse(initialPlaybooks);
+      if (String(input) === "/api/playbooks") return jsonResponse(initialPlaybooks);
       if (String(input) === "/api/playbooks/PB01/performance") return jsonResponse(performance);
       return jsonResponse({ detail: "Unexpected test request" }, 404);
     });
@@ -613,7 +630,7 @@ describe("PlaybooksPage", () => {
     fetchMock.mockImplementation(async (input, init) => {
       const url = String(input);
       if (url === "/api/concepts") return jsonResponse(initialConcepts);
-      if (url === "/api/playbooks?active_only=true" && init?.method !== "PATCH") {
+      if (url === "/api/playbooks" && init?.method !== "PATCH") {
         return jsonResponse([{ ...initialPlaybooks[0], selected_concept_ids: selectedIds }]);
       }
       if (url === "/api/playbooks/PB01/performance") return jsonResponse(performance);
@@ -642,7 +659,11 @@ describe("PlaybooksPage", () => {
     fetchMock.mockImplementation(async (input, init) => {
       const url = String(input);
       if (url === "/api/concepts") return jsonResponse(initialConcepts);
-      if (url === "/api/playbooks?active_only=true") return jsonResponse(archived ? [] : initialPlaybooks);
+      if (url === "/api/playbooks") {
+        return jsonResponse(archived
+          ? [{ ...initialPlaybooks[0], is_archived: true }]
+          : initialPlaybooks);
+      }
       if (url === "/api/playbooks/PB01/archive" && init?.method === "POST") {
         archived = true;
         return jsonResponse({ ...initialPlaybooks[0], is_archived: true });
