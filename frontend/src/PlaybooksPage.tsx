@@ -704,7 +704,12 @@ export default function PlaybooksPage() {
         setShowConceptEditor(false);
         return;
       }
-      cancelPlaybookEdit();
+      if (playbookDirty && !window.confirm("Discard unsaved Playbook changes?")) return;
+      restorePlaybookFocusRef.current = true;
+      setEditingPlaybookId(null);
+      setPlaybookDraft(emptyPlaybook);
+      setPlaybookViewMode(false);
+      setShowPlaybookEditor(false);
     }
     window.addEventListener("keydown", closeOnEscape);
     return () => window.removeEventListener("keydown", closeOnEscape);
