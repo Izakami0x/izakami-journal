@@ -500,7 +500,7 @@ describe("PlaybooksPage", () => {
     fireEvent.click(screen.getByRole("tab", { name: /Rules/ }));
     fireEvent.click(screen.getByRole("button", { name: /Not used/ }));
     fireEvent.change(screen.getByRole("combobox", { name: "Role for Concept Three" }), { target: { value: "TAG" } });
-    fireEvent.click(screen.getByRole("button", { name: "CREATE PLAYBOOK" }));
+    fireEvent.click(screen.getByRole("button", { name: "Create" }));
 
     await waitFor(() => {
       const createCall = fetchMock.mock.calls.find(
@@ -656,7 +656,7 @@ describe("PlaybooksPage", () => {
     fireEvent.click(screen.getByRole("tab", { name: /Rules/ }));
     fireEvent.click(screen.getByRole("button", { name: /Not used/ }));
     fireEvent.change(await screen.findByRole("combobox", { name: "Role for Custom concept 150" }), { target: { value: "REQUIRED" } });
-    fireEvent.click(screen.getByRole("button", { name: "CREATE PLAYBOOK" }));
+    fireEvent.click(screen.getByRole("button", { name: "Create" }));
 
     await waitFor(() => {
       const createCall = fetchMock.mock.calls.find(
