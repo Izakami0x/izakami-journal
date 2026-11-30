@@ -59,3 +59,5 @@ Owner visual review found that archived Concept and Playbook rows collapsed thei
 - Corrected archived Concept and Playbook row grids so details use the available width and action controls no longer collide with text; desktop archive layout accepted by the owner. Automated owner-run frontend checks report 65 tests passed, lint/typecheck/build passed; narrow/keyboard acceptance remains pending.
 
 - Added Tab/Shift+Tab focus containment to the four catalog modal dialogs and regression coverage; owner verification is pending.
+
+- Added the free-form Text Concept input type in place of Dropdown for new Concept definitions and Trade entry; legacy Dropdown Concepts retain their historical options and select behavior. Backend/frontend regression coverage is authored; verification is pending.
