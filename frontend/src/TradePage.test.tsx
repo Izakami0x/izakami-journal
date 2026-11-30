@@ -382,20 +382,22 @@ describe("TradePage", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent("Invalid trade date.");
     expect(screen.getByRole("heading", { name: "Add trade" })).toBeTruthy();
   });
-  it("renders Number and Dropdown Concept inputs and submits typed values", async () => {
+  it("renders Number, Text, and legacy Dropdown Concept inputs and submits typed values", async () => {
     const typedOptions = {
       concepts: [
         { id: "C01", name: "Risk score", role: "TAG", is_archived: false, input_type: "NUMBER", required_to_save: false, options: [] },
         { id: "C02", name: "Session", role: "TAG", is_archived: false, input_type: "DROPDOWN", required_to_save: false, options: ["London", "New York"] },
+        { id: "C03", name: "Market condition", role: "TAG", is_archived: false, input_type: "TEXT", required_to_save: false, options: [] },
       ],
       playbooks: [{ id: "PB01", name: "Reversal setup", is_archived: false }],
     };
     const typedPlaybooks = [{
       ...playbookDefinitions[0],
-      selected_concept_ids: ["C01", "C02"],
+      selected_concept_ids: ["C01", "C02", "C03"],
       concept_rules: [
         { concept_id: "C01", used: true, role: "REQUIRED", required_to_save: true },
         { concept_id: "C02", used: true, role: "TAG", required_to_save: false },
+        { concept_id: "C03", used: true, role: "TAG", required_to_save: false },
       ],
     }];
     let submitted: Record<string, unknown> | null = null;
@@ -422,13 +424,14 @@ describe("TradePage", () => {
     fireEvent.change(within(editor).getByLabelText("Playbook"), { target: { value: "PB01" } });
     fireEvent.change(await screen.findByLabelText("Risk score"), { target: { value: "0" } });
     fireEvent.change(screen.getByLabelText("Session"), { target: { value: "London" } });
+    fireEvent.change(screen.getByLabelText("Market condition"), { target: { value: "Strong displacement" } });
     expect(screen.getByText("Risk score *")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Save trade" }));
 
     await waitFor(() => expect(submitted).not.toBeNull());
     expect(submitted).toMatchObject({
-      concept_ids: ["C01", "C02"],
-      concept_values: { C01: "0", C02: "London" },
+      concept_ids: ["C01", "C02", "C03"],
+      concept_values: { C01: "0", C02: "London", C03: "Strong displacement" },
     });
   });
 
