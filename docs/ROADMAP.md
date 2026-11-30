@@ -1793,3 +1793,8 @@ The Add/Edit/View Playbook modal's two-tab presentation redesign is authored on 
 - [ ] Verify unchanged Playbook save payload, role mapping, archived Concept visibility, dirty discard prompts, archive confirmation, View-mode edit confirmation, tab keyboard navigation, and focus containment.
 
 Do not mark D-047 accepted until all owner-run automated checks and explicit visual acceptance are recorded. GitHub Actions remains paused; continue only on phase-09-v2.
+
+
+### D-047 corrective verification follow-up — 2026-12-01
+
+The first owner-run attempt exposed six Playbooks frontend test failures, one ESLint error, and three TypeScript errors (also blocking the build). Root causes and corrective source/test changes are documented in `docs/PROGRESS.md` and `docs/TEST_RESULTS.md`. The corrections are authored; all D-047 automated gates remain unchecked until the owner reruns them on the latest `phase-09-v2` tip. Do not infer a pass from the fixes being committed.
