@@ -3532,3 +3532,7 @@ The owner ran focused and full frontend tests, lint, typecheck, and build agains
 The owner reran the D-048 frontend checks after the JSX closing-tag correction. The JSX parser failure is resolved, but the Playbooks suite then exposed stale calls to the removed `setPlaybookViewMode` setter in `newPlaybook()` and `editPlaybook()`. Those calls are obsolete because D-048 removed the separate View mode while retaining the Add/Edit modals; they are removed without changing modal state, data, payloads, validation, or save behavior. The performance-load `.catch` handler also declared an unused `reason`; the unused parameter is removed while preserving the same error-state behavior.
 
 Source correction commit: `9e11697f940c16d499a72e78992ea91685619b53`. **Verification has not yet been rerun on this commit.** D-048 remains unverified. GitHub Actions remains paused and was not triggered.
+
+## 2026-12-01 — D-048 remaining Edit-handler correction
+
+A follow-up inspection of the current branch tip found that the earlier D-048 correction had removed the obsolete view-mode setter from `newPlaybook()` but left one call in `editPlaybook()`. Removed that final `setPlaybookViewMode(false)` call in source commit `c4ab89e508771325f15533016640be8ee322d15b`. The existing `setShowPlaybookEditor(true)` continues to open the retained Edit modal; no replacement state, data, validation, API, or save behavior was added. Focused/full frontend tests, lint, typecheck, build, and visual acceptance remain pending on this new tip. GitHub Actions remains paused.
