@@ -977,7 +977,7 @@ export default function PlaybooksPage() {
                   {!playbookViewMode && <button className="catalog-secondary" type="button" onClick={() => cancelPlaybookEdit()}>Cancel</button>}
                   {playbookViewMode && <button className="catalog-secondary" type="button" onClick={() => cancelPlaybookEdit()}>Close</button>}
                   {!playbookViewMode && <button className="catalog-primary" type="submit" disabled={saving || !playbookDraft.name.trim()}>{saving ? "Saving…" : editingPlaybookId ? "Save" : "Create"}</button>}
-                  {playbookViewMode && <button className="catalog-primary" type="button" onClick={requestPlaybookEdit}>Edit playbook</button>}
+                  {playbookViewMode && <button className="catalog-primary" type="button" onClick={() => setPlaybookViewMode(false)}>Edit playbook</button>}
                 </div>
               </footer>
             </form>
