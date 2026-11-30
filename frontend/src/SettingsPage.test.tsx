@@ -51,8 +51,22 @@ describe("SettingsPage", () => {
     expect(await screen.findByLabelText("P/L mode")).toHaveProperty("value", "R_ONLY");
     expect(screen.getByLabelText("Starting balance")).toHaveProperty("value", "10000");
     expect(container.querySelectorAll(".settings-config-card")).toHaveLength(1);
+    expect(container.querySelector(".settings-config-card")?.firstElementChild?.classList.contains("settings-mode-control")).toBe(true);
+    for (const label of [
+      "Assumed risk per trade",
+      "Minimum trades per playbook",
+      "Minimum trades per breakdown",
+      "Maximum trades per day",
+      "Maximum trades per week",
+      "Plan-followed threshold",
+      "Rule-adherence target",
+      "Losing streak alert",
+    ]) {
+      expect(screen.getByLabelText(label)).toBeTruthy();
+    }
     expect(screen.getByRole("heading", { name: "Instrument multipliers" })).toBeTruthy();
     expect(screen.getByRole("heading", { name: "Sessions (start hour)" })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Mistake tags" })).toBeTruthy();
     expect(fetchMock).toHaveBeenCalledWith("/api/settings");
   });
 
