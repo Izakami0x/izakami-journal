@@ -377,6 +377,7 @@ describe("PlaybooksPage", () => {
     fireEvent.click(screen.getByRole("tab", { name: /PLAYBOOK LIBRARY/ }));
     await screen.findByRole("heading", { name: "All playbooks" });
     fireEvent.click(screen.getByRole("button", { name: "Edit Baseline Playbook" }));
+    fireEvent.click(screen.getByRole("tab", { name: /Rules/ }));
 
     const retained = screen.getByRole("combobox", { name: "Role for Archived Concept" });
     const active = screen.getByRole("combobox", { name: "Role for Concept Three" });
@@ -496,6 +497,7 @@ describe("PlaybooksPage", () => {
     fireEvent.change(screen.getByLabelText("Playbook name"), {
       target: { value: "New setup" },
     });
+    fireEvent.click(screen.getByRole("tab", { name: /Rules/ }));
     fireEvent.click(screen.getByRole("button", { name: /Not used/ }));
     fireEvent.change(screen.getByRole("combobox", { name: "Role for Concept Three" }), { target: { value: "TAG" } });
     fireEvent.click(screen.getByRole("button", { name: "CREATE PLAYBOOK" }));
@@ -651,6 +653,7 @@ describe("PlaybooksPage", () => {
     fireEvent.change(screen.getByLabelText("Playbook name"), {
       target: { value: "Large catalog setup" },
     });
+    fireEvent.click(screen.getByRole("tab", { name: /Rules/ }));
     fireEvent.click(screen.getByRole("button", { name: /Not used/ }));
     fireEvent.change(await screen.findByRole("combobox", { name: "Role for Custom concept 150" }), { target: { value: "REQUIRED" } });
     fireEvent.click(screen.getByRole("button", { name: "CREATE PLAYBOOK" }));
@@ -829,6 +832,7 @@ describe("PlaybooksPage", () => {
     const view = screen.getByRole("dialog", { name: "View playbook" });
     const name = within(view).getByRole("textbox", { name: "Playbook name" });
     expect(name).toHaveAttribute("readonly");
+    fireEvent.click(within(view).getByRole("tab", { name: /Rules/ }));
 
     const confirm = vi.spyOn(window, "confirm").mockReturnValue(false);
     fireEvent.change(within(view).getByRole("combobox", { name: "Role for Concept One" }), { target: { value: "REQUIRED" } });
