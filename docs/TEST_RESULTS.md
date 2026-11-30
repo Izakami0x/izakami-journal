@@ -3447,3 +3447,10 @@ The owner confirms that all requested D-047 automated checks passed and that the
 The owner corrected an earlier verification report: `npm run typecheck` and `npm run build` both fail with TS18047 at `PlaybooksPage.test.tsx:979`, because the test declared `savedBody` as a nullable record but accessed `savedBody.current`. The test now consistently declares a non-null holder object containing a nullable `current` payload, assigns the PATCH request body to that property, waits for it to be populated, and compares the captured payload. Commit: `3093dc2360a1c178ead16f424a31105dc3358bd7`.
 
 Focused/full frontend tests, lint, and visual review are owner-reported passed; exact counts and tested HEAD are not supplied. The corrected typecheck and production build are **NOT YET RUN**. Do not mark D-047 complete until both pass. This is owner-reported local verification, not CI. GitHub Actions remains paused.
+
+
+## 2026-12-01 — Playbook live rule regrouping UX follow-up
+
+Authored a presentation/state-update refinement so the Rules tab immediately moves a Concept row when its Role changes. Not used selections move into and expand the Not used section; active roles move to their corresponding group. Added regression coverage for active → Not used → Veto → Not used without saving between changes. The existing unsaved draft and request payload remain authoritative; no backend/API/data-model changes.
+
+**Verification pending:** focused Playbooks tests, full frontend suite, lint, typecheck, production build, and owner visual review. GitHub Actions remains paused. Separately, the owner confirms the prior D-047 corrected typecheck and production build now pass; exact command output/counts/environment/HEAD were not supplied.
