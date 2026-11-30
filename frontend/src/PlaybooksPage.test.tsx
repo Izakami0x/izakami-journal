@@ -229,6 +229,45 @@ describe("PlaybooksPage", () => {
     expect(within(playbookPanel).getByRole("textbox", { name: "Search playbooks" })).toBeTruthy();
   });
 
+  it("keeps keyboard Tab navigation inside each modal dialog", async () => {
+    render(<PlaybooksPage />);
+    await screen.findByRole("heading", { name: "All concepts" });
+
+    fireEvent.click(screen.getByRole("button", { name: "+ NEW CONCEPT" }));
+    const conceptDialog = screen.getByRole("dialog", { name: "New concept" });
+    const conceptName = within(conceptDialog).getByRole("textbox", { name: "Name" });
+    const conceptClose = within(conceptDialog).getByRole("button", { name: "Close Concept Definition" });
+    const conceptLastAction = within(conceptDialog).getByRole("button", { name: "CREATE CONCEPT" });
+    await waitFor(() => expect(conceptName).toHaveFocus());
+    conceptLastAction.focus();
+    fireEvent.keyDown(conceptLastAction, { key: "Tab" });
+    expect(conceptClose).toHaveFocus();
+    conceptClose.focus();
+    fireEvent.keyDown(conceptClose, { key: "Tab", shiftKey: true });
+    expect(conceptLastAction).toHaveFocus();
+
+    fireEvent.click(conceptClose);
+    fireEvent.click(screen.getByRole("button", { name: "Manage options for Concept One" }));
+    const optionsDialog = screen.getByRole("dialog", { name: "Manage Dropdown options" });
+    const cancelOptions = within(optionsDialog).getByRole("button", { name: "CANCEL" });
+    const closeOptions = within(optionsDialog).getByRole("button", { name: "Close Dropdown options" });
+    cancelOptions.focus();
+    fireEvent.keyDown(cancelOptions, { key: "Tab" });
+    expect(closeOptions).toHaveFocus();
+
+    fireEvent.click(closeOptions);
+    fireEvent.click(screen.getByRole("tab", { name: /PLAYBOOK LIBRARY/ }));
+    fireEvent.click(screen.getByRole("button", { name: "+ ADD PLAYBOOK" }));
+    const playbookDialog = screen.getByRole("dialog", { name: "New playbook" });
+    const playbookName = within(playbookDialog).getByRole("textbox", { name: "Playbook name" });
+    const playbookLastAction = within(playbookDialog).getByRole("button", { name: "CANCEL" });
+    const playbookClose = within(playbookDialog).getByRole("button", { name: "Close Playbook Definition" });
+    await waitFor(() => expect(playbookName).toHaveFocus());
+    playbookLastAction.focus();
+    fireEvent.keyDown(playbookLastAction, { key: "Tab" });
+    expect(playbookClose).toHaveFocus();
+  });
+
   it("supports roving-focus arrow, Home, and End navigation across catalog tabs", async () => {
     render(<PlaybooksPage />);
     await screen.findByRole("heading", { name: "All concepts" });
