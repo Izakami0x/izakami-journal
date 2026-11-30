@@ -1967,3 +1967,5 @@ h1:focus-visible { outline:2px solid var(--brand-focus); outline-offset:4px; bor
 .edge-dashboard .edge-verdict h2 { margin: 2px 0; line-height: 1.05; }
 .edge-dashboard .edge-verdict p { line-height: 1.2; }
 .edge-dashboard .edge-mistake-chip { margin-top: 3px; padding: 2px 8px; line-height: 1.2; }
+
+.edge-dashboard .dashboard-reset { font-size: 12px; }
