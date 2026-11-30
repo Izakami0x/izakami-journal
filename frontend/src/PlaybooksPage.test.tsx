@@ -915,5 +915,29 @@ describe("PlaybooksPage", () => {
     expect(within(dialog).getByText("Archived", { selector: ".pb-badge" })).toBeInTheDocument();
   });
 
+  it("hides archived Concepts that are not assigned to the Playbook", async () => {
+    const playbook = {
+      ...initialPlaybooks[0],
+      selected_concept_ids: ["C01"],
+      concept_rules: [
+        { concept_id: "C01", used: true, role: "REQUIRED" as const, required_to_save: false },
+        { concept_id: "C02", used: false, role: "TAG" as const, required_to_save: false },
+        { concept_id: "C03", used: false, role: "TAG" as const, required_to_save: false },
+      ],
+    };
+    fetchMock.mockImplementation(async (input) => {
+      if (String(input) === "/api/concepts") return jsonResponse(initialConcepts);
+      if (String(input) === "/api/playbooks") return jsonResponse([playbook]);
+      return jsonResponse({ detail: "Unexpected test request" }, 404);
+    });
+    render(<PlaybooksPage />);
+    await screen.findByRole("heading", { name: "All concepts" });
+    fireEvent.click(screen.getByRole("tab", { name: /PLAYBOOK LIBRARY/ }));
+    fireEvent.click(screen.getByRole("button", { name: "Edit Baseline Playbook" }));
+    const dialog = screen.getByRole("dialog", { name: "Edit playbook" });
+    fireEvent.click(within(dialog).getByRole("tab", { name: /Rules/ }));
+    expect(within(dialog).queryByText("Archived Concept")).toBeNull();
+  });
+
 
 });
