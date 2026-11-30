@@ -682,6 +682,7 @@ export default function DashboardPage({onSelectTrade,filters,onFiltersChange}:{o
   const kpis = metrics?.execution_behavior?.kpis;
   const [breakdownTab, setBreakdownTab] = useState<"Playbook" | "Symbol" | "Session" | "Direction" | "Phase" | "Status" | "Weekday">("Playbook");
   const [showTargetNote, setShowTargetNote] = useState(false);
+  const [recentSort, setRecentSort] = useState({ key: "trade_date", direction: "desc" as "asc" | "desc" });
   const breakdownRows = metrics?.date_range_comparisons && metrics.per_entity_breakdowns ? ({
     Playbook: metrics.date_range_comparisons.playbooks.map((row) => ({ label: row.name, trades: row.trades, win_rate: row.win_rate, average_r: row.average_r, profit_factor: row.profit_factor, average_adherence: row.average_adherence })),
     Symbol: metrics.per_entity_breakdowns.instruments.map((row) => ({ label: row.symbol, trades: row.trades, win_rate: row.win_rate, average_r: row.average_r, profit_factor: row.profit_factor, average_adherence: row.average_adherence })),
@@ -731,6 +732,15 @@ export default function DashboardPage({onSelectTrade,filters,onFiltersChange}:{o
     label: row.label, trades: row.trades, win_rate: row.win_rate, average_r: row.average_r,
     profit_factor: row.profit_factor, adherence: row.average_adherence,
   }));
+  const recentTrades = metrics?.recent_trades.slice(0, 8).sort((left, right) => {
+    const leftValue = recentSort.key === "trade_date" ? left.trade_date : recentSort.key === "symbol" ? left.symbol : left.r_multiple;
+    const rightValue = recentSort.key === "trade_date" ? right.trade_date : recentSort.key === "symbol" ? right.symbol : right.r_multiple;
+    const leftNumber = recentSort.key === "r_multiple" ? safeNumber(leftValue) : null;
+    const rightNumber = recentSort.key === "r_multiple" ? safeNumber(rightValue) : null;
+    let order = leftNumber !== null && rightNumber !== null ? leftNumber - rightNumber : String(leftValue).localeCompare(String(rightValue));
+    if (recentSort.direction === "desc") order *= -1;
+    return order;
+  }) ?? [];
   const targetRows = metrics?.target_tests.map((row) => ({
     label: formatNumber(row.target_r) + "R", target: formatNumber(row.target_r) + "R", trades: row.eligible_count,
     eligible: row.eligible_count, reached: row.reached_count, reach_rate: row.reach_probability, expectancy: row.estimated_expectancy_r,
@@ -803,8 +813,15 @@ export default function DashboardPage({onSelectTrade,filters,onFiltersChange}:{o
         <section className="edge-activity-grid" aria-label="Recent activity">
           <article className="edge-card edge-recent-card">
             <h3>Recent trades</h3>
-            <div className="dashboard-table-wrap"><table className="edge-table edge-recent-table"><thead><tr><th>Date</th><th>Symbol</th><th>Net R</th></tr></thead><tbody>
-              {metrics.recent_trades.slice(0, 8).map((trade) => <tr key={trade.id} tabIndex={0} onClick={() => onSelectTrade?.(trade.id)}
+            <div className="dashboard-table-wrap"><table className="edge-table edge-recent-table"><thead><tr>
+              {([{ key: "trade_date", label: "Date" }, { key: "symbol", label: "Symbol" }, { key: "r_multiple", label: "Net R" }] as const).map((column) => <th key={column.key} scope="col">
+                <button type="button" className="edge-sort-button" aria-label={"Sort by " + column.label}
+                  onClick={() => setRecentSort((current) => ({ key: column.key, direction: current.key === column.key && current.direction === "asc" ? "desc" : current.key === column.key ? "asc" : "asc" }))}>
+                  {column.label}{recentSort.key === column.key ? (recentSort.direction === "asc" ? " ▲" : " ▼") : ""}
+                </button>
+              </th>)}
+            </tr></thead><tbody>
+              {recentTrades.map((trade) => <tr key={trade.id} tabIndex={0} onClick={() => onSelectTrade?.(trade.id)}
                 onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); onSelectTrade?.(trade.id); } }}
                 aria-label={"Open trade " + trade.trade_date + " " + trade.symbol}>
                 <td><button className="edge-row-link" type="button" onClick={(event) => { event.stopPropagation(); onSelectTrade?.(trade.id); }}>{trade.trade_date}</button></td>
