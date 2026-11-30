@@ -1959,3 +1959,5 @@ h1:focus-visible { outline:2px solid var(--brand-focus); outline-offset:4px; bor
 
 .edge-dashboard .edge-contribution.is-empty { background: var(--brand-line); }
 .edge-dashboard .edge-contribution.is-empty i { display: none; }
+
+.edge-dashboard .edge-recent-table th:nth-child(2) .edge-sort-button { justify-content: flex-start; }
