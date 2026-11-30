@@ -92,7 +92,7 @@ h1:focus-visible { outline:2px solid var(--brand-focus); outline-offset:4px; bor
 .settings-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 18px; padding: 0 0 2px; }
 .settings-eyebrow { color: var(--subtle); font-size: 9px; font-weight: 700; letter-spacing: .15em; }
 .settings-toolbar p { margin: 6px 0 0; color: var(--muted); font-size: 11px; line-height: 1.55; }
-.settings-save, .settings-add { min-height: 34px; padding: 0 13px; border: 1px solid var(--accent); border-radius: 6px; background: var(--accent); color: #fff; font-size: 9px; font-weight: 700; letter-spacing: .09em; cursor: pointer; }
+.settings-save, .settings-add { min-height: 34px; padding: 0 13px; border: 1px solid var(--brand-accent); border-radius: 6px; background: var(--brand-accent); color: var(--brand-canvas); font-size: 9px; font-weight: 700; letter-spacing: .09em; cursor: pointer; }
 .settings-save:hover, .settings-add:hover { filter: brightness(1.06); }
 .settings-save:disabled, .settings-add:disabled { cursor: not-allowed; opacity: .5; }
 .settings-config-card { padding: 16px; border: 1px solid var(--line); border-radius: 9px; background: var(--surface); }
@@ -112,7 +112,7 @@ h1:focus-visible { outline:2px solid var(--brand-focus); outline-offset:4px; bor
 .settings-list-row, .settings-session-row { display: grid; align-items: end; gap: 9px; padding: 9px 0; border-top: 1px solid var(--line); }
 .instrument-row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; }
 .settings-remove { min-height: 32px; padding: 0 9px; border: 1px solid var(--control-border); border-radius: 6px; background: transparent; color: var(--muted); font-size: 8px; letter-spacing: .08em; cursor: pointer; }
-.settings-remove:hover, .settings-tag-remove:hover { border-color: var(--accent); color: var(--text); }
+.settings-remove:hover, .settings-tag-remove:hover { border-color: var(--brand-accent); color: var(--text); }
 .settings-add-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; align-items: end; gap: 9px; padding-top: 11px; border-top: 1px solid var(--line); }
 .settings-session-row { grid-template-columns: 22px minmax(0, 1fr) minmax(105px, .55fr); align-items: center; }
 .settings-session-index { color: var(--subtle); font-size: 9px; font-variant-numeric: tabular-nums; }
