@@ -3430,3 +3430,10 @@ These corrections are authored on `phase-09-v2` in commits `0f8d0d3` and `604d60
 Owner screenshots exposed two D-046 presentation defects: the calendar's outer eight-column grid compressed each nested weekday/week row into one track, overlapping day/weekday labels; and the Recent trades table inherited the shared 520px minimum width, causing horizontal scrolling and hiding Net R. The calendar outer grid now has one full-width column while each row retains its own eight-column day/week layout. The Recent trades table now overrides the shared minimum width, uses fixed proportional columns, and fits the card without horizontal scrolling. Other dashboard analysis tables retain their existing overflow behavior. Added a calendar row-structure regression assertion. No API, response, calculation, sorting, selection, backend, schema, workbook, dependency, or workflow behavior changed.
 
 **Verification status: NOT RUN.** Owner must rerun focused/full Dashboard frontend tests, lint, typecheck, and build, then review the activity row in desktop light/dark and narrow layouts. GitHub Actions remains paused; continue only on phase-09-v2.
+
+
+## 2026-12-01 — Playbook restore action correction
+
+The owner reported that Restore did not work in the Playbook Library. Inspection found that the shared Playbook archive handler always posted to `/api/playbooks/{id}/archive`, even when invoked by the archived-row Restore button. The handler now chooses `/restore` for archived records and `/archive` for active records, with distinct success notices. Archiving still clears an active selection/editor as before; restoring does not discard the current selection. Added a frontend regression test that starts with an archived Playbook, invokes Restore, verifies the `/restore` request, and confirms the Playbook returns to the active list. Backend API, database, relationships, historical Trade references, and archive semantics are unchanged.
+
+**Verification status: NOT RUN.** Owner must run the focused Playbooks tests, full frontend suite, lint, typecheck, and production build on the updated `phase-09-v2` tip. GitHub Actions remains paused.
