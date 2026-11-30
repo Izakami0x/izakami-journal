@@ -528,6 +528,16 @@ describe("PlaybooksPage", () => {
   });
 
 
+  it("keeps internal Concept and Playbook IDs out of the visible catalog UI", async () => {
+    render(<PlaybooksPage />);
+    await screen.findByRole("heading", { name: "All concepts" });
+
+    expect(screen.queryByText("C01", { exact: true })).toBeNull();
+    fireEvent.click(screen.getByRole("tab", { name: /PLAYBOOK LIBRARY/i }));
+    await screen.findByRole("heading", { name: "All playbooks" });
+    expect(screen.queryByText("PB01", { exact: true })).toBeNull();
+  });
+
   it("shows archived Concepts only in the expandable section at the bottom of the library", async () => {
     fetchMock.mockImplementation(async (input) => {
       if (String(input) === "/api/concepts") return jsonResponse(initialConcepts);
