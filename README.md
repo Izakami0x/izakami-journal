@@ -2,7 +2,7 @@
 
 A trading-playbook research and journaling web application derived from the supplied Excel workbook `Trading_Playbook_Case_Study_Main.xlsx`.
 
-> **Project status (2026-12-01):** Continue only on phase-09-v2; preserve phase-09 and all other branches. The shared shell, Reports, Journal, Playbooks, Settings, Add/Edit Trade modal, and Dashboard D-046 layout have owner acceptance. The owner reports Playbook Restore and the full frontend verification passed; exact counts/HEAD were not supplied. D-045 adds Text Input alongside Dropdown. D-046 calendar and Recent trades layout are visually accepted. D-047 Playbook Definition modal redesign is authored as a presentation-only change; frontend verification and owner visual acceptance are pending. GitHub Actions remains paused.
+> **Project status (2026-12-01):** Continue only on phase-09-v2; preserve phase-09 and all other branches. The shared shell, Reports, Journal, Playbooks, Settings, Add/Edit Trade modal, and Dashboard D-046 layout have owner acceptance. The owner reports Playbook Restore and the full frontend verification passed; exact counts/HEAD were not supplied. D-045 adds Text Input alongside Dropdown. D-046 calendar and Recent trades layout are visually accepted. D-047 Playbook Definition modal redesign is authored as a presentation-only change; owner reports 33/33 focused and 83/83 full frontend tests plus lint passing. Corrected typecheck/build and visual acceptance remain pending. GitHub Actions remains paused.
 
 ## Source of truth
 
@@ -616,3 +616,6 @@ D-047 verification follow-up: the initial owner run reported 77/83 frontend test
 
 
 D-047 owner rerun update (2026-12-01): focused Playbooks tests passed 33/33, the full frontend suite passed 83/83, and ESLint passed. TypeScript typecheck still exposed two type issues (validation-path callback parameter and asynchronous test payload narrowing); narrow type-only corrections are now authored. A corrected typecheck/build result and visual acceptance are still pending. No CI was triggered.
+
+
+D-047 latest owner rerun: 33/33 focused Playbooks tests, 83/83 full frontend tests, and ESLint passed. A follow-up addresses the remaining TypeScript issues in the validation parser and async test payload capture. Rerun typecheck/build and complete visual review before acceptance. GitHub Actions remains paused.
