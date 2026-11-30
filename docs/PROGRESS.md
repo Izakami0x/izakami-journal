@@ -3492,3 +3492,10 @@ D-047 test assertion follow-up (2026-12-01): inspection of the type-only test fi
 ## 2026-12-01 — D-047 Playbook Definition modal accepted
 
 The owner confirms that all requested automated checks passed and the Playbook Definition modal visual review is accepted. This closes D-047. Exact command transcripts, individual pass counts, runtime/environment details, and tested HEAD SHA were not supplied, so none are inferred. The redesign remains presentation-only: no API, request payload, validation, save logic, data model, or backend behavior was changed. The earlier failure/correction entries above remain historical records for their respective revisions. GitHub Actions remains paused and was not triggered. Continue only on `phase-09-v2`.
+
+
+## 2026-12-01 — D-047 verification correction: nullable test payload holder
+
+The owner clarified that the previously reported typecheck/build run did not pass. Both `npm run typecheck` and `npm run build` stop at `frontend/src/PlaybooksPage.test.tsx:979` with TS18047 because `savedBody` is still declared as a nullable variable while the assertion accesses `savedBody.current`. Inspection confirmed the declaration and assertion were inconsistent. Corrected the test to use a non-null holder object with a nullable `current` payload, assign the parsed PATCH body to `savedBody.current`, and assert against `savedBody.current`. This is test-only typing/synchronization; production behavior, API payload, and Playbook save logic are unchanged.
+
+The owner reports the focused/full frontend tests, lint, and visual review passed, but typecheck and build are blocked by the TS18047 error above. The holder correction is authored in commit `3093dc2360a1c178ead16f424a31105dc3358bd7`; **corrected local typecheck/build have not yet been run**. D-047 remains open pending those two checks. GitHub Actions remains paused and was not triggered.
