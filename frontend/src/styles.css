@@ -172,6 +172,7 @@ h1:focus-visible { outline:2px solid var(--brand-focus); outline-offset:4px; bor
 .catalog-search input { height: 35px; padding: 0 9px; font-size: 10px; }
 .catalog-entity-list { display: grid; }
 .catalog-entity { display: grid; grid-template-columns: 30px minmax(0, 1fr) auto; align-items: center; gap: 11px; padding: 13px 0; border-top: 1px solid var(--line); }
+.catalog-entity.archived { grid-template-columns: minmax(0, 1fr) auto; }
 .catalog-entity-order { display: grid; gap: 3px; }
 .catalog-entity-order button { width: 26px; height: 23px; border: 1px solid var(--control-border); border-radius: 2px; background: transparent; color: var(--muted); cursor: pointer; }
 .catalog-entity-order button:disabled { opacity: .28; cursor: not-allowed; }
@@ -219,6 +220,8 @@ h1:focus-visible { outline:2px solid var(--brand-focus); outline-offset:4px; bor
   .catalog-list-heading { align-items: flex-start; flex-direction: column; }
   .catalog-search { width: 100%; }
   .catalog-entity { grid-template-columns: 28px minmax(0, 1fr); gap: 8px; }
+  .catalog-entity.archived { grid-template-columns: minmax(0, 1fr); }
+  .catalog-entity.archived .catalog-entity-actions { grid-column: 1; }
   .catalog-entity-actions { grid-column: 2; }
   .catalog-field-grid, .catalog-concept-options { grid-template-columns: 1fr; }
   .catalog-tab { padding: 12px 9px; font-size: 8px; }
