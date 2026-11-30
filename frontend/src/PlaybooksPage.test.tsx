@@ -196,7 +196,12 @@ describe("PlaybooksPage", () => {
     expect(within(conceptPanel).getByRole("combobox", { name: "Input type" })).toBeTruthy();
     expect(within(conceptPanel).queryByRole("combobox", { name: "Role" })).toBeNull();
     expect(within(conceptPanel).queryByRole("checkbox", { name: "Required to save" })).toBeNull();
-    fireEvent.change(within(conceptPanel).getByRole("combobox", { name: "Input type" }), { target: { value: "DROPDOWN" } });
+    const inputType = within(conceptPanel).getByRole("combobox", { name: "Input type" });
+    expect(within(inputType).getByRole("option", { name: "Checkbox" })).toBeTruthy();
+    expect(within(inputType).getByRole("option", { name: "Number" })).toBeTruthy();
+    expect(within(inputType).getByRole("option", { name: "Text" })).toBeTruthy();
+    expect(within(inputType).queryByRole("option", { name: "Dropdown" })).toBeNull();
+    fireEvent.change(inputType, { target: { value: "TEXT" } });
     expect(within(conceptPanel).queryByRole("textbox", { name: /Dropdown options/ })).toBeNull();
     fireEvent.click(within(conceptPanel).getByRole("button", { name: "Close Concept Definition" }));
     expect(within(conceptPanel).getByRole("textbox", { name: "Search concepts" })).toBeTruthy();
