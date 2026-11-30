@@ -624,3 +624,8 @@ Role and Required-to-save are now persisted on `playbook_concept`, not treated a
 Trade adherence uses the role stored on the selected Playbook relationship. Required-to-save validation checks only relationships that are both `used=true` and `required_to_save=true` for the Trade's Playbook. It does not apply across unrelated Playbooks and does not change statistical eligibility. Incomplete drafts remain saveable.
 
 All financial and statistical calculations remain backend-owned. GitHub Actions remains paused. D-044 implementation and regression coverage are authored; owner-run verification is pending.
+
+
+## 2026-11-30 — D-045 Text Concept input
+
+The active Concept Definition editor now creates Checkbox, Number, or Text Concepts. Text uses the existing concept_values string mapping and nullable TradeConceptPresence.value storage; values are trimmed at the API boundary and may contain arbitrary text. Text has no options. Legacy Dropdown Concepts remain supported for historical records and retain their option-management endpoint and select control. No migration is needed because the persisted input_type column is already a string and Trade Concept values are already nullable text. Backend/frontend regression coverage is authored; owner-run verification remains pending.
