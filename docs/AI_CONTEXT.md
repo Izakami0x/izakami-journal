@@ -2514,3 +2514,8 @@ Owner screenshots exposed two D-046 presentation defects: the calendar's outer e
 
 
 D-047 verification handoff update (2026-12-01): the first owner run reported 77/83 full frontend tests passing, six Playbooks test failures, one ESLint error, and three TypeScript errors (also blocking build). Corrections are authored for modal focus refs/validation timing, warning-label accessibility, collapsed Not used test setup, render-time dirty-state ref access, validation path typing, and nullable test payload typing. Corrective checks have NOT RUN; do not claim D-047 passes. Continue only on `phase-09-v2`, read README and this document first, and preserve the presentation-only scope.
+
+
+## 2026-12-01 D-047 latest verification handoff
+
+Owner reports focused Playbooks tests 33/33 passed, full frontend tests 83/83 passed, and ESLint passed. Typecheck still failed on the validation path callback's implicit type and TypeScript narrowing of the asynchronous PATCH test payload; a follow-up type-only correction is authored on `phase-09-v2`. No corrected typecheck/build result or explicit visual acceptance is available yet. Keep D-047 open. Read README and this file before any further repository work; preserve presentation-only scope, branch discipline, and paused CI policy.
