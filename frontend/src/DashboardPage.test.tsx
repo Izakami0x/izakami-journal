@@ -271,6 +271,22 @@ describe("Dashboard", () => {
     expect(screen.getByRole("button", { name: "Sort by Net R" }).textContent).toContain("▼");
   });
 
+
+  it("renders cumulative and daily SVG charts with axes, annotations, and focusable data points", async () => {
+    render(<DashboardHarness />);
+    await screen.findByRole("region", { name: "Dashboard key performance indicators" });
+    const cumulative = screen.getByRole("img", { name: /Cumulative R starts/ });
+    expect(cumulative.querySelectorAll(".edge-gridline")).toHaveLength(4);
+    expect(cumulative.querySelector(".edge-zero")).toBeTruthy();
+    expect(cumulative.querySelectorAll('circle[tabindex="0"]')).toHaveLength(2);
+    expect(cumulative.textContent).toContain("Peak +2.00R");
+    expect(cumulative.textContent).toContain("Max drawdown −1.00R");
+    const daily = screen.getByRole("img", { name: /Net daily R for 2 trading days/ });
+    expect(daily.querySelector(".edge-zero")).toBeTruthy();
+    expect(daily.querySelectorAll('rect[tabindex="0"]')).toHaveLength(2);
+    expect(daily.querySelectorAll("title")).toHaveLength(2);
+  });
+
   it("shows a retry action when the aggregate API fails", async () => {
     const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
       if (String(input) === "/api/playbooks") return response([]);
