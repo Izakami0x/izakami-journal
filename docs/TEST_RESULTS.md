@@ -3382,3 +3382,10 @@ Corrections are authored on `phase-09-v2` in commits `0f8d0d3` and `604d609`. Co
 The owner supplied screenshots showing the Monthly activity calendar labels/day cells compressed into narrow tracks and the Recent trades table horizontally scrollable with Net R hidden. Root cause: the outer calendar grid retained an eight-column template even though each nested row defines its own eight columns; Recent trades inherited the shared dashboard table's 520px minimum width. Authored CSS correction: outer calendar grid now has one full-width column; Recent trades alone overrides the minimum width, uses fixed proportional columns, and disables horizontal overflow in its wrapper. Other analysis tables retain existing responsive overflow. Added a structural calendar test asserting each weekday/week row contains eight cells.
 
 No post-correction tests, lint, typecheck, build, or visual review have been run. Do not claim verification. GitHub Actions remains paused.
+
+
+## 2026-12-01 — Playbook restore action correction
+
+The owner reported that Restore did not work in the Playbook Library. Inspection found that the shared Playbook archive handler always posted to `/api/playbooks/{id}/archive`, even when invoked by the archived-row Restore button. The handler now chooses `/restore` for archived records and `/archive` for active records, with distinct success notices. Archiving still clears an active selection/editor as before; restoring does not discard the current selection. Added a frontend regression test that starts with an archived Playbook, invokes Restore, verifies the `/restore` request, and confirms the Playbook returns to the active list. Backend API, database, relationships, historical Trade references, and archive semantics are unchanged.
+
+**Verification status: NOT RUN.** Owner must run the focused Playbooks tests, full frontend suite, lint, typecheck, and production build on the updated `phase-09-v2` tip. GitHub Actions remains paused.
