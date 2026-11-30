@@ -8,7 +8,7 @@ interface Concept {
   role: ConceptRole;
   display_order: number;
   is_archived: boolean;
-  input_type: "CHECKBOX" | "NUMBER" | "DROPDOWN";
+  input_type: "CHECKBOX" | "NUMBER" | "TEXT" | "DROPDOWN";
   required_to_save: boolean;
   options: string[];
 }
@@ -127,7 +127,7 @@ export default function PlaybooksPage() {
   const [editingConceptId, setEditingConceptId] = useState<string | null>(null);
   const [showConceptEditor, setShowConceptEditor] = useState(false);
   const [conceptName, setConceptName] = useState("");
-  const [conceptInputType, setConceptInputType] = useState<"CHECKBOX" | "NUMBER" | "DROPDOWN">("CHECKBOX");
+  const [conceptInputType, setConceptInputType] = useState<"CHECKBOX" | "NUMBER" | "TEXT" | "DROPDOWN">("CHECKBOX");
   const [managingOptionsConceptId, setManagingOptionsConceptId] = useState<string | null>(null);
   const [optionsDraftText, setOptionsDraftText] = useState("");
   const [showConceptPicker, setShowConceptPicker] = useState(false);
@@ -705,10 +705,12 @@ export default function PlaybooksPage() {
               </label>
               <label className="catalog-field">
                 <span>Input type</span>
-                <select value={conceptInputType} onChange={(event) => setConceptInputType(event.target.value as "CHECKBOX" | "NUMBER" | "DROPDOWN")}>
+                <select value={conceptInputType} onChange={(event) => setConceptInputType(event.target.value as "CHECKBOX" | "NUMBER" | "TEXT" | "DROPDOWN")}>
                   <option value="CHECKBOX">Checkbox</option>
                   <option value="NUMBER">Number</option>
-                  <option value="DROPDOWN">Dropdown</option>
+                  <option value="TEXT">Text</option>
+                  {editingConceptId && concepts.find((item) => item.id === editingConceptId)?.input_type === "DROPDOWN"
+                    && <option value="DROPDOWN">Dropdown (existing)</option>}
                 </select>
               </label>
               <div className="catalog-form-actions">
