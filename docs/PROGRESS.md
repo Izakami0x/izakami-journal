@@ -3444,3 +3444,16 @@ The owner reported that Restore did not work in the Playbook Library. Inspection
 The owner reports that Playbook Restore now works in the Playbook Library after the frontend was corrected to call `/api/playbooks/{id}/restore` for archived Playbooks. The owner also reports that all frontend tests passed, including the full suite, and that lint, typecheck, and production build passed after the correction. Exact counts, command transcripts, runtime versions, and tested HEAD SHA were not supplied; none are inferred. These are owner-reported local results, not GitHub Actions CI.
 
 The owner additionally confirmed that the Dashboard Monthly activity calendar and Recent trades layout now look correct. This closes the D-046 visual acceptance for those refinements. Keep Phase 09 and Phase 10 open pending reconciliation of their remaining independent gates. GitHub Actions remains paused and was not triggered.
+
+
+## 2026-12-01 — D-047 Playbook Definition modal redesign authored
+
+The owner requested a presentation-only redesign of the Add/Edit/View Playbook modal. The current implementation replaces the single long form with a fixed header, Details/Rules tablist, independently scrollable tab body, and fixed footer. Details preserves all existing fields and values while reorganizing the fields into the requested full-width/two-column layout, adding placeholder guidance, and showing warning-colored Not defined markers for empty execution-rule fields. Textareas use a two-line minimum and content sizing.
+
+The Rules panel replaces the Used checkbox plus Role select with one select (Not used / Required / Any of / Veto / Tag) and a separate Needed to complete trade checkbox. The select maps directly to the existing relationship fields: Not used sets used=false while retaining the stored role and required_to_save value; other options set used=true and the selected role. Required-to-save is disabled when unused. The D-044 semantics and validation remain unchanged. Rows retain their opening group while editing; counts update live. Not used is collapsed by default; archived unused Concepts are hidden and archived used Concepts remain visible with the requested badge/explanation.
+
+Both tab panels remain mounted. Added tab arrow-key navigation, focus trapping that excludes hidden-tab controls, dirty-state discard confirmation for Cancel/Close/Escape/backdrop, archive confirmation, and validation tab/focus recovery. Existing View-mode read-only behavior and edit confirmation are retained. Save/Create remains in the fixed footer.
+
+Files changed: `frontend/src/PlaybooksPage.tsx`, `frontend/src/PlaybooksPage.test.tsx`, and an appended scoped CSS block in `frontend/src/styles.css`. No backend, API request/payload, validation rule, save logic, schema, workbook, dependency, workflow, or unrelated page change is intended.
+
+**Verification status: NOT RUN.** Owner must run focused and full frontend tests, lint, typecheck, and production build, then review desktop light/dark and 360px mobile behavior. GitHub Actions remains paused. D-047 remains open pending those checks and explicit visual acceptance.
