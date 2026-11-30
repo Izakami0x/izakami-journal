@@ -132,8 +132,6 @@ export default function PlaybooksPage() {
   const [conceptInputType, setConceptInputType] = useState<"CHECKBOX" | "NUMBER" | "TEXT" | "DROPDOWN">("CHECKBOX");
   const [managingOptionsConceptId, setManagingOptionsConceptId] = useState<string | null>(null);
   const [optionsDraftText, setOptionsDraftText] = useState("");
-  const [showConceptPicker, setShowConceptPicker] = useState(false);
-  const [conceptPickerSelection, setConceptPickerSelection] = useState<string[]>([]);
   const [editingPlaybookId, setEditingPlaybookId] = useState<string | null>(null);
   const [playbookDraft, setPlaybookDraft] = useState<PlaybookDraft>(emptyPlaybook);
   const [playbookEditorTab, setPlaybookEditorTab] = useState<"details" | "rules">("details");
@@ -283,12 +281,14 @@ export default function PlaybooksPage() {
     );
   }, [conceptSearch, concepts]);
 
+  const activePlaybooks = useMemo(() => playbooks.filter((item) => !item.is_archived), [playbooks]);
+
   const filteredPlaybooks = useMemo(() => {
     const query = playbookSearch.trim().toLocaleLowerCase();
-    return playbooks.filter((item) => !item.is_archived &&
-      (!query || item.name.toLocaleLowerCase().includes(query) || item.id.toLocaleLowerCase().includes(query)),
+    return activePlaybooks.filter((item) =>
+      !query || item.name.toLocaleLowerCase().includes(query) || item.id.toLocaleLowerCase().includes(query),
     );
-  }, [playbookSearch, playbooks]);
+  }, [playbookSearch, activePlaybooks]);
 
   const filteredArchivedPlaybooks = useMemo(() => {
     const query = playbookSearch.trim().toLocaleLowerCase();
@@ -599,10 +599,10 @@ export default function PlaybooksPage() {
   }
 
   async function movePlaybook(id: string, offset: -1 | 1) {
-    const index = playbooks.findIndex((item) => item.id === id);
+    const index = activePlaybooks.findIndex((item) => item.id === id);
     const target = index + offset;
-    if (index < 0 || target < 0 || target >= playbooks.length) return;
-    const reordered = [...playbooks];
+    if (index < 0 || target < 0 || target >= activePlaybooks.length) return;
+    const reordered = [...activePlaybooks];
     [reordered[index], reordered[target]] = [reordered[target], reordered[index]];
     setSaving(true);
     setError("");
@@ -652,38 +652,10 @@ export default function PlaybooksPage() {
     }
   }
 
-  async function addSelectedConcepts() {
-    const selected = playbooks.find((item) => item.id === selectedPlaybookId);
-    if (!selected || conceptPickerSelection.length === 0) return;
-    const selectedConceptIds = [...new Set([...selected.selected_concept_ids, ...conceptPickerSelection])];
-    setSaving(true);
-    setError("");
-    setNotice("");
-    try {
-      await requestJson<Playbook>(`/api/playbooks/${selected.id}`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ selected_concept_ids: selectedConceptIds }),
-      });
-      setShowConceptPicker(false);
-      setConceptPickerSelection([]);
-      await loadCatalog();
-      setNotice("Concepts added to this Playbook.");
-    } catch (reason) {
-      setError(reason instanceof Error ? reason.message : "Concepts could not be added.");
-    } finally {
-      setSaving(false);
-    }
-  }
-
   useEffect(() => {
-    if (!showConceptEditor && !showPlaybookEditor && !showConceptPicker && !managingOptionsConceptId) return;
+    if (!showConceptEditor && !showPlaybookEditor && !managingOptionsConceptId) return;
     function closeOnEscape(event: Event) {
       if ((event as { key?: string }).key !== "Escape") return;
-      if (showConceptPicker) {
-        setShowConceptPicker(false);
-        return;
-      }
       if (managingOptionsConceptId) {
         setManagingOptionsConceptId(null);
         return;
@@ -704,7 +676,7 @@ export default function PlaybooksPage() {
     }
     window.addEventListener("keydown", closeOnEscape);
     return () => window.removeEventListener("keydown", closeOnEscape);
-  }, [showConceptEditor, showPlaybookEditor, showConceptPicker, managingOptionsConceptId, playbookDirty]);
+  }, [showConceptEditor, showPlaybookEditor, managingOptionsConceptId, playbookDirty]);
 
   if (loading) return <div className="catalog-state" role="status">Loading Concepts and Playbooks…</div>;
 
@@ -968,7 +940,7 @@ export default function PlaybooksPage() {
           </div>
           <div className="pb-items">
             {filteredPlaybooks.map((item) => {
-              const index = playbooks.findIndex((playbook) => playbook.id === item.id);
+              const index = activePlaybooks.findIndex((playbook) => playbook.id === item.id);
               const selected = selectedPlaybookId === item.id;
               return <article className={selected ? "pb-item is-selected" : "pb-item"} key={item.id}>
                 <button type="button" className="pb-item-select" aria-pressed={selected} aria-label={`Select ${item.name}`} onClick={() => selectPlaybook(item.id)}>
@@ -978,7 +950,7 @@ export default function PlaybooksPage() {
                   <summary aria-label={`Actions for ${item.name}`} title="Actions">…</summary>
                   <div className="pb-menu-content" role="group" aria-label={`${item.name} actions`}>
                     <button type="button" disabled={saving || index === 0} onClick={() => movePlaybook(item.id, -1)}>Move up</button>
-                    <button type="button" disabled={saving || index === playbooks.length - 1} onClick={() => movePlaybook(item.id, 1)}>Move down</button>
+                    <button type="button" disabled={saving || index === activePlaybooks.length - 1} onClick={() => movePlaybook(item.id, 1)}>Move down</button>
                     <button type="button" disabled={saving} onClick={() => void togglePlaybookArchive(item)}>Archive</button>
                   </div>
                 </details>
@@ -1020,13 +992,13 @@ export default function PlaybooksPage() {
               </details>
             </div>
           </header>
-          {performanceLoading && <p className="pb-state" role="status">Loading Playbook performance…</p>}
-          {performanceLoadErrorFor === selectedPlaybook && <p className="pb-state pb-state-error" role="alert">Playbook performance could not be loaded.</p>}
+          {performanceLoading && <p className="pb-state" aria-live="polite">Loading Playbook performance…</p>}
+          {performanceLoadErrorFor === selectedPlaybook && <p className="pb-state pb-state-error">Playbook performance could not be loaded.</p>}
           {!performanceLoading && playbookPerformance && playbookPerformance.playbook.id === selectedPlaybook.id && (() => {
             const earlyData = playbookPerformance.eligible_trade_count < minPlaybookTrades;
             const usedRules = playbookPerformance.concepts.filter((concept) => concept.used);
             return <>
-              {earlyData && <p className="pb-early-notice" role="note">Early data: {playbookPerformance.eligible_trade_count} of {minPlaybookTrades} trades. Don’t draw conclusions yet.</p>}
+              {earlyData && <p className="pb-early-notice" role="note">Early data: {playbookPerformance.eligible_trade_count} of {minPlaybookTrades} trades. Don't draw conclusions yet.</p>}
               <div className="pb-stats">
                 <div><span>Trades</span><strong>{playbookPerformance.performance.trades}</strong></div>
                 <div><span>Win rate</span><strong>{formatPercent(playbookPerformance.performance.win_rate)}</strong></div>
@@ -1072,32 +1044,6 @@ export default function PlaybooksPage() {
         </section>}
       </div>
 
-      {showConceptPicker && selectedPlaybook && (
-        <div className="catalog-modal-backdrop">
-          <section className="catalog-card catalog-modal concept-picker-modal" role="dialog" aria-modal="true" aria-labelledby="concept-picker-title" onKeyDown={containDialogTabFocus}>
-            <button className="catalog-modal-close" type="button" autoFocus aria-label="Close Concept picker" onClick={() => setShowConceptPicker(false)}>×</button>
-            <div className="catalog-card-heading">
-              <span>RULE LIBRARY</span>
-              <h2 id="concept-picker-title">Add rules to {selectedPlaybook.name}</h2>
-              <p>Select active Concepts that are not already attached to this Playbook.</p>
-            </div>
-            <div className="catalog-concept-options">
-              {concepts.filter((concept) => !concept.is_archived && !selectedPlaybook.selected_concept_ids.includes(concept.id)).map((concept) => (
-                <label className="catalog-concept-option" key={concept.id}>
-                  <input type="checkbox" checked={conceptPickerSelection.includes(concept.id)}
-                    onChange={(event) => setConceptPickerSelection((current) => event.target.checked
-                      ? [...current, concept.id] : current.filter((id) => id !== concept.id))} />
-                  <span><strong>{concept.name}</strong></span>
-                </label>
-              ))}
-            </div>
-            <div className="catalog-form-actions">
-              <button type="button" className="catalog-primary" disabled={saving || conceptPickerSelection.length === 0} onClick={() => void addSelectedConcepts()}>ADD SELECTED</button>
-              <button type="button" className="catalog-secondary" onClick={() => { setShowConceptPicker(false); setTab("concepts"); newConcept(); }}>CREATE NEW CONCEPT</button>
-            </div>
-          </section>
-        </div>
-      )}
     </div>
   );
 }

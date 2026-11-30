@@ -132,6 +132,10 @@ describe("PlaybooksPage", () => {
     expect(stylesheet).toContain(".pb-stats { display:grid; grid-template-columns:repeat(4,minmax(0,1fr));");
     expect(stylesheet).toContain(".pb-detail table { width:100%; min-width:590px;");
     expect(stylesheet).toContain(".pb-item.is-selected { border-left-color:var(--accent); background:var(--canvas); }");
+    expect(stylesheet).toContain(".pb-library { display:grid; grid-template-columns:300px minmax(0,1fr); gap:16px; align-items:start; }");
+    expect(stylesheet).toContain(".pb-stats { display:grid; grid-template-columns:repeat(4,minmax(0,1fr));");
+    expect(stylesheet).toContain(".pb-detail table { width:100%; min-width:590px;");
+    expect(stylesheet).toContain(".pb-item.is-selected { border-left-color:var(--accent); background:var(--canvas); }");
     expect(stylesheet).toContain(
       ".catalog-field input, .catalog-field select, .catalog-field textarea, .catalog-search input { width: 100%; min-width: 0; padding: 10px; border: 1px solid var(--control-border);",
     );
@@ -348,7 +352,7 @@ describe("PlaybooksPage", () => {
     await waitFor(() => expect(screen.getByLabelText("Name")).toHaveFocus());
 
     fireEvent.click(screen.getByRole("tab", { name: /PLAYBOOK LIBRARY/ }));
-    await screen.findByRole("heading", { name: "Baseline Playbook" });
+    await screen.findByRole("region", { name: "Playbook list" });
     fireEvent.click(screen.getByRole("button", { name: "Edit playbook" }));
     await waitFor(() => expect(screen.getByLabelText("Playbook name")).toHaveFocus());
   });
@@ -364,7 +368,7 @@ describe("PlaybooksPage", () => {
     await waitFor(() => expect(conceptEdit).toHaveFocus());
 
     fireEvent.click(screen.getByRole("tab", { name: /PLAYBOOK LIBRARY/ }));
-    await screen.findByRole("heading", { name: "Baseline Playbook" });
+    await screen.findByRole("region", { name: "Playbook list" });
     const playbookEdit = screen.getByRole("button", { name: "Edit playbook" });
     fireEvent.click(playbookEdit);
     await waitFor(() => expect(screen.getByLabelText("Playbook name")).toHaveFocus());
@@ -393,7 +397,7 @@ describe("PlaybooksPage", () => {
     await screen.findByRole("heading", { name: "All concepts" });
 
     fireEvent.click(screen.getByRole("tab", { name: /PLAYBOOK LIBRARY/ }));
-    await screen.findByRole("heading", { name: "Baseline Playbook" });
+    await screen.findByRole("region", { name: "Playbook list" });
     fireEvent.click(screen.getByRole("button", { name: "Edit playbook" }));
     fireEvent.click(screen.getByRole("tab", { name: /Rules/ }));
 
@@ -440,7 +444,7 @@ describe("PlaybooksPage", () => {
     await screen.findByRole("heading", { name: "All concepts" });
     const conceptPanel = screen.getByRole("tabpanel");
     expect(within(conceptPanel).getByText("Custom concept 150")).toBeTruthy();
-    expect(screen.getByText("150", { selector: ".catalog-counts strong" })).toBeTruthy();
+    expect(document.querySelector(".catalog-counts")).toBeNull();
 
     fireEvent.change(screen.getByRole("textbox", { name: "Search concepts" }), {
       target: { value: "Custom concept 149" },
@@ -512,7 +516,7 @@ describe("PlaybooksPage", () => {
     render(<PlaybooksPage />);
     await screen.findByRole("heading", { name: "All concepts" });
     fireEvent.click(screen.getByRole("tab", { name: /PLAYBOOK LIBRARY/ }));
-    await screen.findByRole("heading", { name: "Baseline Playbook" });
+    await screen.findByRole("region", { name: "Playbook list" });
     fireEvent.click(screen.getByRole("button", { name: "+ Add playbook" }));
     fireEvent.change(screen.getByLabelText("Playbook name"), {
       target: { value: "New setup" },
@@ -566,7 +570,7 @@ describe("PlaybooksPage", () => {
 
     expect(screen.queryByText("C01", { exact: true })).toBeNull();
     fireEvent.click(screen.getByRole("tab", { name: /PLAYBOOK LIBRARY/i }));
-    await screen.findByRole("heading", { name: "Baseline Playbook" });
+    await screen.findByRole("region", { name: "Playbook list" });
     expect(screen.queryByText("PB01", { exact: true })).toBeNull();
   });
 
@@ -581,7 +585,7 @@ describe("PlaybooksPage", () => {
     await screen.findByRole("heading", { name: "All concepts" });
     const library = screen.getByRole("region", { name: "All concepts" });
     expect(within(library).queryByText("Archived Concept")).toBeNull();
-    fireEvent.click(within(library).getByRole("button", { name: "SHOW ARCHIVED (1)" }));
+    fireEvent.click(within(library).getByRole("button", { name: "Show archived (1)" }));
     const archived = within(library).getByRole("region", { name: "Archived concepts" });
     expect(within(archived).getByText("Archived Concept")).toBeTruthy();
     expect(within(archived).getByRole("button", { name: "Restore Archived Concept" })).toBeTruthy();
@@ -599,12 +603,13 @@ describe("PlaybooksPage", () => {
     await screen.findByRole("heading", { name: "All concepts" });
     fireEvent.click(screen.getByRole("tab", { name: /PLAYBOOK LIBRARY/ }));
     const panel = screen.getByRole("tabpanel", { name: /PLAYBOOK LIBRARY/ });
-    const library = within(panel).getByRole("region", { name: "Baseline Playbook" });
+    const library = within(panel).getByRole("region", { name: "Playbook list" });
     expect(within(library).queryByText("Archived Playbook")).toBeNull();
     fireEvent.click(within(library).getByRole("button", { name: "SHOW ARCHIVED (1)" }));
-    const archived = within(library).getByRole("region", { name: "Archived playbooks" });
+    const archived = within(library).getByRole("region", { name: "Archived Playbooks" });
     expect(within(archived).getByText("Archived Playbook")).toBeTruthy();
-    expect(within(archived).getByRole("button", { name: "Restore Archived Playbook" })).toBeTruthy();
+    fireEvent.click(within(archived).getByRole("button", { name: "Actions for Archived Playbook" }));
+    expect(within(archived).getByRole("button", { name: "Restore" })).toBeTruthy();
   });
 
   it("searches a Playbook library larger than the workbook baseline without truncating results", async () => {
@@ -626,13 +631,13 @@ describe("PlaybooksPage", () => {
     fireEvent.click(screen.getByRole("tab", { name: /PLAYBOOK LIBRARY/ }));
     const playbookPanel = screen.getByRole("tabpanel", { name: /PLAYBOOK LIBRARY/ });
 
-    expect(within(playbookPanel).getByRole("button", { name: "Custom playbook 151" })).toBeTruthy();
-    expect(screen.getByText("151", { selector: ".catalog-counts strong" })).toBeTruthy();
+    expect(within(playbookPanel).getByRole("button", { name: "Select Custom playbook 151" })).toBeTruthy();
+    expect(document.querySelector(".catalog-counts")).toBeNull();
 
     fireEvent.change(within(playbookPanel).getByRole("textbox", { name: "Search playbooks" }), {
       target: { value: "Custom playbook 150" },
     });
-    const playbookLibrary = within(playbookPanel).getByRole("region", { name: "Baseline Playbook" });
+    const playbookLibrary = within(playbookPanel).getByRole("region", { name: "Playbook list" });
     expect(within(playbookLibrary).getByText("Custom playbook 150")).toBeTruthy();
     expect(within(playbookLibrary).queryByText("Custom playbook 149")).toBeNull();
   });
@@ -668,7 +673,7 @@ describe("PlaybooksPage", () => {
     render(<PlaybooksPage />);
     await screen.findByRole("heading", { name: "All concepts" });
     fireEvent.click(screen.getByRole("tab", { name: /PLAYBOOK LIBRARY/ }));
-    await screen.findByRole("heading", { name: "Baseline Playbook" });
+    await screen.findByRole("region", { name: "Playbook list" });
     fireEvent.click(screen.getByRole("button", { name: "+ Add playbook" }));
     fireEvent.change(screen.getByLabelText("Playbook name"), {
       target: { value: "Large catalog setup" },
@@ -704,52 +709,43 @@ describe("PlaybooksPage", () => {
     render(<PlaybooksPage />);
     await screen.findByRole("heading", { name: "All concepts" });
     fireEvent.click(screen.getByRole("tab", { name: /PLAYBOOK LIBRARY/ }));
-    fireEvent.click(screen.getByRole("button", { name: "Baseline Playbook" }));
-    expect(await screen.findByText("Too early (2/30 trades)")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Select Baseline Playbook" }));
+    expect(await screen.findByText("Early data: 2 of 30 trades. Don't draw conclusions yet.")).toBeTruthy();
     const rulesTable = screen.getByRole("table");
     expect(within(rulesTable).getByText("Concept One")).toBeTruthy();
-    expect(within(rulesTable).getByText("Required to save")).toBeTruthy();
-    expect(within(rulesTable).getByText("Yes")).toBeTruthy();
+    expect(within(rulesTable).getByText("Needed to complete trade")).toBeTruthy();
     expect(within(rulesTable).queryByText("Input", { selector: "th" })).toBeNull();
-    expect(screen.getByRole("checkbox", { name: "Use Concept One in Baseline Playbook" })).toBeChecked();
+    expect(screen.queryByRole("checkbox", { name: "Use Concept One in Baseline Playbook" })).toBeNull();
   });
 
-  it("adds existing Concepts through the New Rule / Concept picker without duplicates", async () => {
-    const performance = {
-      playbook: { id: "PB01", name: "Baseline Playbook", thesis: "Source thesis", is_archived: false },
-      eligible_trade_count: 0,
-      performance: { trades: 0, win_rate: null, net_pl: null, net_r: null, average_r: null, profit_factor: null, average_adherence: null, verdict: "Too early (0/30 trades)", t_stat: null },
-      concepts: [
-        { concept_id: "C01", name: "Concept One", role: "REQUIRED", is_archived: false, required_to_save: false, used: true, trades: 0, follow_rate: null, net_r: null, profit_factor: null, win_rate: null, flag: null },
-        { concept_id: "C03", name: "Concept Three", role: "VETO", is_archived: false, required_to_save: false, used: false, trades: 0, follow_rate: null, net_r: null, profit_factor: null, win_rate: null, flag: null },
-      ],
-    };
-    let selectedIds = ["C01", "C02"];
-    fetchMock.mockImplementation(async (input, init) => {
+  it("shows Verdict once the configured minimum Playbook trade threshold is reached", async () => {
+    fetchMock.mockImplementation(async (input) => {
       const url = String(input);
       if (url === "/api/concepts") return jsonResponse(initialConcepts);
-      if (url === "/api/playbooks" && init?.method !== "PATCH") {
-        return jsonResponse([{ ...initialPlaybooks[0], selected_concept_ids: selectedIds }]);
-      }
-      if (url === "/api/playbooks/PB01/performance") return jsonResponse(performance);
-      if (url === "/api/playbooks/PB01" && init?.method === "PATCH") {
-        selectedIds = JSON.parse(String(init.body)).selected_concept_ids;
-        return jsonResponse({ ...initialPlaybooks[0], selected_concept_ids: selectedIds });
-      }
+      if (url === "/api/playbooks") return jsonResponse(initialPlaybooks);
+      if (url === "/api/settings") return jsonResponse({ profile: { min_trades_playbook: 2 } });
+      if (url === "/api/playbooks/PB01/performance") return jsonResponse(initialPerformance);
       return jsonResponse({ detail: "Unexpected test request" }, 404);
     });
     render(<PlaybooksPage />);
     await screen.findByRole("heading", { name: "All concepts" });
     fireEvent.click(screen.getByRole("tab", { name: /PLAYBOOK LIBRARY/ }));
-    fireEvent.click(screen.getAllByRole("button", { name: "Baseline Playbook" })[0]);
-    await screen.findByText("Too early (0/30 trades)");
-    fireEvent.click(screen.getByRole("button", { name: "+ NEW RULE / CONCEPT" }));
-    const picker = screen.getByRole("dialog", { name: /Add rules to Baseline Playbook/ });
-    expect(within(picker).queryByText("Concept One")).toBeNull();
-    fireEvent.click(within(picker).getByRole("checkbox", { name: /Concept Three/ }));
-    fireEvent.click(within(picker).getByRole("button", { name: "ADD SELECTED" }));
-    await waitFor(() => expect(selectedIds).toContain("C03"));
-    expect(await screen.findByRole("status")).toHaveTextContent("Concepts added to this Playbook.");
+    expect(await screen.findByText("Early sample")).toBeInTheDocument();
+    expect(screen.queryByText(/Early data:/)).toBeNull();
+    expect(screen.getByText("Verdict")).toBeInTheDocument();
+    expect(screen.getAllByText("low sample")).toHaveLength(2);
+  });
+
+  it("keeps rule assignment in Edit and removes the New Rule action from the detail", async () => {
+    render(<PlaybooksPage />);
+    await screen.findByRole("heading", { name: "All concepts" });
+    fireEvent.click(screen.getByRole("tab", { name: /PLAYBOOK LIBRARY/ }));
+    expect(screen.queryByRole("button", { name: /NEW RULE \/ CONCEPT/i })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Edit playbook" }));
+    const dialog = screen.getByRole("dialog", { name: "Edit playbook" });
+    fireEvent.click(within(dialog).getByRole("tab", { name: /Rules/ }));
+    fireEvent.click(within(dialog).getByRole("button", { name: /Not used/ }));
+    expect(within(dialog).getByRole("combobox", { name: "Role for Concept Three" })).toBeInTheDocument();
   });
 
   it("archives a Playbook and removes it from the active UI", async () => {
@@ -772,7 +768,9 @@ describe("PlaybooksPage", () => {
     await screen.findByRole("heading", { name: "All concepts" });
     fireEvent.click(screen.getByRole("tab", { name: /PLAYBOOK LIBRARY/ }));
     const archiveConfirm = vi.spyOn(window, "confirm").mockReturnValue(true);
-    fireEvent.click(screen.getByRole("button", { name: "Archive Baseline Playbook" }));
+    fireEvent.click(screen.getByRole("button", { name: "Actions for Baseline Playbook" }));
+    fireEvent.click(screen.getByRole("button", { name: "Archive" }));
+    expect(archiveConfirm).toHaveBeenCalledWith("Archive this Playbook? Historical Trade references will be preserved.");
     await waitFor(() => expect(screen.queryByText("Baseline Playbook")).toBeNull());
     expect(await screen.findByRole("status")).toHaveTextContent("Playbook archived and removed from the active UI");
     archiveConfirm.mockRestore();
@@ -799,11 +797,11 @@ describe("PlaybooksPage", () => {
     await screen.findByRole("heading", { name: "All concepts" });
     fireEvent.click(screen.getByRole("tab", { name: /PLAYBOOK LIBRARY/ }));
     fireEvent.click(screen.getByRole("button", { name: /Show archived/ }));
-    expect(await screen.findByRole("button", { name: "Restore Baseline Playbook" })).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "Restore Baseline Playbook" }));
+    expect(await screen.findByRole("button", { name: "Actions for Baseline Playbook" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Actions for Baseline Playbook" }));
+    fireEvent.click(screen.getByRole("button", { name: "Restore" }));
     expect(await screen.findByRole("status")).toHaveTextContent("Playbook restored to active use.");
-    expect(await screen.findByRole("button", { name: "Archive Baseline Playbook" })).toBeTruthy();
-    expect(screen.queryByRole("button", { name: "Restore Baseline Playbook" })).toBeNull();
+    expect(await screen.findByRole("button", { name: "Select Baseline Playbook" })).toHaveAttribute("aria-pressed", "true");
   });
 
 
@@ -856,20 +854,26 @@ describe("PlaybooksPage", () => {
     expect(screen.queryByText("CONFIGURATION LIBRARY")).toBeNull();
     expect(document.querySelector(".playbook-selection-tabs")).toBeNull();
     expect(screen.getByText("Playbook definition").closest("details")).not.toHaveAttribute("open");
+    const rowMenu = screen.getByRole("button", { name: "Actions for Baseline Playbook" });
+    rowMenu.focus();
+    expect(rowMenu).toHaveFocus();
+    fireEvent.click(rowMenu);
+    expect(screen.getByRole("button", { name: "Move down" })).toBeInTheDocument();
   });
 
   it("shows the early-data notice and presence-based rule table without low-sample flags", async () => {
     render(<PlaybooksPage />);
     await screen.findByRole("heading", { name: "All concepts" });
     fireEvent.click(screen.getByRole("tab", { name: /PLAYBOOK LIBRARY/ }));
-    expect(await screen.findByText("Early data: 2 of 30 trades. Don’t draw conclusions yet.")).toBeInTheDocument();
+    expect(await screen.findByText("Early data: 2 of 30 trades. Don't draw conclusions yet.")).toBeInTheDocument();
     expect(screen.queryByText("Early sample")).toBeNull();
     expect(screen.getByRole("columnheader", { name: "Present in" })).toBeInTheDocument();
+    expect(screen.getAllByText("1 / 2")).toHaveLength(2);
     expect(screen.getAllByText("1 / 2")).toHaveLength(2);
     expect(screen.getByText("Needed to complete trade")).toBeInTheDocument();
     expect(screen.getByText("Archived", { selector: ".pb-badge" })).toBeInTheDocument();
     expect(screen.queryByText("low sample")).toBeNull();
-    expect(screen.queryByText("Concept Three")).toBeNull();
+    expect(within(screen.getByRole("region", { name: "Baseline Playbook" })).queryByText("Concept Three")).toBeNull();
   });
 
   it("keeps both editor tabs mounted, updates rule state, and keeps Save in the footer", async () => {

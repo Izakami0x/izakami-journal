@@ -3517,3 +3517,6 @@ Implemented the owner-approved Playbook Library presentation replacement on `pha
 The existing backend `follow_rate` implementation was inspected: it is the number of eligible Playbook Trades containing the Concept divided by all eligible Trades for that Playbook. The UI therefore labels this Present in and shows the backend's present count / eligible count plus its backend-provided percentage. No calculations, API payloads, backend, schema, archive semantics, or save behavior were changed intentionally.
 
 **Verification status: NOT RUN.** Focused/full frontend tests, lint, typecheck, production build, light/dark review, responsive review, and keyboard/menu review are pending owner verification. GitHub Actions remains paused; no CI was triggered.
+
+
+D-048 code review follow-up: removed the now-unreachable New Rule / Concept picker (Concept assignment remains in the Add/Edit Playbook Rules editor), made list reordering operate on active Playbooks while preserving archived slots, and kept performance-load feedback from competing with application status announcements. Added coverage for keyboard focus/open behavior of native row menus and for Verdict appearing at the configured threshold. Verification remains pending.
