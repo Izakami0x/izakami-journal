@@ -3437,3 +3437,10 @@ Owner screenshots exposed two D-046 presentation defects: the calendar's outer e
 The owner reported that Restore did not work in the Playbook Library. Inspection found that the shared Playbook archive handler always posted to `/api/playbooks/{id}/archive`, even when invoked by the archived-row Restore button. The handler now chooses `/restore` for archived records and `/archive` for active records, with distinct success notices. Archiving still clears an active selection/editor as before; restoring does not discard the current selection. Added a frontend regression test that starts with an archived Playbook, invokes Restore, verifies the `/restore` request, and confirms the Playbook returns to the active list. Backend API, database, relationships, historical Trade references, and archive semantics are unchanged.
 
 **Verification status: NOT RUN.** Owner must run the focused Playbooks tests, full frontend suite, lint, typecheck, and production build on the updated `phase-09-v2` tip. GitHub Actions remains paused.
+
+
+## 2026-12-01 — Playbook Restore and Dashboard D-046 owner verification
+
+The owner reports that Playbook Restore now works in the Playbook Library after the frontend was corrected to call `/api/playbooks/{id}/restore` for archived Playbooks. The owner also reports that all frontend tests passed, including the full suite, and that lint, typecheck, and production build passed after the correction. Exact counts, command transcripts, runtime versions, and tested HEAD SHA were not supplied; none are inferred. These are owner-reported local results, not GitHub Actions CI.
+
+The owner additionally confirmed that the Dashboard Monthly activity calendar and Recent trades layout now look correct. This closes the D-046 visual acceptance for those refinements. Keep Phase 09 and Phase 10 open pending reconciliation of their remaining independent gates. GitHub Actions remains paused and was not triggered.
