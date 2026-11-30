@@ -916,16 +916,16 @@ export default function PlaybooksPage() {
                     <label className="catalog-field"><span>Entry trigger{!playbookDraft.entry_trigger.trim() && <em className="pb-not-defined" aria-hidden="true">Not defined</em>}</span>
                       <textarea rows={2} readOnly={playbookViewMode} name="entry_trigger" onKeyDown={playbookViewMode ? handleReadOnlyEditAttempt : undefined} value={playbookDraft.entry_trigger} onChange={(event) => updatePlaybookField("entry_trigger", event.target.value)} placeholder="What confirms the entry?" />
                     </label>
-                    <label className="catalog-field"><span>Stop-loss rule{!playbookDraft.stop_loss_rule.trim() && <em className="pb-not-defined">Not defined</em>}</span>
+                    <label className="catalog-field"><span>Stop-loss rule{!playbookDraft.stop_loss_rule.trim() && <em className="pb-not-defined" aria-hidden="true">Not defined</em>}</span>
                       <textarea rows={2} readOnly={playbookViewMode} name="stop_loss_rule" onKeyDown={playbookViewMode ? handleReadOnlyEditAttempt : undefined} value={playbookDraft.stop_loss_rule} onChange={(event) => updatePlaybookField("stop_loss_rule", event.target.value)} placeholder="Where and why is the setup invalidated?" />
                     </label>
-                    <label className="catalog-field"><span>Target / exit rule{!playbookDraft.target_exit_rule.trim() && <em className="pb-not-defined">Not defined</em>}</span>
+                    <label className="catalog-field"><span>Target / exit rule{!playbookDraft.target_exit_rule.trim() && <em className="pb-not-defined" aria-hidden="true">Not defined</em>}</span>
                       <textarea rows={2} readOnly={playbookViewMode} name="target_exit_rule" onKeyDown={playbookViewMode ? handleReadOnlyEditAttempt : undefined} value={playbookDraft.target_exit_rule} onChange={(event) => updatePlaybookField("target_exit_rule", event.target.value)} placeholder="How is the position managed or exited?" />
                     </label>
-                    <label className="catalog-field"><span>Invalidation{!playbookDraft.invalidation.trim() && <em className="pb-not-defined">Not defined</em>}</span>
+                    <label className="catalog-field"><span>Invalidation{!playbookDraft.invalidation.trim() && <em className="pb-not-defined" aria-hidden="true">Not defined</em>}</span>
                       <textarea rows={2} readOnly={playbookViewMode} name="invalidation" onKeyDown={playbookViewMode ? handleReadOnlyEditAttempt : undefined} value={playbookDraft.invalidation} onChange={(event) => updatePlaybookField("invalidation", event.target.value)} placeholder="What proves the setup thesis wrong?" />
                     </label>
-                    <label className="catalog-field pb-full"><span>Written rules{!playbookDraft.written_rules.trim() && <em className="pb-not-defined">Not defined</em>}</span>
+                    <label className="catalog-field pb-full"><span>Written rules{!playbookDraft.written_rules.trim() && <em className="pb-not-defined" aria-hidden="true">Not defined</em>}</span>
                       <textarea rows={2} readOnly={playbookViewMode} name="written_rules" onKeyDown={playbookViewMode ? handleReadOnlyEditAttempt : undefined} value={playbookDraft.written_rules} onChange={(event) => updatePlaybookField("written_rules", event.target.value)} placeholder="One rule per line" />
                     </label>
                   </div>
