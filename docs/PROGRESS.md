@@ -3484,3 +3484,6 @@ The owner reran the corrected D-047 slice on Windows 10 at local HEAD `800b18985
 - Production build: not shown as rerun after the corrected test pass; the earlier build was blocked by the same TypeScript issues.
 
 Authored a narrowly scoped follow-up on `phase-09-v2`: explicitly type the validation-path callback argument as `unknown`, and capture the asynchronous PATCH payload in a mutable holder so the test can narrow its current value after the request completes. No runtime modal behavior, API contract, save semantics, or production data shape changes. The latest typecheck/build rerun and D-047 visual acceptance remain pending. GitHub Actions remains paused and was not triggered.
+
+
+D-047 test assertion follow-up (2026-12-01): inspection of the type-only test fix found the wait condition still observed the holder object rather than its asynchronously assigned `current` payload. Corrected the wait condition to observe `savedBody.current` before narrowing and asserting the captured request body. This is test synchronization only; no production behavior or request payload changes. Owner rerun of typecheck/build remains pending.
