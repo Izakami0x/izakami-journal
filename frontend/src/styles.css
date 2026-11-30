@@ -129,7 +129,7 @@ h1:focus-visible { outline:2px solid var(--brand-focus); outline-offset:4px; bor
   .settings-page { width: 100%; }
 }
 @media (max-width: 600px) {
-  .settings-toolbar { align-items: flex-start; }
+  .settings-toolbar { align-items: flex-start; flex-wrap: wrap; }
   .settings-config-card { padding: 14px 12px; }
   .settings-profile-grid { grid-template-columns: 1fr; gap: 12px; }
   .instrument-row, .settings-add-row { grid-template-columns: 1fr 1fr; }
