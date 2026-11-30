@@ -437,7 +437,7 @@ function DashboardSortableTable({ columns, rows, emptyMessage, sampleCount }: { 
             const value = row[column.key] ?? null;
             return index === 0
               ? <th key={column.key} scope="row">{column.render ? column.render(value, row) : value === null || value === "—" || value === "–" ? <span className="edge-missing">—</span> : String(value)}</th>
-              : <td key={column.key}>{column.render ? column.render(value, row) : value === null || value === "—" ? <span className="edge-missing">—</span> : String(value)}</td>;
+              : <td key={column.key}>{column.render ? column.render(value, row) : value === null || value === "—" || value === "–" ? <span className="edge-missing">—</span> : String(value)}</td>;
           })}
         </tr>)}</tbody>
       </table>
@@ -838,7 +838,7 @@ export default function DashboardPage({onSelectTrade,filters,onFiltersChange}:{o
                 </div>
                 <DashboardSortableTable sampleCount={metrics.trade_count} emptyMessage="No breakdown data for this dimension." rows={breakdownTableRows} columns={[
                   { key: "label", label: breakdownTab }, { key: "trades", label: "Trades" }, { key: "win_rate", label: "Win rate", render: (value) => value === null ? <span className="edge-missing">—</span> : formatPercent(String(value)) },
-                  { key: "average_r", label: "Avg R", render: (value) => value === null ? <span className="edge-missing">—</span> : formatR(String(value)) }, { key: "profit_factor", label: "Profit factor", render: (value) => value === null ? <span className="edge-missing">—</span> : formatNumber(String(value)) }, { key: "adherence", label: "Adherence", render: (value) => value === null ? <span className="edge-missing">—</span> : formatPercent(String(value)) },
+                  { key: "average_r", label: "Avg R", render: (value) => value === null ? <span className="edge-missing">—</span> : formatR(String(value)) }, { key: "profit_factor", label: "Profit factor", render: (value) => value === null || value === "–" || value === "—" ? <span className="edge-missing">—</span> : formatNumber(String(value)) }, { key: "adherence", label: "Adherence", render: (value) => value === null ? <span className="edge-missing">—</span> : formatPercent(String(value)) },
                 ]} />
               </article>
               <article className="edge-card"><h3>Target test</h3>
