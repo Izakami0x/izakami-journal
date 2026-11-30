@@ -1651,7 +1651,7 @@ h1:focus-visible { outline:2px solid var(--brand-focus); outline-offset:4px; bor
 .page-content:has(.edge-dashboard) .page-heading-row { align-items: center; margin-bottom: 16px; }
 .page-content:has(.edge-dashboard) .page-heading-row h1 { font-size: 24px; font-weight: 600; letter-spacing: -.02em; }
 .page-content:has(.edge-dashboard) .page-description { margin-top: 4px; color: var(--brand-muted); font-size: 13px; font-weight: 400; }
-.page-content:has(.edge-dashboard) .theme-toggle { min-height: 32px; height: 32px; gap: 7px; padding: 0 10px; border-radius: 7px; font-size: 11px; font-weight: 600; }
+.page-content:has(.edge-dashboard) .theme-toggle { min-height: 32px; height: 32px; gap: 7px; padding: 0 10px; border-radius: 7px; font-size: 11px; font-weight: 600; text-transform: none; }
 .page-content:has(.edge-dashboard) .theme-toggle span { font-size: 14px; }
 
 .edge-dashboard {
@@ -1769,6 +1769,7 @@ h1:focus-visible { outline:2px solid var(--brand-focus); outline-offset:4px; bor
 .edge-dashboard .edge-activity-grid > .edge-card { min-width: 0; padding: 20px; }
 .edge-dashboard .edge-recent-card { grid-column: span 4; }
 .edge-dashboard .edge-calendar-card { grid-column: span 8; }
+.edge-dashboard .edge-recent-table { min-width: 0; }
 .edge-dashboard .edge-recent-table tbody tr { height: 40px; cursor: pointer; }
 .edge-dashboard .edge-recent-table tbody tr:hover { background: color-mix(in srgb, var(--brand-accent) 5%, var(--brand-surface)); }
 .edge-dashboard .edge-recent-table tbody tr:focus-visible { outline: 2px solid var(--brand-focus); outline-offset: -2px; }
