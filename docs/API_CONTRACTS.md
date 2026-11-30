@@ -24,14 +24,14 @@ This document records the API behavior implemented in `backend/app/main.py`, `ba
 
 Returns all Concepts, including archived records. Each item contains. Add `?active_only=true` to return only non-archived Concepts; this is the intended source for new selection controls.
 
-- `id`, `name`, `display_order`, `is_archived`, `input_type`, and ordered `options`.
+- `id`, `name`, `display_order`, `is_archived`, `input_type`, and ordered `options` (empty for Checkbox, Number, and Text; populated only for legacy Dropdown Concepts).
 - Legacy `role` and `required_to_save` fields remain in some Concept responses for compatibility, but are not authoritative for Playbook or Trade behavior. Read those values from each Playbook's `concept_rules`.
 
 The caller must use `is_archived` to distinguish active entries from archived historical references. New selection controls should offer active Concepts by default.
 
 ### `POST /api/concepts`
 
-Creates a Concept. The active Concept Definition editor sends `name` and `input_type` (`CHECKBOX`, `NUMBER`, or `DROPDOWN`). A Dropdown may be created with an empty options list and configured through the separate options endpoint below. Legacy `role` and `required_to_save` request fields are accepted for compatibility but do not configure any Playbook rule. The name is trimmed and must not be empty. The server assigns a UUID, appends display order after the current maximum, and initializes the Concept as active. Returns HTTP 201 and the created record.
+Creates a Concept. The active Concept Definition editor sends `name` and `input_type` (`CHECKBOX`, `NUMBER`, or `TEXT`). Text values are free-form strings entered on the Trade. Legacy `DROPDOWN` definitions remain readable and supported for historical Trades; their options continue to use the compatibility options endpoint below, but new Concepts cannot be created as Dropdowns through the active UI. Legacy `role` and `required_to_save` request fields are accepted for compatibility but do not configure any Playbook rule. The name is trimmed and must not be empty. The server assigns a UUID, appends display order after the current maximum, and initializes the Concept as active. Returns HTTP 201 and the created record.
 
 ### `PATCH /api/concepts/{concept_id}`
 
@@ -39,7 +39,7 @@ Partially updates the Concept Definition's `name` and/or `input_type`. At least 
 
 ### `PUT /api/concepts/{concept_id}/options`
 
-Updates a Dropdown Concept's ordered options list using `{ "options": ["London", "New York"] }`. Values are trimmed, non-empty, unique, and stored in submitted order. Options are rejected for Checkbox/Number Concepts. A value already used by a Trade cannot be removed. This endpoint is the only UI path for managing Dropdown choices; they are not part of the Concept Definition modal.
+Updates a Dropdown Concept's ordered options list using `{ "options": ["London", "New York"] }`. Values are trimmed, non-empty, unique, and stored in submitted order. Options are rejected for Checkbox/Number/Text Concepts. A value already used by a Trade cannot be removed. This endpoint remains available only for pre-existing legacy Dropdown Concepts; it is not offered for new Concepts.
 
 ### `PUT /api/concepts/order`
 
