@@ -650,7 +650,13 @@ export default function PlaybooksPage() {
 
   async function togglePlaybookArchive(item: Playbook) {
     const action = item.is_archived ? "restore" : "archive";
-    if (!item.is_archived && !window.confirm("Archive this Playbook? Historical Trade references will be preserved.")) return;
+    if (!item.is_archived) {
+      const discardsEdits = playbookDirty && editingPlaybookId === item.id;
+      const confirmation = discardsEdits
+        ? "Archive this Playbook and discard its unsaved changes? Historical Trade references will be preserved."
+        : "Archive this Playbook? Historical Trade references will be preserved.";
+      if (!window.confirm(confirmation)) return;
+    }
     setSaving(true);
     setError("");
     setNotice("");
