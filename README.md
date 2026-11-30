@@ -2,7 +2,7 @@
 
 A trading-playbook research and journaling web application derived from the supplied Excel workbook `Trading_Playbook_Case_Study_Main.xlsx`.
 
-> **Project status (2026-12-01):** Continue only on phase-09-v2; preserve phase-09 and all other branches. The shared shell, Dashboard, Reports, Journal, Playbooks, and Settings have owner visual acceptance. Settings-width/catalog-archive refinements and the narrow-viewport catalog layout are accepted. D-045 adds free-form Text Input alongside Dropdown. The Add/Edit Trade modal redesign is authored; on HEAD 5828f17, owner-run Windows 10 frontend tests report 18/19 focused TradePage tests and 68/69 full-suite tests passing; lint, typecheck, and production build pass. The sole remaining failure is a brittle exact-text assertion for the nested Required marker and is being corrected in the test only. Visual/browser keyboard review and corrected verification remain before Phase 09 closure. Phase 08 is closed; Phase 10 remains gated on Phase 09 closure. GitHub Actions remains paused.
+> **Project status (2026-12-01):** Continue only on phase-09-v2; preserve phase-09 and all other branches. The shared shell, Reports, Journal, Playbooks, and Settings have owner visual acceptance; the Add/Edit Trade modal is owner-reported working. D-045 adds Text Input alongside Dropdown. The Dashboard D-046 visual/layout refinement is authored and awaiting Windows 10 frontend verification plus light/dark/responsive owner review. D-046 supersedes conflicting Dashboard composition details from D-039 only; the hybrid eight-chart matrix remains excluded. Phase 09 and Phase 10 gates remain open until required evidence is recorded. GitHub Actions remains paused.
 
 ## Source of truth
 
@@ -73,6 +73,8 @@ The approved distribution is a portable extracted folder with no traditional ins
 **Current verification boundary:** CI has passed on Ubuntu 24.04, an Arch Linux userspace container, and a Windows Server 2022 runner. The Arch job is not a native Arch desktop test; Windows Server 2022 is not Windows 11 or Windows 10. Native Windows 10 development validation has been completed by the owner (backend/frontend checks and loopback FastAPI smoke test), but Windows 10 data-directory/ACL and packaged-runtime checks remain open. Native Windows 10 packaged-runtime verification remains pending. Windows 11 and Arch Linux are secondary targets and have not had native desktop/runtime verification. Packaged archives and launchers have not yet been built or tested. See [Test Results](docs/TEST_RESULTS.md) and the [Release Packaging Plan](docs/RELEASE_PACKAGING_PLAN.md).
 
 ## Dashboard design direction
+
+The Dashboard follows the Edge Ledger five-KPI, three-chart, activity, and Playbook-analysis hierarchy. D-046 is the current owner-approved Dashboard-specific presentation refinement and supersedes conflicting KPI/chart/analysis layout details in D-039 and the Edge Ledger reference; it does not revive the rejected hybrid eight-chart matrix. Preserve all workbook/API calculations, response shapes, populations, and filter semantics. D-046 implementation and verification status are recorded in docs/DECISIONS.md, docs/PROGRESS.md, and docs/TEST_RESULTS.md.
 
 The Dashboard must preserve the exact Edge Ledger composition. D-039 explicitly rejects the earlier hybrid eight-chart Dashboard layout; do not add that matrix as a primary, secondary, or collapsed Dashboard section. Apply only the compatible design principles and restrained brand tokens from docs/PHASE_09_DESIGN_DIRECTION.md. Keep workbook/API calculations and data authoritative. See D-039 in docs/DECISIONS.md; Dashboard frontend tests are owner-reported passed and its visual acceptance is explicit; D-040 Reports is owner-accepted after owner-reported frontend tests and verbal visual confirmation; exact test counts/HEAD and corrected-run lint/typecheck/build remain unconfirmed.
 
@@ -582,3 +584,22 @@ Owner-run Windows 10 verification on branch `phase-09-v2`, HEAD `305a13102a9a8e7
 ## 2026-11-30 — Archived catalog row layout correction
 
 Owner visual review found that archived Concept and Playbook rows collapsed their detail column to the 30px ordering-control track. Active rows contain three grid children, but archived rows intentionally omit the ordering controls and contain only details plus actions; the shared three-column grid therefore placed details in the narrow first track. The CSS now gives archived rows a two-column desktop layout (details flex, actions intrinsic) and a stacked narrow layout (actions below details). This is presentation-only; active rows, archive/restore behavior, APIs, data, and Settings are unchanged. Owner rerun and visual acceptance are pending.
+
+
+
+## 2026-12-01 — Dashboard D-046 visual/layout refinement authored
+
+Read the current README, AI Context, DashboardPage, dashboardFilters, DashboardPage tests, App tests, the Edge Ledger Dashboard specification/content-placement audit, D-039, and the existing Dashboard/Edge CSS rules before editing. Confirmed the active branch was phase-09-v2 at ed968604a6d334b66295e50a4cde029a28150d70.
+
+Authored a Dashboard-only presentation refinement:
+- Replaced win/day gauges with stacked outcome bars and the profit-factor ring with a scale bar.
+- Reordered the existing SVG chart row to Cumulative R (6/12), Net daily R (3/12), Trade expectancy (3/12), adding axes, markers, labels, zero baselines, peak/drawdown context, and keyboard-focusable SVG data points.
+- Reworked filters with sticky desktop placement, quick date ranges, reset count, and responsive controls.
+- Added calendar Today/month summary/legend controls.
+- Split Playbook analysis into independent 7/5 columns, with separate discipline and mistake-cost cards, underline breakdown tabs, target-test reach bars/footnote disclosure, sortable tables, zero-trade disclosure, and grouped concept dumbbells.
+- Updated the existing shell theme toggle label to sentence-case Light/Dark without changing its accessible switch names.
+- Added Dashboard regression tests for KPI visual types, quick ranges, and hidden zero-trade rows; updated the alert assertion to reflect the mistake-tag chip moving into the verdict strip.
+
+No API calls, response types, backend/domain calculations, filter populations, schema, workbook, dependencies, or CI workflows were intentionally changed. The recent-trades response does not contain direction or Playbook name; cumulative-R points do not contain dates or per-trade R. Those requested labels/tooltips cannot be fully populated without an API/data-contract change and are not fabricated. D-046 records this limitation and supersedes conflicting Dashboard presentation details in D-039 while retaining the ban on the hybrid eight-chart matrix.
+
+**Verification status:** no local Windows 10 commands have been run for this authored slice. Focused/full frontend tests, lint, typecheck, production build, and light/dark/responsive visual review are pending owner verification. GitHub Actions remains paused. Continue only on phase-09-v2.
