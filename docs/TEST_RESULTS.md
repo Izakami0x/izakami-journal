@@ -3306,7 +3306,7 @@ The owner requested replacing the Dropdown choice with Text in the Concept Defin
 Implementation authored on phase-09-v2:
 - Backend catalog validation accepts TEXT as a Concept input type.
 - Trade input validation accepts free-form Text values through the existing string-value path.
-- New Concept UI offers Checkbox, Number, Text; Dropdown is shown only when editing a pre-existing Dropdown Concept, labeled "Dropdown (existing)".
+- New Concept UI offers Checkbox, Number, Dropdown, and Text Input; Dropdown option management remains available for all Dropdown Concepts.
 - Trade editor renders Text Concepts as text inputs in both Playbook rule groups and Concepts outside the selected Playbook.
 - Added backend catalog, backend Trade API, Playbooks selector, and Trade editor regression coverage.
 - Existing legacy Dropdown behavior and option management are preserved.
