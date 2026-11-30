@@ -1547,3 +1547,59 @@ h1:focus-visible { outline:2px solid var(--brand-focus); outline-offset:4px; bor
   .trade-playbook-role-options { max-height: 360px; }
   .trade-evidence-tabs { max-width: 100%; }
 }
+
+/* Final Trade editor grid map: sticky actions, identity, left-column sections, right evidence. */
+.trade-editor-form {
+  display: grid !important;
+  grid-template-columns: minmax(320px,400px) minmax(0,1fr);
+  grid-template-areas:
+    "actions actions"
+    "diagnostics diagnostics"
+    "identity identity"
+    "prices evidence"
+    "concepts evidence"
+    "advanced evidence";
+  align-content: start;
+  align-items: start;
+  gap: 20px !important;
+  padding: 0 20px 20px;
+}
+.trade-editor-topbar { grid-area: actions; }
+.trade-editor-form > .trade-diagnostics { grid-area: diagnostics; margin: 0 20px; }
+.trade-editor-identity { grid-area: identity; }
+.trade-editor-prices { grid-area: prices; }
+.trade-playbook-checklist { grid-area: concepts; }
+.trade-editor-advanced { grid-area: advanced; }
+.trade-editor-evidence { grid-area: evidence; }
+.trade-editor-overlay-new .trade-editor { padding: 0; }
+.trade-editor .trade-editor-prices,
+.trade-editor .trade-playbook-checklist,
+.trade-editor .trade-editor-advanced { align-self: start; }
+.trade-editor .trade-archived-label { font-size: 11px; }
+.trade-editor .trade-evidence-focused input,
+.trade-editor .trade-evidence-context input,
+.trade-editor .trade-evidence-entry-exit input { min-height: 40px; }
+.trade-editor .trade-playbook-role-heading { margin-bottom: 8px; }
+.trade-editor .trade-playbook-role-heading span { font-size: 11px; }
+.trade-editor .trade-editor-advanced summary { padding: 4px 0; }
+.trade-editor .trade-evidence-mode button,
+.trade-editor .trade-evidence-tabs button { min-height: 36px; height: 36px; align-self: start; }
+@media (max-width: 900px) {
+  .trade-editor-form {
+    grid-template-columns: minmax(0,1fr);
+    grid-template-areas:
+      "actions"
+      "diagnostics"
+      "identity"
+      "prices"
+      "concepts"
+      "advanced"
+      "evidence";
+  }
+  .trade-editor-form > .trade-diagnostics { margin: 0 16px; }
+  .trade-editor .trade-evidence-context { grid-template-columns: minmax(0,1fr); }
+}
+@media (max-width: 600px) {
+  .trade-editor-form { gap: 16px !important; padding: 0 12px 16px; }
+  .trade-editor-form > .trade-diagnostics { margin: 0 12px; }
+}
