@@ -373,7 +373,7 @@ function EdgeDaily({ rows }: { rows: DashboardDailyR[] }) {
       })}
       <line x1={left} x2={right} y1={zero} y2={zero} className="edge-zero" />
     </svg>
-    <p className="edge-card-note">{rows.length > 31 ? "Showing last 30 days · " + visible[0]!.date + " to " + visible[visible.length - 1]!.date : rows.length + " trading days"}</p>
+    <p className="edge-card-note">{rows.length > 31 ? "Showing last 30 days · " + visible[0]!.date + " to " + visible[visible.length - 1]!.date : rows.length + " trading days"}{rows.length < 3 ? " · Low sample" : ""}</p>
   </div>;
 }
 
@@ -406,7 +406,7 @@ interface DashboardTableColumn {
   label: string;
   render?: (value: DashboardTableValue, row: Record<string, DashboardTableValue>) => ReactNode;
 }
-function DashboardSortableTable({ columns, rows, emptyMessage }: { columns: DashboardTableColumn[]; rows: Record<string, DashboardTableValue>[]; emptyMessage: string }) {
+function DashboardSortableTable({ columns, rows, emptyMessage, sampleCount }: { columns: DashboardTableColumn[]; rows: Record<string, DashboardTableValue>[]; emptyMessage: string; sampleCount: number }) {
   const [sort, setSort] = useState(() => ({ key: columns.some((column) => column.key === "trades") ? "trades" : columns.some((column) => column.key === "eligible") ? "eligible" : columns[0]?.key ?? "", direction: "desc" as "asc" | "desc" }));
   const [showUnused, setShowUnused] = useState(false);
   const active = rows.filter((row) => Number(row.trades ?? 0) > 0);
@@ -442,6 +442,8 @@ function DashboardSortableTable({ columns, rows, emptyMessage }: { columns: Dash
         </tr>)}</tbody>
       </table>
     </div>
+    {sampleCount === 0 && <p className="edge-empty">No counted trades in this sample.</p>}
+    {sampleCount > 0 && sampleCount < 3 && <p className="edge-card-note">Low sample (n={sampleCount}); treat comparisons as descriptive.</p>}
     {unused.length > 0 && <button type="button" className="edge-unused-toggle" aria-expanded={showUnused} onClick={() => setShowUnused((value) => !value)}>
       {showUnused ? "Hide unused" : "Show " + unused.length + " unused"}
     </button>}
@@ -462,6 +464,7 @@ function EdgeConceptComparison({ concepts }: { concepts: DashboardConceptBreakdo
   const axisX = (value: number) => 12 + (value + extent) / (extent * 2) * 296;
   return <>
     {concepts.length === 0 && <p className="edge-empty">No concept comparison data for these filters.</p>}
+    {concepts.length > 0 && comparable.length === 0 && <p className="edge-empty">No concept pairs have trades on both sides yet.</p>}
     {roleGroups.map((group) => {
       const rows = comparable.filter((concept) => concept.role === group.role)
         .sort((a, b) => Math.abs(Number(b.average_r_difference ?? 0)) - Math.abs(Number(a.average_r_difference ?? 0)));
@@ -807,6 +810,7 @@ export default function DashboardPage({onSelectTrade,filters,onFiltersChange}:{o
               </tr>)}
             </tbody></table></div>
             {metrics.recent_trades.length === 0 && <p className="edge-empty">No recent eligible trades.</p>}
+            {metrics.trade_count > 0 && metrics.trade_count < 3 && <p className="edge-card-note">Low sample (n={metrics.trade_count}).</p>}
           </article>
           <article className="edge-card edge-calendar-card"><h3>Monthly activity</h3><DashboardMonthlyRCalendar key={queryString} months={metrics.monthly_r_calendar} /></article>
         </section>
@@ -815,13 +819,13 @@ export default function DashboardPage({onSelectTrade,filters,onFiltersChange}:{o
           <div className="edge-analysis-grid">
             <div className="edge-analysis-left">
               <article className="edge-card"><h3>Does discipline pay?</h3>
-                <DashboardSortableTable emptyMessage="No discipline comparison data." rows={disciplineRows} columns={[
+                <DashboardSortableTable sampleCount={metrics.trade_count} emptyMessage="No discipline comparison data." rows={disciplineRows} columns={[
                   { key: "label", label: "Plan" }, { key: "trades", label: "Trades" }, { key: "win_rate", label: "Win rate", render: (value) => value === null ? <span className="edge-missing">—</span> : formatPercent(String(value)) },
                   { key: "average_r", label: "Avg R", render: (value) => value === null ? <span className="edge-missing">—</span> : formatR(String(value)) }, { key: "profit_factor", label: "Profit factor", render: (value) => value === null || value === "–" || value === "—" ? <span className="edge-missing">—</span> : formatNumber(String(value)) },
                 ]} />
               </article>
               <article className="edge-card"><h3>Cost of mistakes</h3>
-                <DashboardSortableTable emptyMessage="No mistake-tag data." rows={mistakeRows} columns={[
+                <DashboardSortableTable sampleCount={metrics.trade_count} emptyMessage="No mistake-tag data." rows={mistakeRows} columns={[
                   { key: "label", label: "Mistake tag" }, { key: "trades", label: "Trades" }, { key: "win_rate", label: "Win rate", render: (value) => value === null ? <span className="edge-missing">—</span> : formatPercent(String(value)) },
                   { key: "average_r", label: "Avg R", render: (value) => value === null ? <span className="edge-missing">—</span> : formatR(String(value)) }, { key: "profit_factor", label: "Profit factor", render: (value) => value === null || value === "–" || value === "—" ? <span className="edge-missing">—</span> : formatNumber(String(value)) }, { key: "adherence", label: "Adherence", render: (value) => value === null ? <span className="edge-missing">—</span> : formatPercent(String(value)) },
                 ]} />
@@ -831,14 +835,14 @@ export default function DashboardPage({onSelectTrade,filters,onFiltersChange}:{o
                   {(["Playbook", "Symbol", "Session", "Direction", "Phase", "Status", "Weekday"] as const).map((tab) =>
                     <button key={tab} type="button" role="tab" aria-selected={breakdownTab === tab} className={breakdownTab === tab ? "active" : ""} onClick={() => setBreakdownTab(tab)}>{tab}</button>)}
                 </div>
-                <DashboardSortableTable emptyMessage="No breakdown data for this dimension." rows={breakdownTableRows} columns={[
+                <DashboardSortableTable sampleCount={metrics.trade_count} emptyMessage="No breakdown data for this dimension." rows={breakdownTableRows} columns={[
                   { key: "label", label: breakdownTab }, { key: "trades", label: "Trades" }, { key: "win_rate", label: "Win rate", render: (value) => value === null ? <span className="edge-missing">—</span> : formatPercent(String(value)) },
                   { key: "average_r", label: "Avg R", render: (value) => value === null ? <span className="edge-missing">—</span> : formatR(String(value)) }, { key: "profit_factor", label: "Profit factor", render: (value) => value === null ? <span className="edge-missing">—</span> : formatNumber(String(value)) }, { key: "adherence", label: "Adherence", render: (value) => value === null ? <span className="edge-missing">—</span> : formatPercent(String(value)) },
                 ]} />
               </article>
               <article className="edge-card"><h3>Target test</h3>
                 <p className="edge-card-note">How often MFE reached a fixed target. Optimistic upper bound.</p>
-                <DashboardSortableTable emptyMessage="No target-test data for this sample." rows={targetRows} columns={[
+                <DashboardSortableTable sampleCount={metrics.trade_count} emptyMessage="No target-test data for this sample." rows={targetRows} columns={[
                   { key: "target", label: "Target" }, { key: "eligible", label: "With MFE" }, { key: "reached", label: "Reached" },
                   { key: "reach_rate", label: "Reach rate", render: (value) => value === null ? <span className="edge-missing">—</span> : <span className="edge-reach-cell">{formatPercent(String(value))}<i><b style={{ width: Math.max(0, Math.min(100, (safeNumber(value as string | number | null) ?? 0) * 100)) + "%" }} /></i></span> },
                   { key: "expectancy", label: "Est. expectancy", render: (value) => value === null ? <span className="edge-missing">—</span> : formatR(String(value)) },
