@@ -3525,3 +3525,10 @@ D-048 code review follow-up: removed the now-unreachable New Rule / Concept pick
 ## 2026-12-01 — D-048 JSX closing-tag correction
 
 The owner ran focused and full frontend tests, lint, typecheck, and build against the D-048 redesign and reported a shared JSX parse failure in `frontend/src/PlaybooksPage.tsx`: the Playbook Library tab panel was missing its closing `</div>`. This caused Vitest and ESLint parsing errors and TypeScript/build JSX diagnostics; 41 unrelated tests passed while the PlaybooksPage and App suites could not transform. Added the missing panel closing tag in commit `1837306f06f98f5613e17decf39dbd0dac5f9201`. No data, calculations, API contracts, or save logic were changed. **All verification must be rerun against this correction**; D-048 remains unverified. GitHub Actions remains paused and was not triggered.
+
+
+## 2026-12-01 — D-048 obsolete view-mode and lint correction
+
+The owner reran the D-048 frontend checks after the JSX closing-tag correction. The JSX parser failure is resolved, but the Playbooks suite then exposed stale calls to the removed `setPlaybookViewMode` setter in `newPlaybook()` and `editPlaybook()`. Those calls are obsolete because D-048 removed the separate View mode while retaining the Add/Edit modals; they are removed without changing modal state, data, payloads, validation, or save behavior. The performance-load `.catch` handler also declared an unused `reason`; the unused parameter is removed while preserving the same error-state behavior.
+
+Source correction commit: `9e11697f940c16d499a72e78992ea91685619b53`. **Verification has not yet been rerun on this commit.** D-048 remains unverified. GitHub Actions remains paused and was not triggered.
