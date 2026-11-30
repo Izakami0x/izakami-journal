@@ -1722,3 +1722,8 @@ Presentation-only implementation authored on `phase-09-v2`: sticky Save/Close he
 - [ ] Verify sticky header while scrolling, Evidence mode/tab heights and spacing, Dropdown label/select stacking, live Required count, focus/Tab order, Escape/close, and unchanged form submission.
 
 GitHub Actions remains paused. Do not claim verification until owner-run results are supplied.
+
+
+## 2026-12-01 — Trade editor first verification and correction
+
+The owner-run first verification at the initial redesign commit reported 66/69 frontend tests passing, with three TradePage failures; ESLint passed; typecheck and build failed on the invalid `defaultOpen` JSX prop. Two assertions/fixtures were inconsistent with native `<details>` visibility and D-044 Playbook-scoped rule semantics, and the required asterisk lacked expected spacing. Corrections are authored: use `open`, assert the MAE field is within a closed Advanced disclosure, give the shared fixture an explicit REQUIRED relation, and space the required marker. The corrected focused/full frontend tests, lint, typecheck, build, and visual review remain open. GitHub Actions remains paused.
