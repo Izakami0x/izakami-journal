@@ -3370,3 +3370,8 @@ Implementation authored on phase-09-v2:
 The owner reported that creating a Playbook returned HTTP 500. Inspection of the production session configuration found `autoflush=False`; `create_playbook` queued the initial PlaybookConcept rows, then queried for them while applying the supplied `concept_rules`. The query could not see the pending rows, so the rule writer attempted duplicate composite-key inserts. Added an explicit flush between initial relationship creation and rule application, plus a regression test that exercises the service with `autoflush=False` and both `selected_concept_ids` and `concept_rules` supplied.
 
 **Verification status: NOT RUN.** The owner must pull the latest `phase-09-v2` commit and run the focused catalog backend tests, full backend suite, and Ruff. Then retry Playbook creation against the existing local database. No database reset or migration is required for this correction. GitHub Actions remains paused.
+
+
+## 2026-11-30 — Hide internal catalog IDs from the UI
+
+The owner asked to remove unnecessary technical information from the interface after noticing a UUID in the catalog. Concept and Playbook IDs remain necessary internal identifiers and are retained unchanged in the database/API and all relationship operations. The UI presentation is refined to hide raw IDs/UUIDs from active and archived library rows, the Playbook Concept rules table, and the Concept picker. Removed explanatory copy that exposed implementation details. Added a frontend regression test asserting representative Concept and Playbook IDs are not rendered in the visible catalog UI. Verification pending; no test result is claimed. No schema, API, data, or migration changes.
