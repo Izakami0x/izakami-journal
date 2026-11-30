@@ -50,3 +50,8 @@ All notable user-visible changes will be recorded here. Documentation-only basel
 The first run on the contrast/tabpanel changes failed because the new test used a Node URL that Vitest transformed to a non-file URL. Two follow-up attempts exposed a TypeScript declaration issue and then duplicate text queries caused by the now-mounted hidden tabpanel. The next run exposed the same duplicate-query assumption in two Playwright smoke checks. These were corrected by reading the stylesheet from the Vitest package working directory and scoping Concept assertions to the active tabpanel, with the asynchronous catalog load awaited before querying it. The final run above verifies the corrected implementation and smoke tests together.
 
 This run verifies the branch head at the stated commit. It does not constitute a full WCAG audit, screen-reader sign-off, native Arch desktop test, or packaged Windows launcher test. Phase 05 remains open.
+
+
+## 2026-11-30 — Archived catalog row layout correction
+
+Owner visual review found that archived Concept and Playbook rows collapsed their detail column to the 30px ordering-control track. Active rows contain three grid children, but archived rows intentionally omit the ordering controls and contain only details plus actions; the shared three-column grid therefore placed details in the narrow first track. The CSS now gives archived rows a two-column desktop layout (details flex, actions intrinsic) and a stacked narrow layout (actions below details). This is presentation-only; active rows, archive/restore behavior, APIs, data, and Settings are unchanged. Owner rerun and visual acceptance are pending.
