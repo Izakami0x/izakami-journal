@@ -3605,3 +3605,8 @@ The latest owner-provided focused TradePage transcript reports 29/39 tests passi
 ## 2026-12-01 — D-051 remaining focused test selector correction
 
 Owner-run focused TradePage test output improved to 37/39 passing. The two failures were ambiguous test selectors: the required-marker assertion included the separate Playbook checklist section, and the global Status label query matched both the Journal filter and Add Trade field. Corrected only the tests in commit `104dd849dec30793c62b811d359f705a514c0173` by using selector-bar-scoped field lookups. No production code/CSS changed. Rerun the focused suite; D-051 verification remains pending. No CI was triggered.
+
+
+## D-051 focused test follow-up — 2026-12-01
+
+Owner-provided Windows frontend run on Vitest 5.1.1 reports 38/39 focused TradePage tests passing. The sole failure is an ambiguous required-field test query: the editor contains both the Entry price input and Entry chart-link input. Test-only correction committed as 405d5cd358f6a4725f31ebf56440380f18ff86b1: scope Entry, Initial stop, and Exit required-marker assertions to `.trade-editor-prices`. No production source or CSS changed. The corrected focused suite has NOT RUN. Do not infer the tested HEAD from the transcript. GitHub Actions remains paused.
