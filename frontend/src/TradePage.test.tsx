@@ -703,11 +703,70 @@ describe("TradePage", () => {
     fireEvent.click(screen.getAllByRole("button", { name: "+ Add trade" }).at(-1)!);
     fireEvent.change(screen.getByRole("textbox", { name: "Symbol" }), { target: { value: "EURUSD" } });
     fireEvent.change(screen.getByLabelText("Date"), { target: { value: "2026-11-28" } });
-    expect(screen.getByText("Saturday date for a forex pair. You can still save this trade.")).toBeTruthy();
+    expect(screen.getByText("Weekend date. Check before saving.")).toBeTruthy();
+    expect(screen.getByLabelText("Date")).toHaveAttribute("aria-describedby", "trade-date-warning");
+    expect(screen.getByLabelText("Date")).toHaveClass("has-warning");
     fireEvent.click(screen.getByRole("button", { name: "Save trade" }));
     await screen.findByText("Trade draft saved to the journal.");
     expect(submitted).not.toBeNull();
     expect(submitted?.trade_date).toBe("2026-11-28");
+  });
+
+  it("lays out identity fields in order and marks only completion-required fields", async () => {
+    render(<TradePage />);
+    await screen.findByText("No trades yet");
+    fireEvent.click(screen.getAllByRole("button", { name: "+ Add trade" }).at(-1)!);
+    const editor = screen.getByRole("dialog", { name: "Add trade" });
+    const selector = editor.querySelector(".trade-editor-selector-bar") as HTMLElement;
+    const labels = [...selector.querySelectorAll(":scope > .trade-field > span")].map((node) => node.textContent?.replace("*", "").trim());
+    expect(labels).toEqual(["Symbol", "Direction", "Date", "Time", "Playbook", "Phase", "Status"]);
+    expect(within(editor).getByRole("option", { name: "Select playbook" })).toBeTruthy();
+    expect(within(editor).getByRole("option", { name: "Select phase" })).toBeTruthy();
+    for (const name of ["Symbol", "Date", "Playbook"]) {
+      expect(within(editor).getByLabelText(name).getAttribute("aria-required")).toBe("true");
+    }
+    expect(within(editor).getByRole("group", { name: "Direction" }).getAttribute("aria-required")).toBe("true");
+    expect(within(editor).getByLabelText("Time").getAttribute("aria-required")).toBeNull();
+    const long = within(editor).getByRole("button", { name: "Long" });
+    const short = within(editor).getByRole("button", { name: "Short" });
+    expect(long).toHaveAttribute("aria-pressed", "false");
+    expect(short).toHaveAttribute("aria-pressed", "false");
+    fireEvent.click(long);
+    expect(long).toHaveAttribute("aria-pressed", "true");
+    expect(long).toHaveTextContent("✓");
+    expect(short).toHaveAttribute("aria-pressed", "false");
+  });
+
+  it("suggests saved instruments and uppercases newly typed symbols without rewriting untouched stored values", async () => {
+    fetchMock.mockImplementation(async (input, init) => {
+      if (String(input) === "/api/trades") return jsonResponse([archivedTrade]);
+      const base = defaultFetchImplementation;
+      return base!(input, init);
+    });
+    render(<TradePage />);
+    await screen.findByRole("button", { name: "View Trade #1" });
+    fireEvent.click(screen.getByRole("button", { name: "+ Add trade" }));
+    const symbol = screen.getByRole("textbox", { name: "Symbol" });
+    expect(symbol).toHaveAttribute("list", "trade-editor-saved-instruments");
+    expect(document.querySelector('#trade-editor-saved-instruments option[value="EURUSD"]')).toBeTruthy();
+    fireEvent.change(symbol, { target: { value: "gbpusd" } });
+    expect(symbol).toHaveValue("GBPUSD");
+  });
+
+  it("prioritizes a future Taken warning over the weekend warning and suppresses future warnings for Missed", async () => {
+    render(<TradePage />);
+    await screen.findByText("No trades yet");
+    fireEvent.click(screen.getAllByRole("button", { name: "+ Add trade" }).at(-1)!);
+    fireEvent.change(screen.getByRole("textbox", { name: "Symbol" }), { target: { value: "EURUSD" } });
+    const nextSaturday = new Date();
+    nextSaturday.setDate(nextSaturday.getDate() + ((6 - nextSaturday.getDay() + 7) % 7 || 7));
+    const dateValue = nextSaturday.getFullYear() + "-" + String(nextSaturday.getMonth() + 1).padStart(2, "0") + "-" + String(nextSaturday.getDate()).padStart(2, "0");
+    fireEvent.change(screen.getByLabelText("Date"), { target: { value: dateValue } });
+    expect(screen.getByText("Future date. Check before saving.")).toBeTruthy();
+    expect(screen.queryByText("Weekend date. Check before saving.")).toBeNull();
+    fireEvent.change(screen.getByLabelText("Status"), { target: { value: "MISSED" } });
+    expect(screen.getByText("Weekend date. Check before saving.")).toBeTruthy();
+    expect(screen.queryByText("Future date. Check before saving.")).toBeNull();
   });
 
   it("opens a trade row with Enter and restores focus to that row after closing", async () => {
