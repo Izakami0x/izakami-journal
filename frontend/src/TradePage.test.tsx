@@ -22,6 +22,11 @@ const archivedTrade = {
 function jsonResponse(body: unknown, status = 200): Response {
   return { ok: status >= 200 && status < 300, status, json: async () => body } as Response;
 }
+function getSelectorField(container: HTMLElement, name: RegExp) {
+  const selector = container.querySelector(".trade-editor-selector-bar");
+  if (!(selector instanceof HTMLElement)) throw new Error("Trade editor selector bar was not rendered.");
+  return within(selector).getByLabelText(name);
+}
 
 describe("TradePage", () => {
   const fetchMock = vi.fn<typeof fetch>();
@@ -174,7 +179,7 @@ describe("TradePage", () => {
     const maeField = within(dialog).getByLabelText("MAE price");
     expect(maeField.closest("details")).toBe(advanced);
     expect(advanced.open).toBe(false);
-    fireEvent.change(within(dialog).getByLabelText(/^Playbook/), { target: { value: "PB01" } });
+    fireEvent.change(getSelectorField(dialog, /^Playbook/), { target: { value: "PB01" } });
     expect(within(dialog).getByText("Liquidity sweep")).toBeTruthy();
     expect(within(dialog).queryByText("C01", { exact: true })).toBeNull();
     expect(within(dialog).queryByText(/· checkbox/i)).toBeNull();
@@ -185,7 +190,7 @@ describe("TradePage", () => {
     await screen.findByText("No trades yet");
     fireEvent.click(screen.getAllByRole("button", { name: "+ Add trade" }).at(-1)!);
     const dialog = await screen.findByRole("dialog", { name: "Add trade" });
-    fireEvent.change(within(dialog).getByLabelText(/^Playbook/), { target: { value: "PB01" } });
+    fireEvent.change(getSelectorField(dialog, /^Playbook/), { target: { value: "PB01" } });
     expect(within(dialog).getByText("Required 0/1")).toBeTruthy();
     fireEvent.click(within(dialog).getByRole("checkbox"));
     expect(within(dialog).getByText("Required 1/1 ✓")).toBeTruthy();
@@ -413,7 +418,7 @@ describe("TradePage", () => {
     render(<TradePage />);
     await screen.findByText("No trades yet");
     fireEvent.click(screen.getAllByRole("button", { name: "+ Add trade" }).at(-1)!);
-    fireEvent.change(screen.getByLabelText(/^Date/), { target: { value: "2026-11-27" } });
+    fireEvent.change(getSelectorField(screen.getByRole("dialog", { name: "Add trade" }), /^Date/), { target: { value: "2026-11-27" } });
     fireEvent.click(screen.getByRole("button", { name: "Save trade" }));
     expect(await screen.findByRole("alert")).toHaveTextContent("Invalid trade date.");
     expect(screen.getByRole("heading", { name: "Add trade" })).toBeTruthy();
@@ -457,7 +462,7 @@ describe("TradePage", () => {
     await screen.findByText("No trades yet");
     fireEvent.click(screen.getAllByRole("button", { name: "+ Add trade" }).at(-1)!);
     const editor = screen.getByRole("dialog", { name: "Add trade" });
-    fireEvent.change(within(editor).getByLabelText(/^Playbook/), { target: { value: "PB01" } });
+    fireEvent.change(getSelectorField(editor, /^Playbook/), { target: { value: "PB01" } });
     fireEvent.change(await screen.findByLabelText("Risk score"), { target: { value: "0" } });
     fireEvent.change(screen.getByLabelText("Session"), { target: { value: "London" } });
     fireEvent.change(screen.getByLabelText("Market condition"), { target: { value: "Strong displacement" } });
@@ -665,7 +670,7 @@ describe("TradePage", () => {
     render(<TradePage />);
     await screen.findByText("No trades yet");
     fireEvent.click(screen.getAllByRole("button", { name: "+ Add trade" }).at(-1)!);
-    const symbol = screen.getByRole("textbox", { name: /^Symbol/ });
+    const symbol = screen.getByRole("combobox", { name: /^Symbol/ });
     fireEvent.change(symbol, { target: { value: "EURUSD" } });
     fireEvent.click(screen.getByRole("button", { name: "Save trade" }));
     expect(await screen.findByRole("alert")).toHaveTextContent("Save rejected by server");
@@ -678,7 +683,7 @@ describe("TradePage", () => {
     render(<TradePage />);
     await screen.findByText("No trades yet");
     fireEvent.click(screen.getAllByRole("button", { name: "+ Add trade" }).at(-1)!);
-    fireEvent.change(screen.getByRole("textbox", { name: /^Symbol/ }), { target: { value: "EURUSD" } });
+    fireEvent.change(screen.getByRole("combobox", { name: /^Symbol/ }), { target: { value: "EURUSD" } });
     fireEvent.click(screen.getByRole("button", { name: "Close trade editor" }));
     expect(screen.getByRole("dialog", { name: "Add trade" })).toBeTruthy();
     expect(confirm).toHaveBeenCalledOnce();
@@ -701,14 +706,14 @@ describe("TradePage", () => {
     render(<TradePage />);
     await screen.findByText("No trades yet");
     fireEvent.click(screen.getAllByRole("button", { name: "+ Add trade" }).at(-1)!);
-    fireEvent.change(screen.getByRole("textbox", { name: /^Symbol/ }), { target: { value: "EURUSD" } });
-    fireEvent.change(screen.getByLabelText(/^Date/), { target: { value: "2026-11-28" } });
+    fireEvent.change(screen.getByRole("combobox", { name: /^Symbol/ }), { target: { value: "EURUSD" } });
+    fireEvent.change(getSelectorField(screen.getByRole("dialog", { name: "Add trade" }), /^Date/), { target: { value: "2026-11-28" } });
     expect(screen.getByText("Weekend date. Check before saving.")).toBeTruthy();
-    expect(screen.getByLabelText(/^Date/)).toHaveAttribute("aria-describedby", "trade-date-warning");
-    expect(screen.getByLabelText(/^Date/)).toHaveClass("has-warning");
-    fireEvent.change(screen.getByLabelText(/^Date/), { target: { value: "2026-11-29" } });
+    expect(getSelectorField(screen.getByRole("dialog", { name: "Add trade" }), /^Date/)).toHaveAttribute("aria-describedby", "trade-date-warning");
+    expect(getSelectorField(screen.getByRole("dialog", { name: "Add trade" }), /^Date/)).toHaveClass("has-warning");
+    fireEvent.change(getSelectorField(screen.getByRole("dialog", { name: "Add trade" }), /^Date/), { target: { value: "2026-11-29" } });
     expect(screen.getByText("Weekend date. Check before saving.")).toBeTruthy();
-    fireEvent.change(screen.getByLabelText(/^Date/), { target: { value: "2026-11-28" } });
+    fireEvent.change(getSelectorField(screen.getByRole("dialog", { name: "Add trade" }), /^Date/), { target: { value: "2026-11-28" } });
     fireEvent.click(screen.getByRole("button", { name: "Save trade" }));
     await screen.findByText("Trade draft saved to the journal.");
     expect(submitted).not.toBeNull();
@@ -737,7 +742,7 @@ describe("TradePage", () => {
     expect(within(editor).getByLabelText("Size").getAttribute("aria-required")).toBe("false");
     expect(editor.querySelector("#trade-date-warning")).toHaveAttribute("role", "status");
     expect(editor.querySelector("#trade-date-warning")).toBeEmptyDOMElement();
-    expect(within(editor).getByLabelText(/^Date/)).not.toHaveAttribute("aria-describedby");
+    expect(getSelectorField(editor, /^Date/)).not.toHaveAttribute("aria-describedby");
     const long = within(editor).getByRole("button", { name: "Long" });
     const short = within(editor).getByRole("button", { name: "Short" });
     expect(long).toHaveAttribute("aria-pressed", "false");
@@ -758,7 +763,7 @@ describe("TradePage", () => {
     render(<TradePage />);
     await screen.findByRole("button", { name: "View Trade #1" });
     fireEvent.click(screen.getByRole("button", { name: "+ Add trade" }));
-    const symbol = screen.getByRole("textbox", { name: /^Symbol/ });
+    const symbol = screen.getByRole("combobox", { name: /^Symbol/ });
     expect(symbol).toHaveAttribute("list", "trade-editor-saved-instruments");
     expect(document.querySelector('#trade-editor-saved-instruments option[value="XAUUSD"]')).toBeTruthy();
     expect(document.querySelector('#trade-editor-saved-instruments option[value="EURUSD"]')).toBeNull();
@@ -794,11 +799,11 @@ describe("TradePage", () => {
     render(<TradePage />);
     await screen.findByText("No trades yet");
     fireEvent.click(screen.getAllByRole("button", { name: "+ Add trade" }).at(-1)!);
-    fireEvent.change(screen.getByRole("textbox", { name: /^Symbol/ }), { target: { value: "EURUSD" } });
+    fireEvent.change(screen.getByRole("combobox", { name: /^Symbol/ }), { target: { value: "EURUSD" } });
     const nextSaturday = new Date();
     nextSaturday.setDate(nextSaturday.getDate() + ((6 - nextSaturday.getDay() + 7) % 7 || 7));
     const dateValue = nextSaturday.getFullYear() + "-" + String(nextSaturday.getMonth() + 1).padStart(2, "0") + "-" + String(nextSaturday.getDate()).padStart(2, "0");
-    fireEvent.change(screen.getByLabelText(/^Date/), { target: { value: dateValue } });
+    fireEvent.change(getSelectorField(screen.getByRole("dialog", { name: "Add trade" }), /^Date/), { target: { value: dateValue } });
     expect(screen.getByText("Future date. Check before saving.")).toBeTruthy();
     expect(screen.queryByText("Weekend date. Check before saving.")).toBeNull();
     fireEvent.change(screen.getByLabelText("Status"), { target: { value: "MISSED" } });
