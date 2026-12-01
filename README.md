@@ -632,3 +632,8 @@ The first owner-provided focused TradePage test run reported 23/39 passing. Capt
 D-051 focused-test follow-up (2026-12-01): the owner-provided rerun reported 29/39 tests passing. The remaining failures were test-query mismatches (datalist-backed Symbol role and ambiguous Playbook/Date labels). Test-only corrections are committed as `47f9d76f871c3ce6277d394a2d2f6a344e8c8655`; rerun the focused suite before claiming verification. Production behavior is unchanged; GitHub Actions remains paused.
 
 D-051 focused-test follow-up (2026-12-01): the latest owner rerun reports 37/39 tests passing. Two remaining failures were ambiguous Playbook and Status test queries. Test-only corrections are committed as `104dd849dec30793c62b811d359f705a514c0173`; rerun the focused suite before claiming verification. Production code is unchanged and GitHub Actions remains paused.
+
+
+## D-051 verification follow-up — 2026-12-01
+
+Owner-provided Windows frontend run on Vitest 5.1.1 reports 38/39 focused TradePage tests passing. The sole failure is an ambiguous required-field test query: the editor contains both the Entry price input and Entry chart-link input. Test-only correction committed as 405d5cd358f6a4725f31ebf56440380f18ff86b1: scope Entry, Initial stop, and Exit required-marker assertions to `.trade-editor-prices`. No production source or CSS changed. The corrected focused suite has NOT RUN. Do not infer the tested HEAD from the transcript. GitHub Actions remains paused.
