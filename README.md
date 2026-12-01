@@ -623,3 +623,8 @@ D-047 latest owner rerun: 33/33 focused Playbooks tests, 83/83 full frontend tes
 ### Add/Edit Trade selector refinement — D-051 (2026-12-01)
 
 The owner-approved Add/Edit Trade identity selector refinement is authored on phase-09-v2. It adjusts selector order/layout, direction selected-state affordances, saved-symbol suggestions and uppercase entry, existing completion-based required markers, placeholders, and non-blocking weekend/future-date warnings. No data, validation, save, API, backend, or calculation changes are intended. Focused/full frontend tests, lint, typecheck, build, and owner visual/interaction review are pending. GitHub Actions remains paused.
+
+
+## D-051 focused test selector follow-up — 2026-12-01
+
+The first owner-provided focused TradePage test run reported 23/39 passing. Captured failures indicate that exact label/name queries do not account for the visible required-marker asterisks. A test-only selector correction now uses prefix matching; the corrected run is pending. D-051 remains unverified, and no production behavior was changed by this correction. GitHub Actions remains paused.
