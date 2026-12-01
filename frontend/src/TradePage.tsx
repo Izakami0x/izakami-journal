@@ -360,9 +360,14 @@ export default function TradePage({ initialTradeId, addTradeRequest = 0, initial
     const direction = sortDirection === "asc" ? 1 : -1;
     return [...filteredTrades].sort((a, b) => {
       let comparison = 0;
-      if (sortKey === "date") comparison = (a.trade_date ?? "").localeCompare(b.trade_date ?? "");
-      else if (sortKey === "symbol") comparison = (a.symbol ?? "").localeCompare(b.symbol ?? "");
-      else {
+      if (sortKey === "date" || sortKey === "symbol") {
+        const av = sortKey === "date" ? a.trade_date : a.symbol;
+        const bv = sortKey === "date" ? b.trade_date : b.symbol;
+        if (!av || !bv) {
+          if (!av && bv) return 1;
+          if (av && !bv) return -1;
+        } else comparison = av.localeCompare(bv);
+      } else {
         const av = sortKey === "net_r" ? a.calculation?.r_multiple : a.calculation?.net_pl;
         const bv = sortKey === "net_r" ? b.calculation?.r_multiple : b.calculation?.net_pl;
         if (av == null || bv == null) {
