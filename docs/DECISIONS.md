@@ -370,3 +370,12 @@ Preserve existing Trade values, request payloads, save behavior, validation/comp
 The selected Playbook's Rule performance table must fit the available detail-panel width without a horizontal scrollbar. Remove the table's fixed 590px minimum width and the wrapper's horizontal auto-overflow. Use a fixed-layout, full-width table with wrapping cells and compact mobile spacing so all five columns remain visible. Preserve all rule rows, group headings, values, ordering, and existing Playbook behavior. Keep both themes and the existing responsive list/detail layout.
 
 No data, API, calculations, save/archive behavior, backend, schema, workbook, dependency, or CI changes are authorized. Verification and owner visual review remain pending.
+
+
+## D-053 — Journal trade table fits without horizontal scrolling (2026-12-01)
+
+**Status:** Owner-requested presentation refinement to D-049/D-050.
+
+The Journal trade table must fit the available page width without a horizontal scrollbar. Remove its forced minimum width and horizontal-scroll wrapper behavior. Use a fixed-layout, full-width table, compact column widths, and wrapping for long values and labels. Preserve all twelve columns, sortable headers, every trade row, issue details, keyboard row activation, and the existing below-600px trade-card presentation. Keep both themes.
+
+This is presentation and accessibility-label cleanup only. Preserve trade values, sorting, filtering, calculations, drawer behavior, API contracts, and all save semantics. No backend, schema, workbook, dependency, or CI changes are authorized. Verification and owner visual review remain pending; continue only on phase-09-v2.
