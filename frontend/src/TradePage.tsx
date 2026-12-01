@@ -175,9 +175,11 @@ function isForexSymbol(symbol: string): boolean {
   const value = symbol.trim().toUpperCase();
   return value.length === 6 && FOREX_CURRENCY_CODES.has(value.slice(0, 3)) && FOREX_CURRENCY_CODES.has(value.slice(3, 6));
 }
-function isSaturdayDate(value: string): boolean {
+function isWeekendDate(value: string): boolean {
   const parts = value.split("-").map(Number);
-  return parts.length === 3 && parts.every(Number.isFinite) && new Date(Date.UTC(parts[0], parts[1] - 1, parts[2])).getUTCDay() === 6;
+  if (parts.length !== 3 || !parts.every(Number.isFinite)) return false;
+  const day = new Date(Date.UTC(parts[0], parts[1] - 1, parts[2])).getUTCDay();
+  return day === 0 || day === 6;
 }
 function compareJournalDecimals(left: string, right: string): number {
   const parse = (value: string) => {
@@ -426,6 +428,14 @@ export default function TradePage({ initialTradeId, addTradeRequest = 0, initial
   const editorOutsideConcepts = editorAvailableConcepts
     .filter((concept) => !editorPlaybook?.selected_concept_ids.includes(concept.id))
     .map((concept) => ({ ...concept, role: "TAG", required_to_save: false }));
+  const savedInstrumentSymbols = [...new Set(
+    trades.map((trade) => trade.symbol?.trim().toUpperCase()).filter((symbol): symbol is string => Boolean(symbol)),
+  )].sort();
+  const dateWarning = draft.trade_date && draft.status === "TAKEN" && draft.trade_date > localISODate(new Date())
+    ? "Future date. Check before saving."
+    : isForexSymbol(draft.symbol) && isWeekendDate(draft.trade_date)
+      ? "Weekend date. Check before saving."
+      : "";
 
   function openTrade(trade: Trade, trigger: HTMLElement) {
     rowTriggerRef.current = trigger;
@@ -688,29 +698,41 @@ export default function TradePage({ initialTradeId, addTradeRequest = 0, initial
 
             <div className="trade-editor-selector-bar trade-editor-identity" aria-label="Trade identity and classification">
                 <label className="trade-field">
-                  <span>Symbol</span>
-                  <input ref={symbolRef} value={draft.symbol} onChange={(e) => update("symbol", e.target.value)} />
+                  <span>Symbol <em aria-label="Required">*</em></span>
+                  <input ref={symbolRef} list="trade-editor-saved-instruments" value={draft.symbol}
+                    onChange={(e) => update("symbol", e.target.value.toUpperCase())} />
+                  <datalist id="trade-editor-saved-instruments">
+                    {savedInstrumentSymbols.map((symbol) => <option key={symbol} value={symbol} />)}
+                  </datalist>
                 </label>
                 <div className="trade-field">
-                  <span>Direction</span>
+                  <span>Direction <em aria-label="Required">*</em></span>
                   <div className="trade-editor-direction" role="group" aria-label="Direction">
-                    <button type="button" aria-pressed={draft.direction === "LONG"} className={draft.direction === "LONG" ? "is-active" : ""} onClick={() => update("direction", "LONG")}>Long</button>
-                    <button type="button" aria-pressed={draft.direction === "SHORT"} className={draft.direction === "SHORT" ? "is-active" : ""} onClick={() => update("direction", "SHORT")}>Short</button>
+                    <button type="button" aria-pressed={draft.direction === "LONG"} className={draft.direction === "LONG" ? "is-active" : ""} onClick={() => update("direction", "LONG")}>
+                      Long{draft.direction === "LONG" && <span aria-hidden="true"> ✓</span>}
+                    </button>
+                    <button type="button" aria-pressed={draft.direction === "SHORT"} className={draft.direction === "SHORT" ? "is-active" : ""} onClick={() => update("direction", "SHORT")}>
+                      Short{draft.direction === "SHORT" && <span aria-hidden="true"> ✓</span>}
+                    </button>
                   </div>
                 </div>
-                <label className="trade-field">
-                  <span>Date</span>
-                  <input type="date" value={draft.trade_date} onChange={(e) => update("trade_date", e.target.value)} />
-                  {isForexSymbol(draft.symbol) && isSaturdayDate(draft.trade_date) && <small className="trade-weekend-warning" role="status">Saturday date for a forex pair. You can still save this trade.</small>}
+                <label className="trade-field trade-date-field">
+                  <span>Date <em aria-label="Required">*</em></span>
+                  <input type="date" value={draft.trade_date} className={dateWarning ? "has-warning" : undefined}
+                    aria-describedby={dateWarning ? "trade-date-warning" : undefined}
+                    onChange={(e) => update("trade_date", e.target.value)} />
+                  <div id="trade-date-warning" className="trade-date-warning" role="status" aria-live="polite">
+                    {dateWarning && <><span aria-hidden="true">⚠</span> {dateWarning}</>}
+                  </div>
                 </label>
                 <label className="trade-field">
                   <span>Time</span>
                   <input type="time" value={draft.entry_time} onChange={(e) => update("entry_time", e.target.value)} />
                 </label>
                 <label className="trade-field">
-                  <span>Playbook</span>
+                  <span>Playbook <em aria-label="Required">*</em></span>
                   <select value={draft.playbook_id} onChange={(e) => update("playbook_id", e.target.value)}>
-                    <option value="">Not set</option>
+                    <option value="">Select playbook</option>
                     {options.playbooks.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
                     {draft.playbook_id && !options.playbooks.some((item) => item.id === draft.playbook_id) && (
                       <option value={draft.playbook_id}>{editingTrade?.playbook?.name ?? draft.playbook_id} — archived historical reference</option>
@@ -723,7 +745,7 @@ export default function TradePage({ initialTradeId, addTradeRequest = 0, initial
                 <label className="trade-field">
                   <span>Phase</span>
                   <select value={draft.phase} onChange={(e) => update("phase", e.target.value)}>
-                    <option value="">Not set</option>
+                    <option value="">Select phase</option>
                     <option value="BACKTEST">Backtest</option>
                     <option value="FORWARD_TEST">Forward test</option>
                   </select>
@@ -749,7 +771,7 @@ export default function TradePage({ initialTradeId, addTradeRequest = 0, initial
                         ["size", "Size"],
                       ] as const).map(([key, label]) => (
                         <label className="trade-field" key={key}>
-                          <span>{label}</span>
+                          <span>{label}{key !== "size" && <>{" "}<em aria-label="Required">*</em></>}</span>
                           <input inputMode="decimal" type="text" value={draft[key]} onChange={(e) => update(key, e.target.value)} />
                         </label>
                       ))}
