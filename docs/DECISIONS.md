@@ -350,7 +350,7 @@ These are Journal UI/workflow and accessibility enhancements only. Preserve calc
 
 - Keep the identity fields in this order: Symbol, Direction, Date, Time, Playbook, Phase, Status. Use a four-column desktop grid; Playbook spans two columns. At 900px and below use two columns; at 600px and below use one column. The fifth direct field child must remain Playbook.
 - Direction remains unselected for a new Trade. Long/Short controls use `aria-pressed`; the selected control shows a check mark and a solid accent inset border.
-- Add Trade autofocuses Symbol. Offer saved symbols from loaded Trade records as native suggestions. Newly typed symbols are uppercased; an untouched existing Trade symbol must retain its exact stored value.
+- Add Trade autofocuses Symbol. Offer saved instruments from the existing Settings instruments list as native suggestions. Newly typed symbols are uppercased; an untouched existing Trade symbol must retain its exact stored value.
 - Show required asterisks and accessible required state only for fields already required by the existing completion logic: Symbol, Direction, Date, Playbook, Entry, Initial stop, and Exit. Time, Phase, Status, and Size remain optional. Do not add native validation or change save behavior.
 - Use the Playbook and Phase placeholders “Select playbook” and “Select phase”.
 - Date warnings are advisory only. A recognized forex pair on Saturday or Sunday shows “Weekend date. Check before saving.” A Taken Trade with a date later than the current local date shows “Future date. Check before saving.” The future warning takes precedence when both apply; Missed Trades do not receive the future-date warning.
