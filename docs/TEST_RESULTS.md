@@ -3628,3 +3628,7 @@ D-051 source, CSS, and regression tests are authored on phase-09-v2. The focused
 | GitHub Actions | NOT RUN — paused by owner direction |
 
 Do not mark D-051 verified until the owner runs the checks on the latest branch tip and completes visual/interaction review. No backend, schema, calculation, workbook, dependency, or workflow changes are included.
+
+## 2026-12-01 — D-050 focused Journal test rerun
+
+The owner confirms that the focused `npm test -- src/TradePage.test.tsx` rerun passed after the test-only focus-target and responsive-markup assertion corrections. No fresh transcript, exact pass count, tested HEAD SHA, or runtime versions were supplied with the confirmation. Record this as owner-reported local focused-test evidence only. Full frontend tests, lint, typecheck, production build, and D-050 visual/interaction review remain pending. GitHub Actions was not triggered.
