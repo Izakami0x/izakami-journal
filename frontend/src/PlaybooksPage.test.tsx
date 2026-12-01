@@ -130,11 +130,13 @@ describe("PlaybooksPage", () => {
     expect(stylesheet).toContain(".catalog-archived-section { margin-top: 14px; padding-top: 13px; border-top: 1px solid var(--line); }");
     expect(stylesheet).toContain(".pb-library { display:grid; grid-template-columns:300px minmax(0,1fr); gap:16px; align-items:start; }");
     expect(stylesheet).toContain(".pb-stats { display:grid; grid-template-columns:repeat(4,minmax(0,1fr));");
-    expect(stylesheet).toContain(".pb-detail table { width:100%; min-width:590px;");
+    expect(stylesheet).toContain(".pb-rule-table-wrap { width:100%; overflow:hidden;");
+    expect(stylesheet).toContain(".pb-detail table { width:100%; min-width:0; table-layout:fixed;");
     expect(stylesheet).toContain(".pb-item.is-selected { border-left-color:var(--accent); background:var(--canvas); }");
     expect(stylesheet).toContain(".pb-library { display:grid; grid-template-columns:300px minmax(0,1fr); gap:16px; align-items:start; }");
     expect(stylesheet).toContain(".pb-stats { display:grid; grid-template-columns:repeat(4,minmax(0,1fr));");
-    expect(stylesheet).toContain(".pb-detail table { width:100%; min-width:590px;");
+    expect(stylesheet).toContain(".pb-rule-table-wrap { width:100%; overflow:hidden;");
+    expect(stylesheet).toContain(".pb-detail table { width:100%; min-width:0; table-layout:fixed;");
     expect(stylesheet).toContain(".pb-item.is-selected { border-left-color:var(--accent); background:var(--canvas); }");
     expect(stylesheet).toContain(
       ".catalog-field input, .catalog-field select, .catalog-field textarea, .catalog-search input { width: 100%; min-width: 0; padding: 10px; border: 1px solid var(--control-border);",
