@@ -400,14 +400,17 @@ export default function TradePage({ initialTradeId, addTradeRequest = 0, initial
     .filter((concept) => !editorPlaybook?.selected_concept_ids.includes(concept.id))
     .map((concept) => ({ ...concept, role: "TAG", required_to_save: false }));
 
-  function openTrade(trade: Trade, trigger: HTMLButtonElement) {
+  function openTrade(trade: Trade, trigger: HTMLElement) {
     rowTriggerRef.current = trigger;
+    drawerScrollTopRef.current = window.scrollY;
     setSelectedTradeId(trade.id); setDrawerTab("Notes");
   }
   function closeDrawer() { setSelectedTradeId(null); }
   function startNew() {
+    const nextDraft = { ...blankDraft, evidence_links: {} };
+    initialDraftRef.current = nextDraft;
     setEditTrigger(newTradeButtonRef.current);
-    setEditingId("new"); setDraft({ ...blankDraft, evidence_links: {} });
+    setEditingId("new"); setDraft(nextDraft);
     setEvidenceMode("page"); setActiveEvidenceSection("SUMMARY");
     setError(""); setNotice("");
   }
@@ -418,13 +421,39 @@ export default function TradePage({ initialTradeId, addTradeRequest = 0, initial
     editTrade(trade);
   }
   function editTrade(trade: Trade) {
-    setEditingId(trade.id); setDraft(toDraft(trade));
+    const nextDraft = toDraft(trade);
+    initialDraftRef.current = nextDraft;
+    setEditingId(trade.id); setDraft(nextDraft);
     setEvidenceMode("page"); setActiveEvidenceSection("SUMMARY");
     setError(""); setNotice("");
   }
   function cancelEdit() {
+    if (saving) return;
+    const hasUnsavedChanges = JSON.stringify(draft) !== JSON.stringify(initialDraftRef.current);
+    if (hasUnsavedChanges && !window.confirm("Discard your unsaved trade changes?")) return;
     restoreFocusRef.current = true;
     setEditingId(null); setDraft(blankDraft); setError("");
+  }
+  function applyDatePreset(preset: "week" | "month" | "all") {
+    onFiltersChange({ ...filters, ...datePresetRange(preset) });
+  }
+  function toggleSort(key: JournalSortKey) {
+    if (sortKey === key) setSortDirection((current) => current === "asc" ? "desc" : "asc");
+    else {
+      setSortKey(key);
+      setSortDirection(key === "date" ? "desc" : "asc");
+    }
+  }
+  async function retryLoad() {
+    setLoading(true);
+    setLoadError("");
+    try {
+      await loadData();
+    } catch (reason) {
+      setLoadError(reason instanceof Error ? reason.message : "Journal could not be loaded.");
+    } finally {
+      setLoading(false);
+    }
   }
   function update<K extends keyof TradeDraft>(key: K, value: TradeDraft[K]) {
     setDraft((current) => ({ ...current, [key]: value }));
@@ -475,10 +504,15 @@ export default function TradePage({ initialTradeId, addTradeRequest = 0, initial
           body: JSON.stringify(inputPayload(draft)),
         },
       );
-      await loadData();
       restoreFocusRef.current = true;
-      setEditingId(null); setDraft(blankDraft);
+      setEditingId(null); setDraft(blankDraft); initialDraftRef.current = blankDraft;
       setNotice(isNew ? (incompleteDraft ? "Trade draft saved to the journal." : "Trade saved to the journal.") : "Trade updated.");
+      try {
+        await loadData();
+        setLoadError("");
+      } catch (reason) {
+        setLoadError(reason instanceof Error ? reason.message : "Journal could not be refreshed.");
+      }
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "Trade could not be saved.");
     } finally { setSaving(false); }
@@ -497,6 +531,11 @@ export default function TradePage({ initialTradeId, addTradeRequest = 0, initial
         <label>Status<select value={filters.status} onChange={(e) => onFiltersChange({ ...filters, status: e.target.value as DashboardFilters["status"] })}><option value="">All statuses</option><option value="TAKEN">Taken</option><option value="MISSED">Missed</option></select></label>
         <label>From<input type="date" value={filters.from_date} onChange={(e) => onFiltersChange({ ...filters, from_date: e.target.value })}/></label>
         <label>To<input type="date" value={filters.to_date} onChange={(e) => onFiltersChange({ ...filters, to_date: e.target.value })}/></label>
+        <div className="trade-date-presets" aria-label="Date presets">
+          <button type="button" aria-pressed={filters.from_date === datePresetRange("week").from_date && filters.to_date === datePresetRange("week").to_date} onClick={() => applyDatePreset("week")}>This week</button>
+          <button type="button" aria-pressed={filters.from_date === datePresetRange("month").from_date && filters.to_date === datePresetRange("month").to_date} onClick={() => applyDatePreset("month")}>This month</button>
+          <button type="button" aria-pressed={!filters.from_date && !filters.to_date} onClick={() => applyDatePreset("all")}>All</button>
+        </div>
         {hasActiveFilters && <button type="button" onClick={() => { onFiltersChange({ playbook_id: "", from_date: "", to_date: "", phase: "", status: "" }); setSearch(""); }}>Clear filters</button>}
       </div>
       <section className="trade-kpis" aria-label="Journal key performance indicators">
@@ -528,7 +567,7 @@ export default function TradePage({ initialTradeId, addTradeRequest = 0, initial
       </section>
       {summaryError && <p className="trade-state" role="status">Journal summary unavailable: {summaryError}</p>}
 
-      {error && <div className="trade-feedback trade-feedback-error" role="alert">{error}</div>}
+      {error && editingId === null && <div className="trade-feedback trade-feedback-error" role="alert">{error}</div>}
       {notice && <div className="trade-feedback" role="status">{notice}</div>}
 
       {selectedTradeId !== null && (() => {
@@ -616,6 +655,7 @@ export default function TradePage({ initialTradeId, addTradeRequest = 0, initial
                 <button className="trade-editor-close" type="button" onClick={cancelEdit} disabled={saving} aria-label="Close trade editor">×</button>
               </div>
             </div>
+            {error && <div className="trade-feedback trade-feedback-error" role="alert">{error}</div>}
 
             <div className="trade-editor-selector-bar trade-editor-identity" aria-label="Trade identity and classification">
                 <label className="trade-field">
@@ -632,6 +672,7 @@ export default function TradePage({ initialTradeId, addTradeRequest = 0, initial
                 <label className="trade-field">
                   <span>Date</span>
                   <input type="date" value={draft.trade_date} onChange={(e) => update("trade_date", e.target.value)} />
+                  {isForexSymbol(draft.symbol) && isSaturdayDate(draft.trade_date) && <small className="trade-weekend-warning" role="status">Saturday date for a forex pair. You can still save this trade.</small>}
                 </label>
                 <label className="trade-field">
                   <span>Time</span>
