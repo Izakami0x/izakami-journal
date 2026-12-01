@@ -736,8 +736,9 @@ describe("TradePage", () => {
     }
     expect(within(editor).getByRole("group", { name: "Direction" }).getAttribute("aria-required")).toBe("true");
     expect(within(editor).getByLabelText("Time").getAttribute("aria-required")).toBeNull();
+    const prices = editor.querySelector(".trade-editor-prices") as HTMLElement;
     for (const name of ["Entry", "Initial stop (1R)", "Exit"]) {
-      expect(within(editor).getByLabelText(new RegExp("^" + name)).getAttribute("aria-required")).toBe("true");
+      expect(within(prices).getByLabelText(new RegExp("^" + name)).getAttribute("aria-required")).toBe("true");
     }
     expect(within(editor).getByLabelText("Size").getAttribute("aria-required")).toBe("false");
     expect(editor.querySelector("#trade-date-warning")).toHaveAttribute("role", "status");
