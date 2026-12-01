@@ -3601,3 +3601,7 @@ The owner-provided focused TradePage test transcript reported 23/39 passing and 
 ## 2026-12-01 — D-051 focused test query correction follow-up
 
 The latest owner-provided focused TradePage transcript reports 29/39 tests passing and 10 failing. Review of the captured diagnostics identified five Symbol queries using the wrong accessible role (`textbox` instead of `combobox` for a datalist input), four broad Playbook label queries matching both the field and the Playbook checklist region, and one broad Date query matching both the date field and Date presets. Corrected only the test selectors in commit `47f9d76f871c3ce6277d394a2d2f6a344e8c8655`; production source and CSS are unchanged. The corrected focused suite has not yet been run. D-051 remains unverified; no CI was triggered.
+
+## 2026-12-01 — D-051 remaining focused test selector correction
+
+Owner-run focused TradePage test output improved to 37/39 passing. The two failures were ambiguous test selectors: the required-marker assertion included the separate Playbook checklist section, and the global Status label query matched both the Journal filter and Add Trade field. Corrected only the tests in commit `104dd849dec30793c62b811d359f705a514c0173` by using selector-bar-scoped field lookups. No production code/CSS changed. Rerun the focused suite; D-051 verification remains pending. No CI was triggered.
