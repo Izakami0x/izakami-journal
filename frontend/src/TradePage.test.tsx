@@ -749,6 +749,7 @@ describe("TradePage", () => {
   it("suggests saved instruments and uppercases newly typed symbols", async () => {
     fetchMock.mockImplementation(async (input, init) => {
       if (String(input) === "/api/trades") return jsonResponse([archivedTrade]);
+      if (String(input) === "/api/settings") return jsonResponse({ ...settings, instruments: [{ symbol: "XAUUSD", value_per_point: "100" }] });
       const base = defaultFetchImplementation;
       return base!(input, init);
     });
@@ -757,7 +758,8 @@ describe("TradePage", () => {
     fireEvent.click(screen.getByRole("button", { name: "+ Add trade" }));
     const symbol = screen.getByRole("textbox", { name: "Symbol" });
     expect(symbol).toHaveAttribute("list", "trade-editor-saved-instruments");
-    expect(document.querySelector('#trade-editor-saved-instruments option[value="EURUSD"]')).toBeTruthy();
+    expect(document.querySelector('#trade-editor-saved-instruments option[value="XAUUSD"]')).toBeTruthy();
+    expect(document.querySelector('#trade-editor-saved-instruments option[value="EURUSD"]')).toBeNull();
     fireEvent.change(symbol, { target: { value: "gbpusd" } });
     expect(symbol).toHaveValue("GBPUSD");
   });
