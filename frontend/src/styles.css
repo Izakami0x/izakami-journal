@@ -2307,3 +2307,28 @@ h1:focus-visible { outline:2px solid var(--brand-focus); outline-offset:4px; bor
   .trade-filter-bar .trade-search { width: 100%; }
   .trade-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+
+/* D-050 Journal interaction and responsive refinements */
+.trade-date-presets { display:flex; align-items:center; flex-wrap:wrap; gap:4px; min-width:0; }
+.trade-date-presets button[aria-pressed="true"] { border-color:var(--accent); background:color-mix(in srgb,var(--accent) 10%,var(--surface)); color:var(--accent); }
+.trade-sort-button { display:inline-flex; align-items:center; gap:4px; padding:0; border:0; background:transparent; color:inherit; font:inherit; font-weight:inherit; text-transform:inherit; letter-spacing:inherit; cursor:pointer; }
+.trade-sort-button:focus-visible { outline:2px solid var(--focus-ring); outline-offset:3px; }
+.trade-mobile-cards { display:none; }
+.trade-mobile-card { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px 14px; padding:14px; border:1px solid var(--line); border-radius:9px; background:var(--surface); cursor:pointer; }
+.trade-mobile-card:focus-visible { outline:2px solid var(--focus-ring); outline-offset:3px; }
+.trade-mobile-card header { grid-column:1/-1; display:flex; align-items:center; justify-content:space-between; gap:10px; padding-bottom:9px; border-bottom:1px solid var(--line); }
+.trade-mobile-card header strong { font-size:15px; font-weight:700; }
+.trade-mobile-card > div { display:grid; gap:3px; min-width:0; }
+.trade-mobile-card > div span { color:var(--muted); font-size:10px; }
+.trade-mobile-card > div strong { color:var(--text); font-size:12px; font-variant-numeric:tabular-nums; overflow-wrap:anywhere; }
+.trade-mobile-cards { gap:9px; }
+.trade-weekend-warning { display:block; color:var(--warning); font-size:11px; line-height:1.45; }
+.trade-load-error { align-items:start; }
+.trade-load-error .trade-primary { margin-top:8px; }
+@media (max-width:600px) {
+  .trade-filter-bar .trade-date-presets { grid-column:1/-1; }
+  .trade-filter-bar .trade-date-presets button { flex:1; }
+  .trade-records .trade-table-wrap { display:none; }
+  .trade-records .trade-mobile-cards { display:grid; }
+}
