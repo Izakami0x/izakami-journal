@@ -2243,11 +2243,15 @@ h1:focus-visible { outline:2px solid var(--brand-focus); outline-offset:4px; bor
 .pb-section-heading { display:flex; align-items:baseline; justify-content:space-between; gap:12px; margin-bottom:8px; }
 .pb-section-heading h3 { margin:0; color:var(--text); font-size:14px; font-weight:650; }
 .pb-section-heading p { margin:0; color:var(--muted); font-size:10px; }
-.pb-rule-table-wrap { width:100%; overflow-x:auto; border:1px solid var(--line); border-radius:7px; }
-.pb-detail table { width:100%; min-width:590px; border-collapse:collapse; font-size:12px; }
-.pb-detail table th, .pb-detail table td { padding:10px 11px; border-bottom:1px solid var(--line); text-align:left; vertical-align:middle; white-space:nowrap; }
+.pb-rule-table-wrap { width:100%; overflow:hidden; border:1px solid var(--line); border-radius:7px; }
+.pb-detail table { width:100%; min-width:0; table-layout:fixed; border-collapse:collapse; font-size:12px; }
+.pb-detail table th, .pb-detail table td { padding:10px 8px; border-bottom:1px solid var(--line); text-align:left; vertical-align:middle; white-space:normal; overflow-wrap:anywhere; }
+.pb-detail table th:first-child, .pb-detail table td:first-child { width:36%; }
+.pb-detail table th:nth-child(2), .pb-detail table td:nth-child(2) { width:18%; }
+.pb-detail table th:nth-child(3), .pb-detail table td:nth-child(3) { width:12%; }
+.pb-detail table th:nth-child(4), .pb-detail table td:nth-child(4), .pb-detail table th:nth-child(5), .pb-detail table td:nth-child(5) { width:17%; }
 .pb-detail table thead th { color:var(--muted); font-size:9px; font-weight:650; }
-.pb-detail table td:first-child { min-width:180px; white-space:normal; }
+.pb-detail table td:first-child { min-width:0; }
 .pb-detail table td:first-child strong { display:inline; font-size:11px; font-weight:600; overflow-wrap:anywhere; }
 .pb-detail table td:first-child small, .pb-detail table td:nth-child(2) small { display:block; margin-top:4px; color:var(--muted); font-size:9px; }
 .pb-detail table td:nth-child(n+2), .pb-detail table th:nth-child(n+2) { font-variant-numeric:tabular-nums; }
@@ -2265,7 +2269,7 @@ h1:focus-visible { outline:2px solid var(--brand-focus); outline-offset:4px; bor
 .pb-definition-grid span { color:var(--muted); font-size:9px; font-weight:650; }
 .pb-definition-grid p { margin:4px 0 0; color:var(--text); font-size:11px; line-height:1.55; white-space:pre-wrap; overflow-wrap:anywhere; }
 @media (max-width:900px) { .pb-library { grid-template-columns:minmax(0,1fr); } .pb-stats { grid-template-columns:repeat(2,minmax(0,1fr)); } }
-@media (max-width:600px) { .pb-list, .pb-detail { padding:13px 11px; } .pb-detail-header, .pb-section-heading { align-items:flex-start; flex-direction:column; } .pb-detail-actions { align-self:stretch; } .pb-definition-grid { grid-template-columns:1fr; } }
+@media (max-width:600px) { .pb-list, .pb-detail { padding:13px 11px; } .pb-detail-header, .pb-section-heading { align-items:flex-start; flex-direction:column; } .pb-detail-actions { align-self:stretch; } .pb-definition-grid { grid-template-columns:1fr; } .pb-detail table { font-size:10px; } .pb-detail table th, .pb-detail table td { padding:8px 5px; } .pb-detail table thead th { font-size:8px; } .pb-detail table td:first-child small, .pb-detail table td:nth-child(2) small { font-size:8px; } }
 
 
 /* Journal list refinement — owner-approved presentation-only overrides */
