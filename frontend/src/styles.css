@@ -2326,7 +2326,7 @@ h1:focus-visible { outline:2px solid var(--brand-focus); outline-offset:4px; bor
 .trade-weekend-warning { display:block; color:var(--warning); font-size:11px; line-height:1.45; }
 .trade-load-error { align-items:start; }
 .trade-load-error .trade-primary { margin-top:8px; }
-@media (max-width:600px) {
+@media (max-width:599px) {
   .trade-filter-bar .trade-date-presets { grid-column:1/-1; }
   .trade-filter-bar .trade-date-presets button { flex:1; }
   .trade-records .trade-table-wrap { display:none; }
