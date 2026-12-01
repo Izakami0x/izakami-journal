@@ -181,9 +181,12 @@ function isSaturdayDate(value: string): boolean {
 }
 function compareJournalDecimals(left: string, right: string): number {
   const parse = (value: string) => {
-    const match = value.match(/^([+-]?)(\\d+)(?:\\.(\\d+))?$/);
-    if (!match) return null;
-    return { negative: match[1] === "-", whole: match[2], fraction: match[3] ?? "" };
+    const raw = value.trim();
+    const negative = raw.startsWith("-");
+    const unsigned = raw.startsWith("-") || raw.startsWith("+") ? raw.slice(1) : raw;
+    const parts = unsigned.split(".");
+    if (parts.length > 2 || !parts[0] || parts.some((part) => [...part].some((char) => char < "0" || char > "9"))) return null;
+    return { negative, whole: parts[0], fraction: parts[1] ?? "" };
   };
   const a = parse(left);
   const b = parse(right);
