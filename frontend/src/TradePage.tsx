@@ -506,32 +506,6 @@ export default function TradePage({ initialTradeId, addTradeRequest = 0, initial
               </div>
             </div>
 
-            {editingTrade && (() => {
-              const groups: Array<[string, TradeDiagnostic[], string]> = [
-                ["EXCLUDED FROM ALL STATISTICS", editingTrade.diagnostics.exclusions, "exclusion"],
-                ["WARNINGS — RECORD STILL COUNTED", editingTrade.diagnostics.warnings, "warning"],
-                ["OMITTED FROM SPECIFIC ANALYSIS", editingTrade.diagnostics.analysis_omissions, "analysis_omission"],
-              ];
-              const hasIssues = groups.some(([, items]) => items.length > 0);
-              return <section className="trade-diagnostics" aria-label="Trade diagnostics">
-                <div className="trade-diagnostics-heading">
-                  <strong>WORKBOOK DATA CHECK</strong>
-                  <span>{editingTrade.diagnostics.has_exclusions ? "EXCLUSIONS PRESENT" : "NO ALL-STATISTICS EXCLUSIONS"}</span>
-                </div>
-                {!hasIssues && <p className="trade-diagnostics-clear">No current workbook input diagnostics.</p>}
-                {groups.map(([label, items, kind]) => items.length > 0 && (
-                  <div className={`trade-diagnostic-group trade-diagnostic-${kind}`} key={kind}>
-                    <strong>{label}</strong>
-                    <ul>{items.map((item) => <li key={item.code}>
-                      <span>{item.field ? item.field.replaceAll("_", " ") : "Record"}</span>
-                      <p>{item.message}</p>
-                    </li>)}</ul>
-                  </div>
-                ))}
-                <p className="trade-diagnostics-note">These are workbook input/data-quality classifications, not calculated P/L, R, adherence, or final statistical aggregates.</p>
-              </section>;
-            })()}
-
             <div className="trade-editor-selector-bar trade-editor-identity" aria-label="Trade identity and classification">
                 <label className="trade-field">
                   <span>Symbol</span>
