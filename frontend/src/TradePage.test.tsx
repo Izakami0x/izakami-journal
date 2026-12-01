@@ -560,7 +560,7 @@ describe("TradePage", () => {
     render(<TradePage />);
     const issueSummary = await screen.findByText("3 missing, 1 warning, 1 omission");
     expect(issueSummary.getAttribute("title")).toContain("Trade date is missing.");
-    fireEvent.click(issueSummary);
+    fireEvent.click(await screen.findByRole("button", { name: "Continue draft" }));
     expect(await screen.findByRole("dialog", { name: "Edit trade" })).toBeTruthy();
     expect(screen.getByLabelText("Symbol")).toHaveValue("EURUSD");
   });
