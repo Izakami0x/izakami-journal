@@ -302,3 +302,23 @@ Implementation is authored on `phase-09-v2` in `frontend/src/PlaybooksPage.tsx`,
 This decision changes only Playbook Library presentation and its replacement of the old View modal. Preserve all existing backend-owned metrics, eligible-trade populations, settings thresholds, API requests/response data, archive/order operations, relationship semantics, Add/Edit modal behavior, and Playbook save payloads. No backend, API, schema, calculation, workbook, dependency, CI workflow, or branch-integration changes are authorized. Continue only on `phase-09-v2`; GitHub Actions remains paused.
 
 **Verification status: NOT RUN.** Owner-run focused/full frontend tests, lint, typecheck, production build, and desktop light/dark plus narrow/mobile keyboard review remain pending.
+
+
+## D-049 — Journal trade list presentation refinement (2026-12-01)
+
+**Status:** Approved by the owner for a presentation-only Journal refinement.
+
+- Use one Journal header with a short description and the Add trade action. Remove the old Trade view label and redundant eyebrow/description.
+- Move search into the filter bar without changing its existing searchable fields or the shared Dashboard filter semantics. Show Clear filters only while at least one filter or the search query is active; clearing resets both.
+- Keep the four KPI cards in label, value, visual, caption order. Rename the final card to Avg win / avg loss. Show “Early data: {n} of 30 trades” once above the cards while fewer than 30 counted trades are available.
+- Calculate the profit-factor ring's visual percentage as gross profit / (gross profit + gross loss). This is a visual proportion only; keep the displayed profit factor and backend metric unchanged. A zero-trade population uses a neutral ring.
+- Entry/Exit display precision: EURUSD uses five decimal places; every symbol containing JPY uses three. Other symbols preserve the decimal precision already present in the saved price string. Display formatting must not mutate or round persisted values or calculations.
+- Use the table columns in this order: Date, Symbol, Side, Playbook, Entry, Exit, Net R, Net P/L, Adherence, Issues, Notes, Status. Side is Long/Short from the stored direction; dates display as 28 Nov 2026. Right-align only Entry, Exit, Net R, and Net P/L.
+- Issues must distinguish missing required fields, other exclusions, warnings, and analysis omissions by their actual diagnostic categories. Expose their details on hover, keyboard focus, and tap. Draft rows include Continue draft, which opens the existing editor directly. Notes/evidence use an accessible note icon instead of a dot.
+- Replace the list note with: “Drafts are incomplete. Archived items remain in past records.”
+
+Preserve trade data, calculations, API contracts, filtering/search scope, editor payloads, drawer behavior, and both themes. No backend, schema, workbook, dependency, or CI changes are authorized. The current API does not expose an account-currency field; do not invent a currency label for Net P/L. The existing CSS rules specified by the owner are appended after existing styles, and obsolete table nth-child alignment rules are removed.
+
+**Implementation status:** Authored on phase-09-v2 in frontend/src/TradePage.tsx, frontend/src/TradePage.test.tsx, and frontend/src/styles.css.
+
+**Verification status: NOT RUN.** Focused/full frontend tests, lint, typecheck, production build, and desktop light/dark, narrow-layout, keyboard/focus, and issue-detail interaction review remain pending. GitHub Actions remains paused.
