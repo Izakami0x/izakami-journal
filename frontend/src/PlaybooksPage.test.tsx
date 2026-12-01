@@ -585,7 +585,7 @@ describe("PlaybooksPage", () => {
     await screen.findByRole("heading", { name: "All concepts" });
     const library = screen.getByRole("region", { name: "All concepts" });
     expect(within(library).queryByText("Archived Concept")).toBeNull();
-    fireEvent.click(within(library).getByRole("button", { name: "Show archived (1)" }));
+    fireEvent.click(within(library).getByRole("button", { name: "SHOW ARCHIVED (1)" }));
     const archived = within(library).getByRole("region", { name: "Archived concepts" });
     expect(within(archived).getByText("Archived Concept")).toBeTruthy();
     expect(within(archived).getByRole("button", { name: "Restore Archived Concept" })).toBeTruthy();
@@ -605,7 +605,7 @@ describe("PlaybooksPage", () => {
     const panel = screen.getByRole("tabpanel", { name: /PLAYBOOK LIBRARY/ });
     const library = within(panel).getByRole("region", { name: "Playbook list" });
     expect(within(library).queryByText("Archived Playbook")).toBeNull();
-    fireEvent.click(within(library).getByRole("button", { name: "SHOW ARCHIVED (1)" }));
+    fireEvent.click(within(library).getByRole("button", { name: "Show archived (1)" }));
     const archived = within(library).getByRole("region", { name: "Archived Playbooks" });
     expect(within(archived).getByText("Archived Playbook")).toBeTruthy();
     fireEvent.click(within(archived).getByRole("button", { name: "Actions for Archived Playbook" }));
@@ -934,13 +934,14 @@ describe("PlaybooksPage", () => {
     fireEvent.click(within(dialog).getByRole("tab", { name: /Rules/ }));
     fireEvent.click(within(dialog).getByRole("button", { name: /Not used/ }));
     const role = within(dialog).getByRole("combobox", { name: "Role for Concept One" });
-    const needed = within(dialog).getByRole("checkbox", { name: "Needed to complete trade Concept One" });
-    expect(needed).toBeDisabled();
+    const neededBeforeRoleChange = within(dialog).getByRole("checkbox", { name: "Needed to complete trade Concept One" });
+    expect(neededBeforeRoleChange).toBeDisabled();
     fireEvent.change(role, { target: { value: "REQUIRED" } });
-    expect(role).toHaveValue("REQUIRED");
-    expect(needed).not.toBeDisabled();
-    fireEvent.click(needed);
-    expect(needed).toBeChecked();
+    expect(within(dialog).getByRole("combobox", { name: "Role for Concept One" })).toHaveValue("REQUIRED");
+    const neededAfterRoleChange = within(dialog).getByRole("checkbox", { name: "Needed to complete trade Concept One" });
+    expect(neededAfterRoleChange).not.toBeDisabled();
+    fireEvent.click(neededAfterRoleChange);
+    expect(within(dialog).getByRole("checkbox", { name: "Needed to complete trade Concept One" })).toBeChecked();
   });
   it("retains archived Concepts used by the Playbook with an Archived badge and explanation", async () => {
     render(<PlaybooksPage />);
@@ -1076,16 +1077,16 @@ describe("PlaybooksPage", () => {
     fireEvent.click(screen.getByRole("tab", { name: /PLAYBOOK LIBRARY/ }));
     fireEvent.click(screen.getByRole("button", { name: "Edit playbook" }));
     fireEvent.click(screen.getByRole("tab", { name: /Rules/ }));
-    const roleSelect = screen.getByRole("combobox", { name: "Role for Concept One" });
-    fireEvent.change(roleSelect, { target: { value: "NOT_USED" } });
-    const notUsedRow = screen.getByText("Concept One").closest(".pb-row");
+    const getRoleSelect = () => within(dialog).getByRole("combobox", { name: "Role for Concept One" });
+    fireEvent.change(getRoleSelect(), { target: { value: "NOT_USED" } });
+    const notUsedRow = within(dialog).getByText("Concept One").closest(".pb-row");
     expect(notUsedRow?.parentElement).toHaveTextContent("Not used");
 
-    fireEvent.change(roleSelect, { target: { value: "VETO" } });
-    const vetoRow = screen.getByText("Concept One").closest(".pb-row");
+    fireEvent.change(getRoleSelect(), { target: { value: "VETO" } });
+    const vetoRow = within(dialog).getByText("Concept One").closest(".pb-row");
     expect(vetoRow?.parentElement).toHaveTextContent("Veto");
 
-    fireEvent.change(roleSelect, { target: { value: "NOT_USED" } });
+    fireEvent.change(getRoleSelect(), { target: { value: "NOT_USED" } });
     fireEvent.click(screen.getByRole("button", { name: "Save" }));
     await waitFor(() => expect(savedBody.current).not.toBeNull());
     if (savedBody.current === null) throw new Error("Playbook PATCH payload was not captured.");
