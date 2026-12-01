@@ -955,7 +955,7 @@ export default function TradePage({ initialTradeId, addTradeRequest = 0, initial
           <div className="trade-empty"><strong>No matching trades</strong><p>Change the filters or search to see more records.</p><button className="trade-secondary" type="button" onClick={() => { onFiltersChange({ playbook_id: "", from_date: "", to_date: "", phase: "", status: "" }); setSearch(""); }}>Clear filters</button></div>
         ) : (
           <div className="trade-records">
-          <div className="trade-table-wrap" role="group" aria-label="Scrollable Trade table" tabIndex={0}>
+          <div className="trade-table-wrap" role="group" aria-label="Trade records table">
             <table className="trade-table"><thead><tr>
               <th aria-sort={sortKey === "date" ? (sortDirection === "asc" ? "ascending" : "descending") : "none"}><button type="button" className="trade-sort-button" onClick={() => toggleSort("date")}>Date{sortKey === "date" ? (sortDirection === "asc" ? " ↑" : " ↓") : ""}</button></th>
               <th aria-sort={sortKey === "symbol" ? (sortDirection === "asc" ? "ascending" : "descending") : "none"}><button type="button" className="trade-sort-button" onClick={() => toggleSort("symbol")}>Symbol{sortKey === "symbol" ? (sortDirection === "asc" ? " ↑" : " ↓") : ""}</button></th>
