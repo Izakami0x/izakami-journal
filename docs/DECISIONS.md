@@ -336,7 +336,7 @@ Preserve trade data, calculations, API contracts, filtering/search scope, editor
 - Confirm before discarding a changed Trade editor draft. An unchanged editor can close without a confirmation prompt.
 - Below 600px, replace the wide table presentation with individual trade cards showing Symbol, Side, Date, Net R, and Status.
 - Trade rows/cards open with Enter; after closing the drawer, focus returns to the originating row/card.
-- For recognized six-letter ISO currency pairs, show a non-blocking warning when the trade date is Saturday. The warning does not disable or reject saving.
+- For recognized six-letter currency-code pairs, show a non-blocking warning when the trade date is Saturday. The warning does not disable or reject saving.
 
 These are Journal UI/workflow and accessibility enhancements only. Preserve calculations, trade payloads, stored values, API contracts, workbook semantics, existing filter/search scope, and both themes. Date presets change only the existing date-filter fields. The Saturday forex warning is presentation-only and must not add validation, mutate trade data, or prevent saving. No backend, schema, workbook, dependency, or CI changes are authorized. Continue only on phase-09-v2; GitHub Actions remains paused.
 
