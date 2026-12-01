@@ -179,6 +179,25 @@ function isSaturdayDate(value: string): boolean {
   const parts = value.split("-").map(Number);
   return parts.length === 3 && parts.every(Number.isFinite) && new Date(Date.UTC(parts[0], parts[1] - 1, parts[2])).getUTCDay() === 6;
 }
+function compareJournalDecimals(left: string, right: string): number {
+  const parse = (value: string) => {
+    const match = value.match(/^([+-]?)(\\d+)(?:\\.(\\d+))?$/);
+    if (!match) return null;
+    return { negative: match[1] === "-", whole: match[2], fraction: match[3] ?? "" };
+  };
+  const a = parse(left);
+  const b = parse(right);
+  if (!a || !b) return Number(left) - Number(right);
+  const scale = Math.max(a.fraction.length, b.fraction.length);
+  const toScaled = (value: NonNullable<typeof a>) => {
+    const magnitude = BigInt(value.whole + value.fraction.padEnd(scale, "0"));
+    return value.negative ? -magnitude : magnitude;
+  };
+  const av = toScaled(a);
+  const bv = toScaled(b);
+  return av < bv ? -1 : av > bv ? 1 : 0;
+}
+
 function issueCountLabel(count: number, singular: string): string {
   return count + " " + (singular === "missing" ? "missing" : singular + (count === 1 ? "" : "s"));
 }
@@ -373,7 +392,7 @@ export default function TradePage({ initialTradeId, addTradeRequest = 0, initial
         if (av == null || bv == null) {
           if (av == null && bv != null) return 1;
           if (av != null && bv == null) return -1;
-        } else comparison = Number(av) - Number(bv);
+        } else comparison = compareJournalDecimals(av, bv);
       }
       return comparison === 0 ? b.sequence - a.sequence : comparison * direction;
     });
