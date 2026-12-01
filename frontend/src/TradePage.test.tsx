@@ -876,4 +876,17 @@ describe("TradePage", () => {
     }
   });
 
+
+  it("renders the Journal trade table as a non-scrollable full-width records table", async () => {
+    fetchMock.mockImplementation(async (input, init) => {
+      if (String(input) === "/api/trades") return jsonResponse([archivedTrade]);
+      return defaultFetchImplementation!(input, init);
+    });
+    render(<TradePage />);
+    const tableGroup = await screen.findByRole("group", { name: "Trade records table" });
+    expect(tableGroup.querySelector("table.trade-table")).not.toBeNull();
+    expect(tableGroup.querySelectorAll("thead th")).toHaveLength(12);
+    expect(screen.queryByRole("group", { name: "Scrollable Trade table" })).toBeNull();
+  });
+
 });
