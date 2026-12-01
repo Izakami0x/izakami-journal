@@ -619,3 +619,7 @@ D-047 owner rerun update (2026-12-01): focused Playbooks tests passed 33/33, the
 
 
 D-047 latest owner rerun: 33/33 focused Playbooks tests, 83/83 full frontend tests, and ESLint passed. A follow-up addresses the remaining TypeScript issues in the validation parser and async test payload capture. Rerun typecheck/build and complete visual review before acceptance. GitHub Actions remains paused.
+
+### Add/Edit Trade selector refinement — D-051 (2026-12-01)
+
+The owner-approved Add/Edit Trade identity selector refinement is authored on phase-09-v2. It adjusts selector order/layout, direction selected-state affordances, saved-symbol suggestions and uppercase entry, existing completion-based required markers, placeholders, and non-blocking weekend/future-date warnings. No data, validation, save, API, backend, or calculation changes are intended. Focused/full frontend tests, lint, typecheck, build, and owner visual/interaction review are pending. GitHub Actions remains paused.
