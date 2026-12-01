@@ -3512,3 +3512,17 @@ Owner-supplied local Windows transcript (exact tested HEAD and runtime versions 
 | `npm run build` | PASS | Exit code 0. |
 
 Failure analysis: (1) Playbook Edit cancellation restored focus to the search field because the detail section containing the originating Edit button was unmounted while the modal was open; (2) the Concept and Playbook archived-toggle tests expected the opposite casing from their respective rendered accessible names; (3) three tests queried native `details`/`summary` overflow triggers as buttons, but the test environment did not expose the summary trigger as a button; (4) the Required-role test retained a checkbox reference after the row moved immediately from Not used to Required; and (5) the Not-used relationship test queried duplicate Concept text from the hidden Concept panel and retained a select reference after immediate regrouping. The source fix keeps the selected detail mounted behind the Edit modal and explicitly sets `role="button"` on native overflow summaries. Test fixes align archive labels and re-query within the dialog after regrouping. No API, data model, calculations, or save semantics were changed. **These follow-up edits have not been verified yet.** Rerun all five frontend commands on the new branch tip. GitHub Actions remains paused and was not triggered.
+
+## 2026-12-01 — D-048 follow-up verification: one test-scope error remains
+
+Owner-supplied Windows frontend transcript (exact tested HEAD and runtime versions not captured):
+
+| Command | Result | Detail |
+|---|---|---|
+| `npm test -- src/PlaybooksPage.test.tsx` | FAIL | 34 passed / 1 failed out of 35. The remaining failure was `ReferenceError: dialog is not defined` in the Not-used regrouping test. |
+| `npm test` | FAIL | 84 passed / 1 failed out of 85 across six files; only `PlaybooksPage.test.tsx` failed. |
+| `npm run lint` | PASS | Exit code 0. |
+| `npm run typecheck` | FAIL | Three TS2304 errors for the undeclared `dialog` variable in the same test. |
+| `npm run build` | FAIL | Blocked by the same three TypeScript errors. |
+
+The focus-restoration, archive visibility, archive/restore, Required-role, and other Playbooks tests passed in this run. Added `const dialog = screen.getByRole("dialog")` after opening the Playbook editor and scoped the Rules tab query to that dialog in test-only commit `b8dbb00b273a6bcecffa46cbd319484b380a0bf1`. This does not change production code or test assertions. **No verification result is yet available for this latest correction.** Rerun all five frontend commands on the current branch tip. GitHub Actions remains paused and was not triggered.
