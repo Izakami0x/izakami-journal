@@ -71,7 +71,7 @@ describe("TradePage", () => {
 
   it("shows the consolidated Journal header and full-width records before a record is opened", async () => {
     render(<TradePage />);
-    expect(await screen.findByText("No trades recorded yet.")).toBeTruthy();
+    expect(await screen.findByText("No trades yet")).toBeTruthy();
     expect(screen.getByRole("region", { name: "Trade records" })).toBeTruthy();
     expect(screen.queryByRole("dialog")).toBeNull();
   });
@@ -116,7 +116,7 @@ describe("TradePage", () => {
 
   it("opens NEW TRADE in a centered editor with Whole page and By timeframe evidence modes", async () => {
     render(<TradePage />);
-    await screen.findByText("No trades recorded yet.");
+    await screen.findByText("No trades yet");
     fireEvent.click(screen.getByRole("button", { name: "+ Add trade" }));
     expect(await screen.findByRole("dialog", { name: "Add trade" })).toBeTruthy();
     expect(document.querySelector(".trade-editor-overlay-new")).toBeTruthy();
@@ -129,7 +129,7 @@ describe("TradePage", () => {
 
   it("matches the Edge Ledger New Trade editor structure and selector order", async () => {
     render(<TradePage />);
-    await screen.findByText("No trades recorded yet.");
+    await screen.findByText("No trades yet");
     fireEvent.click(screen.getByRole("button", { name: "+ Add trade" }));
 
     expect(await screen.findByRole("dialog", { name: "Add trade" })).toBeTruthy();
@@ -161,7 +161,7 @@ describe("TradePage", () => {
 
   it("keeps advanced price fields collapsed by default and removes internal Concept IDs from checklist text", async () => {
     render(<TradePage />);
-    await screen.findByText("No trades recorded yet.");
+    await screen.findByText("No trades yet");
     fireEvent.click(screen.getByRole("button", { name: "+ Add trade" }));
     const dialog = await screen.findByRole("dialog", { name: "Add trade" });
     const advanced = dialog.querySelector(".trade-editor-advanced") as HTMLDetailsElement;
@@ -178,7 +178,7 @@ describe("TradePage", () => {
 
   it("updates the required checklist progress when a Concept checkbox is toggled", async () => {
     render(<TradePage />);
-    await screen.findByText("No trades recorded yet.");
+    await screen.findByText("No trades yet");
     fireEvent.click(screen.getByRole("button", { name: "+ Add trade" }));
     const dialog = await screen.findByRole("dialog", { name: "Add trade" });
     fireEvent.change(within(dialog).getByLabelText("Playbook"), { target: { value: "PB01" } });
@@ -211,7 +211,7 @@ describe("TradePage", () => {
 
   it("requests workbook KPIs using the active shared Dashboard filters", async () => {
     render(<TradePage filters={{ playbook_id: "PB01", from_date: "2026-11-01", to_date: "2026-11-28", phase: "BACKTEST", status: "TAKEN" }} onFiltersChange={vi.fn()} />);
-    await screen.findByText("No trades recorded yet.");
+    await screen.findByText("No trades yet");
     await waitFor(() => {
       const urls = fetchMock.mock.calls.map(([input]) => String(input));
       expect(urls).toContain("/api/dashboard/aggregates?playbook_id=PB01&from_date=2026-11-01&to_date=2026-11-28&phase=BACKTEST&status=TAKEN");
@@ -249,14 +249,14 @@ describe("TradePage", () => {
 
   it("loads the journal from the Trade API and shows an empty state", async () => {
     render(<TradePage />);
-    expect(await screen.findByText("No trades recorded yet.")).toBeTruthy();
+    expect(await screen.findByText("No trades yet")).toBeTruthy();
     const requestedUrls = fetchMock.mock.calls.map(([input]) => String(input));
     expect(requestedUrls).toEqual(expect.arrayContaining(["/api/trades", "/api/trade-options"]));
   });
 
   it("creates and persists an incomplete Trade draft without fabricating required fields", async () => {
     render(<TradePage />);
-    await screen.findByText("No trades recorded yet.");
+    await screen.findByText("No trades yet");
     fireEvent.click(screen.getByRole("button", { name: "+ Add trade" }));
     fireEvent.change(screen.getByLabelText("Symbol"), { target: { value: "EURUSD" } });
     fireEvent.click(screen.getByRole("button", { name: "Save trade" }));
@@ -407,7 +407,7 @@ describe("TradePage", () => {
       return jsonResponse({ detail: "Unexpected test request" }, 404);
     });
     render(<TradePage />);
-    await screen.findByText("No trades recorded yet.");
+    await screen.findByText("No trades yet");
     fireEvent.click(screen.getByRole("button", { name: "+ Add trade" }));
     fireEvent.change(screen.getByLabelText("Date"), { target: { value: "2026-11-27" } });
     fireEvent.click(screen.getByRole("button", { name: "Save trade" }));
@@ -450,7 +450,7 @@ describe("TradePage", () => {
     });
 
     render(<TradePage />);
-    await screen.findByText("No trades recorded yet.");
+    await screen.findByText("No trades yet");
     fireEvent.click(screen.getByRole("button", { name: "+ Add trade" }));
     const editor = screen.getByRole("dialog", { name: "Add trade" });
     fireEvent.change(within(editor).getByLabelText("Playbook"), { target: { value: "PB01" } });
@@ -521,13 +521,13 @@ describe("TradePage", () => {
 
   it("shows a neutral profit-factor ring when there are no counted trades", async () => {
     render(<TradePage />);
-    await screen.findByText("No trades recorded yet.");
+    await screen.findByText("No trades yet");
     expect(document.querySelector(".trade-kpi-ring.is-neutral")).toBeTruthy();
   });
 
   it("shows Clear filters only for an active filter or search and clears both", async () => {
     render(<TradePage />);
-    await screen.findByText("No trades recorded yet.");
+    await screen.findByText("No trades yet");
     expect(screen.queryByRole("button", { name: "Clear filters" })).toBeNull();
     const searchInput = screen.getByRole("textbox", { name: "Search trades" });
     fireEvent.change(searchInput, { target: { value: "EURUSD" } });
@@ -568,6 +568,169 @@ describe("TradePage", () => {
     fireEvent.click(await screen.findByRole("button", { name: "Continue draft" }));
     expect(await screen.findByRole("dialog", { name: "Edit trade" })).toBeTruthy();
     expect(screen.getByLabelText("Symbol")).toHaveValue("EURUSD");
+  });
+
+
+  it("opens the Add trade editor from the No trades yet state", async () => {
+    render(<TradePage />);
+    await screen.findByText("No trades yet");
+    fireEvent.click(screen.getByRole("button", { name: "+ Add trade" }));
+    expect(screen.getByRole("dialog", { name: "Add trade" })).toBeTruthy();
+  });
+
+  it("shows a loading error with Retry and recovers when the request succeeds", async () => {
+    let shouldFail = true;
+    const base = fetchMock.getMockImplementation();
+    fetchMock.mockImplementation(async (input, init) => {
+      if (String(input) === "/api/trades" && (init?.method ?? "GET") === "GET" && shouldFail) {
+        shouldFail = false;
+        return jsonResponse({ detail: "Temporary connection error" }, 503);
+      }
+      return base!(input, init);
+    });
+    render(<TradePage />);
+    expect(await screen.findByText("Temporary connection error")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Retry" }));
+    await screen.findByText("No trades yet");
+    expect(screen.queryByRole("button", { name: "Retry" })).toBeNull();
+  });
+
+  it("shows No matching trades and clears search and filters", async () => {
+    fetchMock.mockImplementation(async (input, init) => {
+      if (String(input) === "/api/trades") return jsonResponse([archivedTrade]);
+      const base = fetchMock.getMockImplementation();
+      return base!(input, init);
+    });
+    render(<TradePage />);
+    await screen.findByRole("button", { name: "View Trade #1" });
+    fireEvent.change(screen.getByRole("textbox", { name: "Search trades" }), { target: { value: "does-not-exist" } });
+    expect(await screen.findByText("No matching trades")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Clear filters" }));
+    expect(await screen.findByRole("button", { name: "View Trade #1" })).toBeTruthy();
+  });
+
+  it("sorts Date newest first by default and sorts Symbol, Net R and Net P/L on demand", async () => {
+    const records = [
+      { ...archivedTrade, id: "older", sequence: 1, trade_date: "2026-11-18", symbol: "GBPUSD", calculation: { r_multiple: "1", net_pl: "10", outcome: "WIN" } },
+      { ...archivedTrade, id: "newer", sequence: 2, trade_date: "2026-11-21", symbol: "EURUSD", calculation: { r_multiple: "2", net_pl: "30", outcome: "WIN" } },
+      { ...archivedTrade, id: "middle", sequence: 3, trade_date: "2026-11-19", symbol: "USDJPY", calculation: { r_multiple: "-1", net_pl: "-5", outcome: "LOSS" } },
+    ];
+    fetchMock.mockImplementation(async (input, init) => {
+      if (String(input) === "/api/trades") return jsonResponse(records);
+      const base = fetchMock.getMockImplementation();
+      return base!(input, init);
+    });
+    render(<TradePage />);
+    const rowSymbols = () => screen.getAllByRole("button", { name: /^View Trade #/ }).map((button) => button.textContent);
+    await screen.findByRole("button", { name: "View Trade #2" });
+    expect(rowSymbols()).toEqual(["EURUSD", "USDJPY", "GBPUSD"]);
+    fireEvent.click(screen.getByRole("button", { name: /^Symbol/ }));
+    expect(rowSymbols()).toEqual(["EURUSD", "GBPUSD", "USDJPY"]);
+    fireEvent.click(screen.getByRole("button", { name: /^Net R/ }));
+    expect(rowSymbols()).toEqual(["USDJPY", "GBPUSD", "EURUSD"]);
+    fireEvent.click(screen.getByRole("button", { name: /^Net P\/L/ }));
+    expect(rowSymbols()).toEqual(["USDJPY", "GBPUSD", "EURUSD"]);
+  });
+
+  it("applies This week, This month and All date presets without clearing other filters", async () => {
+    const onFiltersChange = vi.fn();
+    render(<TradePage filters={{ playbook_id: "PB01", from_date: "", to_date: "", phase: "", status: "" }} onFiltersChange={onFiltersChange} />);
+    const today = new Date();
+    const iso = (date: Date) => date.getFullYear() + "-" + String(date.getMonth() + 1).padStart(2, "0") + "-" + String(date.getDate()).padStart(2, "0");
+    const weekStart = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+    weekStart.setDate(weekStart.getDate() - ((weekStart.getDay() + 6) % 7));
+    fireEvent.click(screen.getByRole("button", { name: "This week" }));
+    expect(onFiltersChange).toHaveBeenLastCalledWith({ playbook_id: "PB01", from_date: iso(weekStart), to_date: iso(today), phase: "", status: "" });
+    fireEvent.click(screen.getByRole("button", { name: "This month" }));
+    expect(onFiltersChange).toHaveBeenLastCalledWith({ playbook_id: "PB01", from_date: iso(new Date(today.getFullYear(), today.getMonth(), 1)), to_date: iso(today), phase: "", status: "" });
+    fireEvent.click(screen.getByRole("button", { name: "All" }));
+    expect(onFiltersChange).toHaveBeenLastCalledWith({ playbook_id: "PB01", from_date: "", to_date: "", phase: "", status: "" });
+  });
+
+  it("retains editor input and shows an error when saving fails", async () => {
+    fetchMock.mockImplementation(async (input, init) => {
+      if (String(input) === "/api/trades" && init?.method === "POST") return jsonResponse({ detail: "Save rejected by server" }, 400);
+      const base = fetchMock.getMockImplementation();
+      return base!(input, init);
+    });
+    render(<TradePage />);
+    await screen.findByText("No trades yet");
+    fireEvent.click(screen.getByRole("button", { name: "+ Add trade" }));
+    const symbol = screen.getByRole("textbox", { name: "Symbol" });
+    fireEvent.change(symbol, { target: { value: "EURUSD" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save trade" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("Save rejected by server");
+    expect(symbol).toHaveValue("EURUSD");
+    expect(screen.getByRole("dialog", { name: "Add trade" })).toBeTruthy();
+  });
+
+  it("asks before discarding unsaved editor changes", async () => {
+    const confirm = vi.spyOn(window, "confirm").mockReturnValue(false);
+    render(<TradePage />);
+    await screen.findByText("No trades yet");
+    fireEvent.click(screen.getByRole("button", { name: "+ Add trade" }));
+    fireEvent.change(screen.getByRole("textbox", { name: "Symbol" }), { target: { value: "EURUSD" } });
+    fireEvent.click(screen.getByRole("button", { name: "Close trade editor" }));
+    expect(screen.getByRole("dialog", { name: "Add trade" })).toBeTruthy();
+    expect(confirm).toHaveBeenCalledOnce();
+    confirm.mockReturnValue(true);
+    fireEvent.click(screen.getByRole("button", { name: "Close trade editor" }));
+    await waitFor(() => expect(screen.queryByRole("dialog", { name: "Add trade" })).toBeNull());
+    confirm.mockRestore();
+  });
+
+  it("warns for Saturday forex dates without blocking the save", async () => {
+    let submitted: Record<string, unknown> | null = null;
+    fetchMock.mockImplementation(async (input, init) => {
+      if (String(input) === "/api/trades" && init?.method === "POST") {
+        submitted = JSON.parse(String(init.body));
+        return jsonResponse({ ...archivedTrade, ...submitted, id: "new-trade", sequence: 2 }, 201);
+      }
+      const base = fetchMock.getMockImplementation();
+      return base!(input, init);
+    });
+    render(<TradePage />);
+    await screen.findByText("No trades yet");
+    fireEvent.click(screen.getByRole("button", { name: "+ Add trade" }));
+    fireEvent.change(screen.getByRole("textbox", { name: "Symbol" }), { target: { value: "EURUSD" } });
+    fireEvent.change(screen.getByLabelText("Date"), { target: { value: "2026-11-28" } });
+    expect(screen.getByText("Saturday date for a forex pair. You can still save this trade.")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Save trade" }));
+    await screen.findByText("Trade saved to the journal.");
+    expect(submitted).not.toBeNull();
+    expect(submitted?.trade_date).toBe("2026-11-28");
+  });
+
+  it("opens a trade row with Enter and restores focus to that row after closing", async () => {
+    fetchMock.mockImplementation(async (input, init) => {
+      if (String(input) === "/api/trades") return jsonResponse([archivedTrade]);
+      const base = fetchMock.getMockImplementation();
+      return base!(input, init);
+    });
+    render(<TradePage />);
+    await screen.findByRole("button", { name: "View Trade #1" });
+    const row = screen.getByRole("button", { name: "View Trade #1" }).closest("tr");
+    expect(row).not.toBeNull();
+    (row as HTMLTableRowElement).focus();
+    fireEvent.keyDown(row as HTMLTableRowElement, { key: "Enter" });
+    expect(await screen.findByRole("dialog", { name: /EURUSD/ })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Close trade details" }));
+    await waitFor(() => expect(document.activeElement).toBe(row));
+  });
+
+  it("renders mobile trade cards with symbol, side, date, Net R and status", async () => {
+    const trade = { ...archivedTrade, calculation: { net_pl: "12", r_multiple: "1.25", outcome: "WIN" } };
+    fetchMock.mockImplementation(async (input, init) => {
+      if (String(input) === "/api/trades") return jsonResponse([trade]);
+      const base = fetchMock.getMockImplementation();
+      return base!(input, init);
+    });
+    render(<TradePage />);
+    const card = await screen.findByRole("button", { name: /Open EURUSD Long trade/ });
+    expect(within(card).getByText("Long")).toBeTruthy();
+    expect(within(card).getByText("20 Nov 2026")).toBeTruthy();
+    expect(within(card).getByText("1.25R")).toBeTruthy();
+    expect(within(card).getByText("Taken")).toBeTruthy();
   });
 
 });
