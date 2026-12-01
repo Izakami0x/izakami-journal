@@ -737,4 +737,31 @@ describe("TradePage", () => {
     expect(within(card).getByText("Taken")).toBeTruthy();
   });
 
+
+  it("preserves sort order and restores page scroll when the trade drawer closes", async () => {
+    const records = [
+      { ...archivedTrade, id: "trade-b", sequence: 1, symbol: "GBPUSD" },
+      { ...archivedTrade, id: "trade-a", sequence: 2, symbol: "EURUSD" },
+    ];
+    const base = defaultFetchImplementation;
+    fetchMock.mockImplementation(async (input, init) => {
+      if (String(input) === "/api/trades") return jsonResponse(records);
+      return base!(input, init);
+    });
+    const scrollDescriptor = Object.getOwnPropertyDescriptor(window, "scrollY");
+    Object.defineProperty(window, "scrollY", { configurable: true, value: 245 });
+    const scrollTo = vi.spyOn(window, "scrollTo").mockImplementation(() => undefined);
+    render(<TradePage />);
+    await screen.findByRole("button", { name: "View Trade #1" });
+    fireEvent.click(screen.getByRole("button", { name: /^Symbol/ }));
+    expect(screen.getAllByRole("button", { name: /^View Trade #/ }).map((button) => button.textContent)).toEqual(["EURUSD", "GBPUSD"]);
+    fireEvent.click(screen.getByRole("button", { name: "View Trade #2" }));
+    fireEvent.click(screen.getByRole("button", { name: "Close trade details" }));
+    await waitFor(() => expect(scrollTo).toHaveBeenCalledWith(0, 245));
+    expect(screen.getAllByRole("button", { name: /^View Trade #/ }).map((button) => button.textContent)).toEqual(["EURUSD", "GBPUSD"]);
+    if (scrollDescriptor) Object.defineProperty(window, "scrollY", scrollDescriptor);
+    else Reflect.deleteProperty(window, "scrollY");
+    scrollTo.mockRestore();
+  });
+
 });
