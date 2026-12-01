@@ -628,3 +628,5 @@ The owner-approved Add/Edit Trade identity selector refinement is authored on ph
 ## D-051 focused test selector follow-up — 2026-12-01
 
 The first owner-provided focused TradePage test run reported 23/39 passing. Captured failures indicate that exact label/name queries do not account for the visible required-marker asterisks. A test-only selector correction now uses prefix matching; the corrected run is pending. D-051 remains unverified, and no production behavior was changed by this correction. GitHub Actions remains paused.
+
+D-051 focused-test follow-up (2026-12-01): the owner-provided rerun reported 29/39 tests passing. The remaining failures were test-query mismatches (datalist-backed Symbol role and ambiguous Playbook/Date labels). Test-only corrections are committed as `47f9d76f871c3ce6277d394a2d2f6a344e8c8655`; rerun the focused suite before claiming verification. Production behavior is unchanged; GitHub Actions remains paused.
