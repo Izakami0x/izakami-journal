@@ -688,7 +688,7 @@ describe("TradePage", () => {
     confirm.mockRestore();
   });
 
-  it("warns for Saturday forex dates without blocking the save", async () => {
+  it("warns for weekend forex dates without blocking the save", async () => {
     let submitted: Record<string, unknown> | null = null;
     fetchMock.mockImplementation(async (input, init) => {
       if (String(input) === "/api/trades" && init?.method === "POST") {
@@ -706,6 +706,9 @@ describe("TradePage", () => {
     expect(screen.getByText("Weekend date. Check before saving.")).toBeTruthy();
     expect(screen.getByLabelText("Date")).toHaveAttribute("aria-describedby", "trade-date-warning");
     expect(screen.getByLabelText("Date")).toHaveClass("has-warning");
+    fireEvent.change(screen.getByLabelText("Date"), { target: { value: "2026-11-29" } });
+    expect(screen.getByText("Weekend date. Check before saving.")).toBeTruthy();
+    fireEvent.change(screen.getByLabelText("Date"), { target: { value: "2026-11-28" } });
     fireEvent.click(screen.getByRole("button", { name: "Save trade" }));
     await screen.findByText("Trade draft saved to the journal.");
     expect(submitted).not.toBeNull();
