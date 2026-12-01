@@ -1882,3 +1882,8 @@ Owner-provided Windows frontend run on Vitest 5.1.1 reports 38/39 focused TradeP
 ## D-051 focused test regex correction — 2026-12-01
 
 Owner-provided Windows Vitest 5.1.1 run reports 38/39 focused TradePage tests passing. The remaining test now correctly scopes required price assertions to `.trade-editor-prices`, but the generated prefix RegExp treated the parentheses in `Initial stop (1R)` as regex operators. Test-only correction committed as `670d6f2765f9df065a09a19b954963da69ad7df4`: escape regex metacharacters in each required price label before matching. No production source or CSS changed. The corrected focused suite has NOT RUN. Do not infer the tested HEAD from the transcript. GitHub Actions remains paused.
+
+
+## 2026-12-01 — D-051 test-file syntax correction
+
+The owner-provided Windows run of `npm test -- src/TradePage.test.tsx` did not execute any tests: esbuild reported a transform syntax error on the required-price label assertion at `frontend/src/TradePage.test.tsx:741`. The preceding regex-escaping correction had been malformed during patch construction. Corrected the test-only assertion in commit `07cc2157731388d5e03f74676359ae8478c6c294` by using `getByLabelText(name, { exact: false })` inside the already-scoped `.trade-editor-prices` container; this avoids regex escaping entirely. The resulting source line was fetched and checked. No production source, CSS, API, or behavior changed. The corrected focused suite has NOT RUN; rerun it before interpreting D-051 verification. The failed run provides no test pass/fail count. Do not infer the exact tested HEAD. GitHub Actions remains paused and was not triggered.
