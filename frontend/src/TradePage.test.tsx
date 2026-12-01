@@ -626,6 +626,10 @@ describe("TradePage", () => {
     const rowSymbols = () => screen.getAllByRole("button", { name: /^View Trade #/ }).map((button) => button.textContent);
     await screen.findByRole("button", { name: "View Trade #2" });
     expect(rowSymbols()).toEqual(["EURUSD", "USDJPY", "GBPUSD"]);
+    fireEvent.click(screen.getByRole("button", { name: /^Date/ }));
+    expect(rowSymbols()).toEqual(["GBPUSD", "USDJPY", "EURUSD"]);
+    fireEvent.click(screen.getByRole("button", { name: /^Date/ }));
+    expect(rowSymbols()).toEqual(["EURUSD", "USDJPY", "GBPUSD"]);
     fireEvent.click(screen.getByRole("button", { name: /^Symbol/ }));
     expect(rowSymbols()).toEqual(["EURUSD", "GBPUSD", "USDJPY"]);
     fireEvent.click(screen.getByRole("button", { name: /^Net R/ }));
