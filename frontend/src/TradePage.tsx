@@ -616,7 +616,6 @@ export default function TradePage({ initialTradeId, addTradeRequest = 0, initial
         return <div className="trade-drawer-overlay" onMouseDown={(event) => { if (event.target === event.currentTarget) closeDrawer(); }}>
           <section className="trade-drawer" role="dialog" aria-modal={editingId === null} aria-labelledby="trade-drawer-title" onKeyDown={(event) => { if (event.key === "Escape" && editingId === null) closeDrawer(); }}>
             <header className="trade-drawer-header">
-            {notice && <div className="trade-feedback trade-drawer-feedback" role="status">{notice}</div>}
               <div className="trade-drawer-navigation">
                 <button type="button" onClick={() => { const next = sortedTrades[index - 1]; if (next) setSelectedTradeId(next.id); }} disabled={index <= 0} aria-label="Newer trade">‹</button>
                 <button type="button" onClick={() => { const next = sortedTrades[index + 1]; if (next) setSelectedTradeId(next.id); }} disabled={index < 0 || index >= sortedTrades.length - 1} aria-label="Older trade">›</button>
@@ -626,6 +625,7 @@ export default function TradePage({ initialTradeId, addTradeRequest = 0, initial
               <button type="button" className="trade-secondary" onClick={handleEditTrade}>EDIT TRADE</button>
               <button ref={drawerCloseRef} type="button" className="trade-drawer-close" onClick={closeDrawer} aria-label="Close trade details">×</button>
             </header>
+            {notice && <div className="trade-feedback trade-drawer-feedback" role="status">{notice}</div>}
             <div className="trade-result-strip"><span>NET RESULT</span><strong className={result?.r_multiple == null ? "" : Number(result.r_multiple) >= 0 ? "trade-positive" : "trade-negative"}>{result?.r_multiple == null ? "—" : formatJournalDecimal(result.r_multiple) + "R"}</strong><span className={result?.net_pl == null ? "" : Number(result.net_pl) >= 0 ? "trade-positive" : "trade-negative"}>{result?.net_pl == null ? "Net P/L —" : "Net P/L " + formatJournalDecimal(result.net_pl)}</span><span>{adherence?.rule_adherence == null ? "Adherence —" : "Adherence " + (Number(adherence.rule_adherence) * 100).toFixed(1) + "%"}</span><span>{adherence ? "Rules " + adherence.rules_met + "/" + adherence.rules_required : "Rules —"}</span></div>
             <div className="trade-drawer-tabs" role="tablist" aria-label="Trade details">
               {(["Notes", "Stats", "Playbook"] as const).map((tab) => <button key={tab} type="button" role="tab" aria-selected={drawerTab === tab} className={drawerTab === tab ? "active" : ""} onClick={() => setDrawerTab(tab)}>{tab}</button>)}
