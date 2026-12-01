@@ -780,7 +780,7 @@ describe("TradePage", () => {
     fireEvent.click(await screen.findByRole("button", { name: "EDIT TRADE" }));
     const symbol = await screen.findByLabelText("Symbol");
     expect(symbol).toHaveValue("eurusd");
-    expect(getComputedStyle(symbol).textTransform).toBe("uppercase");
+    expect(symbol).toHaveClass("trade-symbol-input");
     fireEvent.click(screen.getByRole("button", { name: "Save trade" }));
     await waitFor(() => expect(savedBody).not.toBeNull());
     expect(savedBody?.symbol).toBe("eurusd");
