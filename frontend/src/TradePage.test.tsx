@@ -732,7 +732,7 @@ describe("TradePage", () => {
     expect(within(editor).getByRole("option", { name: "Select playbook" })).toBeTruthy();
     expect(within(editor).getByRole("option", { name: "Select phase" })).toBeTruthy();
     for (const name of ["Symbol", "Date", "Playbook"]) {
-      expect(within(editor).getByLabelText(new RegExp("^" + name)).getAttribute("aria-required")).toBe("true");
+      expect(getSelectorField(editor, new RegExp("^" + name)).getAttribute("aria-required")).toBe("true");
     }
     expect(within(editor).getByRole("group", { name: "Direction" }).getAttribute("aria-required")).toBe("true");
     expect(within(editor).getByLabelText("Time").getAttribute("aria-required")).toBeNull();
@@ -806,7 +806,7 @@ describe("TradePage", () => {
     fireEvent.change(getSelectorField(screen.getByRole("dialog", { name: "Add trade" }), /^Date/), { target: { value: dateValue } });
     expect(screen.getByText("Future date. Check before saving.")).toBeTruthy();
     expect(screen.queryByText("Weekend date. Check before saving.")).toBeNull();
-    fireEvent.change(screen.getByLabelText("Status"), { target: { value: "MISSED" } });
+    fireEvent.change(getSelectorField(screen.getByRole("dialog", { name: "Add trade" }), /^Status/), { target: { value: "MISSED" } });
     expect(screen.getByText("Weekend date. Check before saving.")).toBeTruthy();
     expect(screen.queryByText("Future date. Check before saving.")).toBeNull();
   });
