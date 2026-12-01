@@ -1553,7 +1553,6 @@ h1:focus-visible { outline:2px solid var(--brand-focus); outline-offset:4px; bor
   grid-template-columns: minmax(320px,400px) minmax(0,1fr);
   grid-template-areas:
     "actions actions"
-    "diagnostics diagnostics"
     "identity identity"
     "prices evidence"
     "concepts evidence"
@@ -1564,7 +1563,6 @@ h1:focus-visible { outline:2px solid var(--brand-focus); outline-offset:4px; bor
   padding: 0 20px 20px;
 }
 .trade-editor-topbar { grid-area: actions; }
-.trade-editor-form > .trade-diagnostics { grid-area: diagnostics; margin: 0 20px; }
 .trade-editor-identity { grid-area: identity; }
 .trade-editor-prices { grid-area: prices; }
 .trade-playbook-checklist { grid-area: concepts; }
@@ -1588,19 +1586,16 @@ h1:focus-visible { outline:2px solid var(--brand-focus); outline-offset:4px; bor
     grid-template-columns: minmax(0,1fr);
     grid-template-areas:
       "actions"
-      "diagnostics"
       "identity"
       "prices"
       "concepts"
       "advanced"
       "evidence";
   }
-  .trade-editor-form > .trade-diagnostics { margin: 0 16px; }
   .trade-editor .trade-evidence-context { grid-template-columns: minmax(0,1fr); }
 }
 @media (max-width: 600px) {
   .trade-editor-form { gap: 16px !important; padding: 0 12px 16px; }
-  .trade-editor-form > .trade-diagnostics { margin: 0 12px; }
 }
 
 .trade-editor-heading p { white-space: nowrap; }
@@ -1622,19 +1617,6 @@ h1:focus-visible { outline:2px solid var(--brand-focus); outline-offset:4px; bor
 }
 
 .trade-editor-identity > .trade-field:first-child { grid-column: span 2; }
-.trade-editor-form:not(:has(> .trade-diagnostics)) {
-  grid-template-areas:
-    "actions actions"
-    "identity identity"
-    "prices evidence"
-    "concepts evidence"
-    "advanced evidence";
-}
-@media (max-width: 900px) {
-  .trade-editor-form:not(:has(> .trade-diagnostics)) {
-    grid-template-areas: "actions" "identity" "prices" "concepts" "advanced" "evidence";
-  }
-}
 @media (max-width: 600px) {
   .trade-editor-identity > .trade-field:first-child { grid-column: auto; }
 }
