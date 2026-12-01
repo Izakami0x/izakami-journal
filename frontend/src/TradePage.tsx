@@ -893,12 +893,23 @@ export default function TradePage({ initialTradeId, addTradeRequest = 0, initial
       )}
 
       <section className="trade-card trade-library" aria-label="Trade records">
-        {loading ? <p className="trade-state">Loading journal…</p> : trades.length === 0 ? (
-          <div className="trade-empty"><strong>No trades recorded yet.</strong><p>Create a Trade entry to begin. Incomplete entries are saved as drafts and are not automatically counted in statistics.</p></div>
-        ) : filteredTrades.length === 0 ? <p className="trade-state">No trades match these filters or the current search.</p> : (
+        {loading ? <p className="trade-state">Loading journal…</p> : loadError ? (
+          <div className="trade-empty trade-load-error" role="alert"><strong>Journal could not be loaded.</strong><p>{loadError}</p><button className="trade-primary" type="button" onClick={retryLoad}>Retry</button></div>
+        ) : trades.length === 0 ? (
+          <div className="trade-empty"><strong>No trades yet</strong><p>Create a trade entry to begin. Incomplete entries are saved as drafts and are not automatically counted in statistics.</p><button className="trade-primary" type="button" onClick={startNew}>+ Add trade</button></div>
+        ) : sortedTrades.length === 0 ? (
+          <div className="trade-empty"><strong>No matching trades</strong><p>Change the filters or search to see more records.</p><button className="trade-secondary" type="button" onClick={() => { onFiltersChange({ playbook_id: "", from_date: "", to_date: "", phase: "", status: "" }); setSearch(""); }}>Clear filters</button></div>
+        ) : (
+          <div className="trade-records">
           <div className="trade-table-wrap" role="group" aria-label="Scrollable Trade table" tabIndex={0}>
-            <table className="trade-table"><thead><tr><th>Date</th><th>Symbol</th><th>Side</th><th>Playbook</th><th>Entry</th><th>Exit</th><th>Net R</th><th>Net P/L</th><th>Adherence</th><th>Issues</th><th>Notes</th><th>Status</th></tr></thead>
-              <tbody>{filteredTrades.map((trade) => {
+            <table className="trade-table"><thead><tr>
+              <th aria-sort={sortKey === "date" ? (sortDirection === "asc" ? "ascending" : "descending") : "none"}><button type="button" className="trade-sort-button" onClick={() => toggleSort("date")}>Date{sortKey === "date" ? (sortDirection === "asc" ? " ↑" : " ↓") : ""}</button></th>
+              <th aria-sort={sortKey === "symbol" ? (sortDirection === "asc" ? "ascending" : "descending") : "none"}><button type="button" className="trade-sort-button" onClick={() => toggleSort("symbol")}>Symbol{sortKey === "symbol" ? (sortDirection === "asc" ? " ↑" : " ↓") : ""}</button></th>
+              <th>Side</th><th>Playbook</th><th>Entry</th><th>Exit</th>
+              <th aria-sort={sortKey === "net_r" ? (sortDirection === "asc" ? "ascending" : "descending") : "none"}><button type="button" className="trade-sort-button" onClick={() => toggleSort("net_r")}>Net R{sortKey === "net_r" ? (sortDirection === "asc" ? " ↑" : " ↓") : ""}</button></th>
+              <th aria-sort={sortKey === "net_pl" ? (sortDirection === "asc" ? "ascending" : "descending") : "none"}><button type="button" className="trade-sort-button" onClick={() => toggleSort("net_pl")}>Net P/L{sortKey === "net_pl" ? (sortDirection === "asc" ? " ↑" : " ↓") : ""}</button></th>
+              <th>Adherence</th><th>Issues</th><th>Notes</th><th>Status</th></tr></thead>
+              <tbody>{sortedTrades.map((trade) => {
                 const hasNotes = Boolean(trade.notes?.trim() || Object.values(trade.evidence_links).some(Boolean));
                 const result = trade.calculation;
                 const adherenceValue = trade.adherence?.rule_adherence;
@@ -917,9 +928,9 @@ export default function TradePage({ initialTradeId, addTradeRequest = 0, initial
                   ["Warnings", trade.diagnostics.warnings],
                   ["Analysis omissions", trade.diagnostics.analysis_omissions],
                 ];
-                return <tr key={trade.id} tabIndex={0} onClick={(event) => { const trigger = event.currentTarget.querySelector<HTMLButtonElement>(".trade-table-open"); if (trigger) openTrade(trade, trigger); }} onKeyDown={(event) => { if (event.target !== event.currentTarget) return; if (event.key === "Enter" || event.key === " ") { event.preventDefault(); const trigger = event.currentTarget.querySelector<HTMLButtonElement>(".trade-table-open"); if (trigger) openTrade(trade, trigger); } }}>
+                return <tr key={trade.id} tabIndex={0} onClick={(event) => { if (event.target === event.currentTarget) openTrade(trade, event.currentTarget); }} onKeyDown={(event) => { if (event.target !== event.currentTarget) return; if (event.key === "Enter" || event.key === " ") { event.preventDefault(); openTrade(trade, event.currentTarget); } }}>
                   <td>{formatJournalDate(trade.trade_date)}</td>
-                  <td><button type="button" className="trade-table-open" onClick={(event) => { event.stopPropagation(); openTrade(trade, event.currentTarget); }} aria-label={"View Trade #" + trade.sequence}>{trade.symbol ?? "Unspecified"}</button></td>
+                  <td><button type="button" className="trade-table-open" onClick={(event) => { event.stopPropagation(); const row = event.currentTarget.closest("tr"); openTrade(trade, row ?? event.currentTarget); }} aria-label={"View Trade #" + trade.sequence}>{trade.symbol ?? "Unspecified"}</button></td>
                   <td>{trade.direction === "LONG" ? "Long" : trade.direction === "SHORT" ? "Short" : "—"}</td>
                   <td>{trade.playbook?.name ?? "—"}{trade.playbook?.is_archived ? " · Archived" : ""}</td>
                   <td className="is-number">{formatJournalPrice(trade.entry_price, trade.symbol)}</td>
@@ -931,8 +942,22 @@ export default function TradePage({ initialTradeId, addTradeRequest = 0, initial
                   <td>{hasNotes ? <span className="trade-note-icon" role="img" aria-label="Notes or evidence available">▤</span> : <span aria-label="No notes or evidence">—</span>}</td>
                   <td><span className={trade.status === "MISSED" ? "trade-status missed" : trade.draft.is_incomplete ? "trade-status draft" : "trade-status"}>{trade.status === "MISSED" ? "Missed" : trade.draft.is_incomplete ? "Draft" : "Taken"}</span>{trade.draft.is_incomplete && <button type="button" className="trade-continue-draft" onClick={(event) => { event.stopPropagation(); setEditTrigger(event.currentTarget); editTrade(trade); }}>Continue draft</button>}</td>
                 </tr>;
-              })}{filteredTrades.length === 0 && <tr><td colSpan={12}>No trades match these filters.</td></tr>}</tbody>
+              })}</tbody>
             </table>
+          </div>
+          <div className="trade-mobile-cards" aria-label="Trade cards">
+            {sortedTrades.map((trade) => (
+              <article key={trade.id} className="trade-mobile-card" role="button" tabIndex={0}
+                aria-label={"Open " + (trade.symbol ?? "trade") + " " + (trade.direction === "LONG" ? "Long" : trade.direction === "SHORT" ? "Short" : "") + " trade"}
+                onClick={(event) => openTrade(trade, event.currentTarget)}
+                onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); openTrade(trade, event.currentTarget); } }}>
+                <header><strong>{trade.symbol ?? "Unspecified"}</strong><span className={trade.status === "MISSED" ? "trade-status missed" : trade.draft.is_incomplete ? "trade-status draft" : "trade-status"}>{trade.status === "MISSED" ? "Missed" : trade.draft.is_incomplete ? "Draft" : "Taken"}</span></header>
+                <div><span>Side</span><strong>{trade.direction === "LONG" ? "Long" : trade.direction === "SHORT" ? "Short" : "—"}</strong></div>
+                <div><span>Date</span><strong>{formatJournalDate(trade.trade_date)}</strong></div>
+                <div><span>Net R</span><strong>{trade.calculation?.r_multiple == null ? "—" : formatJournalDecimal(trade.calculation.r_multiple) + "R"}</strong></div>
+              </article>
+            ))}
+          </div>
           </div>
         )}
         <p className="trade-list-note">Drafts are incomplete. Archived items remain in past records.</p>
