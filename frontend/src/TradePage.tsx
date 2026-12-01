@@ -43,6 +43,8 @@ type PlaybookDetail = {
 };
 type JournalSummary = { trade_count: number; wins?: number; losses?: number; breakeven?: number; gross_profit?: string | null; gross_loss?: string | null; net_pl: string | null; net_r?: string | null; profit_factor: string | null; win_rate: string | null; risk_reward?: { average_winner_r?: string | null; average_loser_r?: string | null; realized_reward_risk?: string | null }; cumulative_r_curve?: { points: Array<{ cumulative_r: string }> } };
 type JournalSettings = { mistake_tags: string[] };
+type JournalSortKey = "date" | "symbol" | "net_r" | "net_pl";
+type JournalSortDirection = "asc" | "desc";
 type TradeDraft = {
   trade_date: string; entry_time: string; symbol: string; direction: string; playbook_id: string;
   phase: string; status: string; entry_price: string; initial_stop: string; exit_price: string;
@@ -157,6 +159,26 @@ function formatJournalDate(value: string | null): string {
   return match[3] + " " + months[month - 1] + " " + match[1];
 }
 
+function localISODate(date: Date): string {
+  return date.getFullYear() + "-" + String(date.getMonth() + 1).padStart(2, "0") + "-" + String(date.getDate()).padStart(2, "0");
+}
+function datePresetRange(preset: "week" | "month" | "all", today = new Date()): { from_date: string; to_date: string } {
+  const end = localISODate(today);
+  if (preset === "all") return { from_date: "", to_date: "" };
+  if (preset === "month") return { from_date: end.slice(0, 7) + "-01", to_date: end };
+  const start = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+  start.setDate(start.getDate() - ((start.getDay() + 6) % 7));
+  return { from_date: localISODate(start), to_date: end };
+}
+const FOREX_CURRENCY_CODES = new Set(["USD", "EUR", "GBP", "JPY", "CHF", "CAD", "AUD", "NZD", "CNY", "CNH", "HKD", "SGD", "SEK", "NOK", "DKK", "PLN", "CZK", "HUF", "TRY", "MXN", "ZAR", "ILS", "THB", "MYR", "IDR", "PHP"]);
+function isForexSymbol(symbol: string): boolean {
+  const value = symbol.trim().toUpperCase();
+  return value.length === 6 && FOREX_CURRENCY_CODES.has(value.slice(0, 3)) && FOREX_CURRENCY_CODES.has(value.slice(3, 6));
+}
+function isSaturdayDate(value: string): boolean {
+  const match = value.match(/^(\\d{4})-(\\d{2})-(\\d{2})$/);
+  return Boolean(match && new Date(Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3]))).getUTCDay() === 6);
+}
 function issueCountLabel(count: number, singular: string): string {
   return count + " " + (singular === "missing" ? "missing" : singular + (count === 1 ? "" : "s"));
 }
@@ -203,15 +225,21 @@ export default function TradePage({ initialTradeId, addTradeRequest = 0, initial
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
+  const [loadError, setLoadError] = useState("");
   const [notice, setNotice] = useState("");
   const [search, setSearch] = useState("");
+  const [sortKey, setSortKey] = useState<JournalSortKey>("date");
+  const [sortDirection, setSortDirection] = useState<JournalSortDirection>("desc");
   const [selectedTradeId, setSelectedTradeId] = useState<string | null>(null);
   const [drawerTab, setDrawerTab] = useState<"Notes" | "Stats" | "Playbook">("Notes");
   const [summaryState, setSummaryState] = useState<{ key: string; value: JournalSummary | null; error: string }>({ key: "", value: null, error: "" });
-  const rowTriggerRef = useRef<HTMLButtonElement | null>(null);
+  const rowTriggerRef = useRef<HTMLElement | null>(null);
+  const drawerScrollTopRef = useRef<number | null>(null);
   const drawerCloseRef = useRef<HTMLButtonElement>(null);
   const [editingId, setEditingId] = useState<string | null>(addTradeRequest > 0 ? "new" : null);
-  const [draft, setDraft] = useState<TradeDraft>(() => addTradeRequest > 0 ? { ...blankDraft, evidence_links: {} } : blankDraft);
+  const initialDraft = addTradeRequest > 0 ? { ...blankDraft, evidence_links: {} } : blankDraft;
+  const [draft, setDraft] = useState<TradeDraft>(initialDraft);
+  const initialDraftRef = useRef<TradeDraft>(initialDraft);
   const [evidenceMode, setEvidenceMode] = useState<"page" | "timeframe">("page");
   const [activeEvidenceSection, setActiveEvidenceSection] = useState("SUMMARY");
   const symbolRef = useRef<HTMLInputElement>(null);
@@ -275,7 +303,7 @@ export default function TradePage({ initialTradeId, addTradeRequest = 0, initial
         }
       }
     }).catch((reason: unknown) => {
-      if (active) setError(reason instanceof Error ? reason.message : "Journal could not be loaded.");
+      if (active) setLoadError(reason instanceof Error ? reason.message : "Journal could not be loaded.");
     }).finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
   }, [initialTradeId]);
@@ -312,7 +340,11 @@ export default function TradePage({ initialTradeId, addTradeRequest = 0, initial
     if (selectedTradeId === null && rowTriggerRef.current) {
       const trigger = rowTriggerRef.current;
       rowTriggerRef.current = null;
-      if (trigger.isConnected) trigger.focus();
+      if (trigger.isConnected) trigger.focus({ preventScroll: true });
+      if (drawerScrollTopRef.current !== null) {
+        window.scrollTo(0, drawerScrollTopRef.current);
+        drawerScrollTopRef.current = null;
+      }
     }
   }, [selectedTradeId]);
 
@@ -322,8 +354,25 @@ export default function TradePage({ initialTradeId, addTradeRequest = 0, initial
       String(trade.sequence), trade.trade_date ?? "", trade.symbol ?? "",
       trade.direction ?? "", trade.playbook?.name ?? "", trade.playbook_id ?? "",
       trade.status, trade.phase ?? "",
-    ].some((value) => value.toLocaleLowerCase().includes(query)))).sort((a, b) => (b.trade_date ?? "").localeCompare(a.trade_date ?? "") || b.sequence - a.sequence);
+    ].some((value) => value.toLocaleLowerCase().includes(query))));
   }, [filters, search, trades]);
+  const sortedTrades = useMemo(() => {
+    const direction = sortDirection === "asc" ? 1 : -1;
+    return [...filteredTrades].sort((a, b) => {
+      let comparison = 0;
+      if (sortKey === "date") comparison = (a.trade_date ?? "").localeCompare(b.trade_date ?? "");
+      else if (sortKey === "symbol") comparison = (a.symbol ?? "").localeCompare(b.symbol ?? "");
+      else {
+        const av = sortKey === "net_r" ? a.calculation?.r_multiple : a.calculation?.net_pl;
+        const bv = sortKey === "net_r" ? b.calculation?.r_multiple : b.calculation?.net_pl;
+        if (av == null || bv == null) {
+          if (av == null && bv != null) return 1;
+          if (av != null && bv == null) return -1;
+        } else comparison = Number(av) - Number(bv);
+      }
+      return comparison === 0 ? b.sequence - a.sequence : comparison * direction;
+    });
+  }, [filteredTrades, sortDirection, sortKey]);
 
   const editingTrade = trades.find((item) => item.id === editingId) ?? null;
   const editorPlaybook = playbooks.find((item) => item.id === draft.playbook_id) ?? null;
