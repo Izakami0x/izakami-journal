@@ -3592,3 +3592,8 @@ No API, payload, data, calculation, completion, save, backend, schema, workbook,
 ## 2026-12-01 — D-050 focused Journal test confirmation
 
 The owner confirms the corrected focused Journal test run passed after the two test-query corrections in commit `c793503933803583716a180fca355ec4ee2acd53`. The confirmation did not include a fresh transcript, exact count, tested HEAD SHA, or runtime versions. This closes only the focused TradePage test rerun; full frontend tests, lint, typecheck, build, and D-050 visual/interaction acceptance remain pending. This is owner-reported local verification, not CI. GitHub Actions remains paused.
+
+
+## 2026-12-01 — D-051 test selector compatibility correction
+
+The owner-provided focused TradePage test transcript reported 23/39 passing and 16 failures. The failures shown in the transcript include exact label/name queries for controls whose labels now include visible required-marker asterisks. Updated only the affected test selectors to use prefix matching; production UI, accessibility markup, save behavior, and data remain unchanged. The corrected focused suite has not yet been run. GitHub Actions remains paused and was not triggered.
