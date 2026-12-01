@@ -3556,3 +3556,23 @@ Owner-supplied Windows frontend transcript reports all five required commands pa
 | `npm run build` | PASS | Exit code 0; Vite production build completed and emitted the production assets. |
 
 The transcript confirms Windows paths and Node/Vite execution, but does not provide the exact tested HEAD SHA, Node/npm versions, or final working-tree status. These are owner-reported local results, not GitHub Actions CI. Do not infer the tested commit from the current remote branch tip. D-048's automated frontend verification gate is passed based on the supplied transcript. **Owner visual/interaction acceptance remains pending** for desktop light/dark, narrow/mobile layout and selection-to-detail behavior, overflow menus/archive/restore, keyboard/focus behavior, table overflow, and unchanged Add/Edit payload behavior. GitHub Actions remains paused and was not triggered.
+
+
+## 2026-12-01 — D-049 Journal trade list refinement — verification pending
+
+The Journal presentation changes and regression tests are authored on phase-09-v2. No owner-local or assistant-run verification has been performed for this change yet.
+
+| Command / review | Result |
+|---|---|
+| Focused TradePage tests | NOT RUN |
+| Full frontend tests (npm test) | NOT RUN |
+| ESLint (npm run lint) | NOT RUN |
+| TypeScript typecheck (npm run typecheck) | NOT RUN |
+| Vite production build (npm run build) | NOT RUN |
+| Desktop light/dark visual review | PENDING |
+| Narrow/mobile layout review | PENDING |
+| Keyboard/focus and issue-detail hover/focus/tap review | PENDING |
+| Continue draft/editor and drawer regression review | PENDING |
+| GitHub Actions | NOT RUN — paused by owner direction |
+
+Do not mark D-049 verified or accepted until the owner runs the checks on the latest branch tip and completes the visual/interaction review. No backend or API changes are included.
