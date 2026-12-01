@@ -699,7 +699,7 @@ export default function TradePage({ initialTradeId, addTradeRequest = 0, initial
             <div className="trade-editor-selector-bar trade-editor-identity" aria-label="Trade identity and classification">
                 <label className="trade-field">
                   <span>Symbol <em aria-hidden="true">*</em></span>
-                  <input ref={symbolRef} aria-required="true" list="trade-editor-saved-instruments" value={draft.symbol}
+                  <input ref={symbolRef} className="trade-symbol-input" aria-required="true" list="trade-editor-saved-instruments" value={draft.symbol}
                     onChange={(e) => update("symbol", e.target.value.toUpperCase())} />
                   <datalist id="trade-editor-saved-instruments">
                     {savedInstrumentSymbols.map((symbol) => <option key={symbol} value={symbol} />)}
