@@ -727,6 +727,12 @@ describe("TradePage", () => {
     }
     expect(within(editor).getByRole("group", { name: "Direction" }).getAttribute("aria-required")).toBe("true");
     expect(within(editor).getByLabelText("Time").getAttribute("aria-required")).toBeNull();
+    for (const name of ["Entry", "Initial stop (1R)", "Exit"]) {
+      expect(within(editor).getByLabelText(name).getAttribute("aria-required")).toBe("true");
+    }
+    expect(within(editor).getByLabelText("Size").getAttribute("aria-required")).toBe("false");
+    expect(editor.querySelector("#trade-date-warning")).toHaveAttribute("role", "status");
+    expect(editor.querySelector("#trade-date-warning")).toBeEmptyDOMElement();
     const long = within(editor).getByRole("button", { name: "Long" });
     const short = within(editor).getByRole("button", { name: "Short" });
     expect(long).toHaveAttribute("aria-pressed", "false");
@@ -737,7 +743,7 @@ describe("TradePage", () => {
     expect(short).toHaveAttribute("aria-pressed", "false");
   });
 
-  it("suggests saved instruments and uppercases newly typed symbols without rewriting untouched stored values", async () => {
+  it("suggests saved instruments and uppercases newly typed symbols", async () => {
     fetchMock.mockImplementation(async (input, init) => {
       if (String(input) === "/api/trades") return jsonResponse([archivedTrade]);
       const base = defaultFetchImplementation;
@@ -751,6 +757,30 @@ describe("TradePage", () => {
     expect(document.querySelector('#trade-editor-saved-instruments option[value="EURUSD"]')).toBeTruthy();
     fireEvent.change(symbol, { target: { value: "gbpusd" } });
     expect(symbol).toHaveValue("GBPUSD");
+  });
+
+  it("preserves the exact stored symbol value when editing an untouched Trade", async () => {
+    const legacyTrade = { ...archivedTrade, symbol: "eurusd" };
+    let savedBody: Record<string, unknown> | null = null;
+    fetchMock.mockImplementation(async (input, init) => {
+      const url = String(input);
+      if (url === "/api/trades" && (init?.method ?? "GET") === "GET") return jsonResponse([legacyTrade]);
+      if (url === "/api/trades/trade-1" && init?.method === "PATCH") {
+        savedBody = JSON.parse(String(init.body)) as Record<string, unknown>;
+        return jsonResponse({ ...legacyTrade, ...savedBody });
+      }
+      const base = defaultFetchImplementation;
+      return base!(input, init);
+    });
+    render(<TradePage />);
+    fireEvent.click(await screen.findByRole("button", { name: "View Trade #1" }));
+    fireEvent.click(await screen.findByRole("button", { name: "EDIT TRADE" }));
+    const symbol = await screen.findByLabelText("Symbol");
+    expect(symbol).toHaveValue("eurusd");
+    expect(getComputedStyle(symbol).textTransform).toBe("uppercase");
+    fireEvent.click(screen.getByRole("button", { name: "Save trade" }));
+    await waitFor(() => expect(savedBody).not.toBeNull());
+    expect(savedBody?.symbol).toBe("eurusd");
   });
 
   it("prioritizes a future Taken warning over the weekend warning and suppresses future warnings for Missed", async () => {
