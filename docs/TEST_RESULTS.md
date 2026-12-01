@@ -3632,3 +3632,8 @@ Do not mark D-051 verified until the owner runs the checks on the latest branch 
 ## 2026-12-01 — D-050 focused Journal test rerun
 
 The owner confirms that the focused `npm test -- src/TradePage.test.tsx` rerun passed after the test-only focus-target and responsive-markup assertion corrections. No fresh transcript, exact pass count, tested HEAD SHA, or runtime versions were supplied with the confirmation. Record this as owner-reported local focused-test evidence only. Full frontend tests, lint, typecheck, production build, and D-050 visual/interaction review remain pending. GitHub Actions was not triggered.
+
+
+## 2026-12-01 — D-051 focused test failure and selector correction
+
+The owner-provided focused run `npm test -- src/TradePage.test.tsx` reported **23 passed / 16 failed out of 39**. The captured failures show that exact label/name queries for required fields no longer match after the visible required-marker asterisks were added inside their labels. This is a test-query compatibility issue; it does not establish that the corresponding production behaviors are broken. Test selectors now use prefix regular expressions for required labels/names so the decorative marker does not invalidate the query. No production source or behavior was changed in this correction. The correction has **NOT RUN** locally; rerun the focused test before interpreting any remaining failures. The transcript did not identify the tested HEAD SHA or runtime versions. GitHub Actions remains paused and was not triggered.
