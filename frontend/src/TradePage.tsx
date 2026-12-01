@@ -698,16 +698,16 @@ export default function TradePage({ initialTradeId, addTradeRequest = 0, initial
 
             <div className="trade-editor-selector-bar trade-editor-identity" aria-label="Trade identity and classification">
                 <label className="trade-field">
-                  <span>Symbol <em aria-label="Required">*</em></span>
-                  <input ref={symbolRef} list="trade-editor-saved-instruments" value={draft.symbol}
+                  <span>Symbol <em aria-hidden="true">*</em></span>
+                  <input ref={symbolRef} aria-required="true" list="trade-editor-saved-instruments" value={draft.symbol}
                     onChange={(e) => update("symbol", e.target.value.toUpperCase())} />
                   <datalist id="trade-editor-saved-instruments">
                     {savedInstrumentSymbols.map((symbol) => <option key={symbol} value={symbol} />)}
                   </datalist>
                 </label>
                 <div className="trade-field">
-                  <span>Direction <em aria-label="Required">*</em></span>
-                  <div className="trade-editor-direction" role="group" aria-label="Direction">
+                  <span>Direction <em aria-hidden="true">*</em></span>
+                  <div className="trade-editor-direction" role="group" aria-label="Direction" aria-required="true">
                     <button type="button" aria-pressed={draft.direction === "LONG"} className={draft.direction === "LONG" ? "is-active" : ""} onClick={() => update("direction", "LONG")}>
                       Long{draft.direction === "LONG" && <span aria-hidden="true"> ✓</span>}
                     </button>
@@ -717,8 +717,8 @@ export default function TradePage({ initialTradeId, addTradeRequest = 0, initial
                   </div>
                 </div>
                 <label className="trade-field trade-date-field">
-                  <span>Date <em aria-label="Required">*</em></span>
-                  <input type="date" value={draft.trade_date} className={dateWarning ? "has-warning" : undefined}
+                  <span>Date <em aria-hidden="true">*</em></span>
+                  <input type="date" aria-required="true" value={draft.trade_date} className={dateWarning ? "has-warning" : undefined>
                     aria-describedby={dateWarning ? "trade-date-warning" : undefined}
                     onChange={(e) => update("trade_date", e.target.value)} />
                   <div id="trade-date-warning" className="trade-date-warning" role="status" aria-live="polite">
@@ -730,8 +730,8 @@ export default function TradePage({ initialTradeId, addTradeRequest = 0, initial
                   <input type="time" value={draft.entry_time} onChange={(e) => update("entry_time", e.target.value)} />
                 </label>
                 <label className="trade-field">
-                  <span>Playbook <em aria-label="Required">*</em></span>
-                  <select value={draft.playbook_id} onChange={(e) => update("playbook_id", e.target.value)}>
+                  <span>Playbook <em aria-hidden="true">*</em></span>
+                  <select aria-required="true" value={draft.playbook_id} onChange={(e) => update("playbook_id", e.target.value)}>
                     <option value="">Select playbook</option>
                     {options.playbooks.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
                     {draft.playbook_id && !options.playbooks.some((item) => item.id === draft.playbook_id) && (
@@ -771,8 +771,8 @@ export default function TradePage({ initialTradeId, addTradeRequest = 0, initial
                         ["size", "Size"],
                       ] as const).map(([key, label]) => (
                         <label className="trade-field" key={key}>
-                          <span>{label}{key !== "size" && <>{" "}<em aria-label="Required">*</em></>}</span>
-                          <input inputMode="decimal" type="text" value={draft[key]} onChange={(e) => update(key, e.target.value)} />
+                          <span>{label}{key !== "size" && <>{" "}<em aria-hidden="true">*</em></>}</span>
+                          <input inputMode="decimal" type="text" aria-required={key !== "size"} value={draft[key]} onChange={(e) => update(key, e.target.value)} />
                         </label>
                       ))}
                     </div>
