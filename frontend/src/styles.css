@@ -972,7 +972,7 @@ h1:focus-visible { outline:2px solid var(--brand-focus); outline-offset:4px; bor
 .trade-table{width:100%;min-width:1080px;border-collapse:collapse;font-size:10px;text-align:right}
 .trade-table th,.trade-table td{padding:11px 10px;border-bottom:1px solid var(--line);white-space:nowrap;font-variant-numeric:tabular-nums}
 .trade-table thead th{color:var(--muted);font-size:8px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
-.trade-table th:first-child,.trade-table td:first-child,.trade-table th:nth-child(2),.trade-table td:nth-child(2),.trade-table th:nth-child(4),.trade-table td:nth-child(4){text-align:left}
+
 .trade-table tbody tr:hover{background:color-mix(in srgb,var(--accent) 5%,var(--surface))}
 .trade-table-open{padding:0;border:0;background:transparent;color:var(--text);font:inherit;font-weight:650;cursor:pointer}
 .trade-table-open:hover{color:var(--accent);text-decoration:underline}
@@ -2266,3 +2266,44 @@ h1:focus-visible { outline:2px solid var(--brand-focus); outline-offset:4px; bor
 .pb-definition-grid p { margin:4px 0 0; color:var(--text); font-size:11px; line-height:1.55; white-space:pre-wrap; overflow-wrap:anywhere; }
 @media (max-width:900px) { .pb-library { grid-template-columns:minmax(0,1fr); } .pb-stats { grid-template-columns:repeat(2,minmax(0,1fr)); } }
 @media (max-width:600px) { .pb-list, .pb-detail { padding:13px 11px; } .pb-detail-header, .pb-section-heading { align-items:flex-start; flex-direction:column; } .pb-detail-actions { align-self:stretch; } .pb-definition-grid { grid-template-columns:1fr; } }
+
+
+/* Journal list refinement — owner-approved presentation-only overrides */
+.trade-toolbar h2 { margin: 0; font-size: 26px; font-weight: 650; letter-spacing: -.035em; color: var(--text); }
+.trade-toolbar p { margin: 7px 0 0; color: var(--muted); font-size: 12px; line-height: 1.55; }
+.trade-filter-bar { align-items: end; }
+.trade-filter-bar label { font-size: 12px; }
+.trade-filter-bar .trade-search { width: min(240px, 100%); }
+.trade-filter-bar .trade-search input { min-height: 34px; padding: 5px 8px; font-size: 11px; }
+.trade-kpis article { display: flex; flex-direction: column; gap: 8px; padding: 16px; border-radius: 9px; }
+.trade-kpis article > span, .trade-kpis article > small { font-size: 12px; }
+.trade-kpi-value-row > strong, .trade-kpis article > strong { font-size: 24px; }
+.trade-kpi-value-row { min-height: 0; justify-content: flex-start; }
+.trade-kpi-ring { flex: 0 0 auto; }
+.trade-kpi-ring.is-neutral { background: var(--line); }
+.trade-kpi-net .trade-kpi-sparkline { margin-top: auto; }
+.trade-kpis article > small { color: var(--muted); line-height: 1.45; }
+.trade-kpis article > small > span { display: inline; }
+.trade-kpi-early-data { grid-column: 1 / -1; margin: 0; color: var(--muted); font-size: 11px; }
+.trade-table { min-width: 1320px; font-size: 13px; text-align: left; }
+.trade-table thead th { font-size: 11px; }
+.trade-table th, .trade-table td { text-align: left; }
+.trade-table .is-number { text-align: right; }
+.trade-table td { vertical-align: middle; }
+.trade-issue-details { min-width: 90px; white-space: normal; }
+.trade-issue-details > summary { cursor: pointer; color: var(--muted); font-size: 11px; line-height: 1.4; }
+.trade-issue-details > summary:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 3px; }
+.trade-issue-details > div { display: none; min-width: 220px; max-width: 360px; padding: 9px 10px; border: 1px solid var(--line); background: var(--canvas); color: var(--text); white-space: normal; }
+.trade-issue-details:hover > div, .trade-issue-details:focus-within > div, .trade-issue-details[open] > div { display: block; }
+.trade-issue-details ul { display: grid; gap: 8px; margin: 0; padding-left: 17px; }
+.trade-issue-details li { padding-left: 2px; color: var(--muted); font-size: 11px; line-height: 1.45; }
+.trade-issue-details li strong, .trade-issue-details li span { display: block; }
+.trade-issue-details li strong { margin-bottom: 2px; color: var(--text); font-size: 10px; }
+.trade-note-icon { display: inline-block; color: var(--muted); font-size: 17px; line-height: 1; }
+.trade-continue-draft { display: block; margin-top: 6px; padding: 4px 7px; border: 1px solid var(--control-border); background: transparent; color: var(--text); font-size: 10px; cursor: pointer; }
+.trade-continue-draft:hover { border-color: var(--accent); color: var(--accent); }
+.trade-continue-draft:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+@media (max-width: 600px) {
+  .trade-filter-bar .trade-search { width: 100%; }
+  .trade-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
