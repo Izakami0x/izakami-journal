@@ -430,6 +430,7 @@ export default function TradePage({ initialTradeId, addTradeRequest = 0, initial
   function openTrade(trade: Trade, trigger: HTMLElement) {
     rowTriggerRef.current = trigger;
     drawerScrollTopRef.current = window.scrollY;
+    setNotice("");
     setSelectedTradeId(trade.id); setDrawerTab("Notes");
   }
   function closeDrawer() { setSelectedTradeId(null); }
@@ -595,7 +596,7 @@ export default function TradePage({ initialTradeId, addTradeRequest = 0, initial
       {summaryError && <p className="trade-state" role="status">Journal summary unavailable: {summaryError}</p>}
 
       {error && editingId === null && <div className="trade-feedback trade-feedback-error" role="alert">{error}</div>}
-      {notice && <div className="trade-feedback" role="status">{notice}</div>}
+      {notice && selectedTradeId === null && <div className="trade-feedback" role="status">{notice}</div>}
 
       {selectedTradeId !== null && (() => {
         const selected = trades.find((item) => item.id === selectedTradeId);
@@ -615,6 +616,7 @@ export default function TradePage({ initialTradeId, addTradeRequest = 0, initial
         return <div className="trade-drawer-overlay" onMouseDown={(event) => { if (event.target === event.currentTarget) closeDrawer(); }}>
           <section className="trade-drawer" role="dialog" aria-modal={editingId === null} aria-labelledby="trade-drawer-title" onKeyDown={(event) => { if (event.key === "Escape" && editingId === null) closeDrawer(); }}>
             <header className="trade-drawer-header">
+            {notice && <div className="trade-feedback trade-drawer-feedback" role="status">{notice}</div>}
               <div className="trade-drawer-navigation">
                 <button type="button" onClick={() => { const next = sortedTrades[index - 1]; if (next) setSelectedTradeId(next.id); }} disabled={index <= 0} aria-label="Newer trade">‹</button>
                 <button type="button" onClick={() => { const next = sortedTrades[index + 1]; if (next) setSelectedTradeId(next.id); }} disabled={index < 0 || index >= sortedTrades.length - 1} aria-label="Older trade">›</button>
