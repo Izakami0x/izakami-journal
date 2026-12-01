@@ -3597,3 +3597,7 @@ The owner confirms the corrected focused Journal test run passed after the two t
 ## 2026-12-01 — D-051 test selector compatibility correction
 
 The owner-provided focused TradePage test transcript reported 23/39 passing and 16 failures. The failures shown in the transcript include exact label/name queries for controls whose labels now include visible required-marker asterisks. Updated only the affected test selectors to use prefix matching; production UI, accessibility markup, save behavior, and data remain unchanged. The corrected focused suite has not yet been run. GitHub Actions remains paused and was not triggered.
+
+## 2026-12-01 — D-051 focused test query correction follow-up
+
+The latest owner-provided focused TradePage transcript reports 29/39 tests passing and 10 failing. Review of the captured diagnostics identified five Symbol queries using the wrong accessible role (`textbox` instead of `combobox` for a datalist input), four broad Playbook label queries matching both the field and the Playbook checklist region, and one broad Date query matching both the date field and Date presets. Corrected only the test selectors in commit `47f9d76f871c3ce6277d394a2d2f6a344e8c8655`; production source and CSS are unchanged. The corrected focused suite has not yet been run. D-051 remains unverified; no CI was triggered.
