@@ -25,6 +25,7 @@ function jsonResponse(body: unknown, status = 200): Response {
 
 describe("TradePage", () => {
   const fetchMock = vi.fn<typeof fetch>();
+  let defaultFetchImplementation: ReturnType<typeof fetchMock.getMockImplementation>;
   beforeEach(() => {
     fetchMock.mockReset();
     fetchMock.mockImplementation(async (input, init) => {
@@ -42,6 +43,7 @@ describe("TradePage", () => {
       if (String(input) === "/api/playbooks") return jsonResponse(playbookDefinitions);
       return jsonResponse({ detail: "Unexpected test request" }, 404);
     });
+    defaultFetchImplementation = fetchMock.getMockImplementation();
     vi.stubGlobal("fetch", fetchMock);
   });
   afterEach(() => vi.unstubAllGlobals());
@@ -580,7 +582,7 @@ describe("TradePage", () => {
 
   it("shows a loading error with Retry and recovers when the request succeeds", async () => {
     let shouldFail = true;
-    const base = fetchMock.getMockImplementation();
+    const base = defaultFetchImplementation;
     fetchMock.mockImplementation(async (input, init) => {
       if (String(input) === "/api/trades" && (init?.method ?? "GET") === "GET" && shouldFail) {
         shouldFail = false;
@@ -598,7 +600,7 @@ describe("TradePage", () => {
   it("shows No matching trades and clears search and filters", async () => {
     fetchMock.mockImplementation(async (input, init) => {
       if (String(input) === "/api/trades") return jsonResponse([archivedTrade]);
-      const base = fetchMock.getMockImplementation();
+      const base = defaultFetchImplementation;
       return base!(input, init);
     });
     render(<TradePage />);
@@ -617,7 +619,7 @@ describe("TradePage", () => {
     ];
     fetchMock.mockImplementation(async (input, init) => {
       if (String(input) === "/api/trades") return jsonResponse(records);
-      const base = fetchMock.getMockImplementation();
+      const base = defaultFetchImplementation;
       return base!(input, init);
     });
     render(<TradePage />);
@@ -650,7 +652,7 @@ describe("TradePage", () => {
   it("retains editor input and shows an error when saving fails", async () => {
     fetchMock.mockImplementation(async (input, init) => {
       if (String(input) === "/api/trades" && init?.method === "POST") return jsonResponse({ detail: "Save rejected by server" }, 400);
-      const base = fetchMock.getMockImplementation();
+      const base = defaultFetchImplementation;
       return base!(input, init);
     });
     render(<TradePage />);
@@ -686,7 +688,7 @@ describe("TradePage", () => {
         submitted = JSON.parse(String(init.body));
         return jsonResponse({ ...archivedTrade, ...submitted, id: "new-trade", sequence: 2 }, 201);
       }
-      const base = fetchMock.getMockImplementation();
+      const base = defaultFetchImplementation;
       return base!(input, init);
     });
     render(<TradePage />);
@@ -704,7 +706,7 @@ describe("TradePage", () => {
   it("opens a trade row with Enter and restores focus to that row after closing", async () => {
     fetchMock.mockImplementation(async (input, init) => {
       if (String(input) === "/api/trades") return jsonResponse([archivedTrade]);
-      const base = fetchMock.getMockImplementation();
+      const base = defaultFetchImplementation;
       return base!(input, init);
     });
     render(<TradePage />);
@@ -722,7 +724,7 @@ describe("TradePage", () => {
     const trade = { ...archivedTrade, calculation: { net_pl: "12", r_multiple: "1.25", outcome: "WIN" } };
     fetchMock.mockImplementation(async (input, init) => {
       if (String(input) === "/api/trades") return jsonResponse([trade]);
-      const base = fetchMock.getMockImplementation();
+      const base = defaultFetchImplementation;
       return base!(input, init);
     });
     render(<TradePage />);
