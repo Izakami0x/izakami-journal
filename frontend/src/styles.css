@@ -2332,3 +2332,8 @@ h1:focus-visible { outline:2px solid var(--brand-focus); outline-offset:4px; bor
   .trade-records .trade-table-wrap { display:none; }
   .trade-records .trade-mobile-cards { display:grid; }
 }
+
+.trade-drawer-feedback { margin: 10px 18px 0; }
+@media (max-width:599px) {
+  .trade-filter-bar .trade-date-presets { width:100%; }
+}
