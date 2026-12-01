@@ -718,7 +718,7 @@ export default function TradePage({ initialTradeId, addTradeRequest = 0, initial
                 </div>
                 <label className="trade-field trade-date-field">
                   <span>Date <em aria-hidden="true">*</em></span>
-                  <input type="date" aria-required="true" value={draft.trade_date} className={dateWarning ? "has-warning" : undefined>
+                  <input type="date" aria-required="true" value={draft.trade_date} className={dateWarning ? "has-warning" : undefined}
                     aria-describedby={dateWarning ? "trade-date-warning" : undefined}
                     onChange={(e) => update("trade_date", e.target.value)} />
                   <div id="trade-date-warning" className="trade-date-warning" role="status" aria-live="polite">
