@@ -573,7 +573,7 @@ export default function TradePage({ initialTradeId, addTradeRequest = 0, initial
       {selectedTradeId !== null && (() => {
         const selected = trades.find((item) => item.id === selectedTradeId);
         if (!selected) return null;
-        const index = filteredTrades.findIndex((item) => item.id === selected.id);
+        const index = sortedTrades.findIndex((item) => item.id === selected.id);
         const result = selected.calculation;
         const adherence = selected.adherence;
         const sections: Array<[string, string]> = [["SUMMARY", "Summary"], ...evidenceFields.map(([key, label]): [string, string] => [key, label])];
@@ -589,8 +589,8 @@ export default function TradePage({ initialTradeId, addTradeRequest = 0, initial
           <section className="trade-drawer" role="dialog" aria-modal={editingId === null} aria-labelledby="trade-drawer-title" onKeyDown={(event) => { if (event.key === "Escape" && editingId === null) closeDrawer(); }}>
             <header className="trade-drawer-header">
               <div className="trade-drawer-navigation">
-                <button type="button" onClick={() => { const next = filteredTrades[index - 1]; if (next) setSelectedTradeId(next.id); }} disabled={index <= 0} aria-label="Newer trade">‹</button>
-                <button type="button" onClick={() => { const next = filteredTrades[index + 1]; if (next) setSelectedTradeId(next.id); }} disabled={index < 0 || index >= filteredTrades.length - 1} aria-label="Older trade">›</button>
+                <button type="button" onClick={() => { const next = sortedTrades[index - 1]; if (next) setSelectedTradeId(next.id); }} disabled={index <= 0} aria-label="Newer trade">‹</button>
+                <button type="button" onClick={() => { const next = sortedTrades[index + 1]; if (next) setSelectedTradeId(next.id); }} disabled={index < 0 || index >= sortedTrades.length - 1} aria-label="Older trade">›</button>
               </div>
               <div className="trade-drawer-title"><span>TRADE #{selected.sequence}</span><h2 id="trade-drawer-title">{selected.symbol ?? "Unspecified symbol"}</h2><span className="trade-direction-pill">{selected.direction ?? "Direction not set"}</span><p>{selected.trade_date ?? "Date not set"}{selected.entry_time ? " · " + selected.entry_time : ""} · {selected.phase ?? "Phase not set"}</p></div>
               <span className={selected.status === "MISSED" ? "trade-status missed" : "trade-status"}>{selected.status}</span>
