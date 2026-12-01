@@ -170,7 +170,7 @@ function datePresetRange(preset: "week" | "month" | "all", today = new Date()): 
   start.setDate(start.getDate() - ((start.getDay() + 6) % 7));
   return { from_date: localISODate(start), to_date: end };
 }
-const FOREX_CURRENCY_CODES = new Set(["USD", "EUR", "GBP", "JPY", "CHF", "CAD", "AUD", "NZD", "CNY", "CNH", "HKD", "SGD", "SEK", "NOK", "DKK", "PLN", "CZK", "HUF", "TRY", "MXN", "ZAR", "ILS", "THB", "MYR", "IDR", "PHP"]);
+const FOREX_CURRENCY_CODES = new Set(["USD", "EUR", "GBP", "JPY", "CHF", "CAD", "AUD", "NZD", "CNY", "CNH", "HKD", "SGD", "SEK", "NOK", "DKK", "PLN", "CZK", "HUF", "TRY", "MXN", "ZAR", "ILS", "THB", "MYR", "IDR", "PHP", "TWD", "RUB", "RON", "BGN", "ISK", "AED", "SAR", "KWD", "QAR", "BHD", "OMR", "JOD", "PKR", "INR", "KRW", "VND", "EGP", "NGN", "ARS", "CLP", "COP", "PEN", "UAH", "RSD", "BDT"]);
 function isForexSymbol(symbol: string): boolean {
   const value = symbol.trim().toUpperCase();
   return value.length === 6 && FOREX_CURRENCY_CODES.has(value.slice(0, 3)) && FOREX_CURRENCY_CODES.has(value.slice(3, 6));
