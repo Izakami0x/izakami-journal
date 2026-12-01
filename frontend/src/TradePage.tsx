@@ -564,7 +564,7 @@ export default function TradePage({ initialTradeId, addTradeRequest = 0, initial
           <button type="button" aria-pressed={filters.from_date === datePresetRange("month").from_date && filters.to_date === datePresetRange("month").to_date} onClick={() => applyDatePreset("month")}>This month</button>
           <button type="button" aria-pressed={!filters.from_date && !filters.to_date} onClick={() => applyDatePreset("all")}>All</button>
         </div>
-        {hasActiveFilters && <button type="button" onClick={() => { onFiltersChange({ playbook_id: "", from_date: "", to_date: "", phase: "", status: "" }); setSearch(""); }}>Clear filters</button>}
+        {hasActiveFilters && (trades.length === 0 || sortedTrades.length > 0) && <button type="button" onClick={() => { onFiltersChange({ playbook_id: "", from_date: "", to_date: "", phase: "", status: "" }); setSearch(""); }}>Clear filters</button>}
       </div>
       <section className="trade-kpis" aria-label="Journal key performance indicators">
         {summary && summary.trade_count < 30 && <p className="trade-kpi-early-data">Early data: {summary.trade_count} of 30 trades</p>}
