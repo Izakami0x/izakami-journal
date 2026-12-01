@@ -720,6 +720,7 @@ describe("TradePage", () => {
     await screen.findByText("No trades yet");
     fireEvent.click(screen.getAllByRole("button", { name: "+ Add trade" }).at(-1)!);
     const editor = screen.getByRole("dialog", { name: "Add trade" });
+    await waitFor(() => expect(within(editor).getByLabelText("Symbol")).toHaveFocus());
     const selector = editor.querySelector(".trade-editor-selector-bar") as HTMLElement;
     const labels = [...selector.querySelectorAll(":scope > .trade-field > span")].map((node) => node.textContent?.replace("*", "").trim());
     expect(labels).toEqual(["Symbol", "Direction", "Date", "Time", "Playbook", "Phase", "Status"]);
