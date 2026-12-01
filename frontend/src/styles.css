@@ -2337,3 +2337,43 @@ h1:focus-visible { outline:2px solid var(--brand-focus); outline-offset:4px; bor
 @media (max-width:599px) {
   .trade-filter-bar .trade-date-presets { width:100%; }
 }
+
+
+/* D-051 Add/Edit Trade identity selector refinement */
+.trade-editor .trade-editor-selector-bar {
+  grid-template-columns: repeat(4,minmax(0,1fr));
+  align-items: start;
+  gap: 16px 12px;
+}
+.trade-editor .trade-editor-selector-bar > .trade-field {
+  grid-column: auto;
+  align-content: start;
+}
+.trade-editor .trade-editor-selector-bar > .trade-field:nth-child(5) {
+  grid-column: span 2;
+}
+.trade-editor .trade-editor-selector-bar > .trade-field:first-child { grid-column: auto; }
+.trade-editor .trade-editor-direction button.is-active {
+  box-shadow: inset 0 0 0 1.5px var(--accent);
+}
+.trade-editor .trade-editor-direction button.is-active span { color: var(--accent); }
+.trade-editor .trade-symbol-input,
+.trade-editor-selector-bar input[list] { text-transform: uppercase; }
+.trade-editor .trade-date-field { align-content: start; }
+.trade-editor .trade-date-field input.has-warning { border-color: var(--warning); }
+.trade-editor .trade-date-warning {
+  display: block;
+  margin-top: 6px;
+  color: var(--warning);
+  font-size: 12px;
+  line-height: 1.4;
+}
+.trade-editor .trade-date-warning:empty { display: none; }
+.trade-editor .trade-date-warning > span { margin-right: 2px; }
+@media (max-width:900px) {
+  .trade-editor .trade-editor-selector-bar { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+@media (max-width:600px) {
+  .trade-editor .trade-editor-selector-bar { grid-template-columns: minmax(0,1fr); }
+  .trade-editor .trade-editor-selector-bar > .trade-field:nth-child(5) { grid-column: auto; }
+}
