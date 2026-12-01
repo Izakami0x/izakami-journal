@@ -158,7 +158,7 @@ describe("TradePage", () => {
     expect(screen.getByRole("group", { name: "Direction" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Save trade" })).toBeTruthy();
 
-    fireEvent.change(within(selector as HTMLElement).getByLabelText("Playbook"), { target: { value: "PB01" } });
+    fireEvent.change(within(selector as HTMLElement).getByLabelText(/^Playbook/), { target: { value: "PB01" } });
     expect(screen.getByText("Liquidity sweep")).toBeTruthy();
     expect(document.querySelector(".trade-playbook-role-group")).toBeTruthy();
   });
@@ -174,7 +174,7 @@ describe("TradePage", () => {
     const maeField = within(dialog).getByLabelText("MAE price");
     expect(maeField.closest("details")).toBe(advanced);
     expect(advanced.open).toBe(false);
-    fireEvent.change(within(dialog).getByLabelText("Playbook"), { target: { value: "PB01" } });
+    fireEvent.change(within(dialog).getByLabelText(/^Playbook/), { target: { value: "PB01" } });
     expect(within(dialog).getByText("Liquidity sweep")).toBeTruthy();
     expect(within(dialog).queryByText("C01", { exact: true })).toBeNull();
     expect(within(dialog).queryByText(/· checkbox/i)).toBeNull();
@@ -185,7 +185,7 @@ describe("TradePage", () => {
     await screen.findByText("No trades yet");
     fireEvent.click(screen.getAllByRole("button", { name: "+ Add trade" }).at(-1)!);
     const dialog = await screen.findByRole("dialog", { name: "Add trade" });
-    fireEvent.change(within(dialog).getByLabelText("Playbook"), { target: { value: "PB01" } });
+    fireEvent.change(within(dialog).getByLabelText(/^Playbook/), { target: { value: "PB01" } });
     expect(within(dialog).getByText("Required 0/1")).toBeTruthy();
     fireEvent.click(within(dialog).getByRole("checkbox"));
     expect(within(dialog).getByText("Required 1/1 ✓")).toBeTruthy();
@@ -262,7 +262,7 @@ describe("TradePage", () => {
     render(<TradePage />);
     await screen.findByText("No trades yet");
     fireEvent.click(screen.getAllByRole("button", { name: "+ Add trade" }).at(-1)!);
-    fireEvent.change(screen.getByLabelText("Symbol"), { target: { value: "EURUSD" } });
+    fireEvent.change(screen.getByLabelText(/^Symbol/), { target: { value: "EURUSD" } });
     fireEvent.click(screen.getByRole("button", { name: "Save trade" }));
 
     await waitFor(() => {
@@ -329,7 +329,7 @@ describe("TradePage", () => {
     fireEvent.click(edit);
     const drawerEdit = await screen.findByRole("button", { name: "EDIT TRADE" });
     fireEvent.click(drawerEdit);
-    await waitFor(() => expect(screen.getByLabelText("Symbol")).toHaveFocus());
+    await waitFor(() => expect(screen.getByLabelText(/^Symbol/)).toHaveFocus());
     fireEvent.click(screen.getByRole("button", { name: "Close trade editor" }));
     await waitFor(() => expect(drawerEdit).toHaveFocus());
   });
@@ -350,7 +350,7 @@ describe("TradePage", () => {
     fireEvent.click(await screen.findByRole("tab", { name: "Stats" }));
     const numericEdit = await screen.findByRole("button", { name: "EDIT NUMERIC FIELDS" });
     fireEvent.click(numericEdit);
-    await waitFor(() => expect(screen.getByLabelText("Symbol")).toHaveFocus());
+    await waitFor(() => expect(screen.getByLabelText(/^Symbol/)).toHaveFocus());
     fireEvent.click(screen.getByRole("button", { name: "Close trade editor" }));
     await waitFor(() => expect(numericEdit).toHaveFocus());
   });
@@ -413,7 +413,7 @@ describe("TradePage", () => {
     render(<TradePage />);
     await screen.findByText("No trades yet");
     fireEvent.click(screen.getAllByRole("button", { name: "+ Add trade" }).at(-1)!);
-    fireEvent.change(screen.getByLabelText("Date"), { target: { value: "2026-11-27" } });
+    fireEvent.change(screen.getByLabelText(/^Date/), { target: { value: "2026-11-27" } });
     fireEvent.click(screen.getByRole("button", { name: "Save trade" }));
     expect(await screen.findByRole("alert")).toHaveTextContent("Invalid trade date.");
     expect(screen.getByRole("heading", { name: "Add trade" })).toBeTruthy();
@@ -457,7 +457,7 @@ describe("TradePage", () => {
     await screen.findByText("No trades yet");
     fireEvent.click(screen.getAllByRole("button", { name: "+ Add trade" }).at(-1)!);
     const editor = screen.getByRole("dialog", { name: "Add trade" });
-    fireEvent.change(within(editor).getByLabelText("Playbook"), { target: { value: "PB01" } });
+    fireEvent.change(within(editor).getByLabelText(/^Playbook/), { target: { value: "PB01" } });
     fireEvent.change(await screen.findByLabelText("Risk score"), { target: { value: "0" } });
     fireEvent.change(screen.getByLabelText("Session"), { target: { value: "London" } });
     fireEvent.change(screen.getByLabelText("Market condition"), { target: { value: "Strong displacement" } });
@@ -572,7 +572,7 @@ describe("TradePage", () => {
     expect(issueSummary.getAttribute("title")).toContain("Trade date is missing.");
     fireEvent.click(await screen.findByRole("button", { name: "Continue draft" }));
     expect(await screen.findByRole("dialog", { name: "Edit trade" })).toBeTruthy();
-    expect(screen.getByLabelText("Symbol")).toHaveValue("EURUSD");
+    expect(screen.getByLabelText(/^Symbol/)).toHaveValue("EURUSD");
   });
 
 
@@ -665,7 +665,7 @@ describe("TradePage", () => {
     render(<TradePage />);
     await screen.findByText("No trades yet");
     fireEvent.click(screen.getAllByRole("button", { name: "+ Add trade" }).at(-1)!);
-    const symbol = screen.getByRole("textbox", { name: "Symbol" });
+    const symbol = screen.getByRole("textbox", { name: /^Symbol/ });
     fireEvent.change(symbol, { target: { value: "EURUSD" } });
     fireEvent.click(screen.getByRole("button", { name: "Save trade" }));
     expect(await screen.findByRole("alert")).toHaveTextContent("Save rejected by server");
@@ -678,7 +678,7 @@ describe("TradePage", () => {
     render(<TradePage />);
     await screen.findByText("No trades yet");
     fireEvent.click(screen.getAllByRole("button", { name: "+ Add trade" }).at(-1)!);
-    fireEvent.change(screen.getByRole("textbox", { name: "Symbol" }), { target: { value: "EURUSD" } });
+    fireEvent.change(screen.getByRole("textbox", { name: /^Symbol/ }), { target: { value: "EURUSD" } });
     fireEvent.click(screen.getByRole("button", { name: "Close trade editor" }));
     expect(screen.getByRole("dialog", { name: "Add trade" })).toBeTruthy();
     expect(confirm).toHaveBeenCalledOnce();
@@ -701,14 +701,14 @@ describe("TradePage", () => {
     render(<TradePage />);
     await screen.findByText("No trades yet");
     fireEvent.click(screen.getAllByRole("button", { name: "+ Add trade" }).at(-1)!);
-    fireEvent.change(screen.getByRole("textbox", { name: "Symbol" }), { target: { value: "EURUSD" } });
-    fireEvent.change(screen.getByLabelText("Date"), { target: { value: "2026-11-28" } });
+    fireEvent.change(screen.getByRole("textbox", { name: /^Symbol/ }), { target: { value: "EURUSD" } });
+    fireEvent.change(screen.getByLabelText(/^Date/), { target: { value: "2026-11-28" } });
     expect(screen.getByText("Weekend date. Check before saving.")).toBeTruthy();
-    expect(screen.getByLabelText("Date")).toHaveAttribute("aria-describedby", "trade-date-warning");
-    expect(screen.getByLabelText("Date")).toHaveClass("has-warning");
-    fireEvent.change(screen.getByLabelText("Date"), { target: { value: "2026-11-29" } });
+    expect(screen.getByLabelText(/^Date/)).toHaveAttribute("aria-describedby", "trade-date-warning");
+    expect(screen.getByLabelText(/^Date/)).toHaveClass("has-warning");
+    fireEvent.change(screen.getByLabelText(/^Date/), { target: { value: "2026-11-29" } });
     expect(screen.getByText("Weekend date. Check before saving.")).toBeTruthy();
-    fireEvent.change(screen.getByLabelText("Date"), { target: { value: "2026-11-28" } });
+    fireEvent.change(screen.getByLabelText(/^Date/), { target: { value: "2026-11-28" } });
     fireEvent.click(screen.getByRole("button", { name: "Save trade" }));
     await screen.findByText("Trade draft saved to the journal.");
     expect(submitted).not.toBeNull();
@@ -720,24 +720,24 @@ describe("TradePage", () => {
     await screen.findByText("No trades yet");
     fireEvent.click(screen.getAllByRole("button", { name: "+ Add trade" }).at(-1)!);
     const editor = screen.getByRole("dialog", { name: "Add trade" });
-    await waitFor(() => expect(within(editor).getByLabelText("Symbol")).toHaveFocus());
+    await waitFor(() => expect(within(editor).getByLabelText(/^Symbol/)).toHaveFocus());
     const selector = editor.querySelector(".trade-editor-selector-bar") as HTMLElement;
     const labels = [...selector.querySelectorAll(":scope > .trade-field > span")].map((node) => node.textContent?.replace("*", "").trim());
     expect(labels).toEqual(["Symbol", "Direction", "Date", "Time", "Playbook", "Phase", "Status"]);
     expect(within(editor).getByRole("option", { name: "Select playbook" })).toBeTruthy();
     expect(within(editor).getByRole("option", { name: "Select phase" })).toBeTruthy();
     for (const name of ["Symbol", "Date", "Playbook"]) {
-      expect(within(editor).getByLabelText(name).getAttribute("aria-required")).toBe("true");
+      expect(within(editor).getByLabelText(new RegExp("^" + name)).getAttribute("aria-required")).toBe("true");
     }
     expect(within(editor).getByRole("group", { name: "Direction" }).getAttribute("aria-required")).toBe("true");
     expect(within(editor).getByLabelText("Time").getAttribute("aria-required")).toBeNull();
     for (const name of ["Entry", "Initial stop (1R)", "Exit"]) {
-      expect(within(editor).getByLabelText(name).getAttribute("aria-required")).toBe("true");
+      expect(within(editor).getByLabelText(new RegExp("^" + name)).getAttribute("aria-required")).toBe("true");
     }
     expect(within(editor).getByLabelText("Size").getAttribute("aria-required")).toBe("false");
     expect(editor.querySelector("#trade-date-warning")).toHaveAttribute("role", "status");
     expect(editor.querySelector("#trade-date-warning")).toBeEmptyDOMElement();
-    expect(within(editor).getByLabelText("Date")).not.toHaveAttribute("aria-describedby");
+    expect(within(editor).getByLabelText(/^Date/)).not.toHaveAttribute("aria-describedby");
     const long = within(editor).getByRole("button", { name: "Long" });
     const short = within(editor).getByRole("button", { name: "Short" });
     expect(long).toHaveAttribute("aria-pressed", "false");
@@ -758,7 +758,7 @@ describe("TradePage", () => {
     render(<TradePage />);
     await screen.findByRole("button", { name: "View Trade #1" });
     fireEvent.click(screen.getByRole("button", { name: "+ Add trade" }));
-    const symbol = screen.getByRole("textbox", { name: "Symbol" });
+    const symbol = screen.getByRole("textbox", { name: /^Symbol/ });
     expect(symbol).toHaveAttribute("list", "trade-editor-saved-instruments");
     expect(document.querySelector('#trade-editor-saved-instruments option[value="XAUUSD"]')).toBeTruthy();
     expect(document.querySelector('#trade-editor-saved-instruments option[value="EURUSD"]')).toBeNull();
@@ -782,7 +782,7 @@ describe("TradePage", () => {
     render(<TradePage />);
     fireEvent.click(await screen.findByRole("button", { name: "View Trade #1" }));
     fireEvent.click(await screen.findByRole("button", { name: "EDIT TRADE" }));
-    const symbol = await screen.findByLabelText("Symbol");
+    const symbol = await screen.findByLabelText(/^Symbol/);
     expect(symbol).toHaveValue("eurusd");
     expect(symbol).toHaveClass("trade-symbol-input");
     fireEvent.click(screen.getByRole("button", { name: "Save trade" }));
@@ -794,11 +794,11 @@ describe("TradePage", () => {
     render(<TradePage />);
     await screen.findByText("No trades yet");
     fireEvent.click(screen.getAllByRole("button", { name: "+ Add trade" }).at(-1)!);
-    fireEvent.change(screen.getByRole("textbox", { name: "Symbol" }), { target: { value: "EURUSD" } });
+    fireEvent.change(screen.getByRole("textbox", { name: /^Symbol/ }), { target: { value: "EURUSD" } });
     const nextSaturday = new Date();
     nextSaturday.setDate(nextSaturday.getDate() + ((6 - nextSaturday.getDay() + 7) % 7 || 7));
     const dateValue = nextSaturday.getFullYear() + "-" + String(nextSaturday.getMonth() + 1).padStart(2, "0") + "-" + String(nextSaturday.getDate()).padStart(2, "0");
-    fireEvent.change(screen.getByLabelText("Date"), { target: { value: dateValue } });
+    fireEvent.change(screen.getByLabelText(/^Date/), { target: { value: dateValue } });
     expect(screen.getByText("Future date. Check before saving.")).toBeTruthy();
     expect(screen.queryByText("Weekend date. Check before saving.")).toBeNull();
     fireEvent.change(screen.getByLabelText("Status"), { target: { value: "MISSED" } });
