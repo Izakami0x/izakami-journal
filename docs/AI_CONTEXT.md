@@ -2534,3 +2534,8 @@ No backend/API/schema/calculation/workbook/dependency/CI changes are authorized.
 ## 2026-12-01 — D-050 focused test result update
 
 The owner confirms the corrected focused TradePage test run passed after the test-only corrections to focus restoration and responsive duplicate markup assertions. No fresh transcript, exact count, tested HEAD SHA, or runtime versions were supplied. Only the focused test rerun is closed; full frontend suite, lint, typecheck, build, and D-050 visual/interaction review remain pending. This is owner-reported local verification, not CI. GitHub Actions remains paused.
+
+
+## 2026-12-01 — D-051 focused test selector correction handoff
+
+The owner-provided focused TradePage run reported 23/39 tests passing. Failure excerpts show exact label/name queries failing against controls whose labels now contain visible required-marker asterisks. Test-only selectors were changed to prefix matching; no production source or behavior changed. The corrected focused suite has not yet been run. Keep D-051 verification pending, do not infer the tested HEAD from the transcript, and do not trigger GitHub Actions. Continue only on `phase-09-v2`.
