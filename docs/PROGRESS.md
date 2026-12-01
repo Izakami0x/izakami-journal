@@ -3571,3 +3571,12 @@ Implemented the owner-approved Journal presentation refinement on phase-09-v2. T
 Changed files: frontend/src/TradePage.tsx, frontend/src/TradePage.test.tsx, and frontend/src/styles.css. Added regression coverage for symbol price precision/date/side, the gross-profit ring percentage and neutral no-trade state, conditional filter clearing, issue counts, and direct draft continuation. No backend, API, schema, calculation, data, workbook, dependency, or workflow changes were made. Existing filter/search scope, editor payloads, and drawer behavior are intended to remain unchanged.
 
 **Verification status: NOT RUN.** Focused/full frontend tests, lint, typecheck, production build, and owner visual/interaction review remain pending. This is authored code only; no local test pass is claimed. GitHub Actions remains paused and was not triggered.
+
+
+## 2026-12-01 — D-050 Journal workflow and responsive additions authored
+
+Added retryable Journal loading errors, distinct empty/no-match states, This week/This month/All date presets, sortable Date/Symbol/Net R/Net P/L columns (newest first by default), drawer list-context and scroll/focus restoration, save success/failure feedback with draft retention on failed saves, unsaved-change confirmation, mobile trade cards below 600px, and a non-blocking Saturday warning for recognized six-letter currency pairs. Regression tests cover these additions. The date presets update only existing date filters; no trade data, save payload, calculation, API, or backend behavior is intended to change.
+
+Changed files: frontend/src/TradePage.tsx, frontend/src/TradePage.test.tsx, and frontend/src/styles.css. Documentation updated in README.md, docs/AI_CONTEXT.md, docs/DECISIONS.md, docs/ROADMAP.md, docs/PROGRESS.md, and docs/TEST_RESULTS.md.
+
+**Verification status: NOT RUN.** No local tests, lint, typecheck, or build were run for D-050. Owner visual/interaction review remains pending. GitHub Actions remains paused and was not triggered.
