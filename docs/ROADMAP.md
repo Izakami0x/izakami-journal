@@ -1859,3 +1859,9 @@ The owner-approved Journal presentation refinement is authored on phase-09-v2. T
 D-050 adds distinct Journal loading/error/empty states, date presets, sortable columns with newest-first default order, preserved drawer/list context and row focus, save feedback and unsaved-change confirmation, mobile trade cards below 600px, and a non-blocking Saturday warning for recognized forex currency pairs. Calculations, stored data, payloads, API contracts, and the existing search/filter scope remain unchanged. The implementation and regression tests are authored on phase-09-v2.
 
 **Verification pending:** focused/full frontend tests, lint, typecheck, production build, desktop light/dark, mobile card layout, save-failure input retention, unsaved-close confirmation, sorting/presets, and keyboard focus/scroll continuity. GitHub Actions remains paused.
+
+### D-051 — Add/Edit Trade identity selector refinement (2026-12-01)
+
+The Symbol/Direction/Date/Time and Playbook/Phase/Status identity fields are being reorganized into the approved four-column desktop layout with Playbook spanning two columns, two-column tablet layout, and one-column mobile layout. Add/Edit direction controls show explicit selected state without preselecting new Trades. Saved instruments are suggested, typed symbols display/store uppercase for new edits, and untouched historical symbol values are preserved. Required markers follow existing completion requirements. Date warnings cover weekend forex and future Taken dates without changing validation or save eligibility; future warning has precedence.
+
+**Implementation authored on phase-09-v2. Verification and owner visual/interaction acceptance are pending.** No backend, API, schema, calculation, workbook, dependency, or CI changes are included.
