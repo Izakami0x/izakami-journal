@@ -42,7 +42,7 @@ type PlaybookDetail = {
   concept_rules?: Array<{ concept_id: string; used: boolean; role: string; required_to_save: boolean }>;
 };
 type JournalSummary = { trade_count: number; wins?: number; losses?: number; breakeven?: number; gross_profit?: string | null; gross_loss?: string | null; net_pl: string | null; net_r?: string | null; profit_factor: string | null; win_rate: string | null; risk_reward?: { average_winner_r?: string | null; average_loser_r?: string | null; realized_reward_risk?: string | null }; cumulative_r_curve?: { points: Array<{ cumulative_r: string }> } };
-type JournalSettings = { mistake_tags: string[] };
+type JournalSettings = { mistake_tags: string[]; instruments?: Array<{ symbol: string; value_per_point: string }> };
 type JournalSortKey = "date" | "symbol" | "net_r" | "net_pl";
 type JournalSortDirection = "asc" | "desc";
 type TradeDraft = {
@@ -246,6 +246,7 @@ export default function TradePage({ initialTradeId, addTradeRequest = 0, initial
   const [playbooks, setPlaybooks] = useState<PlaybookDetail[]>([]);
   const [catalogConcepts, setCatalogConcepts] = useState<CatalogReference[]>([]);
   const [mistakeTags, setMistakeTags] = useState<string[]>([]);
+  const [configuredInstrumentSymbols, setConfiguredInstrumentSymbols] = useState<string[]>([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
@@ -300,6 +301,7 @@ export default function TradePage({ initialTradeId, addTradeRequest = 0, initial
     setTrades(nextTrades);
     setOptions(nextOptions);
     setMistakeTags(settings.mistake_tags);
+    setConfiguredInstrumentSymbols((settings.instruments ?? []).map((item) => item.symbol));
     setPlaybooks(nextPlaybooks);
     setCatalogConcepts(nextConcepts);
   }
@@ -317,6 +319,7 @@ export default function TradePage({ initialTradeId, addTradeRequest = 0, initial
       setTrades(nextTrades);
       setOptions(nextOptions);
       setMistakeTags(settings.mistake_tags);
+      setConfiguredInstrumentSymbols((settings.instruments ?? []).map((item) => item.symbol));
       setPlaybooks(nextPlaybooks);
       setCatalogConcepts(nextConcepts);
       if (initialTradeId) {
@@ -429,7 +432,7 @@ export default function TradePage({ initialTradeId, addTradeRequest = 0, initial
     .filter((concept) => !editorPlaybook?.selected_concept_ids.includes(concept.id))
     .map((concept) => ({ ...concept, role: "TAG", required_to_save: false }));
   const savedInstrumentSymbols = [...new Set(
-    trades.map((trade) => trade.symbol?.trim().toUpperCase()).filter((symbol): symbol is string => Boolean(symbol)),
+    configuredInstrumentSymbols.map((symbol) => symbol.trim().toUpperCase()).filter(Boolean),
   )].sort();
   const dateWarning = draft.trade_date && draft.status === "TAKEN" && draft.trade_date > localISODate(new Date())
     ? "Future date. Check before saving."
