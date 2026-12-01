@@ -3576,3 +3576,8 @@ The Journal presentation changes and regression tests are authored on phase-09-v
 | GitHub Actions | NOT RUN — paused by owner direction |
 
 Do not mark D-049 verified or accepted until the owner runs the checks on the latest branch tip and completes the visual/interaction review. No backend or API changes are included.
+
+
+## 2026-12-01 — D-049 first focused owner run
+
+Owner-supplied Windows transcript for `npm test -- src/TradePage.test.tsx` reports **22 passed / 2 failed out of 24**. Both failures are test-query targeting issues, not demonstrated production defects: the same diagnostic message intentionally appears in both the Trade detail drawer and the expanded Issues disclosure, while the profit-factor CSS custom property is attached to the ring's child `<i>`, not the ring container. The regression assertions are corrected accordingly in the follow-up test-only change. The transcript did not include the tested HEAD SHA or Node/npm versions. This result does not verify D-049; rerun the focused test, then the full frontend suite, lint, typecheck, build, and required visual/interaction review. GitHub Actions remains paused and was not triggered.
