@@ -3588,3 +3588,7 @@ Authored the D-051 Add/Edit Trade identity bar refinement on phase-09-v2. The se
 No API, payload, data, calculation, completion, save, backend, schema, workbook, dependency, or CI behavior was intentionally changed. Existing light/dark semantic tokens are retained.
 
 **Verification pending:** focused/full frontend tests, lint, typecheck, production build, and owner review of desktop light/dark, narrow layouts, field alignment, Add autofocus, Edit stored-symbol preservation, direction selection, and both warning states. GitHub Actions remains paused and was not triggered.
+
+## 2026-12-01 — D-050 focused Journal test confirmation
+
+The owner confirms the corrected focused Journal test run passed after the two test-query corrections in commit `c793503933803583716a180fca355ec4ee2acd53`. The confirmation did not include a fresh transcript, exact count, tested HEAD SHA, or runtime versions. This closes only the focused TradePage test rerun; full frontend tests, lint, typecheck, build, and D-050 visual/interaction acceptance remain pending. This is owner-reported local verification, not CI. GitHub Actions remains paused.
