@@ -361,3 +361,12 @@ Preserve existing Trade values, request payloads, save behavior, validation/comp
 **Implementation status:** Authored in frontend/src/TradePage.tsx, frontend/src/TradePage.test.tsx, and appended CSS in frontend/src/styles.css.
 
 **Verification status: NOT RUN.** Focused/full frontend tests, lint, typecheck, production build, and owner desktop light/dark, narrow-layout, keyboard, and warning-state review remain pending.
+
+
+## D-052 — Playbook rule table fits without horizontal scrolling (2026-12-01)
+
+**Status:** Owner-requested presentation refinement to D-048.
+
+The selected Playbook's Rule performance table must fit the available detail-panel width without a horizontal scrollbar. Remove the table's fixed 590px minimum width and the wrapper's horizontal auto-overflow. Use a fixed-layout, full-width table with wrapping cells and compact mobile spacing so all five columns remain visible. Preserve all rule rows, group headings, values, ordering, and existing Playbook behavior. Keep both themes and the existing responsive list/detail layout.
+
+No data, API, calculations, save/archive behavior, backend, schema, workbook, dependency, or CI changes are authorized. Verification and owner visual review remain pending.
