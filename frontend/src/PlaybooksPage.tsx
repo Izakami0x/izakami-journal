@@ -945,7 +945,7 @@ export default function PlaybooksPage() {
                   <strong>{item.name}</strong><span>{item.selected_concept_ids.length} concepts</span>
                 </button>
                 <details className="pb-item-menu">
-                  <summary aria-label={`Actions for ${item.name}`} title="Actions">…</summary>
+                  <summary role="button" aria-label={`Actions for ${item.name}`} title="Actions">…</summary>
                   <div className="pb-menu-content" role="group" aria-label={`${item.name} actions`}>
                     <button type="button" disabled={saving || index === 0} onClick={() => movePlaybook(item.id, -1)}>Move up</button>
                     <button type="button" disabled={saving || index === activePlaybooks.length - 1} onClick={() => movePlaybook(item.id, 1)}>Move down</button>
@@ -966,7 +966,7 @@ export default function PlaybooksPage() {
                     <strong>{item.name}<span className="catalog-archived-label">ARCHIVED</span></strong><span>{item.selected_concept_ids.length} concepts</span>
                   </button>
                   <details className="pb-item-menu">
-                    <summary aria-label={`Actions for ${item.name}`} title="Actions">…</summary>
+                    <summary role="button" aria-label={`Actions for ${item.name}`} title="Actions">…</summary>
                     <div className="pb-menu-content" role="group" aria-label={`${item.name} actions`}>
                       <button type="button" disabled={saving} onClick={() => void togglePlaybookArchive(item)}>Restore</button>
                     </div>
@@ -977,7 +977,7 @@ export default function PlaybooksPage() {
             </div>
           </section>}
         </section>
-        {!showPlaybookEditor && selectedPlaybook && <section ref={playbookDetailRef} className="pb-detail" aria-labelledby="pb-detail-title">
+        {selectedPlaybook && <section ref={playbookDetailRef} className="pb-detail" aria-labelledby="pb-detail-title">
           <header className="pb-detail-header">
             <div className="pb-detail-identity"><h2 id="pb-detail-title">{selectedPlaybook.name}</h2>{selectedPlaybook.thesis && <p>{selectedPlaybook.thesis}</p>}</div>
             <div className="pb-detail-actions">
