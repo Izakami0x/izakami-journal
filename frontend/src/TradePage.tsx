@@ -148,7 +148,7 @@ function formatJournalDate(value: string | null): string {
 }
 
 function issueCountLabel(count: number, singular: string): string {
-  return count + " " + singular + (count === 1 ? "" : "s");
+  return count + " " + (singular === "missing" ? "missing" : singular + (count === 1 ? "" : "s"));
 }
 
 function averageWinLossWidth(summary: JournalSummary | null): number {
@@ -817,7 +817,7 @@ export default function TradePage({ initialTradeId, addTradeRequest = 0, initial
                   ["Warnings", trade.diagnostics.warnings],
                   ["Analysis omissions", trade.diagnostics.analysis_omissions],
                 ];
-                return <tr key={trade.id} tabIndex={0} onClick={(event) => { const trigger = event.currentTarget.querySelector<HTMLButtonElement>(".trade-table-open"); if (trigger) openTrade(trade, trigger); }} onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); const trigger = event.currentTarget.querySelector<HTMLButtonElement>(".trade-table-open"); if (trigger) openTrade(trade, trigger); } }}>
+                return <tr key={trade.id} tabIndex={0} onClick={(event) => { const trigger = event.currentTarget.querySelector<HTMLButtonElement>(".trade-table-open"); if (trigger) openTrade(trade, trigger); }} onKeyDown={(event) => { if (event.target !== event.currentTarget) return; if (event.key === "Enter" || event.key === " ") { event.preventDefault(); const trigger = event.currentTarget.querySelector<HTMLButtonElement>(".trade-table-open"); if (trigger) openTrade(trade, trigger); } }}>
                   <td>{formatJournalDate(trade.trade_date)}</td>
                   <td><button type="button" className="trade-table-open" onClick={(event) => { event.stopPropagation(); openTrade(trade, event.currentTarget); }} aria-label={"View Trade #" + trade.sequence}>{trade.symbol ?? "Unspecified"}</button></td>
                   <td>{trade.direction === "LONG" ? "Long" : trade.direction === "SHORT" ? "Short" : "—"}</td>
