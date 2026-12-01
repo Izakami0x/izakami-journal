@@ -493,8 +493,8 @@ describe("TradePage", () => {
     expect(screen.getByText("150.250")).toBeTruthy();
     expect(screen.getByText("67234.123456")).toBeTruthy();
     expect(screen.getByText("67235.654321")).toBeTruthy();
-    expect(screen.getByText("20 Nov 2026")).toBeTruthy();
-    expect(screen.getByText("Long")).toBeTruthy();
+    expect(screen.getAllByText("20 Nov 2026")).toHaveLength(3);
+    expect(screen.getAllByText("Long")).toHaveLength(3);
     fireEvent.click(await screen.findByRole("button", { name: "View Trade #1" }));
     fireEvent.click(await screen.findByRole("tab", { name: "Stats" }));
     expect(screen.getAllByText("1.08547").length).toBeGreaterThan(0);
