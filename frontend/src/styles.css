@@ -2381,3 +2381,51 @@ h1:focus-visible { outline:2px solid var(--brand-focus); outline-offset:4px; bor
   .trade-editor .trade-editor-selector-bar { grid-template-columns: minmax(0,1fr); }
   .trade-editor .trade-editor-selector-bar > .trade-field:nth-child(5) { grid-column: auto; }
 }
+
+
+/* D-053 Journal trade table fits the available page width without horizontal scrolling */
+.trade-records,
+.trade-table-wrap { width:100%; min-width:0; max-width:100%; }
+.trade-table-wrap { overflow:visible; }
+.trade-table {
+  width:100%;
+  min-width:0;
+  table-layout:fixed;
+  border-collapse:collapse;
+  font-size:10px;
+}
+.trade-table th,
+.trade-table td {
+  min-width:0;
+  padding:8px 5px;
+  white-space:normal;
+  overflow-wrap:anywhere;
+  word-break:normal;
+  line-height:1.35;
+}
+.trade-table th:nth-child(1), .trade-table td:nth-child(1) { width:8%; }
+.trade-table th:nth-child(2), .trade-table td:nth-child(2) { width:8%; }
+.trade-table th:nth-child(3), .trade-table td:nth-child(3) { width:5%; }
+.trade-table th:nth-child(4), .trade-table td:nth-child(4) { width:12%; }
+.trade-table th:nth-child(5), .trade-table td:nth-child(5),
+.trade-table th:nth-child(6), .trade-table td:nth-child(6) { width:8%; }
+.trade-table th:nth-child(7), .trade-table td:nth-child(7) { width:7%; }
+.trade-table th:nth-child(8), .trade-table td:nth-child(8) { width:9%; }
+.trade-table th:nth-child(9), .trade-table td:nth-child(9) { width:8%; }
+.trade-table th:nth-child(10), .trade-table td:nth-child(10) { width:13%; }
+.trade-table th:nth-child(11), .trade-table td:nth-child(11) { width:5%; }
+.trade-table th:nth-child(12), .trade-table td:nth-child(12) { width:9%; }
+.trade-table .is-number { text-align:right; }
+.trade-table-open { overflow-wrap:anywhere; }
+.trade-issue-details { min-width:0; }
+.trade-issue-details > summary { white-space:normal; overflow-wrap:anywhere; }
+@media (max-width:900px) {
+  .trade-table { font-size:9px; }
+  .trade-table th, .trade-table td { padding:7px 3px; }
+  .trade-table thead th { font-size:8px; letter-spacing:0; }
+}
+@media (min-width:600px) and (max-width:760px) {
+  .trade-table { font-size:8px; }
+  .trade-table th, .trade-table td { padding:6px 2px; }
+  .trade-table .trade-status { padding:2px 3px; font-size:7px; }
+}
