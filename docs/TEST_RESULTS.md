@@ -3541,3 +3541,18 @@ Owner-supplied Windows frontend transcript (exact tested HEAD and runtime versio
 | `npm run build` | PASS | Exit code 0; Vite production build completed. |
 
 The only failing assertion expected C01's role to be `REQUIRED` after the test had explicitly changed its role to `VETO`, then set Used=false. D-044 defines Role as a Playbook–Concept relationship property, and the schema explicitly retains unselected relationship rows so Role and Required-to-save survive toggling Used off. The correct payload is therefore `used: false`, `role: "VETO"`, `required_to_save: true`. Corrected the assertion only in commit `c0b2e37dfb5e037569c3216e0fae706069fd6d9f`; no production source or save behavior changed. **The focused/full tests, lint, typecheck, and build have not yet been rerun on this test correction.** D-048 remains open pending rerun and owner visual/keyboard acceptance. GitHub Actions remains paused and was not triggered.
+
+
+## 2026-12-01 — D-048 automated verification passed
+
+Owner-supplied Windows frontend transcript reports all five required commands passed after the retained-role assertion correction:
+
+| Command | Result | Detail |
+|---|---|---|
+| `npm test -- src/PlaybooksPage.test.tsx` | PASS | 35/35 tests passed. |
+| `npm test` | PASS | 85/85 tests passed across all six test files. |
+| `npm run lint` | PASS | Exit code 0. |
+| `npm run typecheck` | PASS | Exit code 0. |
+| `npm run build` | PASS | Exit code 0; Vite production build completed and emitted the production assets. |
+
+The transcript confirms Windows paths and Node/Vite execution, but does not provide the exact tested HEAD SHA, Node/npm versions, or final working-tree status. These are owner-reported local results, not GitHub Actions CI. Do not infer the tested commit from the current remote branch tip. D-048's automated frontend verification gate is passed based on the supplied transcript. **Owner visual/interaction acceptance remains pending** for desktop light/dark, narrow/mobile layout and selection-to-detail behavior, overflow menus/archive/restore, keyboard/focus behavior, table overflow, and unchanged Add/Edit payload behavior. GitHub Actions remains paused and was not triggered.
