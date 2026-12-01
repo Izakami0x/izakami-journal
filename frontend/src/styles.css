@@ -2363,7 +2363,7 @@ h1:focus-visible { outline:2px solid var(--brand-focus); outline-offset:4px; bor
 .trade-editor .trade-date-field input.has-warning { border-color: var(--warning); }
 .trade-editor .trade-date-warning {
   display: block;
-  margin-top: 6px;
+  margin-top: 0;
   color: var(--warning);
   font-size: 12px;
   line-height: 1.4;
