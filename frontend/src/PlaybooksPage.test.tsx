@@ -1094,7 +1094,7 @@ describe("PlaybooksPage", () => {
     const payload = savedBody.current;
     const rules = payload.concept_rules;
     expect(rules.find((rule) => rule.concept_id === "C01")).toEqual({
-      concept_id: "C01", used: false, role: "REQUIRED", required_to_save: true,
+      concept_id: "C01", used: false, role: "VETO", required_to_save: true,
     });
     expect(payload.selected_concept_ids).toEqual(["C02"]);
   });
