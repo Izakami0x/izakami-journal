@@ -698,7 +698,7 @@ describe("TradePage", () => {
     fireEvent.change(screen.getByLabelText("Date"), { target: { value: "2026-11-28" } });
     expect(screen.getByText("Saturday date for a forex pair. You can still save this trade.")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Save trade" }));
-    await screen.findByText("Trade saved to the journal.");
+    await screen.findByText("Trade draft saved to the journal.");
     expect(submitted).not.toBeNull();
     expect(submitted?.trade_date).toBe("2026-11-28");
   });
