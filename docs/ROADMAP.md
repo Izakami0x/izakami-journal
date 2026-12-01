@@ -1840,3 +1840,8 @@ The subsequent owner run reported 34/35 focused Playbooks tests and 84/85 full f
 
 
 The latest D-048 owner run reported 34/35 focused Playbooks tests and 84/85 full frontend tests passing; lint, typecheck, and build passed. The remaining failure was a test expectation mismatch, not a production defect: after explicitly changing a relationship role from Required to Veto, the test expected Not used to restore the old Required role. D-044 requires the current relationship role to be retained when Used is false, so the assertion now expects Veto. This test-only correction is committed as `c0b2e37dfb5e037569c3216e0fae706069fd6d9f`. Rerun all five frontend commands on the current branch tip; automated verification and visual/keyboard acceptance remain pending. Do not trigger GitHub Actions.
+
+
+### D-048 automated verification passed — 2026-12-01
+
+The owner supplied a local Windows transcript showing 35/35 focused Playbooks tests, 85/85 full frontend tests across six files, lint, typecheck, and production build all passed after the retained-role assertion correction. The transcript does not identify the exact tested HEAD, Node/npm versions, or final working-tree status; this is local owner-run evidence, not CI. The automated frontend verification gate is passed. Keep D-048 open until the owner accepts the required desktop light/dark, narrow/mobile, selection-to-detail, keyboard/focus, overflow menu, archive/restore, table overflow, and unchanged Add/Edit payload reviews. GitHub Actions remains paused.
