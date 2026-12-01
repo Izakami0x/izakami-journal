@@ -3647,3 +3647,8 @@ Test-only correction committed as `47f9d76f871c3ce6277d394a2d2f6a344e8c8655`: Sy
 ## 2026-12-01 — D-051 focused rerun and remaining selector correction
 
 The owner-provided `npm test -- src/TradePage.test.tsx` output reports **37 passed / 2 failed out of 39** on Vitest 5.1.1. Both remaining failures are ambiguous test queries, not evidence of a production defect: the required-marker assertion searches the entire editor, where `^Playbook` also matches the Playbook checklist section; the future-date test uses a global `Status` label query that matches both Journal filters and the editor field. Test-only correction committed as `104dd849dec30793c62b811d359f705a514c0173`: required-field queries now use the existing selector-bar-scoped helper, and the Status query is scoped to the Add Trade selector bar. No production source or CSS changed. The corrected focused test has **NOT RUN**. Exact tested HEAD and runtime versions beyond Vitest 5.1.1 were not supplied. GitHub Actions remains paused.
+
+
+## D-051 fourth focused test selector correction — 2026-12-01
+
+Owner-provided Windows frontend run on Vitest 5.1.1 reports 38/39 focused TradePage tests passing. The sole failure is an ambiguous required-field test query: the editor contains both the Entry price input and Entry chart-link input. Test-only correction committed as 405d5cd358f6a4725f31ebf56440380f18ff86b1: scope Entry, Initial stop, and Exit required-marker assertions to `.trade-editor-prices`. No production source or CSS changed. The corrected focused suite has NOT RUN. Do not infer the tested HEAD from the transcript. GitHub Actions remains paused.
