@@ -46,7 +46,7 @@ describe("TradePage", () => {
     defaultFetchImplementation = fetchMock.getMockImplementation();
     vi.stubGlobal("fetch", fetchMock);
   });
-  afterEach(() => vi.unstubAllGlobals());
+  afterEach(() => { vi.restoreAllMocks(); vi.unstubAllGlobals(); });
 
   it("displays calculated Journal values to exactly two decimals without changing API precision", async () => {
     const trade = { ...archivedTrade, calculation: { net_pl: "1022.784810126582278481012658", r_multiple: "5.123456789", outcome: "WIN" } };
@@ -119,7 +119,7 @@ describe("TradePage", () => {
   it("opens NEW TRADE in a centered editor with Whole page and By timeframe evidence modes", async () => {
     render(<TradePage />);
     await screen.findByText("No trades yet");
-    fireEvent.click(screen.getByRole("button", { name: "+ Add trade" }));
+    fireEvent.click(screen.getAllByRole("button", { name: "+ Add trade" }).at(-1)!);
     expect(await screen.findByRole("dialog", { name: "Add trade" })).toBeTruthy();
     expect(document.querySelector(".trade-editor-overlay-new")).toBeTruthy();
     expect(screen.getByRole("button", { name: "Whole page" })).toHaveAttribute("aria-pressed", "true");
@@ -132,7 +132,7 @@ describe("TradePage", () => {
   it("matches the Edge Ledger New Trade editor structure and selector order", async () => {
     render(<TradePage />);
     await screen.findByText("No trades yet");
-    fireEvent.click(screen.getByRole("button", { name: "+ Add trade" }));
+    fireEvent.click(screen.getAllByRole("button", { name: "+ Add trade" }).at(-1)!);
 
     expect(await screen.findByRole("dialog", { name: "Add trade" })).toBeTruthy();
     expect(screen.getByRole("heading", { name: "Add trade" })).toBeTruthy();
@@ -164,7 +164,7 @@ describe("TradePage", () => {
   it("keeps advanced price fields collapsed by default and removes internal Concept IDs from checklist text", async () => {
     render(<TradePage />);
     await screen.findByText("No trades yet");
-    fireEvent.click(screen.getByRole("button", { name: "+ Add trade" }));
+    fireEvent.click(screen.getAllByRole("button", { name: "+ Add trade" }).at(-1)!);
     const dialog = await screen.findByRole("dialog", { name: "Add trade" });
     const advanced = dialog.querySelector(".trade-editor-advanced") as HTMLDetailsElement;
     expect(advanced).toBeTruthy();
@@ -181,7 +181,7 @@ describe("TradePage", () => {
   it("updates the required checklist progress when a Concept checkbox is toggled", async () => {
     render(<TradePage />);
     await screen.findByText("No trades yet");
-    fireEvent.click(screen.getByRole("button", { name: "+ Add trade" }));
+    fireEvent.click(screen.getAllByRole("button", { name: "+ Add trade" }).at(-1)!);
     const dialog = await screen.findByRole("dialog", { name: "Add trade" });
     fireEvent.change(within(dialog).getByLabelText("Playbook"), { target: { value: "PB01" } });
     expect(within(dialog).getByText("Required 0/1")).toBeTruthy();
@@ -259,7 +259,7 @@ describe("TradePage", () => {
   it("creates and persists an incomplete Trade draft without fabricating required fields", async () => {
     render(<TradePage />);
     await screen.findByText("No trades yet");
-    fireEvent.click(screen.getByRole("button", { name: "+ Add trade" }));
+    fireEvent.click(screen.getAllByRole("button", { name: "+ Add trade" }).at(-1)!);
     fireEvent.change(screen.getByLabelText("Symbol"), { target: { value: "EURUSD" } });
     fireEvent.click(screen.getByRole("button", { name: "Save trade" }));
 
@@ -410,7 +410,7 @@ describe("TradePage", () => {
     });
     render(<TradePage />);
     await screen.findByText("No trades yet");
-    fireEvent.click(screen.getByRole("button", { name: "+ Add trade" }));
+    fireEvent.click(screen.getAllByRole("button", { name: "+ Add trade" }).at(-1)!);
     fireEvent.change(screen.getByLabelText("Date"), { target: { value: "2026-11-27" } });
     fireEvent.click(screen.getByRole("button", { name: "Save trade" }));
     expect(await screen.findByRole("alert")).toHaveTextContent("Invalid trade date.");
@@ -453,7 +453,7 @@ describe("TradePage", () => {
 
     render(<TradePage />);
     await screen.findByText("No trades yet");
-    fireEvent.click(screen.getByRole("button", { name: "+ Add trade" }));
+    fireEvent.click(screen.getAllByRole("button", { name: "+ Add trade" }).at(-1)!);
     const editor = screen.getByRole("dialog", { name: "Add trade" });
     fireEvent.change(within(editor).getByLabelText("Playbook"), { target: { value: "PB01" } });
     fireEvent.change(await screen.findByLabelText("Risk score"), { target: { value: "0" } });
@@ -576,7 +576,7 @@ describe("TradePage", () => {
   it("opens the Add trade editor from the No trades yet state", async () => {
     render(<TradePage />);
     await screen.findByText("No trades yet");
-    fireEvent.click(screen.getByRole("button", { name: "+ Add trade" }));
+    fireEvent.click(screen.getAllByRole("button", { name: "+ Add trade" }).at(-1)!);
     expect(screen.getByRole("dialog", { name: "Add trade" })).toBeTruthy();
   });
 
@@ -657,7 +657,7 @@ describe("TradePage", () => {
     });
     render(<TradePage />);
     await screen.findByText("No trades yet");
-    fireEvent.click(screen.getByRole("button", { name: "+ Add trade" }));
+    fireEvent.click(screen.getAllByRole("button", { name: "+ Add trade" }).at(-1)!);
     const symbol = screen.getByRole("textbox", { name: "Symbol" });
     fireEvent.change(symbol, { target: { value: "EURUSD" } });
     fireEvent.click(screen.getByRole("button", { name: "Save trade" }));
@@ -670,7 +670,7 @@ describe("TradePage", () => {
     const confirm = vi.spyOn(window, "confirm").mockReturnValue(false);
     render(<TradePage />);
     await screen.findByText("No trades yet");
-    fireEvent.click(screen.getByRole("button", { name: "+ Add trade" }));
+    fireEvent.click(screen.getAllByRole("button", { name: "+ Add trade" }).at(-1)!);
     fireEvent.change(screen.getByRole("textbox", { name: "Symbol" }), { target: { value: "EURUSD" } });
     fireEvent.click(screen.getByRole("button", { name: "Close trade editor" }));
     expect(screen.getByRole("dialog", { name: "Add trade" })).toBeTruthy();
@@ -693,7 +693,7 @@ describe("TradePage", () => {
     });
     render(<TradePage />);
     await screen.findByText("No trades yet");
-    fireEvent.click(screen.getByRole("button", { name: "+ Add trade" }));
+    fireEvent.click(screen.getAllByRole("button", { name: "+ Add trade" }).at(-1)!);
     fireEvent.change(screen.getByRole("textbox", { name: "Symbol" }), { target: { value: "EURUSD" } });
     fireEvent.change(screen.getByLabelText("Date"), { target: { value: "2026-11-28" } });
     expect(screen.getByText("Saturday date for a forex pair. You can still save this trade.")).toBeTruthy();
