@@ -3547,3 +3547,18 @@ The next owner-run verification narrowed the Playbooks suite to one test failure
 ## 2026-12-01 — D-048 retained-role assertion correction
 
 The owner reran the focused/full frontend checks after the missing dialog-scope correction. The focused Playbooks suite reported 34/35 passing and the full suite 84/85 passing; lint, typecheck, and production build passed. The sole failure was an inconsistent test expectation: the test changed Concept C01 from Required to Not used, then explicitly changed it to Veto, then changed it back to Not used, but expected the original Required role in the saved payload. D-044 and the relationship model require the current relationship role to survive Used=false; the implementation correctly retained Veto. Corrected only the assertion to expect `role: "VETO"` in test-only commit `c0b2e37dfb5e037569c3216e0fae706069fd6d9f`. Production code, API behavior, and save logic are unchanged. **All five frontend commands must be rerun against this correction; no verification pass is claimed.** Exact tested HEAD and runtime versions were not captured. D-048 remains open pending automated rerun and owner visual/keyboard acceptance. GitHub Actions remains paused and was not triggered.
+
+
+## 2026-12-01 — D-048 automated verification passed
+
+Owner-supplied Windows frontend transcript reports all five required commands passed after the retained-role assertion correction:
+
+| Command | Result | Detail |
+|---|---|---|
+| `npm test -- src/PlaybooksPage.test.tsx` | PASS | 35/35 tests passed. |
+| `npm test` | PASS | 85/85 tests passed across all six test files. |
+| `npm run lint` | PASS | Exit code 0. |
+| `npm run typecheck` | PASS | Exit code 0. |
+| `npm run build` | PASS | Exit code 0; Vite production build completed and emitted the production assets. |
+
+The transcript confirms Windows paths and Node/Vite execution, but does not provide the exact tested HEAD SHA, Node/npm versions, or final working-tree status. These are owner-reported local results, not GitHub Actions CI. Do not infer the tested commit from the current remote branch tip. D-048's automated frontend verification gate is passed based on the supplied transcript. **Owner visual/interaction acceptance remains pending** for desktop light/dark, narrow/mobile layout and selection-to-detail behavior, overflow menus/archive/restore, keyboard/focus behavior, table overflow, and unchanged Add/Edit payload behavior. GitHub Actions remains paused and was not triggered.
