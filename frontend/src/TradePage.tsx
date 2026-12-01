@@ -130,11 +130,21 @@ function formatJournalDecimal(value: string | null | undefined): string {
 function formatJournalPrice(value: string | null | undefined, symbol: string | null): string {
   if (value == null || value.trim() === "") return "—";
   const raw = value.trim();
-  if (!/^[+-]?\d+(?:\.\d+)?$/.test(raw)) return raw;
+  const match = raw.match(/^([+-]?)(\d+)(?:\.(\d+))?$/);
+  if (!match) return raw;
   const normalizedSymbol = (symbol ?? "").replace(/[^A-Z]/gi, "").toUpperCase();
-  const precision = normalizedSymbol === "EURUSD" ? 5 : normalizedSymbol.includes("JPY") ? 3 : (raw.split(".")[1]?.length ?? 0);
-  const numeric = Number(raw);
-  return Number.isFinite(numeric) ? numeric.toFixed(precision) : raw;
+  const precision = normalizedSymbol === "EURUSD" ? 5 : normalizedSymbol.includes("JPY") ? 3 : null;
+  if (precision === null) return raw;
+  const sign = match[1] === "-" ? "-" : "";
+  const whole = match[2];
+  const fraction = match[3] ?? "";
+  const factor = 10n ** BigInt(precision);
+  const retained = fraction.slice(0, precision).padEnd(precision, "0");
+  let scaled = BigInt(whole) * factor + BigInt(retained || "0");
+  if (Number(fraction[precision]) >= 5) scaled += 1n;
+  const roundedWhole = scaled / factor;
+  const roundedFraction = precision === 0 ? "" : "." + (scaled % factor).toString().padStart(precision, "0");
+  return sign + roundedWhole.toString() + roundedFraction;
 }
 
 function formatJournalDate(value: string | null): string {
