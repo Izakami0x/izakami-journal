@@ -1845,3 +1845,10 @@ The latest D-048 owner run reported 34/35 focused Playbooks tests and 84/85 full
 ### D-048 automated verification passed — 2026-12-01
 
 The owner supplied a local Windows transcript showing 35/35 focused Playbooks tests, 85/85 full frontend tests across six files, lint, typecheck, and production build all passed after the retained-role assertion correction. The transcript does not identify the exact tested HEAD, Node/npm versions, or final working-tree status; this is local owner-run evidence, not CI. The automated frontend verification gate is passed. Keep D-048 open until the owner accepts the required desktop light/dark, narrow/mobile, selection-to-detail, keyboard/focus, overflow menu, archive/restore, table overflow, and unchanged Add/Edit payload reviews. GitHub Actions remains paused.
+
+
+## 2026-12-01 — D-049 Journal trade list refinement
+
+The owner-approved Journal presentation refinement is authored on phase-09-v2. The scope is limited to the Journal header/filter bar, KPI presentation, trade-list columns and issue/draft/notes affordances, price/date display formatting, and associated CSS/tests. Existing trade records, calculations, API contracts, filtering/search scope, drawer/editor behavior, and light/dark themes are preserved. No backend, schema, workbook, dependency, or workflow changes were made.
+
+**Verification and acceptance remain pending:** focused TradePage tests, full frontend tests, lint, typecheck, production build, and owner review of desktop light/dark, narrow layout, keyboard/focus, issue details, and Continue draft behavior. Do not treat authored code as complete or verified. GitHub Actions remains paused and was not triggered.
