@@ -727,9 +727,11 @@ describe("TradePage", () => {
       const base = defaultFetchImplementation;
       return base!(input, init);
     });
-    render(<TradePage />);
-    const card = await screen.findByRole("button", { name: /Open EURUSD Long trade/ });
-    expect(within(card).getByText("Long")).toBeTruthy();
+    const { container } = render(<TradePage />);
+    await screen.findByRole("button", { name: "View Trade #1" });
+    const card = container.querySelector(".trade-mobile-card");
+    expect(card).not.toBeNull();
+    expect(within(card as HTMLElement).getByText("Long")).toBeTruthy();
     expect(within(card).getByText("20 Nov 2026")).toBeTruthy();
     expect(within(card).getByText("1.25R")).toBeTruthy();
     expect(within(card).getByText("Taken")).toBeTruthy();
