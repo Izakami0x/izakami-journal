@@ -1076,7 +1076,8 @@ describe("PlaybooksPage", () => {
     await screen.findByRole("heading", { name: "All concepts" });
     fireEvent.click(screen.getByRole("tab", { name: /PLAYBOOK LIBRARY/ }));
     fireEvent.click(screen.getByRole("button", { name: "Edit playbook" }));
-    fireEvent.click(screen.getByRole("tab", { name: /Rules/ }));
+    const dialog = screen.getByRole("dialog");
+    fireEvent.click(within(dialog).getByRole("tab", { name: /Rules/ }));
     const getRoleSelect = () => within(dialog).getByRole("combobox", { name: "Role for Concept One" });
     fireEvent.change(getRoleSelect(), { target: { value: "NOT_USED" } });
     const notUsedRow = within(dialog).getByText("Concept One").closest(".pb-row");
