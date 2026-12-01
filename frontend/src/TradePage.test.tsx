@@ -737,6 +737,7 @@ describe("TradePage", () => {
     expect(within(editor).getByLabelText("Size").getAttribute("aria-required")).toBe("false");
     expect(editor.querySelector("#trade-date-warning")).toHaveAttribute("role", "status");
     expect(editor.querySelector("#trade-date-warning")).toBeEmptyDOMElement();
+    expect(within(editor).getByLabelText("Date")).not.toHaveAttribute("aria-describedby");
     const long = within(editor).getByRole("button", { name: "Long" });
     const short = within(editor).getByRole("button", { name: "Short" });
     expect(long).toHaveAttribute("aria-pressed", "false");
