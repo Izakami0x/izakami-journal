@@ -154,7 +154,7 @@ function formatJournalDate(value: string | null): string {
   const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
   const month = Number(match[2]);
   if (month < 1 || month > 12) return value;
-  return Number(match[3]) + " " + months[month - 1] + " " + match[1];
+  return match[3] + " " + months[month - 1] + " " + match[1];
 }
 
 function issueCountLabel(count: number, singular: string): string {
