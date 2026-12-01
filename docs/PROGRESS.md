@@ -3580,3 +3580,11 @@ Added retryable Journal loading errors, distinct empty/no-match states, This wee
 Changed files: frontend/src/TradePage.tsx, frontend/src/TradePage.test.tsx, and frontend/src/styles.css. Documentation updated in README.md, docs/AI_CONTEXT.md, docs/DECISIONS.md, docs/ROADMAP.md, docs/PROGRESS.md, and docs/TEST_RESULTS.md.
 
 **Verification status: NOT RUN.** No local tests, lint, typecheck, or build were run for D-050. Owner visual/interaction review remains pending. GitHub Actions remains paused and was not triggered.
+
+## 2026-12-01 — D-051 Add/Edit Trade identity selector refinement
+
+Authored the D-051 Add/Edit Trade identity bar refinement on phase-09-v2. The selector fields remain Symbol, Direction, Date, Time, Playbook, Phase, and Status, with Playbook spanning two desktop columns and responsive two-/one-column layouts. Direction remains unset on a new Trade and uses pressed state, check mark, and accent border when selected. Saved Trade symbols populate a native datalist; newly typed values are uppercased while untouched existing values remain unchanged. Required markers follow the existing completion fields only. Playbook/Phase placeholders are clarified. Date warnings now cover forex weekend dates and future Taken dates, with future warning priority, accessible status announcement, Date association, and no save-blocking behavior.
+
+No API, payload, data, calculation, completion, save, backend, schema, workbook, dependency, or CI behavior was intentionally changed. Existing light/dark semantic tokens are retained.
+
+**Verification pending:** focused/full frontend tests, lint, typecheck, production build, and owner review of desktop light/dark, narrow layouts, field alignment, Add autofocus, Edit stored-symbol preservation, direction selection, and both warning states. GitHub Actions remains paused and was not triggered.
