@@ -495,6 +495,10 @@ describe("TradePage", () => {
     expect(screen.getByText("67235.654321")).toBeTruthy();
     expect(screen.getByText("20 Nov 2026")).toBeTruthy();
     expect(screen.getByText("Long")).toBeTruthy();
+    fireEvent.click(await screen.findByRole("button", { name: "View Trade #1" }));
+    fireEvent.click(await screen.findByRole("tab", { name: "Stats" }));
+    expect(screen.getAllByText("1.08547").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("1.12340").length).toBeGreaterThan(0);
   });
 
   it("uses gross profit divided by gross profit plus gross loss for the profit-factor ring", async () => {
