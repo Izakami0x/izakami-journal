@@ -132,7 +132,7 @@ function formatJournalPrice(value: string | null | undefined, symbol: string | n
   const raw = value.trim();
   if (!/^[+-]?\d+(?:\.\d+)?$/.test(raw)) return raw;
   const normalizedSymbol = (symbol ?? "").replace(/[^A-Z]/gi, "").toUpperCase();
-  const precision = normalizedSymbol === "EURUSD" ? 5 : normalizedSymbol.endsWith("JPY") ? 3 : (raw.split(".")[1]?.length ?? 0);
+  const precision = normalizedSymbol === "EURUSD" ? 5 : normalizedSymbol.includes("JPY") ? 3 : (raw.split(".")[1]?.length ?? 0);
   const numeric = Number(raw);
   return Number.isFinite(numeric) ? numeric.toFixed(precision) : raw;
 }
@@ -807,7 +807,7 @@ export default function TradePage({ initialTradeId, addTradeRequest = 0, initial
                 const otherExclusionCount = trade.diagnostics.exclusions.length - missingDiagnostics.length;
                 const issueLabels = [
                   ...(missingCount ? [issueCountLabel(missingCount, "missing")] : []),
-                  ...(otherExclusionCount ? [issueCountLabel(otherExclusionCount, "excluded")] : []),
+                  ...(otherExclusionCount ? [issueCountLabel(otherExclusionCount, "exclusion")] : []),
                   ...(trade.diagnostics.warnings.length ? [issueCountLabel(trade.diagnostics.warnings.length, "warning")] : []),
                   ...(trade.diagnostics.analysis_omissions.length ? [issueCountLabel(trade.diagnostics.analysis_omissions.length, "omission")] : []),
                 ];
