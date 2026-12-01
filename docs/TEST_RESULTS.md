@@ -3581,3 +3581,28 @@ Do not mark D-049 verified or accepted until the owner runs the checks on the la
 ## 2026-12-01 — D-049 first focused owner run
 
 Owner-supplied Windows transcript for `npm test -- src/TradePage.test.tsx` reports **22 passed / 2 failed out of 24**. Both failures are test-query targeting issues, not demonstrated production defects: the same diagnostic message intentionally appears in both the Trade detail drawer and the expanded Issues disclosure, while the profit-factor CSS custom property is attached to the ring's child `<i>`, not the ring container. The regression assertions are corrected accordingly in the follow-up test-only change. The transcript did not include the tested HEAD SHA or Node/npm versions. This result does not verify D-049; rerun the focused test, then the full frontend suite, lint, typecheck, build, and required visual/interaction review. GitHub Actions remains paused and was not triggered.
+
+
+## 2026-12-01 — D-050 Journal workflow and responsive additions — verification pending
+
+D-050 implementation and regression tests are authored on phase-09-v2. No owner-local or assistant-run verification has been performed after these additions.
+
+| Command / review | Result |
+|---|---|
+| Focused TradePage tests | NOT RUN after D-050 changes |
+| Full frontend tests (npm test) | NOT RUN |
+| ESLint (npm run lint) | NOT RUN |
+| TypeScript typecheck (npm run typecheck) | NOT RUN |
+| Vite production build (npm run build) | NOT RUN |
+| Loading error and Retry behavior | PENDING |
+| No trades / no matching trades states | PENDING |
+| Date presets and all four sort controls | PENDING |
+| Drawer filter/sort/scroll continuity and row/card focus restoration | PENDING |
+| Save success/failure and failed-save input retention | PENDING |
+| Unsaved editor close confirmation | PENDING |
+| Mobile trade cards below 600px | PENDING |
+| Saturday forex-date warning and save remains allowed | PENDING |
+| Desktop light/dark and narrow/mobile visual review | PENDING |
+| GitHub Actions | NOT RUN — paused by owner direction |
+
+D-050 must not be marked verified until the owner runs the checks on the latest branch tip and completes the visual/interaction review. No backend, schema, workbook, dependency, or CI changes are included.
