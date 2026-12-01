@@ -2552,3 +2552,8 @@ Owner-provided focused TradePage output reports 37/39 passing on Vitest 5.1.1. T
 ## D-051 fourth focused test selector correction — 2026-12-01
 
 Owner-provided Windows frontend run on Vitest 5.1.1 reports 38/39 focused TradePage tests passing. The sole failure is an ambiguous required-field test query: the editor contains both the Entry price input and Entry chart-link input. Test-only correction committed as 405d5cd358f6a4725f31ebf56440380f18ff86b1: scope Entry, Initial stop, and Exit required-marker assertions to `.trade-editor-prices`. No production source or CSS changed. The corrected focused suite has NOT RUN. Do not infer the tested HEAD from the transcript. GitHub Actions remains paused.
+
+
+## D-051 fifth focused test selector correction — 2026-12-01
+
+Owner-provided Windows Vitest 5.1.1 run reports 38/39 focused TradePage tests passing. The remaining test now correctly scopes required price assertions to `.trade-editor-prices`, but the generated prefix RegExp treated the parentheses in `Initial stop (1R)` as regex operators. Test-only correction committed as `670d6f2765f9df065a09a19b954963da69ad7df4`: escape regex metacharacters in each required price label before matching. No production source or CSS changed. The corrected focused suite has NOT RUN. Do not infer the tested HEAD from the transcript. GitHub Actions remains paused.
