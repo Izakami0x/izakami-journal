@@ -471,7 +471,7 @@ describe("TradePage", () => {
 
   it("formats Entry and Exit prices by symbol precision without changing stored values", async () => {
     const priceTrades = [
-      { ...archivedTrade, id: "eur", sequence: 1, symbol: "EURUSD", entry_price: "1.0854", exit_price: "1.1234" },
+      { ...archivedTrade, id: "eur", sequence: 1, symbol: "EURUSD", entry_price: "1.085465", exit_price: "1.1234" },
       { ...archivedTrade, id: "jpy", sequence: 2, symbol: "USDJPY", entry_price: "149.52", exit_price: "150.25" },
       { ...archivedTrade, id: "btc", sequence: 3, symbol: "BTCUSD", entry_price: "67234.123456", exit_price: "67235.654321" },
     ];
@@ -486,7 +486,8 @@ describe("TradePage", () => {
       return jsonResponse({ detail: "Unexpected test request" }, 404);
     });
     render(<TradePage />);
-    expect(await screen.findByText("1.08540")).toBeTruthy();
+    expect(await screen.findByText("1.08547")).toBeTruthy();
+    expect(priceTrades[0].entry_price).toBe("1.085465");
     expect(screen.getByText("1.12340")).toBeTruthy();
     expect(screen.getByText("149.520")).toBeTruthy();
     expect(screen.getByText("150.250")).toBeTruthy();
