@@ -343,3 +343,21 @@ These are Journal UI/workflow and accessibility enhancements only. Preserve calc
 **Implementation status:** Authored in frontend/src/TradePage.tsx, frontend/src/TradePage.test.tsx, and frontend/src/styles.css.
 
 **Verification status: NOT RUN.** Focused/full frontend tests, lint, typecheck, production build, and owner visual/interaction review remain pending.
+
+## D-051 — Add/Edit Trade identity selector refinement (2026-12-01)
+
+**Status:** Approved by the owner for a presentation and input-affordance refinement.
+
+- Keep the identity fields in this order: Symbol, Direction, Date, Time, Playbook, Phase, Status. Use a four-column desktop grid; Playbook spans two columns. At 900px and below use two columns; at 600px and below use one column. The fifth direct field child must remain Playbook.
+- Direction remains unselected for a new Trade. Long/Short controls use `aria-pressed`; the selected control shows a check mark and a solid accent inset border.
+- Add Trade autofocuses Symbol. Offer saved symbols from loaded Trade records as native suggestions. Newly typed symbols are uppercased; an untouched existing Trade symbol must retain its exact stored value.
+- Show required asterisks and accessible required state only for fields already required by the existing completion logic: Symbol, Direction, Date, Playbook, Entry, Initial stop, and Exit. Time, Phase, Status, and Size remain optional. Do not add native validation or change save behavior.
+- Use the Playbook and Phase placeholders “Select playbook” and “Select phase”.
+- Date warnings are advisory only. A recognized forex pair on Saturday or Sunday shows “Weekend date. Check before saving.” A Taken Trade with a date later than the current local date shows “Future date. Check before saving.” The future warning takes precedence when both apply; Missed Trades do not receive the future-date warning.
+- Render the warning inside the Date field directly below its input, with a warning icon, 6px gap, 12px type, 1.4 line height, and warning-color input border. The warning container remains mounted with `role="status"`; the Date input references it through `aria-describedby` only while a warning is present. The empty container reserves no layout space.
+
+Preserve existing Trade values, request payloads, save behavior, validation/completion rules, API contracts, and both themes. No backend, schema, calculation, workbook, dependency, or CI changes are authorized. Continue only on phase-09-v2; GitHub Actions remains paused.
+
+**Implementation status:** Authored in frontend/src/TradePage.tsx, frontend/src/TradePage.test.tsx, and appended CSS in frontend/src/styles.css.
+
+**Verification status: NOT RUN.** Focused/full frontend tests, lint, typecheck, production build, and owner desktop light/dark, narrow-layout, keyboard, and warning-state review remain pending.
