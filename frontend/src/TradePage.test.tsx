@@ -390,7 +390,7 @@ describe("TradePage", () => {
     expect(await screen.findByText("EXCLUDED FROM ALL STATISTICS")).toBeTruthy();
     expect(screen.getByText("WARNINGS — RECORD STILL COUNTED")).toBeTruthy();
     expect(screen.getByText("OMITTED FROM SPECIFIC ANALYSIS")).toBeTruthy();
-    expect(screen.getByText("For a Long Trade, the initial stop must be below Entry.")).toBeTruthy();
+    expect(screen.getAllByText("For a Long Trade, the initial stop must be below Entry.")).toHaveLength(2);
   });
 
   it("shows backend validation feedback and keeps the editor open", async () => {
@@ -516,7 +516,7 @@ describe("TradePage", () => {
     await screen.findByText("Early data: 2 of 30 trades");
     const ring = document.querySelector(".trade-kpi-ring");
     expect(ring?.classList.contains("is-neutral")).toBe(false);
-    expect((ring as HTMLElement).style.getPropertyValue("--trade-kpi-value")).toBe("75%");
+    expect((ring?.querySelector("i") as HTMLElement).style.getPropertyValue("--trade-kpi-value")).toBe("75%");
   });
 
   it("shows a neutral profit-factor ring when there are no counted trades", async () => {
