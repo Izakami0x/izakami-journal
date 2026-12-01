@@ -3606,3 +3606,25 @@ D-050 implementation and regression tests are authored on phase-09-v2. No owner-
 | GitHub Actions | NOT RUN — paused by owner direction |
 
 D-050 must not be marked verified until the owner runs the checks on the latest branch tip and completes the visual/interaction review. No backend, schema, workbook, dependency, or CI changes are included.
+
+## 2026-12-01 — D-051 Add/Edit Trade identity selector refinement — verification pending
+
+D-051 source, CSS, and regression tests are authored on phase-09-v2. The focused TradePage test file now includes selector field order/placeholders/required-state and direction selection coverage, saved-instrument suggestions and typed-symbol uppercase coverage, future Taken warning priority over weekend warning, and updated non-blocking weekend warning assertions. No local verification output has been supplied for this revision.
+
+| Command / review | Result |
+|---|---|
+| Focused TradePage tests | NOT RUN |
+| Full frontend tests (npm test) | NOT RUN |
+| ESLint (npm run lint) | NOT RUN |
+| TypeScript typecheck (npm run typecheck) | NOT RUN |
+| Vite production build (npm run build) | NOT RUN |
+| Desktop light/dark selector layout | PENDING |
+| 900px and 600px responsive breakpoints | PENDING |
+| Add Symbol autofocus and saved-instrument suggestions | PENDING |
+| Edit untouched stored-symbol preservation | PENDING |
+| Direction selected/unselected visual and keyboard state | PENDING |
+| Weekend and future Taken warning priority/accessibility | PENDING |
+| Confirm warnings never block saving | PENDING |
+| GitHub Actions | NOT RUN — paused by owner direction |
+
+Do not mark D-051 verified until the owner runs the checks on the latest branch tip and completes visual/interaction review. No backend, schema, calculation, workbook, dependency, or workflow changes are included.
