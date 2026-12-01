@@ -456,7 +456,7 @@ export default function TradePage({ initialTradeId, addTradeRequest = 0, initial
           <span>Net P/L</span>
           <strong className={summary?.net_pl == null ? "" : Number(summary.net_pl) >= 0 ? "trade-positive" : "trade-negative"}>{formatJournalDecimal(summary?.net_pl)}</strong>
           <TradeSparkline points={summary?.cumulative_r_curve?.points ?? []}/>
-          <small>Net R: {formatJournalDecimal(summary?.net_r)}{summary?.net_r == null ? "" : "R"} · {summary?.trade_count ?? 0} counted trades</small>
+          <small>{summary ? "Net R: " + formatJournalDecimal(summary.net_r) + (summary.net_r == null ? "" : "R") + " · " + summary.trade_count + " counted trades" : "Filtered population"}</small>
         </article>
         <article>
           <span>Profit factor</span>
