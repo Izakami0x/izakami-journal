@@ -1852,3 +1852,10 @@ The owner supplied a local Windows transcript showing 35/35 focused Playbooks te
 The owner-approved Journal presentation refinement is authored on phase-09-v2. The scope is limited to the Journal header/filter bar, KPI presentation, trade-list columns and issue/draft/notes affordances, price/date display formatting, and associated CSS/tests. Existing trade records, calculations, API contracts, filtering/search scope, drawer/editor behavior, and light/dark themes are preserved. No backend, schema, workbook, dependency, or workflow changes were made.
 
 **Verification and acceptance remain pending:** focused TradePage tests, full frontend tests, lint, typecheck, production build, and owner review of desktop light/dark, narrow layout, keyboard/focus, issue details, and Continue draft behavior. Do not treat authored code as complete or verified. GitHub Actions remains paused and was not triggered.
+
+
+## 2026-12-01 — D-050 Journal workflow and responsive additions
+
+D-050 adds distinct Journal loading/error/empty states, date presets, sortable columns with newest-first default order, preserved drawer/list context and row focus, save feedback and unsaved-change confirmation, mobile trade cards below 600px, and a non-blocking Saturday warning for recognized forex currency pairs. Calculations, stored data, payloads, API contracts, and the existing search/filter scope remain unchanged. The implementation and regression tests are authored on phase-09-v2.
+
+**Verification pending:** focused/full frontend tests, lint, typecheck, production build, desktop light/dark, mobile card layout, save-failure input retention, unsaved-close confirmation, sorting/presets, and keyboard focus/scroll continuity. GitHub Actions remains paused.
