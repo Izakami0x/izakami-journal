@@ -109,11 +109,13 @@ describe("TradePage", () => {
     });
     render(<TradePage />);
     const rowAction = await screen.findByRole("button", { name: "View Trade #1" });
+    const originatingRow = rowAction.closest("tr");
+    expect(originatingRow).not.toBeNull();
     fireEvent.click(rowAction);
     const close = screen.getByRole("button", { name: "Close trade details" });
     await waitFor(() => expect(close).toHaveFocus());
     fireEvent.click(close);
-    await waitFor(() => expect(rowAction).toHaveFocus());
+    await waitFor(() => expect(originatingRow).toHaveFocus());
   });
 
   it("opens NEW TRADE in a centered editor with Whole page and By timeframe evidence modes", async () => {
@@ -495,8 +497,9 @@ describe("TradePage", () => {
     expect(screen.getByText("150.250")).toBeTruthy();
     expect(screen.getByText("67234.123456")).toBeTruthy();
     expect(screen.getByText("67235.654321")).toBeTruthy();
-    expect(screen.getAllByText("20 Nov 2026")).toHaveLength(3);
-    expect(screen.getAllByText("Long")).toHaveLength(3);
+    const tradeTable = screen.getByRole("table");
+    expect(within(tradeTable).getAllByText("20 Nov 2026")).toHaveLength(3);
+    expect(within(tradeTable).getAllByText("Long")).toHaveLength(3);
     fireEvent.click(await screen.findByRole("button", { name: "View Trade #1" }));
     fireEvent.click(await screen.findByRole("tab", { name: "Stats" }));
     expect(screen.getAllByText("1.08547").length).toBeGreaterThan(0);
