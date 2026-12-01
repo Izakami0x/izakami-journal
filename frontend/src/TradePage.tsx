@@ -176,8 +176,8 @@ function isForexSymbol(symbol: string): boolean {
   return value.length === 6 && FOREX_CURRENCY_CODES.has(value.slice(0, 3)) && FOREX_CURRENCY_CODES.has(value.slice(3, 6));
 }
 function isSaturdayDate(value: string): boolean {
-  const match = value.match(/^(\\d{4})-(\\d{2})-(\\d{2})$/);
-  return Boolean(match && new Date(Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3]))).getUTCDay() === 6);
+  const parts = value.split("-").map(Number);
+  return parts.length === 3 && parts.every(Number.isFinite) && new Date(Date.UTC(parts[0], parts[1] - 1, parts[2])).getUTCDay() === 6;
 }
 function issueCountLabel(count: number, singular: string): string {
   return count + " " + (singular === "missing" ? "missing" : singular + (count === 1 ? "" : "s"));
@@ -341,7 +341,7 @@ export default function TradePage({ initialTradeId, addTradeRequest = 0, initial
       const trigger = rowTriggerRef.current;
       rowTriggerRef.current = null;
       if (trigger.isConnected) trigger.focus({ preventScroll: true });
-      if (drawerScrollTopRef.current !== null) {
+      if (drawerScrollTopRef.current !== null && drawerScrollTopRef.current > 0) {
         window.scrollTo(0, drawerScrollTopRef.current);
         drawerScrollTopRef.current = null;
       }
