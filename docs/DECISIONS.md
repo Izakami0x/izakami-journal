@@ -322,3 +322,24 @@ Preserve trade data, calculations, API contracts, filtering/search scope, editor
 **Implementation status:** Authored on phase-09-v2 in frontend/src/TradePage.tsx, frontend/src/TradePage.test.tsx, and frontend/src/styles.css.
 
 **Verification status: NOT RUN.** Focused/full frontend tests, lint, typecheck, production build, and desktop light/dark, narrow-layout, keyboard/focus, and issue-detail interaction review remain pending. GitHub Actions remains paused.
+
+
+## D-050 — Journal workflow states, sorting, continuity and responsive behavior (2026-12-01)
+
+**Status:** Approved by the owner as an addition to the D-049 Journal refinement.
+
+- Journal records show distinct loading, retryable load-error, no-trades-yet (with Add trade), and no-matching-trades (with Clear filters) states.
+- Add sortable Date, Symbol, Net R, and Net P/L columns. Default order is newest date first; missing values remain last.
+- Closing a Trade drawer preserves active filters, sort order, and list scroll position. Closing restores keyboard focus to the originating trade row/card.
+- Add This week (Monday through the current local date), This month (month start through the current local date), and All (clear only the date range) presets. Other active filters remain unchanged when a date preset is selected.
+- Show save success or failure feedback. A failed save keeps the editor open with all entered values intact; a successful save closes the editor and reports success.
+- Confirm before discarding a changed Trade editor draft. An unchanged editor can close without a confirmation prompt.
+- Below 600px, replace the wide table presentation with individual trade cards showing Symbol, Side, Date, Net R, and Status.
+- Trade rows/cards open with Enter; after closing the drawer, focus returns to the originating row/card.
+- For recognized six-letter ISO currency pairs, show a non-blocking warning when the trade date is Saturday. The warning does not disable or reject saving.
+
+These are Journal UI/workflow and accessibility enhancements only. Preserve calculations, trade payloads, stored values, API contracts, workbook semantics, existing filter/search scope, and both themes. Date presets change only the existing date-filter fields. The Saturday forex warning is presentation-only and must not add validation, mutate trade data, or prevent saving. No backend, schema, workbook, dependency, or CI changes are authorized. Continue only on phase-09-v2; GitHub Actions remains paused.
+
+**Implementation status:** Authored in frontend/src/TradePage.tsx, frontend/src/TradePage.test.tsx, and frontend/src/styles.css.
+
+**Verification status: NOT RUN.** Focused/full frontend tests, lint, typecheck, production build, and owner visual/interaction review remain pending.
