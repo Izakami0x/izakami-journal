@@ -1868,3 +1868,5 @@ The Symbol/Direction/Date/Time and Playbook/Phase/Status identity fields are bei
 
 
 D-051 test follow-up (2026-12-01): the first owner-provided focused TradePage run reported 23/39 tests passing. The captured failures indicate exact label/name queries are incompatible with the new required-marker text. A test-only prefix-matcher correction is authored; rerun the focused suite before treating D-051 automated verification as complete. Production behavior is unchanged by this correction. GitHub Actions remains paused.
+
+D-051 focused-test follow-up (2026-12-01): the owner-provided rerun reported 29/39 passing. The remaining 10 failures were traced to test selectors: a datalist-backed Symbol input is a `combobox`, and broad Playbook/Date label queries also matched separate accessible regions. A test-only correction is committed as `47f9d76f871c3ce6277d394a2d2f6a344e8c8655`, scoping Playbook/Date queries to the identity selector bar and using the correct Symbol role. Rerun the focused suite; no production behavior was changed and D-051 verification remains pending. GitHub Actions remains paused.
