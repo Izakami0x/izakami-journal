@@ -751,17 +751,20 @@ describe("TradePage", () => {
     const scrollDescriptor = Object.getOwnPropertyDescriptor(window, "scrollY");
     Object.defineProperty(window, "scrollY", { configurable: true, value: 245 });
     const scrollTo = vi.spyOn(window, "scrollTo").mockImplementation(() => undefined);
-    render(<TradePage />);
-    await screen.findByRole("button", { name: "View Trade #1" });
-    fireEvent.click(screen.getByRole("button", { name: /^Symbol/ }));
-    expect(screen.getAllByRole("button", { name: /^View Trade #/ }).map((button) => button.textContent)).toEqual(["EURUSD", "GBPUSD"]);
-    fireEvent.click(screen.getByRole("button", { name: "View Trade #2" }));
-    fireEvent.click(screen.getByRole("button", { name: "Close trade details" }));
-    await waitFor(() => expect(scrollTo).toHaveBeenCalledWith(0, 245));
-    expect(screen.getAllByRole("button", { name: /^View Trade #/ }).map((button) => button.textContent)).toEqual(["EURUSD", "GBPUSD"]);
-    if (scrollDescriptor) Object.defineProperty(window, "scrollY", scrollDescriptor);
-    else Reflect.deleteProperty(window, "scrollY");
-    scrollTo.mockRestore();
+    try {
+      render(<TradePage />);
+      await screen.findByRole("button", { name: "View Trade #1" });
+      fireEvent.click(screen.getByRole("button", { name: /^Symbol/ }));
+      expect(screen.getAllByRole("button", { name: /^View Trade #/ }).map((button) => button.textContent)).toEqual(["EURUSD", "GBPUSD"]);
+      fireEvent.click(screen.getByRole("button", { name: "View Trade #2" }));
+      fireEvent.click(screen.getByRole("button", { name: "Close trade details" }));
+      await waitFor(() => expect(scrollTo).toHaveBeenCalledWith(0, 245));
+      expect(screen.getAllByRole("button", { name: /^View Trade #/ }).map((button) => button.textContent)).toEqual(["EURUSD", "GBPUSD"]);
+    } finally {
+      if (scrollDescriptor) Object.defineProperty(window, "scrollY", scrollDescriptor);
+      else Reflect.deleteProperty(window, "scrollY");
+      scrollTo.mockRestore();
+    }
   });
 
 });
