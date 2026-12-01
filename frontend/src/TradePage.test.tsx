@@ -69,7 +69,7 @@ describe("TradePage", () => {
     expect(screen.getAllByText("1022.78").length).toBeGreaterThan(0);
   });
 
-  it("keeps the Journal Trade View full-width until a record is opened", async () => {
+  it("shows the consolidated Journal header and full-width records before a record is opened", async () => {
     render(<TradePage />);
     expect(await screen.findByText("No trades recorded yet.")).toBeTruthy();
     expect(screen.getByRole("region", { name: "Trade records" })).toBeTruthy();
@@ -117,7 +117,7 @@ describe("TradePage", () => {
   it("opens NEW TRADE in a centered editor with Whole page and By timeframe evidence modes", async () => {
     render(<TradePage />);
     await screen.findByText("No trades recorded yet.");
-    fireEvent.click(screen.getByRole("button", { name: "+ ADD TRADE" }));
+    fireEvent.click(screen.getByRole("button", { name: "+ Add trade" }));
     expect(await screen.findByRole("dialog", { name: "Add trade" })).toBeTruthy();
     expect(document.querySelector(".trade-editor-overlay-new")).toBeTruthy();
     expect(screen.getByRole("button", { name: "Whole page" })).toHaveAttribute("aria-pressed", "true");
@@ -130,7 +130,7 @@ describe("TradePage", () => {
   it("matches the Edge Ledger New Trade editor structure and selector order", async () => {
     render(<TradePage />);
     await screen.findByText("No trades recorded yet.");
-    fireEvent.click(screen.getByRole("button", { name: "+ ADD TRADE" }));
+    fireEvent.click(screen.getByRole("button", { name: "+ Add trade" }));
 
     expect(await screen.findByRole("dialog", { name: "Add trade" })).toBeTruthy();
     expect(screen.getByRole("heading", { name: "Add trade" })).toBeTruthy();
@@ -162,7 +162,7 @@ describe("TradePage", () => {
   it("keeps advanced price fields collapsed by default and removes internal Concept IDs from checklist text", async () => {
     render(<TradePage />);
     await screen.findByText("No trades recorded yet.");
-    fireEvent.click(screen.getByRole("button", { name: "+ ADD TRADE" }));
+    fireEvent.click(screen.getByRole("button", { name: "+ Add trade" }));
     const dialog = await screen.findByRole("dialog", { name: "Add trade" });
     const advanced = dialog.querySelector(".trade-editor-advanced") as HTMLDetailsElement;
     expect(advanced).toBeTruthy();
@@ -179,7 +179,7 @@ describe("TradePage", () => {
   it("updates the required checklist progress when a Concept checkbox is toggled", async () => {
     render(<TradePage />);
     await screen.findByText("No trades recorded yet.");
-    fireEvent.click(screen.getByRole("button", { name: "+ ADD TRADE" }));
+    fireEvent.click(screen.getByRole("button", { name: "+ Add trade" }));
     const dialog = await screen.findByRole("dialog", { name: "Add trade" });
     fireEvent.change(within(dialog).getByLabelText("Playbook"), { target: { value: "PB01" } });
     expect(within(dialog).getByText("Required 0/1")).toBeTruthy();
@@ -257,7 +257,7 @@ describe("TradePage", () => {
   it("creates and persists an incomplete Trade draft without fabricating required fields", async () => {
     render(<TradePage />);
     await screen.findByText("No trades recorded yet.");
-    fireEvent.click(screen.getByRole("button", { name: "+ ADD TRADE" }));
+    fireEvent.click(screen.getByRole("button", { name: "+ Add trade" }));
     fireEvent.change(screen.getByLabelText("Symbol"), { target: { value: "EURUSD" } });
     fireEvent.click(screen.getByRole("button", { name: "Save trade" }));
 
@@ -408,7 +408,7 @@ describe("TradePage", () => {
     });
     render(<TradePage />);
     await screen.findByText("No trades recorded yet.");
-    fireEvent.click(screen.getByRole("button", { name: "+ ADD TRADE" }));
+    fireEvent.click(screen.getByRole("button", { name: "+ Add trade" }));
     fireEvent.change(screen.getByLabelText("Date"), { target: { value: "2026-11-27" } });
     fireEvent.click(screen.getByRole("button", { name: "Save trade" }));
     expect(await screen.findByRole("alert")).toHaveTextContent("Invalid trade date.");
@@ -451,7 +451,7 @@ describe("TradePage", () => {
 
     render(<TradePage />);
     await screen.findByText("No trades recorded yet.");
-    fireEvent.click(screen.getByRole("button", { name: "+ ADD TRADE" }));
+    fireEvent.click(screen.getByRole("button", { name: "+ Add trade" }));
     const editor = screen.getByRole("dialog", { name: "Add trade" });
     fireEvent.change(within(editor).getByLabelText("Playbook"), { target: { value: "PB01" } });
     fireEvent.change(await screen.findByLabelText("Risk score"), { target: { value: "0" } });
@@ -466,6 +466,103 @@ describe("TradePage", () => {
       concept_ids: ["C01", "C02", "C03"],
       concept_values: { C01: "0", C02: "London", C03: "Strong displacement" },
     });
+  });
+
+
+  it("formats Entry and Exit prices by symbol precision without changing stored values", async () => {
+    const priceTrades = [
+      { ...archivedTrade, id: "eur", sequence: 1, symbol: "EURUSD", entry_price: "1.0854", exit_price: "1.1234" },
+      { ...archivedTrade, id: "jpy", sequence: 2, symbol: "USDJPY", entry_price: "149.52", exit_price: "150.25" },
+      { ...archivedTrade, id: "btc", sequence: 3, symbol: "BTCUSD", entry_price: "67234.123456", exit_price: "67235.654321" },
+    ];
+    fetchMock.mockImplementation(async (input) => {
+      const url = String(input);
+      if (url === "/api/trades") return jsonResponse(priceTrades);
+      if (url === "/api/trade-options") return jsonResponse(activeOptions);
+      if (url === "/api/settings") return jsonResponse(settings);
+      if (url === "/api/playbooks") return jsonResponse(playbookDefinitions);
+      if (url === "/api/concepts") return jsonResponse([]);
+      if (url.startsWith("/api/dashboard/aggregates")) return jsonResponse({ metrics: { trade_count: 3, gross_profit: "0", gross_loss: "0", net_pl: null, profit_factor: null, win_rate: null } });
+      return jsonResponse({ detail: "Unexpected test request" }, 404);
+    });
+    render(<TradePage />);
+    expect(await screen.findByText("1.08540")).toBeTruthy();
+    expect(screen.getByText("1.12340")).toBeTruthy();
+    expect(screen.getByText("149.520")).toBeTruthy();
+    expect(screen.getByText("150.250")).toBeTruthy();
+    expect(screen.getByText("67234.123456")).toBeTruthy();
+    expect(screen.getByText("67235.654321")).toBeTruthy();
+    expect(screen.getByText("20 Nov 2026")).toBeTruthy();
+    expect(screen.getByText("Long")).toBeTruthy();
+  });
+
+  it("uses gross profit divided by gross profit plus gross loss for the profit-factor ring", async () => {
+    fetchMock.mockImplementation(async (input) => {
+      const url = String(input);
+      if (url === "/api/trades") return jsonResponse([]);
+      if (url === "/api/trade-options") return jsonResponse(activeOptions);
+      if (url === "/api/settings") return jsonResponse(settings);
+      if (url === "/api/playbooks") return jsonResponse(playbookDefinitions);
+      if (url === "/api/concepts") return jsonResponse([]);
+      if (url.startsWith("/api/dashboard/aggregates")) return jsonResponse({ metrics: { trade_count: 2, gross_profit: "300", gross_loss: "100", net_pl: "200", profit_factor: "3", win_rate: "0.5" } });
+      return jsonResponse({ detail: "Unexpected test request" }, 404);
+    });
+    render(<TradePage />);
+    await screen.findByText("Early data: 2 of 30 trades");
+    const ring = document.querySelector(".trade-kpi-ring");
+    expect(ring?.classList.contains("is-neutral")).toBe(false);
+    expect((ring as HTMLElement).style.getPropertyValue("--trade-kpi-value")).toBe("75%");
+  });
+
+  it("shows a neutral profit-factor ring when there are no counted trades", async () => {
+    render(<TradePage />);
+    await screen.findByText("No trades recorded yet.");
+    expect(document.querySelector(".trade-kpi-ring.is-neutral")).toBeTruthy();
+  });
+
+  it("shows Clear filters only for an active filter or search and clears both", async () => {
+    render(<TradePage />);
+    await screen.findByText("No trades recorded yet.");
+    expect(screen.queryByRole("button", { name: "Clear filters" })).toBeNull();
+    const searchInput = screen.getByRole("textbox", { name: "Search trades" });
+    fireEvent.change(searchInput, { target: { value: "EURUSD" } });
+    const clear = screen.getByRole("button", { name: "Clear filters" });
+    fireEvent.click(clear);
+    expect(searchInput).toHaveValue("");
+    expect(screen.queryByRole("button", { name: "Clear filters" })).toBeNull();
+  });
+
+  it("shows correctly categorized issue counts and opens a draft directly in the editor", async () => {
+    const draftTrade = {
+      ...archivedTrade,
+      draft: { is_incomplete: true, missing_required_fields: ["Date", "Entry", "Exit"] },
+      diagnostics: {
+        exclusions: [
+          { code: "missing_required_trade_date", field: "trade_date", message: "Trade date is missing.", severity: "exclusion" as const, scope: "all_statistics" },
+          { code: "missing_required_entry_price", field: "entry_price", message: "Entry is missing.", severity: "exclusion" as const, scope: "all_statistics" },
+          { code: "missing_required_exit_price", field: "exit_price", message: "Exit is missing.", severity: "exclusion" as const, scope: "all_statistics" },
+        ],
+        warnings: [{ code: "missing_phase", field: "phase", message: "Phase is not set.", severity: "warning" as const, scope: "none" }],
+        analysis_omissions: [{ code: "missing_entry_time", field: "entry_time", message: "Entry time is missing.", severity: "analysis_omission" as const, scope: "time_of_day" }],
+        has_exclusions: true,
+      },
+    };
+    fetchMock.mockImplementation(async (input) => {
+      const url = String(input);
+      if (url === "/api/trades") return jsonResponse([draftTrade]);
+      if (url === "/api/trade-options") return jsonResponse(activeOptions);
+      if (url === "/api/settings") return jsonResponse(settings);
+      if (url === "/api/playbooks") return jsonResponse(playbookDefinitions);
+      if (url === "/api/concepts") return jsonResponse([]);
+      if (url.startsWith("/api/dashboard/aggregates")) return jsonResponse({ metrics: { trade_count: 0 } });
+      return jsonResponse({ detail: "Unexpected test request" }, 404);
+    });
+    render(<TradePage />);
+    const issueSummary = await screen.findByText("3 missing, 1 warning, 1 omission");
+    expect(issueSummary.getAttribute("title")).toContain("Trade date is missing.");
+    fireEvent.click(issueSummary);
+    expect(await screen.findByRole("dialog", { name: "Edit trade" })).toBeTruthy();
+    expect(screen.getByLabelText("Symbol")).toHaveValue("EURUSD");
   });
 
 });
