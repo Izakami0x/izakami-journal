@@ -83,6 +83,16 @@ describe("SettingsPage", () => {
     expect(fetchMock).toHaveBeenCalledWith("/api/settings");
   });
 
+  it("updates the active section when a navigation link is selected", async () => {
+    fetchMock.mockResolvedValueOnce(jsonResponse(initialSettings));
+    render(<SettingsPage />);
+    await screen.findByLabelText("P/L mode");
+    const thresholdsLink = screen.getByRole("link", { name: "Thresholds" });
+    fireEvent.click(thresholdsLink);
+    expect(thresholdsLink).toHaveAttribute("aria-current", "location");
+    expect(screen.getByRole("link", { name: "Account & P/L" })).not.toHaveAttribute("aria-current");
+  });
+
   it("sends edited values to the API and displays save confirmation", async () => {
     fetchMock
       .mockResolvedValueOnce(jsonResponse(initialSettings))
