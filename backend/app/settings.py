@@ -5,11 +5,12 @@ import unicodedata
 from datetime import UTC, datetime
 from decimal import Decimal, InvalidOperation
 
+from fastapi import HTTPException
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from .models import InstrumentSetting, MistakeTag, SettingsProfile, TradingSession
+from .models import InstrumentSetting, MistakeTag, SettingsProfile, Trade, TradingSession
 
 DEFAULT_PROFILE = {
     "id": "default", "starting_balance": "10000", "pnl_mode": "R_ONLY",
@@ -49,13 +50,17 @@ def decimal_text(value: str) -> str:
 def symbol_key(value: str) -> tuple[str, str]:
     display = unicodedata.normalize("NFC", value).strip()
     if not display:
-        raise ValueError("Instrument symbol cannot be empty.")
+        raise ValueError("Instrument symbol is required.")
+    if len(display) > 20:
+        raise ValueError("Instrument symbols must be 20 characters or fewer.")
     return display.upper(), display
 
 def tag_key(value: str) -> tuple[str, str]:
     display = unicodedata.normalize("NFC", value.replace("\r\n", "\n").replace("\r", "\n")).strip()
     if not display:
         raise ValueError("Mistake tags cannot be empty.")
+    if len(display) > 40:
+        raise ValueError("Mistake tags must be 40 characters or fewer.")
     return display, display
 
 class ProfileInput(BaseModel):
@@ -84,16 +89,17 @@ class ProfileInput(BaseModel):
     @classmethod
     def valid_mode(cls, value: str) -> str:
         if value not in {"R_ONLY", "CURRENCY"}:
-            raise ValueError("P/L mode must be R_ONLY or CURRENCY.")
+            raise ValueError("Choose either R only or Currency P/L.")
         return value
 
     @model_validator(mode="after")
     def validate_ranges(self):
         if Decimal(self.starting_balance) <= 0 or Decimal(self.assumed_risk) <= 0:
-            raise ValueError("Starting balance and assumed risk must be greater than zero.")
+            raise ValueError("Starting balance and assumed risk per trade must be greater than zero.")
         for name in ("plan_followed_threshold", "rule_adherence_target"):
             if not Decimal("0") <= Decimal(getattr(self, name)) <= Decimal("1"):
-                raise ValueError(f"{name} must be between 0 and 1.")
+                label = "Plan-followed threshold" if name == "plan_followed_threshold" else "Rule-adherence target"
+                raise ValueError(f"{label} must be between 0 and 1 (0%-100%).")
         return self
 
 class SessionInput(BaseModel):
@@ -108,7 +114,10 @@ class SessionInput(BaseModel):
     def non_empty_name(cls, value: str) -> str:
         if not value.strip():
             raise ValueError("Session name cannot be empty.")
-        return value.strip()
+        normalized = value.strip()
+        if len(normalized) > 30:
+            raise ValueError("Session names must be 30 characters or fewer.")
+        return normalized
 
 class InstrumentInput(BaseModel):
     model_config = ConfigDict(extra="forbid")
@@ -120,7 +129,7 @@ class InstrumentInput(BaseModel):
     def valid_multiplier(cls, value: str) -> str:
         result = decimal_text(value)
         if Decimal(result) <= 0:
-            raise ValueError("Instrument multiplier must be greater than zero.")
+            raise ValueError("Value per point must be greater than zero.")
         return result
 
 class SettingsInput(BaseModel):
@@ -135,20 +144,20 @@ class SettingsInput(BaseModel):
         expected = [f"SESSION{i:02d}" for i in range(1, 5)]
         sessions = sorted(self.sessions, key=lambda item: item.display_order)
         if len(sessions) != 4 or [item.id for item in sessions] != expected:
-            raise ValueError("Exactly SESSION01–SESSION04 are required in their fixed order.")
+            raise ValueError("Keep the four session rows in their original order.")
         hours = [item.start_hour for item in sessions]
         if hours[0] != 0 or any(a >= b for a, b in zip(hours, hours[1:])):
-            raise ValueError("Session hours must start at 0 and be strictly ascending.")
+            raise ValueError("Session hours must start at 00:00 and increase without overlaps.")
         if [item.display_order for item in sessions] != [1, 2, 3, 4]:
-            raise ValueError("Session display order must be 1 through 4.")
+            raise ValueError("Session rows must stay in positions 1 through 4.")
         tags = [tag_key(value)[0] for value in self.mistake_tags]
         if not tags or self.mistake_tags[0] != "None" or tags.count("None") != 1:
-            raise ValueError('The reserved "None" tag must appear exactly once and first.')
+            raise ValueError('Keep the fixed "None" tag first and exactly once.')
         if len(tags) != len(set(tags)):
-            raise ValueError("Mistake tags must be unique after normalization.")
+            raise ValueError("Mistake tags must be unique.")
         keys = [symbol_key(item.symbol)[0] for item in self.instruments]
         if len(keys) != len(set(keys)):
-            raise ValueError("Instrument symbols must be unique after normalization.")
+            raise ValueError("Instrument symbols must be unique, ignoring letter case.")
         return self
 
 def ensure_defaults(db: Session) -> None:
@@ -188,6 +197,46 @@ def read_settings(db: Session) -> dict:
     }
 
 def write_settings(db: Session, payload: SettingsInput) -> dict:
+    # Trades retain their original tag and symbol values. Do not replace a
+    # configuration row while a saved Trade still refers to it.
+    retained_tags = {tag_key(value)[0] for value in payload.mistake_tags}
+    retained_symbols = {symbol_key(item.symbol)[0] for item in payload.instruments}
+    blocked_items: list[dict] = []
+
+    used_tags = db.query(Trade.mistake_tag, func.count(Trade.id)).filter(
+        Trade.mistake_tag.is_not(None), Trade.mistake_tag != ""
+    ).group_by(Trade.mistake_tag).all()
+    for value, count in used_tags:
+        if tag_key(value)[0] not in retained_tags:
+            blocked_items.append({
+                "kind": "mistake_tag", "value": value, "trade_count": count,
+            })
+
+    used_symbols = db.query(Trade.symbol, func.count(Trade.id)).filter(
+        Trade.symbol.is_not(None), Trade.symbol != ""
+    ).group_by(Trade.symbol).all()
+    for value, count in used_symbols:
+        if symbol_key(value)[0] not in retained_symbols:
+            blocked_items.append({
+                "kind": "instrument", "value": value, "trade_count": count,
+            })
+
+    if blocked_items:
+        db.rollback()
+        raise HTTPException(
+            status_code=409,
+            detail={
+                "message": (
+                    "Some tags or instruments are still used by saved trades. "
+                    "Keep them in Settings or update the affected trades first."
+                ),
+                "items": blocked_items,
+            },
+        )
+
+    # Trades store entry_time, not a session ID. Session names and hour
+    # boundaries are resolved from current Settings on every report request,
+    # so editing a session intentionally reclassifies historical trades.
     try:
         profile_values = payload.profile.model_dump()
         db.merge(
