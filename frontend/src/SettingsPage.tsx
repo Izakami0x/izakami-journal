@@ -235,9 +235,6 @@ export default function SettingsPage() {
   return (
     <div className="settings-page">
       <div className="settings-toolbar">
-        <div>
-          <p>Assumptions and lists used by your reports. Saved on this computer.</p>
-        </div>
         <button className="settings-save" type="button" onClick={saveSettings} disabled={saving}>
           {saving ? "Saving…" : "Save settings"}
         </button>
@@ -260,7 +257,7 @@ export default function SettingsPage() {
           ))}
         </nav>
 
-        <main className="settings-config-card" aria-label="Settings">
+        <div className="settings-config-card">
           <section id="settings-account" className="settings-section-card" aria-labelledby="settings-account-title">
             <div className="settings-section-heading">
               <h2 id="settings-account-title">Account &amp; P/L</h2>
@@ -483,7 +480,7 @@ export default function SettingsPage() {
               and readable by anyone who obtains them. This page is not a backup.
             </p>
           </section>
-        </main>
+        </div>
       </div>
     </div>
   );
