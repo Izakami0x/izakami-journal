@@ -452,7 +452,7 @@ describe("TradePage", () => {
       if (url === "/api/playbooks") return jsonResponse(typedPlaybooks);
       if (url.startsWith("/api/dashboard/aggregates")) return jsonResponse({ metrics: {} });
       if (url === "/api/trades" && method === "POST") {
-        submitted = JSON.parse(String(init?.body)) as Record<string, unknown>;
+        submitted.current = JSON.parse(String(init?.body)) as Record<string, unknown>;
         return jsonResponse({ ...archivedTrade, ...submitted.current, id: "new-trade", sequence: 1 }, 201);
       }
       return jsonResponse({ detail: "Unexpected test request" }, 404);
@@ -470,8 +470,8 @@ describe("TradePage", () => {
     expect(riskScoreInput.closest("label")?.querySelector('em[aria-label="Required"]')).not.toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Save trade" }));
 
-    await waitFor(() => expect(submitted).not.toBeNull());
-    expect(submitted).toMatchObject({
+    await waitFor(() => expect(submitted.current).not.toBeNull());
+    expect(submitted.current).toMatchObject({
       concept_ids: ["C01", "C02", "C03"],
       concept_values: { C01: "0", C02: "London", C03: "Strong displacement" },
     });
