@@ -8,7 +8,7 @@ from sqlalchemy.pool import StaticPool
 from backend.app.database import get_db, make_engine
 from backend.app import main as main_module
 from backend.app.main import app
-from backend.app.models import Base
+from backend.app.models import Base, Trade
 from backend.app.settings import SettingsInput, read_settings, write_settings
 
 @pytest.fixture
@@ -217,3 +217,59 @@ def test_initial_migration_preserves_preexisting_database_data(tmp_path, monkeyp
     finally:
         test_engine.dispose()
 
+
+
+
+def test_settings_cannot_remove_mistake_tag_used_by_trades(db):
+    original = read_settings(db)
+    db.add(Trade(
+        id="trade-tag-reference", sequence=1, status="TAKEN", fees="0",
+        mistake_tag="Moved stop", created_at="2026-12-02T00:00:00+00:00",
+        updated_at="2026-12-02T00:00:00+00:00",
+    ))
+    db.commit()
+    original["mistake_tags"].remove("Moved stop")
+
+    with pytest.raises(HTTPException) as raised:
+        write_settings(db, SettingsInput.model_validate(original))
+
+    assert raised.value.status_code == 409
+    assert raised.value.detail["items"] == [{
+        "kind": "mistake_tag", "value": "Moved stop", "trade_count": 1,
+    }]
+    assert "Moved stop" in read_settings(db)["mistake_tags"]
+
+
+def test_settings_cannot_remove_instrument_used_by_trades(db):
+    original = read_settings(db)
+    db.add(Trade(
+        id="trade-symbol-reference", sequence=1, status="TAKEN", fees="0",
+        symbol="eurusd", created_at="2026-12-02T00:00:00+00:00",
+        updated_at="2026-12-02T00:00:00+00:00",
+    ))
+    db.commit()
+    original["instruments"] = [
+        item for item in original["instruments"] if item["symbol"] != "EURUSD"
+    ]
+
+    with pytest.raises(HTTPException) as raised:
+        write_settings(db, SettingsInput.model_validate(original))
+
+    assert raised.value.status_code == 409
+    assert raised.value.detail["items"] == [{
+        "kind": "instrument", "value": "eurusd", "trade_count": 1,
+    }]
+    assert any(item["symbol"] == "EURUSD" for item in read_settings(db)["instruments"])
+
+
+def test_settings_accepts_symbol_case_change_when_trade_reference_remains(db):
+    original = read_settings(db)
+    db.add(Trade(
+        id="trade-symbol-case", sequence=1, status="TAKEN", fees="0",
+        symbol="eurusd", created_at="2026-12-02T00:00:00+00:00",
+        updated_at="2026-12-02T00:00:00+00:00",
+    ))
+    db.commit()
+    original["instruments"][0]["symbol"] = "EURUSD"
+    saved = write_settings(db, SettingsInput.model_validate(original))
+    assert saved["instruments"][0]["symbol"] == "EURUSD"
