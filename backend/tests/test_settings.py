@@ -1,5 +1,6 @@
 # ruff: noqa: I001
 import pytest
+from fastapi import HTTPException
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
 from sqlalchemy.orm import Session
