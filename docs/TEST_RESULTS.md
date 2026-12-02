@@ -3712,3 +3712,18 @@ Corrective commits on `phase-09-v2`:
 - `9ddd8755634a72eb7a43d468e67cd751eff138fb` — use mutable holders for callback-captured request bodies in two TradePage tests, avoiding TypeScript's `never` narrowing.
 
 **Corrected verification has NOT RUN.** Pull latest `phase-09-v2` and rerun. Use verbose Vitest output for focused Reports and full frontend tests so assertion details are retained. No CI was triggered; GitHub Actions remains paused.
+
+## 2026-12-02 — D-054 verbose test follow-up
+
+The second owner-provided verbose transcript reports:
+- ReportsPage: 9 passed / 2 failed in the verbose rerun. The visible failures were the t-stat note being found while its popover was closed and an incomplete aggregate payload not reaching the intended fallback state. The transcript also showed an unhandled error count.
+- Full suite: 102 passed / 8 failed (110 total), including 3 ReportsPage failures and 5 App failures. App failures include duplicate Journal heading queries, obsolete expectations for "Same filters as the Dashboard" and "Trade view", and the Reports fallback rendering failure.
+- The uploaded transcript contains stale compiler diagnostics from before the preceding corrective commits; the current branch source includes the missing comparison-dimension handler, corrected formatter precision branch, and updated request-body holders.
+
+Follow-up commits:
+- `37c02c2` guard optional nested aggregate data in Reports.
+- `ffc5b1a` assert t-stat help is hidden until its popover opens.
+- `6d9049e` correct the weekend-date test request-body holder/response merge.
+- `cf9d59e` update App tests to current heading, filter, and Journal records semantics.
+
+**No verification has been run against these latest commits yet.** The next owner run must include focused ReportsPage, App, and TradePage tests, full frontend tests, lint, typecheck, and build.
