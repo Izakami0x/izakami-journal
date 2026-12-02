@@ -76,7 +76,7 @@ describe("Reports",()=>{
   expect(screen.getByRole("img",{name:"Drawdown percentage history by trade number"})).toBeTruthy();
   expect(screen.getAllByText("-1.8%").length).toBeGreaterThanOrEqual(1);
   expect(screen.getByText(/Excursion magnitude does not establish/)).toBeTruthy();
-  expect(screen.getByText("Trade # 1")).toBeTruthy();
+  expect(screen.getAllByText("Trade # 1").length).toBe(2);
  });
  it("keeps compareRows behavior, removes zero-trade rows, suffixes duplicate names and offers sorting/columns",async()=>{
   render(<ReportsPage filters={filters}/>);fireEvent.click(await screen.findByRole("tab",{name:"Compare"}));
