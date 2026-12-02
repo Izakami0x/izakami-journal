@@ -3648,3 +3648,11 @@ Equity-curve types remain limited to `trade_index`, `equity`, and `drawdown_pct`
 Changed frontend files: `ReportsPage.tsx`, `ReportsPage.test.tsx`, `DashboardPage.tsx`, `FilterBar.tsx`, `reportThresholds.ts`, `App.tsx`, and `styles.css`.
 
 **Verification status: NOT RUN.** Owner-local focused/full frontend tests, lint, typecheck, production build, and browser checks at 360px, 768px, and 1280px across every Reports tab remain pending. The owner must check `document.documentElement.scrollWidth <= document.documentElement.clientWidth` and verify that `[...document.querySelectorAll(".edge-reports *")].filter(e => e.scrollWidth > e.clientWidth + 1)` returns an empty array. GitHub Actions remains paused and was not triggered.
+
+## 2026-12-02 — D-054 first owner-local verification and compile corrections
+
+The owner-provided Windows/Vitest 5.1.1 transcript reports: `git pull origin phase-09-v2` was already up to date; focused Reports tests **8 passed / 3 failed out of 11**; full frontend tests **102 passed / 8 failed out of 110** across ReportsPage and App test files; lint failed on an unused comparison-dimension setter; typecheck reported six errors; and production build failed on the same TypeScript errors. The transcript did not include the detailed assertion messages for the three Reports failures or five App failures, nor the exact tested HEAD SHA.
+
+Corrected the missing comparison-dimension handler in `ReportsPage.tsx` (commit `a14c84d94f4e947c04cca86bd0e09e684ae332b7`), removed an impossible zero-precision branch from the Journal price formatter (commit `f5d5e95c6d35890c56391b7fdc684937dc144d5b`), and changed two TradePage test request-body captures to mutable holders so TypeScript no longer narrows callback-assigned values to `never` (commit `9ddd8755634a72eb7a43d468e67cd751eff138fb`). These corrections do not change API payloads, calculations, persisted values, or user-facing behavior.
+
+**Verification status: PENDING RERUN.** The owner must pull the three correction commits, rerun the focused Reports test with verbose output to expose its three assertion failures, then rerun the full suite, lint, typecheck, and build. D-054 responsive browser checks remain pending. GitHub Actions remains paused and was not triggered.
