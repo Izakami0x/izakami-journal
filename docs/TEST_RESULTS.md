@@ -3751,3 +3751,20 @@ The test-only corrections were committed afterward:
 
 
 Additional App test correction after transcript review: commit 9f87b4c replaces the obsolete generic Journal/Trade records heading assertions with the level-one Journal page heading and the Trade records region. Corrected rerun remains NOT RUN.
+
+
+## 2026-12-02 — D-055 Settings section navigation authored; verification pending
+
+The Settings page was reorganized into six anchored sections with responsive section navigation. The focused test file was updated to cover section count, navigation destinations, initial active state, link interaction, and preservation of existing Settings form/API tests.
+
+No verification has been run against this revision. After pulling the latest `phase-09-v2`, run from `frontend`:
+
+```powershell
+npm test -- src/SettingsPage.test.tsx
+npm test
+npm run lint
+npm run typecheck
+npm run build
+```
+
+Then visually inspect 360px, 768px, and 1280px in both light and dark themes. Confirm there is no horizontal page overflow and that the sticky desktop navigation becomes wrapping pills below 900px. GitHub Actions remains paused and was not triggered.
