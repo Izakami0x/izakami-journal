@@ -3768,3 +3768,24 @@ npm run build
 ```
 
 Then visually inspect 360px, 768px, and 1280px in both light and dark themes. Confirm there is no horizontal page overflow and that the sticky desktop navigation becomes wrapping pills below 900px. GitHub Actions remains paused and was not triggered.
+
+
+## 2026-12-02 — Journal and Reports verification accepted
+
+Owner-provided Windows PowerShell transcript results:
+
+| Command | Result | Captured detail |
+|---|---|---|
+| `npm test -- src/App.test.tsx` | PASS | 9/9 tests |
+| `npm test -- src/TradePage.test.tsx` | PASS | Exit code 0; test total not present in transcript |
+| `npm test -- src/ReportsPage.test.tsx` | PASS | Exit code 0; test total not present in transcript |
+| `npm test` | PASS | Exit code 0; full-suite total not present in transcript |
+| `npm run lint` | PASS | Exit code 0 |
+| `npm run typecheck` | PASS | Exit code 0 |
+| `npm run build` | PASS | Exit code 0 |
+
+The transcript identifies Windows 10 (build 19045) and Windows PowerShell 5.1. It does not supply Node/npm versions, exact tested HEAD SHA, or final working-tree status. These are owner-run local results, not CI; GitHub Actions remains paused.
+
+The owner explicitly confirmed visual and interaction acceptance at 360px, 768px, and 1280px in light and dark themes. Confirmed areas include Journal responsive layout and no horizontal page overflow, KPI/filter presentation, mobile cards, search/filter/date presets, sorting, Add/Edit identity fields, save failure and unsaved-change handling, drawer context/focus, draft/issue/note affordances, Reports tabs, and App navigation.
+
+**Acceptance recorded:** D-049, D-050, D-051, D-053, and D-054. D-048 was previously owner-accepted. D-052 Playbook Library table-width visual review and D-055 Settings verification/visual review remain pending. Do not infer additional test counts or claim CI success.
