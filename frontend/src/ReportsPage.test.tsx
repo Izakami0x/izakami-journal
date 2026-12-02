@@ -43,7 +43,9 @@ describe("Reports",()=>{
   expect(container.querySelectorAll(".reports-stat").length).toBe(36);
   expect(container.querySelectorAll(".reports-overview-group").length).toBe(4);
   expect(screen.getByText("t-stat of average R")).toBeTruthy();
-  expect(screen.queryByText("Rule-of-thumb only; not proof of a genuine edge.")).toBeNull();
+  const tStatHelp=screen.getByText("?").closest("details");
+  expect(tStatHelp?.open).toBe(false);
+  expect(screen.getByText("Rule-of-thumb only; not proof of a genuine edge.")).not.toBeVisible();
   fireEvent.click(screen.getByText("?"));
   expect(screen.getByText("Rule-of-thumb only; not proof of a genuine edge.")).toBeTruthy();
   expect(screen.getByText("Early data: 2 of 30 trades")).toBeTruthy();
