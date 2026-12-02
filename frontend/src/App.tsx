@@ -21,7 +21,7 @@ const descriptions: Record<AreaId, string> = {
   journal: "Record and review each setup with its context and evidence.",
   reports: "Explore the workbook-defined breakdowns and comparisons.",
   playbooks: "Define each setup once. The journal checklist is built from it.",
-  settings: "Configure the assumptions and reference lists used by the journal.",
+  settings: "Assumptions and lists used by your reports. Saved on this computer.",
 };
 
 export default function App() {
