@@ -284,3 +284,8 @@ Equity-curve types remain limited to `trade_index`, `equity`, and `drawdown_pct`
 Changed frontend files: `ReportsPage.tsx`, `ReportsPage.test.tsx`, `DashboardPage.tsx`, `FilterBar.tsx`, `reportThresholds.ts`, `App.tsx`, and `styles.css`.
 
 **Verification status: NOT RUN.** Owner-local focused/full frontend tests, lint, typecheck, production build, and browser checks at 360px, 768px, and 1280px across every Reports tab remain pending. The owner must check `document.documentElement.scrollWidth <= document.documentElement.clientWidth` and verify that `[...document.querySelectorAll(".edge-reports *")].filter(e => e.scrollWidth > e.clientWidth + 1)` returns an empty array. GitHub Actions remains paused and was not triggered.
+
+ 
+## Settings-specific owner override — D-055 (2026-12-02)
+
+The current Settings redesign uses six sections: Account & P/L, Thresholds, Instruments, Sessions, Mistake tags, and Data & backup. On desktop, show a sticky 190px section navigation beside the content. Below 900px, move navigation above the content as wrapping pills. Highlight the active section and expose it through `aria-current="location"`. Keep all current Settings fields and the existing GET/PUT contract. This override replaces the previous single-card Settings arrangement only; it does not authorize backend, schema, migration, calculation, or persistence changes. Automated and owner visual verification are pending.
