@@ -2524,3 +2524,108 @@ h1:focus-visible { outline:2px solid var(--brand-focus); outline-offset:4px; bor
   .settings-remove,
   .settings-add-row .settings-add { grid-column: 1 / -1; }
 }
+
+
+/* Settings section navigation — frontend structure only; API behavior is unchanged. */
+.settings-layout {
+  display: grid;
+  grid-template-columns: 190px minmax(0, 1fr);
+  align-items: start;
+  gap: 18px;
+  min-width: 0;
+}
+.settings-section-nav {
+  position: sticky;
+  top: 18px;
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--surface);
+}
+.settings-section-nav a {
+  display: flex;
+  align-items: center;
+  min-height: 38px;
+  padding: 7px 10px;
+  border-radius: 6px;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 550;
+  line-height: 1.35;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+.settings-section-nav a:hover { background: var(--canvas); color: var(--text); }
+.settings-section-nav a[aria-current="location"] {
+  background: color-mix(in srgb, var(--accent) 10%, var(--surface));
+  color: var(--accent);
+}
+.settings-config-card {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+.settings-section-card {
+  min-width: 0;
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--surface);
+  scroll-margin-top: 20px;
+}
+.settings-section-heading { margin-bottom: 15px; }
+.settings-section-heading h2 {
+  margin: 0;
+  color: var(--text);
+  font-size: 17px;
+  font-weight: 650;
+  letter-spacing: -.015em;
+}
+.settings-section-heading p {
+  margin: 5px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+.settings-account-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.settings-threshold-groups { display: grid; gap: 17px; }
+.settings-threshold-group { min-width: 0; }
+.settings-threshold-group + .settings-threshold-group {
+  padding-top: 15px;
+  border-top: 1px solid var(--line);
+}
+.settings-threshold-group h3 {
+  margin: 0 0 10px;
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 650;
+}
+.settings-section-card .settings-profile-grid { margin-top: 0; }
+.settings-section-card .settings-mode-control { max-width: 420px; }
+.settings-section-card .settings-mode-control .settings-field { max-width: 260px; }
+.settings-section-card .settings-group-heading { margin-bottom: 10px; }
+.settings-section-card .settings-session-row:first-child { border-top: 0; }
+@media (max-width: 900px) {
+  .settings-layout { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .settings-section-nav {
+    position: static;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    padding: 7px;
+  }
+  .settings-section-nav a { min-height: 34px; padding: 6px 9px; }
+}
+@media (max-width: 600px) {
+  .settings-section-card { padding: 16px 12px; }
+  .settings-section-nav { gap: 4px; }
+  .settings-section-nav a { flex: 1 1 auto; justify-content: center; }
+  .settings-account-grid { grid-template-columns: minmax(0, 1fr); }
+}
