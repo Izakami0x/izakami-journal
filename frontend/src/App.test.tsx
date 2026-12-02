@@ -50,11 +50,11 @@ describe("application shell", () => {
     render(<App />);
     const journalNavigation = screen.getByRole("button", { name: /Journal/ });
     fireEvent.click(journalNavigation);
-    const pageHeading = screen.getByRole("heading", { name: "Journal" });
+    const pageHeading = screen.getByRole("heading", { name: "Journal", level: 1 });
     expect(pageHeading).toBeTruthy();
     expect(journalNavigation.getAttribute("aria-current")).toBe("page");
     expect(document.activeElement).toBe(pageHeading);
-    expect(screen.getByRole("heading", { name: "Trade records" })).toBeTruthy();
+    expect(screen.getByRole("region", { name: "Trade records" })).toBeTruthy();
     expect(await screen.findByText("No trades recorded yet.")).toBeTruthy();
   });
 
@@ -101,7 +101,7 @@ describe("application shell", () => {
     await screen.findByRole("option", { name: "Reversal Setup" });
     fireEvent.change(screen.getByLabelText("Playbook"), { target: { value: "PB01" } });
     fireEvent.click(screen.getByRole("button", { name: /Reports/ }));
-    expect(await screen.findByText(/Same filters as the Dashboard/)).toBeTruthy();
+    expect(await screen.findByLabelText("Playbook")).toHaveValue("PB01");
     await waitFor(() => {
       const urls = fetchMock.mock.calls.map(([input]) => String(input));
       expect(urls).toContain("/api/dashboard/aggregates?playbook_id=PB01");
@@ -114,7 +114,8 @@ describe("application shell", () => {
     await screen.findByRole("option", { name: "Reversal Setup" });
     fireEvent.change(screen.getByLabelText("Playbook"), { target: { value: "PB01" } });
     fireEvent.click(screen.getByRole("button", { name: /Journal/ }));
-    expect(await screen.findByRole("heading", { name: "Trade view" })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Journal", level: 1 })).toBeTruthy();
+    expect(screen.getByRole("region", { name: "Trade records" })).toBeTruthy();
     await waitFor(() => {
       const urls = fetchMock.mock.calls.map(([input]) => String(input));
       expect(urls).toContain("/api/dashboard/aggregates?playbook_id=PB01");
