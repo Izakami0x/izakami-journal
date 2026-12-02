@@ -44,7 +44,7 @@ describe("Reports",()=>{
   expect(container.querySelectorAll(".reports-overview-group").length).toBe(4);
   expect(screen.getByText("t-stat of average R")).toBeTruthy();
   expect(screen.queryByText("Rule-of-thumb only; not proof of a genuine edge.")).toBeNull();
-  fireEvent.click(screen.getByRole("button",{name:"About t-stat"}));
+  fireEvent.click(screen.getByText("?"));
   expect(screen.getByText("Rule-of-thumb only; not proof of a genuine edge.")).toBeTruthy();
   expect(screen.getByText("Early data: 2 of 30 trades")).toBeTruthy();
   expect(screen.queryByText("Low sample")).toBeNull();
@@ -93,7 +93,7 @@ describe("Reports",()=>{
   render(<ReportsPage filters={filters}/>);
   const tablist=screen.getByRole("tablist",{name:"Report sections"});
   fireEvent.keyDown(tablist,{key:"ArrowRight"});
-  expect(await screen.findByRole("tab",{name:"Discipline"})).toHaveAttribute("aria-selected","true");
+  expect((await screen.findByRole("tab",{name:"Discipline"})).getAttribute("aria-selected")).toBe("true");
   await waitFor(()=>expect(new URLSearchParams(location.search).get("tab")).toBe("Discipline"));
  });
  it("renders the shared Dashboard filter bar when a change callback is supplied",async()=>{
@@ -109,8 +109,17 @@ describe("Reports",()=>{
   render(<ReportsPage filters={active}/>);
   expect(await screen.findByText("Playbook: pb-1")).toBeTruthy();
   expect(screen.getByText("From: 2026-11-01")).toBeTruthy();
-  expect(screen.getByRole("link",{name:"Change on Dashboard"})).toHaveAttribute("href","/");
+  expect(screen.getByRole("link",{name:"Change on Dashboard"}).getAttribute("href")).toBe("/");
   await waitFor(()=>expect(vi.mocked(fetch).mock.calls.map(([input])=>String(input))).toContain("/api/dashboard/aggregates?playbook_id=pb-1&from_date=2026-11-01&to_date=2026-11-27&phase=BACKTEST&status=MISSED"));
+ });
+ it("reveals Sample only at the shared threshold and keeps all table cells labelled",async()=>{
+  mockApi(30);
+  const {container}=render(<ReportsPage filters={filters}/>);
+  fireEvent.click(await screen.findByRole("tab",{name:"Timing"}));
+  expect(screen.getAllByText("Sample").length).toBeGreaterThan(0);
+  expect(screen.getAllByText("Low sample").length).toBeGreaterThan(0);
+  expect([...container.querySelectorAll("table")].every(table=>table.querySelectorAll("thead th").length<=7)).toBe(true);
+  expect(container.querySelectorAll("td:not([data-label])").length).toBe(0);
  });
  it("shows API errors with a retry action",async()=>{
   const failing=vi.fn(async()=>response({detail:"Reports database unavailable."},503));
