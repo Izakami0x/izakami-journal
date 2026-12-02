@@ -55,7 +55,7 @@ describe("application shell", () => {
     expect(journalNavigation.getAttribute("aria-current")).toBe("page");
     expect(document.activeElement).toBe(pageHeading);
     expect(screen.getByRole("region", { name: "Trade records" })).toBeTruthy();
-    expect(await screen.findByText("No trades recorded yet.")).toBeTruthy();
+    expect(await screen.findByText("No trades yet")).toBeTruthy();
   });
 
 
