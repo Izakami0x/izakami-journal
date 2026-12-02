@@ -73,6 +73,7 @@ describe("Reports",()=>{
   expect(screen.getByRole("heading",{name:"Drawdown"})).toBeTruthy();
   expect(screen.queryByText("Adherence bands")).toBeNull();
   expect(screen.getByText("-100.00")).toBeTruthy();expect(screen.getByText("-150.00")).toBeTruthy();
+  expect(screen.getByText("-1.0%")).toBeTruthy();expect(screen.getByText("-1.5%")).toBeTruthy();
   expect(screen.getByRole("img",{name:"Drawdown percentage history by trade number"})).toBeTruthy();
   expect(screen.getAllByText("-1.8%").length).toBeGreaterThanOrEqual(1);
   expect(screen.getByText(/Excursion magnitude does not establish/)).toBeTruthy();
