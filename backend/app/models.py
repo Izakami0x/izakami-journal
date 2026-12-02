@@ -9,6 +9,14 @@ class Base(DeclarativeBase):
 
 class SettingsProfile(Base):
     __tablename__ = "settings_profile"
+    __table_args__ = (
+        CheckConstraint("pnl_mode IN ('R_ONLY', 'CURRENCY')", name="ck_settings_profile_pnl_mode"),
+        CheckConstraint("min_trades_playbook >= 1", name="ck_settings_profile_min_trades_playbook_positive"),
+        CheckConstraint("min_trades_breakdown >= 1", name="ck_settings_profile_min_trades_breakdown_positive"),
+        CheckConstraint("max_trades_day >= 1", name="ck_settings_profile_max_trades_day_positive"),
+        CheckConstraint("max_trades_week >= 1", name="ck_settings_profile_max_trades_week_positive"),
+        CheckConstraint("losing_streak_alert >= 1", name="ck_settings_profile_losing_streak_alert_positive"),
+    )
     id: Mapped[str] = mapped_column(String, primary_key=True, default="default")
     starting_balance: Mapped[str] = mapped_column(Text, nullable=False)
     pnl_mode: Mapped[str] = mapped_column(String(16), nullable=False)
@@ -24,6 +32,10 @@ class SettingsProfile(Base):
 
 class TradingSession(Base):
     __tablename__ = "session"
+    __table_args__ = (
+        CheckConstraint("start_hour BETWEEN 0 AND 23", name="ck_session_start_hour_range"),
+        CheckConstraint("display_order BETWEEN 1 AND 4", name="ck_session_display_order_range"),
+    )
     id: Mapped[str] = mapped_column(String(16), primary_key=True)
     name: Mapped[str] = mapped_column(Text, nullable=False)
     start_hour: Mapped[int] = mapped_column(Integer, nullable=False, unique=True)
