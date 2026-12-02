@@ -102,7 +102,7 @@ function EquitySeries({values,label,valueLabel,formatter}:{values:{trade_index:n
  if(valid.length<2)return <p className="edge-empty">At least two eligible trades are needed to show this history.</p>;
  const numbers=valid.map(point=>point.n),min=Math.min(...numbers),max=Math.max(...numbers),span=max-min||1;
  const points=numbers.map((value,index)=>(8+index*584/Math.max(1,numbers.length-1))+","+(52-((value-min)/span)*42)).join(" ");
- return <div className="reports-series"><svg viewBox="0 0 600 60" role="img" aria-label={label}>
+ return <div className="reports-series"><div className="reports-y-axis-labels"><span>{formatter(String(max))}</span><span>{formatter(String(min))}</span></div><svg viewBox="0 0 600 60" role="img" aria-label={label}>
   <line x1="8" y1="52" x2="592" y2="52" className="reports-series-axis"/><polyline points={points} className="reports-series-line"/>
  </svg><div className="reports-axis-label"><span>Trade # {valid[0].trade_index}</span><span>Trade # {valid[valid.length-1].trade_index}</span></div>
  <div><span>{valueLabel}</span><b>{formatter(valid[valid.length-1].value)}</b></div></div>;
