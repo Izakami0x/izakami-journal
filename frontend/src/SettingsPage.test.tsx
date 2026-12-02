@@ -54,8 +54,16 @@ describe("SettingsPage", () => {
     expect(container.querySelectorAll(".settings-section-card")).toHaveLength(6);
     expect(screen.getByRole("navigation", { name: "Settings sections" })).toBeTruthy();
     expect(screen.getByRole("link", { name: "Account & P/L" })).toHaveAttribute("aria-current", "location");
-    for (const label of ["Account & P/L", "Thresholds", "Instruments", "Sessions", "Mistake tags", "Data & backup"]) {
-      expect(screen.getByRole("link", { name: label })).toHaveAttribute("href", `#settings-${label === "Account & P/L" ? "account" : label.toLowerCase().replaceAll(" ", "-").replace("&-", "")}`);
+    const sectionLinks = [
+      ["Account & P/L", "#settings-account"],
+      ["Thresholds", "#settings-thresholds"],
+      ["Instruments", "#settings-instruments"],
+      ["Sessions", "#settings-sessions"],
+      ["Mistake tags", "#settings-mistake-tags"],
+      ["Data & backup", "#settings-data-backup"],
+    ];
+    for (const [label, href] of sectionLinks) {
+      expect(screen.getByRole("link", { name: label })).toHaveAttribute("href", href);
     }
     for (const label of [
       "Assumed risk per trade",
@@ -70,7 +78,7 @@ describe("SettingsPage", () => {
       expect(screen.getByLabelText(label)).toBeTruthy();
     }
     expect(screen.getByRole("heading", { name: "Instruments" })).toBeTruthy();
-    expect(screen.getByRole("heading", { name: "Sessions (start hour)" })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Sessions" })).toBeTruthy();
     expect(screen.getByRole("heading", { name: "Mistake tags" })).toBeTruthy();
     expect(fetchMock).toHaveBeenCalledWith("/api/settings");
   });
@@ -85,7 +93,7 @@ describe("SettingsPage", () => {
     render(<SettingsPage />);
     const balance = await screen.findByLabelText("Starting balance");
     fireEvent.change(balance, { target: { value: "12500" } });
-    fireEvent.click(screen.getAllByRole("button", { name: "SAVE SETTINGS" })[0]);
+    fireEvent.click(screen.getAllByRole("button", { name: "Save settings" })[0]);
     await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2));
     expect(fetchMock.mock.calls[1][0]).toBe("/api/settings");
     expect(fetchMock.mock.calls[1][1].method).toBe("PUT");
@@ -97,7 +105,7 @@ describe("SettingsPage", () => {
     fetchMock.mockResolvedValueOnce(jsonResponse(initialSettings));
     render(<SettingsPage />);
     await screen.findByRole("heading", { name: "Mistake tags" });
-    expect(screen.getByText("FIXED")).toBeTruthy();
+    expect(screen.getByText("Fixed")).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Remove tag None" })).toBeNull();
   });
 
