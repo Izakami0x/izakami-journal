@@ -62,6 +62,7 @@ export default function SettingsPage() {
   const [symbolDraft, setSymbolDraft] = useState("");
   const [multiplierDraft, setMultiplierDraft] = useState("1");
   const [activeSection, setActiveSection] = useState("settings-account");
+  const hasSettings = settings !== null;
 
   useEffect(() => {
     let active = true;
@@ -103,7 +104,7 @@ export default function SettingsPage() {
     );
     sections.forEach((section) => observer.observe(section));
     return () => observer.disconnect();
-  }, [settings !== null]);
+  }, [hasSettings]);
 
   function updateProfile<K extends keyof SettingsProfile>(
     key: K,
