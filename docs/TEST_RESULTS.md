@@ -3727,3 +3727,24 @@ Follow-up commits:
 - `cf9d59e` update App tests to current heading, filter, and Journal records semantics.
 
 **No verification has been run against these latest commits yet.** The next owner run must include focused ReportsPage, App, and TradePage tests, full frontend tests, lint, typecheck, and build.
+
+
+## 2026-12-02 — D-054 owner-local verification rerun
+
+The owner supplied a PowerShell transcript after pulling commit 025dee6.
+
+| Check | Result | Evidence |
+|---|---|---|
+| ReportsPage focused tests | PASS | 11/11 tests; exit code 0 |
+| App focused tests | FAIL | 7/9 tests; exit code 1. Captured Journal navigation assertion expected obsolete No trades recorded yet. copy; current UI renders No trades yet. |
+| TradePage focused tests | FAIL | 39/40 tests; exit code 1. Typed Concept payload test left its mutable submitted.current holder unset due an inconsistent assignment/assertion. |
+| Full frontend tests | FAIL | 107/110 tests; exit code 1 |
+| Frontend lint | PASS | npm run lint; exit code 0 |
+| Frontend typecheck | FAIL | Assignment to constant submitted in TradePage.test.tsx |
+| Frontend production build | FAIL | Blocked by the same TypeScript error; exit code 1 |
+
+The test-only corrections were committed afterward:
+- b805917: consistently use submitted.current in the typed Concept payload test.
+- fa68e6c: align the Journal empty-state assertion with No trades yet.
+
+**Corrected rerun: NOT RUN.** No passing status is inferred for the new commits. Browser checks at 360px, 768px, and 1280px in light/dark themes also remain NOT RUN. GitHub Actions was not triggered.
