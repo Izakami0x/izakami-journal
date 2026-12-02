@@ -703,8 +703,8 @@ export default function DashboardPage({onSelectTrade,filters,onFiltersChange}:{o
   const hasRewardRisk = rewardRiskNumber !== null || rewardRisk === "no losses";
   const rewardWinWidth = rewardRiskNumber !== null ? rewardRiskNumber / (1 + rewardRiskNumber) * 100 : rewardRisk === "no losses" ? 100 : 0;
   const mistakeCount = kpis?.trades_with_mistake_tag ?? 0;
-  const minTrades = dashboardSettings?.min_trades_playbook ?? 30;
-  const lowConfidence = (metrics?.trade_count ?? 0) < 30;
+  const minTrades = dashboardSettings?.min_trades_playbook ?? DEFAULT_MIN_TRADES_FOR_VERDICT;
+  const lowConfidence = (metrics?.trade_count ?? 0) < minTrades;
 
   const disciplineRows = metrics ? [
     { label: "Plan followed", trades: metrics.execution_behavior.plan_followed_comparison.followed.trades, win_rate: metrics.execution_behavior.plan_followed_comparison.followed.win_rate, average_r: metrics.execution_behavior.plan_followed_comparison.followed.average_r, profit_factor: metrics.execution_behavior.plan_followed_comparison.followed.profit_factor },
