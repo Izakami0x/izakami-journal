@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
-import type { DashboardFilters } from "./dashboardFilters";
+import type { DashboardFilters, PhaseFilter, StatusFilter } from "./dashboardFilters";
 import FilterBar, { type DashboardFilterPlaybook as PlaybookOption } from "./FilterBar";
 import { DEFAULT_MIN_TRADES_FOR_VERDICT } from "./reportThresholds";
 
