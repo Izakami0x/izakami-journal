@@ -242,10 +242,13 @@ export default function ReportsPage({filters,onFiltersChange}:{filters:Dashboard
   for(const concept of metrics?.per_entity_breakdowns.concepts??[]){const rows=groups.get(concept.role)??[];rows.push(concept);groups.set(concept.role,rows);}
   return [...groups.entries()];
  },[metrics]);
- const compareLabel=(row:ComparisonRow)=>compareDimension==="Playbook"?row.name??"—":compareDimension==="Symbol"?(row as EntityRow).symbol??"—":compareDimension==="Session"?(row as EntityRow).session??"—":compareDimension==="Direction"?(row as EntityRow).direction??"—":compareDimension==="Phase"?(row.phase==="BACKTEST"?"Backtest":"Forward test"):compareDimension==="Status"?(row.status==="TAKEN"?"Taken":"Missed"):(row as EntityRow).weekday??"—";
  const compareDisplayRows=useMemo(()=>{
   const counts=new Map<string,number>();
-  return compareRows.filter(row=>row.trades>0).map(row=>{const label=compareLabel(row);const count=(counts.get(label)??0)+1;counts.set(label,count);return {...row,label:count===1?label:label+" ("+count+")",archived:row.is_archived??false};});
+  return compareRows.filter(row=>row.trades>0).map(row=>{
+   const label=compareDimension==="Playbook"?row.name??"—":compareDimension==="Symbol"?(row as EntityRow).symbol??"—":compareDimension==="Session"?(row as EntityRow).session??"—":compareDimension==="Direction"?(row as EntityRow).direction??"—":compareDimension==="Phase"?(row.phase==="BACKTEST"?"Backtest":"Forward test"):compareDimension==="Status"?(row.status==="TAKEN"?"Taken":"Missed"):(row as EntityRow).weekday??"—";
+   const count=(counts.get(label)??0)+1;counts.set(label,count);
+   return {...row,label:count===1?label:label+" ("+count+")",archived:row.is_archived??false};
+  });
  },[compareRows,compareDimension]);
  const sortedCompareRows=useMemo(()=>[...compareDisplayRows].sort((a,b)=>{
   const key=compareSort.key,left=(a as unknown as Record<string,unknown>)[key],right=(b as unknown as Record<string,unknown>)[key];
@@ -287,7 +290,7 @@ export default function ReportsPage({filters,onFiltersChange}:{filters:Dashboard
   {playbookError&&onFiltersChange&&<p className="dashboard-note" role="status">Playbook options could not be loaded: {playbookError}</p>}
   <div className="reports-context"><span>Currently {eligible} eligible trades.</span></div>
   <TabList active={activeTab} onChange={changeTab}/>
-  {eligible<DEFAULT_MIN_TRADES_FOR_VERDICT&&<p className="reports-early-data" role="status">Early data: {eligible} of {DEFAULT_MIN_TRADES_FOR_VERDICT} trades</p>}
+  {data&&eligible<DEFAULT_MIN_TRADES_FOR_VERDICT&&<p className="reports-early-data" role="status">Early data: {eligible} of {DEFAULT_MIN_TRADES_FOR_VERDICT} trades</p>}
   {reversedDates&&<p className="dashboard-error" role="alert">From date must not be later than To date.</p>}
   {isLoading&&<div className="dashboard-state" role="status">Loading report data…</div>}
   {!isLoading&&error&&<div className="dashboard-state dashboard-state-error" role="alert"><strong>Report data unavailable</strong><p>{error}</p><button className="dashboard-reset" type="button" onClick={()=>setRetry(value=>value+1)}>Retry</button></div>}
@@ -350,8 +353,8 @@ export default function ReportsPage({filters,onFiltersChange}:{filters:Dashboard
    </section>}
    {activeTab==="Compare"&&<section className="edge-card reports-card" aria-label="Grouped comparison reports">
     <div className="reports-card-heading"><div><span>05 / COMPARE</span><h2>Compare performance by dimension</h2></div></div>
-    <div className="reports-tabs reports-dimension-tabs" role="tablist" aria-label="Comparison dimension">
-     {(["Playbook","Symbol","Session","Direction","Phase","Status","Weekday"] as CompareDimension[]).map(dimension=><button key={dimension} type="button" role="tab" aria-selected={compareDimension===dimension} tabIndex={compareDimension===dimension?0:-1} onClick={()=>setCompareDimension(dimension)}>{dimension}</button>)}
+    <div className="reports-tabs reports-dimension-tabs" role="tablist" aria-label="Comparison dimension" onKeyDown={event=>{if(event.key!=="ArrowLeft"&&event.key!=="ArrowRight")return;event.preventDefault();const dimensions:CompareDimension[]=["Playbook","Symbol","Session","Direction","Phase","Status","Weekday"];const index=dimensions.indexOf(compareDimension);const next=dimensions[(index+(event.key==="ArrowRight"?1:-1)+dimensions.length)%dimensions.length];setCompareDimension(next);requestAnimationFrame(()=>document.getElementById("reports-dimension-"+next)?.focus());}}>
+     {(["Playbook","Symbol","Session","Direction","Phase","Status","Weekday"] as CompareDimension[]).map(dimension=><button id={"reports-dimension-"+dimension} key={dimension} type="button" role="tab" aria-selected={compareDimension===dimension} tabIndex={compareDimension===dimension?0:-1} onClick={()=>setCompareDimension(dimension)}>{dimension}</button>)}
     </div>
     {["Playbook","Phase","Status"].includes(compareDimension)&&<p className="reports-note">This comparison follows the workbook's date-range-only population and intentionally ignores the selected Playbook, Phase, and Status filters. Other dimensions use the combined selected filters.</p>}
     <div className="reports-compare-controls"><details className="reports-columns-menu"><summary>Columns</summary><div>{compareColumnOptions.map(column=><label key={column.key}><input type="checkbox" checked={compareColumns.includes(column.key)} disabled={!compareColumns.includes(column.key)&&compareColumns.length>=7} onChange={event=>toggleCompareColumn(column.key,event.target.checked)}/>{column.label}</label>)}</div></details></div>
