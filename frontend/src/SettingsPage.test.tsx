@@ -51,7 +51,12 @@ describe("SettingsPage", () => {
     expect(await screen.findByLabelText("P/L mode")).toHaveProperty("value", "R_ONLY");
     expect(screen.getByLabelText("Starting balance")).toHaveProperty("value", "10000");
     expect(container.querySelectorAll(".settings-config-card")).toHaveLength(1);
-    expect(container.querySelector(".settings-config-card")?.firstElementChild?.classList.contains("settings-mode-control")).toBe(true);
+    expect(container.querySelectorAll(".settings-section-card")).toHaveLength(6);
+    expect(screen.getByRole("navigation", { name: "Settings sections" })).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Account & P/L" })).toHaveAttribute("aria-current", "location");
+    for (const label of ["Account & P/L", "Thresholds", "Instruments", "Sessions", "Mistake tags", "Data & backup"]) {
+      expect(screen.getByRole("link", { name: label })).toHaveAttribute("href", `#settings-${label === "Account & P/L" ? "account" : label.toLowerCase().replaceAll(" ", "-").replace("&-", "")}`);
+    }
     for (const label of [
       "Assumed risk per trade",
       "Minimum trades per playbook",
@@ -64,7 +69,7 @@ describe("SettingsPage", () => {
     ]) {
       expect(screen.getByLabelText(label)).toBeTruthy();
     }
-    expect(screen.getByRole("heading", { name: "Instrument multipliers" })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Instruments" })).toBeTruthy();
     expect(screen.getByRole("heading", { name: "Sessions (start hour)" })).toBeTruthy();
     expect(screen.getByRole("heading", { name: "Mistake tags" })).toBeTruthy();
     expect(fetchMock).toHaveBeenCalledWith("/api/settings");
