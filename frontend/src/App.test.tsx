@@ -83,8 +83,8 @@ describe("application shell", () => {
     mockApi();
     render(<App />);
     fireEvent.click(screen.getByRole("button", { name: /Journal/ }));
-    expect(screen.getByRole("heading", { name: "Journal" })).toBeTruthy();
-    expect(screen.getByRole("heading", { name: "Trade records" })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Journal", level: 1 })).toBeTruthy();
+    expect(screen.getByRole("region", { name: "Trade records" })).toBeTruthy();
   });
 
   it("renders the Reports workspace when Reports navigation is selected", async () => {
