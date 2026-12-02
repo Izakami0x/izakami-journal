@@ -694,11 +694,11 @@ describe("TradePage", () => {
   });
 
   it("warns for weekend forex dates without blocking the save", async () => {
-    let submitted: Record<string, unknown> | null = null;
+    const submitted: { current: Record<string, unknown> | null } = { current: null };
     fetchMock.mockImplementation(async (input, init) => {
       if (String(input) === "/api/trades" && init?.method === "POST") {
         submitted.current = JSON.parse(String(init.body));
-        return jsonResponse({ ...archivedTrade, ...submitted, id: "new-trade", sequence: 2 }, 201);
+        return jsonResponse({ ...archivedTrade, ...submitted.current, id: "new-trade", sequence: 2 }, 201);
       }
       const base = defaultFetchImplementation;
       return base!(input, init);
@@ -780,7 +780,7 @@ describe("TradePage", () => {
       if (url === "/api/trades" && (init?.method ?? "GET") === "GET") return jsonResponse([legacyTrade]);
       if (url === "/api/trades/trade-1" && init?.method === "PATCH") {
         savedBody.current = JSON.parse(String(init.body)) as Record<string, unknown>;
-        return jsonResponse({ ...legacyTrade, ...savedBody });
+        return jsonResponse({ ...legacyTrade, ...savedBody.current });
       }
       const base = defaultFetchImplementation;
       return base!(input, init);
