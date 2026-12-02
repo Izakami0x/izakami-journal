@@ -2465,3 +2465,62 @@ h1:focus-visible { outline:2px solid var(--brand-focus); outline-offset:4px; bor
 @media(max-width:600px){ .edge-reports .reports-hour-strip { gap:1px; } .edge-reports .reports-hour-strip span { font-size:6px; } .edge-reports .reports-card-heading { gap:8px; } }
 
 .edge-reports .reports-y-axis-labels { display:flex; justify-content:space-between; gap:8px; color:var(--brand-muted); font-size:8px; }
+
+/* Settings safe-refresh: preserve the existing form and API contract. */
+.settings-page,
+.settings-page * { box-sizing: border-box; }
+.settings-page { min-width: 0; }
+.settings-toolbar { min-width: 0; }
+.settings-toolbar > div { min-width: 0; }
+.settings-toolbar p { font-size: 13px; }
+.settings-eyebrow { display: none; }
+.settings-config-card { min-width: 0; padding: 22px; }
+.settings-field { min-width: 0; }
+.settings-field > span { color: var(--text); font-size: 13px; font-weight: 600; }
+.settings-field input,
+.settings-field select {
+  min-width: 0;
+  height: 40px;
+  padding-inline: 12px;
+  font-size: 14px;
+}
+.settings-field small,
+.settings-field-hint,
+.settings-group-heading p,
+.settings-portability-note { font-size: 12px; }
+.settings-group-heading h2 { font-size: 16px; }
+.settings-remove,
+.settings-save,
+.settings-add { font-size: 13px; letter-spacing: 0; text-transform: none; }
+.settings-tag-chip { min-height: 32px; font-size: 13px; }
+.settings-tag-fixed { font-size: 12px; }
+.settings-feedback,
+.settings-state { font-size: 13px; }
+.settings-session-index { font-size: 12px; }
+.settings-list-row,
+.settings-session-row,
+.settings-add-row { min-width: 0; }
+.settings-list-row > *,
+.settings-session-row > *,
+.settings-add-row > * { min-width: 0; }
+.settings-page input,
+.settings-page select,
+.settings-page button { max-width: 100%; }
+.settings-page button { overflow-wrap: anywhere; }
+@media (max-width: 900px) {
+  .settings-config-card { padding: 18px; }
+  .settings-profile-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 600px) {
+  .settings-config-card { padding: 16px 12px; }
+  .settings-toolbar { align-items: flex-start; }
+  .settings-profile-grid { grid-template-columns: minmax(0, 1fr); }
+  .instrument-row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .settings-add-row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .settings-session-row {
+    grid-template-columns: 22px minmax(0, 1fr) minmax(88px, .8fr);
+    gap: 8px;
+  }
+  .settings-remove,
+  .settings-add-row .settings-add { grid-column: 1 / -1; }
+}
