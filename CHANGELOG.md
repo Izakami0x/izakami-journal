@@ -58,3 +58,12 @@ Verification and owner visual acceptance are pending; see docs/TEST_RESULTS.md a
 - Added centered Concept Definition and Playbook editor modals while retaining searchable Concept and Playbook library lists.
 - Added a New Rule/Concept picker and Required-to-save column to selected-Playbook Rules.
 - Added migration, API, Trade, and frontend regression coverage. Verification and owner visual acceptance are pending; GitHub Actions remains paused.
+
+
+## 2026-12-02 — Settings section navigation (D-055)
+
+- Reorganized the existing Settings controls into Account & P/L, Thresholds, Instruments, Sessions, Mistake tags, and Data & backup sections.
+- Added sticky desktop section navigation and wrapping navigation pills below 900px, with an accessible active-section state.
+- Preserved existing Settings fields, GET/PUT routes, payload shape, save behavior, and reserved None tag behavior.
+- No backend, schema, migration, API, or calculation changes.
+- Automated verification and owner light/dark visual acceptance remain pending.
