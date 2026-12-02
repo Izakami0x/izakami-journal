@@ -441,7 +441,7 @@ describe("TradePage", () => {
         { concept_id: "C03", used: true, role: "TAG", required_to_save: false },
       ],
     }];
-    let submitted: Record<string, unknown> | null = null;
+    const submitted: { current: Record<string, unknown> | null } = { current: null };
     fetchMock.mockImplementation(async (input, init) => {
       const url = String(input);
       const method = init?.method ?? "GET";
@@ -453,7 +453,7 @@ describe("TradePage", () => {
       if (url.startsWith("/api/dashboard/aggregates")) return jsonResponse({ metrics: {} });
       if (url === "/api/trades" && method === "POST") {
         submitted = JSON.parse(String(init?.body)) as Record<string, unknown>;
-        return jsonResponse({ ...archivedTrade, ...submitted, id: "new-trade", sequence: 1 }, 201);
+        return jsonResponse({ ...archivedTrade, ...submitted.current, id: "new-trade", sequence: 1 }, 201);
       }
       return jsonResponse({ detail: "Unexpected test request" }, 404);
     });
@@ -697,7 +697,7 @@ describe("TradePage", () => {
     let submitted: Record<string, unknown> | null = null;
     fetchMock.mockImplementation(async (input, init) => {
       if (String(input) === "/api/trades" && init?.method === "POST") {
-        submitted = JSON.parse(String(init.body));
+        submitted.current = JSON.parse(String(init.body));
         return jsonResponse({ ...archivedTrade, ...submitted, id: "new-trade", sequence: 2 }, 201);
       }
       const base = defaultFetchImplementation;
@@ -716,8 +716,8 @@ describe("TradePage", () => {
     fireEvent.change(getSelectorField(screen.getByRole("dialog", { name: "Add trade" }), /^Date/), { target: { value: "2026-11-28" } });
     fireEvent.click(screen.getByRole("button", { name: "Save trade" }));
     await screen.findByText("Trade draft saved to the journal.");
-    expect(submitted).not.toBeNull();
-    expect(submitted?.trade_date).toBe("2026-11-28");
+    expect(submitted.current).not.toBeNull();
+    expect(submitted.current?.trade_date).toBe("2026-11-28");
   });
 
   it("lays out identity fields in order and marks only completion-required fields", async () => {
@@ -774,12 +774,12 @@ describe("TradePage", () => {
 
   it("preserves the exact stored symbol value when editing an untouched Trade", async () => {
     const legacyTrade = { ...archivedTrade, symbol: "eurusd" };
-    let savedBody: Record<string, unknown> | null = null;
+    const savedBody: { current: Record<string, unknown> | null } = { current: null };
     fetchMock.mockImplementation(async (input, init) => {
       const url = String(input);
       if (url === "/api/trades" && (init?.method ?? "GET") === "GET") return jsonResponse([legacyTrade]);
       if (url === "/api/trades/trade-1" && init?.method === "PATCH") {
-        savedBody = JSON.parse(String(init.body)) as Record<string, unknown>;
+        savedBody.current = JSON.parse(String(init.body)) as Record<string, unknown>;
         return jsonResponse({ ...legacyTrade, ...savedBody });
       }
       const base = defaultFetchImplementation;
@@ -792,8 +792,8 @@ describe("TradePage", () => {
     expect(symbol).toHaveValue("eurusd");
     expect(symbol).toHaveClass("trade-symbol-input");
     fireEvent.click(screen.getByRole("button", { name: "Save trade" }));
-    await waitFor(() => expect(savedBody).not.toBeNull());
-    expect(savedBody?.symbol).toBe("eurusd");
+    await waitFor(() => expect(savedBody.current).not.toBeNull());
+    expect(savedBody.current?.symbol).toBe("eurusd");
   });
 
   it("prioritizes a future Taken warning over the weekend warning and suppresses future warnings for Missed", async () => {
