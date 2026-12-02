@@ -906,7 +906,7 @@ h1:focus-visible { outline:2px solid var(--brand-focus); outline-offset:4px; bor
 }
 
 
-/* Reports: Edge Ledger's compact four-tab workspace. */
+/* Reports: Edge Ledger's compact five-tab workspace. */
 .edge-reports{display:grid;gap:14px}
 .edge-reports .reports-context{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px 16px;color:var(--brand-muted);font-size:10px}
 .edge-reports .reports-tabs{display:flex;flex-wrap:wrap;gap:4px;border-bottom:1px solid var(--brand-line)}
