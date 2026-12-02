@@ -3690,3 +3690,12 @@ Corrections committed:
 
 
 A further review of the same App transcript found a second stale assertion in the Journal navigation test: it queried a generic Journal heading and expected a Trade records heading, while the current shell exposes a level-one Journal page heading and a Trade records region. Commit 9f87b4c updates that test to the current structure. Verification after all three test-only corrections remains NOT RUN.
+
+
+## 2026-12-02 — D-055 Settings section navigation authored
+
+The first compatibility-first Settings redesign slice is authored on `phase-09-v2`. The existing controls are grouped into six anchored sections: Account & P/L, Thresholds, Instruments, Sessions, Mistake tags, and Data & backup. Desktop uses a sticky 190px navigation column; below 900px it becomes wrapping pills above the content. The active section is exposed with `aria-current="location"` and updated by link selection and IntersectionObserver.
+
+Changed frontend files: `SettingsPage.tsx`, `SettingsPage.test.tsx`, and `styles.css`. Regression coverage now checks the six sections, navigation destinations, active state, and section-link interaction. Existing settings fields, local component state, GET/PUT routes and payload shape, save behavior, and reserved None tag behavior are retained. No backend, model, migration, API, trade/report calculation, or persisted-data changes were made.
+
+**Verification status: NOT RUN.** The owner must pull the latest `phase-09-v2` and run the focused Settings tests, full frontend suite, lint, typecheck, and production build. Visual review at 360px, 768px, and 1280px in both light and dark themes remains pending. This is authored implementation, not verified completion. GitHub Actions remains paused and was not triggered.
