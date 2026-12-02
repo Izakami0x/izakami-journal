@@ -3748,3 +3748,6 @@ The test-only corrections were committed afterward:
 - fa68e6c: align the Journal empty-state assertion with No trades yet.
 
 **Corrected rerun: NOT RUN.** No passing status is inferred for the new commits. Browser checks at 360px, 768px, and 1280px in light/dark themes also remain NOT RUN. GitHub Actions was not triggered.
+
+
+Additional App test correction after transcript review: commit 9f87b4c replaces the obsolete generic Journal/Trade records heading assertions with the level-one Journal page heading and the Trade records region. Corrected rerun remains NOT RUN.
