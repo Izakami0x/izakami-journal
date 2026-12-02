@@ -396,3 +396,14 @@ This is presentation and accessibility-label cleanup only. Preserve trade values
 Preserve all existing API values, calculations, data, and retry semantics. No backend/API/schema/data-model/dependency/workflow changes are authorized. Owner visual verification is required at 360px, 768px, and 1280px on every Reports tab. The document width must not exceed the viewport width, and no descendant in `.edge-reports` may have `scrollWidth > clientWidth + 1`.
 
 **Implementation authored on phase-09-v2; verification and visual acceptance pending.** GitHub Actions remains paused.
+
+
+## D-055 — Settings section navigation and layout (2026-12-02)
+
+The owner approved a compatibility-first Settings redesign. The first implementation slice separates the existing settings controls into six anchored sections: Account & P/L, Thresholds, Instruments, Sessions, Mistake tags, and Data & backup. Desktop uses a sticky 190px section navigation beside the content; at widths below 900px the navigation becomes wrapping pills above the content. The active section is exposed with `aria-current="location"` and updated by section-link selection and IntersectionObserver.
+
+This slice is presentation/navigation only. Preserve the existing Settings GET/PUT routes and payload shape, all existing fields, current form state/update behavior, reserved None tag behavior, and save/error feedback. Do not change backend models, validators, database schema/migrations, trade/report calculations, or API behavior. The previous Settings visual acceptance applies to the prior layout and does not constitute acceptance of this redesign.
+
+**Deferred to later approved slices:** draft/baseline tracking, section dirty/error indicators, validation and field-level API error mapping, sticky save bar, keyboard save shortcut, beforeunload/page-switch guards, computed 1R display, percentage-formatted threshold controls, session timeline, and any backend hardening. These must be implemented incrementally with tests and without changing the API contract. No database migration or backend change is part of D-055.
+
+Implementation and regression tests are authored on `phase-09-v2`. Owner-local automated verification and 360px/768px/1280px light/dark visual review remain pending. GitHub Actions remains paused and was not triggered.
