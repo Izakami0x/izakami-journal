@@ -211,7 +211,7 @@ export default function App() {
           ) : activeArea === "settings" ? (
             <SettingsPage />
           ) : activeArea === "reports" ? (
-            <ReportsPage filters={dashboardFilters} />
+            <ReportsPage filters={dashboardFilters} onFiltersChange={setDashboardFilters} />
           ) : activeArea === "playbooks" ? (
             <PlaybooksPage />
           ) : activeArea === "journal" ? (
