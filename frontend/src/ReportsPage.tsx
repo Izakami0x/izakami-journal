@@ -225,13 +225,13 @@ export default function ReportsPage({filters,onFiltersChange}:{filters:Dashboard
   {group:"Trading activity",label:"Days / weeks over limits",value:kpis.days_over_daily_limit+" / "+kpis.weeks_over_weekly_limit},
   {group:"Trading activity",label:"Backtest / forward-test trades",value:kpis.backtest_trades+" / "+kpis.forward_test_trades},
  ]:[];
- const planRows:StatRow[]=metrics?[
+ const planRows:StatRow[]=metrics?.execution_behavior?.plan_followed_comparison?[
   {label:"Plan followed",summary:metrics.execution_behavior.plan_followed_comparison.followed},
   {label:"Plan not followed",summary:metrics.execution_behavior.plan_followed_comparison.not_followed},
  ]:[];
- const mistakeRows:StatRow[]=metrics?Object.entries(metrics.execution_behavior.mistake_tag_performance).map(([label,summary])=>({label:label==="None"?"No mistake tag":label,summary})).sort((a,b)=>a.label==="No mistake tag"?(b.label==="No mistake tag"?0:-1):b.label==="No mistake tag"?1:a.label.localeCompare(b.label)):[];
+ const mistakeRows:StatRow[]=metrics?.execution_behavior?.mistake_tag_performance?Object.entries(metrics.execution_behavior.mistake_tag_performance).map(([label,summary])=>({label:label==="None"?"No mistake tag":label,summary})).sort((a,b)=>a.label==="No mistake tag"?(b.label==="No mistake tag"?0:-1):b.label==="No mistake tag"?1:a.label.localeCompare(b.label)):[];
  const visibleMistakes=mistakeRows.filter(row=>showZeroMistakes||row.summary.trades>0);
- const adherenceRows:StatRow[]=metrics?[
+ const adherenceRows:StatRow[]=metrics?.execution_behavior?.adherence_bands?[
   {label:"100% adherence",summary:metrics.execution_behavior.adherence_bands["100_PERCENT"]},
   {label:"75–99% adherence",summary:metrics.execution_behavior.adherence_bands["75_TO_99"]},
   {label:"50–74% adherence",summary:metrics.execution_behavior.adherence_bands["50_TO_74"]},
@@ -239,7 +239,7 @@ export default function ReportsPage({filters,onFiltersChange}:{filters:Dashboard
  ]:[];
  const conceptsByRole=useMemo(()=>{
   const groups=new Map<string,ConceptRow[]>();
-  for(const concept of metrics?.per_entity_breakdowns.concepts??[]){const rows=groups.get(concept.role)??[];rows.push(concept);groups.set(concept.role,rows);}
+  for(const concept of metrics?.per_entity_breakdowns?.concepts??[]){const rows=groups.get(concept.role)??[];rows.push(concept);groups.set(concept.role,rows);}
   return [...groups.entries()];
  },[metrics]);
  const compareDisplayRows=useMemo(()=>{
