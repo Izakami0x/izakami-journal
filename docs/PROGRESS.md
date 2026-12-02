@@ -3687,3 +3687,6 @@ Corrections committed:
 - These are test-only changes. Production behavior, API contracts, calculations, and stored data were not changed.
 
 **Verification after these corrections: NOT RUN.** Focused App/TradePage tests, full frontend tests, lint, typecheck, and build must be rerun. Responsive browser checks remain pending.
+
+
+A further review of the same App transcript found a second stale assertion in the Journal navigation test: it queried a generic Journal heading and expected a Trade records heading, while the current shell exposes a level-one Journal page heading and a Trade records region. Commit 9f87b4c updates that test to the current structure. Verification after all three test-only corrections remains NOT RUN.
