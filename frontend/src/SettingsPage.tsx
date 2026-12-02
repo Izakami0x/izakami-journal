@@ -61,7 +61,7 @@ export default function SettingsPage() {
   const [tagDraft, setTagDraft] = useState("");
   const [symbolDraft, setSymbolDraft] = useState("");
   const [multiplierDraft, setMultiplierDraft] = useState("1");
-  const [activeSection, setActiveSection] = useState("account");
+  const [activeSection, setActiveSection] = useState("settings-account");
 
   useEffect(() => {
     let active = true;
