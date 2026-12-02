@@ -379,3 +379,20 @@ No data, API, calculations, save/archive behavior, backend, schema, workbook, de
 The Journal trade table must fit the available page width without a horizontal scrollbar. Remove its forced minimum width and horizontal-scroll wrapper behavior. Use a fixed-layout, full-width table, compact column widths, and wrapping for long values and labels. Preserve all twelve columns, sortable headers, every trade row, issue details, keyboard row activation, and the existing below-600px trade-card presentation. Keep both themes.
 
 This is presentation and accessibility-label cleanup only. Preserve trade values, sorting, filtering, calculations, drawer behavior, API contracts, and all save semantics. No backend, schema, workbook, dependency, or CI changes are authorized. Verification and owner visual review remain pending; continue only on phase-09-v2.
+
+
+## D-054 — Reports analytics structure, shared filters, and responsive tables (2026-12-02)
+
+**Status:** Owner-approved corrections superseding the earlier Reports prompt wherever they conflict.
+
+- Reports tabs are Overview, Discipline, Timing, Risk, and Compare. Persist the selected tab in `?tab=`; retain ARIA tab roles and arrow-key navigation.
+- Do not extend the aggregate API response. Equity-curve points contain only `trade_index`, `equity`, and `drawdown_pct`; the x-axis is Trade #. `EquitySeries` receives a formatter. Drawdown history uses `percentText` for its latest value and y-axis labels. Display current/max drawdown amounts and both percentages as negative magnitudes using `-Math.abs(Number(value))`, without changing API values.
+- Extract the Dashboard filter controls into shared `FilterBar`. Reports accepts optional `onFiltersChange`; with it, render the shared filter bar. Without it, show read-only active-filter chips and a Change on Dashboard link. Preserve the existing aggregate fetch, `readError`, `queryString`, and retry behavior. Remove the Reports context sentence “Workbook-backed statistics · API-calculated”.
+- Share the Dashboard's default 30-trade threshold; do not introduce a second literal. While `eligible_trade_count` is below threshold, show “Early data: {n} of 30 trades” and hide Sample columns and row flags. At/above threshold, show a “Low sample” badge only for rows whose `flag` is set.
+- Discipline contains plan-followed comparison, mistake-tag performance, adherence bands, and Concept breakdowns grouped by role. Timing contains sessions, weekdays, and a 24-slot entry-hour bar strip; its table includes only hours with trades. Risk contains drawdown and risk/reward. Overview retains all 36 original entries, grouped without loss or duplication into four expandable sections; move the t-stat note into its help popover.
+- Use one `StatsTable` with a columns config, no more than seven columns, and `data-label` on every `td`. Strip role suffixes from Concept names and group by role. Map mistake tag `None` to “No mistake tag”, pin it first, and put zero-trade tags behind a toggle. Compare retains `compareRows` memoization, hides zero-trade rows, supports sort state and a Columns menu, and disambiguates duplicate names with “ (2)”, “ (3)”.
+- Use the specified Reports table width/wrapping CSS, remove the old 680px/900px minimum-width rules, and reuse existing `reports-*` classes instead of parallel `rp-*` equivalents.
+
+Preserve all existing API values, calculations, data, and retry semantics. No backend/API/schema/data-model/dependency/workflow changes are authorized. Owner visual verification is required at 360px, 768px, and 1280px on every Reports tab. The document width must not exceed the viewport width, and no descendant in `.edge-reports` may have `scrollWidth > clientWidth + 1`.
+
+**Implementation authored on phase-09-v2; verification and visual acceptance pending.** GitHub Actions remains paused.
