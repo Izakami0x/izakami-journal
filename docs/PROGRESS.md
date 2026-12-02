@@ -3656,3 +3656,15 @@ The owner-provided Windows/Vitest 5.1.1 transcript reports: `git pull origin pha
 Corrected the missing comparison-dimension handler in `ReportsPage.tsx` (commit `a14c84d94f4e947c04cca86bd0e09e684ae332b7`), removed an impossible zero-precision branch from the Journal price formatter (commit `f5d5e95c6d35890c56391b7fdc684937dc144d5b`), and changed two TradePage test request-body captures to mutable holders so TypeScript no longer narrows callback-assigned values to `never` (commit `9ddd8755634a72eb7a43d468e67cd751eff138fb`). These corrections do not change API payloads, calculations, persisted values, or user-facing behavior.
 
 **Verification status: PENDING RERUN.** The owner must pull the three correction commits, rerun the focused Reports test with verbose output to expose its three assertion failures, then rerun the full suite, lint, typecheck, and build. D-054 responsive browser checks remain pending. GitHub Actions remains paused and was not triggered.
+
+## 2026-12-02 — D-054 follow-up from verbose owner test output
+
+The owner uploaded a second verbose Vitest transcript. It confirms the earlier compiler fixes are present in the checked-in Reports handler and Journal price formatter, but the captured output itself predates those fixes (its timestamps and diagnostics still show the prior compile errors). The verbose run identifies remaining UI/test issues: the t-stat popover text was present in the DOM while closed; incomplete aggregate payloads could throw while derived Discipline rows accessed missing nested data; application-shell tests still queried duplicate Journal headings, the old "Same filters as the Dashboard" copy, the removed "Trade view" heading, and an obsolete Trade records heading; and one weekend-date save test used an invalid nullable request-body holder.
+
+Corrections committed:
+- `37c02c2` — guard Reports derived rows when aggregate sub-objects are missing, so incomplete payloads can reach the intended unavailable-data state.
+- `ffc5b1a` — assert the t-stat popover starts closed/hidden.
+- `6d9049e` — repair the weekend-date test's mutable request-body holder and response merge.
+- `cf9d59e` — align App tests with the level-one Journal page heading, current shared filter controls, and Trade records region.
+
+**Verification remains pending.** The owner must pull the latest branch and rerun focused Reports, App, and TradePage tests, followed by full tests, lint, typecheck, and build. No test success is claimed. Responsive visual checks remain pending.
