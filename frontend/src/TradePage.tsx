@@ -145,7 +145,7 @@ function formatJournalPrice(value: string | null | undefined, symbol: string | n
   let scaled = BigInt(whole) * factor + BigInt(retained || "0");
   if (Number(fraction[precision]) >= 5) scaled += 1n;
   const roundedWhole = scaled / factor;
-  const roundedFraction = precision === 0 ? "" : "." + (scaled % factor).toString().padStart(precision, "0");
+  const roundedFraction = "." + (scaled % factor).toString().padStart(precision, "0");
   return sign + roundedWhole.toString() + roundedFraction;
 }
 
