@@ -3690,3 +3690,25 @@ Equity-curve types remain limited to `trade_index`, `equity`, and `drawdown_pct`
 Changed frontend files: `ReportsPage.tsx`, `ReportsPage.test.tsx`, `DashboardPage.tsx`, `FilterBar.tsx`, `reportThresholds.ts`, `App.tsx`, and `styles.css`.
 
 **Verification status: NOT RUN.** Owner-local focused/full frontend tests, lint, typecheck, production build, and browser checks at 360px, 768px, and 1280px across every Reports tab remain pending. The owner must check `document.documentElement.scrollWidth <= document.documentElement.clientWidth` and verify that `[...document.querySelectorAll(".edge-reports *")].filter(e => e.scrollWidth > e.clientWidth + 1)` returns an empty array. GitHub Actions remains paused and was not triggered.
+
+## 2026-12-02 — D-054 first owner-local verification and corrective commits
+
+Owner-provided Windows frontend transcript (Vitest 5.1.1; exact tested HEAD SHA not supplied):
+
+| Command | Result |
+|---|---|
+| `git pull origin phase-09-v2` | PASS — already up to date |
+| `npm test -- src/ReportsPage.test.tsx` | FAIL — 8 passed / 3 failed (11 total) |
+| `npm test` | FAIL — 102 passed / 8 failed (110 total); failures are in ReportsPage (3) and App (5) |
+| `npm run lint` | FAIL — unused `setCompareDimension` in ReportsPage.tsx |
+| `npm run typecheck` | FAIL — missing `changeCompareDimension`, unused setter, two TradePage test callback-capture values inferred as `never`, and an impossible `precision === 0` comparison |
+| `npm run build` | FAIL — TypeScript errors also block the build |
+
+The captured test transcript did not include detailed assertion/error messages for the three ReportsPage failures or five App failures. Do not infer their causes from the test names.
+
+Corrective commits on `phase-09-v2`:
+- `a14c84d94f4e947c04cca86bd0e09e684ae332b7` — define the comparison-dimension state handler used by both click and arrow-key interactions.
+- `f5d5e95c6d35890c56391b7fdc684937dc144d5b` — remove the unreachable zero-precision formatting branch; supported Journal price precision remains 3 or 5.
+- `9ddd8755634a72eb7a43d468e67cd751eff138fb` — use mutable holders for callback-captured request bodies in two TradePage tests, avoiding TypeScript's `never` narrowing.
+
+**Corrected verification has NOT RUN.** Pull latest `phase-09-v2` and rerun. Use verbose Vitest output for focused Reports and full frontend tests so assertion details are retained. No CI was triggered; GitHub Actions remains paused.
