@@ -2590,3 +2590,5 @@ Equity-curve types remain limited to `trade_index`, `equity`, and `drawdown_pct`
 Changed frontend files: `ReportsPage.tsx`, `ReportsPage.test.tsx`, `DashboardPage.tsx`, `FilterBar.tsx`, `reportThresholds.ts`, `App.tsx`, and `styles.css`.
 
 **Verification status: NOT RUN.** Owner-local focused/full frontend tests, lint, typecheck, production build, and browser checks at 360px, 768px, and 1280px across every Reports tab remain pending. The owner must check `document.documentElement.scrollWidth <= document.documentElement.clientWidth` and verify that `[...document.querySelectorAll(".edge-reports *")].filter(e => e.scrollWidth > e.clientWidth + 1)` returns an empty array. GitHub Actions remains paused and was not triggered.
+
+D-054 follow-up commits `37c02c2`, `ffc5b1a`, `6d9049e`, and `cf9d59e` address incomplete Reports payload guards, hidden popover assertions, TradePage request-body test capture, and stale App test expectations. Owner rerun is pending; do not mark tests passed.
