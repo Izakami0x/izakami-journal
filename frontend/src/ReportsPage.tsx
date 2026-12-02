@@ -229,7 +229,7 @@ export default function ReportsPage({filters,onFiltersChange}:{filters:Dashboard
   {label:"Plan followed",summary:metrics.execution_behavior.plan_followed_comparison.followed},
   {label:"Plan not followed",summary:metrics.execution_behavior.plan_followed_comparison.not_followed},
  ]:[];
- const mistakeRows:StatRow[]=metrics?Object.entries(metrics.execution_behavior.mistake_tag_performance).map(([label,summary])=>({label:label==="None"?"No mistake tag":label,summary})).sort((a,b)=>a.label==="No mistake tag"?-1:b.label==="No mistake tag"?1:a.label.localeCompare(b.label)):[];
+ const mistakeRows:StatRow[]=metrics?Object.entries(metrics.execution_behavior.mistake_tag_performance).map(([label,summary])=>({label:label==="None"?"No mistake tag":label,summary})).sort((a,b)=>a.label==="No mistake tag"?(b.label==="No mistake tag"?0:-1):b.label==="No mistake tag"?1:a.label.localeCompare(b.label)):[];
  const visibleMistakes=mistakeRows.filter(row=>showZeroMistakes||row.summary.trades>0);
  const adherenceRows:StatRow[]=metrics?[
   {label:"100% adherence",summary:metrics.execution_behavior.adherence_bands["100_PERCENT"]},
@@ -304,12 +304,11 @@ export default function ReportsPage({filters,onFiltersChange}:{filters:Dashboard
     <div className="reports-full"><article className="edge-card reports-card"><h3>Concept contribution · observational, not causal</h3>
      {conceptsByRole.map(([role,rows])=><section className="reports-concept-role" key={role}><h4>{role}</h4><StatsTable rows={rows.map(row=>({label:row.name+(row.is_archived?" (Archived)":""),row}))} rowKey={item=>item.row.concept_id} columns={[
       {key:"label",label:"Concept",render:item=>item.label},
-      {key:"present_trades",label:"Present trades",render:item=>numberText(item.row.present.trades,0)},
-      {key:"present_win",label:"Present win rate",render:item=>percentText(item.row.present.win_rate)},
-      {key:"present_r",label:"Present avg R",render:item=>rText(item.row.present.average_r)},
-      {key:"not_present_trades",label:"Not-present trades",render:item=>numberText(item.row.not_present.trades,0)},
-      {key:"not_present_win",label:"Not-present win rate",render:item=>percentText(item.row.not_present.win_rate)},
+      {key:"trades",label:"Present / not-present trades",render:item=>numberText(item.row.present.trades,0)+" / "+numberText(item.row.not_present.trades,0)},
+      {key:"win_rate",label:"Present / not-present win rate",render:item=>percentText(item.row.present.win_rate)+" / "+percentText(item.row.not_present.win_rate)},
+      {key:"average_r",label:"Present / not-present avg R",render:item=>rText(item.row.present.average_r)+" / "+rText(item.row.not_present.average_r)},
       {key:"difference",label:"Difference (R)",render:item=>rText(item.row.average_r_difference)},
+      ...(hasSample?[{key:"sample",label:"Sample",render:(item:{label:string;row:ConceptRow})=>lowSample(item.row.flag)}]:[]),
      ]}/></section>)}
      {conceptsByRole.length===0&&<p className="edge-empty">No configured concepts are available.</p>}
      <p className="reports-note">“Not present” includes false and unset Concept selections. Differences are descriptive associations, not causal effects.</p>
