@@ -91,10 +91,9 @@ function summaryColumns(firstColumn:string,eligible:boolean):StatsColumn<StatRow
   {key:"win_rate",label:"Win rate",render:row=>percentText(row.summary.win_rate)},
   {key:"net_pl",label:"Net / avg P/L",render:row=><>{numberText(row.summary.net_pl)}<small className="reports-cell-sub">{numberText(row.summary.average_pl)}</small></>},
   {key:"average_r",label:"Avg R",render:row=>rText(row.summary.average_r)},
-  {key:"profit_factor",label:"Profit factor",render:row=>numberText(row.summary.profit_factor)},
-  {key:"adherence",label:"Adherence",render:row=>percentText(row.summary.average_adherence)},
+  {key:"profit_adherence",label:"Profit factor / adherence",render:row=><>{numberText(row.summary.profit_factor)}<small className="reports-cell-sub">{percentText(row.summary.average_adherence)}</small></>},
  ];
- if(eligible)columns[6]={key:"sample",label:"Sample",render:row=>lowSample(row.summary.flag)};
+ if(eligible)columns.push({key:"sample",label:"Sample",render:row=>lowSample(row.summary.flag)});
  return columns;
 }
 function EquitySeries({values,label,valueLabel,formatter}:{values:{trade_index:number;value:string}[];label:string;valueLabel:string;formatter:(value:string)=>string}){
