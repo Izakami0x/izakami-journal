@@ -89,7 +89,7 @@ function summaryColumns(firstColumn:string,eligible:boolean):StatsColumn<StatRow
   {key:"label",label:firstColumn,render:row=><>{row.label}{row.archived?" (Archived)":""}</>},
   {key:"trades",label:"Trades",sortable:true,render:row=>numberText(row.summary.trades,0)},
   {key:"win_rate",label:"Win rate",render:row=>percentText(row.summary.win_rate)},
-  {key:"pl",label:"Net / avg P/L",render:row=><>{numberText(row.summary.net_pl)}<small className="reports-cell-sub">{numberText(row.summary.average_pl)}</small></>},
+  {key:"net_pl",label:"Net / avg P/L",render:row=><>{numberText(row.summary.net_pl)}<small className="reports-cell-sub">{numberText(row.summary.average_pl)}</small></>},
   {key:"average_r",label:"Avg R",render:row=>rText(row.summary.average_r)},
   {key:"profit_factor",label:"Profit factor",render:row=>numberText(row.summary.profit_factor)},
   {key:"adherence",label:"Adherence",render:row=>percentText(row.summary.average_adherence)},
@@ -134,7 +134,7 @@ export default function ReportsPage({filters,onFiltersChange}:{filters:Dashboard
  const [activeTab,setActiveTab]=useState<ReportsTab>(()=>typeof window!=="undefined"&&["Overview","Discipline","Timing","Risk","Compare"].includes(new URLSearchParams(window.location.search).get("tab")??"")?new URLSearchParams(window.location.search).get("tab") as ReportsTab:"Overview");
  const [compareDimension,setCompareDimension]=useState<CompareDimension>("Playbook");
  const [compareSort,setCompareSort]=useState<SortState>({key:"trades",direction:"desc"});
- const [compareColumns,setCompareColumns]=useState<string[]>(["label","trades","win_rate","pl","average_r","profit_factor","sample"]);
+ const [compareColumns,setCompareColumns]=useState<string[]>(["label","trades","win_rate","net_pl","average_r","profit_factor","sample"]);
  const [showZeroMistakes,setShowZeroMistakes]=useState(false);
  const [playbooks,setPlaybooks]=useState<DashboardFilterPlaybook[]>([]);
  const [playbookError,setPlaybookError]=useState("");
@@ -261,7 +261,7 @@ export default function ReportsPage({filters,onFiltersChange}:{filters:Dashboard
   {key:"pl",label:"Net / avg P/L",render:row=><>{numberText(row.net_pl)}<small className="reports-cell-sub">{numberText(row.average_pl)}</small></>,sortable:true},
   {key:"average_r",label:"Avg R",render:row=>rText(row.average_r),sortable:true},
   {key:"profit_factor",label:"Profit factor",render:row=>numberText(row.profit_factor),sortable:true},
-  {key:"adherence",label:"Adherence",render:row=>percentText(row.average_adherence),sortable:true},
+  {key:"average_adherence",label:"Adherence",render:row=>percentText(row.average_adherence),sortable:true},
   {key:"sample",label:"Sample",render:row=>lowSample(row.flag),sortable:false},
   {key:"t_stat",label:"t-stat",render:row=>numberText(row.t_stat??null),sortable:true},
   {key:"verdict",label:"Verdict",render:row=>row.verdict??"—",sortable:true},
