@@ -260,13 +260,12 @@ export default function ReportsPage({filters,onFiltersChange}:{filters:Dashboard
   {key:"label",label:compareDimension,render:row=><>{row.label}{row.archived?" (Archived)":""}</>,sortable:true},
   {key:"trades",label:"Trades",render:row=>numberText(row.trades,0),sortable:true},
   {key:"win_rate",label:"Win rate",render:row=>percentText(row.win_rate),sortable:true},
-  {key:"pl",label:"Net / avg P/L",render:row=><>{numberText(row.net_pl)}<small className="reports-cell-sub">{numberText(row.average_pl)}</small></>,sortable:true},
+  {key:"net_pl",label:"Net / avg P/L",render:row=><>{numberText(row.net_pl)}<small className="reports-cell-sub">{numberText(row.average_pl)}</small></>,sortable:true},
   {key:"average_r",label:"Avg R",render:row=>rText(row.average_r),sortable:true},
   {key:"profit_factor",label:"Profit factor",render:row=>numberText(row.profit_factor),sortable:true},
   {key:"average_adherence",label:"Adherence",render:row=>percentText(row.average_adherence),sortable:true},
   {key:"sample",label:"Sample",render:row=>lowSample(row.flag),sortable:false},
-  {key:"t_stat",label:"t-stat",render:row=>numberText(row.t_stat??null),sortable:true},
-  {key:"verdict",label:"Verdict",render:row=>row.verdict??"—",sortable:true},
+  ...(compareDimension==="Playbook"?[{key:"t_stat",label:"t-stat",render:(row:(typeof compareDisplayRows)[number])=>numberText(row.t_stat??null),sortable:true},{key:"verdict",label:"Verdict",render:(row:(typeof compareDisplayRows)[number])=>row.verdict??"—",sortable:true}]:[]),
  ];
  const activeFilterChips=[
   ...(filters.playbook_id?["Playbook: "+(playbooks.find(item=>item.id===filters.playbook_id)?.name??filters.playbook_id)]:[]),
