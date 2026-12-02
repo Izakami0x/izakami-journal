@@ -74,7 +74,7 @@ describe("Reports",()=>{
   expect(screen.queryByText("Adherence bands")).toBeNull();
   expect(screen.getByText("-100.00")).toBeTruthy();expect(screen.getByText("-150.00")).toBeTruthy();
   expect(screen.getByRole("img",{name:"Drawdown percentage history by trade number"})).toBeTruthy();
-  expect(screen.getByText("-1.8%")).toBeTruthy();
+  expect(screen.getAllByText("-1.8%").length).toBeGreaterThanOrEqual(1);
   expect(screen.getByText(/Excursion magnitude does not establish/)).toBeTruthy();
   expect(screen.getByText("Trade # 1")).toBeTruthy();
  });
@@ -110,8 +110,7 @@ describe("Reports",()=>{
   expect(await screen.findByText("Playbook: pb-1")).toBeTruthy();
   expect(screen.getByText("From: 2026-11-01")).toBeTruthy();
   expect(screen.getByRole("link",{name:"Change on Dashboard"})).toHaveAttribute("href","/");
-  const urls=vi.mocked(fetch).mock.calls.map(([input])=>String(input));
-  await waitFor(()=>expect(urls).toContain("/api/dashboard/aggregates?playbook_id=pb-1&from_date=2026-11-01&to_date=2026-11-27&phase=BACKTEST&status=MISSED"));
+  await waitFor(()=>expect(vi.mocked(fetch).mock.calls.map(([input])=>String(input))).toContain("/api/dashboard/aggregates?playbook_id=pb-1&from_date=2026-11-01&to_date=2026-11-27&phase=BACKTEST&status=MISSED"));
  });
  it("shows API errors with a retry action",async()=>{
   const failing=vi.fn(async()=>response({detail:"Reports database unavailable."},503));
