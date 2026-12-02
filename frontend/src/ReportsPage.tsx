@@ -81,7 +81,7 @@ function StatsTable<T extends {label:string}>({title,rows,columns,rowKey,tableCl
  </div>;
 }
 function lowSample(flag:string|null|undefined){return flag?<span className="reports-low-sample" title={flag}>Low sample</span>:"—";}
-function summaryRows(rows:Summary[],label:(row:Summary,index:number)=>string,eligible:boolean):StatRow[]{
+function summaryRows<T extends Summary>(rows:T[],label:(row:T,index:number)=>string,eligible:boolean):StatRow[]{
  return rows.map((summary,index)=>({label:label(summary,index),summary:{...summary,flag:eligible?summary.flag:null}}));
 }
 function summaryColumns(firstColumn:string,eligible:boolean):StatsColumn<StatRow>[]{
@@ -111,7 +111,7 @@ function StatList({rows}:{rows:{group:string;label:string;value:string}[]}){
  const groups=["Performance","Risk & return","Discipline","Trading activity"];
  return <div className="reports-overview-groups">{groups.map(group=><details className="reports-overview-group" key={group} open>
   <summary>{group}</summary><div className="reports-stat-list">{rows.filter(row=>row.group===group).map(row=><div className="reports-stat" key={row.label}>
-   <span>{row.label}{row.label==="t-stat of average R"&&<details className="reports-help-popover"><summary aria-label="About t-stat">?</summary><span>Rule-of-thumb only; not proof of a genuine edge.</span></details>}</span><strong>{row.value}</strong>
+   <span>{row.label}</span>{row.label==="t-stat of average R"&&<details className="reports-help-popover"><summary aria-label="About t-stat">?</summary><span>Rule-of-thumb only; not proof of a genuine edge.</span></details>}<strong>{row.value}</strong>
   </div>)}</div>
  </details>)}</div>;
 }
@@ -254,7 +254,7 @@ export default function ReportsPage({filters,onFiltersChange}:{filters:Dashboard
   const order=Number.isFinite(ln)&&Number.isFinite(rn)?ln-rn:String(left??"").localeCompare(String(right??""));
   return compareSort.direction==="asc"?order:-order;
  }),[compareDisplayRows,compareSort]);
- const compareColumnOptions:StatsColumn<typeof sortedCompareRows[number]>[]=[
+ const compareColumnOptions:StatsColumn<(typeof compareDisplayRows)[number]>[]=[
   {key:"label",label:compareDimension,render:row=><>{row.label}{row.archived?" (Archived)":""}</>,sortable:true},
   {key:"trades",label:"Trades",render:row=>numberText(row.trades,0),sortable:true},
   {key:"win_rate",label:"Win rate",render:row=>percentText(row.win_rate),sortable:true},
