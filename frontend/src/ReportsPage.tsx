@@ -173,7 +173,7 @@ export default function ReportsPage({filters,onFiltersChange}:{filters:Dashboard
  const error=requestState?.key===requestKey?requestState.error??"":"";
  const canRender=Boolean(kpis&&metrics?.per_entity_breakdowns&&metrics?.date_range_comparisons&&metrics?.risk_reward);
  const eligible=data?.eligible_trade_count??0,hasSample=eligible>=DEFAULT_MIN_TRADES_FOR_VERDICT;
- const compareRows=useMemo(()=>{
+ const compareRows=useMemo<ComparisonRow[]>(()=>{
   if(!metrics)return [];
   const dateComparisons=metrics.date_range_comparisons,entityBreakdowns=metrics.per_entity_breakdowns;
   switch(compareDimension){
