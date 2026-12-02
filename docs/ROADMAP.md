@@ -1915,3 +1915,10 @@ Equity-curve types remain limited to `trade_index`, `equity`, and `drawdown_pct`
 Changed frontend files: `ReportsPage.tsx`, `ReportsPage.test.tsx`, `DashboardPage.tsx`, `FilterBar.tsx`, `reportThresholds.ts`, `App.tsx`, and `styles.css`.
 
 **Verification status: NOT RUN.** Owner-local focused/full frontend tests, lint, typecheck, production build, and browser checks at 360px, 768px, and 1280px across every Reports tab remain pending. The owner must check `document.documentElement.scrollWidth <= document.documentElement.clientWidth` and verify that `[...document.querySelectorAll(".edge-reports *")].filter(e => e.scrollWidth > e.clientWidth + 1)` returns an empty array. GitHub Actions remains paused and was not triggered.
+
+
+## 2026-12-02 — D-055 Settings section navigation
+
+The first Settings redesign slice is authored: six anchored sections with sticky 190px desktop navigation and wrapping navigation pills below 900px. Existing Settings fields, GET/PUT routes, payload shape, and save behavior are retained. Backend, schema, migration, API, and calculation changes are explicitly excluded.
+
+**Verification and owner acceptance remain pending:** focused Settings tests, full frontend tests, lint, typecheck, production build, and light/dark visual review at 360px, 768px, and 1280px. Later draft/dirty-state, validation, save-bar, and navigation-guard work is not part of this slice. GitHub Actions remains paused and was not triggered.
