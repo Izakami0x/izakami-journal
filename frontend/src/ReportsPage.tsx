@@ -132,6 +132,7 @@ export default function ReportsPage({filters,onFiltersChange}:{filters:Dashboard
  const [retry,setRetry]=useState(0);
  const [activeTab,setActiveTab]=useState<ReportsTab>(()=>typeof window!=="undefined"&&["Overview","Discipline","Timing","Risk","Compare"].includes(new URLSearchParams(window.location.search).get("tab")??"")?new URLSearchParams(window.location.search).get("tab") as ReportsTab:"Overview");
  const [compareDimension,setCompareDimension]=useState<CompareDimension>("Playbook");
+ const changeCompareDimension=(dimension:CompareDimension)=>setCompareDimension(dimension);
  const [compareSort,setCompareSort]=useState<SortState>({key:"trades",direction:"desc"});
  const [compareColumns,setCompareColumns]=useState<string[]>(["label","trades","win_rate","net_pl","average_r","profit_factor","sample"]);
  const [showZeroMistakes,setShowZeroMistakes]=useState(false);
