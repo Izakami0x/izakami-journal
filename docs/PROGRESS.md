@@ -3668,3 +3668,22 @@ Corrections committed:
 - `cf9d59e` — align App tests with the level-one Journal page heading, current shared filter controls, and Trade records region.
 
 **Verification remains pending.** The owner must pull the latest branch and rerun focused Reports, App, and TradePage tests, followed by full tests, lint, typecheck, and build. No test success is claimed. Responsive visual checks remain pending.
+
+
+## 2026-12-02 — D-054 owner verification review and test-fixture corrections
+
+### Owner-local results reviewed
+- npm test -- src/ReportsPage.test.tsx --reporter=verbose: PASS, 11/11.
+- npm test -- src/App.test.tsx --reporter=verbose: FAIL, 7/9. The captured Journal navigation failure expected obsolete empty-state copy, No trades recorded yet., while the rendered page says No trades yet.
+- npm test -- src/TradePage.test.tsx --reporter=verbose: FAIL, 39/40. The typed Number/Text/legacy Dropdown Concept test still assigned to the request-body holder instead of its .current property; this also caused the TypeScript const-assignment error.
+- Full frontend suite: FAIL, 107/110.
+- npm run lint: PASS.
+- npm run typecheck and npm run build: FAIL on the remaining test-fixture assignment to the const submitted holder.
+- The user supplied the command transcript; these are owner-local results, not CI. GitHub Actions remains paused.
+
+### Corrections committed
+- b805917 — fix the typed Concept payload test to assign, spread, and assert through submitted.current.
+- fa68e6c — update the stale App Journal empty-state assertion to the current rendered copy, No trades yet.
+- These are test-only changes. Production behavior, API contracts, calculations, and stored data were not changed.
+
+**Verification after these corrections: NOT RUN.** Focused App/TradePage tests, full frontend tests, lint, typecheck, and build must be rerun. Responsive browser checks remain pending.
