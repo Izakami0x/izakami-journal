@@ -3699,3 +3699,14 @@ The first compatibility-first Settings redesign slice is authored on `phase-09-v
 Changed frontend files: `SettingsPage.tsx`, `SettingsPage.test.tsx`, and `styles.css`. Regression coverage now checks the six sections, navigation destinations, active state, and section-link interaction. Existing settings fields, local component state, GET/PUT routes and payload shape, save behavior, and reserved None tag behavior are retained. No backend, model, migration, API, trade/report calculation, or persisted-data changes were made.
 
 **Verification status: NOT RUN.** The owner must pull the latest `phase-09-v2` and run the focused Settings tests, full frontend suite, lint, typecheck, and production build. Visual review at 360px, 768px, and 1280px in both light and dark themes remains pending. This is authored implementation, not verified completion. GitHub Actions remains paused and was not triggered.
+
+
+## 2026-12-02 — Journal and Reports owner acceptance
+
+The owner explicitly confirms the Journal and Reports visual/interaction review passed at 360px, 768px, and 1280px in both light and dark themes. The reviewed Journal scope includes page overflow, KPI/filter layout, mobile trade cards, search/filter/date presets, sorting, Add/Edit identity fields, save-failure retention, unsaved-change confirmation, drawer context/focus, and draft/issue/note affordances. Reports tabs and App navigation were also confirmed.
+
+The owner supplied a Windows 10 / Windows PowerShell 5.1 transcript for the corresponding frontend verification. All seven commands exited 0: focused App tests (9/9), focused TradePage tests, focused Reports tests, full frontend tests, lint, typecheck, and production build. The transcript does not expose test totals for TradePage, Reports, or the full suite, and does not identify the exact tested HEAD or Node/npm versions. This is owner-run local verification, not GitHub Actions CI; CI remains paused.
+
+**Accepted:** D-049 Journal trade-list refinement, D-050 Journal workflow/responsive additions, D-051 Add/Edit Trade identity selector refinement, D-053 Journal table-width refinement, and D-054 Reports analytics/responsive corrections. D-048 Playbook Library split list/detail redesign was also previously owner-accepted after its own automated and visual review.
+
+**Still pending:** D-052 Playbook Library table-width refinement requires its own owner visual review. D-055 Settings section navigation remains pending focused/full frontend verification and light/dark visual acceptance. No code behavior, API, schema, or stored data changes are implied by this documentation update.
