@@ -358,6 +358,7 @@ export default function ReportsPage({filters,onFiltersChange}:{filters:Dashboard
     {["Playbook","Phase","Status"].includes(compareDimension)&&<p className="reports-note">This comparison follows the workbook's date-range-only population and intentionally ignores the selected Playbook, Phase, and Status filters. Other dimensions use the combined selected filters.</p>}
     <div className="reports-compare-controls"><details className="reports-columns-menu"><summary>Columns</summary><div>{compareColumnOptions.map(column=><label key={column.key}><input type="checkbox" checked={compareColumns.includes(column.key)} disabled={!compareColumns.includes(column.key)&&compareColumns.length>=7} onChange={event=>toggleCompareColumn(column.key,event.target.checked)}/>{column.label}</label>)}</div></details></div>
     <StatsTable rows={sortedCompareRows} columns={compareColumnOptions.filter(column=>compareColumns.includes(column.key)&& (hasSample||column.key!=="sample"))} rowKey={(row,index)=>row.label+"-"+index} tableClass="reports-compare-table" sort={compareSort} onSort={sortCompare} emptyMessage="No eligible comparison rows for this dimension."/>
+    </div>
    </section>}
   </section>}
  </div>;
