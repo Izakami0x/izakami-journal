@@ -1,11 +1,7 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
-import { EMPTY_DASHBOARD_FILTERS, type DashboardFilters, type PhaseFilter, type StatusFilter } from "./dashboardFilters";
-
-interface PlaybookOption {
-  id: string;
-  name: string;
-  is_archived: boolean;
-}
+import type { DashboardFilters } from "./dashboardFilters";
+import FilterBar, { type DashboardFilterPlaybook as PlaybookOption } from "./FilterBar";
+import { DEFAULT_MIN_TRADES_FOR_VERDICT } from "./reportThresholds";
 
 interface DashboardRiskReward {
   average_winner_r: string | null;
@@ -670,10 +666,6 @@ export default function DashboardPage({onSelectTrade,filters,onFiltersChange}:{o
     return entries;
   }, [filters, playbooks]);
 
-  function updateFilter<K extends keyof DashboardFilters>(key: K, value: DashboardFilters[K]) {
-    onFiltersChange({ ...filters, [key]: value });
-  }
-
   const responseMetrics = data?.metrics;
   const metrics = responseMetrics && typeof responseMetrics.overall_verdict?.label === "string"
     ? responseMetrics
@@ -701,16 +693,6 @@ export default function DashboardPage({onSelectTrade,filters,onFiltersChange}:{o
     ...(kpis.days_over_daily_limit > 0 ? [kpis.days_over_daily_limit + " day(s) over daily trade limit"] : []),
     ...(kpis.trades_with_veto > 0 ? [kpis.trades_with_veto + " trade(s) with a veto ticked"] : []),
   ] : [];
-  const activeFilterCount = activeFilters.length;
-  const today = new Date();
-  const todayIso = today.getFullYear() + "-" + String(today.getMonth() + 1).padStart(2, "0") + "-" + String(today.getDate()).padStart(2, "0");
-  const quickRanges = [
-    { label: "7D", from: (() => { const date = new Date(today); date.setDate(date.getDate() - 6); return date.getFullYear() + "-" + String(date.getMonth() + 1).padStart(2, "0") + "-" + String(date.getDate()).padStart(2, "0"); })(), to: todayIso },
-    { label: "30D", from: (() => { const date = new Date(today); date.setDate(date.getDate() - 29); return date.getFullYear() + "-" + String(date.getMonth() + 1).padStart(2, "0") + "-" + String(date.getDate()).padStart(2, "0"); })(), to: todayIso },
-    { label: "90D", from: (() => { const date = new Date(today); date.setDate(date.getDate() - 89); return date.getFullYear() + "-" + String(date.getMonth() + 1).padStart(2, "0") + "-" + String(date.getDate()).padStart(2, "0"); })(), to: todayIso },
-    { label: "YTD", from: today.getFullYear() + "-01-01", to: todayIso },
-    { label: "All", from: "", to: "" },
-  ];
   const winningDays = kpis?.winning_days ?? 0;
   const losingDays = kpis?.losing_days ?? 0;
   const breakevenDays = Math.max(0, (kpis?.days_traded ?? 0) - winningDays - losingDays);
@@ -752,19 +734,7 @@ export default function DashboardPage({onSelectTrade,filters,onFiltersChange}:{o
 
   return (
     <div className="dashboard-page edge-dashboard">
-      <section className="edge-filter-bar" aria-label="Dashboard filters">
-        <label><span>Playbook</span><select value={filters.playbook_id} onChange={(event) => updateFilter("playbook_id", event.target.value)}><option value="">All playbooks</option>{playbooks.map((playbook) => <option key={playbook.id} value={playbook.id}>{playbook.name}{playbook.is_archived ? " (Archived)" : ""}</option>)}</select></label>
-        <label><span>Phase</span><select value={filters.phase} onChange={(event) => updateFilter("phase", event.target.value as PhaseFilter)}><option value="">All phases</option><option value="BACKTEST">Backtest</option><option value="FORWARD_TEST">Forward test</option></select></label>
-        <label><span>Status</span><select value={filters.status} onChange={(event) => updateFilter("status", event.target.value as StatusFilter)}><option value="">All setups</option><option value="TAKEN">Taken</option><option value="MISSED">Missed</option></select></label>
-        <label><span>From</span><input type="date" value={filters.from_date} onChange={(event) => updateFilter("from_date", event.target.value)} /></label>
-        <label><span>To</span><input type="date" value={filters.to_date} onChange={(event) => updateFilter("to_date", event.target.value)} /></label>
-        <div className="edge-quick-ranges" role="group" aria-label="Quick date ranges">
-          {quickRanges.map((range) => <button key={range.label} type="button" className={filters.from_date === range.from && filters.to_date === range.to ? "is-active" : ""}
-            aria-pressed={filters.from_date === range.from && filters.to_date === range.to}
-            onClick={() => onFiltersChange({ ...filters, from_date: range.from, to_date: range.to })}>{range.label}</button>)}
-        </div>
-        <button type="button" className="edge-reset-button" onClick={() => onFiltersChange(EMPTY_DASHBOARD_FILTERS)} disabled={!activeFilterCount}>Reset{activeFilterCount > 0 && <span>{activeFilterCount}</span>}</button>
-      </section>
+      <FilterBar filters={filters} onFiltersChange={onFiltersChange} playbooks={playbooks} />
       {reversedDates && <p className="dashboard-error" role="alert">From date must not be later than To date.</p>}
       {playbookError && <p className="dashboard-note" role="status">Playbook options could not be loaded: {playbookError}</p>}
       {activeFilters.length > 0 && <div className="edge-active-filters" aria-label="Active filters">{activeFilters.map((filter) => <span key={filter}>{filter}</span>)}</div>}
