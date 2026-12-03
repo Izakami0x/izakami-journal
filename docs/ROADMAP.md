@@ -1933,3 +1933,12 @@ The owner supplied a Windows 10 / Windows PowerShell 5.1 transcript for the corr
 **Accepted:** D-049 Journal trade-list refinement, D-050 Journal workflow/responsive additions, D-051 Add/Edit Trade identity selector refinement, D-053 Journal table-width refinement, and D-054 Reports analytics/responsive corrections. D-048 Playbook Library split list/detail redesign was also previously owner-accepted after its own automated and visual review.
 
 **Still pending:** D-052 Playbook Library table-width refinement requires its own owner visual review. D-055 Settings section navigation remains pending focused/full frontend verification and light/dark visual acceptance. No code behavior, API, schema, or stored data changes are implied by this documentation update.
+
+
+## 2026-12-03 — D-052 Playbook Library table width refinement accepted
+
+The owner-local focused Playbooks suite passed 35/35. Full frontend tests, lint, typecheck, and production build also exited 0. The transcript identifies Windows 10 / Windows PowerShell 5.1 but does not provide the full-suite test total, exact tested HEAD SHA, or Node/npm versions. The owner confirmed visual acceptance at 360px, 768px, and 1280px in both light and dark themes: no horizontal scrollbar, the Rule performance table fits, headings/cells remain readable without overlap, all rows/values remain accessible, and the two-column layout remains usable at narrower widths.
+
+**Accepted:** D-052. This is owner-local verification and owner visual acceptance, not CI. GitHub Actions remains paused and was not triggered.
+
+**Next outstanding item:** D-055 Settings section navigation verification and visual acceptance.
