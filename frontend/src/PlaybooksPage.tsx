@@ -688,11 +688,11 @@ export default function PlaybooksPage() {
         <button type="button" role="tab" id="concept-library-tab" aria-controls="concept-library-panel" aria-selected={tab === "concepts"}
           tabIndex={tab === "concepts" ? 0 : -1} onKeyDown={handleCatalogTabKeyDown}
           className={tab === "concepts" ? "catalog-tab active" : "catalog-tab"}
-          onClick={() => setTab("concepts")}>CONCEPT LIBRARY</button>
+          onClick={() => setTab("concepts")}>Concept library</button>
         <button type="button" role="tab" id="playbook-library-tab" aria-controls="playbook-library-panel" aria-selected={tab === "playbooks"}
           tabIndex={tab === "playbooks" ? 0 : -1} onKeyDown={handleCatalogTabKeyDown}
           className={tab === "playbooks" ? "catalog-tab active" : "catalog-tab"}
-          onClick={() => setTab("playbooks")}>PLAYBOOK LIBRARY</button>
+          onClick={() => setTab("playbooks")}>Playbook library</button>
       </div>
 
       {error && <div className="catalog-feedback catalog-feedback-error" role="alert">{error}</div>}
@@ -703,7 +703,7 @@ export default function PlaybooksPage() {
           <section className="catalog-card catalog-editor catalog-modal" role="dialog" aria-modal="true" aria-labelledby="concept-editor-title" onKeyDown={containDialogTabFocus}>
             <button className="catalog-modal-close" type="button" aria-label="Close Concept Definition" onClick={cancelConceptEdit}>×</button>
             <div className="catalog-card-heading">
-              <span>CONCEPT DEFINITION</span>
+              <span>Concept definition</span>
               <h2 id="concept-editor-title">{editingConceptId ? "Edit concept" : "New concept"}</h2>
               <p>Define the name and the type of value recorded for this Concept.</p>
             </div>
@@ -724,10 +724,10 @@ export default function PlaybooksPage() {
               </label>
               <div className="catalog-form-actions">
                 <button className="catalog-primary" type="submit" disabled={saving || !conceptName.trim()}>
-                  {saving ? "SAVING…" : editingConceptId ? "SAVE CONCEPT" : "CREATE CONCEPT"}
+                  {saving ? "Saving…" : editingConceptId ? "Save concept" : "Create concept"}
                 </button>
                 {editingConceptId && <button className="catalog-secondary" type="button"
-                  onClick={cancelConceptEdit}>CANCEL</button>}
+                  onClick={cancelConceptEdit}>Cancel</button>}
               </div>
             </form>
           </section>
@@ -738,7 +738,7 @@ export default function PlaybooksPage() {
               <section className="catalog-card catalog-editor catalog-modal" role="dialog" aria-modal="true" aria-labelledby="concept-options-title" onKeyDown={containDialogTabFocus}>
                 <button className="catalog-modal-close" type="button" aria-label="Close Dropdown options" onClick={() => setManagingOptionsConceptId(null)}>×</button>
                 <div className="catalog-card-heading">
-                  <span>CONCEPT INPUT</span>
+                  <span>Concept input</span>
                   <h2 id="concept-options-title">Manage Dropdown options</h2>
                   <p>{concepts.find((item) => item.id === managingOptionsConceptId)?.name ?? "Concept"} · one option per line</p>
                 </div>
@@ -748,8 +748,8 @@ export default function PlaybooksPage() {
                     <textarea rows={7} autoFocus value={optionsDraftText} onChange={(event) => setOptionsDraftText(event.target.value)} placeholder={"London\nNew York\nAsia"} />
                   </label>
                   <div className="catalog-form-actions">
-                    <button className="catalog-primary" type="submit" disabled={saving || !optionsDraftText.split("\n").some((item) => item.trim())}>SAVE OPTIONS</button>
-                    <button className="catalog-secondary" type="button" onClick={() => setManagingOptionsConceptId(null)}>CANCEL</button>
+                    <button className="catalog-primary" type="submit" disabled={saving || !optionsDraftText.split("\n").some((item) => item.trim())}>Save options</button>
+                    <button className="catalog-secondary" type="button" onClick={() => setManagingOptionsConceptId(null)}>Cancel</button>
                   </div>
                 </form>
               </section>
@@ -758,10 +758,10 @@ export default function PlaybooksPage() {
 
           <section className="catalog-card catalog-library" aria-labelledby="concept-list-title">
             <div className="catalog-list-heading">
-              <div><span>CONCEPT DEFINITIONS</span><h2 id="concept-list-title">All concepts</h2></div>
+              <div><span>Concept definitionS</span><h2 id="concept-list-title">All concepts</h2></div>
               <div className="catalog-list-actions">
-                <button type="button" className="catalog-secondary catalog-archive-toggle" aria-expanded={showArchivedConcepts} onClick={() => setShowArchivedConcepts((value) => !value)}>{showArchivedConcepts ? "HIDE ARCHIVED" : `SHOW ARCHIVED (${filteredArchivedConcepts.length})`}</button>
-                <button type="button" className="catalog-primary" onClick={newConcept} disabled={saving}>+ NEW CONCEPT</button>
+                <button type="button" className="catalog-secondary catalog-archive-toggle" aria-expanded={showArchivedConcepts} onClick={() => setShowArchivedConcepts((value) => !value)}>{showArchivedConcepts ? "Hide archived" : `Show archived (${filteredArchivedConcepts.length})`}</button>
+                <button type="button" className="catalog-primary" onClick={newConcept} disabled={saving}>+ New concept</button>
                 <label className="catalog-search">
                 <span className="sr-only">Search concepts</span>
                 <input ref={conceptSearchInputRef} aria-label="Search concepts" placeholder="Search concepts…" value={conceptSearch}
@@ -783,15 +783,15 @@ export default function PlaybooksPage() {
                     <div className="catalog-entity-main">
                       <div className="catalog-entity-title">
                         <strong>{item.name}</strong>
-                        {item.is_archived && <span className="catalog-archived-label">ARCHIVED</span>}
+                        {item.is_archived && <span className="catalog-archived-label">Archived</span>}
                       </div>
                       <div className="catalog-entity-meta"><span>{(item.input_type ?? "CHECKBOX").toLowerCase()}</span>{item.input_type === "DROPDOWN" && <span>{(item.options ?? []).length} options</span>}</div>
                     </div>
                     <div className="catalog-entity-actions">
-                      <button type="button" aria-label={"Edit " + item.name} onClick={(event) => editConcept(item, event.currentTarget)} disabled={saving}>EDIT</button>
-                      {item.input_type === "DROPDOWN" && <button type="button" aria-label={"Manage options for " + item.name} onClick={() => manageConceptOptions(item)} disabled={saving}>OPTIONS</button>}
+                      <button type="button" aria-label={"Edit " + item.name} onClick={(event) => editConcept(item, event.currentTarget)} disabled={saving}>Edit</button>
+                      {item.input_type === "DROPDOWN" && <button type="button" aria-label={"Manage options for " + item.name} onClick={() => manageConceptOptions(item)} disabled={saving}>Options</button>}
                       <button type="button" aria-label={(item.is_archived ? "Restore " : "Archive ") + item.name} onClick={() => toggleConceptArchive(item)} disabled={saving}>
-                        {item.is_archived ? "RESTORE" : "ARCHIVE"}
+                        {item.is_archived ? "Restore" : "Archive"}
                       </button>
                     </div>
                   </article>
@@ -803,11 +803,11 @@ export default function PlaybooksPage() {
               <div className="catalog-archived-heading"><h3>Archived concepts</h3><span>{filteredArchivedConcepts.length} archived</span></div>
               <div className="catalog-entity-list">
                 {filteredArchivedConcepts.map((item) => <article className="catalog-entity archived" key={item.id}>
-                  <div className="catalog-entity-main"><div className="catalog-entity-title"><strong>{item.name}</strong><span className="catalog-archived-label">ARCHIVED</span></div>
+                  <div className="catalog-entity-main"><div className="catalog-entity-title"><strong>{item.name}</strong><span className="catalog-archived-label">Archived</span></div>
                     <div className="catalog-entity-meta"><span>{(item.input_type ?? "CHECKBOX").toLowerCase()}</span>{item.input_type === "DROPDOWN" && <span>{(item.options ?? []).length} options</span>}</div></div>
-                  <div className="catalog-entity-actions"><button type="button" aria-label={"Edit " + item.name} onClick={(event) => editConcept(item, event.currentTarget)} disabled={saving}>EDIT</button>
-                    {item.input_type === "DROPDOWN" && <button type="button" aria-label={"Manage options for " + item.name} onClick={() => manageConceptOptions(item)} disabled={saving}>OPTIONS</button>}
-                    <button type="button" aria-label={"Restore " + item.name} onClick={() => toggleConceptArchive(item)} disabled={saving}>RESTORE</button></div>
+                  <div className="catalog-entity-actions"><button type="button" aria-label={"Edit " + item.name} onClick={(event) => editConcept(item, event.currentTarget)} disabled={saving}>Edit</button>
+                    {item.input_type === "DROPDOWN" && <button type="button" aria-label={"Manage options for " + item.name} onClick={() => manageConceptOptions(item)} disabled={saving}>Options</button>}
+                    <button type="button" aria-label={"Restore " + item.name} onClick={() => toggleConceptArchive(item)} disabled={saving}>Restore</button></div>
                 </article>)}
                 {filteredArchivedConcepts.length === 0 && <p className="catalog-empty">No archived concepts match this search.</p>}
               </div>
@@ -963,7 +963,7 @@ export default function PlaybooksPage() {
                 const selected = selectedPlaybookId === item.id;
                 return <article className={selected ? "pb-item archived is-selected" : "pb-item archived"} key={item.id}>
                   <button type="button" className="pb-item-select" aria-pressed={selected} aria-label={`Select ${item.name}`} onClick={() => selectPlaybook(item.id)}>
-                    <strong>{item.name}<span className="catalog-archived-label">ARCHIVED</span></strong><span>{item.selected_concept_ids.length} concepts</span>
+                    <strong>{item.name}<span className="catalog-archived-label">Archived</span></strong><span>{item.selected_concept_ids.length} concepts</span>
                   </button>
                   <details className="pb-item-menu">
                     <summary role="button" aria-label={`Actions for ${item.name}`} title="Actions">…</summary>
@@ -1008,7 +1008,7 @@ export default function PlaybooksPage() {
                 {!earlyData && <div><span>Verdict</span><strong>{playbookPerformance.performance.verdict}</strong></div>}
               </div>
               <section className="pb-rule-performance" aria-labelledby="pb-rule-performance-title">
-                <div className="pb-section-heading"><h3 id="pb-rule-performance-title">Rule performance</h3><p>{playbookPerformance.eligible_trade_count} eligible Trades · TAKEN and MISSED setups included</p></div>
+                <div className="pb-section-heading"><h3 id="pb-rule-performance-title">Rule performance</h3><p>{playbookPerformance.eligible_trade_count} eligible Trades · Taken and missed setups included</p></div>
                 <div className="pb-rule-table-wrap">
                   <table>
                     <thead><tr><th>Rule</th><th>Present in</th><th>Net R</th><th>Profit factor</th><th>Win rate</th></tr></thead>
