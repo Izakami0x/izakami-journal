@@ -201,7 +201,7 @@ describe("PlaybooksPage", () => {
     const archivedConcepts = within(conceptPanel).getByRole("region", { name: "Archived concepts" });
     expect(within(archivedConcepts).getByText("Archived Concept")).toBeTruthy();
     expect(within(archivedConcepts).getByRole("button", { name: "Restore Archived Concept" })).toBeTruthy();
-    fireEvent.click(within(conceptPanel).getByRole("button", { name: "HIDE ARCHIVED" }));
+    fireEvent.click(within(conceptPanel).getByRole("button", { name: "Hide archived" }));
     expect(within(conceptPanel).queryByText("Archived Concept")).toBeNull();
     const conceptTab = screen.getByRole("tab", { name: /CONCEPT LIBRARY/ });
     expect(conceptTab).toHaveAttribute("aria-selected", "true");
@@ -284,7 +284,7 @@ describe("PlaybooksPage", () => {
     const conceptDialog = screen.getByRole("dialog", { name: "New concept" });
     const conceptName = within(conceptDialog).getByRole("textbox", { name: "Name" });
     const conceptClose = within(conceptDialog).getByRole("button", { name: "Close Concept Definition" });
-    const conceptLastAction = within(conceptDialog).getByRole("button", { name: "CREATE CONCEPT" });
+    const conceptLastAction = within(conceptDialog).getByRole("button", { name: "Create concept" });
     await waitFor(() => expect(conceptName).toHaveFocus());
     fireEvent.change(conceptName, { target: { value: "Focus containment test" } });
     conceptLastAction.focus();
@@ -297,7 +297,7 @@ describe("PlaybooksPage", () => {
     fireEvent.click(conceptClose);
     fireEvent.click(screen.getByRole("button", { name: "Manage options for Concept One" }));
     const optionsDialog = screen.getByRole("dialog", { name: "Manage Dropdown options" });
-    const cancelOptions = within(optionsDialog).getByRole("button", { name: "CANCEL" });
+    const cancelOptions = within(optionsDialog).getByRole("button", { name: "Cancel" });
     const closeOptions = within(optionsDialog).getByRole("button", { name: "Close Dropdown options" });
     cancelOptions.focus();
     fireEvent.keyDown(cancelOptions, { key: "Tab" });
@@ -366,7 +366,7 @@ describe("PlaybooksPage", () => {
     const conceptEdit = screen.getByRole("button", { name: "Edit Concept One" });
     fireEvent.click(conceptEdit);
     await waitFor(() => expect(screen.getByLabelText("Name")).toHaveFocus());
-    fireEvent.click(screen.getByRole("button", { name: "CANCEL" }));
+    fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
     await waitFor(() => expect(conceptEdit).toHaveFocus());
 
     fireEvent.click(screen.getByRole("tab", { name: /PLAYBOOK LIBRARY/ }));
@@ -384,7 +384,7 @@ describe("PlaybooksPage", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Edit Concept One" }));
     fireEvent.change(screen.getByLabelText("Name"), { target: { value: "Renamed concept" } });
-    fireEvent.click(screen.getByRole("button", { name: "SAVE CONCEPT" }));
+    fireEvent.click(screen.getByRole("button", { name: "Save concept" }));
 
     await waitFor(() => {
       expect(fetchMock).toHaveBeenCalledWith("/api/concepts/C01", expect.objectContaining({
@@ -482,7 +482,7 @@ describe("PlaybooksPage", () => {
       target: { value: "Owner concept" },
     });
     fireEvent.change(screen.getByLabelText("Input type"), { target: { value: "DROPDOWN" } });
-    fireEvent.click(screen.getByRole("button", { name: "CREATE CONCEPT" }));
+    fireEvent.click(screen.getByRole("button", { name: "Create concept" }));
 
     await waitFor(() => {
       const createCall = fetchMock.mock.calls.find(
@@ -832,7 +832,7 @@ describe("PlaybooksPage", () => {
     const dialog = screen.getByRole("dialog", { name: "Manage Dropdown options" });
     const options = within(dialog).getByRole("textbox", { name: "Options" });
     fireEvent.change(options, { target: { value: "London\nNew York\nTokyo" } });
-    fireEvent.click(within(dialog).getByRole("button", { name: "SAVE OPTIONS" }));
+    fireEvent.click(within(dialog).getByRole("button", { name: "Save options" }));
     await waitFor(() => {
       const call = fetchMock.mock.calls.find(([url, init]) =>
         String(url) === "/api/concepts/C01/options" && init?.method === "PUT",
