@@ -19,7 +19,7 @@ This document records the API behavior implemented in `backend/app/main.py`, `ba
 - New Concepts and Playbooks receive server-generated UUIDs. Clients cannot choose or mutate an entity ID.
 - Baseline IDs C01–C16 and PB01 remain stable. PB02–PB10 are not seeded because the workbook leaves their definitions blank.
 - There is no fixed Concept or Playbook count limit.
-- There is no permanent-delete endpoint.
+- Concepts and Playbooks have no permanent-delete endpoint; they remain archive/restore-only. D-056 adds permanent deletion for individual Journal Trades through `DELETE /api/trades/{trade_id}`.
 
 ## Concepts
 
@@ -195,6 +195,10 @@ Historical reads resolve the IDs actually persisted on the Trade and return curr
 ### `PATCH /api/trades/{trade_id}`
 
 Updates only supplied scalar fields. Omitted fields remain unchanged. If `concept_ids` is supplied, it replaces the complete presence-tag collection; if `evidence_links` is supplied, it replaces the complete evidence-link collection. Explicit empty arrays/objects clear those collections. Unknown Trade IDs return HTTP 404.
+
+### `DELETE /api/trades/{trade_id}` — D-056
+
+Permanently deletes the identified Trade and its owned `trade_concept_presence` and `evidence_link` rows in one transaction. Shared Concepts, Playbooks, their relationships, and other Trades are not modified. The response is `{"deleted": true, "id": "<trade_id>"}`; an unknown ID returns HTTP 404. Deletion is irreversible through the Journal UI and removes the Trade from subsequent Journal lists and calculated populations. Import/merge absence does not issue or propagate a deletion.
 
 For newly assigned or changed references, the write boundary rejects unknown IDs and archived Concepts/Playbooks with HTTP 422. Existing archived references may remain attached to an existing Trade and are allowed when an update leaves those references unchanged. Concept-presence tags are not constrained by the Playbook's selected Concepts.
 

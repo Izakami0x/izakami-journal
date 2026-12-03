@@ -412,6 +412,14 @@ Implementation and regression tests are authored on `phase-09-v2`. Owner-local a
 
 **Status:** Approved by the owner on 2026-12-03.
 
+**User problem:** The owner needs to remove an incorrectly entered or unwanted Trade from the Journal rather than leave it in historical records.
+
+**Workbook boundary:** The source workbook defines Trade entry and calculations but does not define a Trade deletion workflow. The existing archive-only decision applies to shared Concepts and Playbooks, not individual Trade records.
+
+**Impact and maintenance:** Add a destructive action in the Journal drawer and one DELETE API endpoint. Delete only the Trade and its owned Concept-presence/evidence rows transactionally; do not change shared catalog data, schema, or import/merge behavior. The UI requires explicit confirmation. No new dependency or migration is needed.
+
+**Calculation impact:** No formula or calculation rule changes. A deleted Trade is absent from subsequent Journal, Dashboard, Reports, and Playbook aggregates because those are derived from persisted Trades. Remaining Trade values and sequence numbers are not rewritten.
+
 - Add a Delete trade action to the existing Journal detail drawer. Require explicit confirmation identifying the Trade and warning that deletion cannot be undone.
 - Deletion is permanent. Remove the Trade plus its owned Concept-presence and evidence-link rows in one database transaction. Do not delete or modify shared Concepts, Playbooks, or other Trades.
 - Preserve the sequence values of all remaining Trades; do not renumber history. Deletion removes that record from Journal lists and all calculations/analytics that derive from persisted Trades.
