@@ -2677,3 +2677,71 @@ button:not([role="tab"]) { font-weight: var(--fw-medium); }
 }
 .theme-toggle, .skip-link { font-weight: var(--fw-medium); }
 .toolbar-add, .toolbar-add:hover { background: var(--accent); color: var(--on-accent); }
+
+
+/* Semantic text roles for labels, list rows, KPI content, and badges. */
+.dashboard-eyebrow, .edge-kicker, .edge-dashboard .edge-kicker,
+.edge-reports .reports-card-heading > div > span,
+.dashboard-filter > span, .dashboard-active-filters > span:first-child,
+.dashboard-r-calendar-weekdays > div, .edge-dashboard .dashboard-r-calendar-weekdays > div,
+.edge-kpi > span, .trade-kpi-net > div:first-child > span,
+.trade-drawer-title > span, .trade-editor-result > span,
+.trade-result-strip > span:first-child, .trade-diagnostic-group li > span,
+.trade-required-progress, .trade-direction-pill, .pb-rule-group th,
+.pb-badge, .pb-required-badge, .pb-definition-grid span,
+.reports-low-sample, .edge-alerts span, .edge-sample strong, .dashboard-sample,
+.dashboard-active-filters > span, .edge-active-filters > span {
+  font-size: var(--fs-caption);
+  font-weight: var(--fw-medium);
+  line-height: var(--lh-body);
+  letter-spacing: var(--ls-none);
+  text-transform: none;
+  color: var(--ink-muted);
+}
+.edge-kpi-main > strong, .edge-kpi-value, .trade-kpi-value-row > strong, .trade-kpis article > strong {
+  font-size: var(--fs-kpi);
+  font-weight: var(--fw-semibold);
+  line-height: var(--lh-tight);
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.trade-kpi-foot, .edge-kpi small, .trade-kpis article > small, .trade-kpi-net > div:first-child small {
+  font-size: var(--fs-caption);
+  font-weight: var(--fw-regular);
+  line-height: var(--lh-body);
+  color: var(--ink-muted);
+}
+.catalog-entity-title strong, .catalog-concept-option strong, .trade-concept-option strong,
+.trade-playbook-role-options .trade-concept-option strong, .trade-record-topline strong,
+.trade-mobile-card header strong, .pb-item-select strong, .pb-concept-name strong,
+.pb-detail table td:first-child strong, .edge-concept-dumbbell > strong,
+.dashboard-metric > strong, .dashboard-r-calendar-day strong,
+.dashboard-r-calendar-week-total strong, .edge-reports .reports-stat > strong,
+.trade-adherence-cell b {
+  font-size: var(--fs-body);
+  font-weight: var(--fw-regular);
+  line-height: var(--lh-body);
+  color: var(--ink);
+}
+.catalog-concept-option small, .trade-concept-option small,
+.trade-playbook-role-options .trade-concept-option small, .pb-item-select > span {
+  font-size: var(--fs-caption);
+  font-weight: var(--fw-regular);
+  line-height: var(--lh-body);
+  color: var(--ink-muted);
+}
+.edge-section-title, .edge-dashboard .edge-section-title, .edge-dashboard .edge-legacy-analysis > summary,
+.trade-playbook-role-heading strong, .trade-playbook-outside summary,
+.pb-definition summary, .edge-reports .reports-overview-group > summary {
+  font-size: var(--fs-card);
+  font-weight: var(--fw-semibold);
+  line-height: var(--lh-tight);
+  color: var(--ink);
+}
+.trade-editor-topbar, .trade-editor-advanced summary, .trade-playbook-item > span {
+  font-size: var(--fs-body);
+  font-weight: var(--fw-medium);
+  line-height: var(--lh-body);
+  letter-spacing: var(--ls-none);
+}
+.edge-dashboard .edge-annotation { font-size: var(--fs-caption); font-weight: var(--fw-regular); fill: var(--ink-muted); }
