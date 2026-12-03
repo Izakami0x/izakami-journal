@@ -674,3 +674,10 @@ Equity-curve types remain limited to `trade_index`, `equity`, and `drawdown_pct`
 Changed frontend files: `ReportsPage.tsx`, `ReportsPage.test.tsx`, `DashboardPage.tsx`, `FilterBar.tsx`, `reportThresholds.ts`, `App.tsx`, and `styles.css`.
 
 **Verification status: NOT RUN.** Owner-local focused/full frontend tests, lint, typecheck, production build, and browser checks at 360px, 768px, and 1280px across every Reports tab remain pending. The owner must check `document.documentElement.scrollWidth <= document.documentElement.clientWidth` and verify that `[...document.querySelectorAll(".edge-reports *")].filter(e => e.scrollWidth > e.clientWidth + 1)` returns an empty array. GitHub Actions remains paused and was not triggered.
+
+
+## 2026-12-03 — D-052 Playbook Library table width refinement accepted
+
+The owner supplied a Windows 10 / Windows PowerShell 5.1 transcript for D-052. The focused Playbooks suite passed 35/35; full frontend tests, lint, typecheck, and production build also exited 0. The transcript does not include full-suite test totals or the exact tested HEAD SHA. The owner explicitly confirmed the Playbook Library visual review at 360px, 768px, and 1280px in both light and dark themes: no horizontal scrollbar, the Rule performance table fits, headings/cells remain readable without overlap, all rows/values remain accessible, and the two-column layout remains usable at narrower widths.
+
+**Accepted:** D-052 Playbook Library table-width refinement. These are owner-run local results and owner visual acceptance, not CI; GitHub Actions remains paused and was not triggered. Continue on `phase-09-v2`.
