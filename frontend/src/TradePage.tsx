@@ -130,7 +130,7 @@ function formatJournalDecimal(value: string | null | undefined): string {
 }
 
 function addThousands(whole: string): string {
-  return whole.replace(/\\B(?=(\\d{3})+(?!\\d))/g, ",");
+  return whole.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
 }
 
 function signedDecimal(value: string | null | undefined): string {
