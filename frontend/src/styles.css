@@ -1045,7 +1045,7 @@ h1:focus-visible { outline:2px solid var(--brand-focus); outline-offset:4px; bor
 .trade-kpi-value-row{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px}.trade-kpi-value-row>strong{font-size:var(--fs-kpi);font-weight:var(--fw-semibold);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 
 
-.trade-kpi-gauge{width:78px;height:42px;overflow:visible}
+.trade-kpi-gauge{display:block;align-self:flex-start;flex:0 0 auto;width:78px;height:42px;margin-top:6px;position:relative;overflow:visible}
 .trade-kpi-gauge path{fill:none;stroke-width:6;stroke-linecap:round}
 .trade-kpi-gauge .track{stroke:var(--line)}
 .trade-kpi-gauge .value{stroke:var(--success)}
