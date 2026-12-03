@@ -743,7 +743,7 @@ export default function DashboardPage({onSelectTrade,filters,onFiltersChange}:{o
       {!isLoading && !error && !reversedDates && metrics && data && typeof metrics.overall_verdict?.label === "string" && <>
         <section className={"edge-verdict verdict-" + (metrics.overall_verdict.code === "POSITIVE" ? "positive" : metrics.overall_verdict.code === "NEGATIVE" ? "negative" : "neutral")}>
           <div className="edge-verdict-copy">
-            <span className="edge-kicker">{data.eligible_trade_count} COUNTED OF {data.logged_trade_count} LOGGED TRADES</span>
+            <span className="edge-kicker">{data.eligible_trade_count} counted of {data.logged_trade_count} logged trades</span>
             <h2>{metrics.overall_verdict.label}</h2>
             <p>{metrics.overall_verdict.detail}</p>
             {mistakeCount > 0 && <span className="edge-mistake-chip">{mistakeCount} trade(s) with a mistake tag</span>}
