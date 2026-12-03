@@ -223,7 +223,7 @@ describe("PlaybooksPage", () => {
     const conceptPanel = screen.getByRole("tabpanel");
     expect(within(conceptPanel).getByText("Concept One")).toBeTruthy();
     expect(within(conceptPanel).queryByText("Archived Concept")).toBeNull();
-    const showArchivedConcepts = within(conceptPanel).getByRole("button", { name: "SHOW ARCHIVED (1)" });
+    const showArchivedConcepts = within(conceptPanel).getByRole("button", { name: "Show archived (1)" });
     fireEvent.click(showArchivedConcepts);
     const archivedConcepts = within(conceptPanel).getByRole("region", { name: "Archived concepts" });
     expect(within(archivedConcepts).getByText("Archived Concept")).toBeTruthy();
@@ -259,7 +259,7 @@ describe("PlaybooksPage", () => {
     expect(within(inputType).getByRole("option", { name: "Text Input" })).toBeTruthy();
     fireEvent.change(inputType, { target: { value: "TEXT" } });
     expect(within(conceptPanel).queryByRole("textbox", { name: /Dropdown options/ })).toBeNull();
-    fireEvent.click(within(conceptPanel).getByRole("button", { name: "Close Concept Definition" }));
+    fireEvent.click(within(conceptPanel).getByRole("button", { name: "Close concept definition" }));
     expect(within(conceptPanel).getByRole("textbox", { name: "Search concepts" })).toBeTruthy();
 
     fireEvent.click(screen.getByRole("tab", { name: /Playbook library/ }));
@@ -310,7 +310,7 @@ describe("PlaybooksPage", () => {
     fireEvent.click(screen.getByRole("button", { name: "+ NEW CONCEPT" }));
     const conceptDialog = screen.getByRole("dialog", { name: "New concept" });
     const conceptName = within(conceptDialog).getByRole("textbox", { name: "Name" });
-    const conceptClose = within(conceptDialog).getByRole("button", { name: "Close Concept Definition" });
+    const conceptClose = within(conceptDialog).getByRole("button", { name: "Close concept definition" });
     const conceptLastAction = within(conceptDialog).getByRole("button", { name: "Create concept" });
     await waitFor(() => expect(conceptName).toHaveFocus());
     fireEvent.change(conceptName, { target: { value: "Focus containment test" } });
@@ -614,7 +614,7 @@ describe("PlaybooksPage", () => {
     await screen.findByRole("heading", { name: "All concepts" });
     const library = screen.getByRole("region", { name: "All concepts" });
     expect(within(library).queryByText("Archived Concept")).toBeNull();
-    fireEvent.click(within(library).getByRole("button", { name: "SHOW ARCHIVED (1)" }));
+    fireEvent.click(within(library).getByRole("button", { name: "Show archived (1)" }));
     const archived = within(library).getByRole("region", { name: "Archived concepts" });
     expect(within(archived).getByText("Archived Concept")).toBeTruthy();
     expect(within(archived).getByRole("button", { name: "Restore Archived Concept" })).toBeTruthy();
