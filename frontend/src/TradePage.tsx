@@ -622,9 +622,9 @@ export default function TradePage({ initialTradeId, addTradeRequest = 0, initial
           ? <article className="trade-evidence-section"><h4>{label}</h4><p>{selected.notes?.trim() || "No summary notes recorded."}</p></article>
           : <article className="trade-evidence-section"><h4>{label}</h4>{selected.evidence_links[key] ? <a href={selected.evidence_links[key]} target="_blank" rel="noreferrer">{selected.evidence_links[key]}</a> : <p>No {label} link recorded.</p>}</article>;
         const groups: Array<[string, TradeDiagnostic[]]> = [
-          ["EXCLUDED FROM ALL STATISTICS", selected.diagnostics.exclusions],
-          ["WARNINGS — RECORD STILL COUNTED", selected.diagnostics.warnings],
-          ["OMITTED FROM SPECIFIC ANALYSIS", selected.diagnostics.analysis_omissions],
+          ["Excluded from all statistics", selected.diagnostics.exclusions],
+          ["Warnings — record still counted", selected.diagnostics.warnings],
+          ["Omitted from specific analysis", selected.diagnostics.analysis_omissions],
         ];
         return <div className="trade-drawer-overlay" onMouseDown={(event) => { if (event.target === event.currentTarget) closeDrawer(); }}>
           <section className="trade-drawer" role="dialog" aria-modal={editingId === null} aria-labelledby="trade-drawer-title" onKeyDown={(event) => { if (event.key === "Escape" && editingId === null) closeDrawer(); }}>
@@ -661,7 +661,7 @@ export default function TradePage({ initialTradeId, addTradeRequest = 0, initial
                 const roles: Array<[string, string]> = [["REQUIRED", "Required"], ["ANY_OF", "Any of"], ["VETO", "Veto"], ["TAG", "Tag"]];
                 return <>{roles.map(([role, label]) => {
                   const items = ruleConcepts.filter((item) => item.role?.toUpperCase().replaceAll(" ", "_") === role);
-                  return items.length ? <section className="trade-playbook-role" key={role}><h4>{label}</h4>{items.map((item) => <div className="trade-playbook-item" key={item.id}><span className={selected.concept_ids.includes(item.id) ? "is-present" : "is-missing"}>{selected.concept_ids.includes(item.id) ? "✓" : "—"}</span><strong>{item.name}</strong>{item.is_archived && <small>ARCHIVED</small>}</div>)}</section> : null;
+                  return items.length ? <section className="trade-playbook-role" key={role}><h4>{label}</h4>{items.map((item) => <div className="trade-playbook-item" key={item.id}><span className={selected.concept_ids.includes(item.id) ? "is-present" : "is-missing"}>{selected.concept_ids.includes(item.id) ? "✓" : "—"}</span><strong>{item.name}</strong>{item.is_archived && <small>Archived</small>}</div>)}</section> : null;
                 })}{!detail && <p className="trade-list-note">The selected Playbook definition is unavailable for this record.</p>}</>;
               })()}
               <h4>Other Concepts present on this Trade</h4><div className="trade-concept-options">{selected.concepts.filter((concept) => !playbooks.find((item) => item.id === selected.playbook_id)?.selected_concept_ids.includes(concept.id)).map((concept) => <span className={concept.is_archived ? "trade-concept-chip archived" : "trade-concept-chip"} key={concept.id}>{concept.name}{concept.is_archived ? " · Archived" : ""}</span>)}</div>
