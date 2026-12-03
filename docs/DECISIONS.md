@@ -407,3 +407,15 @@ This slice is presentation/navigation only. Preserve the existing Settings GET/P
 **Deferred to later approved slices:** draft/baseline tracking, section dirty/error indicators, validation and field-level API error mapping, sticky save bar, keyboard save shortcut, beforeunload/page-switch guards, computed 1R display, percentage-formatted threshold controls, session timeline, and any backend hardening. These must be implemented incrementally with tests and without changing the API contract. No database migration or backend change is part of D-055.
 
 Implementation and regression tests are authored on `phase-09-v2`. Owner-local automated verification and 360px/768px/1280px light/dark visual review remain pending. GitHub Actions remains paused and was not triggered.
+
+## D-056 — Permanent Journal Trade deletion
+
+**Status:** Approved by the owner on 2026-12-03.
+
+- Add a Delete trade action to the existing Journal detail drawer. Require explicit confirmation identifying the Trade and warning that deletion cannot be undone.
+- Deletion is permanent. Remove the Trade plus its owned Concept-presence and evidence-link rows in one database transaction. Do not delete or modify shared Concepts, Playbooks, or other Trades.
+- Preserve the sequence values of all remaining Trades; do not renumber history. Deletion removes that record from Journal lists and all calculations/analytics that derive from persisted Trades.
+- Expose `DELETE /api/trades/{trade_id}`; return 404 for an unknown ID. A failed delete leaves the drawer and record intact and displays an error. A successful delete closes the drawer and refreshes the Journal and summary.
+- This is a scoped extension to the initial Trade journal workflow. It does not change import/merge semantics: absence from an import remains non-deletion, and deletion is not propagated as a tombstone during merge.
+
+No schema migration, dependency, workbook, calculation-formula, or CI/workflow change is authorized. Continue only on `phase-09-v2`. Verification and owner visual review remain required.

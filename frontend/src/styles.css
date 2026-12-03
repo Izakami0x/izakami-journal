@@ -950,7 +950,7 @@ h1:focus-visible { outline:2px solid var(--brand-focus); outline-offset:4px; bor
 .trade-status.draft{border-color:var(--warning);color:var(--warning)}
 .trade-drawer-overlay{position:fixed;inset:0;z-index:1000;display:flex;justify-content:flex-end;background:var(--overlay-drawer)}
 .trade-drawer{width:min(68vw,980px);height:100%;overflow:auto;overscroll-behavior:contain;padding:22px 25px 34px;border-left:1px solid var(--line);background:var(--surface);color:var(--text);box-shadow:var(--shadow-modal)}
-.trade-drawer-header{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto auto;align-items:center;gap:12px;padding-bottom:16px;border-bottom:1px solid var(--line)}
+.trade-drawer-header{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto auto auto;align-items:center;gap:12px;padding-bottom:16px;border-bottom:1px solid var(--line)}
 .trade-drawer-navigation{display:flex;gap:4px}
 .trade-drawer-navigation button,.trade-drawer-close{width:32px;height:32px;border:1px solid var(--control-border);background:transparent;color:var(--text);font-size:var(--fs-body);cursor:pointer}
 .trade-drawer-navigation button:disabled{opacity:.5;cursor:default}
@@ -984,7 +984,7 @@ h1:focus-visible { outline:2px solid var(--brand-focus); outline-offset:4px; bor
 .trade-drawer .trade-concept-chip{display:inline-block;margin:0 5px 5px 0}
 .trade-editor-overlay-new{z-index:1001}
 @media(max-width:900px){.trade-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.trade-drawer{width:min(88vw,760px)}}
-@media(max-width:600px){.trade-kpis{grid-template-columns:1fr 1fr}.trade-drawer{width:100%;padding:16px}.trade-drawer-header{grid-template-columns:auto minmax(0,1fr) auto;gap:8px}.trade-drawer-header>.trade-status,.trade-drawer-header>.trade-secondary{grid-column:2}.trade-drawer-header>.trade-drawer-close{grid-column:3;grid-row:1}.trade-evidence-entry-exit,.trade-stat-grid{grid-template-columns:1fr}.trade-filter-bar label{min-width:calc(50% - 8px)}}
+@media(max-width:600px){.trade-kpis{grid-template-columns:1fr 1fr}.trade-drawer{width:100%;padding:16px}.trade-drawer-header{grid-template-columns:auto minmax(0,1fr) auto;gap:8px}.trade-drawer-header>.trade-status,.trade-drawer-header>.trade-secondary,.trade-drawer-header>.trade-danger{grid-column:2}.trade-drawer-header>.trade-drawer-close{grid-column:3;grid-row:1}.trade-evidence-entry-exit,.trade-stat-grid{grid-template-columns:1fr}.trade-filter-bar label{min-width:calc(50% - 8px)}}
 @media(prefers-reduced-motion:reduce){.trade-drawer,.trade-drawer-overlay{scroll-behavior:auto}}
 
 
@@ -2590,6 +2590,8 @@ a { color: var(--accent); } a:hover { text-decoration: underline; }
 :disabled { color: var(--ink-muted); }
 .catalog-primary, .trade-primary, .settings-save, .settings-add { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-size: var(--fs-body); font-weight: var(--fw-medium); letter-spacing: var(--ls-none); text-transform: none; }
 .catalog-secondary, .trade-secondary, .settings-remove { background: transparent; border-color: var(--line); color: var(--ink); font-size: var(--fs-body); font-weight: var(--fw-medium); letter-spacing: var(--ls-none); text-transform: none; }
+.trade-danger { min-height: 38px; padding: 0 12px; border: 1px solid var(--negative); border-radius: 2px; background: transparent; color: var(--negative); font: inherit; font-size: var(--fs-body); font-weight: var(--fw-medium); cursor: pointer; }
+.trade-danger:disabled { opacity: .5; cursor: not-allowed; }
 .catalog-danger, .trade-danger, .danger-button, button.danger { background: transparent; border-color: var(--negative); color: var(--negative); font-size: var(--fs-body); font-weight: var(--fw-medium); letter-spacing: var(--ls-none); text-transform: none; }
 .pb-text-link, .edge-sort-button, .trade-sort-button, .reports-sort-button, .edge-reset-button, .dashboard-reset, .trade-continue-draft, .edge-row-link { background: transparent; color: var(--ink-muted); font-size: var(--fs-body); font-weight: var(--fw-medium); letter-spacing: var(--ls-none); text-transform: none; }
 [role="tab"][aria-selected="true"], [role="tab"].active, [role="tab"].is-active { color: var(--ink); font-weight: var(--fw-semibold); }

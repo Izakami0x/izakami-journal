@@ -42,6 +42,7 @@ from .trade_references import (
 from .trades import (
     TradeInput,
     create_trade,
+    delete_trade,
     list_trades,
     read_dashboard_aggregates,
     read_playbook_performance,
@@ -219,6 +220,12 @@ def post_trade(payload: TradeInput, db: Session = Depends(get_db)) -> dict:
 def get_trade(trade_id: str, db: Session = Depends(get_db)) -> dict:
     """Read a persisted Trade and resolve its historical catalog references."""
     return _catalog_response(lambda: read_trade(db, trade_id))
+
+
+@app.delete("/api/trades/{trade_id}", tags=["trades"])
+def delete_trade_record(trade_id: str, db: Session = Depends(get_db)) -> dict:
+    """Permanently delete a Trade and its evidence and Concept entries."""
+    return _catalog_response(lambda: delete_trade(db, trade_id))
 
 
 @app.patch("/api/trades/{trade_id}", tags=["trades"])

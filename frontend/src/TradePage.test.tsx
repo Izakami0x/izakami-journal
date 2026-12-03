@@ -101,6 +101,55 @@ describe("TradePage", () => {
     expect(screen.getByRole("region", { name: "Trade records" })).toBeTruthy();
   });
 
+  it("permanently deletes a Trade only after confirmation and refreshes the Journal", async () => {
+    let deleted = false;
+    fetchMock.mockImplementation(async (input, init) => {
+      const url = String(input);
+      const method = init?.method ?? "GET";
+      if (url === "/api/trades" && method === "GET") return jsonResponse(deleted ? [] : [archivedTrade]);
+      if (url === "/api/trades/trade-1" && method === "DELETE") {
+        deleted = true;
+        return jsonResponse({ deleted: true, id: "trade-1" });
+      }
+      if (url === "/api/trade-options") return jsonResponse(activeOptions);
+      if (url === "/api/settings") return jsonResponse(settings);
+      if (url === "/api/playbooks") return jsonResponse(playbookDefinitions);
+      if (url.startsWith("/api/dashboard/aggregates")) return jsonResponse({ metrics: { trade_count: deleted ? 0 : 1 } });
+      if (url === "/api/concepts") return jsonResponse([]);
+      return jsonResponse({ detail: "Unexpected test request" }, 404);
+    });
+    const confirm = vi.spyOn(window, "confirm").mockReturnValue(true);
+    render(<TradePage />);
+    fireEvent.click(await screen.findByRole("button", { name: "View Trade #1" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Delete trade" }));
+
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledWith("/api/trades/trade-1", expect.objectContaining({ method: "DELETE" })));
+    expect(confirm).toHaveBeenCalledWith(expect.stringContaining("This cannot be undone."));
+    expect(await screen.findByRole("status")).toHaveTextContent("Trade #1 deleted.");
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(await screen.findByText("No trades yet")).toBeTruthy();
+  });
+
+  it("does not delete a Trade when the confirmation is cancelled", async () => {
+    const confirm = vi.spyOn(window, "confirm").mockReturnValue(false);
+    fetchMock.mockImplementation(async (input) => {
+      const url = String(input);
+      if (url === "/api/trades") return jsonResponse([archivedTrade]);
+      if (url === "/api/trade-options") return jsonResponse(activeOptions);
+      if (url === "/api/settings") return jsonResponse(settings);
+      if (url === "/api/playbooks") return jsonResponse(playbookDefinitions);
+      if (url === "/api/concepts") return jsonResponse([]);
+      if (url.startsWith("/api/dashboard/aggregates")) return jsonResponse({ metrics: {} });
+      return jsonResponse({ detail: "Unexpected test request" }, 404);
+    });
+    render(<TradePage />);
+    fireEvent.click(await screen.findByRole("button", { name: "View Trade #1" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Delete trade" }));
+    expect(confirm).toHaveBeenCalledOnce();
+    expect(fetchMock).not.toHaveBeenCalledWith("/api/trades/trade-1", expect.objectContaining({ method: "DELETE" }));
+    expect(screen.getByRole("dialog", { name: "EURUSD" })).toBeTruthy();
+  });
+
   it("moves focus into the Trade drawer and restores focus when it closes", async () => {
     fetchMock.mockImplementation(async (input) => {
       const url = String(input);

@@ -260,6 +260,8 @@ export default function TradePage({ initialTradeId, addTradeRequest = 0, initial
   const [configuredInstrumentSymbols, setConfiguredInstrumentSymbols] = useState<string[]>([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const [summaryRefresh, setSummaryRefresh] = useState(0);
   const [error, setError] = useState("");
   const [loadError, setLoadError] = useState("");
   const [notice, setNotice] = useState("");
@@ -367,7 +369,7 @@ export default function TradePage({ initialTradeId, addTradeRequest = 0, initial
         }
       });
     return () => controller.abort();
-  }, [summaryQuery]);
+  }, [summaryQuery, summaryRefresh]);
 
   useEffect(() => {
     if (editingId !== null) {
@@ -466,6 +468,30 @@ export default function TradePage({ initialTradeId, addTradeRequest = 0, initial
     setSelectedTradeId(trade.id); setDrawerTab("Notes");
   }
   function closeDrawer() { setSelectedTradeId(null); }
+  async function handleDeleteTrade() {
+    const selected = trades.find((item) => item.id === selectedTradeId);
+    if (!selected || deleting) return;
+    const description = selected.symbol ? ` (${selected.symbol})` : "";
+    if (!window.confirm(`Permanently delete Trade #${selected.sequence}${description}? Its evidence links and Concept entries will also be deleted. This cannot be undone.`)) return;
+    setDeleting(true);
+    setError("");
+    try {
+      await requestJson<{ deleted: boolean; id: string }>(`/api/trades/${selected.id}`, { method: "DELETE" });
+      setSelectedTradeId(null);
+      setNotice(`Trade #${selected.sequence} deleted.`);
+      setSummaryRefresh((value) => value + 1);
+      try {
+        await loadData();
+        setLoadError("");
+      } catch (reason) {
+        setLoadError(reason instanceof Error ? reason.message : "Journal could not be refreshed.");
+      }
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : "Trade could not be deleted.");
+    } finally {
+      setDeleting(false);
+    }
+  }
   function startNew() {
     const nextDraft = { ...blankDraft, evidence_links: {} };
     initialDraftRef.current = nextDraft;
@@ -583,6 +609,7 @@ export default function TradePage({ initialTradeId, addTradeRequest = 0, initial
       <header className="trade-toolbar">
         <button ref={newTradeButtonRef} className="trade-primary" type="button" onClick={startNew} disabled={saving}>+ Add trade</button>
       </header>
+      {notice && selectedTradeId === null && <div className="trade-feedback" role="status">{notice}</div>}
       <div className="trade-filter-bar" aria-label="Journal filters">
         <label className="trade-search"><span>Search</span><input ref={searchRef} aria-label="Search trades" placeholder="Search journal…" value={search} onChange={(e) => setSearch(e.target.value)} /></label>
         <label>Playbook<select value={filters.playbook_id} onChange={(e) => onFiltersChange({ ...filters, playbook_id: e.target.value })}><option value="">All playbooks</option>{options.playbooks.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}{filters.playbook_id && !options.playbooks.some((item) => item.id === filters.playbook_id) && <option value={filters.playbook_id}>{filters.playbook_id} · historical</option>}</select></label>
@@ -669,10 +696,12 @@ export default function TradePage({ initialTradeId, addTradeRequest = 0, initial
               </div>
               <div className="trade-drawer-title"><span>Trade #{selected.sequence}</span><h2 id="trade-drawer-title">{selected.symbol ?? "Unspecified symbol"}</h2><span className="trade-direction-pill">{selected.direction ?? "Direction not set"}</span><p>{selected.trade_date ?? "Date not set"}{selected.entry_time ? " · " + selected.entry_time : ""} · {selected.phase ?? "Phase not set"}</p></div>
               <span className={selected.status === "MISSED" ? "trade-status missed" : "trade-status"}>{selected.status}</span>
-              <button type="button" className="trade-secondary" onClick={handleEditTrade}>Edit trade</button>
+              <button type="button" className="trade-secondary" onClick={handleEditTrade} disabled={deleting}>Edit trade</button>
+              <button type="button" className="trade-danger" onClick={handleDeleteTrade} disabled={deleting}>{deleting ? "Deleting…" : "Delete trade"}</button>
               <button ref={drawerCloseRef} type="button" className="trade-drawer-close" onClick={closeDrawer} aria-label="Close trade details">×</button>
             </header>
             {notice && <div className="trade-feedback trade-drawer-feedback" role="status">{notice}</div>}
+            {error && editingId === null && <div className="trade-feedback trade-feedback-error" role="alert">{error}</div>}
             <div className="trade-result-strip"><span>Net result</span><strong className={result?.r_multiple == null ? "" : Number(result.r_multiple) >= 0 ? "trade-positive" : "trade-negative"}>{result?.r_multiple == null ? "—" : formatJournalDecimal(result.r_multiple) + "R"}</strong><span className={result?.net_pl == null ? "" : Number(result.net_pl) >= 0 ? "trade-positive" : "trade-negative"}>{result?.net_pl == null ? "Net P/L —" : "Net P/L " + formatJournalDecimal(result.net_pl)}</span><span>{adherence?.rule_adherence == null ? "Adherence —" : "Adherence " + (Number(adherence.rule_adherence) * 100).toFixed(1) + "%"}</span><span>{adherence ? "Rules " + adherence.rules_met + "/" + adherence.rules_required : "Rules —"}</span></div>
             <div className="trade-drawer-tabs" role="tablist" aria-label="Trade details">
               {(["Notes", "Stats", "Playbook"] as const).map((tab) => <button key={tab} type="button" role="tab" aria-selected={drawerTab === tab} className={drawerTab === tab ? "active" : ""} onClick={() => setDrawerTab(tab)}>{tab}</button>)}

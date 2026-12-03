@@ -191,6 +191,18 @@ def test_historical_trade_read_keeps_archived_reference_indicators(client):
     assert updated.json()["concepts"][0]["is_archived"] is True
 
 
+def test_delete_trade_removes_owned_records_and_returns_not_found_afterward(client):
+    created = client.post("/api/trades", json=complete_trade_payload()).json()
+
+    deleted = client.delete(f"/api/trades/{created['id']}")
+
+    assert deleted.status_code == 200, deleted.text
+    assert deleted.json() == {"deleted": True, "id": created["id"]}
+    assert client.get(f"/api/trades/{created['id']}").status_code == 404
+    assert client.get("/api/trades").json() == []
+    assert client.delete(f"/api/trades/{created['id']}").status_code == 404
+
+
 def test_trade_input_enforces_decimal_date_time_and_enum_contract(client):
     invalid_payloads = [
         {"entry_price": 1.25},

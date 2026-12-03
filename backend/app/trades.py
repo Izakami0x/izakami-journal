@@ -796,6 +796,25 @@ def create_trade(db: Session, payload: TradeInput) -> dict:
     return read_trade(db, trade.id)
 
 
+def delete_trade(db: Session, trade_id: str) -> dict:
+    """Permanently delete a Trade and its owned child records."""
+    trade = db.get(Trade, trade_id)
+    if trade is None:
+        raise KeyError(f"Trade '{trade_id}' was not found.")
+
+    try:
+        db.execute(delete(TradeConceptPresence).where(
+            TradeConceptPresence.trade_id == trade_id
+        ))
+        db.execute(delete(EvidenceLink).where(EvidenceLink.trade_id == trade_id))
+        db.delete(trade)
+        db.commit()
+    except Exception:
+        db.rollback()
+        raise
+    return {"deleted": True, "id": trade_id}
+
+
 def update_trade(db: Session, trade_id: str, payload: TradeInput) -> dict:
     trade = db.get(Trade, trade_id)
     if trade is None:
