@@ -758,7 +758,7 @@ export default function PlaybooksPage() {
 
           <section className="catalog-card catalog-library" aria-labelledby="concept-list-title">
             <div className="catalog-list-heading">
-              <div><span>Concept definitionS</span><h2 id="concept-list-title">All concepts</h2></div>
+              <div><span>Concept definitions</span><h2 id="concept-list-title">All concepts</h2></div>
               <div className="catalog-list-actions">
                 <button type="button" className="catalog-secondary catalog-archive-toggle" aria-expanded={showArchivedConcepts} onClick={() => setShowArchivedConcepts((value) => !value)}>{showArchivedConcepts ? "Hide archived" : `Show archived (${filteredArchivedConcepts.length})`}</button>
                 <button type="button" className="catalog-primary" onClick={newConcept} disabled={saving}>+ New concept</button>
