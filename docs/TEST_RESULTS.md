@@ -3789,3 +3789,20 @@ The transcript identifies Windows 10 (build 19045) and Windows PowerShell 5.1. I
 The owner explicitly confirmed visual and interaction acceptance at 360px, 768px, and 1280px in light and dark themes. Confirmed areas include Journal responsive layout and no horizontal page overflow, KPI/filter presentation, mobile cards, search/filter/date presets, sorting, Add/Edit identity fields, save failure and unsaved-change handling, drawer context/focus, draft/issue/note affordances, Reports tabs, and App navigation.
 
 **Acceptance recorded:** D-049, D-050, D-051, D-053, and D-054. D-048 was previously owner-accepted. D-052 Playbook Library table-width visual review and D-055 Settings verification/visual review remain pending. Do not infer additional test counts or claim CI success.
+
+
+## 2026-12-03 — D-052 Playbook Library table width refinement verification accepted
+
+Owner-provided Windows 10 (build 19045) / Windows PowerShell 5.1 transcript:
+
+| Command | Result | Captured detail |
+|---|---|---|
+| `npm test -- src/PlaybooksPage.test.tsx` | PASS | 35/35 tests; exit code 0 |
+| `npm test` | PASS | Exit code 0; full-suite test total not included |
+| `npm run lint` | PASS | Exit code 0 |
+| `npm run typecheck` | PASS | Exit code 0 |
+| `npm run build` | PASS | Exit code 0 |
+
+The transcript does not identify the exact tested HEAD SHA or Node/npm versions. These are owner-run local results, not CI. The owner explicitly confirmed visual acceptance at 360px, 768px, and 1280px in both light and dark themes: no horizontal scrollbar; Rule performance table fits its container; headings and cells remain readable without overlap; all rows and values remain accessible; and the two-column layout remains usable at narrower widths.
+
+**Accepted:** D-052 Playbook Library table-width refinement. GitHub Actions remains paused and was not triggered.
