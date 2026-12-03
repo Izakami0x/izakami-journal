@@ -2597,3 +2597,10 @@ D-054 follow-up commits `37c02c2`, `ffc5b1a`, `6d9049e`, and `cf9d59e` address i
 ## Current Settings handoff — D-055 (2026-12-02)
 
 The Settings redesign is now in progress and supersedes the prior accepted single-card Settings presentation. The first authored slice adds six anchored sections and responsive section navigation only. Existing Settings GET/PUT contracts, payload shape, fields, save behavior, and backend are preserved. Automated verification and 360px/768px/1280px light/dark visual acceptance are pending. Do not proceed to draft/dirty state, field validation, sticky save bar, or navigation guards until this first slice is owner-verified. No backend/schema/migration/calculation changes are authorized in this slice.
+
+
+## 2026-12-03 — D-052 Playbook Library table width refinement accepted
+
+The owner supplied a Windows 10 / Windows PowerShell 5.1 transcript for D-052. The focused Playbooks suite passed 35/35; full frontend tests, lint, typecheck, and production build also exited 0. The transcript does not include full-suite test totals or the exact tested HEAD SHA. The owner explicitly confirmed the Playbook Library visual review at 360px, 768px, and 1280px in both light and dark themes: no horizontal scrollbar, the Rule performance table fits, headings/cells remain readable without overlap, all rows/values remain accessible, and the two-column layout remains usable at narrower widths.
+
+**Accepted:** D-052 Playbook Library table-width refinement. These are owner-run local results and owner visual acceptance, not CI; GitHub Actions remains paused and was not triggered. Continue on `phase-09-v2`.
