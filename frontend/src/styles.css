@@ -14,7 +14,7 @@
   --brand-focus: var(--accent); --brand-sidebar: var(--surface); --brand-sidebar-muted: var(--ink-muted);
   --brand-line: var(--line); --brand-control: var(--control-border); --brand-accent: var(--accent);
   --brand-positive: var(--positive); --brand-negative: var(--negative); --brand-zero: var(--ink-muted);
-  --accent-tint: #e6e9fc; --dashboard-brand-highlight: #e93d0d;
+  --accent-tint: #e6e9fc; --dashboard-brand-highlight: var(--accent);
   --shadow-toolbar: 0 12px 34px rgb(12 20 32 / 18%); --shadow-popover: 0 4px 14px rgb(12 20 32 / 12%);
   --shadow-card: 0 1px 2px rgb(12 20 32 / 6%); --shadow-modal: 0 18px 70px rgb(0 0 0 / 28%);
   --shadow-modal-strong: 0 24px 80px rgb(0 0 0 / 38%); --shadow-menu: 0 10px 28px rgb(0 0 0 / 16%);
@@ -69,7 +69,7 @@ h1:focus-visible { outline:2px solid var(--brand-focus); outline-offset:4px; bor
   --canvas: #0f151c; --surface: #18212b; --line: #27323e; --control-border: #657482;
   --ink: #e7ecf1; --ink-muted: #82909e; --accent: #8e9bff; --positive: #35c79b;
   --negative: #f27b70; --warning: #e3b04b; --on-accent: #0f151c;
-  --accent-tint: #222b55; --dashboard-brand-highlight: #1ba8cd;
+  --accent-tint: #222b55; --dashboard-brand-highlight: var(--accent);
 }
 
 .theme-dark .foundation-panel { background:var(--brand-surface); }
@@ -2714,8 +2714,10 @@ button:not([role="tab"]) { font-weight: var(--fw-medium); }
 }
 .catalog-secondary, .trade-secondary, .catalog-entity-actions button, .catalog-entity-order button,
 .trade-drawer-navigation button, .edge-filter-bar button:not(.is-active),
-.trade-filter-bar button:not(.is-active), .trade-evidence-mode button, .trade-evidence-
-.edge-kpi-main > strong, .edge-kpi-value, .trade-kpis article > strong );
+.trade-filter-bar button:not(.is-active), .trade-evidence-mode button {
+  background: transparent;
+  border-color: var(--line);
+  color: var(--ink);
 }
 .catalog-danger, .trade-danger, .danger-button, button.danger, .settings-remove {
   background: transparent;
