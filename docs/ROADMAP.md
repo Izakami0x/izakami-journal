@@ -1932,7 +1932,7 @@ The owner supplied a Windows 10 / Windows PowerShell 5.1 transcript for the corr
 
 **Accepted:** D-049 Journal trade-list refinement, D-050 Journal workflow/responsive additions, D-051 Add/Edit Trade identity selector refinement, D-053 Journal table-width refinement, and D-054 Reports analytics/responsive corrections. D-048 Playbook Library split list/detail redesign was also previously owner-accepted after its own automated and visual review.
 
-**Still pending:** D-052 Playbook Library table-width refinement requires its own owner visual review. D-055 Settings section navigation remains pending focused/full frontend verification and light/dark visual acceptance. No code behavior, API, schema, or stored data changes are implied by this documentation update.
+**Still pending:** No verification or visual-acceptance gate remains open for D-052 or D-055. D-055 acceptance is limited to the first Settings section-navigation slice; later draft/dirty-state, validation, save-bar, and navigation-guard work remains outside this accepted scope. No code behavior, API, schema, or stored data changes are implied.
 
 
 ## 2026-12-03 — D-052 Playbook Library table width refinement accepted
@@ -1942,3 +1942,24 @@ The owner-local focused Playbooks suite passed 35/35. Full frontend tests, lint,
 **Accepted:** D-052. This is owner-local verification and owner visual acceptance, not CI. GitHub Actions remains paused and was not triggered.
 
 **Next outstanding item:** D-055 Settings section navigation verification and visual acceptance.
+
+
+## 2026-12-03 — D-055 Settings section navigation accepted
+
+Owner-provided Windows 10 (build 19045) / Windows PowerShell 5.1 transcript:
+
+| Command | Result | Captured detail |
+|---|---|---|
+| `npm test -- src/SettingsPage.test.tsx` | PASS | 5/5 tests; exit code 0 |
+| `npm test` | PASS | Exit code 0; full-suite test total not included |
+| `npm run lint` | PASS | Exit code 0 |
+| `npm run typecheck` | PASS | Exit code 0 |
+| `npm run build` | PASS | Exit code 0 |
+
+The transcript does not identify the exact tested HEAD SHA or Node/npm versions. These are owner-run local results, not CI. GitHub Actions remains paused and was not triggered.
+
+The owner explicitly confirmed visual acceptance at 360px, 768px, and 1280px in both light and dark themes: no horizontal scrollbar; desktop section navigation remains sticky and approximately 190px wide; below 900px the navigation becomes wrapping pills; the active section updates during navigation/scrolling; all existing fields remain accessible; Save settings works; and text/controls do not overlap.
+
+**Accepted:** D-055 Settings section navigation. This acceptance covers only the first navigation slice. Draft/dirty state, field validation, sticky save bar, and navigation guards remain out of scope and require separate authorization. No backend, schema, migration, API-contract, calculation, or stored-data changes are implied.
+
+**Next:** Select the next outstanding roadmap item from the current phase gates; do not extend D-055 into later Settings behavior without separate owner approval.
