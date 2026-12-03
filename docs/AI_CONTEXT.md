@@ -5,7 +5,7 @@
 **Primary source:** `Trading_Playbook_Case_Study_Main.xlsx` supplied by the project owner  
 **Repository:** `Izakami0x/izakami-journal`
 
-Current handoff: work only on phase-09-v2. D-048 Playbook Library split list/detail redesign is owner-accepted. D-049–D-051 Journal refinements and D-053 Journal table-width refinement are owner-accepted; D-054 Reports analytics/responsive corrections are owner-accepted. The owner supplied a 2026-12-02 Windows PowerShell transcript showing successful exit codes for focused App, TradePage, Reports, full frontend tests, lint, typecheck, and production build; App was 9/9, while other test totals were not captured. The owner also explicitly accepted the requested Journal and Reports visual/interaction checks at 360px, 768px, and 1280px in light/dark themes, including responsive/mobile behavior, filters, sorting, editor/drawer interactions, Reports tabs, and App navigation. These are owner-reported local results, not CI; exact tested HEAD and runtime versions beyond Windows 10 / Windows PowerShell 5.1 were not supplied. D-052 Playbook Library table-width refinement still needs its own visual review. D-055 Settings section navigation remains authored and pending focused/full frontend verification and light/dark visual acceptance. Preserve D-047's presentation-only scope and D-044 relationship semantics. GitHub Actions remains paused.
+Current handoff: work only on phase-09-v2. D-048 Playbook Library split list/detail redesign, D-049–D-051 Journal refinements, D-052 Playbook Library table-width refinement, D-053 Journal table-width refinement, D-054 Reports analytics/responsive corrections, and D-055 Settings section navigation are owner-accepted. D-055 owner-local Windows 10 / PowerShell 5.1 verification passed: focused Settings tests 5/5; full frontend tests, lint, typecheck, and production build all exited 0. The owner confirmed D-055 visual acceptance at 360px, 768px, and 1280px in both light and dark themes, including responsive navigation, active-section updates, accessible fields, working Save settings, and no overlap or horizontal scrollbar. The transcript does not include full-suite test totals, exact tested HEAD SHA, or Node/npm versions. These are owner-run local results, not CI. Preserve D-047's presentation-only scope and D-044 relationship semantics. D-055 acceptance covers only the first section-navigation slice; draft/dirty state, field validation, sticky save bar, and navigation guards remain out of scope pending separate authorization. GitHub Actions remains paused.
 
 This document is the persistent handoff contract for every AI assistant, agent, or developer working on Izakami Journal. Read it before planning, coding, reviewing, or changing project documentation. If a future instruction conflicts with this document, identify the conflict explicitly and ask for clarification when it changes approved scope. Never silently reinterpret the product.
 
@@ -2604,3 +2604,22 @@ The Settings redesign is now in progress and supersedes the prior accepted singl
 The owner supplied a Windows 10 / Windows PowerShell 5.1 transcript for D-052. The focused Playbooks suite passed 35/35; full frontend tests, lint, typecheck, and production build also exited 0. The transcript does not include full-suite test totals or the exact tested HEAD SHA. The owner explicitly confirmed the Playbook Library visual review at 360px, 768px, and 1280px in both light and dark themes: no horizontal scrollbar, the Rule performance table fits, headings/cells remain readable without overlap, all rows/values remain accessible, and the two-column layout remains usable at narrower widths.
 
 **Accepted:** D-052 Playbook Library table-width refinement. These are owner-run local results and owner visual acceptance, not CI; GitHub Actions remains paused and was not triggered. Continue on `phase-09-v2`.
+
+
+## 2026-12-03 — D-055 Settings section navigation accepted
+
+Owner-provided Windows 10 (build 19045) / Windows PowerShell 5.1 transcript:
+
+| Command | Result | Captured detail |
+|---|---|---|
+| `npm test -- src/SettingsPage.test.tsx` | PASS | 5/5 tests; exit code 0 |
+| `npm test` | PASS | Exit code 0; full-suite test total not included |
+| `npm run lint` | PASS | Exit code 0 |
+| `npm run typecheck` | PASS | Exit code 0 |
+| `npm run build` | PASS | Exit code 0 |
+
+The transcript does not identify the exact tested HEAD SHA or Node/npm versions. These are owner-run local results, not CI. GitHub Actions remains paused and was not triggered.
+
+The owner explicitly confirmed visual acceptance at 360px, 768px, and 1280px in both light and dark themes: no horizontal scrollbar; desktop section navigation remains sticky and approximately 190px wide; below 900px the navigation becomes wrapping pills; the active section updates during navigation/scrolling; all existing fields remain accessible; Save settings works; and text/controls do not overlap.
+
+**Accepted:** D-055 Settings section navigation. This acceptance covers only the first navigation slice. Draft/dirty state, field validation, sticky save bar, and navigation guards remain out of scope and require separate authorization. No backend, schema, migration, API-contract, calculation, or stored-data changes are implied.
