@@ -1941,7 +1941,7 @@ The owner-local focused Playbooks suite passed 35/35. Full frontend tests, lint,
 
 **Accepted:** D-052. This is owner-local verification and owner visual acceptance, not CI. GitHub Actions remains paused and was not triggered.
 
-**Next outstanding item:** D-055 Settings section navigation verification and visual acceptance.
+**Resolved:** D-055 Settings section navigation was subsequently verified and owner-accepted; see the acceptance entry immediately below.
 
 
 ## 2026-12-03 — D-055 Settings section navigation accepted
