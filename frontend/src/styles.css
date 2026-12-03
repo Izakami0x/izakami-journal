@@ -2673,9 +2673,8 @@ button:not([role="tab"]) { font-weight: var(--fw-medium); }
 .catalog-entity-title strong, .catalog-concept-option strong, .trade-concept-option strong,
 .trade-playbook-role-options .trade-concept-option strong, .trade-record-topline strong,
 .trade-mobile-card header strong, .pb-item-select strong, .pb-concept-name strong,
-.pb-detail table td:first-child strong, .edge-concept-dumbbell > s
-.edge-kpi-main > strong, .edge-kpi-value, .trade-kpis article > strong trong, .edge-reports .reports-stat > strong,
-.trade-adherence-cell b {
+.pb-detail table td:first-child strong, .edge-concept-dumbbell > s,
+.edge-reports .reports-stat > strong, .trade-adherence-cell b {
   font-size: var(--fs-body);
   font-weight: var(--fw-regular);
   line-height: var(--lh-body);
