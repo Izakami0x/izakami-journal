@@ -3710,3 +3710,22 @@ The owner supplied a Windows 10 / Windows PowerShell 5.1 transcript for the corr
 **Accepted:** D-049 Journal trade-list refinement, D-050 Journal workflow/responsive additions, D-051 Add/Edit Trade identity selector refinement, D-053 Journal table-width refinement, and D-054 Reports analytics/responsive corrections. D-048 Playbook Library split list/detail redesign was also previously owner-accepted after its own automated and visual review.
 
 **Still pending:** D-052 Playbook Library table-width refinement requires its own owner visual review. D-055 Settings section navigation remains pending focused/full frontend verification and light/dark visual acceptance. No code behavior, API, schema, or stored data changes are implied by this documentation update.
+
+
+## 2026-12-03 — D-052 Playbook Library table width refinement accepted
+
+### Owner-local automated verification
+- `npm test -- src/PlaybooksPage.test.tsx`: PASS, 35/35 tests, exit code 0.
+- `npm test`: PASS, exit code 0; full-suite test total was not included in the transcript.
+- `npm run lint`: PASS, exit code 0.
+- `npm run typecheck`: PASS, exit code 0.
+- `npm run build`: PASS, exit code 0.
+
+The owner transcript identifies Windows 10 (build 19045) and Windows PowerShell 5.1. It does not identify the exact tested HEAD SHA or Node/npm versions. These are owner-run local results, not CI.
+
+### Owner visual acceptance
+The owner explicitly confirmed review at 360px, 768px, and 1280px in both light and dark themes. Confirmed: no horizontal scrollbar; Rule performance table fits its container; headings and cells remain readable without overlap; all rows and values remain accessible; and the two-column library layout remains usable at narrower widths.
+
+**Accepted:** D-052 Playbook Library table-width refinement. GitHub Actions remains paused and was not triggered.
+
+**Still pending:** D-055 Settings section navigation focused/full frontend verification and light/dark visual acceptance. No backend, schema, API, calculation, or stored-data changes are implied by D-052.
