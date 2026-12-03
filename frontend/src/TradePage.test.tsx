@@ -398,7 +398,7 @@ describe("TradePage", () => {
     fireEvent.click(await screen.findByRole("tab", { name: "Stats" }));
     expect(await screen.findByText("EXCLUDED FROM ALL STATISTICS")).toBeTruthy();
     expect(screen.getByText("WARNINGS — RECORD STILL COUNTED")).toBeTruthy();
-    expect(screen.getByText("OMITTED FROM SPECIFIC ANALYSIS")).toBeTruthy();
+    expect(screen.getByText("Omitted from specific analysis")).toBeTruthy();
     expect(screen.getAllByText("For a Long Trade, the initial stop must be below Entry.")).toHaveLength(2);
   });
 
