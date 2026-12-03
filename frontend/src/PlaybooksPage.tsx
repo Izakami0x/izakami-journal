@@ -701,7 +701,7 @@ export default function PlaybooksPage() {
       <div className="catalog-layout" role="tabpanel" id="concept-library-panel" aria-labelledby="concept-library-tab" hidden={tab !== "concepts"}>
           {showConceptEditor && <div className="catalog-modal-backdrop">
           <section className="catalog-card catalog-editor catalog-modal" role="dialog" aria-modal="true" aria-labelledby="concept-editor-title" onKeyDown={containDialogTabFocus}>
-            <button className="catalog-modal-close" type="button" aria-label="Close Concept Definition" onClick={cancelConceptEdit}>×</button>
+            <button className="catalog-modal-close" type="button" aria-label="Close concept definition" onClick={cancelConceptEdit}>×</button>
             <div className="catalog-card-heading">
               <span>Concept definition</span>
               <h2 id="concept-editor-title">{editingConceptId ? "Edit concept" : "New concept"}</h2>
