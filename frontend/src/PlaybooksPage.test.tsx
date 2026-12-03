@@ -7,13 +7,29 @@ import PlaybooksPage from "./PlaybooksPage";
 
 
 function cssToken(selector: string, token: string): string {
-  const block = stylesheet.match(new RegExp(`${selector}\\s*\\{([^}]*)\\}`))?.[1];
-  const value = block?.match(new RegExp(`${token}:\\s*(#[\\da-fA-F]{3}(?:[\\da-fA-F]{3})?)\\b`))?.[1];
-  if (!value) throw new Error(`Missing CSS token ${token} in ${selector}`);
-  // Normalize valid three-digit CSS hex notation before luminance calculations.
-  return value.length === 4
-    ? `#${value.slice(1).split("").map((channel) => channel + channel).join("")}`
-    : value;
+  const rootBlock = stylesheet.match(/:root\s*\{([^}]*)\}/)?.[1] ?? "";
+  const themeBlock = selector === ":root"
+    ? ""
+    : stylesheet.match(new RegExp(`${selector}\\s*\\{([^}]*)\\}`))?.[1] ?? "";
+  const declarations = new Map<string, string>();
+  for (const block of [rootBlock, themeBlock]) {
+    for (const match of block.matchAll(/(--[\w-]+)\s*:\s*([^;]+);/g)) {
+      declarations.set(match[1], match[2].trim());
+    }
+  }
+  const resolve = (name: string, visited = new Set<string>()): string => {
+    if (visited.has(name)) throw new Error(`Circular CSS token reference: ${name}`);
+    const value = declarations.get(name);
+    if (!value) throw new Error(`Missing CSS token ${name} in ${selector}`);
+    const alias = value.match(/^var\((--[\w-]+)\)$/);
+    if (alias) return resolve(alias[1], new Set([...visited, name]));
+    const hex = value.match(/^(#[\da-fA-F]{3}(?:[\da-fA-F]{3})?)$/)?.[1];
+    if (!hex) throw new Error(`CSS token ${name} is not a resolvable hex colour: ${value}`);
+    return hex.length === 4
+      ? `#${hex.slice(1).split("").map((channel) => channel + channel).join("")}`
+      : hex;
+  };
+  return resolve(token);
 }
 
 function relativeLuminance(hex: string): number {
@@ -145,18 +161,20 @@ describe("PlaybooksPage", () => {
     const themes = [
       {
         selector: ":root",
-        backgrounds: ["#ffffff", "#f4f5f6"],
-        focusBackgrounds: ["#ffffff", "#f4f5f6", "#202328", "#2b3036", "#30353b"],
+        backgrounds: ["#ffffff", "#eef1f4"],
+        surface: "#ffffff",
+        focusBackgrounds: ["#ffffff", "#eef1f4", "#e6e9fc"],
       },
       {
         selector: ".theme-dark",
-        backgrounds: ["#22262b"],
-        focusBackgrounds: ["#22262b", "#191c20", "#141619", "#2b3036", "#30353b"],
+        backgrounds: ["#18212b", "#0f151c"],
+        surface: "#18212b",
+        focusBackgrounds: ["#18212b", "#0f151c", "#222b55"],
       },
     ];
 
     for (const theme of themes) {
-      for (const token of ["--muted", "--subtle", "--danger", "--code"]) {
+      for (const token of ["--ink", "--ink-muted", "--accent", "--positive", "--negative", "--danger", "--code", "--subtle"]) {
         const foreground = cssToken(theme.selector, token);
         for (const background of theme.backgrounds) {
           expect(contrastRatio(foreground, background), `${theme.selector} ${token} on ${background}`)
@@ -164,8 +182,17 @@ describe("PlaybooksPage", () => {
         }
       }
 
+      const warning = cssToken(theme.selector, "--warning");
+      expect(contrastRatio(warning, theme.surface), `${theme.selector} warning on surface`)
+        .toBeGreaterThanOrEqual(4.5);
+
+      const onAccent = cssToken(theme.selector, "--on-accent");
+      const accent = cssToken(theme.selector, "--accent");
+      expect(contrastRatio(onAccent, accent), `${theme.selector} on-accent on accent`)
+        .toBeGreaterThanOrEqual(4.5);
+
       const controlBorder = cssToken(theme.selector, "--control-border");
-      expect(contrastRatio(controlBorder, theme.backgrounds[0]), `${theme.selector} control border`)
+      expect(contrastRatio(controlBorder, theme.surface), `${theme.selector} control border`)
         .toBeGreaterThanOrEqual(3);
 
       for (const token of ["--focus-ring", "--accent"]) {
