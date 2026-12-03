@@ -2745,3 +2745,73 @@ button:not([role="tab"]) { font-weight: var(--fw-medium); }
   letter-spacing: var(--ls-none);
 }
 .edge-dashboard .edge-annotation { font-size: var(--fs-caption); font-weight: var(--fw-regular); fill: var(--ink-muted); }
+
+
+/* Shared button variants and active states for segmented controls. */
+.catalog-primary, .trade-primary, .settings-save, .settings-add, .toolbar-add,
+.catalog-primary:hover, .trade-primary:hover, .settings-save:hover, .settings-add:hover {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+}
+.catalog-secondary, .trade-secondary, .catalog-entity-actions button, .catalog-entity-order button,
+.trade-drawer-navigation button, .edge-filter-bar button:not(.is-active),
+.trade-filter-bar button:not(.is-active), .trade-evidence-mode button, .trade-evidence-tabs button,
+.theme-toggle {
+  background: transparent;
+  border-color: var(--line);
+  color: var(--ink);
+}
+.catalog-danger, .trade-danger, .danger-button, button.danger, .settings-remove {
+  background: transparent;
+  border-color: var(--negative);
+  color: var(--negative);
+}
+.pb-text-link, .edge-sort-button, .trade-sort-button, .reports-sort-button,
+.edge-reset-button, .dashboard-reset, .trade-continue-draft, .edge-row-link,
+.trade-table-open, .trade-editor-close, .catalog-modal-close, .trade-drawer-close,
+.settings-tag-remove, .toolbar-button, .pb-menu-content button {
+  background: transparent;
+  color: var(--ink-muted);
+}
+button[aria-pressed="true"], .edge-quick-ranges button.is-active,
+.trade-evidence-mode button.is-active {
+  color: var(--ink);
+  font-weight: var(--fw-semibold);
+}
+button[aria-pressed="false"] { color: var(--ink-muted); font-weight: var(--fw-medium); }
+.settings-section-nav a { color: var(--ink-muted); font-weight: var(--fw-medium); }
+.settings-section-nav a[aria-current="location"] { color: var(--ink); font-weight: var(--fw-semibold); }
+.edge-dashboard .edge-kpi > span { font-size: var(--fs-caption); font-weight: var(--fw-medium); color: var(--ink-muted); }
+.edge-dashboard .edge-kpi-main > strong { font-size: var(--fs-kpi); font-weight: var(--fw-semibold); line-height: var(--lh-tight); }
+.edge-dashboard .edge-sample strong, .edge-dashboard .edge-alerts span,
+.edge-dashboard .edge-active-filters > span, .dashboard-active-filters > span {
+  font-size: var(--fs-caption);
+  font-weight: var(--fw-medium);
+  color: var(--ink-muted);
+}
+.edge-dashboard .dashboard-r-calendar-weekdays > div { font-size: var(--fs-caption); font-weight: var(--fw-medium); color: var(--ink-muted); }
+.edge-dashboard .dashboard-r-calendar-day strong, .edge-dashboard .dashboard-r-calendar-week-total strong,
+.edge-dashboard .edge-concept-dumbbell > strong { font-size: var(--fs-body); font-weight: var(--fw-regular); }
+.edge-dashboard .edge-expectancy-foot b { font-size: var(--fs-body); font-weight: var(--fw-regular); }
+.edge-dashboard .edge-kicker, .edge-dashboard .dashboard-eyebrow { font-size: var(--fs-caption); font-weight: var(--fw-medium); color: var(--ink-muted); }
+.edge-dashboard .edge-section-title, .edge-dashboard .edge-legacy-analysis > summary { font-size: var(--fs-card); font-weight: var(--fw-semibold); }
+.edge-reports .reports-card-heading > div > span { font-size: var(--fs-caption); font-weight: var(--fw-medium); color: var(--ink-muted); }
+.edge-reports .reports-low-sample { font-size: var(--fs-caption); font-weight: var(--fw-medium); }
+.edge-reports .reports-stat > strong { font-size: var(--fs-body); font-weight: var(--fw-regular); }
+.trade-editor-topbar { font-size: var(--fs-body); font-weight: var(--fw-medium); }
+.trade-editor-result > span, .trade-drawer-title > span, .trade-result-strip > span:first-child {
+  font-size: var(--fs-caption);
+  font-weight: var(--fw-medium);
+  color: var(--ink-muted);
+}
+.trade-playbook-role-heading strong, .trade-playbook-outside summary,
+.pb-definition summary, .edge-reports .reports-overview-group > summary {
+  font-size: var(--fs-card);
+  font-weight: var(--fw-semibold);
+}
+.trade-record-topline strong, .trade-mobile-card header strong, .pb-item-select strong,
+.pb-concept-name strong, .pb-detail table td:first-child strong, .trade-adherence-cell b {
+  font-size: var(--fs-body);
+  font-weight: var(--fw-regular);
+}
