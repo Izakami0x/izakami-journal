@@ -511,7 +511,7 @@ describe("TradePage", () => {
     expect(screen.getAllByText("1.12340").length).toBeGreaterThan(0);
   });
 
-  it("uses gross profit divided by gross profit plus gross loss for the profit-factor ring", async () => {
+  it("uses gross profit share for the profit-factor bar", async () => {
     fetchMock.mockImplementation(async (input) => {
       const url = String(input);
       if (url === "/api/trades") return jsonResponse([]);
@@ -523,16 +523,19 @@ describe("TradePage", () => {
       return jsonResponse({ detail: "Unexpected test request" }, 404);
     });
     render(<TradePage />);
-    await screen.findByText("Early data: 2 of 30 trades");
-    const ring = document.querySelector(".trade-kpi-ring");
-    expect(ring?.classList.contains("is-neutral")).toBe(false);
-    expect((ring?.querySelector("i") as HTMLElement).style.getPropertyValue("--trade-kpi-value")).toBe("75%");
+    await screen.findByText(/Early data: 2 of 30 trades/);
+    const bar = document.querySelector(".trade-stack-bar");
+    expect(bar).toBeTruthy();
+    expect((bar?.querySelector(".win") as HTMLElement).style.width).toBe("75%");
+    expect((bar?.querySelector(".loss") as HTMLElement).style.width).toBe("25%");
   });
 
-  it("shows a neutral profit-factor ring when there are no counted trades", async () => {
+  it("shows a neutral profit-factor bar when there are no counted trades", async () => {
     render(<TradePage />);
     await screen.findByText("No trades yet");
-    expect(document.querySelector(".trade-kpi-ring.is-neutral")).toBeTruthy();
+    const bar = document.querySelector(".trade-stack-bar");
+    expect(bar).toBeTruthy();
+    expect(bar?.children).toHaveLength(0);
   });
 
   it("shows Clear filters only for an active filter or search and clears both", async () => {
