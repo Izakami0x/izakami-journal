@@ -125,7 +125,7 @@ describe("TradePage", () => {
 
     await waitFor(() => expect(fetchMock).toHaveBeenCalledWith("/api/trades/trade-1", expect.objectContaining({ method: "DELETE" })));
     expect(confirm).toHaveBeenCalledWith(expect.stringContaining("This cannot be undone."));
-    expect(await screen.findByRole("status")).toHaveTextContent("Trade #1 deleted.");
+    expect(await screen.findByText("Trade #1 deleted.")).toHaveAttribute("role", "status");
     expect(screen.queryByRole("dialog")).toBeNull();
     expect(await screen.findByText("No trades yet")).toBeTruthy();
   });
