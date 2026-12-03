@@ -2594,9 +2594,9 @@ Changed frontend files: `ReportsPage.tsx`, `ReportsPage.test.tsx`, `DashboardPag
 D-054 follow-up commits `37c02c2`, `ffc5b1a`, `6d9049e`, and `cf9d59e` address incomplete Reports payload guards, hidden popover assertions, TradePage request-body test capture, and stale App test expectations. Owner rerun is pending; do not mark tests passed.
 
 
-## Current Settings handoff — D-055 (2026-12-02)
+## Current Settings handoff — D-055 accepted (2026-12-03)
 
-The Settings redesign is now in progress and supersedes the prior accepted single-card Settings presentation. The first authored slice adds six anchored sections and responsive section navigation only. Existing Settings GET/PUT contracts, payload shape, fields, save behavior, and backend are preserved. Automated verification and 360px/768px/1280px light/dark visual acceptance are pending. Do not proceed to draft/dirty state, field validation, sticky save bar, or navigation guards until this first slice is owner-verified. No backend/schema/migration/calculation changes are authorized in this slice.
+The first Settings redesign slice is owner-accepted: six anchored sections with responsive section navigation. Owner-local Windows 10 / PowerShell 5.1 verification passed (focused Settings tests 5/5; full frontend tests, lint, typecheck, and production build all exited 0), and the owner confirmed light/dark visual acceptance at 360px, 768px, and 1280px. Existing Settings GET/PUT contracts, payload shape, fields, save behavior, and backend remain unchanged. Acceptance is limited to section navigation; do not proceed to draft/dirty state, field validation, sticky save bar, or navigation guards without separate owner authorization. No backend/schema/migration/calculation changes were made in this slice.
 
 
 ## 2026-12-03 — D-052 Playbook Library table width refinement accepted
