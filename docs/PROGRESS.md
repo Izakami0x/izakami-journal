@@ -3729,3 +3729,22 @@ The owner explicitly confirmed review at 360px, 768px, and 1280px in both light 
 **Accepted:** D-052 Playbook Library table-width refinement. GitHub Actions remains paused and was not triggered.
 
 **Still pending:** D-055 Settings section navigation focused/full frontend verification and light/dark visual acceptance. No backend, schema, API, calculation, or stored-data changes are implied by D-052.
+
+
+## 2026-12-03 — D-055 Settings section navigation accepted
+
+Owner-provided Windows 10 (build 19045) / Windows PowerShell 5.1 transcript:
+
+| Command | Result | Captured detail |
+|---|---|---|
+| `npm test -- src/SettingsPage.test.tsx` | PASS | 5/5 tests; exit code 0 |
+| `npm test` | PASS | Exit code 0; full-suite test total not included |
+| `npm run lint` | PASS | Exit code 0 |
+| `npm run typecheck` | PASS | Exit code 0 |
+| `npm run build` | PASS | Exit code 0 |
+
+The transcript does not identify the exact tested HEAD SHA or Node/npm versions. These are owner-run local results, not CI. GitHub Actions remains paused and was not triggered.
+
+The owner explicitly confirmed visual acceptance at 360px, 768px, and 1280px in both light and dark themes: no horizontal scrollbar; desktop section navigation remains sticky and approximately 190px wide; below 900px the navigation becomes wrapping pills; the active section updates during navigation/scrolling; all existing fields remain accessible; Save settings works; and text/controls do not overlap.
+
+**Accepted:** D-055 Settings section navigation. This acceptance covers only the first navigation slice. Draft/dirty state, field validation, sticky save bar, and navigation guards remain out of scope and require separate authorization. No backend, schema, migration, API-contract, calculation, or stored-data changes are implied.
