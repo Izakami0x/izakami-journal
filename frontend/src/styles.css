@@ -2815,3 +2815,9 @@ button[aria-pressed="false"] { color: var(--ink-muted); font-weight: var(--fw-me
   font-size: var(--fs-body);
   font-weight: var(--fw-regular);
 }
+
+.trade-editor-result-pill strong { font-size: var(--fs-caption); font-weight: var(--fw-medium); line-height: var(--lh-body); }
+.dashboard-r-calendar-navigation strong, .edge-dashboard .dashboard-r-calendar-header > strong {
+  font-size: var(--fs-body);
+  font-weight: var(--fw-medium);
+}
