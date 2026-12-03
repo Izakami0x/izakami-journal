@@ -42,7 +42,7 @@ type PlaybookDetail = {
   concept_rules?: Array<{ concept_id: string; used: boolean; role: string; required_to_save: boolean }>;
 };
 type JournalSummary = { trade_count: number; wins?: number; losses?: number; breakeven?: number; gross_profit?: string | null; gross_loss?: string | null; net_pl: string | null; net_r?: string | null; profit_factor: string | null; win_rate: string | null; risk_reward?: { average_winner_r?: string | null; average_loser_r?: string | null; realized_reward_risk?: string | null }; cumulative_r_curve?: { points: Array<{ cumulative_r: string }> } };
-type JournalSettings = { mistake_tags: string[]; instruments?: Array<{ symbol: string; value_per_point: string }> };
+type JournalSettings = { mistake_tags: string[]; instruments?: Array<{ symbol: string; value_per_point: string }>; profile?: { min_trades_playbook: number } };
 type JournalSortKey = "date" | "symbol" | "net_r" | "net_pl";
 type JournalSortDirection = "asc" | "desc";
 type TradeDraft = {
@@ -126,7 +126,26 @@ function formatJournalDecimal(value: string | null | undefined): string {
   if (Number(fraction[2]) >= 5) cents += 1;
   let roundedWhole = whole;
   if (cents === 100) { roundedWhole = (BigInt(whole) + 1n).toString(); cents = 0; }
-  return sign + roundedWhole + "." + String(cents).padStart(2, "0");
+  return sign + addThousands(roundedWhole) + "." + String(cents).padStart(2, "0");
+}
+
+function addThousands(whole: string): string {
+  return whole.replace(/\\B(?=(\\d{3})+(?!\\d))/g, ",");
+}
+
+function signedDecimal(value: string | null | undefined): string {
+  const text = formatJournalDecimal(value);
+  if (text === "—" || text.startsWith("-")) return text;
+  return Number(value) > 0 ? "+" + text : text;
+}
+
+function signedR(value: string | null | undefined): string {
+  return value == null ? "—" : signedDecimal(value) + "R";
+}
+
+function adherenceText(value: string): string {
+  const pct = Math.round(Number(value) * 1000) / 10;
+  return (Number.isInteger(pct) ? pct.toFixed(0) : pct.toFixed(1)) + "%";
 }
 
 function formatJournalPrice(value: string | null | undefined, symbol: string | null): string {
@@ -217,14 +236,6 @@ function averageWinLossWidth(summary: JournalSummary | null): number {
   return total > 0 ? Math.max(0, Math.min(100, winnerMagnitude / total * 100)) : 50;
 }
 
-function TradeGauge({ value }: { value: number }) {
-  const ratio = Math.max(0, Math.min(1, value));
-  const angle = Math.PI * (1 - ratio);
-  const x = 30 + 25 * Math.cos(angle);
-  const y = 30 - 25 * Math.sin(angle);
-  const endpoint = x.toFixed(2) + " " + y.toFixed(2);
-  return <svg className="trade-kpi-gauge" viewBox="0 0 60 35" role="img" aria-label={"Trade win rate gauge " + (ratio * 100).toFixed(1) + "%"}><path className="track" d="M5 30 A25 25 0 0 1 55 30" /><path className="value" d={"M5 30 A25 25 0 " + (ratio > 0.5 ? "1" : "0") + " 1 " + endpoint} /></svg>;
-}
 
 function TradeSparkline({ points }: { points: Array<{ cumulative_r: string }> }) {
   if (points.length < 2) return null;
@@ -258,6 +269,7 @@ export default function TradePage({ initialTradeId, addTradeRequest = 0, initial
   const [selectedTradeId, setSelectedTradeId] = useState<string | null>(null);
   const [drawerTab, setDrawerTab] = useState<"Notes" | "Stats" | "Playbook">("Notes");
   const [summaryState, setSummaryState] = useState<{ key: string; value: JournalSummary | null; error: string }>({ key: "", value: null, error: "" });
+  const [minTrades, setMinTrades] = useState(30);
   const rowTriggerRef = useRef<HTMLElement | null>(null);
   const drawerScrollTopRef = useRef<number | null>(null);
   const drawerCloseRef = useRef<HTMLButtonElement>(null);
@@ -286,8 +298,13 @@ export default function TradePage({ initialTradeId, addTradeRequest = 0, initial
   const grossProfit = Number(summary?.gross_profit ?? 0);
   const grossLoss = Number(summary?.gross_loss ?? 0);
   const grossTotal = grossProfit + grossLoss;
-  const profitRingIsNeutral = !summary || summary.trade_count === 0 || grossTotal <= 0;
-  const profitRingPercent = profitRingIsNeutral ? 0 : Math.max(0, Math.min(100, grossProfit / grossTotal * 100));
+  const profitShareNeutral = !summary || summary.trade_count === 0 || grossTotal <= 0;
+  const profitSharePercent = profitShareNeutral ? 0 : Math.max(0, Math.min(100, grossProfit / grossTotal * 100));
+  const wins = summary?.wins ?? 0;
+  const losses = summary?.losses ?? 0;
+  const breakeven = summary?.breakeven ?? 0;
+  const outcomeTotal = wins + losses + breakeven;
+  const share = (n: number) => (outcomeTotal > 0 ? (n / outcomeTotal) * 100 : 0);
   const hasActiveFilters = Object.values(filters).some(Boolean) || search.trim().length > 0;
 
   async function loadData() {
@@ -301,6 +318,7 @@ export default function TradePage({ initialTradeId, addTradeRequest = 0, initial
     setTrades(nextTrades);
     setOptions(nextOptions);
     setMistakeTags(settings.mistake_tags);
+    setMinTrades(settings.profile?.min_trades_playbook ?? 30);
     setConfiguredInstrumentSymbols((settings.instruments ?? []).map((item) => item.symbol));
     setPlaybooks(nextPlaybooks);
     setCatalogConcepts(nextConcepts);
@@ -319,6 +337,7 @@ export default function TradePage({ initialTradeId, addTradeRequest = 0, initial
       setTrades(nextTrades);
       setOptions(nextOptions);
       setMistakeTags(settings.mistake_tags);
+      setMinTrades(settings.profile?.min_trades_playbook ?? 30);
       setConfiguredInstrumentSymbols((settings.instruments ?? []).map((item) => item.symbol));
       setPlaybooks(nextPlaybooks);
       setCatalogConcepts(nextConcepts);
@@ -562,7 +581,6 @@ export default function TradePage({ initialTradeId, addTradeRequest = 0, initial
   return (
     <div className="trade-page">
       <header className="trade-toolbar">
-        <div><h2>Journal</h2><p>Review your trades, performance, and execution records.</p></div>
         <button ref={newTradeButtonRef} className="trade-primary" type="button" onClick={startNew} disabled={saving}>+ Add trade</button>
       </header>
       <div className="trade-filter-bar" aria-label="Journal filters">
@@ -579,31 +597,47 @@ export default function TradePage({ initialTradeId, addTradeRequest = 0, initial
         </div>
         {hasActiveFilters && (trades.length === 0 || sortedTrades.length > 0) && <button type="button" onClick={() => { onFiltersChange({ playbook_id: "", from_date: "", to_date: "", phase: "", status: "" }); setSearch(""); }}>Clear filters</button>}
       </div>
+      {summary && summary.trade_count < minTrades && (
+        <p className="trade-early-notice" role="status">
+          <span aria-hidden="true">ⓘ</span> Early data: {summary.trade_count} of {minTrades} trades. Results may change as you log more.
+        </p>
+      )}
       <section className="trade-kpis" aria-label="Journal key performance indicators">
-        {summary && summary.trade_count < 30 && <p className="trade-kpi-early-data">Early data: {summary.trade_count} of 30 trades</p>}
         <article className="trade-kpi-net">
           <span>Net P/L</span>
-          <strong className={summary?.net_pl == null ? "" : Number(summary.net_pl) >= 0 ? "trade-positive" : "trade-negative"}>{formatJournalDecimal(summary?.net_pl)}</strong>
-          <TradeSparkline points={summary?.cumulative_r_curve?.points ?? []}/>
-          <small>{summary ? "Net R: " + formatJournalDecimal(summary.net_r) + (summary.net_r == null ? "" : "R") + " · " + summary.trade_count + " counted trades" : "Filtered population"}</small>
+          <strong className={summary?.net_pl == null ? "" : Number(summary.net_pl) >= 0 ? "trade-positive" : "trade-negative"}>{signedDecimal(summary?.net_pl)}</strong>
+          <div className="trade-kpi-visual"><TradeSparkline points={summary?.cumulative_r_curve?.points ?? []} /></div>
+          <small>{summary ? "Net R " + signedR(summary.net_r) + " · " + summary.trade_count + " counted trades" : "Filtered population"}</small>
         </article>
         <article>
           <span>Profit factor</span>
           <strong>{formatJournalDecimal(summary?.profit_factor)}</strong>
-          <div className="trade-kpi-value-row"><div className={profitRingIsNeutral ? "trade-kpi-ring is-neutral" : "trade-kpi-ring"} aria-hidden="true"><i style={{ "--trade-kpi-value": profitRingPercent + "%" } as CSSProperties} /></div></div>
-          <small>Gross profit ÷ (gross profit + gross loss)</small>
+          <div className="trade-kpi-visual">
+            <div className="trade-stack-bar" role="img" aria-label={profitShareNeutral ? "No profit or loss yet" : "Gross profit share " + profitSharePercent.toFixed(0) + "%"}>
+              {!profitShareNeutral && <><i className="win" style={{ width: profitSharePercent + "%" }} /><i className="loss" style={{ width: 100 - profitSharePercent + "%" }} /></>}
+            </div>
+          </div>
+          <small>Gross profit ÷ gross loss</small>
         </article>
         <article>
           <span>Trade win %</span>
           <strong>{summary?.win_rate == null ? "—" : (Number(summary.win_rate) * 100).toFixed(1) + "%"}</strong>
-          <TradeGauge value={summary?.win_rate == null ? 0 : Number(summary.win_rate)} />
-          <small>W {summary?.wins ?? 0} · L {summary?.losses ?? 0} · BE {summary?.breakeven ?? 0}</small>
+          <div className="trade-kpi-visual">
+            <div className="trade-stack-bar" role="img" aria-label={"Wins " + wins + ", losses " + losses + ", breakeven " + breakeven}>
+              <i className="win" style={{ width: share(wins) + "%" }} /><i className="flat" style={{ width: share(breakeven) + "%" }} /><i className="loss" style={{ width: share(losses) + "%" }} />
+            </div>
+          </div>
+          <small>W {wins} · L {losses} · BE {breakeven}</small>
         </article>
         <article>
-          <span>Avg win / avg loss</span>
+          <span>Payoff ratio</span>
           <strong>{formatJournalDecimal(summary?.risk_reward?.realized_reward_risk)}</strong>
-          <div className="trade-kpi-wl"><i style={{ width: averageWinLossWidth(summary) + "%" }} /></div>
-          <small><span>Avg win {formatJournalDecimal(summary?.risk_reward?.average_winner_r)}R</span><span>Avg loss {formatJournalDecimal(summary?.risk_reward?.average_loser_r)}R</span></small>
+          <div className="trade-kpi-visual">
+            <div className="trade-stack-bar" role="img" aria-label="Average win versus average loss">
+              <i className="win" style={{ width: averageWinLossWidth(summary) + "%" }} /><i className="loss" style={{ width: 100 - averageWinLossWidth(summary) + "%" }} />
+            </div>
+          </div>
+          <small><span>Avg win {signedR(summary?.risk_reward?.average_winner_r)}</span><span>Avg loss {signedR(summary?.risk_reward?.average_loser_r)}</span></small>
         </article>
       </section>
       {summaryError && <p className="trade-state" role="status">Journal summary unavailable: {summaryError}</p>}
@@ -959,9 +993,9 @@ export default function TradePage({ initialTradeId, addTradeRequest = 0, initial
             <table className="trade-table"><thead><tr>
               <th aria-sort={sortKey === "date" ? (sortDirection === "asc" ? "ascending" : "descending") : "none"}><button type="button" className="trade-sort-button" onClick={() => toggleSort("date")}>Date{sortKey === "date" ? (sortDirection === "asc" ? " ↑" : " ↓") : ""}</button></th>
               <th aria-sort={sortKey === "symbol" ? (sortDirection === "asc" ? "ascending" : "descending") : "none"}><button type="button" className="trade-sort-button" onClick={() => toggleSort("symbol")}>Symbol{sortKey === "symbol" ? (sortDirection === "asc" ? " ↑" : " ↓") : ""}</button></th>
-              <th>Side</th><th>Playbook</th><th>Entry</th><th>Exit</th>
-              <th aria-sort={sortKey === "net_r" ? (sortDirection === "asc" ? "ascending" : "descending") : "none"}><button type="button" className="trade-sort-button" onClick={() => toggleSort("net_r")}>Net R{sortKey === "net_r" ? (sortDirection === "asc" ? " ↑" : " ↓") : ""}</button></th>
-              <th aria-sort={sortKey === "net_pl" ? (sortDirection === "asc" ? "ascending" : "descending") : "none"}><button type="button" className="trade-sort-button" onClick={() => toggleSort("net_pl")}>Net P/L{sortKey === "net_pl" ? (sortDirection === "asc" ? " ↑" : " ↓") : ""}</button></th>
+              <th>Side</th><th>Playbook</th><th className="is-number">Entry</th><th className="is-number">Exit</th>
+              <th className="is-number" aria-sort={sortKey === "net_r" ? (sortDirection === "asc" ? "ascending" : "descending") : "none"}><button type="button" className="trade-sort-button" onClick={() => toggleSort("net_r")}>Net R{sortKey === "net_r" ? (sortDirection === "asc" ? " ↑" : " ↓") : ""}</button></th>
+              <th className="is-number" aria-sort={sortKey === "net_pl" ? (sortDirection === "asc" ? "ascending" : "descending") : "none"}><button type="button" className="trade-sort-button" onClick={() => toggleSort("net_pl")}>Net P/L{sortKey === "net_pl" ? (sortDirection === "asc" ? " ↑" : " ↓") : ""}</button></th>
               <th>Adherence</th><th>Issues</th><th>Notes</th><th>Status</th></tr></thead>
               <tbody>{sortedTrades.map((trade) => {
                 const hasNotes = Boolean(trade.notes?.trim() || Object.values(trade.evidence_links).some(Boolean));
@@ -989,12 +1023,12 @@ export default function TradePage({ initialTradeId, addTradeRequest = 0, initial
                   <td>{trade.playbook?.name ?? "—"}{trade.playbook?.is_archived ? " · Archived" : ""}</td>
                   <td className="is-number">{formatJournalPrice(trade.entry_price, trade.symbol)}</td>
                   <td className="is-number">{formatJournalPrice(trade.exit_price, trade.symbol)}</td>
-                  <td className={`is-number ${result?.r_multiple == null ? "" : Number(result.r_multiple) >= 0 ? "trade-positive" : "trade-negative"}`}>{result?.r_multiple == null ? "—" : formatJournalDecimal(result.r_multiple) + "R"}</td>
-                  <td className={`is-number ${result?.net_pl == null ? "" : Number(result.net_pl) >= 0 ? "trade-positive" : "trade-negative"}`}>{formatJournalDecimal(result?.net_pl)}</td>
-                  <td>{adherenceValue == null ? "—" : <span className="trade-adherence-cell"><i style={{ "--adherence": Math.max(0, Math.min(100, Number(adherenceValue) * 100)) + "%" } as CSSProperties} /><b>{(Number(adherenceValue) * 100).toFixed(1)}%</b></span>}</td>
-                  <td onClick={(event) => event.stopPropagation()} onKeyDown={(event) => event.stopPropagation()}>{issueLabels.length === 0 ? "—" : <details className="trade-issue-details"><summary title={diagnosticGroups.flatMap(([group, items]) => items.map((item) => group + " · " + (item.field ?? "Record") + ": " + item.message)).join("\n")} aria-label={`Show issues for Trade #${trade.sequence}: ${issueLabels.join(", ")}`}>{issueLabels.join(", ")}</summary><div><ul>{diagnosticGroups.flatMap(([group, items]) => items.map((item) => ({ group, item }))).map(({ group, item }) => <li key={item.code}><strong>{group} · {item.field ?? "Record"}</strong><span>{item.message}</span></li>)}</ul></div></details>}</td>
-                  <td>{hasNotes ? <span className="trade-note-icon" role="img" aria-label="Notes or evidence available">▤</span> : <span aria-label="No notes or evidence">—</span>}</td>
-                  <td><span className={trade.status === "MISSED" ? "trade-status missed" : trade.draft.is_incomplete ? "trade-status draft" : "trade-status"}>{trade.status === "MISSED" ? "Missed" : trade.draft.is_incomplete ? "Draft" : "Taken"}</span>{trade.draft.is_incomplete && <button type="button" className="trade-continue-draft" onClick={(event) => { event.stopPropagation(); setEditTrigger(event.currentTarget); editTrade(trade); }}>Continue draft</button>}</td>
+                  <td className={`is-number ${result?.r_multiple == null ? "" : Number(result.r_multiple) >= 0 ? "trade-positive" : "trade-negative"}`}>{signedR(result?.r_multiple)}</td>
+                  <td className={`is-number ${result?.net_pl == null ? "" : Number(result.net_pl) >= 0 ? "trade-positive" : "trade-negative"}`}>{signedDecimal(result?.net_pl)}</td>
+                  <td>{adherenceValue == null ? "—" : <span className="trade-adherence-cell"><i style={{ "--adherence": Math.max(0, Math.min(100, Number(adherenceValue) * 100)) + "%" } as CSSProperties} /><b>{adherenceText(adherenceValue)}</b></span>}</td>
+                  <td onClick={(event) => event.stopPropagation()} onKeyDown={(event) => event.stopPropagation()}>{issueLabels.length === 0 ? "—" : <details className="trade-issue-details"><summary aria-label={`Show issues for Trade #${trade.sequence}: ${issueLabels.join(", ")}`}>{issueLabels[0]}{issueLabels.length > 1 && <span className="trade-issue-more">+{issueLabels.length - 1}</span>}</summary><div><ul>{diagnosticGroups.flatMap(([group, items]) => items.map((item) => ({ group, item }))).map(({ group, item }) => <li key={item.code}><strong>{group} · {item.field ?? "Record"}</strong><span>{item.message}</span></li>)}</ul></div></details>}</td>
+                  <td>{hasNotes ? <svg className="trade-note-icon" viewBox="0 0 16 16" width="16" height="16" role="img" aria-label="Notes or evidence available"><path d="M3 2h7l3 3v9H3zM10 2v3h3M5.5 8h5M5.5 10.5h5" fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinejoin="round" /></svg> : <span aria-label="No notes or evidence">—</span>}</td>
+                  <td><span className={trade.status === "MISSED" ? "trade-status missed" : trade.draft.is_incomplete ? "trade-status draft" : "trade-status"}>{trade.status === "MISSED" ? "Missed" : trade.draft.is_incomplete ? "Draft" : "Taken"}</span>{trade.draft.is_incomplete && <button type="button" className="trade-continue-draft" aria-label="Continue draft" onClick={(event) => { event.stopPropagation(); setEditTrigger(event.currentTarget); editTrade(trade); }}>Continue</button>}</td>
                 </tr>;
               })}</tbody>
             </table>
