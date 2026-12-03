@@ -302,7 +302,7 @@ describe("TradePage", () => {
     const record = await screen.findByRole("button", { name: "View Trade #1" });
     expect(record).toBeTruthy();
     fireEvent.click(record);
-    fireEvent.click(await screen.findByRole("button", { name: "EDIT TRADE" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Edit trade" }));
     expect(await screen.findByRole("option", { name: /archived historical reference/ })).toBeTruthy();
     fireEvent.click(screen.getByText("Concepts outside this Playbook"));
     const archivedConcept = screen.getByRole("checkbox", { name: /Old market structure/ });
@@ -332,7 +332,7 @@ describe("TradePage", () => {
     render(<TradePage />);
     const edit = await screen.findByRole("button", { name: "View Trade #1" });
     fireEvent.click(edit);
-    const drawerEdit = await screen.findByRole("button", { name: "EDIT TRADE" });
+    const drawerEdit = await screen.findByRole("button", { name: "Edit trade" });
     fireEvent.click(drawerEdit);
     await waitFor(() => expect(screen.getByLabelText(/^Symbol/)).toHaveFocus());
     fireEvent.click(screen.getByRole("button", { name: "Close trade editor" }));
@@ -353,7 +353,7 @@ describe("TradePage", () => {
     render(<TradePage />);
     fireEvent.click(await screen.findByRole("button", { name: "View Trade #1" }));
     fireEvent.click(await screen.findByRole("tab", { name: "Stats" }));
-    const numericEdit = await screen.findByRole("button", { name: "EDIT NUMERIC FIELDS" });
+    const numericEdit = await screen.findByRole("button", { name: "Edit numeric fields" });
     fireEvent.click(numericEdit);
     await waitFor(() => expect(screen.getByLabelText(/^Symbol/)).toHaveFocus());
     fireEvent.click(screen.getByRole("button", { name: "Close trade editor" }));
@@ -787,7 +787,7 @@ describe("TradePage", () => {
     });
     render(<TradePage />);
     fireEvent.click(await screen.findByRole("button", { name: "View Trade #1" }));
-    fireEvent.click(await screen.findByRole("button", { name: "EDIT TRADE" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Edit trade" }));
     const symbol = await screen.findByLabelText(/^Symbol/);
     expect(symbol).toHaveValue("eurusd");
     expect(symbol).toHaveClass("trade-symbol-input");
