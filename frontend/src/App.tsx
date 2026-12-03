@@ -218,7 +218,7 @@ export default function App() {
             <TradePage key={addTradeRequest} initialTradeId={selectedTradeId} addTradeRequest={addTradeRequest} initialAddTradeFocusTarget={addTradeFocusTarget} filters={dashboardFilters} onFiltersChange={setDashboardFilters} />
           ) : (
             <div className="foundation-panel">
-              <div className="panel-index">FOUNDATION / 00{active.code}</div>
+              <div className="panel-index">Foundation / 00{active.code}</div>
               <h2>{active.label} workspace</h2>
               <p>
                 The application foundation is in place. This area will be implemented
@@ -226,8 +226,8 @@ export default function App() {
               </p>
               <div className="panel-divider" />
               <div className="panel-foot">
-                <span>NO JOURNAL DATA HAS BEEN CREATED</span>
-                <span>BUILD 0.1.0 / FOUNDATION</span>
+                <span>No journal data has been created</span>
+                <span>Build 0.1.0 / Foundation</span>
               </div>
             </div>
           )}
