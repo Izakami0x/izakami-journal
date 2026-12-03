@@ -296,7 +296,7 @@ export default function ReportsPage({filters,onFiltersChange}:{filters:Dashboard
   {!isLoading&&!error&&!reversedDates&&data&&!canRender&&<div className="dashboard-state" role="status">Report data is unavailable for this response.</div>}
   {!isLoading&&!error&&!reversedDates&&data&&canRender&&metrics&&kpis&&<section id="reports-tabpanel" role="tabpanel" aria-labelledby={"reports-tab-"+activeTab}>
    {activeTab==="Overview"&&<section className="edge-card reports-card" aria-label="Detailed workbook statistics">
-    <div className="reports-card-heading"><div><span>01 / OVERVIEW</span><h2>Your stats</h2></div><small>{eligible} eligible trades</small></div>
+    <div className="reports-card-heading"><div><span>01 / Overview</span><h2>Your stats</h2></div><small>{eligible} eligible trades</small></div>
     <StatList rows={overviewRows}/>
    </section>}
    {activeTab==="Discipline"&&<section className="reports-grid" aria-label="Discipline reports">
@@ -351,7 +351,7 @@ export default function ReportsPage({filters,onFiltersChange}:{filters:Dashboard
     </article>
    </section>}
    {activeTab==="Compare"&&<section className="edge-card reports-card" aria-label="Grouped comparison reports">
-    <div className="reports-card-heading"><div><span>05 / COMPARE</span><h2>Compare performance by dimension</h2></div></div>
+    <div className="reports-card-heading"><div><span>05 / Compare</span><h2>Compare performance by dimension</h2></div></div>
     <div className="reports-tabs reports-dimension-tabs" role="tablist" aria-label="Comparison dimension" onKeyDown={event=>{if(event.key!=="ArrowLeft"&&event.key!=="ArrowRight")return;event.preventDefault();const dimensions:CompareDimension[]=["Playbook","Symbol","Session","Direction","Phase","Status","Weekday"];const index=dimensions.indexOf(compareDimension);const next=dimensions[(index+(event.key==="ArrowRight"?1:-1)+dimensions.length)%dimensions.length];changeCompareDimension(next);requestAnimationFrame(()=>document.getElementById("reports-dimension-"+next)?.focus());}}>
      {(["Playbook","Symbol","Session","Direction","Phase","Status","Weekday"] as CompareDimension[]).map(dimension=><button id={"reports-dimension-"+dimension} key={dimension} type="button" role="tab" aria-controls="reports-compare-panel" aria-selected={compareDimension===dimension} tabIndex={compareDimension===dimension?0:-1} onClick={()=>changeCompareDimension(dimension)}>{dimension}</button>)}
     </div>
