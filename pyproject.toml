@@ -7,10 +7,10 @@ name = "izakami-journal"
 version = "0.1.0"
 description = "Private local-first trading journal"
 requires-python = ">=3.12"
-dependencies = ["fastapi==0.165.0", "uvicorn==0.34.2", "SQLAlchemy>=2.0,<3", "alembic>=1.15,<2"]
+dependencies = ["fastapi==0.165.1", "uvicorn==0.55.0", "SQLAlchemy>=2.0,<3", "alembic>=1.15,<2"]
 
 [project.optional-dependencies]
-dev = ["httpx2==2.16.2", "pytest==8.3.5", "ruff==0.11.8"]
+dev = ["httpx2==2.17.1", "pytest==8.3.5", "ruff==0.17.6"]
 
 [tool.setuptools.packages.find]
 include = ["backend*"]
